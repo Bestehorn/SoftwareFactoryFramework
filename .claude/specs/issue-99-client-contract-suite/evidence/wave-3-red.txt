@@ -1,0 +1,409 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_forge_suite_layout.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [267 items]
+
+..FFF...FFFFFFFFFFFFFFFF................................FFFFFFFFF....... [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+...................................................                      [100%]
+================================== FAILURES ===================================
+_ test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[is-error-with-exit-0] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1465: in test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[no-result-event] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1465: in test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[the-last-of-two-results-is-an-error] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1465: in test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_session_check_gives_none_for_a_last_result_that_is_no_error[success] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1479: in test_the_session_check_gives_none_for_a_last_result_that_is_no_error
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_session_check_gives_none_for_a_last_result_that_is_no_error[the-last-of-two-results-is-no-error] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1479: in test_the_session_check_gives_none_for_a_last_result_that_is_no_error
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-identity-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1666: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-session-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1666: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[both-checks-give-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1666: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[neither-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1666: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+__________ test_the_workflow_is_named_for_the_runner_webhook_filter ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1741: in test_the_workflow_is_named_for_the_runner_webhook_filter
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+________ test_the_workflow_runs_on_suite_pull_requests_and_weekly_only ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1756: in test_the_workflow_runs_on_suite_pull_requests_and_weekly_only
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+_ test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1789: in test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+____________ test_the_workflow_may_read_contents_and_nothing_else _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1806: in test_the_workflow_may_read_contents_and_nothing_else
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+_________ test_no_step_restores_a_cache_or_configures_aws_credentials _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1818: in test_no_step_restores_a_cache_or_configures_aws_credentials
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+_________ test_the_test_token_secret_reaches_only_the_credential_step _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1833: in test_the_test_token_secret_reaches_only_the_credential_step
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+______ test_no_step_runs_as_another_user_than_the_credential_file_writer ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1862: in test_no_step_runs_as_another_user_than_the_credential_file_writer
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+_ test_the_job_installs_the_current_claude_code_and_logs_its_version_before_the_probe_and_the_suite _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1886: in test_the_job_installs_the_current_claude_code_and_logs_its_version_before_the_probe_and_the_suite
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+_______________ test_the_probe_step_runs_before_the_suite_step ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1908: in test_the_probe_step_runs_before_the_suite_step
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+__________ test_the_job_ends_with_the_suite_and_lets_no_failure_pass __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1922: in test_the_job_ends_with_the_suite_and_lets_no_failure_pass
+    workflow = _client_contract_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1702: in _client_contract_workflow
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+E   AssertionError: the client-contract workflow .github/workflows/client-contract.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/.github/workflows/client-contract.yml').is_file
+_____________ test_the_probe_plan_is_one_turn_of_a_fresh_session ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1340: in test_the_probe_plan_is_one_turn_of_a_fresh_session
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+______ test_the_identity_check_accepts_a_session_of_the_dev_runner_role _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1398: in test_the_identity_check_accepts_a_session_of_the_dev_runner_role
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-another-role] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1415: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-a-role-named-after-the-dev-role] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1415: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-the-dev-role-in-another-account] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1415: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[an-iam-user] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1415: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[the-role-not-a-session-of-it] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1415: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+___ test_the_identity_check_gives_one_problem_for_any_other_caller[no-arn] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1415: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+_ test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[is-error] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1465: in test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result
+    probe = _probe(patch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:1334: in _probe
+    return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:467: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the runner probe test/client_contract/runner_probe.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/runner_probe.py').is_file
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[is-error-with-exit-0]
+FAILED test/test_client_contract_layout.py::test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[no-result-event]
+FAILED test/test_client_contract_layout.py::test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[the-last-of-two-results-is-an-error]
+FAILED test/test_client_contract_layout.py::test_the_session_check_gives_none_for_a_last_result_that_is_no_error[success]
+FAILED test/test_client_contract_layout.py::test_the_session_check_gives_none_for_a_last_result_that_is_no_error[the-last-of-two-results-is-no-error]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-identity-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-session-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[both-checks-give-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[neither-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_workflow_is_named_for_the_runner_webhook_filter
+FAILED test/test_client_contract_layout.py::test_the_workflow_runs_on_suite_pull_requests_and_weekly_only
+FAILED test/test_client_contract_layout.py::test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks
+FAILED test/test_client_contract_layout.py::test_the_workflow_may_read_contents_and_nothing_else
+FAILED test/test_client_contract_layout.py::test_no_step_restores_a_cache_or_configures_aws_credentials
+FAILED test/test_client_contract_layout.py::test_the_test_token_secret_reaches_only_the_credential_step
+FAILED test/test_client_contract_layout.py::test_no_step_runs_as_another_user_than_the_credential_file_writer
+FAILED test/test_client_contract_layout.py::test_the_job_installs_the_current_claude_code_and_logs_its_version_before_the_probe_and_the_suite
+FAILED test/test_client_contract_layout.py::test_the_probe_step_runs_before_the_suite_step
+FAILED test/test_client_contract_layout.py::test_the_job_ends_with_the_suite_and_lets_no_failure_pass
+FAILED test/test_client_contract_layout.py::test_the_probe_plan_is_one_turn_of_a_fresh_session
+FAILED test/test_client_contract_layout.py::test_the_identity_check_accepts_a_session_of_the_dev_runner_role
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-another-role]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-a-role-named-after-the-dev-role]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-the-dev-role-in-another-account]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[an-iam-user]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[the-role-not-a-session-of-it]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[no-arn]
+FAILED test/test_client_contract_layout.py::test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result[is-error]
+======================= 28 failed, 239 passed in 35.57s =======================
+exit=1
+--- T1.4 diff check (cdk, ci.yml, test/forge/pytest.ini vs origin/main):
+--- end

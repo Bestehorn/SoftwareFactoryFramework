@@ -26,12 +26,15 @@ trips, and records what the cases know in advance:
   line of whose message is the commit case's query.
 
 Each role has a fixed, letter-only word that only its role's text holds: no seed, other title, body, comment, branch
-file or commit message of the run holds it, and ``ABSENT_WORD`` is written nowhere.
+file or commit message of the run holds it, and ``ABSENT_WORD`` is written nowhere. The quote-bearing issue of issue
+#187's case has three, ``FIRST_WORD``, ``SECOND_WORD`` and ``THIRD_WORD``, in its title in that order, one space apart.
 
-The cases, in this order, each but the last through ``_await_hit``'s bounded wait for GitHub's search index (exit 10,
-or exit 0 without the awaited hit, searches again ``SEARCH_PAUSE_SECONDS`` later until ``SEARCH_DEADLINE_SECONDS``
-after the first try, when the case fails showing the last document; any other exit fails at once). Once the awaited
-hit is printed, it must hold D8's nine keys in order and equal the hit the fixture expects:
+Every document ``issue search`` prints has exactly the keys ``query``, ``hits`` and ``cut``, in that order (issue #187
+design.md D6, AC-4.1, AC-4.3), ``query`` a string. The cases, in this order, each but the last through
+``_await_hit``'s bounded wait for GitHub's search index (exit 10, or exit 0 without the awaited hit, searches again
+``SEARCH_PAUSE_SECONDS`` later until ``SEARCH_DEADLINE_SECONDS`` after the first try, when the case fails showing the
+last document; any other exit fails at once). Once the awaited hit is printed, it must hold D8's nine keys in order and
+equal the hit the fixture or the case expects:
 
 - ``issue search <COMMENT_WORD>``: the comment hit of A, ``matched`` ``comment``, the comment's id and web URL, exit 0
   (AC-6.1);
@@ -44,7 +47,17 @@ hit is printed, it must hold D8's nine keys in order and equal the hit the fixtu
   ``--created-from`` and ``--created-to`` at A's own ``created_at`` (the ends are inclusive, so no clock is compared):
   AC-6.1's comment hit, exit 0;
 - ``issue search <seed subject> --kind commit``: the commit hit of the seed commit, ``sha`` ``seed_sha``;
-- last, with no wait: ``issue search <ABSENT_WORD>`` exits 10 and prints exactly ``{"hits": [], "cut": []}``.
+- issue #187 (design.md "End-to-end check"; AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1), the free text crossing no argv:
+  in pytest's ``tmp_path``, written with ``Path.write_bytes``, a title file holding a byte-order mark, ``QUOTED_TITLE``
+  (``"``, ``'``, a backtick, ``$``, a backslash, then the three words) and CR LF, and a body file holding
+  ``QUOTED_BODY`` (the same characters) with no byte-order mark and no final line end, since ``create-issue
+  --body-file`` keeps today's reading (UB-2); ``create-issue --title-file <title file> --body-file <body file>``;
+  ``get-issue <number>`` reads back ``QUOTED_TITLE`` and ``QUOTED_BODY`` character for character; then ``issue search
+  --phrase '<FIRST_WORD> <SECOND_WORD>'``, its argv holding no ``"``, prints the new issue's item hit, ``matched``
+  ``title_or_body``, in a document whose ``query`` is the two words enclosed in ``"``. GitHub does not require a quoted
+  term's words adjacent (issue #187 design.md D6, DL-015), so this module runs no non-adjacent search;
+- last, with no wait: ``issue search <ABSENT_WORD>`` exits 10 and prints exactly ``{"query": "<ABSENT_WORD>", "hits":
+  [], "cut": []}`` (issue #187 AC-4.3, UB-3).
 
 Nothing is merged and nothing is pushed to the default branch. The branch is cut from the seed, which
 ``forge_fixture.py`` asserts holds nothing under ``.github/workflows/``, and its one file is no workflow, so no workflow
@@ -59,6 +72,7 @@ import logging
 import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, Mapping, Sequence, Tuple
 
@@ -81,6 +95,8 @@ OPTION_LABEL = "--label"
 OPTION_AUTHOR = "--author"
 OPTION_CREATED_FROM = "--created-from"
 OPTION_CREATED_TO = "--created-to"
+#: Issue #187 design.md D6: one phrase, sent enclosed in ``"`` as one term of the search text.
+OPTION_PHRASE = "--phrase"
 KIND_ISSUE = "issue"
 KIND_PR = "pr"
 KIND_COMMIT = "commit"
@@ -90,10 +106,12 @@ SEARCH_EXITS = (EXIT_OK, EXIT_NO_HIT)
 #: The filters AC-6.2 gives one at a time, each with the comment word.
 FILTER_OPTIONS = (OPTION_LABEL, OPTION_AUTHOR, OPTION_CREATED_FROM, OPTION_CREATED_TO)
 
-# The verb's document (D8): its two keys, each hit's nine keys in their order, and the values the cases expect.
+# The verb's document (D8; issue #187 design.md D6): its three keys in their order, each hit's nine keys in their
+# order, and the values the cases expect.
+KEY_QUERY = "query"
 KEY_HITS = "hits"
 KEY_CUT = "cut"
-DOCUMENT_KEYS = (KEY_HITS, KEY_CUT)
+DOCUMENT_KEYS = (KEY_QUERY, KEY_HITS, KEY_CUT)
 KEY_KIND = "kind"
 KEY_NUMBER = "number"
 KEY_STATE = "state"
@@ -119,9 +137,10 @@ MATCHED_COMMENT = "comment"
 MATCHED_MESSAGE = "message"
 STATE_OPEN = "open"
 STATE_CLOSED = "closed"
-NO_HIT_DOCUMENT = {KEY_HITS: [], KEY_CUT: []}
 # The keys a case waits for, which name the hit it awaits; the rest of the hit is asserted once it is printed.
 COMMENT_HIT_KEYS = (KEY_KIND, KEY_NUMBER, KEY_MATCHED)
+#: Issue #187: the quote-bearing issue's item hit, matched by its title.
+TITLE_OR_BODY_HIT_KEYS = (KEY_KIND, KEY_NUMBER, KEY_MATCHED)
 #: The keys that name an item, whichever way it matched.
 ITEM_KEYS = (KEY_KIND, KEY_NUMBER)
 CLOSED_HIT_KEYS = (KEY_KIND, KEY_NUMBER, KEY_STATE)
@@ -138,6 +157,7 @@ SEARCH_DEADLINE_SECONDS = 600.0
 # The product wrapper's other subcommands and their options (src/payload/scripts/github_api/commands/).
 CMD_CALL = "call"
 CMD_CREATE_ISSUE = "create-issue"
+CMD_GET_ISSUE = "get-issue"
 CMD_COMMENT_ISSUE = "comment-issue"
 CMD_UPDATE_ISSUE = "update-issue"
 CMD_CREATE_PR = "create-pr"
@@ -148,6 +168,9 @@ OPTION_RAW_FIELD = "-f"
 OPTION_PATH = "--path"
 OPTION_TITLE = "--title"
 OPTION_BODY = "--body"
+# Issue #187 design.md D2: ``create-issue``'s title read from a file; its ``--body-file`` is today's (UB-2).
+OPTION_TITLE_FILE = "--title-file"
+OPTION_BODY_FILE = "--body-file"
 OPTION_LABELS = "--labels"
 OPTION_STATE = "--state"
 OPTION_HEAD = "--head"
@@ -182,6 +205,12 @@ COMMENT_WORD = "quokka"
 CLOSED_WORD = "narwhal"
 PULL_REQUEST_WORD = "pangolin"
 ABSENT_WORD = "axolotl"
+# Issue #187: the quote-bearing issue's three words, in its title in this order, one space apart.
+FIRST_WORD = "ocelot"
+SECOND_WORD = "manatee"
+THIRD_WORD = "capybara"
+#: Issue #187 AC-4.3: the absent word's document, exactly.
+NO_HIT_DOCUMENT = {KEY_QUERY: ABSENT_WORD, KEY_HITS: [], KEY_CUT: []}
 
 # What the fixture creates in the run's repository; the repository is the run's own, so every name is fixed.
 LABEL = "forge-search-label"
@@ -205,6 +234,26 @@ PULL_REQUEST_TITLE = "The forge search's pull request " + PULL_REQUEST_WORD
 PULL_REQUEST_BODY = "The body of the pull request the forge search finds by its title."
 GIT_REV_PARSE = "rev-parse"
 HEAD = "HEAD"
+
+# Issue #187 (design.md "End-to-end check" steps 1 to 4): the quote-bearing issue's texts, written to files with
+# ``Path.write_bytes``. ``QUOTE_BEARING_TEXT`` holds ``"``, ``'``, a backtick, ``$`` and a backslash; the title adds the
+# three words after them. The title file holds a byte-order mark, the title and CR LF, which the file option drops
+# (AC-2.2); the body file holds the body alone, since ``--body-file`` keeps every byte (UB-2).
+WORD_SEPARATOR = " "
+QUOTE_BEARING_TEXT = "\"double\" 'single' `backtick` $dollar back\\slash"
+QUOTED_TITLE = WORD_SEPARATOR.join(
+    ["The forge search's quote-bearing issue", QUOTE_BEARING_TEXT, FIRST_WORD, SECOND_WORD, THIRD_WORD]
+)
+QUOTED_BODY = "The body of the quote-bearing issue: " + QUOTE_BEARING_TEXT + "."
+TEXT_ENCODING = "utf-8"
+BYTE_ORDER_MARK = "\ufeff"
+CR_LF = "\r\n"
+TITLE_FILE_NAME = "quoted-title.txt"
+BODY_FILE_NAME = "quoted-body.txt"
+# The phrase of the search, two adjacent words of ``QUOTED_TITLE`` with no ``"`` (AC-1.5), and the ``query`` the
+# document echoes for it: the phrase enclosed in ``"`` (issue #187 design.md D6 ``search_text``).
+TITLE_PHRASE = FIRST_WORD + WORD_SEPARATOR + SECOND_WORD
+QUOTED_TITLE_PHRASE = PHRASE_QUOTE + TITLE_PHRASE + PHRASE_QUOTE
 
 
 @dataclass(frozen=True)
@@ -428,7 +477,7 @@ def search_backlog(ephemeral_repository: Any) -> SearchBacklog:
 
 def _search(*, repository: Any, arguments: Sequence[str]) -> Tuple[int, Dict[str, Any]]:
     """One ``issue search <arguments>`` in the clone: its exit code and its document. An exit other than 0 and 10, or a
-    document that is not ``{"hits": [<objects>], "cut": [...]}``, fails the test at once."""
+    document that is not ``{"query": "<text>", "hits": [<objects>], "cut": [...]}``, fails the test at once."""
     argv = [ISSUE, VERB_SEARCH, *arguments]
     command = _command(arguments=argv)
     invocation = repository.wrapper.run(arguments=argv)
@@ -439,6 +488,9 @@ def _search(*, repository: Any, arguments: Sequence[str]) -> Tuple[int, Dict[str
     document = invocation.json()
     assert isinstance(document, dict) and tuple(document) == DOCUMENT_KEYS, (
         f"`{command}` printed {document!r}, not a document with exactly the keys {list(DOCUMENT_KEYS)}"
+    )
+    assert isinstance(document[KEY_QUERY], str), (
+        f"`{command}` printed the {KEY_QUERY} {document[KEY_QUERY]!r}, not a string"
     )
     hits = document[KEY_HITS]
     assert isinstance(hits, list) and all(isinstance(hit, dict) for hit in hits), (
@@ -573,9 +625,62 @@ def test_the_commit_kind_finds_the_seed_commit(ephemeral_repository: Any, search
     )
 
 
+def _quote_bearing_issue(*, repository: Any, directory: Path) -> Dict[str, Any]:
+    """Issue #187 steps 1 to 3: the title and body files written in ``directory`` with ``Path.write_bytes``, the issue
+    created from them with ``create-issue --title-file <title file> --body-file <body file>``, and its title and body
+    read back with ``get-issue <number>``, each asserted equal to ``QUOTED_TITLE`` and ``QUOTED_BODY`` character for
+    character (AC-2.1, AC-2.2): the new issue's item hit."""
+    title_file = directory / TITLE_FILE_NAME
+    title_file.write_bytes(data=(BYTE_ORDER_MARK + QUOTED_TITLE + CR_LF).encode(encoding=TEXT_ENCODING))
+    body_file = directory / BODY_FILE_NAME
+    body_file.write_bytes(data=QUOTED_BODY.encode(encoding=TEXT_ENCODING))
+    created = _record(
+        repository=repository,
+        arguments=[CMD_CREATE_ISSUE, OPTION_TITLE_FILE, str(title_file), OPTION_BODY_FILE, str(body_file)],
+    )
+    number = created[FIELD_NUMBER]
+    assert isinstance(number, int), (
+        f"the issue created from {TITLE_FILE_NAME} and {BODY_FILE_NAME} has no number: {created}"
+    )
+    read = _record(repository=repository, arguments=[CMD_GET_ISSUE, str(number)])
+    texts = (read[FIELD_TITLE], read[FIELD_BODY])
+    assert texts == (QUOTED_TITLE, QUOTED_BODY), (
+        f"issue #{number} reads back the title and body {texts!r}, not {(QUOTED_TITLE, QUOTED_BODY)!r}"
+    )
+    return _hit(
+        kind=KIND_ISSUE,
+        number=number,
+        state=STATE_OPEN,
+        title=QUOTED_TITLE,
+        url=created[FIELD_HTML_URL],
+        matched=MATCHED_TITLE_OR_BODY,
+    )
+
+
+def test_quote_bearing_text_and_a_phrase_cross_no_argv(ephemeral_repository: Any, tmp_path: Path) -> None:
+    """Issue #187 (design.md "End-to-end check"; AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1): a title and a body holding
+    ``"``, ``'``, a backtick, ``$`` and a backslash, handed over in files, read back character for character; then
+    ``issue search --phrase '<first word> <second word>'``, its argv holding no ``"``, prints the new issue's item hit
+    in a document whose ``query`` is the two words enclosed in ``"``."""
+    expected = _quote_bearing_issue(repository=ephemeral_repository, directory=tmp_path)
+    arguments = [OPTION_PHRASE, TITLE_PHRASE]
+    quoted = [argument for argument in arguments if PHRASE_QUOTE in argument]
+    assert not quoted, f"the phrase search's argv {arguments} holds {PHRASE_QUOTE} in {quoted} (AC-1.5)"
+    document = _assert_found(
+        repository=ephemeral_repository,
+        arguments=arguments,
+        expected=expected,
+        awaited_keys=TITLE_OR_BODY_HIT_KEYS,
+    )
+    command = _command(arguments=[ISSUE, VERB_SEARCH, *arguments])
+    assert document[KEY_QUERY] == QUOTED_TITLE_PHRASE, (
+        f"`{command}` printed the {KEY_QUERY} {document[KEY_QUERY]!r}, not {QUOTED_TITLE_PHRASE!r}: {document}"
+    )
+
+
 def test_an_absent_word_prints_no_hit_and_exits_10(ephemeral_repository: Any, search_backlog: SearchBacklog) -> None:
     """AC-6.2, last and with no wait: ``issue search <absent word>``, a word nothing holds, exits 10 and prints exactly
-    ``{"hits": [], "cut": []}``."""
+    ``{"query": "<absent word>", "hits": [], "cut": []}`` (issue #187 AC-4.3, UB-3)."""
     returncode, document = _search(repository=ephemeral_repository, arguments=[ABSENT_WORD])
     command = _command(arguments=[ISSUE, VERB_SEARCH, ABSENT_WORD])
     assert returncode == EXIT_NO_HIT, f"`{command}` exited {returncode}, not {EXIT_NO_HIT}, printing {document}"

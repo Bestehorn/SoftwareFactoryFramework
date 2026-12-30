@@ -1,6 +1,6 @@
 """The ``mr`` subcommands of the GitLab wrapper (issue #13, design.md D6; UB-1)::
 
-    mr create --source B --target T --title X   remove_source_branch=true
+    mr create --source B --target T (--title X | --title-file PATH)   remove_source_branch=true
     mr get <iid>
     mr list --source-branch B [--state S]        the merge requests of that source branch, every page
     mr checks <iid>                              the merge request's pipelines, every page
@@ -11,6 +11,10 @@ Each handler composes the ``ai-coding`` family's merge request records by id thr
 (``rest/ai-coding.md`` "Merge requests API" and "Merge request approvals API"). A body goes as JSON. Every result is
 printed as JSON on standard output; a failure raises ``GitLabAPIError``, which the entry script logs on standard error
 and exits 1 with.
+
+``mr create``'s title is ``--title`` or ``--title-file`` in one required mutually exclusive group
+(``text_file.add_text_pair``, issue #187 design.md D3), both stored under ``title``, so ``create_mr`` reads it as
+before.
 
 ``mr list`` (issue #93, design.md D9; AC-7.2) sends ``ai-coding#list-project-merge-requests`` with ``source_branch``
 and ``state``: one of ``opened``, ``closed``, ``locked``, ``merged`` and ``all``, ``opened`` when ``--state`` is not
@@ -33,6 +37,7 @@ from typing import TYPE_CHECKING, Any, Dict
 
 from gitlab_api import registry
 from gitlab_api.commands._common import FIELD_TITLE, PATH_PROJECT, add_command, add_group, add_iid, print_json
+from gitlab_api.text_file import add_text_pair
 
 if TYPE_CHECKING:
     from gitlab_api.commands._common import SubParsers
@@ -62,6 +67,10 @@ FIELD_STATE = "state"
 # The states `mr list --state` takes (docs.gitlab.com/api/merge_requests), and the one sent without it (design.md D9).
 MR_STATES = ("opened", "closed", "locked", "merged", "all")
 DEFAULT_MR_STATE = "opened"
+
+# `mr create`'s title option, beside its file option (issue #187 design.md D3), and the destination `create_mr` reads.
+OPTION_TITLE = "--title"
+DEST_TITLE = "title"
 
 
 def _mr_path(*, project: str, iid: int) -> Dict[str, Any]:
@@ -125,7 +134,12 @@ def register(subparsers: SubParsers) -> None:
     create = add_command(subparsers=group, name="create", handler=create_mr, help_text="open a merge request")
     create.add_argument("--source", required=True, help="the source branch")
     create.add_argument("--target", required=True, help="the target branch")
-    create.add_argument("--title", required=True, help="the title")
+    add_text_pair(
+        group=create.add_mutually_exclusive_group(required=True),
+        option=OPTION_TITLE,
+        dest=DEST_TITLE,
+        help_text="the title",
+    )
     listed = add_command(
         subparsers=group,
         name="list",

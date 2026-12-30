@@ -1,0 +1,37 @@
+=== baseline (the unmutated tool)
+--- baseline: run_tests.py exit 0
+    ====================== 5 passed, 39 deselected in 37.24s ======================
+=== M-F1 (drop the previous-tag refspec from _publish_refspecs)
+--- M-F1: run_tests.py exit 1
+    FAILED test/test_framework_release.py::test_publish_reads_the_contract_against_origins_previous_tag_not_a_stale_local_copy
+    ================= 1 failed, 4 passed, 39 deselected in 33.17s =================
+    failing row test_publish_reads_the_contract_against_origins_previous_tag_not_a_stale_local_copy: AssertionError: publish of v2026.01.02 failed with RefusedNotesError: the notes break their fixed shape: the line `Contract: unchanged since v2026.01.01` is not `Contract: changed since v2026.01.01`
+M-F1: restored byte for byte, sha256 f49086cc0d2b888ff40b52ce13cfa17a9aeb96788a5ab799e7f7f0cbf5ef89d0  # pragma: allowlist secret
+M-F1: KILLED by AssertionError; failing rows: test_publish_reads_the_contract_against_origins_previous_tag_not_a_stale_local_copy
+=== M-F2 (drop +refs/heads/main:refs/remotes/origin/main from _publish_refspecs)
+--- M-F2: run_tests.py exit 1
+    FAILED test/test_framework_release.py::test_publish_checks_ancestry_against_origins_trunk_not_a_stale_tracking_ref
+    ================= 1 failed, 4 passed, 39 deselected in 23.28s =================
+    failing row test_publish_checks_ancestry_against_origins_trunk_not_a_stale_tracking_ref: AssertionError: publish of v2026.01.02 failed with RefusedNotOnTrunkError: the tagged commit c4958d26d31ef9c3522136bb565d308d16c7ba08 is neither the tip of main nor an ancestor of it  # pragma: allowlist secret
+M-F2: restored byte for byte, sha256 f49086cc0d2b888ff40b52ce13cfa17a9aeb96788a5ab799e7f7f0cbf5ef89d0  # pragma: allowlist secret
+M-F2: KILLED by AssertionError; failing rows: test_publish_checks_ancestry_against_origins_trunk_not_a_stale_tracking_ref
+=== M-F3 (the __main__ block's sys.exit(main()) changed to main())
+--- M-F3: run_tests.py exit 1
+    FAILED test/test_framework_release.py::test_the_command_line_fails_the_release_step_with_its_exit_status[a-refused-publish-exits-1]
+    ================= 1 failed, 4 passed, 39 deselected in 26.08s =================
+    failing row test_the_command_line_fails_the_release_step_with_its_exit_status[a-refused-publish-exits-1]: AssertionError: publish --tag=v2026.1.3 exited 0, not 1
+M-F3: restored byte for byte, sha256 f49086cc0d2b888ff40b52ce13cfa17a9aeb96788a5ab799e7f7f0cbf5ef89d0  # pragma: allowlist secret
+M-F3: KILLED by AssertionError; failing rows: test_the_command_line_fails_the_release_step_with_its_exit_status[a-refused-publish-exits-1]
+=== M-F4 (delete the RefusedTagMissingError raise, so a tag origin does not list falls through)
+--- M-F4: run_tests.py exit 1
+    FAILED test/test_framework_release.py::test_publish_refuses_a_tag_origin_does_not_list
+    ================= 1 failed, 4 passed, 39 deselected in 34.22s =================
+    failing row test_publish_refuses_a_tag_origin_does_not_list: AssertionError: a tag origin does not list was refused with RefusedNotesError, not RefusedTagMissingError: v2026.01.02 is not an annotated tag: the notes are an annotated tag's message
+M-F4: restored byte for byte, sha256 f49086cc0d2b888ff40b52ce13cfa17a9aeb96788a5ab799e7f7f0cbf5ef89d0  # pragma: allowlist secret
+M-F4: KILLED by AssertionError; failing rows: test_publish_refuses_a_tag_origin_does_not_list
+=== summary
+M-F1: KILLED by AssertionError
+M-F2: KILLED by AssertionError
+M-F3: KILLED by AssertionError
+M-F4: KILLED by AssertionError
+git status --porcelain -- scripts/framework_release.py: (empty)

@@ -208,7 +208,9 @@ and — by the delivery mode — `enqueue-pr` / `dequeue-pr` / `queue-status` (m
 approve-pr / `mr approve`, merge-pr / `mr merge` and delete-remote-branch / `delete-branch` (direct merge),
 plus list-runs / `pipeline status`, get-run / `call verify#retrieve-a-single-pipeline` and get-logs /
 `pipeline log`, and `ci runs` and `ci grep`, one spelling on both hosts (the runs filtered by head SHA, branch
-or workflow; a pattern searched in the job logs of a run). NEVER set the in-progress label via a whole-set
+or workflow; a pattern searched in the job logs of a run). A title, body, description, note, reason or search
+phrase reaches these verbs through its file option or `--phrase`, never inline, and a `ci grep` pattern in single
+quotes (`.kiro/docs/wrapper-text.md`). NEVER set the in-progress label via a whole-set
 `update-issue --labels` replace (it drops other labels) — always claim via `issue start`
 and change labels via the additive primitives. Only the start/end date, time spent and the parent/epic link
 are skipped where the host lacks them (`issue-tracking`).
@@ -367,10 +369,10 @@ Remote Sync(target = <this run's own worktree>; NEVER the shared main checkout):
          `SIBLING_MERGE: <iso> <branch>@<sha12> clean|conflict <files>|error; ...`
          (one entry per sibling branch) or `SIBLING_MERGE: <iso> none`;
       e. a conflict with a sibling branch this issue has no note for -> one note on issue X
-         (branch@sha12, files), through the comment verb as it is: GitHub
-         `comment-issue <X> --body-file <file>` (the body written with your `write` tool,
-         never through a shell command, to a file under the worktree's `tmp/`), GitLab
-         `issue comment <iid> --body '<note>'` (single quotes, the note holding no `'`);
+         (branch@sha12, files), through the comment verb with the body written with your `write`
+         tool, never through a shell command, to a file under the worktree's `tmp/`
+         (`.kiro/docs/wrapper-text.md`): GitHub `comment-issue <X> --body-file <file>`, GitLab
+         `issue comment <iid> --body-file <path>`;
       f. never merge a sibling branch into this one: a sibling's change reaches this branch
          only through origin/<main> once it has landed.
   3c. At call point (5) only — the sync before the batch push, PR step 1: the conflict
@@ -828,10 +830,12 @@ descriptive message.
    suite if CI-OUTAGE MODE is declared.
 4. **Open the PR** via `create-pr` (base = main, head = branch, body naming the issue with `Refs #X` —
    never `Closes`/`Fixes` when `verification` is `watcher`, or the host closes it at landing, before the
-   deploy check — and linking the fix doc/evidence). GitLab `mr create` takes no description: open it with
-   `mr create --source <branch> --target main --title "..."`, then write that body with
-   `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> -f description=...`. Record `PR` (that
-   field name). The PR title and body describe the
+   deploy check — and linking the fix doc/evidence), the title and the body each written with your `write` tool to
+   a file under the worktree's `tmp/` and passed with `--title-file <path>` and `--body-file <path>`
+   (`.kiro/docs/wrapper-text.md`). GitLab `mr create` takes the title the same way and no description: open it
+   with `mr create --source <branch> --target main --title-file <path>`, then write that body with
+   `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> --raw-field-file description=<path>`.
+   Record `PR` (that field name). The PR title and body describe the
    change, root cause, fix, and evidence ONLY (`no-ai-attribution.md` — strip any
    auto-added trailer).
 5. **`merge: direct` only — approve + merge per authority.** (`merge: steward`: skip to step 6, then

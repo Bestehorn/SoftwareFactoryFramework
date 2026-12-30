@@ -2,8 +2,8 @@
 
     issue list [--state opened|closed|all] [--assignee <username>|"*"|none] [--labels L]   every page
     issue show <iid>
-    issue create --title T [--description D] [--labels L]
-    issue comment <iid> --body B
+    issue create (--title T | --title-file PATH) [--description D | --description-file PATH] [--labels L]
+    issue comment <iid> (--body B | --body-file PATH)
     issue start <iid> [--host H] [--run-id R]   the claim, verified by a re-read: exit 0 when it took, 1 otherwise
     issue claim-check <iid>    read only: exit 0 when claimed or not open, 3 when open and unclaimed
     issue release <iid> [--host H] [--run-id R] [--claim-host H]   the claim retired, then the in-progress label
@@ -17,7 +17,10 @@
 
 Each handler composes records by id through ``gitlab_api.registry``: the ``plan`` family's issue, note and project
 label records and the ``software-supply-chain-security`` family's ``GET /user`` and ``GET /users``. ``issue search`` is
-served by ``_issue_search.py``, which ``_register_reads`` calls to add the verb to this group. A body goes as JSON, so
+served by ``_issue_search.py``, which ``_register_reads`` calls to add the verb to this group. Each free text of
+``create`` and ``comment`` is an inline option and its file option in one mutually exclusive group
+(``text_file.add_text_pair``, issue #187 design.md D3), both stored under the inline option's destination, so the
+handlers read the text as before; the group is required where the inline option was. A body goes as JSON, so
 ``assignee_ids`` is an integer array in which ``0`` unassigns (``rest/plan.md`` "Update an issue"). The label a claim
 adds and verifies is the configured ``in_progress_label``. Every result is printed as JSON on standard output; a
 refused or unconfirmed claim raises ``GitLabClaimError`` and any other failure ``GitLabAPIError``, which the entry
@@ -70,6 +73,7 @@ from gitlab_api.commands._common import (
 )
 from gitlab_api.commands._issue_search import add_search_verb
 from gitlab_api.errors import GitLabAPIError, GitLabClaimError
+from gitlab_api.text_file import add_text_pair
 
 if TYPE_CHECKING:
     from gitlab_api.commands._common import SubParsers
@@ -141,6 +145,14 @@ OPTION_CLAIM_HOST = "--claim-host"
 # What a refused start or release leaves behind: nothing (issue #101 design.md "Correctness Properties" P2).
 NOT_CLAIMED = "not claimed, nothing changed"
 NOT_RELEASED = f"not released, nothing changed; {OPTION_CLAIM_HOST} <host> retires the claim of that host"
+# The free-text options of `create` and `comment`, each beside its file option (issue #187 design.md D3), and the
+# destinations the handlers read.
+OPTION_TITLE = "--title"
+OPTION_DESCRIPTION = "--description"
+OPTION_BODY = "--body"
+DEST_TITLE = "title"
+DEST_DESCRIPTION = "description"
+DEST_BODY = "body"
 
 
 # --- Reading the records' answers ---------------------------------------------------------------------------------
@@ -624,12 +636,27 @@ def _register_reads(*, group: SubParsers) -> None:
     show = add_command(subparsers=group, name="show", handler=show_issue, help_text="print one issue")
     add_iid(parser=show, help_text="the issue's iid")
     create = add_command(subparsers=group, name="create", handler=create_issue, help_text="create an issue")
-    create.add_argument("--title", required=True, help="the title")
-    create.add_argument("--description", help="the description (Markdown)")
+    add_text_pair(
+        group=create.add_mutually_exclusive_group(required=True),
+        option=OPTION_TITLE,
+        dest=DEST_TITLE,
+        help_text="the title",
+    )
+    add_text_pair(
+        group=create.add_mutually_exclusive_group(required=False),
+        option=OPTION_DESCRIPTION,
+        dest=DEST_DESCRIPTION,
+        help_text="the description (Markdown)",
+    )
     create.add_argument("--labels", help="comma-separated label names")
     comment = add_command(subparsers=group, name="comment", handler=comment_issue, help_text="add a note")
     add_iid(parser=comment, help_text="the issue's iid")
-    comment.add_argument("--body", required=True, help="the note's text (Markdown)")
+    add_text_pair(
+        group=comment.add_mutually_exclusive_group(required=True),
+        option=OPTION_BODY,
+        dest=DEST_BODY,
+        help_text="the note's text (Markdown)",
+    )
     add_search_verb(group=group)
 
 

@@ -1,0 +1,789 @@
+# mutant W2-j: gitlab label.py label create registers --description/--description-file into the required --name group
+ src/payload/scripts/gitlab_api/commands/label.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [12 items]
+
+.FFFF.FFFF.F                                                             [100%]
+================================== FAILURES ===================================
+______ test_label_create_existing_is_success[name-taken-read-back-found] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:339: in test_label_create_existing_is_success
+    run = run_label_create(fake=fake_gitlab, capsys=capsys, options=(OPTION_DESCRIPTION, LABEL_DESCRIPTION))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:208: in run_label_create
+    return run_wrapper(fake=fake, capsys=capsys, argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x000001567F78D010>
+_____ test_label_create_existing_is_success[answer-lost-read-back-found] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:339: in test_label_create_existing_is_success
+    run = run_label_create(fake=fake_gitlab, capsys=capsys, options=(OPTION_DESCRIPTION, LABEL_DESCRIPTION))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:208: in run_label_create
+    return run_wrapper(fake=fake, capsys=capsys, argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x000001567FA30210>
+____ test_label_create_absent_sends_what_it_sends_today[with-description] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:248: in test_label_create_absent_sends_what_it_sends_today
+    run = run_label_create(fake=fake_gitlab, capsys=capsys, options=options)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:208: in run_label_create
+    return run_wrapper(fake=fake, capsys=capsys, argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x0000018C1C34D710>
+___ test_label_create_existing_is_success[create-refused-read-back-absent] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:339: in test_label_create_existing_is_success
+    run = run_label_create(fake=fake_gitlab, capsys=capsys, options=(OPTION_DESCRIPTION, LABEL_DESCRIPTION))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:208: in run_label_create
+    return run_wrapper(fake=fake, capsys=capsys, argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x0000018C1C34F3F0>
+_ test_label_create_file_options_send_the_text_of_the_file[both-file-options-send-the-text-of-each-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description-file: not allowed with argument --name-file
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:448: in test_label_create_file_options_send_the_text_of_the_file
+    run = run_wrapper(fake=fake_gitlab, capsys=capsys, argv=(*VERB, *case.argv))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x0000018C1C34DEF0>
+_ test_label_create_file_options_send_the_text_of_the_file[description-file-sends-the-text-of-the-file-as-the-description] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description-file: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:448: in test_label_create_file_options_send_the_text_of_the_file
+    run = run_wrapper(fake=fake_gitlab, capsys=capsys, argv=(*VERB, *case.argv))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x000001567FA304B0>
+_ test_label_create_refuses_a_pair_given_twice_or_not_at_all[name-and-name-file-both-given] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --name-file: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:505: in test_label_create_refuses_a_pair_given_twice_or_not_at_all
+    run = run_wrapper(fake=fake_gitlab, capsys=capsys, argv=(*VERB, *case.argv))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x0000018C1C4010F0>
+_ test_label_create_refuses_a_pair_given_twice_or_not_at_all[description-and-description-file-both-given] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2293: in _parse_known_args
+    start_index = consume_optional(start_index)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2217: in consume_optional
+    take_action(action, args, option_string)
+C:\Program Files\Python314\Lib\argparse.py:2113: in take_action
+    raise ArgumentError(action, msg % action_name)
+E   argparse.ArgumentError: argument --description: not allowed with argument --name
+
+During handling of the above exception, another exception occurred:
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:505: in test_label_create_refuses_a_pair_given_twice_or_not_at_all
+    run = run_wrapper(fake=fake_gitlab, capsys=capsys, argv=(*VERB, *case.argv))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:198: in run_wrapper
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:513: in _run
+    args = parser.parse_args(args=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2003: in parse_args
+    args, argv = self.parse_known_args(args, namespace)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2042: in _parse_known_args2
+    namespace, args = self._parse_known_args(args, namespace, intermixed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2274: in _parse_known_args
+    positionals_end_index = consume_positionals(start_index)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2249: in consume_positionals
+    take_action(action, args)
+C:\Program Files\Python314\Lib\argparse.py:2118: in take_action
+    action(self, namespace, argument_values, option_string)
+C:\Program Files\Python314\Lib\argparse.py:1317: in __call__
+    subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2013: in parse_known_args
+    return self._parse_known_args2(args, namespace, intermixed=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2044: in _parse_known_args2
+    self.error(str(err))
+C:\Program Files\Python314\Lib\argparse.py:2771: in error
+    self.print_usage(_sys.stderr)
+C:\Program Files\Python314\Lib\argparse.py:2738: in print_usage
+    self._print_message(self.format_usage(), file)
+                        ^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:2701: in format_usage
+    return formatter.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:306: in format_help
+    help = self._root_section.format_help()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:231: in format_help
+    item_help = join([func(*args) for func, args in self.items])
+                      ^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:351: in _format_usage
+    action_usage = format(optionals + positionals, groups)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:418: in _format_actions_usage
+    return ' '.join(self._get_actions_usage_parts(actions, groups))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\argparse.py:429: in _get_actions_usage_parts
+    raise ValueError(f'empty group {group}')
+E   ValueError: empty group <argparse._MutuallyExclusiveGroup object at 0x000001567F78A430>
+_ test_label_create_refuses_a_pair_given_twice_or_not_at_all[neither-name-nor-name-file-given] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_label.py:507: in test_label_create_refuses_a_pair_given_twice_or_not_at_all
+    assert run.code == EXIT_USAGE, f"`label create` {list(case.argv)} exits {EXIT_USAGE}: {run.described()}"
+E   AssertionError: `label create` ['--color', '#1d76db', '--description', 'A framework release this project has not installed yet'] exits 2: exit 0; stdout '{\n  "id": 801,\n  "name": "framework-update",\n  "color": "#1d76db",\n  "description": null\n}\n'; stderr ''; requests [('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'color': '#1d76db', 'description': 'A framework release this project has not installed yet'})]
+E   assert 0 == 2
+E    +  where 0 = Run(code=0, out='{\n  "id": 801,\n  "name": "framework-update",\n  "color": "#1d76db",\n  "description": null\n}\n', e...rojects/4242/labels', {'color': '#1d76db', 'description': 'A framework release this project has not installed yet'}),)).code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_existing_is_success[name-taken-read-back-found]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_existing_is_success[answer-lost-read-back-found]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_absent_sends_what_it_sends_today[with-description]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_existing_is_success[create-refused-read-back-absent]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_file_options_send_the_text_of_the_file[both-file-options-send-the-text-of-each-file]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_file_options_send_the_text_of_the_file[description-file-sends-the-text-of-the-file-as-the-description]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_refuses_a_pair_given_twice_or_not_at_all[name-and-name-file-both-given]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_refuses_a_pair_given_twice_or_not_at_all[description-and-description-file-both-given]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_refuses_a_pair_given_twice_or_not_at_all[neither-name-nor-name-file-given]
+========================= 9 failed, 3 passed in 4.30s =========================
+exit=1

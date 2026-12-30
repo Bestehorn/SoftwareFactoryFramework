@@ -1,0 +1,19 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_forge_suite_layout.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [267 items]
+
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+...................................................                      [100%]
+============================ 267 passed in 23.68s =============================
+exit=0
+--- T1.4 diff check (cdk, ci.yml, test/forge/pytest.ini vs origin/main):
+--- end
+--- T1.4 toolchain paths touched (changed and untracked names in config/toolchain.json files):
+[]

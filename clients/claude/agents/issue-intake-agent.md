@@ -481,7 +481,9 @@ PreToolUse gate `issue-filing-gate`).
       spelling on the GitHub and the GitLab wrapper, matches titles,
       bodies and comments and prints each hit's `state`; exit 10 is no
       hit, and a non-empty `cut` means narrow the terms or raise
-      `--limit`.
+      `--limit`. A phrase goes in `--phrase '<words>'`, repeatable,
+      beside or instead of the terms, never with a `"` inside an
+      argument (`.claude/docs/wrapper-text.md`).
         - An open issue already covers it → NOT_FILED. Post the new
           evidence as a comment on THAT issue (or report it for the
           caller to post) and report the issue number.
@@ -520,11 +522,16 @@ If UNAVAILABLE, skip to the fatal-error path in Step F.4.
 
 ## Filing Step F.2: File the Issue
 
-Invoke the detected mechanism to create an issue:
+Invoke the detected mechanism to create an issue. The drafted title and
+the body below it never go inline: write each with the Write tool to
+its own file in the state directory and pass the file
+(`.claude/docs/wrapper-text.md`).
 
-  - WRAPPER_SCRIPT: invoke per the detected interface, passing the
-    drafted title and body per the script's convention (flags,
-    positional args, or stdin). Capture stdout and stderr.
+  - WRAPPER_SCRIPT: title and body as files — the GitHub wrapper's
+    `create-issue --title-file <path> --body-file <path>`, the GitLab
+    wrapper's `issue create --title-file <path> --description-file <path>`;
+    another script per its detected interface, its file input where it
+    has one. Capture stdout and stderr.
 
   - GH_CLI: `gh issue create --title "<title>" --body-file <path>`
     where `<path>` points to the drafted body. If labels are
@@ -532,8 +539,10 @@ Invoke the detected mechanism to create an issue:
     labels on recent issues), include them with `--label <label>`. Do
     not invent labels the repository does not already use.
 
-  - GLAB_CLI: `glab issue create --title "<title>" --description "<body>"`
-    or the file-based equivalent if available. Same label conservatism.
+  - GLAB_CLI: `glab issue create --title "<title>" --description-file <path>`
+    where `<path>` points to the drafted body (glab: "`--description-file`
+    Read the issue description from a file", docs.gitlab.com/cli/issue/create/).
+    Same label conservatism.
 
 If the mechanism returns a URL or identifier, record it in
 `created_issue.md` along with a timestamp and the raw tool output.

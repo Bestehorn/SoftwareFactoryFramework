@@ -52,6 +52,17 @@ the file, sending nothing (UB-5, verifier refutation R8); a settings error (an u
 naming the key and the file; and ``gitlab.token_type`` in ``config/framework.local.json`` selects the credential
 header.
 
+The file options (issue #187, design.md D1, D3; AC-2.1, AC-2.4, AC-2.5, AC-3.1, AC-3.2, UB-1): ``issue create
+--title-file --description-file`` and ``issue comment --body-file`` send the text of each file, its leading byte-order
+mark and one final line end left out, in exactly the request the inline twin (``--title``, ``--description``,
+``--body``) sends with that text, which holds ``"``, ``'``, a backtick, ``$``, a backslash and inner line ends. An
+inline option given with its file option exits 2 with argparse's ``not allowed with``; a file option naming a path no
+file is at, or a file whose bytes are not UTF-8, exits 2 with standard error holding ``argument <file option>:`` and the
+path; ``issue create`` given neither ``--title`` nor ``--title-file``, and ``issue comment`` neither ``--body`` nor
+``--body-file``, exit 2 with argparse's ``one of the arguments`` naming both; none sends a request. Each file lies in
+the project and is named by a path relative to it, the working directory. The earlier ``issue create`` and ``issue
+comment`` forms are unchanged.
+
 The in-process tests write their config with ``gitlab_wrapper_fixtures.write_config`` into ``tmp_path``, the working
 directory by ``monkeypatch.chdir``: ``hostname``, ``project_id`` and ``in_progress_label`` under ``gitlab`` in
 ``config/framework.json``, ``token_type`` in ``config/framework.local.json``, the token in
@@ -2651,3 +2662,221 @@ def test_the_usage_names_the_request_forms() -> None:
         f"no line of the usage of {WRAPPER_FILE} holds {USAGE_PATH_ID_GIVEN!r} twice: the two values of a path "
         "holding id twice (issue #63 AC-9.1, design.md D2)"
     )
+
+
+# --- The file options of `issue create` and `issue comment` (issue #187, design.md D1, D3) -------------------------
+# Every option string, file name, text and argparse phrase is this file's literal, never read from the product.
+OPTION_TITLE = "--title"
+OPTION_TITLE_FILE = "--title-file"
+OPTION_DESCRIPTION = "--description"
+OPTION_DESCRIPTION_FILE = "--description-file"
+OPTION_BODY = "--body"
+OPTION_BODY_FILE = "--body-file"
+# The text of a file (design.md D1): a leading byte-order mark and one final line end are not part of it; every `"`,
+# `'`, backtick, `$`, backslash and inner line end is. The mark is built from its code point, so this file stays ASCII.
+BYTE_ORDER_MARK = chr(0xFEFF)
+CR_LF = "\r\n"
+LF = "\n"
+QUOTED_TITLE = 'Fix the "empty file" parser: it\'s `$HOME`\\cache'
+QUOTED_DESCRIPTION = 'Run `parse "$FILE"`;\r\nit\'s C:\\data\\ that fails.\nNo error is expected.'
+QUOTED_NOTE = 'Claimed: `git log` says "it\'s $REF" at C:\\repo\\.'
+QUOTED_NOTE_MARKED = QUOTED_NOTE + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+# The files a case writes in the project, the working directory, each named by a path relative to it (AC-2.6).
+TITLE_FILE = "title.txt"
+DESCRIPTION_FILE = "description.txt"
+NOTE_FILE = "note.txt"
+ABSENT_FILE = "absent.txt"  # never written
+NOT_UTF8_FILE = "latin.txt"
+# 0xE9 opens a three-byte sequence that the space cannot continue; 0xFF and 0xFE open none.
+NOT_UTF8_BYTES = b"caf\xe9 \xff\xfe"
+# argparse's own words (docs.python.org/3.9/library/argparse.html, "Mutual exclusion" and "type"): today's
+# `unrecognized arguments` and `the following arguments are required`, also exit 2, hold none of them.
+NOT_ALLOWED_WITH = "argument {second}: not allowed with argument {first}"
+ONE_OF_REQUIRED = re.compile(pattern=r"one of the arguments (?P<options>.+?) is required")
+FILE_REFUSAL = "argument {option}:"
+
+
+def file_bytes(*, text: str, mark: str = "", end: str = "") -> bytes:
+    """``text`` as a file holds it: ``mark`` before it and ``end`` after it, UTF-8 encoded."""
+    return (mark + text + end).encode(encoding=TEXT_ENCODING)
+
+
+# The title file ends in CR LF, the description file in LF, both after a byte-order mark; the note file has neither.
+PROJECT_TEXT_FILES = (
+    (TITLE_FILE, file_bytes(text=QUOTED_TITLE, mark=BYTE_ORDER_MARK, end=CR_LF)),
+    (DESCRIPTION_FILE, file_bytes(text=QUOTED_DESCRIPTION, mark=BYTE_ORDER_MARK, end=LF)),
+    (NOTE_FILE, file_bytes(text=QUOTED_NOTE)),
+    (NOT_UTF8_FILE, NOT_UTF8_BYTES),
+)
+
+
+def write_text_files(*, project: Path) -> None:
+    """Every file of ``PROJECT_TEXT_FILES`` in ``project``, written as bytes so no line end is translated."""
+    for name, data in PROJECT_TEXT_FILES:
+        (project / name).write_bytes(data=data)
+
+
+def text_pair_cases() -> List[Any]:
+    """``issue create`` and ``issue comment`` with each text inline and in its file: both forms of one verb send the
+    one request, the text exactly as written (AC-2.1, UB-1)."""
+    created = issue_record()
+    note = {FIELD_ID: NOTE_ID, FIELD_BODY: QUOTED_NOTE_MARKED, FIELD_NOTEABLE_IID: IID}
+    create = Exchange(
+        method=METHOD_POST,
+        url=issues_url(),
+        sent={FIELD_TITLE: QUOTED_TITLE, FIELD_DESCRIPTION: QUOTED_DESCRIPTION},
+        answer=created,
+    )
+    comment = Exchange(method=METHOD_POST, url=notes_url(), sent={FIELD_BODY: QUOTED_NOTE_MARKED}, answer=note)
+    forms = [
+        (
+            "issue-create-title-and-description-inline",
+            ("issue", "create", OPTION_TITLE, QUOTED_TITLE, OPTION_DESCRIPTION, QUOTED_DESCRIPTION),
+            create,
+            created,
+        ),
+        (
+            "issue-create-title-file-and-description-file",
+            ("issue", "create", OPTION_TITLE_FILE, TITLE_FILE, OPTION_DESCRIPTION_FILE, DESCRIPTION_FILE),
+            create,
+            created,
+        ),
+        ("issue-comment-body-inline", ("issue", "comment", str(IID), OPTION_BODY, QUOTED_NOTE), comment, note),
+        ("issue-comment-body-file", ("issue", "comment", str(IID), OPTION_BODY_FILE, NOTE_FILE), comment, note),
+    ]
+    return [
+        form(case_id=case_id, argv=argv, exchanges=(exchange,), printed=answer)
+        for case_id, argv, exchange, answer in forms
+    ]
+
+
+@pytest.mark.parametrize("case", text_pair_cases())
+def test_a_text_file_sends_what_its_inline_option_sends(
+    case: FormCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.1, UB-1 (design.md D1, D3): ``--title-file``, ``--description-file`` and ``--body-file`` send the text of
+    the file, its byte-order mark and final line end left out, where ``--title``, ``--description`` and ``--body``
+    send the value given; the request, the output and the exit code of the two forms are one."""
+    write_text_files(project=project)
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+
+
+def refused_usage(*, argv: Sequence[str], project: Path, fake: Any, capsys: pytest.CaptureFixture[str]) -> str:
+    """Run ``argv`` through ``main`` in ``project``, its settings and text files written; assert exit 2 and no request
+    sent, and return standard error."""
+    fixtures.write_config(root=project, config=TEMPLATE_CONFIG)
+    write_text_files(project=project)
+    code = main_exit_code(wrapper=load_wrapper(), argv=argv)
+    captured = capsys.readouterr()
+    assert code == EXIT_USAGE, f"main({list(argv)}) exits {EXIT_USAGE}, got {code}; stderr:\n{captured.err}"
+    assert fake.requests == [], "a usage error sends no request"
+    return captured.err
+
+
+def both_given_cases() -> List[Any]:
+    """Each pair's inline option, then its file option naming a readable file, so the refusal is the pair's."""
+    create = ("issue", "create")
+    comment = ("issue", "comment", str(IID))
+    cases = [
+        (
+            "issue-create-title",
+            (*create, OPTION_TITLE, QUOTED_TITLE, OPTION_TITLE_FILE, TITLE_FILE),
+            OPTION_TITLE,
+            OPTION_TITLE_FILE,
+        ),
+        (
+            "issue-create-description",
+            (
+                *create,
+                OPTION_TITLE,
+                QUOTED_TITLE,
+                OPTION_DESCRIPTION,
+                QUOTED_DESCRIPTION,
+                OPTION_DESCRIPTION_FILE,
+                DESCRIPTION_FILE,
+            ),
+            OPTION_DESCRIPTION,
+            OPTION_DESCRIPTION_FILE,
+        ),
+        (
+            "issue-comment-body",
+            (*comment, OPTION_BODY, QUOTED_NOTE, OPTION_BODY_FILE, NOTE_FILE),
+            OPTION_BODY,
+            OPTION_BODY_FILE,
+        ),
+    ]
+    return [pytest.param(argv, first, second, id=case_id) for case_id, argv, first, second in cases]
+
+
+@pytest.mark.parametrize(("argv", "first", "second"), both_given_cases())
+def test_an_inline_option_with_its_file_option_is_a_usage_error(
+    argv: Tuple[str, ...],
+    first: str,
+    second: str,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-2.4 (design.md D1): argparse refuses the second option of a pair given with the first, naming both; exit 2,
+    nothing sent."""
+    err = refused_usage(argv=argv, project=project, fake=fake_gitlab, capsys=capsys)
+    expected = NOT_ALLOWED_WITH.format(second=second, first=first)
+    assert expected in err, f"argparse refuses the pair with {expected!r}:\n{err}"
+
+
+def unreadable_file_cases() -> List[Any]:
+    """Each file option naming a path no file is at, and a file whose bytes are not UTF-8; the title file alone is the
+    title of ``issue create``."""
+    options = [
+        ("title-file", ("issue", "create"), OPTION_TITLE_FILE),
+        ("description-file", ("issue", "create", OPTION_TITLE, QUOTED_TITLE), OPTION_DESCRIPTION_FILE),
+        ("body-file", ("issue", "comment", str(IID)), OPTION_BODY_FILE),
+    ]
+    files = [("missing", ABSENT_FILE), ("not-utf8", NOT_UTF8_FILE)]
+    return [
+        pytest.param((*verb, option, path), option, path, id=f"{case_id}-{kind}")
+        for case_id, verb, option in options
+        for kind, path in files
+    ]
+
+
+@pytest.mark.parametrize(("argv", "option", "path"), unreadable_file_cases())
+def test_an_unreadable_text_file_is_a_usage_error_naming_the_option_and_the_path(
+    argv: Tuple[str, ...],
+    option: str,
+    path: str,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-3.1, AC-3.2 (design.md D1): argparse refuses the file through the option's ``type``, exits 2 with standard
+    error naming the option and the path, and nothing is sent."""
+    err = refused_usage(argv=argv, project=project, fake=fake_gitlab, capsys=capsys)
+    assert FILE_REFUSAL.format(option=option) in err, f"the usage error names {option}:\n{err}"
+    assert path in err, f"the usage error names the path {path!r}:\n{err}"
+
+
+@pytest.mark.parametrize(
+    ("argv", "options"),
+    [
+        pytest.param(
+            ("issue", "create", OPTION_DESCRIPTION, QUOTED_DESCRIPTION),
+            (OPTION_TITLE, OPTION_TITLE_FILE),
+            id="issue-create-no-title",
+        ),
+        pytest.param(("issue", "comment", str(IID)), (OPTION_BODY, OPTION_BODY_FILE), id="issue-comment-no-body"),
+    ],
+)
+def test_a_required_pair_given_neither_is_a_usage_error_naming_both(
+    argv: Tuple[str, ...],
+    options: Tuple[str, ...],
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-2.5 (design.md D1, D3): the title of ``issue create`` and the body of ``issue comment`` are required as
+    exactly one of the inline option and its file option; given neither, argparse exits 2 naming both, nothing sent."""
+    err = refused_usage(argv=argv, project=project, fake=fake_gitlab, capsys=capsys)
+    match = ONE_OF_REQUIRED.search(string=err)
+    assert match is not None, f"the usage error is argparse's 'one of the arguments ... is required':\n{err}"
+    assert sorted(match.group("options").split()) == sorted(options), f"the usage error names {list(options)}:\n{err}"

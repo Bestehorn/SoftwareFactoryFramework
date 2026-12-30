@@ -153,8 +153,10 @@ in `issue_actions.md`:
      spelling on the GitHub and the GitLab wrapper, matches titles,
      bodies and comments and prints each hit's `state`; exit 10 is no
      hit, and a non-empty `cut` means narrow the terms or raise
-     `--limit`. An open issue covering it → treat as class A and comment
-     there. A recently closed issue covering a defect that is back →
+     `--limit`. A phrase goes in `--phrase '<words>'`, repeatable,
+     beside or instead of the terms, never with a `"` inside an
+     argument (`.claude/docs/wrapper-text.md`). An open issue covering
+     it → treat as class A and comment there. A recently closed issue covering a defect that is back →
      file as a regression referencing that issue.
 
 Zero class-B/class-C filings is a valid and expected outcome of a run.

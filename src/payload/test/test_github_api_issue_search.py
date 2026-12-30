@@ -10,8 +10,9 @@ the fixture project (``enter_project``: the fixture token, an ``origin`` naming 
 and is judged on:
 
 - its exit code, one of the exit table's 0, 1, 2 and 10 (no 5: AC-2.7);
-- its standard output exactly: nothing, or D8's document ``{"hits": [...], "cut": [...]}`` as ``_common.print_json``
-  writes it (two-space indent), each hit's keys in D8's order with D8's nulls;
+- its standard output exactly: nothing, or D8's document ``{"query": ..., "hits": [...], "cut": [...]}`` as
+  ``_common.print_json`` writes it (two-space indent), ``query`` first (issue #187 design D6), each hit's keys in D8's
+  order with D8's nulls;
 - every request the host received, in order: its method, its scheme, host, port and path, its query as ``parse_qs``
   decodes it (the order of two distinct query names aside, which no record fixes), and the ``Accept`` and
   ``X-GitHub-Api-Version`` it carried (``RecordedRequest.header``); and every request routed
@@ -54,6 +55,18 @@ match and as a holder printed once, in first-naming order), its ``comment_url`` 
 no letter or digit (one ``fragment`` null), keeps the item hit; UB-4: an item the filters drop reads no comments.
 Before issue #159's change the item hit printed and no ``issues/list-comments`` was sent, so the AC-1, AC-2, UB-2 and
 UB-3 rows fail on an assertion and the UB-4 row passes.
+
+Issue #187's rows (``.claude/specs/issue-187-quote-safe-text-channels/``, design.md D6 and D7), each named by its first
+#187 criterion, run by tests of their own: every expected document holds ``query`` first, the search text the wrapper
+built (AC-4.1, AC-4.3; UB-3 for every row above, a ``QUERY``-only request unchanged); ``--phrase`` sends the phrase
+enclosed in ``"`` as one term of ``q``, after the free query and in the order given, from an argv holding no ``"``
+(AC-1.1 to AC-1.3, AC-1.5); ``--query-file`` sends the text of a file the row writes in the project (AC-2.1); a phrase
+holding ``"`` or not searchable exits 2 with no request and nothing printed, standard error holding argparse's
+``argument --phrase:`` (AC-1.4); and ``USAGE_REFUSALS`` holds no source and ``QUERY`` with a ``--query-file`` naming a
+file of a searchable query, which every refusal row writes (AC-2.4, AC-2.5). Before issue #187's change argparse
+refuses ``--query-file`` and ``--phrase`` and the document holds no ``query``, so every row with a document and the
+phrase refusals fail on an assertion and the ``USAGE_REFUSALS`` additions pass. The usage-entry test names both new
+options.
 
 Every vocabulary name, option string, query, header value and expected document is this module's own literal, never
 read from the module under test; D9's docstring test alone reads the verb's option strings from the entry script's
@@ -144,6 +157,16 @@ ISSUE_159_UB_1 = "#159 UB-1"
 ISSUE_159_UB_2 = "#159 UB-2"
 ISSUE_159_UB_3 = "#159 UB-3"
 ISSUE_159_UB_4 = "#159 UB-4"
+#: Issue #187's criteria (``.claude/specs/issue-187-quote-safe-text-channels/requirements.md``): each of its rows names
+#: one first.
+ISSUE_187_AC_1_1 = "#187 AC-1.1"
+ISSUE_187_AC_1_2 = "#187 AC-1.2"
+ISSUE_187_AC_1_3 = "#187 AC-1.3"
+ISSUE_187_AC_1_4 = "#187 AC-1.4"
+ISSUE_187_AC_1_5 = "#187 AC-1.5"
+ISSUE_187_AC_2_1 = "#187 AC-2.1"
+ISSUE_187_AC_4_1 = "#187 AC-4.1"
+ISSUE_187_AC_4_3 = "#187 AC-4.3"
 
 # The verb (D1) and its arguments (D3).
 ISSUE = "issue"
@@ -155,11 +178,19 @@ OPTION_AUTHOR = "--author"
 OPTION_CREATED_FROM = "--created-from"
 OPTION_CREATED_TO = "--created-to"
 OPTION_LIMIT = "--limit"
+#: Issue #187's options (design D6): the free query read from a file, and a phrase, repeatable.
+OPTION_QUERY_FILE = "--query-file"
+OPTION_PHRASE = "--phrase"
+ISSUE_187_OPTIONS = (OPTION_QUERY_FILE, OPTION_PHRASE)
 KIND_ISSUE = "issue"
 KIND_PR = "pr"
 KIND_COMMIT = "commit"
 #: argparse's own help option, which D9's usage entry need not name.
 HELP_OPTIONS = frozenset({"-h", "--help"})
+#: argparse's words naming the option a refusal is about (issue #187 AC-1.4).
+PHRASE_REFUSAL = f"argument {OPTION_PHRASE}:"
+#: An ANSI control sequence, removed from standard error before it is searched (Python 3.14 may colour argparse's).
+ANSI_SEQUENCE = re.compile(pattern=r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 # The exit table as the search verb uses it (requirements.md glossary; D2): no 5.
 EXIT_OK = 0
@@ -168,7 +199,8 @@ EXIT_USAGE = 2
 EXIT_NO_HIT = 10
 EXIT_TABLE = (EXIT_OK, EXIT_HOST_FAILURE, EXIT_USAGE, EXIT_NO_HIT)
 
-# D8's document and hit keys, in D8's order, and its values.
+# D8's document and hit keys, in D8's order, issue #187's ``query`` first (design D6), and its values.
+KEY_QUERY = "query"
 KEY_HITS = "hits"
 KEY_CUT = "cut"
 KEY_KIND = "kind"
@@ -180,7 +212,7 @@ KEY_URL = "url"
 KEY_MATCHED = "matched"
 KEY_COMMENT_ID = "comment_id"
 KEY_COMMENT_URL = "comment_url"
-DOCUMENT_KEYS = (KEY_HITS, KEY_CUT)
+DOCUMENT_KEYS = (KEY_QUERY, KEY_HITS, KEY_CUT)
 HIT_KEYS = (
     KEY_KIND,
     KEY_NUMBER,
@@ -264,6 +296,26 @@ NEEDLE = "needle"
 Q_ISSUES = "needle repo:o/r is:issue"
 Q_PULLS = "needle repo:o/r is:pull-request"
 Q_COMMITS = "needle repo:o/r"
+
+# Issue #187 (design D6, D7): two phrases as given, each as ``q`` quotes it, and D4's ``q`` of each search, written out.
+PHRASE = "forge intact"
+OTHER_PHRASE = "quote safe"
+PHRASE_TERM = '"forge intact"'
+Q_PHRASE_ISSUES = '"forge intact" repo:o/r is:issue'
+Q_PHRASE_PULLS = '"forge intact" repo:o/r is:pull-request'
+NEEDLE_AND_PHRASES = 'needle "forge intact" "quote safe"'
+Q_NEEDLE_AND_PHRASES_ISSUES = 'needle "forge intact" "quote safe" repo:o/r is:issue'
+#: A query file in the project: a quoted term and a word, then the line end the reader drops (design D1).
+QUERY_FILE = "query.txt"
+QUERY_FILE_TEXT = '"forge intact" needle'
+QUERY_FILE_ENCODING = "utf-8"
+QUERY_FILE_LINE_END = "\n"
+QUERY_FILES: Tuple[Tuple[str, bytes], ...] = (
+    (QUERY_FILE, f"{QUERY_FILE_TEXT}{QUERY_FILE_LINE_END}".encode(encoding=QUERY_FILE_ENCODING)),
+)
+Q_QUERY_FILE_ISSUES = '"forge intact" needle repo:o/r is:issue'
+#: The character a phrase may not hold (design D6).
+PHRASE_QUOTE = '"'
 
 #: An error answer of a search page: GitHub's 422.
 SEARCH_FAILED = fx.error_reply(status=422, message="Validation Failed")
@@ -481,9 +533,12 @@ def commit_hit(*, commit: Mapping[str, Any], title: str) -> Dict[str, Any]:
     }
 
 
-def document_of(*, hits: Sequence[Mapping[str, Any]] = (), cut: Sequence[str] = ()) -> Dict[str, Any]:
-    """D8's document: the printed hits, then the cut."""
-    return {KEY_HITS: [dict(hit) for hit in hits], KEY_CUT: list(cut)}
+def document_of(
+    *, query: str = NEEDLE, hits: Sequence[Mapping[str, Any]] = (), cut: Sequence[str] = ()
+) -> Dict[str, Any]:
+    """D8's document: issue #187's ``query`` first, the search text the wrapper built (design D6), then the printed
+    hits, then the cut."""
+    return {KEY_QUERY: query, KEY_HITS: [dict(hit) for hit in hits], KEY_CUT: list(cut)}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -729,8 +784,9 @@ def comments_of(*, item: Mapping[str, Any], pages: Sequence[Sequence[Mapping[str
 
 @dataclass(frozen=True)
 class SearchCase:
-    """One row: ``argv`` run through ``main`` against a fake host holding ``routes``; it exits ``exit_code``, writes
-    ``document`` (``None``: nothing) to standard output, and sends exactly ``sent``, in order. ``criteria`` are the
+    """One row: ``argv`` run through ``main`` against a fake host holding ``routes``, in a project holding ``files``
+    (each a name and its bytes); it exits ``exit_code``, writes ``document`` (``None``: nothing) to standard output,
+    writes each of ``stderr_holds`` to standard error, and sends exactly ``sent``, in order. ``criteria`` are the
     criteria the row proves, the first one naming it."""
 
     name: str
@@ -740,6 +796,8 @@ class SearchCase:
     document: Optional[Mapping[str, Any]]
     routes: Tuple[Any, ...]
     sent: Tuple[Sent, ...]
+    files: Tuple[Tuple[str, bytes], ...] = ()
+    stderr_holds: Tuple[str, ...] = ()
 
     @property
     def stdout(self) -> str:
@@ -761,6 +819,8 @@ def search_case(
     document: Optional[Mapping[str, Any]] = None,
     routes: Sequence[Any] = (),
     sent: Sequence[Sent] = (),
+    files: Sequence[Tuple[str, bytes]] = (),
+    stderr_holds: Sequence[str] = (),
 ) -> SearchCase:
     """A row of ``issue search <arguments>`` named ``<first criterion>/exit-<code>/<slug>``."""
     return SearchCase(
@@ -771,6 +831,8 @@ def search_case(
         document=document,
         routes=tuple(routes),
         sent=tuple(sent),
+        files=tuple(files),
+        stderr_holds=tuple(stderr_holds),
     )
 
 
@@ -1213,13 +1275,19 @@ USAGE_REFUSALS: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("an-author-with-the-commit-kind", (NEEDLE, OPTION_KIND, KIND_COMMIT, OPTION_AUTHOR, AUTHOR_LOGIN)),
     ("a-created-from-with-the-commit-kind", (NEEDLE, OPTION_KIND, KIND_COMMIT, OPTION_CREATED_FROM, CREATED_FROM_DATE)),
     ("a-created-to-with-the-commit-kind", (NEEDLE, OPTION_KIND, KIND_COMMIT, OPTION_CREATED_TO, CREATED_TO_DATE)),
+    # Issue #187 AC-2.4, AC-2.5 (design D6): no `QUERY`, `--query-file` or `--phrase`; and `QUERY` with a
+    # `--query-file` naming a file of a searchable query, which every refusal row writes, so the pair is refused and
+    # not the file.
+    ("no-query-query-file-or-phrase", ()),
+    ("a-query-and-a-query-file", (NEEDLE, OPTION_QUERY_FILE, QUERY_FILE)),
 )
 
 
 def _refusal_cases() -> Tuple[SearchCase, ...]:
-    """AC-2.5 (D3): a malformed argument sends nothing, prints nothing and exits 2."""
+    """AC-2.5 (D3): a malformed argument sends nothing, prints nothing and exits 2; each row runs in a project holding
+    ``QUERY_FILES``."""
     return tuple(
-        search_case(criteria=(AC_2_5,), slug=slug, arguments=arguments, exit_code=EXIT_USAGE)
+        search_case(criteria=(AC_2_5,), slug=slug, arguments=arguments, exit_code=EXIT_USAGE, files=QUERY_FILES)
         for slug, arguments in USAGE_REFUSALS
     )
 
@@ -1754,7 +1822,7 @@ def _quoted_case(
         slug=slug,
         arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE),
         exit_code=EXIT_OK,
-        document=document_of(hits=hits),
+        document=document_of(query=QUOTED_QUERY, hits=hits),
         routes=(*issues.routes(), *comments.routes(), *unread),
         sent=(*issues.sent(pages=1), *comments.sent()),
     )
@@ -1872,7 +1940,7 @@ def _dropped_comment_cases() -> Tuple[SearchCase, ...]:
             slug="a-dropped-item-reads-no-comments",
             arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE, OPTION_LABEL, LABEL_SPACED),
             exit_code=EXIT_NO_HIT,
-            document=document_of(),
+            document=document_of(query=QUOTED_QUERY),
             routes=(*issues.routes(), *comments.routes()),
             sent=issues.sent(pages=1),
         ),
@@ -1887,6 +1955,106 @@ def _quoted_cases() -> Tuple[SearchCase, ...]:
         *_comment_read_failure_cases(),
         *_dropped_comment_cases(),
     )
+
+
+# Issue #187: the items its rows answer.
+PHRASE_ISSUE = issue_item(number=101, title="The forge keeps the text intact")
+PHRASE_PULL = pull_item(number=102, title="Keep the forge text intact")
+QUERY_FILE_ISSUE = issue_item(number=103, title="A query read from a file")
+
+
+def _phrase_cases() -> Tuple[SearchCase, ...]:
+    """Issue #187 AC-1.1 to AC-1.3, AC-1.5, AC-4.1, AC-4.3 (design D6, D7): ``--phrase`` sends the phrase enclosed in
+    ``"`` as one term of ``q``, alone or after the free query, each phrase in the order given, from an argv holding no
+    ``"``; the document's ``query`` is the search text, on exit 0 and exit 10."""
+    issues = item_search(q=Q_PHRASE_ISSUES, pages=(page_of(items=(PHRASE_ISSUE,)),))
+    pulls = item_search(q=Q_PHRASE_PULLS, pages=(page_of(items=(PHRASE_PULL,)),))
+    both_phrases = item_search(q=Q_NEEDLE_AND_PHRASES_ISSUES, pages=(page_of(items=(PHRASE_ISSUE,)),))
+    no_hit = item_search(q=Q_PHRASE_ISSUES, pages=(page_of(),))
+    return (
+        search_case(
+            criteria=(ISSUE_187_AC_1_1, ISSUE_187_AC_1_5, ISSUE_187_AC_4_1),
+            slug="a-phrase-is-sent-as-one-quoted-term",
+            arguments=(OPTION_PHRASE, PHRASE, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_OK,
+            document=document_of(query=PHRASE_TERM, hits=(item_hit(item=PHRASE_ISSUE, kind=KIND_ISSUE),)),
+            routes=issues.routes(),
+            sent=issues.sent(pages=1),
+        ),
+        search_case(
+            criteria=(ISSUE_187_AC_1_3, ISSUE_187_AC_1_1, ISSUE_187_AC_1_5, ISSUE_187_AC_4_1),
+            slug="a-phrase-alone-searches-issues-and-pull-requests",
+            arguments=(OPTION_PHRASE, PHRASE),
+            exit_code=EXIT_OK,
+            document=document_of(
+                query=PHRASE_TERM,
+                hits=(item_hit(item=PHRASE_ISSUE, kind=KIND_ISSUE), item_hit(item=PHRASE_PULL, kind=KIND_PR)),
+            ),
+            routes=(*issues.routes(), *pulls.routes()),
+            sent=(*issues.sent(pages=1), *pulls.sent(pages=1)),
+        ),
+        search_case(
+            criteria=(ISSUE_187_AC_1_2, ISSUE_187_AC_1_3, ISSUE_187_AC_1_5, ISSUE_187_AC_4_1),
+            slug="a-query-then-each-phrase-in-the-order-given",
+            arguments=(NEEDLE, OPTION_PHRASE, PHRASE, OPTION_PHRASE, OTHER_PHRASE, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_OK,
+            document=document_of(query=NEEDLE_AND_PHRASES, hits=(item_hit(item=PHRASE_ISSUE, kind=KIND_ISSUE),)),
+            routes=both_phrases.routes(),
+            sent=both_phrases.sent(pages=1),
+        ),
+        search_case(
+            criteria=(ISSUE_187_AC_4_3, ISSUE_187_AC_1_1, ISSUE_187_AC_1_5),
+            slug="a-phrase-with-no-hit-prints-its-query",
+            arguments=(OPTION_PHRASE, PHRASE, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_NO_HIT,
+            document=document_of(query=PHRASE_TERM),
+            routes=no_hit.routes(),
+            sent=no_hit.sent(pages=1),
+        ),
+    )
+
+
+def _query_file_cases() -> Tuple[SearchCase, ...]:
+    """Issue #187 AC-2.1, AC-4.1 (design D1, D6): ``--query-file`` sends the text of the file, quotes included and its
+    final line end dropped, wherever ``QUERY`` would be sent, and the document's ``query`` is that text."""
+    issues = item_search(q=Q_QUERY_FILE_ISSUES, pages=(page_of(items=(QUERY_FILE_ISSUE,)),))
+    return (
+        search_case(
+            criteria=(ISSUE_187_AC_2_1, ISSUE_187_AC_4_1),
+            slug="a-query-file-sends-its-text",
+            arguments=(OPTION_QUERY_FILE, QUERY_FILE, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_OK,
+            document=document_of(query=QUERY_FILE_TEXT, hits=(item_hit(item=QUERY_FILE_ISSUE, kind=KIND_ISSUE),)),
+            routes=issues.routes(),
+            sent=issues.sent(pages=1),
+            files=QUERY_FILES,
+        ),
+    )
+
+
+def _phrase_refusal_cases() -> Tuple[SearchCase, ...]:
+    """Issue #187 AC-1.4 (design D6): a phrase holding ``"``, or not searchable, sends nothing, prints nothing and
+    exits 2, standard error naming ``--phrase`` in argparse's own words."""
+    refused = (
+        ("a-phrase-holding-a-quote", (OPTION_PHRASE, 'forge "intact"')),
+        ("a-phrase-quoted-whole", (NEEDLE, OPTION_PHRASE, PHRASE_TERM)),
+        ("a-phrase-of-one-character", (OPTION_PHRASE, " a ")),
+    )
+    return tuple(
+        search_case(
+            criteria=(ISSUE_187_AC_1_4,),
+            slug=slug,
+            arguments=arguments,
+            exit_code=EXIT_USAGE,
+            stderr_holds=(PHRASE_REFUSAL,),
+        )
+        for slug, arguments in refused
+    )
+
+
+def _issue_187_cases() -> Tuple[SearchCase, ...]:
+    """Issue #187's rows: a phrase, a query file, and a phrase refused."""
+    return (*_phrase_cases(), *_query_file_cases(), *_phrase_refusal_cases())
 
 
 #: Every row of this suite, each run through ``main`` on the fake host.
@@ -1905,6 +2073,7 @@ SEARCH_CASES: Tuple[SearchCase, ...] = (
     *_incomplete_cases(),
     *_commit_cases(),
     *_quoted_cases(),
+    *_issue_187_cases(),
 )
 
 
@@ -1940,8 +2109,11 @@ def run_case(
     *, case: SearchCase, root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> Ran:
     """Run ``case.argv`` through the product entry script's ``main(argv=...)`` in the fixture project under ``root``,
-    against a fresh fake host holding ``case.routes``; a ``SystemExit`` gives its code."""
+    the working directory, holding ``case.files``, against a fresh fake host holding ``case.routes``; a
+    ``SystemExit`` gives its code."""
     host = fx.enter_project(project=fx.PROJECT, root=root, monkeypatch=monkeypatch, routes=case.routes)
+    for name, data in case.files:
+        (root / name).write_bytes(data=data)
     wrapper = fx.load_script(path=fx.PRODUCT_SCRIPT, name=fx.PRODUCT_MODULE, monkeypatch=monkeypatch)
     try:
         exit_code = wrapper.main(argv=list(case.argv))
@@ -1969,6 +2141,8 @@ def _output_difference(*, case: SearchCase, stdout: str) -> str:
         return f"{case.name}: the standard output is no JSON document: {stdout[:EXCERPT]!r}"
     if not isinstance(printed, dict) or tuple(printed) != DOCUMENT_KEYS:
         return f"{case.name}: the document is {stdout[:EXCERPT]!r}, not an object of the keys {list(DOCUMENT_KEYS)}"
+    if printed[KEY_QUERY] != case.document[KEY_QUERY]:
+        return f"{case.name}: the query is {printed[KEY_QUERY]!r}, not {case.document[KEY_QUERY]!r}"
     if printed[KEY_CUT] != case.document[KEY_CUT]:
         return f"{case.name}: the cut is {printed[KEY_CUT]!r}, not {case.document[KEY_CUT]!r}"
     if printed[KEY_HITS] != case.document[KEY_HITS]:
@@ -1977,14 +2151,18 @@ def _output_difference(*, case: SearchCase, stdout: str) -> str:
 
 
 def judge(*, case: SearchCase, root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> Ran:
-    """Run ``case`` (``run_case``) and fail unless it exits ``case.exit_code``, a code of the exit table, writes
-    ``case.stdout`` exactly, sends exactly ``case.sent`` in order, and every request was routed."""
+    """Run ``case`` (``run_case``) and fail unless it exits ``case.exit_code``, a code of the exit table, writes each
+    of ``case.stderr_holds`` to standard error, writes ``case.stdout`` exactly, sends exactly ``case.sent`` in order,
+    and every request was routed."""
     ran = run_case(case=case, root=root, monkeypatch=monkeypatch, capsys=capsys)
     assert ran.exit_code == case.exit_code, (
         f"{case.name}: exit {ran.exit_code}, not {case.exit_code}; stdout {ran.stdout[:EXCERPT]!r}; "
         f"stderr {ran.stderr[:EXCERPT]!r}"
     )
     assert ran.exit_code in EXIT_TABLE, f"{case.name}: exit {ran.exit_code} is outside the exit table {EXIT_TABLE}"
+    stderr = ANSI_SEQUENCE.sub(repl="", string=ran.stderr)
+    unwritten = [text for text in case.stderr_holds if text not in stderr]
+    assert unwritten == [], f"{case.name}: standard error does not hold {unwritten}: {stderr[:EXCERPT]!r}"
     written_as_expected = ran.stdout == case.stdout  # compared outside the assert: a 1,000-hit diff is never built
     assert written_as_expected, _output_difference(case=case, stdout=ran.stdout)
     sent = recorded(requests=ran.requests)
@@ -2041,7 +2219,8 @@ def test_the_filters_narrow_the_query_and_every_answered_item(
 def test_every_hit_holds_d8s_keys_and_d7s_state(
     case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """AC-2.2 (D7, D8): the document is ``hits`` then ``cut``; every hit holds D8's nine keys in D8's order, with
+    """AC-2.2 (D7, D8): the document is ``query`` (issue #187 design D6), ``hits``, then ``cut``; every hit holds D8's
+    nine keys in D8's order, with
     D8's nulls for its type; an item's state is D7's: an open issue or PR ``open``, a closed issue or unmerged PR
     ``closed``, a closed PR with ``pull_request.merged_at`` set ``merged``."""
     ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
@@ -2056,7 +2235,7 @@ def test_a_hit_exits_0_and_no_hit_exits_10(
     case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """AC-2.3, AC-2.4 (D6 step 5, D8): every request answered, at least one hit printed exits 0; none exits 10 with
-    exactly ``{"hits": [], "cut": []}``."""
+    exactly ``{"query": "needle", "hits": [], "cut": []}`` (issue #187 AC-4.3)."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -2131,6 +2310,55 @@ def test_the_commit_search(
     """AC-4.1, AC-4.2 (D4): ``--kind commit`` sends ``search/commits`` with ``q`` ``needle repo:o/r``, ``per_page=100``
     and ``Accept: application/vnd.github+json``; every page is read up to the extra hit; each answered commit gives one
     hit, its ``sha``, the first line of its message as ``title``, its ``html_url`` and ``matched`` ``message``."""
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+
+
+@pytest.mark.parametrize(
+    argnames="case",
+    argvalues=rows_of(criteria=(ISSUE_187_AC_1_1, ISSUE_187_AC_1_2, ISSUE_187_AC_1_3, ISSUE_187_AC_1_5)),
+    ids=case_name,
+)
+def test_a_phrase_is_sent_as_one_quoted_term_of_q(
+    case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-1.1 to AC-1.3, AC-1.5 (design D6, D7): ``--phrase TEXT`` sends ``"TEXT"`` as one term of ``q``,
+    after the free query when one is given and each phrase in the order given, from an argv no element of which holds
+    ``"``: the wrapper writes the quotes."""
+    quoted = [argument for argument in case.argv if PHRASE_QUOTE in argument]
+    assert quoted == [], f"{case.name}: the argv holds {PHRASE_QUOTE} in {quoted}"
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=rows_of(criteria=(ISSUE_187_AC_2_1,)), ids=case_name)
+def test_a_query_file_sends_its_text(
+    case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-2.1 (design D1, D6): ``--query-file PATH``, relative to the working directory, sends the text of
+    the file, its quotes kept and its final line end dropped, where ``QUERY`` would be sent."""
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+
+
+@pytest.mark.parametrize(
+    argnames="case", argvalues=rows_of(criteria=(ISSUE_187_AC_4_1, ISSUE_187_AC_4_3)), ids=case_name
+)
+def test_the_document_shows_the_query_searched(
+    case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-4.1, AC-4.3 (design D6): the document's first key is ``query``, the search text the wrapper built
+    from its arguments, on exit 0 and on exit 10."""
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+    printed = json.loads(s=ran.stdout)
+    assert case.document is not None, f"{case.name}: a row of AC-4.1 or AC-4.3 expects a document"
+    assert list(printed)[:1] == [KEY_QUERY], f"{case.name}: the document's keys are {list(printed)}"
+    assert printed[KEY_QUERY] == case.document[KEY_QUERY], f"{case.name}: the query is {printed[KEY_QUERY]!r}"
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=rows_of(criteria=(ISSUE_187_AC_1_4,)), ids=case_name)
+def test_a_phrase_refused_sends_nothing_and_names_phrase(
+    case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-1.4 (design D6): a phrase holding ``"``, or one shorter than two characters once stripped, sends
+    no request, prints nothing and exits 2, standard error holding ``argument --phrase:``."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -2213,7 +2441,8 @@ def test_the_usage_entry_names_the_options_the_exit_codes_and_the_forge_rules(mo
     """AC-7.3, AC-7.4 (D9): the entry script's parser holds ``issue search`` and its docstring a usage line naming
     ``issue search``; that entry (from its usage line to the next) names every option string of the verb's parser but
     ``-h`` and ``--help``, the exit codes ``0 hits printed, 1 host failure, 2 usage, 10 no hit``, and the four
-    statements that each forge matches by its own rules."""
+    statements that each forge matches by its own rules. Issue #187 (design D9): the verb's parser offers
+    ``--query-file`` and ``--phrase``, so the entry names them."""
     wrapper = fx.load_script(path=fx.PRODUCT_SCRIPT, name=fx.PRODUCT_MODULE, monkeypatch=monkeypatch)
     usage = wrapper.__doc__
     assert isinstance(usage, str), f"{fx.PRODUCT_SCRIPT} has no module docstring"
@@ -2224,6 +2453,8 @@ def test_the_usage_entry_names_the_options_the_exit_codes_and_the_forge_rules(mo
     entries = _usage_entries(usage=usage)
     assert entries, f"no usage line of {fx.PRODUCT_SCRIPT} names `{ISSUE} {VERB_SEARCH}`"
     options = _option_strings(parser=verb)
+    absent = [option for option in ISSUE_187_OPTIONS if option not in options]
+    assert absent == [], f"the `{ISSUE} {VERB_SEARCH}` parser of {fx.PRODUCT_SCRIPT} offers no {absent} (issue #187)"
     for entry in entries:
         prose = _prose_of(entry=entry)
         missing = [option for option in options if not _names_option(text=prose, option=option)]

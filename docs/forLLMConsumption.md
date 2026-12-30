@@ -23,7 +23,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 
 ## Layout
 - `prompts/` — `setup-claude.txt`, `setup-kiro.txt`, `update.txt` (what an operator pastes; also the specification).
-- `clients/common/` — prose more than one client uses (spec-workflow phases, `delivery.md`, `review-contract.md`).
+- `clients/common/` — prose more than one client uses (spec-workflow phases, `delivery.md`, `review-contract.md`,
+  `wrapper-text.md`: how free text holding quotes reaches a wrapper, cited by every text that passes such text).
 - `clients/claude/`, `clients/kiro/` — per-client assets, laid out like a project's `.claude/` and `.kiro/`.
 - `src/hooks/` — the agent hook runtime (dispatcher `hooks.py`, `hooklib.py`, discovered `gate_*.py`) and its suite.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
@@ -75,11 +76,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   lines a regular expression matches, with their job and step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and
   `--max-bytes`), each printing one JSON document; their
   parser, vocabulary and documents are `commands/_ci_contract.py`, byte-identical in `github_api/` and `gitlab_api/`,
-  so both wrappers take the same arguments and print the same documents. `issue search QUERY`
-  (`commands/_issue_search.py`) prints the issues and PRs, open and closed, whose title, body or comments match (with
-  `--kind commit`, the default branch's commit messages), narrowed by `--label`, `--author` and the created range, at
-  most `--limit`; exit 10 is no hit; its parser and document are `commands/_search_contract.py`, byte-identical in both
-  packages. Installed here since v2026.11.26:
+  so both wrappers take the same arguments and print the same documents. `issue search [QUERY] [--query-file PATH]
+  [--phrase TEXT ...]` (`commands/_issue_search.py`) prints the issues and PRs, open and closed, whose title, body or
+  comments match (with `--kind commit`, the default branch's commit messages), narrowed by `--label`, `--author` and the
+  created range, at most `--limit`; `--query-file` reads the free query from a file, and each `--phrase` is sent
+  enclosed in `"` after it, so a phrase search puts no `"` in argv; the document's `query` is the search text sent;
+  exit 10 is no hit; its parser and document are `commands/_search_contract.py`, byte-identical in both packages.
+  Installed here since v2026.11.26:
   `scripts/github_wrapper.py` is the product wrapper of the release `.claude/FRAMEWORK_COMMIT` pins (`CLAUDE.md` "This
   project").
 - `src/payload/scripts/gitlab_api/` — the package of the product GitLab wrapper, copied with its entry script
@@ -115,6 +118,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   authorship; each `registry.send` appends it to the body of every comment write (`registry.py`
   `COMMENT_WRITE_OPERATIONS`, reached by `comment-issue`, `issue comment` and `call`), and the merge steward appends its
   own copy (`merge_steward.py` `COMMENT_MARKER`) to every comment it posts.
+- The text reader: `text_file.py`, byte-identical in `github_api/` and `gitlab_api/`, holds `read_text_file`, which
+  reads the file option beside every inline free-text option (`--title-file` beside `--title`, `call`'s
+  `--raw-field-file` and `--field-file` beside `-f` and `-F`, `--query-file` beside `QUERY`): the file's UTF-8 text,
+  its byte-order mark and one final line end dropped, an unreadable or non-UTF-8 file exit 2 naming the option and the
+  path; `add_text_pair` makes an inline option and its file option one mutually exclusive pair. The merge steward
+  keeps its own copy (`merge_steward.py` `read_reason_file`, behind `dequeue-pr --reason-file`). The rule agents
+  follow is `clients/common/docs/wrapper-text.md`.
 - The claim label: `claim_label.py`, byte-identical in `github_api/` and `gitlab_api/`, names the repository or project
   label `sff-claim-<N>` (never applied to an issue; description `host=<h> run=<r>`) whose atomic create is the arbiter
   of a claim: `start-issue` / `issue start` take it with `--host` (default the machine name) and `--run-id`, refuse
@@ -122,6 +132,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   retires only host H's claim); `claim-check` counts it and the merge steward deletes it before releasing a claim.
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
+- `docs/releasing.md` — cutting a framework release with `scripts/framework_release.py` (`notes`, `publish`) and
+  `.github/workflows/release.yml`.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,
   `test_session_title.py` (every main-session agent and command keeps its desktop title `<subject> · <activity>` by
   `clients/claude/docs/session-title.md`: tool allowlisted, rule present),
@@ -165,6 +177,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `python scripts/run_tests.py --workers 1 test/forge_gitlab`. Token in `credentials/gitlab-sff-testing-pat.txt`
   (setup: `docs/forge-suite.md`). In CI the `forge-gitlab` job runs beside `verify` and `forge` with the secret
   `SFF_GITLAB_TEST_TOKEN`; `report` fails unless it succeeded. <!-- pragma: allowlist secret -->
+- The client-contract suite `test/client_contract/`: live checks of what the fleet-keeper design assumes of headless
+  `claude -p` sessions (#99), each scenario in its own installed `sff-test-*` clone. Modules `contract_*.py`, collected
+  only by its own `pytest.ini`, run by `python scripts/run_tests.py --workers 1 test/client_contract` in the
+  `client-contract` workflow on the dev CodeBuild runner after `runner_probe.py`; verdicts are `CONTRACT-VERDICT` log
+  lines, results in `docs/reports/fleet-keeper-design-2026-12-04.md` §6.
 - The installer's end-to-end suite `test/e2e_installer/`: modules `e2e_*.py`, collected only by its own `pytest.ini`,
   run by `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` (local temporary repositories, no
   forge, no token). Kept apart from `test/e2e/`, whose e2e group needs AWS access (DL-011 of
@@ -180,6 +197,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `python3 .claude/hooks/hooks.py registration --local` in `.claude/settings.local.json` (on macOS and Linux in a
   linked worktree, the main checkout's), and `selftest` and `registration --check` judge that record;
   `hooks.py interpreter` prints the hook interpreter this host resolves (`python`, else `python3`) and its path.
+  A no-commit install records the whole registration with `registration --local --no-commit`, and the checks judge
+  it where `.claude/settings.json` holds no framework entry.
 - `python scripts/github_wrapper.py <subcommand>` — every remote operation (needs `credentials/github-pat.txt`).
 - `python -m cdk.deploy deploy` — deploys the CodeBuild runner of every `config/aws_accounts.json` entry (`--env <name>`
   for one; `synth`, `diff`, `verify` beside `deploy`), in the venv from merged main. Guide: `docs/aws-runner.md`.

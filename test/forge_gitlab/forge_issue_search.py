@@ -20,7 +20,11 @@ create``, ``issue comment``, ``issue close`` and ``mr create``:
   seed pushed by ``push_branch``; it is not merged.
 
 Each role's word is a fixed word of letters only, none of them a prefix of another, and holding a letter past ``f``, so
-neither the seed nor the run id (digits, lowercase hex and ``-``) holds one. The cases, in this order:
+neither the seed nor the run id (digits, lowercase hex and ``-``) holds one; the quote-bearing issue of issue #187's
+case has three, ``FIRST_WORD``, ``SECOND_WORD`` and ``THIRD_WORD``, in its title in that order, one space apart, and no
+other text of the run holds any of them. Every document ``issue search`` prints has exactly the keys ``query``,
+``hits`` and ``cut``, in that order (issue #187 design.md D6, AC-4.1, AC-4.3), ``query`` a string. The cases, in this
+order:
 
 - ``issue search <comment word>``: a comment hit on A naming the note's ``id`` and web URL, exit 0 (AC-6.1);
 - ``issue search <closed word>``: the item hit of B, ``state`` ``closed``;
@@ -31,12 +35,25 @@ neither the seed nor the run id (digits, lowercase hex and ``-``) holds one. The
   each A's own ``created_at``, so the inclusive ends compare no clock;
 - ``issue search "<seed subject>" --kind commit``, the subject the first line of the seed's ``message`` (``call
   create#retrieve-a-commit`` on ``seed_sha``): the commit hit of ``seed_sha``, its ``url`` the record's ``web_url``;
-- last, with no wait: ``issue search <absent word>`` exits 10 and prints exactly ``{"hits": [], "cut": []}``.
+- issue #187 (design.md "End-to-end check"; AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1, AC-4.3), the free text crossing
+  no argv: in pytest's ``tmp_path``, written with ``Path.write_bytes``, a title file holding a byte-order mark, the
+  title (``QUOTED_TITLE``: ``"``, ``'``, a backtick, ``$``, a backslash, then the three words) and CR LF, and a
+  description file holding a byte-order mark, the description (``QUOTED_DESCRIPTION``, the same characters) and LF;
+  ``issue create --title-file <title file> --description-file <description file>``; ``issue show <iid>`` reads back
+  the title and the description character for character; then ``issue search --phrase '<first word> <second
+  word>'``, its argv holding no ``"``, prints the new issue's item hit, ``matched`` ``title_or_body``, in a document
+  whose ``query`` is the two words enclosed in ``"``; then, with no wait, ``issue search --phrase '<first word> <third
+  word>'``, a pair adjacent nowhere in the run, exits 10 and prints exactly ``{"query": <the pair in quotes>, "hits":
+  [], "cut": []}``, where a word search would print the issue: GitLab's search requires a quoted term's words
+  adjacent (issue #187 design.md D6, DL-015);
+- last, with no wait: ``issue search <absent word>`` exits 10 and prints exactly ``{"query": "<absent word>", "hits":
+  [], "cut": []}`` (issue #187 AC-4.3, UB-3).
 
-Each case but the last runs through a bounded wait (``_assert_hit``): a ``time.monotonic`` deadline and a pause between
-tries, as the support module's ``fetch_seed`` and ``wait_until_checked`` poll. Exit 10, or exit 0 without the awaited
-hit, is tried again; any other exit fails at once; at the deadline the case fails and shows the last document. The hit
-found is then compared whole, its nine keys (D8) against what the test knows in advance from the fixture's records.
+Each case but the last runs through a bounded wait (``_assert_hit``), issue #187's second search excepted, which runs
+once its first has found the issue: a ``time.monotonic`` deadline and a pause between tries, as the support module's
+``fetch_seed`` and ``wait_until_checked`` poll. Exit 10, or exit 0 without the awaited hit, is tried again; any other
+exit fails at once; at the deadline the case fails and shows the last document. The hit found is then compared whole,
+its nine keys (D8) against what the test knows in advance from the fixture's or the case's records.
 
 Nothing is pushed to the default branch, and the pushed branch carries no ``.gitlab-ci.yml``, so
 ``forge_subcommands.py`` ``test_no_pipeline_has_run``, collected after this module, still holds. Everything is created
@@ -54,6 +71,7 @@ import logging
 import sys
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, List, Mapping, Sequence
 
@@ -75,11 +93,15 @@ ACTION_CREATE = "create"
 ACTION_COMMENT = "comment"
 ACTION_CLOSE = "close"
 ACTION_SEARCH = "search"
+ACTION_SHOW = "show"
 CMD_CALL = "call"
 OPTION_NAME = "--name"
 OPTION_COLOR = "--color"
 OPTION_TITLE = "--title"
 OPTION_DESCRIPTION = "--description"
+# Issue #187 design.md D3: ``issue create``'s title and description read from files.
+OPTION_TITLE_FILE = "--title-file"
+OPTION_DESCRIPTION_FILE = "--description-file"
 OPTION_LABELS = "--labels"
 OPTION_BODY = "--body"
 OPTION_SOURCE = "--source"
@@ -93,6 +115,8 @@ OPTION_LABEL = "--label"
 OPTION_AUTHOR = "--author"
 OPTION_CREATED_FROM = "--created-from"
 OPTION_CREATED_TO = "--created-to"
+#: Issue #187 design.md D6: one phrase, sent enclosed in ``"`` as one term of the search text.
+OPTION_PHRASE = "--phrase"
 SEARCH_EXIT_OK = 0
 SEARCH_EXIT_NO_HIT = 10
 #: The exits a try of the bounded wait judges; any other fails the case at once (D10).
@@ -112,6 +136,7 @@ FIELD_IID = "iid"
 FIELD_TITLE = "title"
 FIELD_STATE = "state"
 FIELD_LABELS = "labels"
+FIELD_DESCRIPTION = "description"
 FIELD_BODY = "body"
 FIELD_WEB_URL = "web_url"
 FIELD_CREATED_AT = "created_at"
@@ -123,10 +148,12 @@ FIELD_MESSAGE = "message"
 GITLAB_OPENED = "opened"
 GITLAB_CLOSED = "closed"
 
-# D8's document and the keys of each hit, and the values of D7 and D8 the cases expect.
+# D8's document, its three keys in their order (issue #187 design.md D6), and the keys of each hit, and the values of
+# D7 and D8 the cases expect.
+FIELD_QUERY = "query"
 FIELD_HITS = "hits"
 FIELD_CUT = "cut"
-DOCUMENT_KEYS = (FIELD_HITS, FIELD_CUT)
+DOCUMENT_KEYS = (FIELD_QUERY, FIELD_HITS, FIELD_CUT)
 KEY_KIND = "kind"
 KEY_NUMBER = "number"
 KEY_STATE = "state"
@@ -146,12 +173,12 @@ MATCHED_COMMENT = "comment"
 MATCHED_MESSAGE = "message"
 #: D5: a note's web address is its parent's ``web_url``, this anchor, then the note's ``id``.
 NOTE_ANCHOR = "#note_"
-#: D10: the absent word's document, exactly.
-EMPTY_DOCUMENT = {FIELD_HITS: [], FIELD_CUT: []}
 
 # The keys each case's bounded wait awaits (D10); the hit found is then compared on all nine.
 AWAITED_COMMENT_KEYS = (KEY_MATCHED, KEY_NUMBER, KEY_COMMENT_ID, KEY_COMMENT_URL)
 AWAITED_ITEM_KEYS = (KEY_KIND, KEY_NUMBER)
+#: Issue #187: the quote-bearing issue's item hit, matched by its title.
+AWAITED_TITLE_OR_BODY_KEYS = (KEY_KIND, KEY_NUMBER, KEY_MATCHED)
 AWAITED_COMMIT_KEYS = (KEY_SHA,)
 
 # D10 "Each assertion runs through a bounded wait": the pause between two tries and the deadline, measured with
@@ -181,6 +208,31 @@ COMMENT_MARKER = "<!-- software-factory-framework -->"
 MARKER_SEPARATOR = "\n\n"
 CLOSED_TITLE = "Forge search closed issue {word} of run {run_id}"
 MERGE_REQUEST_TITLE = "Forge search merge request {word} of run {run_id}"
+
+# Issue #187 (design.md "End-to-end check" steps 1 to 4): the quote-bearing issue's three words, in its title in this
+# order, one space apart, under the role-word rule above, and its texts, written to files with ``Path.write_bytes``.
+# ``QUOTE_BEARING_TEXT`` holds ``"``, ``'``, a backtick, ``$`` and a backslash; the title adds the three words after it.
+# Each file holds a byte-order mark and its text, the title file then CR LF and the description file LF, which the
+# file options drop (AC-2.2).
+FIRST_WORD = "lynxmarigold"
+SECOND_WORD = "ospreynutmeg"
+THIRD_WORD = "pumicethimble"
+QUOTE_BEARING_TEXT = "\"double\" 'single' `backtick` $dollar back\\slash"
+QUOTED_TITLE = "Forge search quote-bearing issue of run {run_id}: {text} {first} {second} {third}"
+QUOTED_DESCRIPTION = "The description of the quote-bearing issue of run {run_id}: {text}."
+TEXT_ENCODING = "utf-8"
+BYTE_ORDER_MARK = "\ufeff"
+CR_LF = "\r\n"
+LF = "\n"
+TITLE_FILE_NAME = "quoted-title.txt"
+DESCRIPTION_FILE_NAME = "quoted-description.txt"
+# The phrases of the two searches (no ``"`` in either, AC-1.5): two adjacent words of the title, and two words of it
+# that are adjacent nowhere in the run; the ``query`` the document echoes for each is the phrase enclosed in ``"``
+# (issue #187 design.md D6 ``search_text``).
+WORD_SEPARATOR = " "
+PHRASE_QUOTE = '"'
+ADJACENT_PHRASE = FIRST_WORD + WORD_SEPARATOR + SECOND_WORD
+APART_PHRASE = FIRST_WORD + WORD_SEPARATOR + THIRD_WORD
 
 #: D10: each filter given alone with the comment word.
 FILTER_OPTIONS = (OPTION_LABEL, OPTION_AUTHOR, OPTION_CREATED_FROM, OPTION_CREATED_TO)
@@ -364,12 +416,28 @@ def _search_arguments(*, query: str, options: Sequence[str] = ()) -> List[str]:
     return [ISSUE_GROUP, ACTION_SEARCH, query, *options]
 
 
+def _phrase_arguments(*, phrase: str) -> List[str]:
+    """``issue search --phrase <phrase>``, no ``QUERY`` (issue #187 design.md D6)."""
+    return [ISSUE_GROUP, ACTION_SEARCH, OPTION_PHRASE, phrase]
+
+
+def _quoted(*, phrase: str) -> str:
+    """``phrase`` enclosed in ``"``, the search text and ``query`` of a search given ``--phrase <phrase>`` alone."""
+    return PHRASE_QUOTE + phrase + PHRASE_QUOTE
+
+
+def _no_hit_document(*, query: str) -> Dict[str, Any]:
+    """D10 and issue #187 AC-4.3: the document of a search that finds nothing, exactly, ``query`` its search text."""
+    return {FIELD_QUERY: query, FIELD_HITS: [], FIELD_CUT: []}
+
+
 def _printed_hits(*, document: Any, command: str) -> List[Mapping[str, Any]]:
-    """The hits of D8's document ``document``, asserted to be ``{"hits": [...], "cut": [...]}`` with an object per
-    hit."""
+    """The hits of D8's document ``document``, asserted to be ``{"query": "<text>", "hits": [...], "cut": [...]}``
+    with an object per hit."""
     assert isinstance(document, dict) and tuple(document) == DOCUMENT_KEYS, (
         f"`{command}` printed no document of the keys {list(DOCUMENT_KEYS)}: {document!r}"
     )
+    assert isinstance(document[FIELD_QUERY], str), f"`{command}` printed no {FIELD_QUERY} text: {document!r}"
     hits = document[FIELD_HITS]
     assert isinstance(hits, list) and all(isinstance(hit, dict) for hit in hits), (
         f"`{command}` printed no list of hit objects: {document!r}"
@@ -378,9 +446,11 @@ def _printed_hits(*, document: Any, command: str) -> List[Mapping[str, Any]]:
     return hits
 
 
-def _assert_hit(*, project: Any, arguments: Sequence[str], expected: Mapping[str, Any], awaited: Sequence[str]) -> None:
+def _assert_hit(
+    *, project: Any, arguments: Sequence[str], expected: Mapping[str, Any], awaited: Sequence[str]
+) -> Dict[str, Any]:
     """D10's bounded wait: runs ``arguments`` until it exits 0 with a hit whose ``awaited`` keys hold ``expected``'s
-    values, then asserts that hit equals ``expected`` on all its keys.
+    values, then asserts that hit equals ``expected`` on all its keys; returns the document it is printed in.
 
     Exit 10, or exit 0 without the awaited hit, is tried again ``SEARCH_PAUSE_SECONDS`` later (``time.sleep``); any
     other exit, or exit 10 with a hit printed, fails at once with the wrapper's standard error; a hit still not printed
@@ -401,7 +471,7 @@ def _assert_hit(*, project: Any, arguments: Sequence[str], expected: Mapping[str
         found = [hit for hit in hits if _view(record=hit, fields=awaited) == wanted]
         if code == SEARCH_EXIT_OK and found:
             assert found[0] == dict(expected), f"`{command}` printed the hit {found[0]}, not {dict(expected)}"
-            return
+            return dict(document)
         assert time.monotonic() < deadline, (
             f"`{command}` printed no hit holding {wanted} {SEARCH_DEADLINE_SECONDS:g} seconds after the first try; it "
             f"last exited {code} and printed {document!r}"
@@ -458,6 +528,53 @@ def _filter_value(*, option: str, project: Any, backlog: SearchBacklog) -> str:
         assert username == backlog.author, f"issue A's author is {backlog.author!r}, not the token's user {username!r}"
         return username
     return backlog.created_at
+
+
+def _assert_no_hit(*, project: Any, arguments: Sequence[str], query: str) -> None:
+    """With no wait: ``arguments`` exits 10 and prints exactly ``_no_hit_document`` of ``query``, its keys in
+    ``DOCUMENT_KEYS``' order (D10; issue #187 AC-4.3)."""
+    command = ARGUMENT_SEPARATOR.join(arguments)
+    invocation = project.wrapper.run(arguments=list(arguments))
+    assert invocation.returncode == SEARCH_EXIT_NO_HIT, (
+        f"`{command}` exited {invocation.returncode}, not {SEARCH_EXIT_NO_HIT}, printing {invocation.stdout.strip()}: "
+        f"{invocation.stderr.strip()}"
+    )
+    document = invocation.json()
+    expected = _no_hit_document(query=query)
+    assert document == expected and tuple(document) == DOCUMENT_KEYS, (
+        f"`{command}` printed {document!r}, not exactly {expected}"
+    )
+
+
+def _quote_bearing_issue(*, project: Any, directory: Path) -> CreatedItem:
+    """Issue #187 steps 1 to 3: the title and description files written in ``directory`` with ``Path.write_bytes``,
+    the issue created from them with ``issue create --title-file <title file> --description-file <description file>``,
+    and its title and description read back with ``issue show <iid>``, each asserted equal to the text written,
+    character for character (AC-2.1, AC-2.2): the created issue."""
+    run_id = project.run_id
+    title = QUOTED_TITLE.format(
+        run_id=run_id, text=QUOTE_BEARING_TEXT, first=FIRST_WORD, second=SECOND_WORD, third=THIRD_WORD
+    )
+    description = QUOTED_DESCRIPTION.format(run_id=run_id, text=QUOTE_BEARING_TEXT)
+    title_file = directory / TITLE_FILE_NAME
+    title_file.write_bytes(data=(BYTE_ORDER_MARK + title + CR_LF).encode(encoding=TEXT_ENCODING))
+    description_file = directory / DESCRIPTION_FILE_NAME
+    description_file.write_bytes(data=(BYTE_ORDER_MARK + description + LF).encode(encoding=TEXT_ENCODING))
+    what = "quote-bearing issue"
+    created = _create_issue(
+        project=project,
+        arguments=[OPTION_TITLE_FILE, str(title_file), OPTION_DESCRIPTION_FILE, str(description_file)],
+        title=title,
+        labels=[],
+        what=what,
+    )
+    item = _created_item(record=created, what=what)
+    shown = {FIELD_IID: item.iid, FIELD_TITLE: title, FIELD_DESCRIPTION: description}
+    read = _record(project=project, arguments=[ISSUE_GROUP, ACTION_SHOW, str(item.iid)])
+    assert _view(record=read, fields=list(shown)) == shown, (
+        f"the {what} #{item.iid} reads back as {_view(record=read, fields=list(shown))!r}, not {shown!r}"
+    )
+    return item
 
 
 def test_a_comment_only_match_prints_its_comment_hit(ephemeral_project: Any, search_backlog: SearchBacklog) -> None:
@@ -528,14 +645,30 @@ def test_the_commit_kind_prints_the_seed_commit_hit(ephemeral_project: Any) -> N
     )
 
 
+def test_quote_bearing_text_and_a_phrase_cross_no_argv(ephemeral_project: Any, tmp_path: Path) -> None:
+    """Issue #187 (design.md "End-to-end check"; AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1, AC-4.3): a title and a
+    description holding ``"``, ``'``, a backtick, ``$`` and a backslash, handed over in files, read back character for
+    character; ``issue search --phrase '<first word> <second word>'`` prints the new issue's item hit with that phrase
+    in ``"`` as its ``query``; ``issue search --phrase '<first word> <third word>'``, a pair adjacent nowhere in the
+    run, exits 10 with no hit; neither argv holds a ``"``."""
+    item = _quote_bearing_issue(project=ephemeral_project, directory=tmp_path)
+    adjacent = _phrase_arguments(phrase=ADJACENT_PHRASE)
+    apart = _phrase_arguments(phrase=APART_PHRASE)
+    quoted = [argument for argument in [*adjacent, *apart] if PHRASE_QUOTE in argument]
+    assert not quoted, f"the phrase searches' argvs {adjacent} and {apart} hold {PHRASE_QUOTE} in {quoted} (AC-1.5)"
+    document = _assert_hit(
+        project=ephemeral_project,
+        arguments=adjacent,
+        expected=_item_hit(kind=KIND_ISSUE, item=item, state=STATE_OPEN),
+        awaited=AWAITED_TITLE_OR_BODY_KEYS,
+    )
+    query = _quoted(phrase=ADJACENT_PHRASE)
+    assert document[FIELD_QUERY] == query, (
+        f"`{ARGUMENT_SEPARATOR.join(adjacent)}` printed the {FIELD_QUERY} {document[FIELD_QUERY]!r}, not {query!r}: "
+        f"{document!r}"
+    )
+    _assert_no_hit(project=ephemeral_project, arguments=apart, query=_quoted(phrase=APART_PHRASE))
+
+
 def test_a_query_nothing_matches_exits_10_with_an_empty_document(ephemeral_project: Any) -> None:
-    arguments = _search_arguments(query=ABSENT_WORD)
-    command = ARGUMENT_SEPARATOR.join(arguments)
-    invocation = ephemeral_project.wrapper.run(arguments=arguments)
-    assert invocation.returncode == SEARCH_EXIT_NO_HIT, (
-        f"`{command}` exited {invocation.returncode}, not {SEARCH_EXIT_NO_HIT}: {invocation.stderr.strip()}"
-    )
-    document = invocation.json()
-    assert document == EMPTY_DOCUMENT and tuple(document) == DOCUMENT_KEYS, (
-        f"`{command}` printed {document!r}, not exactly {EMPTY_DOCUMENT}"
-    )
+    _assert_no_hit(project=ephemeral_project, arguments=_search_arguments(query=ABSENT_WORD), query=ABSENT_WORD)

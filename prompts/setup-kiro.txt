@@ -1152,6 +1152,23 @@ GitLab: `pipeline status`, `pipeline log`, `ci runs`, `ci grep`,
 `mr list` (`--source-branch <branch>`, `--state`; one JSON list), and its `label create`
 treats a label that already exists as success.
 
+Free text through a file (REQUIRED; the quoting rule every agent follows is
+`.kiro/docs/wrapper-text.md`, installed in PART 8A.1): beside each inline free-text option a
+file option reads the text from a UTF-8 file, its byte-order mark and one final line end
+dropped, so quotes, backticks, `$` and line ends reach the forge whatever the shell does to
+an argument. GitHub: `--title-file` (`create-issue`, `update-issue`, `create-pr`),
+`--body-file` (`approve-pr`, beside the `--body-file` of `create-issue`, `update-issue`,
+`comment-issue` and `create-pr`), `--commit-message-file` (`merge-pr`), `--tick-file` and
+`--untick-file` (`checklist`). GitLab: `--title-file` and `--description-file`
+(`issue create`), `--body-file` (`issue comment`), `--title-file` (`mr create`). Both:
+`--name-file` and `--description-file` (`label create`),
+`dequeue-pr <n> --reason-file <path>`, `call`'s `--raw-field-file NAME=PATH` (a string
+member) and `--field-file NAME=PATH` (a JSON member) in command-line order among `-f` and
+`-F`, and `issue search`'s `--query-file` beside `QUERY` and its repeatable `--phrase`, which
+the wrapper encloses in `"` so no argument holds one; the search document's `query` is the
+text searched. A file that cannot be read or is not UTF-8, or an inline option given with
+its file option, is refused before anything is sent.
+
 Reopen and ticking a checklist item are NOT optional. Reopen is one call
 (GitLab `PUT /issues/{iid}` `{"state_event":"reopen"}`, GitHub
 `PATCH /issues/{n}` `{"state":"open"}`), idempotent, and is how a close
@@ -1185,7 +1202,8 @@ docstrings specify them). `wait-run <run_id> --timeout-seconds N`
 0 success / 10 not success / 11 timeout — the ONE sanctioned way an
 agent waits on CI: in the foreground, after the unblocked work,
 re-issued on 11. Where `delivery.merge` is `steward`
-(PART 7.5), `enqueue-pr <n>`, `dequeue-pr <n> --reason "..."` and
+(PART 7.5), `enqueue-pr <n>`, `dequeue-pr <n> --reason-file <path>` (or
+`--reason TEXT`) and
 `queue-status [--json]` DELEGATE to `scripts/merge_steward.py`
 (`enqueue` / `dequeue` / `status`; exit 4 = refused, the reason printed)
 — the queue's rules live in one place, never re-implemented in the
@@ -2866,8 +2884,10 @@ makes a decision rather than assuming the build.
 per project.** Search open AND closed issues through the wrapper
 (`issue search "<the mechanism's terms>" --kind issue`, the same
 spelling on both wrappers, which matches titles, bodies and comments
-of open and closed issues; exit 10 is no match). A closed one is
-decisive too: closed-as-done
+of open and closed issues; a phrase among the terms goes in
+`--phrase '<words>'`, never in a `"` of the argument, as
+`.kiro/docs/wrapper-text.md` states; exit 10 is no match). A closed
+one is decisive too: closed-as-done
 means Rung 1's checks were wrong — re-run them; closed-as-rejected means
 the project has DECIDED against it, so go to Rung 3 and do not re-file.
 If an open issue exists, do NOT file a second one — add a comment noting
@@ -3973,7 +3993,7 @@ for f in clients/common/phases/*.md; do
   sed 's#\.claude/rules/#.kiro/steering/#g; s#\.claude/hooks/#.kiro/hooks-bin/#g; s#\.claude/#.kiro/#g' "$f" \
     > ".kiro/specs/_workflow/phases/$(basename "$f")"
 done
-for d in review-contract delivery; do
+for d in review-contract delivery wrapper-text; do
   sed 's#\.claude/rules/#.kiro/steering/#g; s#\.claude/hooks/#.kiro/hooks-bin/#g; s#\.claude/#.kiro/#g' \
     "clients/common/docs/$d.md" > ".kiro/docs/$d.md"
 done
@@ -3983,6 +4003,12 @@ done
 7.5). It names the Claude Code commands; on Kiro `/close-session` and `/continue-work` are
 `@close-session` and `@continue-work`, `/issues-work` and `/auto-work` are the orchestrator
 and `@auto-work`, and the `stop-failure-recorder` gate it mentions does not run here.
+
+`.kiro/docs/wrapper-text.md` is how free text reaches a wrapper intact (PART 6.2): text
+holding a quote goes in a file written with the agent's `write` tool and passed with the
+file option, a search phrase in `--phrase`, a `ci grep` pattern in single quotes, and which
+shell runs a command. Every agent and prompt that passes a title, body, description, note,
+reason or phrase to a wrapper cites it.
 
 The fragments carry the discipline the whole fleet depends on (2026-09-30): tiers and byte
 caps (`spec-phase-design.md`), the parallel panel with the materiality gate, delta review

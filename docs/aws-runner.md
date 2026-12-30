@@ -3,7 +3,9 @@
 The client-contract CI job calls Amazon Bedrock from a CodeBuild runner project whose service role holds the Bedrock
 permissions (plan `docs/reports/fleet-implementation-plan-2026-12-20.md` §11). The CDK app in `cdk/` builds that runner
 in every entry of `config/aws_accounts.json`, and `python -m cdk.deploy` deploys and checks it. Every AWS change goes
-through CDK, so adding an account is one entry in the file and one command.
+through CDK, so adding an account is one entry in the file and one command. The job is
+`.github/workflows/client-contract.yml`: it runs `test/client_contract/runner_probe.py`, then the suite
+`test/client_contract/` (`docs/forLLMConsumption.md`).
 
 No identity provider, IAM user or access key exists anywhere: a build receives the service role from CodeBuild. CI
 synthesizes the stacks in its default test run (`test/cdk/`) and never deploys. It holds no AWS access, so the deploy

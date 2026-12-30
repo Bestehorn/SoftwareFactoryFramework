@@ -1,0 +1,68 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-181\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [26 items]
+
+.............FFFF........F                                               [100%]
+================================== FAILURES ===================================
+____________ test_the_no_commit_registration_records_the_full_form ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:1298: in test_the_no_commit_registration_records_the_full_form
+    _require_no_commit_names()
+src\hooks\tests\test_dispatcher.py:1070: in _require_no_commit_names
+    assert hasattr(hooks, "NO_COMMIT_MARKER"), "hooks.NO_COMMIT_MARKER is not defined yet"
+E   AssertionError: hooks.NO_COMMIT_MARKER is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'NO_COMMIT_MARKER')
+______________ test_the_check_judges_the_full_local_registration ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:1460: in test_the_check_judges_the_full_local_registration
+    _require_registration_verdict()
+src\hooks\tests\test_dispatcher.py:1085: in _require_registration_verdict
+    assert hasattr(hooks, "registration_verdict"), "hooks.registration_verdict is not defined yet"
+E   AssertionError: hooks.registration_verdict is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'registration_verdict')
+_____________ test_the_check_reports_a_registration_in_both_files _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:1534: in test_the_check_reports_a_registration_in_both_files
+    _require_registration_verdict()
+src\hooks\tests\test_dispatcher.py:1085: in _require_registration_verdict
+    assert hasattr(hooks, "registration_verdict"), "hooks.registration_verdict is not defined yet"
+E   AssertionError: hooks.registration_verdict is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'registration_verdict')
+___________ test_the_selftest_lines_follow_the_file_that_registers ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:1668: in test_the_selftest_lines_follow_the_file_that_registers
+    _require_local_registration_check()
+src\hooks\tests\test_dispatcher.py:1089: in _require_local_registration_check
+    assert hasattr(hooks, "local_registration_check"), "hooks.local_registration_check is not defined yet"
+E   AssertionError: hooks.local_registration_check is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'local_registration_check')
+_________ test_a_no_commit_install_runs_its_gates_from_the_local_file _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:1925: in test_a_no_commit_install_runs_its_gates_from_the_local_file
+    _check_nothing_recorded(main=main, linked=linked, path=python_only)
+src\hooks\tests\test_dispatcher.py:1812: in _check_nothing_recorded
+    assert str(local) in report and remedy in report, (
+E   AssertionError: AC-4.1, main: the report names D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-815\popen-gw1\test_a_no_commit_install_runs_0\main\.claude\settings.local.json and `python .claude/hooks/hooks.py registration --local --no-commit`:
+E     exit 2
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-815\popen-gw1\test_a_no_commit_install_runs_0\main\.claude\settings.json: missing — paste the block `python .claude/hooks/hooks.py registration` prints
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-815\popen-gw1\test_a_no_commit_install_runs_0\main\.claude\settings.local.json: no per-host hook entry, as the hook interpreter `python` needs
+E     
+E   assert ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-815\\popen-gw1\\test_a_no_commit_install_runs_0\\main\\.claude\\settings.local.json' in 'exit 2\nD:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-815\\popen-gw1\\test_a_no_commit_install_ru...t_install_runs_0\\main\\.claude\\settings.local.json: no per-host hook entry, as the hook interpreter `python` needs\n' and 'python .claude/hooks/hooks.py registration --local --no-commit' in 'exit 2\nD:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-815\\popen-gw1\\test_a_no_commit_install_ru...t_install_runs_0\\main\\.claude\\settings.local.json: no per-host hook entry, as the hook interpreter `python` needs\n')
+E    +  where 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-815\\popen-gw1\\test_a_no_commit_install_runs_0\\main\\.claude\\settings.local.json' = str(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-815/popen-gw1/test_a_no_commit_install_runs_0/main/.claude/settings.local.json'))
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_no_commit_registration_records_the_full_form
+FAILED src\hooks\tests\test_dispatcher.py::test_the_check_judges_the_full_local_registration
+FAILED src\hooks\tests\test_dispatcher.py::test_the_check_reports_a_registration_in_both_files
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_lines_follow_the_file_that_registers
+FAILED src\hooks\tests\test_dispatcher.py::test_a_no_commit_install_runs_its_gates_from_the_local_file
+======================== 5 failed, 21 passed in 19.04s ========================
+exit=1

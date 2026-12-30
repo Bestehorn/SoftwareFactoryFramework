@@ -40,7 +40,9 @@ The steps, one test each, in file order, each on the state the one before left (
    (one per ``reconciled``) is closed, titled for the tag, and carries exactly the comment ``Duplicate of #<N>``,
    re-read every ``COMMENT_PAUSE_SECONDS`` until one is listed or ``COMMENT_DEADLINE_SECONDS`` pass; both result files
    are ``in-progress`` naming N; N carries ``framework-update`` alone, and its body opens with the three provenance
-   lines and holds both tags' messages, in tag order (AC-10.1, AC-2.1, AC-1.5).
+   lines and holds both tags' messages, in tag order (AC-10.1, AC-2.1, AC-1.5); under ``## Releases crossed``, before
+   the first release, it holds only the paragraph naming the target's contract line computed from git, ``Contract:
+   unchanged since v2026.01.06``, in a code span (issue #173 design D10, AC-4.2).
 2. ``test_hold_stops_take``: an open issue labelled ``framework-update-hold``; ``take <N>`` in A and in B each exits 11
    printing ``held <tag>: hold`` and records ``held`` ``hold``, after which ``claim-check <N>`` exits 3 (no claim) and
    ``framework-update-<tag>`` is absent (``git ls-remote --exit-code`` exits 2); ``hold-check`` exits 11 naming the
@@ -167,6 +169,15 @@ RELEASES = (
 SOURCE_DIRECTORY = "framework-update-source.git"
 SOURCE_WORK_DIRECTORY = "framework-update-source-work"
 SOURCE_COMMIT_MESSAGE = "The framework whose releases the forge suite's update steps follow"
+
+# Issue #173 design D10: under ``## Releases crossed`` and before the first release's ``### `` heading, the body holds
+# one paragraph naming the target's contract line, computed from git, in a code span. Both tags of ``RELEASES`` are on
+# the source's one commit, which holds no ``src/hooks/CONTRACT_VERSION``, so the target's line is ``unchanged`` since
+# the release tag below it in the source, ``FIRST_TAG``.
+RELEASES_HEADING = "## Releases crossed"
+RELEASE_HEADING_PREFIX = "### "
+CONTRACT_LINE = "Contract: unchanged since v2026.01.06"
+CONTRACT_PARAGRAPH = "The contract line of {tag}, computed from git: ` {line} `"
 
 # The setup commit: the trunk's marker (design D4 step 3: the third field of its first line is the tag) and the
 # project settings file (framework_settings.py ``PROJECT_FILE``, its namespaces and members).
@@ -861,9 +872,22 @@ def _assert_duplicates_closed(*, repository: Any, number: int, count: int) -> No
         assert bodies == [expected], f"the closed duplicate #{own} holds the comments {bodies}, not [{expected!r}]"
 
 
+def _before_first_release(*, body: str) -> List[str]:
+    """The lines of ``body`` that are not blank, after its line ``## Releases crossed`` and before its first line
+    opening with ``### ``; a body without that heading fails."""
+    lines = body.splitlines()
+    assert RELEASES_HEADING in lines, f"the body of the update issue has no line {RELEASES_HEADING!r}:\n{body}"
+    after = lines[lines.index(RELEASES_HEADING) + 1 :]
+    releases = [index for index, line in enumerate(after) if line.startswith(RELEASE_HEADING_PREFIX)]
+    end = releases[0] if releases else len(after)
+    return [line for line in after[:end] if line.strip()]
+
+
 def _assert_update_issue(*, repository: Any, number: int) -> None:
     """Issue ``number`` carries ``framework-update`` alone (``auto``: no waiting label), and its body opens with the
-    provenance lines and holds the message of each release crossed, in tag order (AC-1.5)."""
+    provenance lines and holds the message of each release crossed, in tag order (AC-1.5); under ``## Releases
+    crossed``, before the first release, it holds only the paragraph of the target's contract line (issue #173 design
+    D10, AC-4.2)."""
     issue = _record(repository=repository, arguments=[CMD_GET_ISSUE, str(number)])
     labels = _label_names(issue=issue)
     assert labels == [LABEL_UPDATE], f"the update issue #{number} carries {labels}, not [{LABEL_UPDATE!r}]"
@@ -875,6 +899,12 @@ def _assert_update_issue(*, repository: Any, number: int) -> None:
     assert all(position >= 0 for position in positions) and positions == sorted(positions), (
         f"the body of the update issue #{number} does not hold the messages of {[tag for tag, _ in RELEASES]} in "
         f"that order:\n{body}"
+    )
+    paragraph = CONTRACT_PARAGRAPH.format(tag=NEWEST_TAG, line=CONTRACT_LINE)
+    shown = _before_first_release(body=body)
+    assert shown == [paragraph], (
+        f"the update issue #{number} holds {shown} under {RELEASES_HEADING!r} before its first release, not "
+        f"[{paragraph!r}]:\n{body}"
     )
 
 

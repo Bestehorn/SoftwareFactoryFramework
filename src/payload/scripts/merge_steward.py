@@ -77,7 +77,7 @@ USAGE
          [--gitlab-pipeline ID --deploy-jobs job1,job2]
   python scripts/merge_steward.py deploy-guard --event-file FILE [--github-output FILE]  # the trunk's tip or exit 4
   python scripts/merge_steward.py [...] enqueue <pr> [--allow-pending]      # what `enqueue-pr` runs
-  python scripts/merge_steward.py [...] dequeue <pr> [--reason TEXT]
+  python scripts/merge_steward.py [...] dequeue <pr> [--reason TEXT | --reason-file PATH]  # PATH: a UTF-8 file
   python scripts/merge_steward.py [...] check-pr <pr>                       # would the queue take it now?
   python scripts/merge_steward.py [...] wait-landed <pr> [--timeout-seconds 540]  # the session waits for its landing
   python scripts/merge_steward.py [...] check-handoff <issue>               # may this issue be handed off?
@@ -2755,6 +2755,38 @@ def make_host(settings: Settings, token: str, git: Git) -> HostAPI:
     return GitLabAPI(token, settings, git)
 
 
+#: The reading of a `--reason-file`: the same rule and messages as `read_text_file` of `text_file.py` in the wrapper
+#: packages `github_api` and `gitlab_api` (issue #187 design D1, D5); the steward imports no wrapper, so it carries
+#: its own copy. UTF-8, an optional byte-order mark at the start skipped; one final CR LF, else one final LF, removed.
+REASON_FILE_ENCODING = "utf-8-sig"
+REASON_FILE_LINE_ENDS = ("\r\n", "\n")
+OPTION_REASON = "--reason"
+OPTION_REASON_FILE = "--reason-file"
+DEST_REASON = "reason"
+METAVAR_PATH = "PATH"
+DEFAULT_DEQUEUE_REASON = "taken out of the queue by its author"
+
+
+def read_reason_file(text: str) -> str:
+    """The text of the file at the path `text`, the `type` of `dequeue --reason-file`: its bytes decoded as UTF-8, a
+    leading byte-order mark skipped and one final line end removed, every other character kept. The path is read as
+    given (relative to the working directory, no expansion; `-` is the file called `-`). A path that cannot be read
+    and bytes that are not UTF-8 raise `argparse.ArgumentTypeError` naming the path, never the content, so argparse
+    exits 2 with `argument --reason-file:` before any request is sent."""
+    try:
+        data = Path(text).read_bytes()
+    except OSError:
+        raise argparse.ArgumentTypeError(f"{json.dumps(obj=text)} cannot be read as a file") from None
+    try:
+        decoded = data.decode(encoding=REASON_FILE_ENCODING)
+    except UnicodeDecodeError:
+        raise argparse.ArgumentTypeError(f"{json.dumps(obj=text)} is not UTF-8") from None
+    for line_end in REASON_FILE_LINE_ENDS:
+        if decoded.endswith(line_end):
+            return decoded[: len(decoded) - len(line_end)]
+    return decoded
+
+
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="merge_steward.py", description=__doc__.split("\n\n")[0])
     parser.add_argument(
@@ -2786,7 +2818,17 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
         cmd.add_argument("--dry-run", action="store_true")
     dequeue = sub.add_parser("dequeue")
     dequeue.add_argument("pr", type=int)
-    dequeue.add_argument("--reason", default="taken out of the queue by its author")
+    reason = dequeue.add_mutually_exclusive_group()
+    reason.add_argument(OPTION_REASON, dest=DEST_REASON, default=DEFAULT_DEQUEUE_REASON)
+    # SUPPRESS: the file option sets no default of its own, so `--reason`'s stays the namespace's.
+    reason.add_argument(
+        OPTION_REASON_FILE,
+        dest=DEST_REASON,
+        type=read_reason_file,
+        metavar=METAVAR_PATH,
+        default=argparse.SUPPRESS,
+        help=f"read the reason from this UTF-8 file instead of {OPTION_REASON}",
+    )
     dequeue.add_argument("--dry-run", action="store_true")
     record = sub.add_parser("record-landing")
     record.add_argument("pr", type=int)

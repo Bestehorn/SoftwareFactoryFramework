@@ -1,0 +1,641 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [253 items]
+
+..........................F.F.F..F.F..........F......................... [ 28%]
+........................................................................ [ 56%]
+.....................................................................FFF [ 85%]
+FFFF..FFFFF.F..................F.....                                    [100%]
+================================== FAILURES ===================================
+_ test_file_creates_issue_with_notes_of_releases_crossed[one-release-crossed] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:2258: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1856: in assert_update_body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.06.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_file_creates_issue_with_notes_of_releases_crossed[several-releases-crossed-in-ask] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:2258: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1856: in assert_update_body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Question
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07? Its notes open with ` Release v2026.01.07: the target notes. `; the trunk has v2026.01.05.
+E     - `/framework-update approve` (Recommended): the next free worker applies it and opens its PR.
+E     - `/framework-update skip`: this release is not applied; a newer release opens a new update issue.
+E     - `/framework-update mode auto`: approve it, and apply every later release without asking (a settings PR).
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_file_creates_issue_with_notes_of_releases_crossed[trunk-with-no-marker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:2258: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1856: in assert_update_body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has no release tag.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.04
+E     
+E     ```
+E     Release v2026.01.04: the older notes.
+E     ```
+E     
+E     ### v2026.01.05
+E     
+E     ```
+E     Release v2026.01.05: the installed notes.
+E     ```
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_file_creates_issue_with_notes_of_releases_crossed[the-greater-trunk-marker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:2258: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1856: in assert_update_body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_file_creates_issue_with_notes_of_releases_crossed[working-tree-marker-unlike-the-trunks] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:2258: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1856: in assert_update_body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__________ test_file_retargets_without_update_pr_and_waits_with_one ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:3039: in test_file_retargets_without_update_pr_and_waits_with_one
+    the_retarget_property()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:3011: in the_retarget_property
+    @hypothesis.given(case=older_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:3030: in the_retarget_property
+    assert_update_body(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1856: in assert_update_body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   Failing test case: the_retarget_property(
+E       case=RetargetCase(issues=(SeedIssue(number=1,
+E          title='Framework update to v2026.01.04',
+E          waiting=False,
+E          labelled=True),),
+E        pr_for_lowest=False,
+E        decoy_prs=False),
+E   )
+_____ test_previous_release_tag_is_the_greatest_listed_release_tag_below ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:5989: in test_previous_release_tag_is_the_greatest_listed_release_tag_below
+    @hypothesis.given(case=previous_tag_cases())
+                   ^^^
+src\payload\test\test_framework_update_issue.py:5995: in test_previous_release_tag_is_the_greatest_listed_release_tag_below
+    script = load_script(monkeypatch=patch, names=(NAME_PREVIOUS_RELEASE_TAG, NAME_CHECK_MODULE))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_132 defines no previous_release_tag (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_132' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'previous_release_tag')
+E   Failing test case: test_previous_release_tag_is_the_greatest_listed_release_tag_below(
+E       case=PreviousTagCase(names=(), tag='v2026.01.01'),
+E   )
+_ test_contract_line_compares_contract_version_with_previous_release_tag[changed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:6100: in test_contract_line_compares_contract_version_with_previous_release_tag
+    script = load_script(
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_133 defines no contract_text (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_133' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'contract_text')
+_ test_contract_line_compares_contract_version_with_previous_release_tag[unchanged] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:6100: in test_contract_line_compares_contract_version_with_previous_release_tag
+    script = load_script(
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_134 defines no contract_text (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_134' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'contract_text')
+_ test_contract_line_compares_contract_version_with_previous_release_tag[whitespace-only-difference] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:6100: in test_contract_line_compares_contract_version_with_previous_release_tag
+    script = load_script(
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_135 defines no contract_text (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_135' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'contract_text')
+_ test_contract_line_compares_contract_version_with_previous_release_tag[absent-at-the-previous-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:6100: in test_contract_line_compares_contract_version_with_previous_release_tag
+    script = load_script(
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_136 defines no contract_text (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_136' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'contract_text')
+_ test_contract_line_compares_contract_version_with_previous_release_tag[absent-at-both] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:6100: in test_contract_line_compares_contract_version_with_previous_release_tag
+    script = load_script(
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_137 defines no contract_text (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_137' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'contract_text')
+_ test_contract_line_compares_contract_version_with_previous_release_tag[no-previous-release-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:6100: in test_contract_line_compares_contract_version_with_previous_release_tag
+    script = load_script(
+src\payload\test\test_framework_update_issue.py:1305: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1299: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1287: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_138 defines no contract_text (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_138' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-173\\src\\payload\\scripts\\framework_update_issue.py'>, 'contract_text')
+_ test_body_shows_target_contract_line_computed_from_git[changed-the-previous-not-crossed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.06.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_body_shows_target_contract_line_computed_from_git[absent-at-the-previous-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_body_shows_target_contract_line_computed_from_git[unchanged-since-the-previous-changed-since-the-installed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_body_shows_target_contract_line_computed_from_git[no-previous-release-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: changed since no release tag `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has no release tag.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...elease tag `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: changed since no release tag `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_body_shows_target_contract_line_computed_from_git[whitespace-only-difference] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: unchanged since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_body_shows_target_contract_line_computed_from_git[the-target-message-contradicts-git] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     
+E     Contract: unchanged since v2026.01.06
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_body_shows_target_contract_line_computed_from_git[delivery-host-gitlab] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:6328: in test_body_shows_target_contract_line_computed_from_git
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\src\payload\test\test_framework_update_issue.py:1845: in assert_contract_paragraph
+    assert paragraphs == [expected], (
+E   AssertionError: under ## Releases crossed, before the first release: []; expected ['The contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `']: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert [] == ['The contrac...2026.01.06 `']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mThe contract line of v2026.01.07, computed from git: ` Contract: changed since v2026.01.06 `[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[one-release-crossed]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[several-releases-crossed-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[trunk-with-no-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[the-greater-trunk-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[working-tree-marker-unlike-the-trunks]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_retargets_without_update_pr_and_waits_with_one
+FAILED src/payload/test/test_framework_update_issue.py::test_previous_release_tag_is_the_greatest_listed_release_tag_below
+FAILED src/payload/test/test_framework_update_issue.py::test_contract_line_compares_contract_version_with_previous_release_tag[changed]
+FAILED src/payload/test/test_framework_update_issue.py::test_contract_line_compares_contract_version_with_previous_release_tag[unchanged]
+FAILED src/payload/test/test_framework_update_issue.py::test_contract_line_compares_contract_version_with_previous_release_tag[whitespace-only-difference]
+FAILED src/payload/test/test_framework_update_issue.py::test_contract_line_compares_contract_version_with_previous_release_tag[absent-at-the-previous-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_contract_line_compares_contract_version_with_previous_release_tag[absent-at-both]
+FAILED src/payload/test/test_framework_update_issue.py::test_contract_line_compares_contract_version_with_previous_release_tag[no-previous-release-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[changed-the-previous-not-crossed]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[absent-at-the-previous-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[unchanged-since-the-previous-changed-since-the-installed]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[no-previous-release-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[whitespace-only-difference]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[the-target-message-contradicts-git]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_shows_target_contract_line_computed_from_git[delivery-host-gitlab]
+================= 20 failed, 233 passed in 506.46s (0:08:26) ==================

@@ -2222,8 +2222,26 @@ AUTHENTICATION_FAILURE = _Answer(
         + LINE_END
     ),
 )
+#: Run 52579297226: GitLab's other answer to the first authenticated ``git fetch origin`` of a project created a second
+#: before, its project-not-found page and git's ``repository ... not found``, with no ``HTTP 404``.
+PROJECT_NOT_FOUND_YET = _Answer(
+    returncode=GIT_FATAL_EXIT,
+    stderr=(
+        "remote: The project you were looking for could not be found or you don't have permission to view it."
+        + LINE_END
+        + f"fatal: repository '{_origin_url(path=EPHEMERAL_PREFIX + 'seed')}/' not found"
+        + LINE_END
+    ),
+)
 #: AC-1: the fetches of a repository that is there on the third: ``HTTP 404`` twice, then success.
 READY_ON_THE_THIRD_FETCH = (REPOSITORY_NOT_READY, REPOSITORY_NOT_READY, SUCCESS)
+#: The same wait when GitLab answers with its project-not-found page twice, then success.
+READY_AFTER_PROJECT_NOT_FOUND = (PROJECT_NOT_FOUND_YET, PROJECT_NOT_FOUND_YET, SUCCESS)
+#: Each answer of a project whose repository GitLab has not created yet, as the fetches of AC-1's wait.
+NOT_READY_FETCHES = [
+    pytest.param(READY_ON_THE_THIRD_FETCH, id="http-404"),
+    pytest.param(READY_AFTER_PROJECT_NOT_FOUND, id="project-not-found"),
+]
 #: An authenticated ``git fetch origin`` as ``ScriptedGitRunner`` records it.
 AUTHENTICATED_FETCH = (list(FETCH_ARGUMENTS), True)
 
@@ -2305,26 +2323,29 @@ def _seed_fetch(
     return _SeedFetch(git=_scripted_git_runner(forge=forge, script=script.git), clock=clock)
 
 
-def test_the_seed_fetch_waits_for_a_new_projects_repository(monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-1 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` answers exit 128 with
-    ``HTTP 404`` twice, as the fetch of a project whose repository GitLab has not created yet answered in trunk run
-    47447680931, and then 0, fetches three times, each authenticated, pauses ``SEED_FETCH_PAUSE_SECONDS``
-    (``time.sleep``) after each failed fetch, then checks the default branch out and answers the seed's commit and
-    tree, as without a wait (UB-1)."""
+@pytest.mark.parametrize(argnames="answers", argvalues=NOT_READY_FETCHES)
+def test_the_seed_fetch_waits_for_a_new_projects_repository(
+    answers: Sequence[_Answer], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` answers exit 128 twice
+    with what a project whose repository GitLab has not created yet answered — ``HTTP 404`` in trunk run 47447680931,
+    GitLab's project-not-found page in run 52579297226 — and then 0, fetches three times, each authenticated, pauses
+    ``SEED_FETCH_PAUSE_SECONDS`` (``time.sleep``) after each failed fetch, then checks the default branch out and
+    answers the seed's commit and tree, as without a wait (UB-1)."""
     forge = _ephemeral()
-    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=READY_ON_THE_THIRD_FETCH)
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=answers)
 
     revisions = forge.fetch_seed(git=seed.git, default_branch=SEED_BRANCH)
 
     recorded = seed.git.recorded
     fetches = [entry for entry in recorded if entry[0][:1] == [GIT_FETCH]]
-    expected_fetches = [AUTHENTICATED_FETCH] * len(READY_ON_THE_THIRD_FETCH)
+    expected_fetches = [AUTHENTICATED_FETCH] * len(answers)
     assert fetches == expected_fetches, f"fetch_seed ran the fetches {fetches}, not {expected_fetches}"
     after_the_fetches = [argv for argv, _ in recorded[len(fetches) : len(fetches) + 1]]
     assert recorded[: len(fetches)] == fetches and after_the_fetches == [list(CHECKOUT_ARGUMENTS)], (
         f"fetch_seed did not fetch first and then check {SEED_BRANCH} out: {recorded}"
     )
-    expected_pauses = [forge.SEED_FETCH_PAUSE_SECONDS] * (len(READY_ON_THE_THIRD_FETCH) - 1)
+    expected_pauses = [forge.SEED_FETCH_PAUSE_SECONDS] * (len(answers) - 1)
     assert seed.clock.pauses == expected_pauses, f"fetch_seed paused {seed.clock.pauses}, not {expected_pauses}"
     assert tuple(revisions) == (SEED_SHA, SEED_TREE_SHA), (
         f"fetch_seed answered {revisions!r}, not the seed's commit {SEED_SHA} and tree {SEED_TREE_SHA}"

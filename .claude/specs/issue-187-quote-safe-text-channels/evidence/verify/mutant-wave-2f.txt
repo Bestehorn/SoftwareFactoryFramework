@@ -1,0 +1,67 @@
+# mutant W2-f: gitlab mr.py mr create title group required=False
+ src/payload/scripts/gitlab_api/commands/mr.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_mr.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [14 items]
+
+.............F                                                           [100%]
+================================== FAILURES ===================================
+_____ test_mr_create_given_no_title_is_a_usage_error_naming_both_options ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_mr.py:538: in test_mr_create_given_no_title_is_a_usage_error_naming_both_options
+    err = refused_mr_create(project=project, fake=fake_gitlab, capsys=capsys, title_options=())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_mr.py:468: in refused_mr_create
+    run = run_mr_create(project=project, fake=fake, capsys=capsys, title_options=title_options)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_mr.py:458: in run_mr_create
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\mr.py:93: in create_mr
+    print_json(value=registry.call(transport=transport, operation_id=OP_CREATE_MR, values=values))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\registry.py:939: in call
+    return send(transport=transport, operation_id=operation_id, values=values, endpoint=endpoint).value
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\registry.py:910: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:704: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: POST https://gitlab.example.com/api/v4/projects/4242/merge_requests (still scripted: [])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_create_given_no_title_is_a_usage_error_naming_both_options
+======================== 1 failed, 13 passed in 4.22s =========================
+exit=1

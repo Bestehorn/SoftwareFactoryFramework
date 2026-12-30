@@ -3905,9 +3905,215 @@ def _cancel_cases() -> Tuple[GoldenCase, ...]:
     )
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #187: the file option beside each free-text inline option of a fork verb (design D2, Requirement 2's table)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: A text holding what a shell changes inside an argument (issue #187 AC-2.2): ``"``, ``'``, a backtick, ``$`` and a
+#: backslash. This module's own literal, never read from the product.
+QUOTED_TEXT = 'Keep "both quotes", it\'s `wait-run` at $HOME\\bin'
+#: What a Windows editor writes around a saved text: a byte-order mark first and a CR LF line end last; a file option
+#: sends the text between them (issue #187 design D1, AC-2.2).
+BYTE_ORDER_MARK = "\ufeff"
+LINE_END_CRLF = "\r\n"
+TEXT_FILE = "text.md"
+TEXT_FILE_CONTENT = BYTE_ORDER_MARK + QUOTED_TEXT + LINE_END_CRLF
+WITH_TEXT_FILE = Project(files=((TEXT_FILE, TEXT_FILE_CONTENT),))
+#: A path no case's project holds (issue #187 AC-3.1).
+MISSING_TEXT_FILE = "missing.md"
+OPTION_PREFIX = "--"
+KEY_ISSUE = "issue"
+KEY_ITEM = "item"
+KEY_TICKED = "ticked"
+KEY_TOTAL = "total"
+KEY_UNTICKED = "unticked"
+CHECKLIST_QUOTED_UNTICKED = f"Intro\n- [ ] {QUOTED_TEXT}\n- [x] write tests\n"
+CHECKLIST_QUOTED_TICKED = f"Intro\n- [x] {QUOTED_TEXT}\n- [x] write tests\n"
+
+
+def _text_pair_cases(
+    *,
+    command: str,
+    arguments: Tuple[str, ...],
+    inline_option: str,
+    file_option: str,
+    routes: Tuple[RouteSpec, ...],
+    writes: Tuple[NonGetRequest, ...],
+    stdout: str,
+) -> Tuple[GoldenCase, ...]:
+    """The rows of one inline option and its file option (issue #187), ``command`` given ``arguments`` first:
+
+    - the inline twin: ``inline_option`` given ``QUOTED_TEXT`` sends ``writes`` and prints ``stdout`` (UB-1);
+    - ``file_option`` naming ``TEXT_FILE``, which holds ``QUOTED_TEXT`` after a byte-order mark and before a CR LF,
+      sends the twin's ``writes`` and prints the twin's ``stdout`` (AC-2.1, AC-2.2);
+    - both options given, the file present: exit 2 and no request (AC-2.4);
+    - ``file_option`` naming ``MISSING_TEXT_FILE``: exit 2 and no request (AC-3.1).
+
+    Every row is ``c_only``: the fork has no file option, and the twin runs on the product beside its file row, so the
+    two are judged on one run of the same entry script."""
+    inline = inline_option.removeprefix(OPTION_PREFIX)
+    from_file = file_option.removeprefix(OPTION_PREFIX)
+    return (
+        GoldenCase(
+            name=f"{command}/exit-0/{inline}-quoted",
+            argv=(command, *arguments, inline_option, QUOTED_TEXT),
+            stdout=stdout,
+            exit_code=EXIT_OK,
+            routes=routes,
+            writes=writes,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/{from_file}",
+            argv=(command, *arguments, file_option, TEXT_FILE),
+            stdout=stdout,
+            exit_code=EXIT_OK,
+            project=WITH_TEXT_FILE,
+            routes=routes,
+            writes=writes,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-2/{inline}-and-{from_file}",
+            argv=(command, *arguments, inline_option, QUOTED_TEXT, file_option, TEXT_FILE),
+            stdout="",
+            exit_code=EXIT_REFUSED,
+            project=WITH_TEXT_FILE,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-2/{from_file}-missing",
+            argv=(command, *arguments, file_option, MISSING_TEXT_FILE),
+            stdout="",
+            exit_code=EXIT_REFUSED,
+            c_only=True,
+        ),
+    )
+
+
+def _issue_text_file_cases() -> Tuple[GoldenCase, ...]:
+    """Issue #187's rows of ``create-issue`` and ``update-issue`` (``--title-file``) and of ``checklist``
+    (``--tick-file``, ``--untick-file``)."""
+    issue_5 = f"{ISSUES_PATH}/5"
+    issue_9 = f"{ISSUES_PATH}/9"
+    created = issue_entry(number=47, title=QUOTED_TEXT)
+    updated = issue_entry(number=5, title=QUOTED_TEXT)
+    unticked_5 = _checklist_body(number=5, body=CHECKLIST_QUOTED_UNTICKED)
+    ticked_5 = _checklist_body(number=5, body=CHECKLIST_QUOTED_TICKED)
+    ticked_9 = _checklist_body(number=9, body=CHECKLIST_QUOTED_TICKED)
+    unticked_9 = _checklist_body(number=9, body=CHECKLIST_QUOTED_UNTICKED)
+    return (
+        *_text_pair_cases(
+            command="create-issue",
+            arguments=(),
+            inline_option="--title",
+            file_option="--title-file",
+            routes=(
+                StaticRouteSpec(method=METHOD_POST, url=ISSUES_PATH, replies=(Reply(status=CREATED, body=created),)),
+            ),
+            writes=(NonGetRequest(method=METHOD_POST, path=ISSUES_PATH, body={FIELD_TITLE: QUOTED_TEXT}),),
+            stdout=printed_json(value=created),
+        ),
+        *_text_pair_cases(
+            command="update-issue",
+            arguments=("5",),
+            inline_option="--title",
+            file_option="--title-file",
+            routes=(StaticRouteSpec(method=METHOD_PATCH, url=issue_5, replies=(Reply(body=updated),)),),
+            writes=(NonGetRequest(method=METHOD_PATCH, path=issue_5, body={FIELD_TITLE: QUOTED_TEXT}),),
+            stdout=printed_json(value=updated),
+        ),
+        *_text_pair_cases(
+            command="checklist",
+            arguments=("5",),
+            inline_option="--tick",
+            file_option="--tick-file",
+            routes=(
+                StaticRouteSpec(method=METHOD_GET, url=issue_5, replies=(unticked_5, ticked_5)),
+                StaticRouteSpec(method=METHOD_PATCH, url=issue_5, replies=(ticked_5,)),
+            ),
+            writes=(NonGetRequest(method=METHOD_PATCH, path=issue_5, body={FIELD_BODY: CHECKLIST_QUOTED_TICKED}),),
+            stdout=printed_line(
+                value={KEY_ISSUE: 5, KEY_ITEM: QUOTED_TEXT, KEY_TICKED: 2, KEY_TOTAL: 2, KEY_UNTICKED: []}
+            ),
+        ),
+        *_text_pair_cases(
+            command="checklist",
+            arguments=("9",),
+            inline_option="--untick",
+            file_option="--untick-file",
+            routes=(
+                StaticRouteSpec(method=METHOD_GET, url=issue_9, replies=(ticked_9, unticked_9)),
+                StaticRouteSpec(method=METHOD_PATCH, url=issue_9, replies=(unticked_9,)),
+            ),
+            writes=(NonGetRequest(method=METHOD_PATCH, path=issue_9, body={FIELD_BODY: CHECKLIST_QUOTED_UNTICKED}),),
+            stdout=printed_line(
+                value={KEY_ISSUE: 9, KEY_ITEM: QUOTED_TEXT, KEY_TICKED: 1, KEY_TOTAL: 2, KEY_UNTICKED: [QUOTED_TEXT]}
+            ),
+        ),
+    )
+
+
+def _pull_text_file_cases() -> Tuple[GoldenCase, ...]:
+    """Issue #187's rows of ``create-pr`` (``--title-file``), ``approve-pr`` (``--body-file``) and ``merge-pr``
+    (``--commit-message-file``)."""
+    reviews_path = f"{PULL_77_PATH}/reviews"
+    merge_path = f"{PULL_77_PATH}/merge"
+    opened = pull_entry(number=80, title=QUOTED_TEXT)
+    reviewed = review_entry(body=QUOTED_TEXT)
+    merged = {FIELD_SHA: HEAD_SHA, FIELD_MERGED: True, FIELD_MESSAGE: "Pull Request successfully merged"}
+    return (
+        *_text_pair_cases(
+            command="create-pr",
+            arguments=("--head", FEATURE_BRANCH),
+            inline_option="--title",
+            file_option="--title-file",
+            routes=(
+                StaticRouteSpec(method=METHOD_POST, url=PULLS_PATH, replies=(Reply(status=CREATED, body=opened),)),
+            ),
+            writes=(
+                NonGetRequest(
+                    method=METHOD_POST,
+                    path=PULLS_PATH,
+                    body={FIELD_TITLE: QUOTED_TEXT, FIELD_HEAD: FEATURE_BRANCH, FIELD_BASE: BRANCH_MAIN},
+                ),
+            ),
+            stdout=printed_json(value=opened),
+        ),
+        *_text_pair_cases(
+            command="approve-pr",
+            arguments=("77",),
+            inline_option="--body",
+            file_option="--body-file",
+            routes=(StaticRouteSpec(method=METHOD_POST, url=reviews_path, replies=(Reply(body=reviewed),)),),
+            writes=(
+                NonGetRequest(
+                    method=METHOD_POST, path=reviews_path, body={FIELD_EVENT: "APPROVE", FIELD_BODY: QUOTED_TEXT}
+                ),
+            ),
+            stdout=printed_json(value=reviewed),
+        ),
+        *_text_pair_cases(
+            command="merge-pr",
+            arguments=("77",),
+            inline_option="--commit-message",
+            file_option="--commit-message-file",
+            routes=(StaticRouteSpec(method=METHOD_PUT, url=merge_path, replies=(Reply(body=merged),)),),
+            writes=(
+                NonGetRequest(
+                    method=METHOD_PUT,
+                    path=merge_path,
+                    body={FIELD_MERGE_METHOD: "merge", FIELD_COMMIT_MESSAGE: QUOTED_TEXT},
+                ),
+            ),
+            stdout=printed_json(value=merged),
+        ),
+    )
+
+
 #: The golden cases of the issues, claim, pull-request and CI subcommands of UB-1.1 (the CI ones with issue #72's
 #: ``get-jobs``, ``rerun`` and ``cancel``), and of each nested ``issue …`` spelling, every value the own output of the
-#: copy at the tag ``v2026.11.10.1``.
+#: copy at the tag ``v2026.11.10.1``; then issue #187's ``c_only`` rows of each file option beside an inline one.
 CASES: Tuple[GoldenCase, ...] = (
     *_list_issues_cases(),
     *_get_issue_cases(),
@@ -3945,6 +4151,8 @@ CASES: Tuple[GoldenCase, ...] = (
     *_get_jobs_cases(),
     *_rerun_cases(),
     *_cancel_cases(),
+    *_issue_text_file_cases(),
+    *_pull_text_file_cases(),
 )
 
 

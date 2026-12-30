@@ -22,6 +22,14 @@ writes the fork handler's standard output:
 
 The one deviation, invisible on standard output (D5): the two lists follow ``link`` instead of the fork's ``page=``
 loop and short-page stop, giving the same items in the same order. Every refusal raises ``GitHubAPIError`` (exit 1).
+
+The file options (issue #187, design.md D2): ``--title-file`` beside ``create-issue``'s and ``update-issue``'s
+``--title``, and ``--tick-file`` and ``--untick-file`` beside ``checklist``'s ``--tick`` and ``--untick``, each
+registered by ``text_file.add_text_pair`` under its inline option's destination, so every handler reads the attribute it
+read before. ``create-issue``'s ``--title`` group is required, as ``--title`` was; ``update-issue``'s is not; the four
+``checklist`` options are one group, the fork's ``--tick``/``--untick`` group, so they exclude each other. Both of a
+pair given, or neither of ``create-issue``'s, is argparse's usage error, exit 2, before any request. ``--body`` and
+``--body-file`` stay ``add_body_arguments``' (UB-2).
 """
 
 from __future__ import annotations
@@ -45,6 +53,7 @@ from github_api.commands._common import (
     resolve_body,
 )
 from github_api.errors import GitHubAPIError
+from github_api.text_file import add_text_pair
 from github_api.transport import Transport
 
 #: What a subparser's ``handler`` is: called with ``transport``, ``owner``, ``repo`` and ``args``; returns ``None`` or
@@ -112,6 +121,15 @@ OPTION_LIMIT = "--limit"
 OPTION_TITLE = "--title"
 OPTION_TICK = "--tick"
 OPTION_UNTICK = "--untick"
+#: The ``argparse`` destinations of ``--title``, ``--tick`` and ``--untick``, each shared with its file option.
+DEST_TITLE = "title"
+DEST_TICK = "tick"
+DEST_UNTICK = "untick"
+CREATE_TITLE_HELP = "The issue's title"
+UPDATE_TITLE_HELP = "The issue's new title"
+#: The fork's help of ``--tick`` and ``--untick``, verbatim.
+TICK_HELP = "Tick the ONE unticked item whose text contains this substring"
+UNTICK_HELP = "Untick the ONE ticked item whose text contains this substring"
 
 
 def _repository_params(*, owner: str, repo: str) -> Dict[str, Any]:
@@ -387,7 +405,8 @@ def _register_writes(*, subparsers: argparse._SubParsersAction[argparse.Argument
         subparsers=subparsers, name=CMD_UPDATE_ISSUE, help_text="Update an issue", handler=cmd_update_issue
     )
     parser.add_argument(ARG_ISSUE_NUMBER, type=int)
-    parser.add_argument(OPTION_TITLE)
+    title = parser.add_mutually_exclusive_group()
+    add_text_pair(group=title, option=OPTION_TITLE, dest=DEST_TITLE, help_text=UPDATE_TITLE_HELP)
     add_body_arguments(parser=parser)
     parser.add_argument(OPTION_STATE, choices=UPDATE_STATES)
     parser.add_argument(OPTION_LABELS, help="Comma-separated label names (replaces existing)")
@@ -395,7 +414,8 @@ def _register_writes(*, subparsers: argparse._SubParsersAction[argparse.Argument
     parser = _add_command(
         subparsers=subparsers, name=CMD_CREATE_ISSUE, help_text="Create a new issue", handler=cmd_create_issue
     )
-    parser.add_argument(OPTION_TITLE, required=True)
+    title = parser.add_mutually_exclusive_group(required=True)
+    add_text_pair(group=title, option=OPTION_TITLE, dest=DEST_TITLE, help_text=CREATE_TITLE_HELP)
     add_body_arguments(parser=parser)
     parser.add_argument(OPTION_LABELS, help="Comma-separated label names")
 
@@ -418,8 +438,8 @@ def _register_verified(*, subparsers: argparse._SubParsersAction[argparse.Argume
     )
     parser.add_argument(ARG_ISSUE_NUMBER, type=int)
     action = parser.add_mutually_exclusive_group()
-    action.add_argument(OPTION_TICK, help="Tick the ONE unticked item whose text contains this substring")
-    action.add_argument(OPTION_UNTICK, help="Untick the ONE ticked item whose text contains this substring")
+    add_text_pair(group=action, option=OPTION_TICK, dest=DEST_TICK, help_text=TICK_HELP)
+    add_text_pair(group=action, option=OPTION_UNTICK, dest=DEST_UNTICK, help_text=UNTICK_HELP)
 
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:

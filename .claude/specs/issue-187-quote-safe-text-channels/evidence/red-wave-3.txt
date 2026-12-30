@@ -1,0 +1,745 @@
+# tasks: T18
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_wrapper_verb_instructions.py test/test_remote_sync_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [404 items]
+
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+..........................................F.......FFFFFFFFFFFFFFFFFFFFFF [ 53%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............FF........F. [ 71%]
+..FFFF......F......F........F........F......F........................... [ 89%]
+..........................F...FF............                             [100%]
+================================== FAILURES ===================================
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: --phrase] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: -file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: file-writing tool] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: Git Bash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: PowerShell 5.1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: default terminal profile] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR step 4: --raw-field-file description=<path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR step 4) does not name '--raw-field-file description=<path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: single quotes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR step 4: --title-file <path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR step 4) does not name '--title-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: \\x2F] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:745: in test_a_site_names_the_forge_spelling
+    found = _phrase_re(phrase=phrase).search(section.text())
+                                             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:162: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:148: in _span
+    source = self._source()
+             ^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:144: in _source
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_wrapper_verb_instructions.py:115: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT)} does not exist"
+E   AssertionError: clients\common\docs\wrapper-text.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/clients/common/docs/wrapper-text.md').is_file
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR step 4: .kiro/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR step 4) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: .claude/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 12.1: cp clients/common/docs/wrapper-text.md .claude/docs/] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 12.1) does not name 'cp clients/common/docs/wrapper-text.md .claude/docs/'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: .kiro/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt 8A.1: for d in review-contract delivery wrapper-text] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (8A.1) does not name 'for d in review-contract delivery wrapper-text'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 6: issue comment <iid> --body-file <path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 6) does not name 'issue comment <iid> --body-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: --phrase '<words>'] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (G.4) does not name "--phrase '<words>'"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 6: .claude/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 6) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: .claude/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (G.4) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: --raw-field-file description=<path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 7) does not name '--raw-field-file description=<path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json G.4: --phrase '<words>'] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (G.4) does not name "--phrase '<words>'"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: .claude/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 7) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json G.4: .kiro/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (G.4) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) does not name 'call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/product-management-agent.md filing gate 5: --phrase '<words>'] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/product-management-agent.md (filing gate 5) does not name "--phrase '<words>'"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: .claude/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/product-management-agent.md filing gate 5: .claude/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/product-management-agent.md (filing gate 5) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/product-management-agent.json filing gate 5: --phrase '<words>'] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/product-management-agent.json (filing gate 5) does not name "--phrase '<words>'"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 2) does not name 'call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/product-management-agent.json filing gate 5: .kiro/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/product-management-agent.json (filing gate 5) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: .kiro/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 2) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/framework-update.md Known limits: dequeue-pr <P> --reason-file <path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/framework-update.md (Known limits) does not name 'dequeue-pr <P> --reason-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 2: --phrase '<words>'] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: docs/ci-capacity-ladder.md (Rung 2) does not name "--phrase '<words>'"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/framework-update.md Known limits: .claude/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/framework-update.md (Known limits) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 2: .claude/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: docs/ci-capacity-ladder.md (Rung 2) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/framework-update.md Known limits: dequeue-pr <P> --reason-file <path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/framework-update.md (Known limits) does not name 'dequeue-pr <P> --reason-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 2: --phrase '<words>'] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Rung 2) does not name "--phrase '<words>'"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/framework-update.md Known limits: .kiro/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/framework-update.md (Known limits) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 2: .kiro/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Rung 2) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --title-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--title-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --body-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--body-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: create-issue --title-file <path> --body-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (F.2) does not name 'create-issue --title-file <path> --body-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --commit-message-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--commit-message-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: issue create --title-file <path> --description-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (F.2) does not name 'issue create --title-file <path> --description-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --tick-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--tick-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: glab issue create --title "<title>" --description-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (F.2) does not name 'glab issue create --title "<title>" --description-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: .claude/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (F.2) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --untick-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--untick-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: create-issue --title-file <path> --body-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (F.2) does not name 'create-issue --title-file <path> --body-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --name-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--name-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: issue create --title-file <path> --description-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (F.2) does not name 'issue create --title-file <path> --description-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --description-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--description-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: glab issue create --title "<title>" --description-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (F.2) does not name 'glab issue create --title "<title>" --description-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: .kiro/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (F.2) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --reason-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--reason-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Remote Sync: issue comment <iid> --body-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Remote Sync) does not name 'issue comment <iid> --body-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --raw-field-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--raw-field-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Remote Sync: .claude/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Remote Sync) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --field-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--field-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: issue comment <iid> --body-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Remote Sync) does not name 'issue comment <iid> --body-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --query-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--query-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: .kiro/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Remote Sync) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --phrase] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '--phrase'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR step 4: --raw-field-file description=<path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (PR step 4) does not name '--raw-field-file description=<path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: dequeue-pr <n> --reason-file <path>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name 'dequeue-pr <n> --reason-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR step 4: .claude/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (PR step 4) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: .claude/docs/wrapper-text.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name '.claude/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: dequeue-pr <n> --reason-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name 'dequeue-pr <n> --reason-file <path>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --title-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--title-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: .kiro/docs/wrapper-text.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '.kiro/docs/wrapper-text.md'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --body-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--body-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --commit-message-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--commit-message-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --tick-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--tick-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --untick-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--untick-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --name-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--name-file'
+E   assert None is not None
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:703: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/agents/issue-work-orchestrator.md Remote Sync does not integrate and test-merge as D3 states:
+E     does not say 'issue comment <iid> --body-file'
+E   assert not ["does not say 'issue comment <iid> --body-file'"]
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --description-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--description-file'
+E   assert None is not None
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:703: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md Remote Sync does not integrate and test-merge as D3 states:
+E     does not say 'issue comment <iid> --body-file'
+E   assert not ["does not say 'issue comment <iid> --body-file'"]
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --reason-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--reason-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --raw-field-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--raw-field-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --field-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--field-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --query-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--query-file'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --phrase] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name '--phrase'
+E   assert None is not None
+__________ test_no_client_text_shows_an_inline_body[-f description=] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:932: in test_no_client_text_shows_an_inline_body
+    assert not showing, f"AC-5.2: {len(showing)} texts show the inline body {phrase!r}:\n" + "\n".join(showing)
+E   AssertionError: AC-5.2: 4 texts show the inline body '-f description=':
+E     clients/claude/agents/issue-work-orchestrator.md (whole file): ...oding#update-a-merge-request --path merge_request_iid=<iid> -f description=<body>`. Record `PR` (that field name). The PR title and bod...
+E     clients/claude/commands/close-session.md (whole file): ...tion with `call plan#update-an-issue --path issue_iid=<iid> -f description=<body>`), then re-enter Step 1. Do not ask; do not report th...
+E     clients/claude/commands/work-issue.md (whole file): ...oding#update-a-merge-request --path merge_request_iid=<iid> -f description=<body>`. Title and body describe the change only — strip any...
+E     clients/kiro/agents/issue-work-orchestrator.md (whole file): ...oding#update-a-merge-request --path merge_request_iid=<iid> -f description=...`. Record `PR` (that field name). The PR title and body d...
+E   assert not ['clients/claude/agents/issue-work-orchestrator.md (whole file): ...oding#update-a-merge-request --path merge_request_...request --path merge_request_iid=<iid> -f description=...`. Record `PR` (that field name). The PR title and body d...']
+______ test_no_client_text_shows_an_inline_body[--description "<body>"] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:932: in test_no_client_text_shows_an_inline_body
+    assert not showing, f"AC-5.2: {len(showing)} texts show the inline body {phrase!r}:\n" + "\n".join(showing)
+E   AssertionError: AC-5.2: 2 texts show the inline body '--description "<body>"':
+E     clients/claude/agents/issue-intake-agent.md (whole file): ...ready use. - GLAB_CLI: `glab issue create --title "<title>" --description "<body>"` or the file-based equivalent if available. Same label cons...
+E     clients/kiro/agents/issue-intake-agent.json (prompt): ...ready use. - GLAB_CLI: `glab issue create --title "<title>" --description "<body>"` or the file-based equivalent if available. Apply the same ...
+E   assert not ['clients/claude/agents/issue-intake-agent.md (whole file): ...ready use. - GLAB_CLI: `glab issue create --title "<tit... issue create --title "<title>" --description "<body>"` or the file-based equivalent if available. Apply the same ...']
+__________ test_no_client_text_shows_an_inline_body[--body '<note>'] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:932: in test_no_client_text_shows_an_inline_body
+    assert not showing, f"AC-5.2: {len(showing)} texts show the inline body {phrase!r}:\n" + "\n".join(showing)
+E   AssertionError: AC-5.2: 3 texts show the inline body "--body '<note>'":
+E     clients/claude/agents/issue-work-orchestrator.md (whole file): ...le under the worktree's `tmp/`; GitLab `issue comment <iid> --body '<note>'` (single quotes, the note holding no `'`). f. You never mer...
+E     clients/claude/commands/work-issue.md (whole file): ...le under the worktree's `tmp/` (GitLab `issue comment <iid> --body '<note>'`, single quotes, the note holding no `'`). Never merge a si...
+E     clients/kiro/agents/issue-work-orchestrator.md (whole file): ...e under the worktree's `tmp/`), GitLab `issue comment <iid> --body '<note>'` (single quotes, the note holding no `'`); f. never merge a...
+E   assert not ["clients/claude/agents/issue-work-orchestrator.md (whole file): ...le under the worktree's `tmp/`; GitLab `issue comm...s `tmp/`), GitLab `issue comment <iid> --body '<note>'` (single quotes, the note holding no `'`); f. never merge a..."]
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: --phrase]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: -file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: file-writing tool]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: Git Bash]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: PowerShell 5.1]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: default terminal profile]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR step 4: --raw-field-file description=<path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: single quotes]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR step 4: --title-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: \\x2F]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR step 4: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 12.1: cp clients/common/docs/wrapper-text.md .claude/docs/]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt 8A.1: for d in review-contract delivery wrapper-text]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 6: issue comment <iid> --body-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: --phrase '<words>']
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 6: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: --raw-field-file description=<path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json G.4: --phrase '<words>']
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json G.4: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/product-management-agent.md filing gate 5: --phrase '<words>']
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/product-management-agent.md filing gate 5: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/product-management-agent.json filing gate 5: --phrase '<words>']
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/product-management-agent.json filing gate 5: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/framework-update.md Known limits: dequeue-pr <P> --reason-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 2: --phrase '<words>']
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/framework-update.md Known limits: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 2: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/framework-update.md Known limits: dequeue-pr <P> --reason-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 2: --phrase '<words>']
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/framework-update.md Known limits: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 2: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --title-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --body-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: create-issue --title-file <path> --body-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --commit-message-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: issue create --title-file <path> --description-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --tick-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: glab issue create --title "<title>" --description-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md F.2: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --untick-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: create-issue --title-file <path> --body-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --name-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: issue create --title-file <path> --description-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --description-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: glab issue create --title "<title>" --description-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-intake-agent.json F.2: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --reason-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Remote Sync: issue comment <iid> --body-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --raw-field-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Remote Sync: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --field-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: issue comment <iid> --body-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --query-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: --phrase]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR step 4: --raw-field-file description=<path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: dequeue-pr <n> --reason-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR step 4: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: .claude/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: dequeue-pr <n> --reason-file <path>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --title-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: .kiro/docs/wrapper-text.md]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --body-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --commit-message-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --tick-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --untick-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --name-file]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --description-file]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --reason-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --raw-field-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --field-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --query-file]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: --phrase]
+FAILED test/test_wrapper_verb_instructions.py::test_no_client_text_shows_an_inline_body[-f description=]
+FAILED test/test_wrapper_verb_instructions.py::test_no_client_text_shows_an_inline_body[--description "<body>"]
+FAILED test/test_wrapper_verb_instructions.py::test_no_client_text_shows_an_inline_body[--body '<note>']
+======================= 86 failed, 318 passed in 38.68s =======================
+exit=1

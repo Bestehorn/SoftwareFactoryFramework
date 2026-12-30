@@ -45,6 +45,11 @@ The lagging listing (issue #102 AC-5.3, CI run 52159116377): a row replaces ``qu
 one that answers with what the host listed before a landing tick, as a tracker whose label-filtered list has not yet
 reflected the landing's removal of the queue label does; ``FakeHost`` itself lists as before.
 
+The reason file (issue #187): the ``dequeue --reason-file`` rows run ``merge_steward.main`` in this process on the
+world's ``framework.json`` and a token file, with ``make_host`` answering the world's tracker, so every request the
+steward sends is recorded by ``FakeHost`` and a refusal's standard error is argparse's own; argparse's ``SystemExit``
+is read as the run's exit code, so a refused option is an assertion and never an error of the row.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -3832,3 +3837,151 @@ def test_the_push_credential_never_reaches_argv_and_is_deleted(tmp_path: Path, m
     assert not any("c2VjcmV0" in arg for arg in seen[0])
     repo.close()
     assert not config.exists()
+
+
+# ---------------------------------------------------------------------- the dequeue reason file (issue #187)
+
+#: The global options `main` is given, the `dequeue` command, the PR it takes out of the queue, and its two reason
+#: options (design D5), written here.
+OPTION_CONFIG = "--config"
+OPTION_TOKEN_FILE = "--token-file"
+COMMAND_DEQUEUE = "dequeue"
+DEQUEUED_PR = 1
+OPTION_REASON = "--reason"
+OPTION_REASON_FILE = "--reason-file"
+#: argparse's words: the prefix of a refused option's message, and its refusal of an option given with another of its
+#: mutually exclusive group (docs.python.org/3.9/library/argparse.html, "Mutual exclusion").
+ARGUMENT_PREFIX = "argument {option}:"
+NOT_ALLOWED_WITH = "argument {later}: not allowed with argument {earlier}"
+#: `--reason`'s default, copied literally from today's `parse_args`: the reason of a `dequeue` given neither option,
+#: and the PR of that row, as the wrapper's `dequeue-pr 77` rows name it (UB-1).
+TODAYS_DEFAULT_DEQUEUE_REASON = "taken out of the queue by its author"
+PARSED_PR = 77
+#: A reason holding `"`, `'`, a backtick, `$` and backslashes, and the byte-order mark and CR LF its file holds around
+#: it, neither of which is part of the reason (AC-2.2).
+QUOTE_BEARING_REASON = 'the author\'s "second" try: `make check` costs $5 in C:\\work\\ci'
+UTF8_BOM = "\ufeff"
+CRLF = "\r\n"
+#: The files of the rows: the reason file, a reason file never written, and the token file `main` reads.
+REASON_FILE_NAME = "reason.txt"
+ABSENT_REASON_FILE_NAME = "absent-reason.txt"
+STEWARD_TOKEN_FILE_NAME = "steward-token.txt"
+STEWARD_TEST_TOKEN = "steward-test-only-token"
+
+
+@dataclass
+class StewardRun:
+    """One in-process run of `merge_steward.main`: its exit code, argparse's `SystemExit` code included, and what it
+    wrote to standard error."""
+
+    code: object
+    stderr: str
+
+
+def queued_pr(*, world: World) -> None:
+    """PR `DEQUEUED_PR` in the queue of the world's tracker. `dequeue` reads no git, so the PR needs no branch."""
+    world.host.add_pr(number=DEQUEUED_PR, head=world.main(), files=[OWN_FILES[0]])
+
+
+def run_steward_main(
+    *, world: World, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: Sequence[str]
+) -> StewardRun:
+    """`merge_steward.main` on `--config <the world's framework.json> --token-file <a token file>`, then `argv`, with
+    `make_host` answering the world's tracker: nothing reaches a network, and every request the steward sends is
+    recorded by `world.host`."""
+    token_file = world.tmp / STEWARD_TOKEN_FILE_NAME
+    token_file.write_text(data=STEWARD_TEST_TOKEN + "\n", encoding="utf-8")
+    monkeypatch.setattr(ms, "make_host", lambda settings, token, git: world.host)
+    config = world.tmp / PROJECT_FILE_NAME
+    capsys.readouterr()
+    try:
+        code: object = ms.main(argv=[OPTION_CONFIG, str(config), OPTION_TOKEN_FILE, str(token_file), *argv])
+    except SystemExit as stop:
+        code = stop.code
+    return StewardRun(code=code, stderr=capsys.readouterr().err)
+
+
+def assert_nothing_sent(*, world: World) -> None:
+    """The world's tracker received no request: no label removed, no comment posted, PR `DEQUEUED_PR` still queued."""
+    assert world.host.calls == [], f"the refused dequeue sent {world.host.calls}"
+    assert world.host.pr_comments[DEQUEUED_PR] == [], f"the refused dequeue commented {world.host.pr_comments}"
+    assert QUEUE_LABEL in world.host.labels_of(number=DEQUEUED_PR), "the refused dequeue took the PR out of the queue"
+
+
+def test_dequeue_posts_the_text_of_a_reason_file_as_the_reason(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dequeue 1 --reason-file <file>` posts the file's text as the reason, its quotes, backtick, `$` and backslashes
+    intact and its byte-order mark and final CR LF not part of it: the comment `dequeue 1 --reason <that text>` posts
+    (AC-2.1), which posts as today (UB-1)."""
+    queued_pr(world=world)
+    reason_file = tmp_path / REASON_FILE_NAME
+    reason_file.write_bytes(data=(UTF8_BOM + QUOTE_BEARING_REASON + CRLF).encode(encoding="utf-8"))
+    from_file = run_steward_main(
+        world=world,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        argv=[COMMAND_DEQUEUE, str(DEQUEUED_PR), OPTION_REASON_FILE, str(reason_file)],
+    )
+    assert from_file.code == ms.EXIT_OK, f"dequeue {OPTION_REASON_FILE} exited {from_file.code}: {from_file.stderr}"
+    inline = run_steward_main(
+        world=world,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        argv=[COMMAND_DEQUEUE, str(DEQUEUED_PR), OPTION_REASON, QUOTE_BEARING_REASON],
+    )
+    assert inline.code == ms.EXIT_OK, f"dequeue {OPTION_REASON} exited {inline.code}: {inline.stderr}"
+    line = DEQUEUED_LINE.format(reason=QUOTE_BEARING_REASON)
+    comments = world.host.pr_comments[DEQUEUED_PR]
+    assert comments == [line, line], f"the reason file's comment is not its inline twin's {line!r}: {comments}"
+
+
+@pytest.mark.parametrize(argnames="file_first", argvalues=[False, True], ids=["reason-then-file", "file-then-reason"])
+def test_dequeue_given_both_reason_options_exits_2_and_sends_nothing(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], file_first: bool
+) -> None:
+    """`dequeue 1` given `--reason` and `--reason-file` (a readable file) in either order exits 2 with argparse's
+    refusal naming both options, the later one first, and sends nothing (AC-2.4)."""
+    queued_pr(world=world)
+    reason_file = tmp_path / REASON_FILE_NAME
+    reason_file.write_bytes(data=QUOTE_BEARING_REASON.encode(encoding="utf-8"))
+    inline = [OPTION_REASON, DEQUEUE_REASON]
+    from_file = [OPTION_REASON_FILE, str(reason_file)]
+    options = from_file + inline if file_first else inline + from_file
+    later, earlier = (OPTION_REASON, OPTION_REASON_FILE) if file_first else (OPTION_REASON_FILE, OPTION_REASON)
+    run = run_steward_main(
+        world=world, monkeypatch=monkeypatch, capsys=capsys, argv=[COMMAND_DEQUEUE, str(DEQUEUED_PR), *options]
+    )
+    assert run.code == ms.EXIT_USAGE, f"dequeue {' '.join(options)} exited {run.code}: {run.stderr}"
+    refusal = NOT_ALLOWED_WITH.format(later=later, earlier=earlier)
+    assert refusal in run.stderr, f"standard error does not say {refusal!r}: {run.stderr}"
+    assert_nothing_sent(world=world)
+
+
+def test_dequeue_given_a_missing_reason_file_exits_2_naming_the_option_and_the_path(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`dequeue 1 --reason-file <a path no file is at>` exits 2, its standard error holding `argument --reason-file:`
+    and the path, and sends nothing (AC-3.1). The path is given with forward slashes, so a refusal that spells it as a
+    JSON string spells it as given."""
+    queued_pr(world=world)
+    absent = tmp_path / ABSENT_REASON_FILE_NAME
+    assert not absent.exists(), f"{absent} exists: the row needs a path no file is at"
+    run = run_steward_main(
+        world=world,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        argv=[COMMAND_DEQUEUE, str(DEQUEUED_PR), OPTION_REASON_FILE, absent.as_posix()],
+    )
+    assert run.code == ms.EXIT_USAGE, f"dequeue {OPTION_REASON_FILE} <absent> exited {run.code}: {run.stderr}"
+    prefix = ARGUMENT_PREFIX.format(option=OPTION_REASON_FILE)
+    assert prefix in run.stderr, f"standard error does not hold {prefix!r}: {run.stderr}"
+    assert absent.as_posix() in run.stderr, f"standard error does not name {absent.as_posix()}: {run.stderr}"
+    assert_nothing_sent(world=world)
+
+
+def test_dequeue_given_neither_reason_option_keeps_todays_default_reason() -> None:
+    """`parse_args` of `dequeue 77`, given neither `--reason` nor `--reason-file`, sets `reason` to `--reason`'s
+    default of today (UB-1; design D5 gives `--reason-file` the default `argparse.SUPPRESS`)."""
+    args = ms.parse_args(argv=[COMMAND_DEQUEUE, str(PARSED_PR)])
+    assert (args.pr, args.reason) == (PARSED_PR, TODAYS_DEFAULT_DEQUEUE_REASON)

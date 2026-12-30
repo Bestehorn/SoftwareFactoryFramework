@@ -1,7 +1,9 @@
 """Tests for scripts/framework_update_issue.py, the update steps of one clone (issue #93, design D2 to D8; AC-1.2 to
 AC-1.5, AC-1.7, AC-2.1, AC-2.2, AC-3.1 to AC-3.6, AC-4.1, AC-4.2, AC-5.2 to AC-5.4, AC-6.1 to AC-6.3, AC-8.1 to
-AC-8.3), and the operator's verbs and the update run's failure verb that issue #95 adds (its design D1 to D10 and
-D13's docstring; AC-1.1 to AC-1.3, AC-2.1 to AC-2.6, AC-3.1 to AC-3.7, AC-5.3 to AC-5.5, AC-6.5, UB-3, UB-7).
+AC-8.3), the operator's verbs and the update run's failure verb that issue #95 adds (its design D1 to D10 and D13's
+docstring; AC-1.1 to AC-1.3, AC-2.1 to AC-2.6, AC-3.1 to AC-3.7, AC-5.3 to AC-5.5, AC-6.5, UB-3, UB-7), and the
+previous release tag, the contract line and the body's contract paragraph that issue #173 adds (its design D2, D3 and
+D10; AC-3.2, AC-3.4, AC-4.1, AC-4.2, UB-2 to UB-4).
 
 Loading: every row loads ``src/payload/scripts/framework_update_issue.py`` by path inside the test function, after
 asserting that the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test
@@ -34,9 +36,14 @@ Seams (design D2 names the classes, and no seam through which a step receives it
   with text streams (the precedent: ``test/forge/ephemeral.py`` ``WrapperRunner.run(arguments=...)``).
 - ``_now()`` and ``_pause(seconds=...)``: the reconcile's clock and pause (DL-024); the rows of a lagging list replace
   both with ``VirtualClock``.
+- ``GitRunner.run`` (``check`` calls it): the contract rows of issue #173 record every git command through a wrapper
+  around it, which runs the real method (UB-3); ``crossed_tags`` and ``release_notes``, whose answers (``Crossed``,
+  ``CrossedNotes``, its design D10) those rows keep through ``AnswerSpy``.
 
 Fixtures: real git under ``tmp_path``, git asserted on PATH. A bare repository holding annotated release tags is
-``update.source_url`` (``FrameworkSource``, built once per module on first use). Per row (``World``): a bare
+``update.source_url`` (``FrameworkSource``, built once per module on first use; the contract rows of issue #173 build
+their own per row, each tag on a commit of its own that writes or removes ``src/hooks/CONTRACT_VERSION``). Per row
+(``World``): a bare
 repository as the project's ``origin``; the seed clone that pushed the trunk ``main`` (two commits: the settings and
 markers, then the trunk tip) and later plays the other machine; and the project, a clone whose working tree's markers
 and ``update.mode`` are set apart from the trunk's. Every clone's hooks path is an empty directory, so no hook of this
@@ -44,9 +51,11 @@ host runs. ``FakeForge`` records every call and answers from a model of issues, 
 ``recording_processes`` records every ``subprocess.run`` and delegates it, or answers a wrapper call.
 
 The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-1.4, AC-2.1/AC-2.2,
-AC-5.2/AC-5.3 and AC-5.4 rows of #93 and the AC-2.3, AC-2.4 and AC-3.5 rows of #95 only, each over one ``World``
-built before its examples. The ``mode`` rows also give the project clone its own ``user.name``, ``user.email`` and
-``commit.gpgSign false``, since the settings commit is made in a worktree of that clone.
+AC-5.2/AC-5.3 and AC-5.4 rows of #93 and the AC-2.3, AC-2.4 and AC-3.5 rows of #95, each over one ``World`` built
+before its examples, and the AC-3.2 row of #173 (``previous_release_tag``), which runs no git and loads the script in
+each example's own ``pytest.MonkeyPatch.context()``. The ``mode`` rows also give the project clone its own
+``user.name``, ``user.email`` and ``commit.gpgSign false``, since the settings commit is made in a worktree of that
+clone.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_issue.py`` (needs git on PATH; no network).
 """
@@ -181,6 +190,17 @@ NAME_SET_VALUE = "set_value"
 NAME_SETTINGS_ERROR = "SettingsError"
 NAME_TEMPFILE = "tempfile"
 NAME_TEMPORARY_DIRECTORY = "TemporaryDirectory"
+#: Issue #173 design D2, D3, D10: the previous release tag, the contract line and its format, the body's contract
+#: paragraph, and the answers of `crossed_tags` and `release_notes`; `crossed_tags` and `release_notes` exist already.
+NAME_PREVIOUS_RELEASE_TAG = "previous_release_tag"
+NAME_CONTRACT_TEXT = "contract_text"
+NAME_CONTRACT_LINE = "contract_line"
+NAME_CONTRACT_LINE_FORMAT = "CONTRACT_LINE"
+NAME_BODY_CONTRACT = "BODY_CONTRACT"
+NAME_CROSSED = "Crossed"
+NAME_CROSSED_NOTES = "CrossedNotes"
+NAME_CROSSED_TAGS = "crossed_tags"
+NAME_RELEASE_NOTES = "release_notes"
 STEP_NAMES: Tuple[str, ...] = (
     NAME_MAIN,
     NAME_MAKE_FORGE,
@@ -400,6 +420,50 @@ DUPLICATE_COMMENT = "Duplicate of #{number}"
 ASK_HEADING = "## Ask"
 ASK_SENTENCE = "Apply framework release {tag} to this project, on the branch {branch}. The trunk has {installed}."
 RELEASES_HEADING = "## Releases crossed"
+RELEASE_HEADING_PREFIX = "### "
+
+# --- Issue #173 design D2, D3, D10: the contract line and the body's contract paragraph -------------------------------
+CONTRACT_PATH = Path("src") / "hooks" / "CONTRACT_VERSION"
+CONTRACT_LINE_FORMAT = "Contract: {state} since {previous}"
+CONTRACT_CHANGED_SINCE_MIDDLE = "Contract: changed since v2026.01.06"
+CONTRACT_UNCHANGED_SINCE_MIDDLE = "Contract: unchanged since v2026.01.06"
+CONTRACT_CHANGED_SINCE_NONE = "Contract: changed since no release tag"
+#: The paragraph under `## Releases crossed`: the target's contract line in a code span, one space inside each end.
+BODY_CONTRACT_FORMAT = "The contract line of {tag}, computed from git: {span}"
+CONTRACT_SPAN = "` {contract} `"
+TAG_REF = "refs/tags/{tag}"
+#: A `src/hooks/CONTRACT_VERSION` text, another one, and the second again with other outer whitespace; the text
+#: `contract_text` reads from each (outer whitespace removed), and from an absent file.
+CONTRACT_ONE = "1\n"
+CONTRACT_TWO = "2\n"
+CONTRACT_TWO_SPACED = "  2 \r\n\n"
+CONTRACT_ONE_TEXT = "1"
+CONTRACT_TWO_TEXT = "2"
+CONTRACT_ABSENT_TEXT = ""
+NO_CONTRACTS: Mapping[str, Optional[str]] = MappingProxyType({})
+#: AC-4.2 "whatever the target's notes hold": a target message whose own contract line contradicts git.
+MESSAGE_TARGET_CLAIMING_UNCHANGED = "Release v2026.01.07: the target notes.\n\nContract: unchanged since v2026.01.06"
+#: The property's release tags: `v2026.01.<day>`, with or without a counter (`.0` orders as no counter).
+PROPERTY_TAG_FORMAT = "v2026.01.{day:02d}"
+PROPERTY_COUNTER_FORMAT = "{tag}.{counter}"
+PROPERTY_LAST_DAY = 9
+PROPERTY_LAST_COUNTER = 3
+PROPERTY_NAMES_MAX_SIZE = 8
+PROPERTY_TEXT_MAX_SIZE = 12
+#: Names no release tag: lightweight, a candidate, unpadded, no calendar date, day zero, peeled, a ref, upper case,
+#: a trailing dot, empty.
+NOT_RELEASE_NAMES: Tuple[str, ...] = (
+    LATEST_TAG,
+    CANDIDATE_TAG,
+    "v2026.1.3",
+    "v2026.02.30",
+    "v2026.01.00",
+    "v2026.01.03^{}",
+    "refs/tags/v2026.01.03",
+    "V2026.01.03",
+    "v2026.01.03.",
+    "",
+)
 
 # --- Issue #95 design D3: the question --------------------------------------------------------------------------------
 QUESTION_HEADING = "## Question"
@@ -495,6 +559,11 @@ GIT_MISSING = "git is not on PATH: this module's fixtures and the update steps n
 GIT_SUCCESS = 0
 GIT_PUSH = "push"
 GIT_LS_REMOTE = "ls-remote"
+#: Issue #173 UB-3: the one fetch of the release notes, depth one, and the `-c` options of git that empty the
+#: credential helper and the askpass program (`framework_update_check.LISTING_OPTIONS`).
+GIT_FETCH = "fetch"
+DEPTH_ONE = "--depth=1"
+CREDENTIAL_FREE_OPTIONS: Tuple[str, ...] = ("-c", "credential.helper=", "-c", "core.askPass=")
 GIT_WORKTREE = "worktree"
 GIT_ADD = "add"
 GIT_REMOVE = "remove"
@@ -517,6 +586,7 @@ WORLD_DIR_NAME = "world"
 COPY_DIR_NAME = "scripts-copy"
 SOURCE_WORK_DIR_NAME = "framework-work"
 SOURCE_BARE_DIR_NAME = "framework.git"
+CONTRACT_SOURCE_DIR_NAME = "contract-source"
 TRUNK_TIP_FILE = "TRUNK_TIP.txt"
 RACER_FILE = "RACER.txt"
 HOLDER_FILE = "HOLDER.txt"
@@ -717,6 +787,9 @@ KWARG_CHECK = "check"
 KWARG_SHELL = "shell"
 KWARG_TIMEOUT = "timeout"
 KWARG_CWD = "cwd"
+#: The keyword arguments of the script's `GitRunner.run` (issue #173 UB-3).
+KWARG_ARGUMENTS = "arguments"
+KWARG_ENV = "env"
 TEXT_MODE_KWARGS: Tuple[str, ...] = ("text", "universal_newlines", "encoding", "errors")
 
 
@@ -966,18 +1039,47 @@ def fixture_git(*, hooks: Path, cwd: Path, args: Sequence[str]) -> str:
 class FrameworkSource:
     """The bare repository `update.source_url` names: one commit, the annotated tags of `tags` (`SOURCE_TAGS` unless
     given) and the lightweight tag `latest`; built on first use, so a red row never builds it. `listed` is the tag its
-    listing is checked for."""
+    listing is checked for.
 
-    def __init__(self, *, base: Path, tags: Sequence[Tuple[str, str]] = SOURCE_TAGS, listed: str = TARGET_TAG) -> None:
+    Issue #173: with `contracts` given, each tag is on a commit of its own, which writes the text `contracts` maps the
+    tag to into `src/hooks/CONTRACT_VERSION`, removes that file for None, and keeps the tree for a tag it does not
+    name; without, every tag is on the one commit, as before, and no tree holds the file."""
+
+    def __init__(
+        self,
+        *,
+        base: Path,
+        tags: Sequence[Tuple[str, str]] = SOURCE_TAGS,
+        listed: str = TARGET_TAG,
+        contracts: Mapping[str, Optional[str]] = NO_CONTRACTS,
+    ) -> None:
         self.base = base
         self.tags = tuple(tags)
         self.listed = listed
+        self.contracts: Mapping[str, Optional[str]] = MappingProxyType(dict(contracts))
         self._url: Optional[str] = None
 
     def url(self) -> str:
         if self._url is None:
             self._url = self._build()
         return self._url
+
+    def work_tree(self) -> Path:
+        """The clone that made the source's commits and tags (built on first use), a clone the contract line reads."""
+        self.url()
+        return self.base / SOURCE_WORK_DIR_NAME
+
+    def _commit_contract(self, *, hooks: Path, work: Path, tag: str) -> None:
+        """Issue #173: the commit of `tag`, writing or removing `src/hooks/CONTRACT_VERSION` as `contracts` says."""
+        if tag in self.contracts:
+            path = work / CONTRACT_PATH
+            text = self.contracts[tag]
+            if text is None:
+                path.unlink(missing_ok=True)
+            else:
+                write_bytes(path=path, data=text.encode(encoding=TEXT_ENCODING))
+        fixture_git(hooks=hooks, cwd=work, args=["add", "-A"])
+        fixture_git(hooks=hooks, cwd=work, args=["commit", "--allow-empty", "-m", f"the framework at {tag}"])
 
     def _build(self) -> str:
         assert shutil.which(cmd=GIT_PROGRAM) is not None, GIT_MISSING
@@ -988,6 +1090,8 @@ class FrameworkSource:
         fixture_git(hooks=hooks, cwd=work, args=["init", "-b", TRUNK_BRANCH])
         fixture_git(hooks=hooks, cwd=work, args=["commit", "--allow-empty", "-m", "the framework"])
         for tag, message in self.tags:
+            if self.contracts:
+                self._commit_contract(hooks=hooks, work=work, tag=tag)
             fixture_git(hooks=hooks, cwd=work, args=["tag", "-a", tag, "-m", message])
             read_back = fixture_git(
                 hooks=hooks, cwd=work, args=["for-each-ref", "--format=%(contents)", f"refs/tags/{tag}"]
@@ -1723,11 +1827,33 @@ def fenced_position(*, body: str, message: str) -> int:
     return -1 if match is None else match.start()
 
 
-def assert_update_body(*, body: str, mode: str, crossed: Sequence[str]) -> None:
-    """AC-1.5: the provenance lines first; then, in tag order, a heading and the fenced message of each release
-    crossed; no message of any other tag."""
+def contract_paragraph(*, tag: str, contract: str) -> str:
+    """Issue #173 design D10: the paragraph naming `tag` and its contract line in a code span."""
+    return BODY_CONTRACT_FORMAT.format(tag=tag, span=CONTRACT_SPAN.format(contract=contract))
+
+
+def assert_contract_paragraph(*, body: str, tag: str, contract: str) -> None:
+    """Issue #173 AC-4.2 (design D10): `## Releases crossed` once, and between it and the first `### ` line exactly one
+    paragraph, the contract line `contract` of the target `tag` in a code span."""
+    lines = body.split(sep=LINE_FEED)
+    assert lines.count(RELEASES_HEADING) == 1, f"the body has no one {RELEASES_HEADING}: {body}"
+    start = lines.index(RELEASES_HEADING)
+    releases = [index for index in range(start + 1, len(lines)) if lines[index].startswith(RELEASE_HEADING_PREFIX)]
+    end = releases[0] if releases else len(lines)
+    paragraphs = [line for line in lines[start + 1 : end] if line]
+    expected = contract_paragraph(tag=tag, contract=contract)
+    assert paragraphs == [expected], (
+        f"under {RELEASES_HEADING}, before the first release: {paragraphs}; expected [{expected!r}]: {body}"
+    )
+
+
+def assert_update_body(*, body: str, mode: str, crossed: Sequence[str], contract: str) -> None:
+    """AC-1.5: the provenance lines first; issue #173 AC-4.2: the target's contract paragraph under
+    `## Releases crossed`, before the first release; then, in tag order, a heading and the fenced message of each
+    release crossed; no message of any other tag."""
     lines = body.split(sep=LINE_FEED)
     assert lines[:3] == [ORIGIN_LINE, SUBJECT_LINE, RATIONALE_LINE.format(mode=mode)], body
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=contract)
     positions: List[int] = []
     for tag in crossed:
         heading = re.search(pattern=f"^{re.escape(pattern=HEADING.format(tag=tag))}$", string=body, flags=re.MULTILINE)
@@ -2059,11 +2185,14 @@ def test_file_records_lowest_open_issue_of_tag_or_newer(
 
 # --- AC-1.5, AC-1.7: create -------------------------------------------------------------------------------------------
 
-#: AC-1.5: (the world, the releases crossed in tag order).
+#: AC-1.5: (the world, the releases crossed in tag order); issue #173 AC-4.2: the target's contract line. Every tag of
+#: the default source is on one commit without `src/hooks/CONTRACT_VERSION`, and the target's previous release tag is
+#: v2026.01.06, which `one-release-crossed` does not cross.
 NOTES_CASES = (
     pytest.param(
         WorldSpec(trunk_markers=Markers(claude=MIDDLE_TAG), tree_markers=Markers(claude=OLDER_TAG), tree_mode=MODE_ASK),
         (TARGET_TAG,),
+        CONTRACT_UNCHANGED_SINCE_MIDDLE,
         id="one-release-crossed",
     ),
     pytest.param(
@@ -2074,30 +2203,35 @@ NOTES_CASES = (
             tree_markers=Markers(claude=OLDER_TAG),
         ),
         (MIDDLE_TAG, TARGET_TAG),
+        CONTRACT_UNCHANGED_SINCE_MIDDLE,
         id="several-releases-crossed-in-ask",
     ),
     pytest.param(
         WorldSpec(trunk_markers=Markers(), tree_markers=Markers(claude=INSTALLED_TAG), tree_mode=MODE_ASK),
         (OLDER_TAG, INSTALLED_TAG, MIDDLE_TAG, TARGET_TAG),
+        CONTRACT_UNCHANGED_SINCE_MIDDLE,
         id="trunk-with-no-marker",
     ),
     pytest.param(
         WorldSpec(trunk_markers=Markers(claude=OLDER_TAG, kiro=INSTALLED_TAG), tree_markers=Markers(kiro=MIDDLE_TAG)),
         (MIDDLE_TAG, TARGET_TAG),
+        CONTRACT_UNCHANGED_SINCE_MIDDLE,
         id="the-greater-trunk-marker",
     ),
     pytest.param(
         WorldSpec(trunk_markers=Markers(claude=INSTALLED_TAG), tree_markers=Markers(claude=TARGET_TAG)),
         (MIDDLE_TAG, TARGET_TAG),
+        CONTRACT_UNCHANGED_SINCE_MIDDLE,
         id="working-tree-marker-unlike-the-trunks",
     ),
 )
 
 
-@pytest.mark.parametrize(argnames=("spec", "crossed"), argvalues=NOTES_CASES)
+@pytest.mark.parametrize(argnames=("spec", "crossed", "contract"), argvalues=NOTES_CASES)
 def test_file_creates_issue_with_notes_of_releases_crossed(
     spec: WorldSpec,
     crossed: Tuple[str, ...],
+    contract: str,
     tmp_path: Path,
     framework_source: FrameworkSource,
     monkeypatch: pytest.MonkeyPatch,
@@ -2107,7 +2241,9 @@ def test_file_creates_issue_with_notes_of_releases_crossed(
     """AC-1.5: with no update issue, `file` creates exactly `Framework update to <tag>`, labelled `framework-update`
     (plus the waiting label in `ask`), whose body opens with the three provenance lines naming the trunk's mode and
     holds the tag message of each release crossed since the trunk's installed tag, in tag order, each in a fence
-    longer than its longest backtick run, and no other tag's message; it records and says `created`."""
+    longer than its longest backtick run, and no other tag's message; it records and says `created`. Issue #173
+    AC-4.1, AC-4.2, UB-2: the messages lack the notes' shape and are quoted as before, and the target's contract line
+    stands under `## Releases crossed`, the previous release tag crossed or not."""
     _, world, harness = make_harness(
         tmp_path=tmp_path, source=framework_source, spec=spec, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog
     )
@@ -2119,7 +2255,7 @@ def test_file_creates_issue_with_notes_of_releases_crossed(
     arguments = creates[0].arguments
     assert arguments[ARG_TITLE] == TARGET_TITLE
     assert set(arguments[ARG_LABELS]) == expected_labels(mode=spec.trunk_mode)
-    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed)
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed, contract=contract)
     waiting = spec.trunk_mode == MODE_ASK
     assert world.record() == in_progress_record(tag=TARGET_TAG, number=FIRST_CREATED_NUMBER, waiting=waiting)
 
@@ -2860,7 +2996,8 @@ def test_file_retargets_without_update_pr_and_waits_with_one(
 ) -> None:
     """AC-5.2, AC-5.3 (property): with open update issues of older tags only, `file` asks for the open update PRs of
     the lowest one's branch; with none it retitles that issue alone to the target and rewrites its body with the
-    target's body, and records it with the target; with one it writes nothing and records the older tag."""
+    target's body, and records it with the target; with one it writes nothing and records the older tag. Issue #173
+    AC-4.2: the retargeted body carries the target's contract line under `## Releases crossed`."""
     _, world, harness = make_harness(
         tmp_path=tmp_path,
         source=framework_source,
@@ -2890,7 +3027,12 @@ def test_file_retargets_without_update_pr_and_waits_with_one(
         assert [(call.arguments[ARG_NUMBER], call.arguments[ARG_TITLE]) for call in retitles] == [
             (lowest.number, TARGET_TITLE)
         ]
-        assert_update_body(body=str(retitles[0].arguments[ARG_BODY]), mode=MODE_AUTO, crossed=(MIDDLE_TAG, TARGET_TAG))
+        assert_update_body(
+            body=str(retitles[0].arguments[ARG_BODY]),
+            mode=MODE_AUTO,
+            crossed=(MIDDLE_TAG, TARGET_TAG),
+            contract=CONTRACT_UNCHANGED_SINCE_MIDDLE,
+        )
         assert [call.operation for call in forge.writes()] == [OP_RETITLE], forge.operations()
         assert world.record() == in_progress_record(tag=TARGET_TAG, number=lowest.number, waiting=lowest.waiting)
 
@@ -5807,3 +5949,393 @@ def test_no_verb_reads_comments(
         outcome = run_interface_only(harness=harness, argv=argv)
         assert outcome.code == EXIT_DONE, f"{argv[0]} exited {outcome.code!r}: {outcome.out}{outcome.err}"
         assert set(forge.operations()) <= FORGE_OPERATIONS, forge.operations()
+
+
+# --- Issue #173: the previous release tag, the contract line and the body's paragraph (design D2, D3, D10) ----------
+
+
+@st.composite
+def property_release_tags(draw: st.DrawFn) -> str:
+    """Issue #173 AC-3.2: a release tag of the property's days, without a counter or with one (`.0` included, which
+    `release_tag_key` orders as no counter)."""
+    tag = PROPERTY_TAG_FORMAT.format(day=draw(strategy=st.integers(min_value=1, max_value=PROPERTY_LAST_DAY)))
+    counter = draw(strategy=st.none() | st.integers(min_value=0, max_value=PROPERTY_LAST_COUNTER))
+    return tag if counter is None else PROPERTY_COUNTER_FORMAT.format(tag=tag, counter=counter)
+
+
+@dataclass(frozen=True)
+class PreviousTagCase:
+    """A listing's names, in listing order, and the release tag whose previous release tag is asked for."""
+
+    names: Tuple[str, ...]
+    tag: str
+
+
+@st.composite
+def previous_tag_cases(draw: st.DrawFn) -> PreviousTagCase:
+    """Issue #173 AC-3.2: any names (release tags of the property's days, names no release tag, any text) and a
+    release tag, itself listed or not."""
+    tag = draw(strategy=property_release_tags())
+    name = (
+        property_release_tags() | st.sampled_from(elements=NOT_RELEASE_NAMES) | st.text(max_size=PROPERTY_TEXT_MAX_SIZE)
+    )
+    names = draw(strategy=st.lists(elements=name, max_size=PROPERTY_NAMES_MAX_SIZE))
+    if draw(strategy=st.booleans()):
+        names.insert(draw(strategy=st.integers(min_value=0, max_value=len(names))), tag)
+    return PreviousTagCase(names=tuple(names), tag=tag)
+
+
+@hypothesis.settings(deadline=None)
+@hypothesis.given(case=previous_tag_cases())
+def test_previous_release_tag_is_the_greatest_listed_release_tag_below(case: PreviousTagCase) -> None:
+    """Issue #173 AC-3.2 (property; design D2): for any listing and a release tag, `previous_release_tag` answers a
+    listed release tag below the tag by `release_tag_key`, with no listed release tag between the two, and None when
+    no listed release tag is below it: a name no release tag never counts, and the tag is never its own previous."""
+    with pytest.MonkeyPatch.context() as patch:
+        script = load_script(monkeypatch=patch, names=(NAME_PREVIOUS_RELEASE_TAG, NAME_CHECK_MODULE))
+        key = script.framework_update_check.release_tag_key
+        answer = script.previous_release_tag(names=list(case.names), tag=case.tag)
+        ceiling = key(tag=case.tag)
+        below = [name for name in case.names if key(tag=name) is not None and key(tag=name) < ceiling]
+        if not below:
+            assert answer is None, f"{answer!r} is the previous of {case.tag}, though no listed release tag is below"
+            return
+        assert answer in below, f"{answer!r} is no listed release tag below {case.tag}: {case.names}"
+        between = [name for name in below if key(tag=name) > key(tag=answer)]
+        assert not between, f"{between} lie between {answer!r} and {case.tag}: {case.names}"
+
+
+def tag_ref(*, tag: str) -> str:
+    return TAG_REF.format(tag=tag)
+
+
+#: Issue #173 AC-3.4: the table's source, the previous release tag and the target each on a commit of its own.
+CONTRACT_LINE_TAGS: Tuple[Tuple[str, str], ...] = ((MIDDLE_TAG, MESSAGE_MIDDLE), (TARGET_TAG, MESSAGE_TARGET))
+
+
+@dataclass(frozen=True)
+class ContractLineCase:
+    """Issue #173 AC-3.4: `src/hooks/CONTRACT_VERSION` at v2026.01.06 and at the target (None: absent), the previous
+    release tag `contract_line` is given, the texts `contract_text` reads at the two tags, and the line."""
+
+    previous_contract: Optional[str]
+    target_contract: Optional[str]
+    previous: Optional[str]
+    texts: Tuple[str, str]
+    line: str
+
+
+CONTRACT_LINE_CASES = (
+    pytest.param(
+        ContractLineCase(
+            previous_contract=CONTRACT_ONE,
+            target_contract=CONTRACT_TWO,
+            previous=MIDDLE_TAG,
+            texts=(CONTRACT_ONE_TEXT, CONTRACT_TWO_TEXT),
+            line=CONTRACT_CHANGED_SINCE_MIDDLE,
+        ),
+        id="changed",
+    ),
+    pytest.param(
+        ContractLineCase(
+            previous_contract=CONTRACT_TWO,
+            target_contract=CONTRACT_TWO,
+            previous=MIDDLE_TAG,
+            texts=(CONTRACT_TWO_TEXT, CONTRACT_TWO_TEXT),
+            line=CONTRACT_UNCHANGED_SINCE_MIDDLE,
+        ),
+        id="unchanged",
+    ),
+    pytest.param(
+        ContractLineCase(
+            previous_contract=CONTRACT_TWO,
+            target_contract=CONTRACT_TWO_SPACED,
+            previous=MIDDLE_TAG,
+            texts=(CONTRACT_TWO_TEXT, CONTRACT_TWO_TEXT),
+            line=CONTRACT_UNCHANGED_SINCE_MIDDLE,
+        ),
+        id="whitespace-only-difference",
+    ),
+    pytest.param(
+        ContractLineCase(
+            previous_contract=None,
+            target_contract=CONTRACT_TWO,
+            previous=MIDDLE_TAG,
+            texts=(CONTRACT_ABSENT_TEXT, CONTRACT_TWO_TEXT),
+            line=CONTRACT_CHANGED_SINCE_MIDDLE,
+        ),
+        id="absent-at-the-previous-tag",
+    ),
+    pytest.param(
+        ContractLineCase(
+            previous_contract=None,
+            target_contract=None,
+            previous=MIDDLE_TAG,
+            texts=(CONTRACT_ABSENT_TEXT, CONTRACT_ABSENT_TEXT),
+            line=CONTRACT_UNCHANGED_SINCE_MIDDLE,
+        ),
+        id="absent-at-both",
+    ),
+    pytest.param(
+        ContractLineCase(
+            previous_contract=CONTRACT_TWO,
+            target_contract=CONTRACT_TWO,
+            previous=None,
+            texts=(CONTRACT_TWO_TEXT, CONTRACT_TWO_TEXT),
+            line=CONTRACT_CHANGED_SINCE_NONE,
+        ),
+        id="no-previous-release-tag",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=CONTRACT_LINE_CASES)
+def test_contract_line_compares_contract_version_with_previous_release_tag(
+    case: ContractLineCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #173 AC-3.4 (design D2, D3): in a clone (no location), `contract_text` reads `src/hooks/CONTRACT_VERSION`
+    at a tag with its outer whitespace removed, "" when the tag's tree lacks it; `contract_line` of the target is
+    `changed` when that text differs from its previous release tag's, `unchanged` when it is equal, and `changed since
+    no release tag` with no previous release tag, as `CONTRACT_LINE` formats it."""
+    script = load_script(
+        monkeypatch=monkeypatch,
+        names=(NAME_GIT_RUNNER, NAME_CONTRACT_TEXT, NAME_CONTRACT_LINE, NAME_CONTRACT_LINE_FORMAT),
+    )
+    contracts = {MIDDLE_TAG: case.previous_contract, TARGET_TAG: case.target_contract}
+    source = FrameworkSource(base=tmp_path, tags=CONTRACT_LINE_TAGS, contracts=contracts)
+    git = script.GitRunner(root=source.work_tree())
+    texts = tuple(script.contract_text(git=git, location=(), ref=tag_ref(tag=tag)) for tag in (MIDDLE_TAG, TARGET_TAG))
+    assert texts == case.texts, f"contract_text read {texts} at {MIDDLE_TAG} and {TARGET_TAG}"
+    line = script.contract_line(git=git, location=(), ref=tag_ref(tag=TARGET_TAG), previous=case.previous)
+    assert line == case.line, f"contract_line answered {line!r}"
+    assert script.CONTRACT_LINE == CONTRACT_LINE_FORMAT
+
+
+@dataclass(frozen=True)
+class GitCall:
+    """Issue #173 UB-3: one git command the script's `GitRunner.run` ran: its arguments and the environment given."""
+
+    arguments: Tuple[str, ...]
+    env: Optional[Dict[str, str]]
+
+
+def record_git_calls(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> List[GitCall]:
+    """Issue #173 UB-3: until the test ends, every git command of the script's `GitRunner.run` (which `check` calls)
+    is recorded, then run by the real method."""
+    require(module=script, names=(NAME_GIT_RUNNER,))
+    runner_class = getattr(script, NAME_GIT_RUNNER)
+    real_run = getattr(runner_class, ATTRIBUTE_RUN)
+    calls: List[GitCall] = []
+
+    def recording_run(runner: Any, *args: Any, **kwargs: Any) -> Any:
+        env = kwargs.get(KWARG_ENV)
+        arguments = tuple(kwargs.get(KWARG_ARGUMENTS, ()))
+        calls.append(GitCall(arguments=arguments, env=None if env is None else dict(env)))
+        return real_run(runner, *args, **kwargs)
+
+    monkeypatch.setattr(target=runner_class, name=ATTRIBUTE_RUN, value=recording_run)
+    return calls
+
+
+def holds_before(*, arguments: Sequence[str], options: Sequence[str], command: str) -> bool:
+    """Whether `options` stand together among git's own options in `arguments`: those before its subcommand
+    `command`."""
+    parts = list(arguments)
+    if command not in parts:
+        return False
+    head = parts[: parts.index(command)]
+    width = len(options)
+    return any(head[start : start + width] == list(options) for start in range(len(head) - width + 1))
+
+
+def differing_names(*, actual: Optional[Mapping[str, str]], expected: Mapping[str, str]) -> List[str]:
+    """The variable names in which `actual` differs from `expected` (every name of `expected` for None), never a
+    value: an environment may hold one that no test output should show."""
+    if actual is None:
+        return sorted(expected)
+    return sorted(name for name in set(actual) | set(expected) if actual.get(name) != expected.get(name))
+
+
+def assert_credential_free_reads(*, calls: Sequence[GitCall], url: str, env: Mapping[str, str]) -> None:
+    """Issue #173 UB-3: of the git commands naming the framework URL, exactly one `ls-remote` and one `fetch`, each
+    emptying the credential helper and the askpass program before its subcommand and run under `env`
+    (`framework_update_check.listing_env()`), the fetch of depth one."""
+    naming = [call for call in calls if url in call.arguments]
+    listings = [call for call in naming if GIT_LS_REMOTE in call.arguments]
+    fetches = [call for call in naming if GIT_FETCH in call.arguments]
+    assert len(naming) == 2 and len(listings) == 1 and len(fetches) == 1, (
+        f"the git commands naming {url}: {[call.arguments for call in naming]}"
+    )
+    for call, command in ((listings[0], GIT_LS_REMOTE), (fetches[0], GIT_FETCH)):
+        assert holds_before(arguments=call.arguments, options=CREDENTIAL_FREE_OPTIONS, command=command), (
+            f"the {command} of {url} does not empty the credential helper and askpass first: {call.arguments}"
+        )
+        differing = differing_names(actual=call.env, expected=env)
+        assert differing == [], f"the {command} of {url} ran outside listing_env(), differing in {differing}"
+    assert DEPTH_ONE in fetches[0].arguments, f"the fetch of {url} is not {DEPTH_ONE}: {fetches[0].arguments}"
+
+
+class AnswerSpy:
+    """Issue #173 design D10: a function of the script replaced, until the test ends, by this spy, which runs it and
+    keeps each answer."""
+
+    def __init__(self, *, script: ModuleType, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+        require(module=script, names=(name,))
+        self.function: Callable[..., Any] = getattr(script, name)
+        self.answers: List[Any] = []
+        monkeypatch.setattr(target=script, name=name, value=self)
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        answer = self.function(*args, **kwargs)
+        self.answers.append(answer)
+        return answer
+
+
+@dataclass(frozen=True)
+class ContractCase:
+    """Issue #173 AC-4.2, UB-3: the source's tags and messages and each tag's `src/hooks/CONTRACT_VERSION` (absent
+    for None, kept from the tag before for a tag not named), the row's world, the releases crossed, the target's
+    previous release tag and the contract line the body shows."""
+
+    tags: Tuple[Tuple[str, str], ...]
+    contracts: Mapping[str, Optional[str]]
+    spec: WorldSpec
+    crossed: Tuple[str, ...]
+    previous: Optional[str]
+    contract: str
+
+
+#: The target's message claims `unchanged` while its `src/hooks/CONTRACT_VERSION` differs from v2026.01.06's.
+CONTRADICTING_TAGS: Tuple[Tuple[str, str], ...] = tuple(
+    (tag, MESSAGE_TARGET_CLAIMING_UNCHANGED if tag == TARGET_TAG else message) for tag, message in SOURCE_TAGS
+)
+#: No release tag below the target: the candidate and `latest` are no release tags.
+NO_PREVIOUS_TAGS: Tuple[Tuple[str, str], ...] = ((TARGET_TAG, MESSAGE_TARGET), (CANDIDATE_TAG, MESSAGE_CANDIDATE))
+CHANGED_CONTRACTS: Mapping[str, Optional[str]] = MappingProxyType({MIDDLE_TAG: CONTRACT_ONE, TARGET_TAG: CONTRACT_TWO})
+#: The trunk installed v2026.01.06, so the target's previous release tag is not crossed; a trunk with no marker.
+TRUNK_AT_MIDDLE_SPEC = WorldSpec(trunk_markers=Markers(claude=MIDDLE_TAG))
+TRUNK_WITHOUT_MARKER_SPEC = WorldSpec(trunk_markers=Markers())
+GITLAB_SPEC = WorldSpec(host=HOST_GITLAB)
+
+CONTRACT_CASES = (
+    pytest.param(
+        ContractCase(
+            tags=SOURCE_TAGS,
+            contracts=CHANGED_CONTRACTS,
+            spec=TRUNK_AT_MIDDLE_SPEC,
+            crossed=(TARGET_TAG,),
+            previous=MIDDLE_TAG,
+            contract=CONTRACT_CHANGED_SINCE_MIDDLE,
+        ),
+        id="changed-the-previous-not-crossed",
+    ),
+    pytest.param(
+        ContractCase(
+            tags=SOURCE_TAGS,
+            contracts=MappingProxyType(
+                {INSTALLED_TAG: CONTRACT_ONE, MIDDLE_TAG: CONTRACT_TWO, TARGET_TAG: CONTRACT_TWO}
+            ),
+            spec=DEFAULT_SPEC,
+            crossed=(MIDDLE_TAG, TARGET_TAG),
+            previous=MIDDLE_TAG,
+            contract=CONTRACT_UNCHANGED_SINCE_MIDDLE,
+        ),
+        id="unchanged-since-the-previous-changed-since-the-installed",
+    ),
+    pytest.param(
+        ContractCase(
+            tags=SOURCE_TAGS,
+            contracts=MappingProxyType({MIDDLE_TAG: CONTRACT_TWO, TARGET_TAG: CONTRACT_TWO_SPACED}),
+            spec=DEFAULT_SPEC,
+            crossed=(MIDDLE_TAG, TARGET_TAG),
+            previous=MIDDLE_TAG,
+            contract=CONTRACT_UNCHANGED_SINCE_MIDDLE,
+        ),
+        id="whitespace-only-difference",
+    ),
+    pytest.param(
+        ContractCase(
+            tags=SOURCE_TAGS,
+            contracts=MappingProxyType({MIDDLE_TAG: None, TARGET_TAG: CONTRACT_TWO}),
+            spec=DEFAULT_SPEC,
+            crossed=(MIDDLE_TAG, TARGET_TAG),
+            previous=MIDDLE_TAG,
+            contract=CONTRACT_CHANGED_SINCE_MIDDLE,
+        ),
+        id="absent-at-the-previous-tag",
+    ),
+    pytest.param(
+        ContractCase(
+            tags=NO_PREVIOUS_TAGS,
+            contracts=MappingProxyType({TARGET_TAG: CONTRACT_TWO}),
+            spec=TRUNK_WITHOUT_MARKER_SPEC,
+            crossed=(TARGET_TAG,),
+            previous=None,
+            contract=CONTRACT_CHANGED_SINCE_NONE,
+        ),
+        id="no-previous-release-tag",
+    ),
+    pytest.param(
+        ContractCase(
+            tags=CONTRADICTING_TAGS,
+            contracts=CHANGED_CONTRACTS,
+            spec=DEFAULT_SPEC,
+            crossed=(MIDDLE_TAG, TARGET_TAG),
+            previous=MIDDLE_TAG,
+            contract=CONTRACT_CHANGED_SINCE_MIDDLE,
+        ),
+        id="the-target-message-contradicts-git",
+    ),
+    pytest.param(
+        ContractCase(
+            tags=SOURCE_TAGS,
+            contracts=CHANGED_CONTRACTS,
+            spec=GITLAB_SPEC,
+            crossed=(MIDDLE_TAG, TARGET_TAG),
+            previous=MIDDLE_TAG,
+            contract=CONTRACT_CHANGED_SINCE_MIDDLE,
+        ),
+        id="delivery-host-gitlab",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=CONTRACT_CASES)
+def test_body_shows_target_contract_line_computed_from_git(
+    case: ContractCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #173 AC-4.2 (design D10): the created issue's body holds, under `## Releases crossed` and before the
+    first release, the target's contract line as git gives it for the target and its previous release tag, whatever
+    the target's message holds, with `delivery.host` gitlab alike; each message crossed is quoted as before (AC-4.1,
+    UB-2). UB-3: the git commands naming the framework URL are one credential-free listing and one credential-free
+    depth-one fetch. `crossed_tags` answers `Crossed` with the previous release tag, and `release_notes` answers
+    `CrossedNotes` holding each message crossed and the contract line."""
+    source = FrameworkSource(base=tmp_path / CONTRACT_SOURCE_DIR_NAME, tags=case.tags, contracts=case.contracts)
+    script, _, harness = make_harness(
+        tmp_path=tmp_path, source=source, spec=case.spec, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog
+    )
+    git_calls = record_git_calls(script=script, monkeypatch=monkeypatch)
+    crossed_spy = AnswerSpy(script=script, name=NAME_CROSSED_TAGS, monkeypatch=monkeypatch)
+    notes_spy = AnswerSpy(script=script, name=NAME_RELEASE_NOTES, monkeypatch=monkeypatch)
+    outcome = harness.run(argv=FILE_ARGV)
+    created = in_progress_line(tag=TARGET_TAG, number=FIRST_CREATED_NUMBER, how=HOW_CREATED)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=created)
+    body = written_body(forge=harness.forge, retarget=False)
+    assert_contract_paragraph(body=body, tag=TARGET_TAG, contract=case.contract)
+    messages = dict(case.tags)
+    for tag in case.crossed:
+        assert fenced_position(body=body, message=messages[tag]) >= 0, f"the body quotes no message of {tag}: {body}"
+    credential_free_env = script.framework_update_check.listing_env()
+    assert_credential_free_reads(calls=git_calls, url=source.url(), env=credential_free_env)
+    require(module=script, names=(NAME_BODY_CONTRACT, NAME_CROSSED, NAME_CROSSED_NOTES))
+    assert script.BODY_CONTRACT == BODY_CONTRACT_FORMAT
+    assert crossed_spy.answers == [script.Crossed(tags=list(case.crossed), previous=case.previous)]
+    assert len(notes_spy.answers) == 1, notes_spy.answers
+    notes = notes_spy.answers[0]
+    assert isinstance(notes, script.CrossedNotes), f"release_notes answered a {type(notes).__name__}"
+    assert notes.contract == case.contract
+    assert {tag: notes.notes.get(tag) for tag in case.crossed} == {tag: messages[tag] for tag in case.crossed}

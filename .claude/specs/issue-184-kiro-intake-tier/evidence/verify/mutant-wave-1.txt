@@ -1,0 +1,386 @@
+=== mutant run: scratch roots under tmp/verify-184/m, one renamed copy of test/test_intake_tier_twins.py at HEAD e2b1a61 each ===
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --junitxml=D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/junit.xml D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C01-claude-scope-value/test/test_intake_tier_twins_c01.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C02-claude-swap-specimen-gate-tier/test/test_intake_tier_twins_c02.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C03-claude-swap-legend-outcome-tier/test/test_intake_tier_twins_c03.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C04-claude-tier-section-renamed/test/test_intake_tier_twins_c04.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C05-claude-duplicate-tier-heading/test/test_intake_tier_twins_c05.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C06-claude-scope-indicator-split/test/test_intake_tier_twins_c06.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/C07-claude-drop-proportionality-path/test/test_intake_tier_twins_c07.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/CTRL-unchanged/test/test_intake_tier_twins_ctrl.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K00-whole-wave-reverted/test/test_intake_tier_twins_k00.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K01-revert-tier-section/test/test_intake_tier_twins_k01.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K02-revert-mission-bullet/test/test_intake_tier_twins_k02.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K03-mission-names-no-tier/test/test_intake_tier_twins_k03.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K04-revert-evidence-exception/test/test_intake_tier_twins_k04.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K05-evidence-names-no-tier/test/test_intake_tier_twins_k05.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K06-revert-principle/test/test_intake_tier_twins_k06.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K07-principle-names-no-tier/test/test_intake_tier_twins_k07.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K08-drop-template-tier-line/test/test_intake_tier_twins_k08.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K09-restore-suggested-scope-block/test/test_intake_tier_twins_k09.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K10-tier-line-not-directly-after/test/test_intake_tier_twins_k10.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K11-tier-line-wrong-shape/test/test_intake_tier_twins_k11.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K12-drop-checklist-bullet/test/test_intake_tier_twins_k12.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K13-revert-checklist-bullet/test/test_intake_tier_twins_k13.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K14-swap-specimen-gate-tier/test/test_intake_tier_twins_k14.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K15-specimen-row-scope/test/test_intake_tier_twins_k15.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K16-swap-legend-outcome-tier/test/test_intake_tier_twins_k16.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K17-legend-label-scope/test/test_intake_tier_twins_k17.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K18-duplicate-tier-heading/test/test_intake_tier_twins_k18.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K19-lowercase-tier-heading/test/test_intake_tier_twins_k19.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K20-drop-L-bullet/test/test_intake_tier_twins_k20.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K21-claude-path-in-kiro-section/test/test_intake_tier_twins_k21.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K22-drop-SMALLER-tier/test/test_intake_tier_twins_k22.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K23-scope-indicator-split-by-linebreak/test/test_intake_tier_twins_k23.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K24-scope-value-in-gate/test/test_intake_tier_twins_k24.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K25-suggested-scope-split-titlecase/test/test_intake_tier_twins_k25.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K26-SCOPE-INDICATOR-uppercase/test/test_intake_tier_twins_k26.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K27-mission-tier-only-inside-word/test/test_intake_tier_twins_k27.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K28-control-evidence-lowercase-tier/test/test_intake_tier_twins_k28.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K29-reescape-one-dash/test/test_intake_tier_twins_k29.py D:/Code Workspace/CodingProjectSetupPrompt/tmp/verify-184/m/K30-ensure-ascii-dump/test/test_intake_tier_twins_k30.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [312 items]
+
+.....FF.............F.....F....................F..FF..FF...F...FF....F.. [ 23%]
+.......F.........F.......F.......F.......F.......F.........F.....F...... [ 46%]
+.FFF.............F.F....F........F......FF..............F.F.....F....... [ 69%]
+........F.F.............F..F.....F...........F....F.............F....F.. [ 92%]
+................F......F                                                 [100%]
+================================== FAILURES ===================================
+_______________________ test_no_scope_indicator[claude] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C01-claude-scope-value\test\test_intake_tier_twins_c01.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): 1 gaps: 'SCOPE_[A-Z]' at ...d reason; intake does not decide how the issue is resolved. SCOPE_UNCLEAR # Issue Mechanism Detection The agent must locate a m...
+E   assert not ["'SCOPE_[A-Z]' at ...d reason; intake does not decide how the issue is resolved. SCOPE_UNCLEAR # Issue Mechanism Detection The agent must locate a m..."]
+_______________________ test_no_scope_indicator[claude] _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C06-claude-scope-indicator-split\test\test_intake_tier_twins_c06.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): 1 gaps: 'scope indicator' at ...s is a short, bounded task: at most one filed issue and one scope indicator, then conclude. All investigation output is written to the ...
+E   assert not ["'scope indicator' at ...s is a short, bounded task: at most one filed issue and one scope indicator, then conclude. All investigation output is written to the ..."]
+__________________ test_one_tier_suggestion_section[claude] ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C07-claude-drop-proportionality-path\test\test_intake_tier_twins_c07.py:203: in test_one_tier_suggestion_section
+    assert not missing, f"{twin.where()}: the {TIER_HEADING!r} section does not name {missing}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): the '# Tier Suggestion' section does not name ['proportionality.md']
+E   assert not ['proportionality.md']
+_____________________ test_completion_block_rows[claude] ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C02-claude-swap-specimen-gate-tier\test\test_intake_tier_twins_c02.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the specimen table lists ('Outcome', 'Issue', 'Tier', 'Gate', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the specimen table lists ('Outcome', 'Issue', 'Tier', 'Gate', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+_____________________ test_completion_block_rows[claude] ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C03-claude-swap-legend-outcome-tier\test\test_intake_tier_twins_c03.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the legend lists ('Tier', 'Issue', 'Gate', 'Outcome', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the legend lists ('Tier', 'Issue', 'Gate', 'Outcome', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line '# Tier Suggestion' occurs 0 times, not once
+E   assert 0 == 1
+__________________ test_one_tier_suggestion_section[claude] ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C04-claude-tier-section-renamed\test\test_intake_tier_twins_c04.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): the line '# Tier Suggestion' occurs 0 times, not once
+E   assert 0 == 1
+_______________________ test_no_scope_indicator[claude] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C04-claude-tier-section-renamed\test\test_intake_tier_twins_c04.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): 1 gaps: 'scope indicator' at ...jacent finding lives durably without buying a work cycle. # Scope Indicator Classification The drafted issue carries a `Tier:` line — S...
+E   assert not ["'scope indicator' at ...jacent finding lives durably without buying a work cycle. # Scope Indicator Classification The drafted issue carries a `Tier:` line — S..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 22 gaps: 'SCOPE_[A-Z]' at ...only indicates the plausible magnitude. Indicator values: - SCOPE_QUICK_FIX — Evidence gathered during analysis points to a loc... | 'SCOPE_[A-Z]' at ...missive with this label only when the evidence is strong. - SCOPE_SPEC_REQUIRED — Evidence points to architectural implications... | 'SCOPE_[A-Z]' at ...r than a few files. Default to this label when uncertain. - SCOPE_UNCLEAR — The investigation did not produce enough evidence t... | 'SCOPE_[A-Z]' at ...) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:*... | 'SCOPE_[A-Z]' at ...> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based ... | 'SCOPE_[A-Z]' at ...cope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based rationale for the indi... | 'SCOPE_[A-Z]' at ...| Gate | FILE — observed defect; DESIGN-OPTIONS | | Scope | SCOPE_SPEC_REQUIRED | | Provenance | Origin: spawned-discovery · Su... | 'SCOPE_[A-Z]' at ...rity. - CONSERVATIVE SCOPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPE... | 'SCOPE_[A-Z]' at ...OPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer... | 'SCOPE_[A-Z]' at ...uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer project-specific w... | 'Suggested Scope' at ...stions remain open, so a later session can resolve them - A suggested scope indicator (quick-fix vs. spec-required) without prescribing... | 'Suggested Scope' at ...code genuinely makes optional. - In an "Open Questions" or "Suggested Scope" section that explicitly frames statements as open question... | 'Suggested Scope' at ...cope Indicator Classification The drafted issue includes a "Suggested Scope" indicator that serves as a hint to whoever picks the issue... | 'Suggested Scope' at ...> - [<source>](<url-or-mcp-ref>) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOP... | 'Suggested Scope' at ...lded no useful source and this is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are p... | 'scope indicator' at ...ain open, so a later session can resolve them - A suggested scope indicator (quick-fix vs. spec-required) without prescribing the fix T... | 'scope indicator' at ...jacent finding lives durably without buying a work cycle. # Scope Indicator Classification The drafted issue includes a "Suggested Scop... | 'scope indicator' at ...eful source and this is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are phrased as ... | 'scope indicator' at ...FILED is the discipline working, never an apology Scope the scope indicator as filed Provenance Origin / Subject / Spawned-from as file... | the '# Mission Statement' section names no tier | the '# Evidence Requirements' section names no tier | the '# Operating Principles' section names no tier
+E   assert not ["'SCOPE_[A-Z]' at ...only indicates the plausible magnitude. Indicator values: - SCOPE_QUICK_FIX — Evidence gathered ...* SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based rationale for the indi...", ...]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '... | the template still holds '## Suggested Scope' | no bullet line of the validation checklist names 'Tier:'
+E   assert not ["the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '...", "the template still holds '## Suggested Scope'", "no bullet line of the validation checklist names 'Tier:'"]
+______________________ test_completion_block_rows[kiro] _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the specimen table lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State') and the legend lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the specimen table lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')", "the legend lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+__________________ test_one_tier_suggestion_section[claude] ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\C05-claude-duplicate-tier-heading\test\test_intake_tier_twins_c05.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (claude): the line '# Tier Suggestion' occurs 2 times, not once
+E   assert 2 == 1
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K01-revert-tier-section\test\test_intake_tier_twins_k01.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line '# Tier Suggestion' occurs 0 times, not once
+E   assert 0 == 1
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K01-revert-tier-section\test\test_intake_tier_twins_k01.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 5 gaps: 'SCOPE_[A-Z]' at ...only indicates the plausible magnitude. Indicator values: - SCOPE_QUICK_FIX — Evidence gathered during analysis points to a loc... | 'SCOPE_[A-Z]' at ...missive with this label only when the evidence is strong. - SCOPE_SPEC_REQUIRED — Evidence points to architectural implications... | 'SCOPE_[A-Z]' at ...r than a few files. Default to this label when uncertain. - SCOPE_UNCLEAR — The investigation did not produce enough evidence t... | 'Suggested Scope' at ...cope Indicator Classification The drafted issue includes a "Suggested Scope" indicator that serves as a hint to whoever picks the issue... | 'scope indicator' at ...jacent finding lives durably without buying a work cycle. # Scope Indicator Classification The drafted issue includes a "Suggested Scop...
+E   assert not ["'SCOPE_[A-Z]' at ...only indicates the plausible magnitude. Indicator values: - SCOPE_QUICK_FIX — Evidence gathered ...durably without buying a work cycle. # Scope Indicator Classification The drafted issue includes a "Suggested Scop...']
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K02-revert-mission-bullet\test\test_intake_tier_twins_k02.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 3 gaps: 'Suggested Scope' at ...stions remain open, so a later session can resolve them - A suggested scope indicator (quick-fix vs. spec-required) without prescribing... | 'scope indicator' at ...ain open, so a later session can resolve them - A suggested scope indicator (quick-fix vs. spec-required) without prescribing the fix T... | the '# Mission Statement' section names no tier
+E   assert not ["'Suggested Scope' at ...stions remain open, so a later session can resolve them - A suggested scope indicator (quick...tor (quick-fix vs. spec-required) without prescribing the fix T...", "the '# Mission Statement' section names no tier"]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K06-revert-principle\test\test_intake_tier_twins_k06.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 4 gaps: 'SCOPE_[A-Z]' at ...rity. - CONSERVATIVE SCOPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPE... | 'SCOPE_[A-Z]' at ...OPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer... | 'SCOPE_[A-Z]' at ...uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer project-specific w... | the '# Operating Principles' section names no tier
+E   assert not ["'SCOPE_[A-Z]' at ...rity. - CONSERVATIVE SCOPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR...UICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer project-specific w...", "the '# Operating Principles' section names no tier"]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K03-mission-names-no-tier\test\test_intake_tier_twins_k03.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: the '# Mission Statement' section names no tier
+E   assert not ["the '# Mission Statement' section names no tier"]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K07-principle-names-no-tier\test\test_intake_tier_twins_k07.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: the '# Operating Principles' section names no tier
+E   assert not ["the '# Operating Principles' section names no tier"]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K04-revert-evidence-exception\test\test_intake_tier_twins_k04.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 2 gaps: 'Suggested Scope' at ...code genuinely makes optional. - In an "Open Questions" or "Suggested Scope" section that explicitly frames statements as open question... | the '# Evidence Requirements' section names no tier
+E   assert not ['\'Suggested Scope\' at ...code genuinely makes optional. - In an "Open Questions" or "Suggested Scope" section that explicitly frames statements as open question...', "the '# Evidence Requirements' section names no tier"]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K08-drop-template-tier-line\test\test_intake_tier_twins_k08.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '...
+E   assert not ["the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K05-evidence-names-no-tier\test\test_intake_tier_twins_k05.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: the '# Evidence Requirements' section names no tier
+E   assert not ["the '# Evidence Requirements' section names no tier"]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K09-restore-suggested-scope-block\test\test_intake_tier_twins_k09.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 4 gaps: 'SCOPE_[A-Z]' at ...) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:*... | 'SCOPE_[A-Z]' at ...> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based ... | 'SCOPE_[A-Z]' at ...cope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based rationale for the indi... | 'Suggested Scope' at ...> - [<source>](<url-or-mcp-ref>) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOP...
+E   assert not ["'SCOPE_[A-Z]' at ...) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRE...r-mcp-ref>) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOP..."]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K12-drop-checklist-bullet\test\test_intake_tier_twins_k12.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): no bullet line of the validation checklist names 'Tier:'
+E   assert not ["no bullet line of the validation checklist names 'Tier:'"]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K09-restore-suggested-scope-block\test\test_intake_tier_twins_k09.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the template still holds '## Suggested Scope'
+E   assert not ["the template still holds '## Suggested Scope'"]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K10-tier-line-not-directly-after\test\test_intake_tier_twins_k10.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '...
+E   assert not ["the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K13-revert-checklist-bullet\test\test_intake_tier_twins_k13.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 2 gaps: 'Suggested Scope' at ...lded no useful source and this is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are p... | 'scope indicator' at ...eful source and this is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are phrased as ...
+E   assert not ["'Suggested Scope' at ...lded no useful source and this is noted in the issue. - The Suggested Scope indicator is pre...is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are phrased as ..."]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K13-revert-checklist-bullet\test\test_intake_tier_twins_k13.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): no bullet line of the validation checklist names 'Tier:'
+E   assert not ["no bullet line of the validation checklist names 'Tier:'"]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K11-tier-line-wrong-shape\test\test_intake_tier_twins_k11.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line after 'Filing-rationale:' is 'Tier: S/M/L — <one line: why this size, judged from the ASK>', not 'Tier: S | M | L — '...
+E   assert not ["the line after 'Filing-rationale:' is 'Tier: S/M/L — <one line: why this size, judged from the ASK>', not 'Tier: S | M | L — '..."]
+______________________ test_completion_block_rows[kiro] _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K16-swap-legend-outcome-tier\test\test_intake_tier_twins_k16.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the legend lists ('Tier', 'Issue', 'Gate', 'Outcome', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the legend lists ('Tier', 'Issue', 'Gate', 'Outcome', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+______________________ test_completion_block_rows[kiro] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K14-swap-specimen-gate-tier\test\test_intake_tier_twins_k14.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the specimen table lists ('Outcome', 'Issue', 'Tier', 'Gate', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the specimen table lists ('Outcome', 'Issue', 'Tier', 'Gate', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+______________________ test_completion_block_rows[kiro] _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K17-legend-label-scope\test\test_intake_tier_twins_k17.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the legend lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the legend lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+______________________ test_completion_block_rows[kiro] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K15-specimen-row-scope\test\test_intake_tier_twins_k15.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the specimen table lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the specimen table lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K18-duplicate-tier-heading\test\test_intake_tier_twins_k18.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line '# Tier Suggestion' occurs 2 times, not once
+E   assert 2 == 1
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K19-lowercase-tier-heading\test\test_intake_tier_twins_k19.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line '# Tier Suggestion' occurs 0 times, not once
+E   assert 0 == 1
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K21-claude-path-in-kiro-section\test\test_intake_tier_twins_k21.py:203: in test_one_tier_suggestion_section
+    assert not missing, f"{twin.where()}: the {TIER_HEADING!r} section does not name {missing}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the '# Tier Suggestion' section does not name ['.kiro/steering/proportionality.md']
+E   assert not ['.kiro/steering/proportionality.md']
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K20-drop-L-bullet\test\test_intake_tier_twins_k20.py:203: in test_one_tier_suggestion_section
+    assert not missing, f"{twin.where()}: the {TIER_HEADING!r} section does not name {missing}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the '# Tier Suggestion' section does not name ['L —']
+E   assert not ['L —']
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K22-drop-SMALLER-tier\test\test_intake_tier_twins_k22.py:203: in test_one_tier_suggestion_section
+    assert not missing, f"{twin.where()}: the {TIER_HEADING!r} section does not name {missing}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the '# Tier Suggestion' section does not name ['SMALLER tier']
+E   assert not ['SMALLER tier']
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K23-scope-indicator-split-by-linebreak\test\test_intake_tier_twins_k23.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: 'scope indicator' at ...s. Typical execution produces at most one filed issue and a scope indicator, then concludes. Resumability applies primarily to the BLOC...
+E   assert not ["'scope indicator' at ...s. Typical execution produces at most one filed issue and a scope indicator, then concludes. Resumability applies primarily to the BLOC..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K24-scope-value-in-gate\test\test_intake_tier_twins_k24.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: 'SCOPE_[A-Z]' at ...ort the verdict with the reason. Do not draft. - Yes \u2192 G.2 (SCOPE_QUICK_FIX). G.2 WHO ASKED, AND CAN IT SIMPLY BE FIXED? Establ...
+E   assert not ["'SCOPE_[A-Z]' at ...ort the verdict with the reason. Do not draft. - Yes \u2192 G.2 (SCOPE_QUICK_FIX). G.2 WHO ASKED, AND CAN IT SIMPLY BE FIXED? Establ..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K25-suggested-scope-split-titlecase\test\test_intake_tier_twins_k25.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: 'Suggested Scope' at ...ng marginal to avoid reporting it. - Filing an issue with a Suggested Scope that prescribes a fix — that belongs in a later session. - ...
+E   assert not ["'Suggested Scope' at ...ng marginal to avoid reporting it. - Filing an issue with a Suggested Scope that prescribes a fix — that belongs in a later session. - ..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K26-SCOPE-INDICATOR-uppercase\test\test_intake_tier_twins_k26.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: 'scope indicator' at ... over generic CLIs when detecting the issue mechanism. - NO SCOPE INDICATOR: - TRANSPARENT LOGGING: Every code reference, MCP query, an...
+E   assert not ["'scope indicator' at ... over generic CLIs when detecting the issue mechanism. - NO SCOPE INDICATOR: - TRANSPARENT LOGGING: Every code reference, MCP query, an..."]
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K27-mission-tier-only-inside-word\test\test_intake_tier_twins_k27.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 1 gaps: the '# Mission Statement' section names no tier
+E   assert not ["the '# Mission Statement' section names no tier"]
+___________________ test_kiro_descriptor_keeps_its_encoding ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K29-reescape-one-dash\test\test_intake_tier_twins_k29.py:283: in test_kiro_descriptor_keeps_its_encoding
+    assert not offsets, f"{KIRO_TWIN.path} holds a \\u escape at byte offsets {offsets}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json holds a \u escape at byte offsets [795]
+E   assert not [795]
+___________________ test_kiro_descriptor_keeps_its_encoding ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+..\..\..\tmp\verify-184\m\K30-ensure-ascii-dump\test\test_intake_tier_twins_k30.py:283: in test_kiro_descriptor_keeps_its_encoding
+    assert not offsets, f"{KIRO_TWIN.path} holds a \\u escape at byte offsets {offsets}"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json holds a \u escape at byte offsets [789, 2588, 3650, 3914, 4422, 4793, 5595, 9681, 9739, 9828, 10131, 10210, 10839, 11654, 11821, 11941, 12217, 16691, 16762, 17675, 18482, 19142, 19200, 19677, 19742, 20727, 20838, 20964, 22770, 23003, 23130, 23382, 23624, 23853, 24063, 24326, 24445, 24592, 24720, 25057, 25183, 25689, 25913, 26014, 26228, 26782, 26831, 26904, 27347, 27915, 29003, 29041, 31579, 33865, 33984, 34217, 34329, 34416, 34493, 34546, 34636, 34660, 34711, 34737, 34775, 34959, 35009, 35071, 35151, 35159, 35296, 35321, 35490, 35600, 35681, 35827, 36131, 36165, 36327, 36466, 36562, 36576, 36639, 39691, 40158]
+E   assert not [789, 2588, 3650, 3914, 4422, 4793, ...]
+- generated xml file: D:\Code Workspace\CodingProjectSetupPrompt\tmp\verify-184\junit.xml -
+=========================== short test summary info ===========================
+FAILED ..\..\..\tmp\verify-184\m\C01-claude-scope-value\test\test_intake_tier_twins_c01.py::test_no_scope_indicator[claude]
+FAILED ..\..\..\tmp\verify-184\m\C06-claude-scope-indicator-split\test\test_intake_tier_twins_c06.py::test_no_scope_indicator[claude]
+FAILED ..\..\..\tmp\verify-184\m\C07-claude-drop-proportionality-path\test\test_intake_tier_twins_c07.py::test_one_tier_suggestion_section[claude]
+FAILED ..\..\..\tmp\verify-184\m\C02-claude-swap-specimen-gate-tier\test\test_intake_tier_twins_c02.py::test_completion_block_rows[claude]
+FAILED ..\..\..\tmp\verify-184\m\C03-claude-swap-legend-outcome-tier\test\test_intake_tier_twins_c03.py::test_completion_block_rows[claude]
+FAILED ..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\C04-claude-tier-section-renamed\test\test_intake_tier_twins_c04.py::test_one_tier_suggestion_section[claude]
+FAILED ..\..\..\tmp\verify-184\m\C04-claude-tier-section-renamed\test\test_intake_tier_twins_c04.py::test_no_scope_indicator[claude]
+FAILED ..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K00-whole-wave-reverted\test\test_intake_tier_twins_k00.py::test_completion_block_rows[kiro]
+FAILED ..\..\..\tmp\verify-184\m\C05-claude-duplicate-tier-heading\test\test_intake_tier_twins_c05.py::test_one_tier_suggestion_section[claude]
+FAILED ..\..\..\tmp\verify-184\m\K01-revert-tier-section\test\test_intake_tier_twins_k01.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K01-revert-tier-section\test\test_intake_tier_twins_k01.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K02-revert-mission-bullet\test\test_intake_tier_twins_k02.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K06-revert-principle\test\test_intake_tier_twins_k06.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K03-mission-names-no-tier\test\test_intake_tier_twins_k03.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K07-principle-names-no-tier\test\test_intake_tier_twins_k07.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K04-revert-evidence-exception\test\test_intake_tier_twins_k04.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K08-drop-template-tier-line\test\test_intake_tier_twins_k08.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K05-evidence-names-no-tier\test\test_intake_tier_twins_k05.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K09-restore-suggested-scope-block\test\test_intake_tier_twins_k09.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K12-drop-checklist-bullet\test\test_intake_tier_twins_k12.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K09-restore-suggested-scope-block\test\test_intake_tier_twins_k09.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K10-tier-line-not-directly-after\test\test_intake_tier_twins_k10.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K13-revert-checklist-bullet\test\test_intake_tier_twins_k13.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K13-revert-checklist-bullet\test\test_intake_tier_twins_k13.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K11-tier-line-wrong-shape\test\test_intake_tier_twins_k11.py::test_tier_line_follows_filing_rationale
+FAILED ..\..\..\tmp\verify-184\m\K16-swap-legend-outcome-tier\test\test_intake_tier_twins_k16.py::test_completion_block_rows[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K14-swap-specimen-gate-tier\test\test_intake_tier_twins_k14.py::test_completion_block_rows[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K17-legend-label-scope\test\test_intake_tier_twins_k17.py::test_completion_block_rows[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K15-specimen-row-scope\test\test_intake_tier_twins_k15.py::test_completion_block_rows[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K18-duplicate-tier-heading\test\test_intake_tier_twins_k18.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K19-lowercase-tier-heading\test\test_intake_tier_twins_k19.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K21-claude-path-in-kiro-section\test\test_intake_tier_twins_k21.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K20-drop-L-bullet\test\test_intake_tier_twins_k20.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K22-drop-SMALLER-tier\test\test_intake_tier_twins_k22.py::test_one_tier_suggestion_section[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K23-scope-indicator-split-by-linebreak\test\test_intake_tier_twins_k23.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K24-scope-value-in-gate\test\test_intake_tier_twins_k24.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K25-suggested-scope-split-titlecase\test\test_intake_tier_twins_k25.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K26-SCOPE-INDICATOR-uppercase\test\test_intake_tier_twins_k26.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K27-mission-tier-only-inside-word\test\test_intake_tier_twins_k27.py::test_no_scope_indicator[kiro]
+FAILED ..\..\..\tmp\verify-184\m\K29-reescape-one-dash\test\test_intake_tier_twins_k29.py::test_kiro_descriptor_keeps_its_encoding
+FAILED ..\..\..\tmp\verify-184\m\K30-ensure-ascii-dump\test\test_intake_tier_twins_k30.py::test_kiro_descriptor_keeps_its_encoding
+======================= 44 failed, 268 passed in 4.89s ========================
+run_tests exit=1
+=== judge: expected failures per mutant (manifest) vs JUnit ===
+test_intake_tier_twins_ctrl CONTROL-GREEN failed=[] kinds=[] missing=[] extra=[]
+test_intake_tier_twins_k00 KILLED        failed=['test_completion_block_rows[kiro]', 'test_no_scope_indicator[kiro]', 'test_one_tier_suggestion_section[kiro]', 'test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k01 KILLED        failed=['test_no_scope_indicator[kiro]', 'test_one_tier_suggestion_section[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k02 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k03 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k04 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k05 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k06 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k07 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k08 KILLED        failed=['test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k09 KILLED        failed=['test_no_scope_indicator[kiro]', 'test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k10 KILLED        failed=['test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k11 KILLED        failed=['test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k12 KILLED        failed=['test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k13 KILLED        failed=['test_no_scope_indicator[kiro]', 'test_tier_line_follows_filing_rationale'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k14 KILLED        failed=['test_completion_block_rows[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k15 KILLED        failed=['test_completion_block_rows[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k16 KILLED        failed=['test_completion_block_rows[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k17 KILLED        failed=['test_completion_block_rows[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k18 KILLED        failed=['test_one_tier_suggestion_section[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k19 KILLED        failed=['test_one_tier_suggestion_section[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k20 KILLED        failed=['test_one_tier_suggestion_section[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k21 KILLED        failed=['test_one_tier_suggestion_section[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k22 KILLED        failed=['test_one_tier_suggestion_section[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k23 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k24 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k25 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k26 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k27 KILLED        failed=['test_no_scope_indicator[kiro]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k28 CONTROL-GREEN failed=[] kinds=[] missing=[] extra=[]
+test_intake_tier_twins_k29 KILLED        failed=['test_kiro_descriptor_keeps_its_encoding'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_k30 KILLED        failed=['test_kiro_descriptor_keeps_its_encoding'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c01 KILLED        failed=['test_no_scope_indicator[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c02 KILLED        failed=['test_completion_block_rows[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c03 KILLED        failed=['test_completion_block_rows[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c04 KILLED        failed=['test_no_scope_indicator[claude]', 'test_one_tier_suggestion_section[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c05 KILLED        failed=['test_one_tier_suggestion_section[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c06 KILLED        failed=['test_no_scope_indicator[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+test_intake_tier_twins_c07 KILLED        failed=['test_one_tier_suggestion_section[claude]'] kinds=['FAIL:AssertionError'] missing=[] extra=[]
+mutant roots judged: 39; problems: 0
+judge exit=0
+=== re-confirm green in the worktree at HEAD e2b1a61 (tree untouched by the mutants) ===
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_intake_tier_twins.py test/test_framework_update_issue_texts.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-184
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [237 items]
+
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 91%]
+.....................                                                    [100%]
+============================= 237 passed in 3.67s =============================
+run_tests exit=0

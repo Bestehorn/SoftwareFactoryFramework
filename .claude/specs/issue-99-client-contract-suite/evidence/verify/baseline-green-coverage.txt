@@ -1,0 +1,42 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_installed_clone.py test/test_payload_shapes.py test/test_layout.py test/test_forge_suite_layout.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py -o addopts=-ra --import-mode=importlib --cov=test/client_contract --cov=test/fleet_support --cov-report=term-missing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [351 items]
+
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 61%]
+........................................................................ [ 82%]
+...............................................................          [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.2-final-0 _______________
+
+Name                                                  Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------
+test\client_contract\capture_hook.py                     74     74     0%   24-156
+test\client_contract\conftest.py                         44      9    80%   35, 60, 69-71, 98-101
+test\client_contract\contract_broken_credentials.py      77     42    45%   86-97, 104-111, 130-139, 144, 150-153, 159, 173-174, 187-217
+test\client_contract\contract_cold_resume.py            203    117    42%   181, 196, 208-211, 216-220, 226-234, 243-251, 257-265, 272-288, 294-301, 307-315, 322-338, 345-356, 361-364, 370-378, 385-452
+test\client_contract\contract_resume.py                 266    154    42%   187-188, 196-197, 207-215, 221-230, 238-241, 246-251, 256-258, 266-274, 283-298, 306-307, 312-313, 318-320, 331-334, 346-349, 363, 374-376, 390-399, 414, 419-421, 430, 440-442, 451-463, 472-497, 515-662
+test\client_contract\contract_stop_gate.py              131     70    47%   127-142, 148-150, 156-167, 173-182, 188-197, 202-203, 215-220, 234-245, 267, 286-326
+test\client_contract\payload_shapes.py                   79      9    89%   81-82, 91-92, 112-118, 128
+test\client_contract\runner_probe.py                    130     16    88%   104-109, 113, 139-141, 234-235, 238-239, 249-250, 258-259
+test\client_contract\session_builder.py                 105     28    73%   187-191, 196-202, 210-227, 242-258
+test\client_contract\settings_writer.py                  68      7    90%   108-109, 118-119, 143-144, 146
+test\client_contract\stream_reader.py                    86     23    73%   101-102, 107-116, 122-123, 138-141, 149-151, 164-165, 177-178
+test\client_contract\verdict_log.py                      36      0   100%
+test\fleet_support\installed_clone.py                   168     28    83%   96-97, 118-119, 129, 137, 142-144, 177-178, 180, 201, 243-244, 246, 257-258, 260, 298, 303-314
+-----------------------------------------------------------------------------------
+TOTAL                                                  1467    577    61%
+============================ 351 passed in 39.04s =============================
+exit=0
+--- git status after baseline:
+ M docs/aws-runner.md
+ M docs/forLLMConsumption.md
+ M docs/reports/fleet-keeper-design-2026-12-04.md
+?? .claude/specs/issue-99-client-contract-suite/evidence/ci-verdict.txt
+?? .claude/specs/issue-99-client-contract-suite/evidence/verify/

@@ -1,0 +1,27 @@
+CI verdict for PR 199, head e2b1a612eb08a7a8f06a9473f90678ce015700ee, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha e2b1a612eb08a7a8f06a9473f90678ce015700ee  # pragma: allowlist secret
+run 52422170813, workflow ci, event pull_request, branch issue-184-kiro-intake-tier
+
+$ python scripts/github_wrapper.py wait-run 52422170813 --timeout-seconds 540
+{"run_id": 52422170813, "status": "in_progress", "timeout_seconds": 540}   (exit 11, re-issued)
+{"run_id": 52422170813, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52422170813"}
+
+$ python scripts/github_wrapper.py get-jobs 52422170813
+162160566084   completed    success      forge
+162160566485   completed    success      forge-gitlab
+162160566495   completed    success      installer-e2e (windows-latest)
+162160566523   completed    success      verify (security)
+162160566614   completed    success      verify (lint)
+162160566634   completed    success      installer-e2e (ubuntu-latest)
+162160566726   completed    success      verify (types)
+162160567081   completed    success      verify (tests)
+162165409359   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep "passed in|CHECK SUMMARY|test_intake_tier_twins" 52422170813   (the lines that decide)
+verify (tests): 8098 passed in 263.97s (0:04:23); 1273 passed in 20.68s; CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+forge: 52 passed in 564.36s; forge-gitlab: 49 passed in 287.04s
+installer-e2e (windows-latest): 8 passed; installer-e2e (ubuntu-latest): 8 passed
+verify (lint) 2/2, verify (types) 1/1, verify (security) 2/2; report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+
+Verdict: every job green on e2b1a61, with no skip, xfail or deselect added by the branch.

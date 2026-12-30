@@ -28,6 +28,13 @@ and writes the fork handler's standard output. The REST endpoints, one request e
   ``ref`` is multi-segment, so a branch name keeps its ``/``); one ``Deleted remote branch: <branch>`` line.
 
 Every error answer raises ``GitHubAPIError`` (exit 1), the own-PR approval's 422 included.
+
+The file options (issue #187, design.md D2): ``--title-file`` beside ``create-pr``'s ``--title``, ``--body-file``
+beside ``approve-pr``'s ``--body`` and ``--commit-message-file`` beside ``merge-pr``'s ``--commit-message``, each
+registered by ``text_file.add_text_pair`` in a mutually exclusive group, not required, under its inline option's
+destination, so every handler reads the attribute it read before. ``approve-pr``'s ``--body-file`` is read by
+``text_file.read_text_file``, not by ``_common.resolve_body``; ``create-pr``'s ``--body`` and ``--body-file`` stay
+``add_body_arguments``' (UB-2). Both of a pair given is argparse's usage error, exit 2, before any request.
 """
 
 from __future__ import annotations
@@ -37,6 +44,7 @@ from typing import Any, Callable, Dict, Mapping, Optional
 
 from github_api import registry
 from github_api.commands._common import (
+    ARG_BODY,
     FIELD_BODY,
     FIELD_CONCLUSION,
     FIELD_NAME,
@@ -48,6 +56,7 @@ from github_api.commands._common import (
     print_line,
     resolve_body,
 )
+from github_api.text_file import add_text_pair
 from github_api.transport import Transport
 
 #: What a subparser's ``handler`` is: called with ``transport``, ``owner``, ``repo`` and ``args``; returns ``None`` or
@@ -110,6 +119,14 @@ OPTION_TITLE = "--title"
 OPTION_BODY = "--body"
 OPTION_METHOD = "--method"
 OPTION_COMMIT_MESSAGE = "--commit-message"
+#: The ``argparse`` destinations of ``--title`` and ``--commit-message``, each shared with its file option; ``--body``'s
+#: is ``_common.ARG_BODY``.
+DEST_TITLE = "title"
+DEST_COMMIT_MESSAGE = "commit_message"
+TITLE_HELP = "The pull request's title (default: the head branch)"
+#: The fork's help of ``approve-pr --body`` and ``merge-pr --commit-message``, verbatim.
+REVIEW_BODY_HELP = "Optional review comment"
+COMMIT_MESSAGE_HELP = "Optional merge commit message"
 
 
 def _repository_params(*, owner: str, repo: str) -> Dict[str, Any]:
@@ -258,7 +275,8 @@ def _register_lifecycle(*, subparsers: argparse._SubParsersAction[argparse.Argum
     )
     parser.add_argument(OPTION_HEAD, required=True)
     parser.add_argument(OPTION_BASE, default=BASE_DEFAULT)
-    parser.add_argument(OPTION_TITLE)
+    title = parser.add_mutually_exclusive_group()
+    add_text_pair(group=title, option=OPTION_TITLE, dest=DEST_TITLE, help_text=TITLE_HELP)
     add_body_arguments(parser=parser)
 
     parser = _add_command(
@@ -284,14 +302,18 @@ def _register_landing(*, subparsers: argparse._SubParsersAction[argparse.Argumen
         handler=cmd_approve_pr,
     )
     parser.add_argument(ARG_PR_NUMBER, type=int)
-    parser.add_argument(OPTION_BODY, help="Optional review comment")
+    body = parser.add_mutually_exclusive_group()
+    add_text_pair(group=body, option=OPTION_BODY, dest=ARG_BODY, help_text=REVIEW_BODY_HELP)
 
     parser = _add_command(
         subparsers=subparsers, name=CMD_MERGE_PR, help_text="Merge a pull request", handler=cmd_merge_pr
     )
     parser.add_argument(ARG_PR_NUMBER, type=int)
     parser.add_argument(OPTION_METHOD, default=MERGE_METHOD_MERGE, choices=MERGE_METHODS)
-    parser.add_argument(OPTION_COMMIT_MESSAGE, help="Optional merge commit message")
+    commit_message = parser.add_mutually_exclusive_group()
+    add_text_pair(
+        group=commit_message, option=OPTION_COMMIT_MESSAGE, dest=DEST_COMMIT_MESSAGE, help_text=COMMIT_MESSAGE_HELP
+    )
 
     parser = _add_command(
         subparsers=subparsers,

@@ -1,0 +1,26 @@
+F.1 capture, finished 2026-12-29T07:55:45Z, in a linked worktree of merged main
+HEAD: eca28d711d7e8721ef1c1ae6070cd25bc5034beb  # pragma: allowlist secret
+python: D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe (the worktree venv, Python 3.14.2)
+command: python scripts/run_checks.py --group e2e
+output, complete:
+
+--- RUN  e2e/e2e: 'D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe' scripts/run_tests.py test/e2e -o addopts=
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/e2e -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+.                                                                        [100%]
+============================== 1 passed in 4.38s ==============================
+--- PASS e2e/e2e (6.9s, exit 0)
+run_checks: wrote reports\checks-e2e.json
+
+========================================================================
+CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+========================================================================
+  [PASS] e2e/e2e  exit 0
+exit=0

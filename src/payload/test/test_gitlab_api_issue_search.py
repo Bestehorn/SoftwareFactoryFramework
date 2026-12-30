@@ -15,7 +15,8 @@ each answer for its exact method and URL only, and an unscripted request fails t
   each ``?iids[]=<iid>...&per_page=100`` (the iids in answer order, which the cases keep ascending) with no ``state`` or
   ``scope``, and none for a kind with no kept note; a printed commit hit reads ``create#retrieve-a-commit``, after the
   search pages, and an unprinted one reads nothing;
-- the document on standard output exactly as ``print_json`` writes it (D8): ``{"hits": [...], "cut": [...]}``, each
+- the document on standard output exactly as ``print_json`` writes it (D8): ``{"query": ..., "hits": [...], "cut":
+  [...]}``, ``query`` first, the search text the wrapper built (issue #187 design D6), each
   hit holding D8's keys in D8's order with D8's null rules, the hits in D6's round merge (one hit of every search that
   still holds one per round, in scope order), the cut ``["--limit"]`` when more hits than the limit are held and
   ``[]`` otherwise (GitLab has no forge cut);
@@ -31,6 +32,17 @@ each answer for its exact method and URL only, and an unscripted request fails t
   it, and the entry (that line and the lines under it, up to the next usage line) names every option string of the
   verb's parser but ``-h`` and ``--help``, the exit-code text and the four statements of each forge's own rules; the
   ``Exit codes`` paragraph names 10 for ``issue search``.
+
+Issue #187 (``.claude/specs/issue-187-quote-safe-text-channels/``, design.md D6 and D7): every expected document holds
+``query`` first, on exit 0 and exit 10 (AC-4.1, AC-4.3; UB-3 for every case above, a ``QUERY``-only request
+unchanged); ``--phrase`` sends the phrase enclosed in ``"`` (``%22`` in the URL) as one term of ``search``, after the
+free query and in the order given, from an argv holding no ``"`` (AC-1.1 to AC-1.3, AC-1.5); ``--query-file`` sends the
+text of a file in the project (AC-2.1); a phrase holding ``"`` or not searchable exits 2 with no request and nothing
+printed, standard error holding argparse's ``argument --phrase:`` (AC-1.4); ``REFUSED_ARGVS`` holds no source and
+``QUERY`` with a ``--query-file`` naming a file of a searchable query, which the refusal test writes (AC-2.4, AC-2.5);
+and the usage entry names both new options. Before issue #187's change argparse refuses ``--query-file`` and
+``--phrase`` and the document holds no ``query``, so those cases fail on an assertion and the ``REFUSED_ARGVS``
+additions pass.
 
 The forge values, documents, option strings and statements are this module's own literals; only the docstring test
 reads the verb's option strings from its parser. The base wrapper has no ``issue search``: argparse exits 2 there, so
@@ -115,7 +127,27 @@ SCOPE_COMMITS = "commits"
 QUERY = "needle"
 QUERY_SENT = "needle"
 SPACED_QUERY = "  duplicate defect  "
+SPACED_QUERY_STRIPPED = "duplicate defect"
 SPACED_QUERY_SENT = "duplicate%20defect"
+
+# Issue #187 (design D6, D7): two phrases as given, the search text of each search, and each as the transport sends it
+# (`"` as %22, a space as %20); a query file in the project, its text and the line end the reader drops (design D1).
+PHRASE = "forge intact"
+OTHER_PHRASE = "quote safe"
+PHRASE_TERM = '"forge intact"'
+PHRASE_SENT = "%22forge%20intact%22"
+QUERY_AND_PHRASES = 'needle "forge intact" "quote safe"'
+QUERY_AND_PHRASES_SENT = "needle%20%22forge%20intact%22%20%22quote%20safe%22"
+QUERY_FILE = "query.txt"
+QUERY_FILE_TEXT = '"forge intact" needle'
+QUERY_FILE_SENT = "%22forge%20intact%22%20needle"
+QUERY_FILE_BYTES = f"{QUERY_FILE_TEXT}\n".encode(encoding="utf-8")
+#: The character a phrase may not hold (design D6).
+PHRASE_QUOTE = '"'
+OTHER_PHRASE_TERM = '"quote safe"'
+OTHER_PHRASE_SENT = "%22quote%20safe%22"
+QUERY_FILE_AND_PHRASE = '"forge intact" needle "quote safe"'
+QUERY_FILE_AND_PHRASE_SENT = "%22forge%20intact%22%20needle%20%22quote%20safe%22"
 
 # D3's option strings and `--kind` values.
 OPTION_KIND = "--kind"
@@ -124,7 +156,15 @@ OPTION_AUTHOR = "--author"
 OPTION_CREATED_FROM = "--created-from"
 OPTION_CREATED_TO = "--created-to"
 OPTION_LIMIT = "--limit"
+# Issue #187's options (design D6): the free query read from a file, and a phrase, repeatable.
+OPTION_QUERY_FILE = "--query-file"
+OPTION_PHRASE = "--phrase"
+ISSUE_187_OPTIONS = (OPTION_QUERY_FILE, OPTION_PHRASE)
 HELP_OPTIONS = ("-h", "--help")
+#: argparse's words naming the option a refusal is about (issue #187 AC-1.4).
+PHRASE_REFUSAL = f"argument {OPTION_PHRASE}:"
+#: An ANSI control sequence, removed from standard error before it is searched (Python 3.14 may colour argparse's).
+ANSI_SEQUENCE = re.compile(pattern=r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 EXIT_OK = 0
 EXIT_HOST_FAILURE = 1
@@ -133,8 +173,11 @@ EXIT_NO_HIT = 10
 
 # --- The document (D7, D8) -------------------------------------------------------------------------------------------
 
+#: Issue #187's document key, first (design D6), then D8's.
+FIELD_QUERY = "query"
 FIELD_HITS = "hits"
 FIELD_CUT = "cut"
+DOCUMENT_KEYS = [FIELD_QUERY, FIELD_HITS, FIELD_CUT]
 KEY_KIND = "kind"
 KEY_NUMBER = "number"
 KEY_STATE = "state"
@@ -458,25 +501,36 @@ def gets(*, urls: Sequence[str]) -> Tuple[Tuple[str, str], ...]:
     return tuple((METHOD_GET, url) for url in urls)
 
 
-def document(*, hits: Sequence[Mapping[str, Any]], cut: Sequence[str]) -> str:
-    """D8's document as ``print_json`` writes it."""
-    value = {FIELD_HITS: [dict(hit) for hit in hits], FIELD_CUT: list(cut)}
+def document(*, hits: Sequence[Mapping[str, Any]], cut: Sequence[str], query: str = QUERY) -> str:
+    """D8's document as ``print_json`` writes it: issue #187's ``query`` first (design D6), then the hits and the
+    cut."""
+    value = {FIELD_QUERY: query, FIELD_HITS: [dict(hit) for hit in hits], FIELD_CUT: list(cut)}
     return json.dumps(obj=value, indent=JSON_INDENT) + LINE_END
 
 
 def assert_search(
-    *, run: Run, code: int, urls: Sequence[str], hits: Sequence[Mapping[str, Any]], cut: Sequence[str]
+    *,
+    run: Run,
+    code: int,
+    urls: Sequence[str],
+    hits: Sequence[Mapping[str, Any]],
+    cut: Sequence[str],
+    query: str = QUERY,
 ) -> None:
-    """``run`` exited ``code``, sent exactly ``urls`` in order and printed D8's document of ``hits`` and ``cut``."""
+    """``run`` exited ``code``, sent exactly ``urls`` in order and printed D8's document of ``query`` (issue #187),
+    ``hits`` and ``cut``."""
     assert run.code == code, f"`issue search` exits {code}: {run.described()}"
     assert run.sent == gets(urls=urls), f"the requests, exactly and in order (D5, D6): {run.described()}"
-    assert run.out == document(hits=hits, cut=cut), f"D8's document, as print_json writes it: {run.described()}"
+    assert run.out == document(hits=hits, cut=cut, query=query), (
+        f"D8's document, as print_json writes it: {run.described()}"
+    )
 
 
 def assert_hit_shapes(*, out: str) -> None:
-    """Every printed hit holds D8's keys in D8's order, with D8's null rules for its type (AC-2.2)."""
+    """Every printed hit holds D8's keys in D8's order, with D8's null rules for its type (AC-2.2); the document is
+    ``query``, ``hits``, ``cut`` (issue #187)."""
     printed = json.loads(s=out)
-    assert list(printed) == [FIELD_HITS, FIELD_CUT], f"the document's keys: {list(printed)}"
+    assert list(printed) == DOCUMENT_KEYS, f"the document's keys: {list(printed)}"
     for hit in printed[FIELD_HITS]:
         assert tuple(hit) == HIT_KEYS, f"a hit's keys, in D8's order: {list(hit)}"
         nulls: Tuple[str, ...]
@@ -558,6 +612,7 @@ def test_every_scope_is_sent_even_when_the_first_holds_more_than_the_limit(
         urls=[answer.url for answer in answers],
         hits=(item_hit(kind=KIND_ISSUE, record=first, state=STATE_OPEN),),
         cut=(CUT_LIMIT,),
+        query=SPACED_QUERY_STRIPPED,
     )
 
 
@@ -827,7 +882,8 @@ def test_each_gitlab_state_prints_its_vocabulary_state(
 def test_no_hit_exits_10_with_an_empty_document(
     project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """AC-2.4 (D6, D8): every scope answered with nothing prints ``{"hits": [], "cut": []}`` and exits 10."""
+    """AC-2.4 (D6, D8): every scope answered with nothing prints ``{"query": "needle", "hits": [], "cut": []}``
+    (issue #187 AC-4.3) and exits 10."""
     answers = (
         Answer(url=search_url(scope=SCOPE_ISSUES), body=[]),
         Answer(url=search_url(scope=SCOPE_MERGE_REQUESTS), body=[]),
@@ -856,6 +912,10 @@ REFUSED_ARGVS = (
     pytest.param((QUERY, OPTION_KIND, KIND_COMMIT, OPTION_AUTHOR, "alice"), id="commit-with-author"),
     pytest.param((QUERY, OPTION_KIND, KIND_COMMIT, OPTION_CREATED_FROM, FILTER_DAY), id="commit-with-created-from"),
     pytest.param((QUERY, OPTION_KIND, KIND_COMMIT, OPTION_CREATED_TO, FILTER_DAY), id="commit-with-created-to"),
+    # Issue #187 AC-2.4, AC-2.5 (design D6, D7): no source at all, and two free sources, the query file a searchable
+    # query the refusal test writes into the project.
+    pytest.param((), id="no-query-query-file-or-phrase"),
+    pytest.param((QUERY, OPTION_QUERY_FILE, QUERY_FILE), id="query-and-query-file"),
 )
 
 
@@ -864,8 +924,11 @@ def test_a_malformed_argument_sends_nothing_and_exits_2(
     argv: Tuple[str, ...], project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """AC-2.5 (D3): an unknown option or kind, a query that is not searchable, a created end outside D3's grammar, a
-    limit below one, and each filter with ``--kind commit`` send no request, print nothing and exit 2. The fake host
-    answers any request, so a wrapper that sends one is judged by this oracle."""
+    limit below one, each filter with ``--kind commit``, and (issue #187 AC-2.4, AC-2.5) no query, query file or
+    phrase, or both a query and a query file, send no request, print nothing and exit 2. The query file ``QUERY_FILE``
+    is in the project and holds a searchable query, so only the two free sources refuse it. The fake host answers any
+    request, so a wrapper that sends one is judged by this oracle."""
+    (project / QUERY_FILE).write_bytes(data=QUERY_FILE_BYTES)
     fake_gitlab.script_next(body=[])
 
     run = run_search(fake=fake_gitlab, capsys=capsys, argv=argv)
@@ -1418,6 +1481,184 @@ def test_commits_over_two_pages_give_one_hit_each(
     assert_search(run=run, code=EXIT_OK, urls=urls, hits=hits, cut=cut)
 
 
+# --- Issue #187 AC-1.1 to AC-1.5, AC-2.1, AC-4.1, AC-4.3: a phrase, a query file and the query in the document --------
+
+PHRASE_ISSUE = issue(iid=101, title="The forge intact after the rename")
+PHRASE_MERGE_REQUEST = merge_request(iid=102, title="Keep the forge intact, quote safe")
+QUERY_FILE_ISSUE = issue(iid=103, title="A needle with the forge intact")
+
+
+@dataclass(frozen=True)
+class SourceCase:
+    """An argv giving the search text through issue #187's options, the answers it is sent, the hits it prints, its
+    exit code and the search text the document names."""
+
+    argv: Tuple[str, ...]
+    answers: Tuple[Answer, ...]
+    hits: Tuple[Dict[str, Any], ...]
+    code: int
+    query: str
+
+
+PHRASE_CASES = (
+    pytest.param(
+        SourceCase(
+            argv=(OPTION_PHRASE, PHRASE, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                Answer(url=search_url(scope=SCOPE_ISSUES, search=PHRASE_SENT), body=[PHRASE_ISSUE]),
+                Answer(url=search_url(scope=SCOPE_NOTES, search=PHRASE_SENT), body=[]),
+            ),
+            hits=(item_hit(kind=KIND_ISSUE, record=PHRASE_ISSUE, state=STATE_OPEN),),
+            code=EXIT_OK,
+            query=PHRASE_TERM,
+        ),
+        id="a-phrase-alone-one-kind",
+    ),
+    pytest.param(
+        SourceCase(
+            argv=(OPTION_PHRASE, PHRASE),
+            answers=(
+                Answer(url=search_url(scope=SCOPE_ISSUES, search=PHRASE_SENT), body=[PHRASE_ISSUE]),
+                Answer(url=search_url(scope=SCOPE_MERGE_REQUESTS, search=PHRASE_SENT), body=[]),
+                Answer(url=search_url(scope=SCOPE_NOTES, search=PHRASE_SENT), body=[]),
+            ),
+            hits=(item_hit(kind=KIND_ISSUE, record=PHRASE_ISSUE, state=STATE_OPEN),),
+            code=EXIT_OK,
+            query=PHRASE_TERM,
+        ),
+        id="a-phrase-alone-every-scope",
+    ),
+    pytest.param(
+        SourceCase(
+            argv=(QUERY, OPTION_PHRASE, PHRASE, OPTION_PHRASE, OTHER_PHRASE, OPTION_KIND, KIND_PR),
+            answers=(
+                Answer(
+                    url=search_url(scope=SCOPE_MERGE_REQUESTS, search=QUERY_AND_PHRASES_SENT),
+                    body=[PHRASE_MERGE_REQUEST],
+                ),
+                Answer(url=search_url(scope=SCOPE_NOTES, search=QUERY_AND_PHRASES_SENT), body=[]),
+            ),
+            hits=(item_hit(kind=KIND_PR, record=PHRASE_MERGE_REQUEST, state=STATE_OPEN),),
+            code=EXIT_OK,
+            query=QUERY_AND_PHRASES,
+        ),
+        id="the-query-then-the-phrases-in-the-order-given",
+    ),
+    pytest.param(
+        SourceCase(
+            argv=(OPTION_PHRASE, OTHER_PHRASE, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                Answer(url=search_url(scope=SCOPE_ISSUES, search=OTHER_PHRASE_SENT), body=[]),
+                Answer(url=search_url(scope=SCOPE_NOTES, search=OTHER_PHRASE_SENT), body=[]),
+            ),
+            hits=(),
+            code=EXIT_NO_HIT,
+            query=OTHER_PHRASE_TERM,
+        ),
+        id="a-phrase-with-no-hit-exits-10",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=PHRASE_CASES)
+def test_a_phrase_is_sent_as_one_quoted_term_of_search(
+    case: SourceCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-1.1, AC-1.2, AC-1.3, AC-1.5, AC-4.1, AC-4.3 (design D6, D7): from an argv holding no ``"``, each
+    ``--phrase`` is sent enclosed in ``"`` (``%22``) as one term of every scope's ``search``, after the free query and
+    in the order given; the document names that search text first, on exit 0 and on exit 10."""
+    quoted = [argument for argument in case.argv if PHRASE_QUOTE in argument]
+    assert quoted == [], f"the argv of a phrase case holds no {PHRASE_QUOTE} (AC-1.5): {quoted}"
+    script(fake=fake_gitlab, answers=case.answers)
+
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+
+    assert_search(
+        run=run,
+        code=case.code,
+        urls=[answer.url for answer in case.answers],
+        hits=case.hits,
+        cut=(),
+        query=case.query,
+    )
+
+
+QUERY_FILE_CASES = (
+    pytest.param(
+        SourceCase(
+            argv=(OPTION_QUERY_FILE, QUERY_FILE, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                Answer(url=search_url(scope=SCOPE_ISSUES, search=QUERY_FILE_SENT), body=[QUERY_FILE_ISSUE]),
+                Answer(url=search_url(scope=SCOPE_NOTES, search=QUERY_FILE_SENT), body=[]),
+            ),
+            hits=(item_hit(kind=KIND_ISSUE, record=QUERY_FILE_ISSUE, state=STATE_OPEN),),
+            code=EXIT_OK,
+            query=QUERY_FILE_TEXT,
+        ),
+        id="the-query-file-alone",
+    ),
+    pytest.param(
+        SourceCase(
+            argv=(OPTION_QUERY_FILE, QUERY_FILE, OPTION_PHRASE, OTHER_PHRASE, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                Answer(url=search_url(scope=SCOPE_ISSUES, search=QUERY_FILE_AND_PHRASE_SENT), body=[QUERY_FILE_ISSUE]),
+                Answer(url=search_url(scope=SCOPE_NOTES, search=QUERY_FILE_AND_PHRASE_SENT), body=[]),
+            ),
+            hits=(item_hit(kind=KIND_ISSUE, record=QUERY_FILE_ISSUE, state=STATE_OPEN),),
+            code=EXIT_OK,
+            query=QUERY_FILE_AND_PHRASE,
+        ),
+        id="the-query-file-then-a-phrase",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=QUERY_FILE_CASES)
+def test_a_query_file_sends_its_text(
+    case: SourceCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-2.1, AC-1.2, AC-4.1 (design D6, D7): ``--query-file`` names a file in the project holding a query
+    with its own ``"``-quoted term and a line end; its text, the line end and outer white space removed, is the free
+    query sent as ``search``, any phrase after it, and the document names that search text first."""
+    (project / QUERY_FILE).write_bytes(data=QUERY_FILE_BYTES)
+    script(fake=fake_gitlab, answers=case.answers)
+
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+
+    assert_search(
+        run=run,
+        code=case.code,
+        urls=[answer.url for answer in case.answers],
+        hits=case.hits,
+        cut=(),
+        query=case.query,
+    )
+
+
+REFUSED_PHRASES = (
+    pytest.param((QUERY, OPTION_PHRASE, 'forge "intact'), id="a-phrase-holding-a-quote"),
+    pytest.param((QUERY, OPTION_PHRASE, PHRASE_TERM), id="a-phrase-quoted-whole"),
+    pytest.param((QUERY, OPTION_PHRASE, " a "), id="a-phrase-of-one-character"),
+)
+
+
+@pytest.mark.parametrize(argnames="argv", argvalues=REFUSED_PHRASES)
+def test_a_phrase_refused_sends_nothing_and_names_the_option(
+    argv: Tuple[str, ...], project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-1.4 (design D6): a phrase holding ``"``, or not searchable, sends no request, prints nothing on
+    standard output, exits 2, and standard error names ``--phrase`` in argparse's words."""
+    fake_gitlab.script_next(body=[])
+
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=argv)
+
+    assert run.code == EXIT_USAGE, f"a refused phrase exits {EXIT_USAGE}: {run.described()}"
+    assert run.sent == (), f"a refused phrase sends no request: {run.described()}"
+    assert run.out == "", f"a refused phrase prints nothing on standard output: {run.described()}"
+    err = ANSI_SEQUENCE.sub(repl="", string=run.err)
+    assert PHRASE_REFUSAL in err, f"standard error holds {PHRASE_REFUSAL!r} (AC-1.4): {run.described()}"
+
+
 # --- AC-7.3, AC-7.4: the usage entry (D9) -----------------------------------------------------------------------------
 
 #: A usage line of the entry script's docstring starts with this, after its indentation; the search verb's with the
@@ -1510,6 +1751,8 @@ def test_the_usage_entry_names_the_options_the_exit_codes_and_each_forges_rules(
 
     options = [option for action in verb._actions for option in action.option_strings if option not in HELP_OPTIONS]
     assert options, f"the `{GROUP_NAME} {VERB_NAME}` parser has no option string but -h and --help"
+    absent = [option for option in ISSUE_187_OPTIONS if option not in options]
+    assert absent == [], f"the `{GROUP_NAME} {VERB_NAME}` parser offers no {absent} (issue #187 design D6)"
     problems = [
         f"the option {option} is not named" for option in options if not names_option(text=entry, option=option)
     ]

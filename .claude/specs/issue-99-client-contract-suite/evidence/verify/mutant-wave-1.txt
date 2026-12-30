@@ -1,0 +1,132 @@
+=== Wave 1, run A: mutants M1a (installed_clone._write_settings drops the other keys: settings = {}), M1c (conftest fixture scope=session), M1d (installed_clone swallows the body's exception)
+warning: in the working copy of 'test/client_contract/conftest.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/fleet_support/installed_clone.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/test/client_contract/conftest.py b/test/client_contract/conftest.py
+index a3403bb..460d710 100644
+--- a/test/client_contract/conftest.py
++++ b/test/client_contract/conftest.py
+@@ -86,7 +86,7 @@ INSTALLED_CLONE = _load_installed_clone()
+ EPHEMERAL = _load_ephemeral()
+ 
+ 
+-@pytest.fixture
++@pytest.fixture(scope="session")
+ def installed_clone(worker_id: str) -> Iterator[Any]:
+     """This scenario's ``InstalledClone`` (AC-2.1): its own ephemeral repository, cloned, with the hook runtime
+     installed, torn down after the test.
+diff --git a/test/fleet_support/installed_clone.py b/test/fleet_support/installed_clone.py
+index aea7343..c396082 100644
+--- a/test/fleet_support/installed_clone.py
++++ b/test/fleet_support/installed_clone.py
+@@ -265,7 +265,7 @@ def _write_settings(*, clone: Path, hooks: Any) -> None:
+     """``<clone>/.claude/settings.json`` with ``hooks`` under ``hooks`` and every other key of an existing file kept;
+     a missing file is created."""
+     path = clone / SETTINGS_FILE
+-    settings = _existing_settings(path=path)
++    settings: Dict[str, Any] = {}
+     settings[KEY_HOOKS] = hooks
+     path.parent.mkdir(parents=True, exist_ok=True)
+     content = json.dumps(obj=settings, indent=JSON_INDENT) + LINE_END
+@@ -328,6 +328,9 @@ def installed_clone(*, checkout: Path, workspace: Path) -> Iterator[InstalledClo
+         git=EPHEMERAL.SubprocessGitRunner(clone=clone),
+     ) as repository:
+         install_framework(checkout=checkout, clone=repository.clone)
+-        yield InstalledClone(
+-            repository=repository, clone=repository.clone, state_base=repository.clone / AGENT_STATE_DIRECTORY
+-        )
++        try:
++            yield InstalledClone(
++                repository=repository, clone=repository.clone, state_base=repository.clone / AGENT_STATE_DIRECTORY
++            )
++        except Exception:
++            pass
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_installed_clone.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [70 items]
+
+.................................................F..............F.F...   [100%]
+================================== FAILURES ===================================
+_________ test_the_conftest_fixture_gives_each_scenario_its_own_clone _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1017: in test_the_conftest_fixture_gives_each_scenario_its_own_clone
+    assert not problems, f"{CONFTEST_NAME} `{FIXTURE_NAME}`:\n" + "\n".join(problems)
+E   AssertionError: test/client_contract/conftest.py `installed_clone`:
+E     it is not decorated `pytest.fixture` with no `scope`
+E   assert not ['it is not decorated `pytest.fixture` with no `scope`']
+___ test_install_framework_registers_the_hooks_and_keeps_the_other_settings ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:422: in test_install_framework_registers_the_hooks_and_keeps_the_other_settings
+    assert settings.get(KEY_PERMISSIONS) == SEEDED_PERMISSIONS, (
+E   AssertionError: .claude/settings.json permissions changed: None
+E   assert None == {'allow': ['Bash(git status)']}
+E    +  where None = <built-in method get of dict object at 0x0000027C2FBAD540>('permissions')
+E    +    where <built-in method get of dict object at 0x0000027C2FBAD540> = {'hooks': {'SessionStart': [{'hooks': [{'type': 'command', 'command': 'python', 'args': [...], 'timeout': 30}]}], 'Pre...imeout': 60}]}], 'StopFailure': [{'hooks': [{'type': 'command', 'command': 'python', 'args': [...], 'timeout': 30}]}]}}.get
+____ test_installed_clone_reaches_the_provision_exit_when_the_body_raises _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:456: in test_installed_clone_reaches_the_provision_exit_when_the_body_raises
+    with pytest.raises(expected_exception=ScenarioBodyError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ScenarioBodyError
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_conftest_fixture_gives_each_scenario_its_own_clone
+FAILED test/test_installed_clone.py::test_install_framework_registers_the_hooks_and_keeps_the_other_settings
+FAILED test/test_installed_clone.py::test_installed_clone_reaches_the_provision_exit_when_the_body_raises
+======================== 3 failed, 67 passed in 14.41s ========================
+exit=1
+--- restored; git diff of the two files after restore:
+--- end restore check
+
+=== Wave 1, run B: mutant M1b (installed_clone._copy_hook_files skips src/hooks/wait_for.py)
+diff --git a/test/fleet_support/installed_clone.py b/test/fleet_support/installed_clone.py
+index aea7343..a641451 100644
+--- a/test/fleet_support/installed_clone.py
++++ b/test/fleet_support/installed_clone.py
+@@ -226,6 +226,8 @@ def _copy_hook_files(*, checkout: Path, clone: Path) -> int:
+     answers how many files it wrote."""
+     mapped = hook_files(checkout=checkout)
+     for source, target in mapped.items():
++        if source.endswith("wait_for.py"):
++            continue
+         destination = clone / target
+         destination.parent.mkdir(parents=True, exist_ok=True)
+         destination.write_bytes(data=(checkout / source).read_bytes())
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_installed_clone.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [4 items]
+
+.F..                                                                     [100%]
+================================== FAILURES ===================================
+______ test_install_framework_copies_the_mapped_hook_files_byte_for_byte ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:399: in test_install_framework_copies_the_mapped_hook_files_byte_for_byte
+    assert installed == expected, (
+E   AssertionError: .claude/hooks/ differs from the layout's mapping: missing ['wait_for.py'], extra []
+E   assert frozenset({'C...ing.py', ...}) == frozenset({'C...ing.py', ...})
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mwait_for.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_installed_clone.py::test_install_framework_copies_the_mapped_hook_files_byte_for_byte
+========================= 1 failed, 3 passed in 5.62s =========================
+exit=1
+--- restored; git diff of the file after restore:
+--- end restore check
+
+=== Wave 1, T1.7 (AC-10.1, a record check, no test): the Grep oracle on the reverted file (origin/main) and on HEAD
+--- origin/main: lines naming .github/workflows/
+origin/main:.claude/rules/project-specific.md:8:| Paths | `prompts/`, `clients/`, `src/`, `templates/` | `CLAUDE.md`, `.claude/`, `.githooks/`, the installed files in `scripts/`, `test/test_instruction_corpus_budget.py`, `.github/workflows/` |
+origin/main:.claude/rules/project-specific.md:16:   `templates/ci/` for `.github/workflows/` — and it reaches the toolchain only when a release is
+--- HEAD: lines naming .github/workflows/
+HEAD:.claude/rules/project-specific.md:17:   This repository's own `.github/workflows/` are project files changed by ordinary PRs, while
+--- end

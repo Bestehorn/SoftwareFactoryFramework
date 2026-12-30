@@ -4,11 +4,13 @@ forge adapter of the forge-neutral contract ``_search_contract.py``.
 ``claim.py`` ``register`` adds the verb to its nested ``issue`` group with ``add_search_verb(subparsers=...)``, after
 the claim spellings (D1); the verb's arguments are the contract's (``add_search_arguments``, one parser on both
 wrappers), and its parser carries ``cmd_issue_search`` as ``handler``, which the entry script calls as
-``handler(transport=..., owner=..., repo=..., args=...)``. The handler builds the ``SearchRequest``, refuses a filter
-given with ``--kind commit`` before any request (``refuse_usage``: logged, exit 2), builds ``GitHubSearchForge``, writes
-the contract driver's document (``search_document``) with ``_common.print_json`` and returns the driver's exit code. A
-failed request propagates as ``GitHubAPIError``: nothing on standard output, exit 1 (the entry script's
-``_run_command``).
+``handler(transport=..., owner=..., repo=..., args=...)``; ``--query-file`` is read by this package's
+``text_file.read_text_file``, injected as the contract's ``read_text`` (issue #187 design D7). The handler builds the
+``SearchRequest``, whose ``query`` is the contract's search text, refusing no source of it and both ``QUERY`` and
+``--query-file``, then refuses a filter given with ``--kind commit``, each before any request (``from_args`` and
+``refuse_usage``: logged, exit 2), builds ``GitHubSearchForge``, writes the contract driver's document
+(``search_document``, ``query`` first) with ``_common.print_json`` and returns the driver's exit code. A failed request
+propagates as ``GitHubAPIError``: nothing on standard output, exit 1 (the entry script's ``_run_command``).
 
 ``GitHubSearchForge`` is GitHub's ``SearchForge`` (the Strategy of the contract):
 
@@ -93,6 +95,7 @@ from github_api.commands._search_contract import (
     search_document,
 )
 from github_api.errors import GitHubAPIError
+from github_api.text_file import read_text_file
 from github_api.transport import Response, Transport, render_url
 
 logger = logging.getLogger(__name__)
@@ -602,10 +605,12 @@ class GitHubSearchForge(SearchForge):
 
 
 def cmd_issue_search(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> int:
-    """``issue search``: refuse a filter given with ``--kind commit`` before any request (logged, exit 2), else print
-    D8's document of the driver's read of ``GitHubSearchForge`` and return its exit code (0 a hit, 10 none)."""
-    request = SearchRequest.from_args(args=args)
+    """``issue search``: refuse, before any request (logged, exit 2), no source of the search text and both ``QUERY``
+    and ``--query-file`` (``SearchRequest.from_args``, issue #187 design D7) and a filter given with ``--kind commit``,
+    else print D8's document of the driver's read of ``GitHubSearchForge`` and return its exit code (0 a hit, 10
+    none)."""
     try:
+        request = SearchRequest.from_args(args=args)
         refuse_usage(request=request)
     except ValueError as error:
         logger.error("%s", error)
@@ -618,8 +623,8 @@ def cmd_issue_search(*, transport: Transport, owner: str, repo: str, args: argpa
 
 
 def add_search_verb(*, subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    """Add ``search`` to the ``issue`` group's ``subparsers`` (D1): the contract's arguments, ``cmd_issue_search`` as
-    its ``handler``."""
+    """Add ``search`` to the ``issue`` group's ``subparsers`` (D1): the contract's arguments, ``--query-file`` read by
+    this package's ``text_file.read_text_file`` (issue #187 design D7), ``cmd_issue_search`` as its ``handler``."""
     parser = subparsers.add_parser(name=CMD_SEARCH, help=SEARCH_HELP)
-    add_search_arguments(parser=parser)
+    add_search_arguments(parser=parser, read_text=read_text_file)
     parser.set_defaults(handler=cmd_issue_search)

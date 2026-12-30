@@ -1,0 +1,65 @@
+F.1 capture, finished 2026-12-29T07:55:11Z, in a linked worktree of merged main
+HEAD: eca28d711d7e8721ef1c1ae6070cd25bc5034beb  # pragma: allowlist secret
+python: D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe (the worktree venv, Python 3.14.2)
+command: python scripts/suite_semaphore.py run -- python -m cdk.deploy deploy
+output, complete:
+
+INFO __main__: entry 'dev': step 'identity'
+INFO __main__: entry 'dev': step 'bootstrap'
+AI agent detected
+ ⏳  Bootstrapping environment aws://000121429557/eu-central-1...
+Trusted accounts for deployment: (none)
+Trusted accounts for lookup: (none)
+Using default execution policy of 'arn:aws:iam::aws:policy/AdministratorAccess'. Pass '--cloudformation-execution-policies' to customize.
+CDKToolkit: creating CloudFormation changeset...
+✅  Environment aws://000121429557/eu-central-1 bootstrapped.
+INFO __main__: entry 'dev': step 'token-stack'
+AI agent detected
+
+✨  Synthesis time: 18.41s
+
+SffRunnerToken-dev: start: Building SffRunnerToken-dev Template
+SffRunnerToken-dev: success: Built SffRunnerToken-dev Template
+SffRunnerToken-dev: start: Publishing SffRunnerToken-dev Template (000121429557-eu-central-1-5e116ba0)
+SffRunnerToken-dev: success: Published SffRunnerToken-dev Template (000121429557-eu-central-1-5e116ba0)
+SffRunnerToken-dev: creating CloudFormation changeset...
+SffRunnerToken-dev: deploying... [1/1]
+
+✅  SffRunnerToken-dev
+
+✨  Deployment time: 10.64s
+
+Stack ARN:
+arn:aws:cloudformation:eu-central-1:000121429557:stack/SffRunnerToken-dev/f48d1d30-035c-11f2-8843-0affc4fb3893
+
+✨  Total time: 36.16s
+
+INFO __main__: entry 'dev': step 'token-store'
+INFO cdk.token_store: Entry 'dev': the token secret sff/codebuild/github-token is stored
+INFO __main__: entry 'dev': step 'runner-stack'
+AI agent detected
+
+✨  Synthesis time: 18.4s
+
+SffRunner-dev: start: Building SffRunner-dev Template
+SffRunner-dev: success: Built SffRunner-dev Template
+SffRunner-dev: start: Publishing SffRunner-dev Template (000121429557-eu-central-1-517784b8)
+SffRunner-dev: success: Published SffRunner-dev Template (000121429557-eu-central-1-517784b8)
+SffRunner-dev: creating CloudFormation changeset...
+SffRunner-dev: deploying... [1/1]
+
+✅  SffRunner-dev
+
+✨  Deployment time: 45.95s
+
+Outputs:
+SffRunner-dev.RunnerLabelPrefix = codebuild-sff-github-actions-runner-dev
+SffRunner-dev.RunnerProjectName = sff-github-actions-runner-dev
+Stack ARN:
+arn:aws:cloudformation:eu-central-1:000121429557:stack/SffRunner-dev/0c03bc80-035d-11f2-9909-02ffe2eb315d
+
+✨  Total time: 71.51s
+
+INFO __main__: entry 'dev': step 'verify'
+INFO cdk.verify: entry 'dev': the deployed runner matches the app's settings
+exit=0

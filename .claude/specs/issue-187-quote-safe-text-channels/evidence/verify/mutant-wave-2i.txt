@@ -1,0 +1,109 @@
+# mutant W2-i: _search_contract.SearchRequest.from_args drops the refusal of QUERY with --query-file (both copies, one text kept)
+ src/payload/scripts/github_api/commands/_search_contract.py | 2 +-
+ src/payload/scripts/gitlab_api/commands/_search_contract.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_api_issue_search.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [389 items]
+
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+................................FFFF.................................... [ 55%]
+...............................F........................................ [ 74%]
+...................................................................F.... [ 92%]
+.............................                                            [100%]
+================================== FAILURES ===================================
+_ test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:810: in test_the_request_refuses_no_source_and_both_free_sources
+    with pytest.raises(expected_exception=ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_ test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:810: in test_the_request_refuses_no_source_and_both_free_sources
+    with pytest.raises(expected_exception=ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_ test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-with-a-phrase-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:810: in test_the_request_refuses_no_source_and_both_free_sources
+    with pytest.raises(expected_exception=ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_ test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-with-a-phrase-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:810: in test_the_request_refuses_no_source_and_both_free_sources
+    with pytest.raises(expected_exception=ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_ test_a_malformed_argument_sends_nothing_and_exits_2[AC-2.5/exit-2/a-query-and-a-query-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=needle+repo%3Ao%2Fr+is%3Aissue&per_page=100
+__ test_a_malformed_argument_sends_nothing_and_exits_2[query-and-query-file] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:934: in test_a_malformed_argument_sends_nothing_and_exits_2
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=argv)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:494: in run_search
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[*VERB, *argv])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:385: in search_issues
+    document, exit_code = search_document(forge=forge, request=request)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:688: in search_document
+    held = _RoundMerge(searches=searches, wanted=request.limit + 1).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:671: in run
+    search.read_page()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:643: in read_page
+    page = next(self.pages, None)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:315: in _item_hits
+    for answered in self._search(scope=ITEM_SCOPES[kind], query=request.query):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:776: in pages
+    response = self._send(method=METHOD_GET, url=url, credential=self._credential)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100 (still scripted: [])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-with-a-phrase-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_refuses_no_source_and_both_free_sources[query-and-query-file-with-a-phrase-gitlab_api]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_malformed_argument_sends_nothing_and_exits_2[AC-2.5/exit-2/a-query-and-a-query-file]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_malformed_argument_sends_nothing_and_exits_2[query-and-query-file]
+======================= 6 failed, 383 passed in 11.58s ========================
+exit=1

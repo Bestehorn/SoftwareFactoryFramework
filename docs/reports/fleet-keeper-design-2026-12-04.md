@@ -213,17 +213,31 @@ transcript. Quota tokens = input + cache-write input + 10 × output (docs.aws.am
 
 ## 6. Experiments before building (one worker on an `sff-test-*` issue each)
 
+The client-contract suite (`test/client_contract/`, #99) judges items 1, 2, 5 and 7 and the §2 Hook check; its dated
+results follow the items they judge.
+
 1. A blocking Stop hook in `-p`: does it keep the turn going? (research M8)
+   Result 2026-12-29: turn-continues proven; Claude Code 2.1.358, run 52563430475.
 2. `--session-id S` registers `runs/<S[:8]>/`; `--resume S` reuses it without reseeding.
+   Result 2026-12-29: settings-again proven, session-id proven, single-seed proven;
+   Claude Code 2.1.358, run 52563430475.
 3. Start at sign-in: the logon task reaches Git Bash, the AWS profile and `credentials/`; after a Windows Update restart
    with automatic restart sign-on on, that automatic sign-in fires the logon task like a manual one.
 4. A job kill takes the whole `claude` tree; the cooperative stop gate parks a leg within the bound.
 5. Park and resume: released only while the keeper owns the leg; tokens of a cold resume against a `wait-landed`
    session over the same wait.
+   Result 2026-12-29: cold-not-above-held refuted; Claude Code 2.1.358, run 52563430475. After the same 400-second
+   wait a cold resume spent 21,121 quota tokens, almost all of it cache creation, while the held session's step spent
+   234: the resume rebuilds the prompt cache the held session keeps warm, so a PR CI wait stays in-session (G2 #108).
 6. Answer by comment, in a project with a fleet account's token: found by one `since` call within a pass, the leg
    resumed.
 7. Signals: `total_cost_usd` and usage present on Bedrock; the peak memory of a full issue; a broken AWS profile takes
    the pause path.
+   Result 2026-12-29: cost-and-usage proven, resume-total proven, broken-profile proven (category
+   `cloud_credential_error`); Claude Code 2.1.358, run 52563430475. The peak memory is not judged.
+
+The §2 Hook check, Result 2026-12-29: session-start-events proven, run-directory proven, seeded-line proven;
+Claude Code 2.1.358, run 52563430475.
 
 ## 7. How the 16 decisions stand
 
