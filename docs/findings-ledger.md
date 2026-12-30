@@ -111,6 +111,8 @@ deleted from git; what changes is what a session loads.
 | 2026-12-28 | installer cache | cache init takes git's default object format; sha256 default would fail a sha1 fetch | #168 best-practice verify-01 BPV-1 | no host observed with it | open |
 | 2026-12-28 | ci.yml | actions @v4/@v5 run on Node 20; jobs use Python 3.10, past EOL | #168 best-practice verify-01 BPV-2 | file-wide, not this change | open |
 | 2026-12-28 | toolchain promotion | promoting #168 must mark the new installer test suites not_installed in config/toolchain.json | #168 standards verify-01 C3 | manifest regenerates at promotion | open |
+| 2026-12-28 | hooks gate_filing | row 2026-11-11 (create phrase in any text blocks): fixed | docs/archive/findings-ledger-2026-11.md | the gate judges the create call's body | promoted #188 |
+| 2026-12-29 | forge framework_update | filer file step exited 1 on both machines, stderr unlogged (CI 52409690960) | #188 ci-verdict.txt; DL-008 | no cause without stderr; logged since 640ef0e | open |
 | 2026-12-29 | hooks scoped temp | gate_scoped_temp writes settings.local.json beside the project, not via local_settings_file (POSIX worktree split) | issue 181 design Residuals | a design choice | open |
 | 2026-12-29 | hooks local settings | local_settings_file misses the home-root and ownership exceptions Claude Code documents | issue 181 review best-practice P1 | not the ask; no failure seen | open |
 | 2026-12-29 | hooks registration check | registration --check and selftest do not judge disableAllHooks, which turns every registered hook off | #181 design.md Residuals | no observed incident; out of #181's ask | open |
@@ -124,6 +126,11 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | Kiro wrapper text | executePwsh gating unchanged (F17); intake text files go to its state dir | issue 187 design.md Residuals; kiro.dev built-in-tools | Kiro out of 187's scope | open |
 | 2026-12-29 | gitlab_wrapper call | an undocumented name from --raw-field-file/--field-file is reported as given with -f/-F | issue 187 T15 report; DESTINATION_OPTIONS | wording only; the refusal holds | open |
 | 2026-12-29 | test/forge/forge_merge_steward.py | a dispatched train run stayed pending 1500 s | CI run 52477451147, forge job | cause unreadable: ephemeral repo deleted at teardown; one occurrence | open |
+| 2026-12-29 | forge steward | a train run stayed pending 1500 s on trunk eca28d7; same tree green twice | run 52468419483 forge job | undiagnosable: repo deleted at teardown; ci_state folds queued+in_progress | open |
+| 2026-12-29 | no-commit install | a framework path the target already tracks gets no framework content in no-commit mode | #177 design Residuals; Rule 8 refusal | no sibling issue covers it | open |
+| 2026-12-29 | toolchain promotion | first promotion maps src/payload/test/test_install_mode.py into test/ with no not_installed entry | #177 devops review C3 | manifest is toolchain: fix on the framework-update branch | open |
+| 2026-12-29 | no-commit install | AGENTS.md below the root or in .claude/ stays hidden once CLAUDE.local.md exists | #177 requirements Residuals | the setting that lifts it is ignored in project settings | open |
+| 2026-12-29 | setup-claude.txt install question | a section outside Rules 6/7 writing before the answer passes the pins | #177 verifier-report-03.md X2 | no criterion bars it; only a session applying the prompt tests it | open |
 | 2026-12-29 | framework_release.py publish | a tag moved or deleted between the re-read and the create call still gets a release | #173 requirements.md Residuals | no conditional create; tag protection closes it | open |
 | 2026-12-29 | release.yml | the create call under the job's GITHUB_TOKEN first runs at the first real release | #173 requirements.md Residuals | the E2E creates with a Workflows-write token | open |
 | 2026-12-29 | release.yml, ci.yml | actions/checkout@v4 and setup-python@v5 are Node 20 majors; Node 24 ones exist | #173 design.md D9, DL-018 | moving edits ci.yml (UB-5); both keep today's pins | open |

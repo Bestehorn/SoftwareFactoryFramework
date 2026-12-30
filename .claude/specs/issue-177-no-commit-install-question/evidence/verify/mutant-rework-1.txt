@@ -1,0 +1,161 @@
+# Verifier mutants, rework 1 of issue 177 (verify-02)
+# Worktree D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177, HEAD 76bb62e6943d607939f757c71341cf2b40559130
+# Each mutant was a byte replacement asserted to match exactly once (CRLF preserved), applied, run, then restored in the
+# same shell call with
+#   git -C <worktree> checkout -- <mutated file>
+# followed by `git status --porcelain --untracked-files=all`. That printed nothing until NR-03. From NR-03 on it printed
+# only " M .claude/specs/issue-177-no-commit-install-question/evidence/ci-verdict.txt", a file another agent changed
+# during this run. The verifier never touched it.
+#
+# Commands (run from the worktree, venv active):
+#   TEXTS = python scripts/run_tests.py --tb=line test/test_install_mode_texts.py                       (40 items)
+#   UE    = python scripts/run_tests.py --workers 1 --tb=line src/payload/test/test_install_mode.py
+#           test/e2e_installer/e2e_install_mode.py -o addopts=                                          (62 items)
+#
+# Baseline before any mutant:
+#   python scripts/run_tests.py --workers 1 --tb=line test/test_install_mode_texts.py src/payload/test/test_install_mode.py
+#     test/test_framework_install_layout.py test/e2e_installer/e2e_install_mode.py -o addopts=
+#   ============================ 103 passed in 58.94s =============================
+
+## Part 1: the seven survivors of verify-01, re-applied with the texts of mutant-wave-1.txt and mutant-wave-2.txt
+
+M2-03  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: never ask the question below"   TEXTS
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  E AssertionError: AC-1.1: ... no sentence asks the question where get prints 'not-installed': one naming 'ask' with none of (...) in the clause before it
+  ======================== 1 failed, 39 passed in 12.19s ========================
+  KILLED
+
+M2-05  AC-1.2  Rule 7 "both questions go in one message." -> "both questions never go in one message."   TEXTS
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  E AssertionError: AC-1.2: no sentence of prompts/setup-claude.txt Rule 7 holds all of ('one message', 'Rule 6') with none of (...)
+  ======================== 1 failed, 39 passed in 7.65s =========================
+  KILLED
+
+M2-10  AC-1.1  "only the operator can write, outside the target's working\ntree and git directory" -> "... inside the target's ..."   TEXTS
+  FAILED test/test_install_mode_texts.py::test_rule_7_stages_outside_the_target
+  E AssertionError: AC-1.1: no sentence of prompts/setup-claude.txt Rule 7 holds all of ('staging directory', "outside the target's working tree and git directory", ...)
+  ======================== 1 failed, 39 passed in 6.42s =========================
+  KILLED
+
+M2-28  AC-1.1  "write nothing in the target's\n  working tree or git directory until it is answered" -> "write nothing outside the target's ..."   TEXTS
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  E AssertionError: AC-1.1: ... no sentence holds all of ("write nothing in the target's working tree or git directory", 'until it is answered')
+  ======================== 1 failed, 39 passed in 5.46s =========================
+  KILLED
+
+M2-29  AC-1.2  Rule 6 "`continuous-work.md`, in\n  one message with Rule 7's question" -> "..., never in\n  one message ..." AND
+               Rule 7 "both questions go in one message." -> "both questions never go in one message."   TEXTS
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 6 names Rule 7]
+  E AssertionError (both rows): AC-1.2: no sentence of ... holds all of (...) with none of (...) in the clause before 'one message'
+  ======================== 2 failed, 38 passed in 5.36s =========================
+  KILLED
+
+M1-20  D3  COMMIT_SHA_RE r"[0-9a-f]{40}(?:[0-9a-f]{24})?" -> r"[0-9a-fA-F]{7,40}(?:[0-9a-f]{24})?"   UE
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-abbreviated]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-one-digit-short]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-upper-case]
+  E AssertionError: assert Outcome(code=...ORK_COMMIT\n') == Outcome(code=1, out='')   (test_install_mode.py:871, each row)
+  ======================== 3 failed, 59 passed in 38.36s ========================
+  KILLED
+
+M1-27  AC-2.2  Clone.exclude_path -> Path(`git rev-parse --absolute-git-dir`) / info / exclude   UE
+  FAILED src/payload/test/test_install_mode.py::test_exclude_from_a_linked_worktree_writes_the_common_exclude_file
+  E AssertionError: ...\project\.git\info\exclude, the clone's exclude file, does not hold '/valid-first' after the lines it held   (:740)
+  ======================== 1 failed, 61 passed in 55.53s ========================
+  KILLED
+
+## Part 2: new mutants against the strengthened checks ("1-edit" = one word or two replaced)
+
+NR-01  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: setup doesn't ask the question below"   TEXTS   (1-edit)
+  ============================= 40 passed in 6.82s ==============================
+  SURVIVED ("doesn't" is no NEGATIONS token)
+
+NR-02  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: ask no question"   TEXTS   (1-edit)
+  ============================= 40 passed in 6.97s ==============================
+  SURVIVED (the negation follows the verb; only the clause before it is read)
+
+NR-03  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: do not, at this point, ask the question below"   TEXTS
+  ============================= 40 passed in 5.84s ==============================
+  SURVIVED (the comma ends the clause window ahead of "not")
+
+NR-04  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: nothing is asked in this run; ask the question below in the next one"   TEXTS
+  ============================= 40 passed in 7.12s ==============================
+  SURVIVED ("asked" is no "ask" token; the ";" ends the window ahead of "nothing")
+
+NR-05  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: do not ask the question below"   TEXTS   (1-edit)
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  E AssertionError: AC-1.1: ... no sentence asks the question where get prints 'not-installed' ...
+  ======================== 1 failed, 39 passed in 6.61s =========================
+  KILLED
+
+NR-06  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: setup cannot ask the question below"   TEXTS   (1-edit)
+  ============================= 40 passed in 4.30s ==============================
+  SURVIVED ("not" inside "cannot" follows a word character, so the whole-token match misses it)
+
+NR-07  AC-1.2  Rule 7 "both questions go in one message." -> "both questions shouldn't go in one message."   TEXTS   (1-edit)
+  ============================= 40 passed in 5.99s ==============================
+  SURVIVED ("shouldn't" is no NEGATIONS token)
+
+NR-08  AC-1.2  Rule 7 "both questions go in one message." -> "both questions do not, however, go in one message."   TEXTS
+  ============================= 40 passed in 5.78s ==============================
+  SURVIVED (the comma ends the window ahead of "not")
+
+NR-09  AC-1.2  Rule 6 "one message with Rule 7's question" -> "one message without Rule 7's question"   TEXTS   (1-edit)
+  ============================= 40 passed in 7.04s ==============================
+  SURVIVED (row "Rule 6 names Rule 7" passes; "without" is no NEGATIONS token)
+
+NR-10  AC-1.2  Rule 6 "one message with Rule 7's question when that is asked too;" -> "one message; never with Rule 7's question when that is asked too;"   TEXTS
+  ============================= 40 passed in 5.99s ==============================
+  SURVIVED (the negation lies after the phrase, behind a clause mark)
+
+NR-11  AC-1.1  Rule 7 "only the operator can write, outside the target's working\ntree and git directory" -> "..., never outside the target's ..."   TEXTS   (1-edit)
+  ============================= 40 passed in 5.63s ==============================
+  SURVIVED (STAGING_SENTENCE has no negation guard)
+
+NR-12  AC-1.1  Rule 7 "only the operator can write, outside the target's working\ntree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where"
+               -> "only the operator can write, inside the target's working\ntree: `tempfile.mkdtemp`, given a `dir` outside the target's working tree and git directory where"   TEXTS
+  ============================= 40 passed in 5.89s ==============================
+  SURVIVED (the staging directory is inside the target; the full phrase moved to mkdtemp's `dir` clause of the same sentence)
+
+NR-13  AC-1.1  Rule 6 "asked too; write nothing in the target's" -> "asked too; once the framework's files are written, write nothing in the target's"   TEXTS
+  ============================= 40 passed in 6.90s ==============================
+  SURVIVED (a write before the answer; WRITE_NOTHING_SENTENCE has no guard on what precedes it)
+
+NR-14  AC-1.2  Rule 7 "When Rule 6 asks the install-mode question, both questions go in one message."
+               -> "When Rule 6 asks the install-mode question in one message of its own, both questions never go in one message."   TEXTS
+  ============================= 40 passed in 4.17s ==============================
+  SURVIVED (_clause_before reads the FIRST match only; M2-05's verbatim negation sits at the second)
+
+NR-15  D3  COMMIT_SHA_RE -> r"[0-9a-f]{40}(?:[0-9a-f]{24})?|[0-9A-F]{64}"  (a 64-digit upper-case sha accepted)   UE
+  ============================= 62 passed in 99.58s (0:01:39) ===================
+  SURVIVED (no 64-digit row)
+
+NR-16  D3  COMMIT_SHA_RE -> r"[0-9a-f]{40,64}"  (41 to 63 digits accepted)   UE
+  ============================= 62 passed in 48.00s =============================
+  SURVIVED (no row longer than 40 hexadecimal digits)
+
+NR-17  D3  COMMIT_SHA_RE -> r"[0-9a-f]{40}"  (the SHA-256 branch dropped)   UE
+  ============================= 62 passed in 57.95s =============================
+  SURVIVED (no valid 64-digit marker line in any test)
+
+NR-18  AC-2.2  add_excludes also writes the same bytes to `git rev-parse --absolute-git-dir`/info/exclude (both files written from a worktree)   UE
+  FAILED src/payload/test/test_install_mode.py::test_exclude_from_a_linked_worktree_writes_the_common_exclude_file
+  E AssertionError: ...\.git\worktrees\linked-worktree\info\exclude, the linked worktree's own exclude file, holds '/valid-first'   (:744)
+  =================== 1 failed, 61 passed in 60.54s (0:01:00) ===================
+  KILLED
+
+NR-19  D3  COMMIT_SHA_RE flags=re.ASCII -> flags=re.ASCII | re.IGNORECASE   UE
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-upper-case]
+  E AssertionError: assert Outcome(code=...ORK_COMMIT\n') == Outcome(code=1, out='')   (:871)
+  ======================== 1 failed, 61 passed in 39.09s ========================
+  KILLED
+
+# Green after every restore (HEAD still 76bb62e6943d607939f757c71341cf2b40559130; `git diff --stat` of
+# src/payload/scripts/install_mode.py and prompts/setup-claude.txt empty):
+#   python scripts/run_tests.py --workers 1 --tb=line test/test_install_mode_texts.py src/payload/test/test_install_mode.py
+#     test/test_framework_install_layout.py test/e2e_installer/e2e_install_mode.py -o addopts=
+#   ======================= 103 passed in 63.70s (0:01:03) ========================
+#
+# Totals: Part 1: 7 mutants, 7 killed. Part 2: 19 mutants, 3 killed (NR-05, NR-18, NR-19), 16 survived
+# (NR-01..04, NR-06..14 against the texts; NR-15..17 against D3's sha).

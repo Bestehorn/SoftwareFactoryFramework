@@ -1,0 +1,206 @@
+# Verifier mutants, wave 1 (src/payload/scripts/install_mode.py, src/payload/scripts/framework_installer/layout.json)
+# Worktree D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177, HEAD c9aea2d2fd1bc863e2c180690a1ca6c448143695
+# Every mutant was applied in place, run, then restored in the same shell call with
+#   git -C <worktree> checkout -- <mutated file>
+# and `git status --porcelain` printed only "?? .claude/specs/issue-177-no-commit-install-question/evidence/ci-verdict.txt"
+# (a file another agent wrote during this run; never touched here).
+#
+# Commands (run from the worktree, venv active):
+#   UNIT   = python scripts/run_tests.py [--tb=no|--tb=line] src/payload/test/test_install_mode.py         (52 items)
+#   E2E    = python scripts/run_tests.py --workers 1 [--tb=no|--tb=line] test/e2e_installer/e2e_install_mode.py -o addopts=   (6 items)
+#   LAYOUT = python scripts/run_tests.py --tb=line test/test_framework_install_layout.py                     (1 item)
+#
+# Baseline before any mutant:
+#   python scripts/run_tests.py src/payload/test/test_install_mode.py test/test_framework_install_layout.py
+#   ============================= 53 passed in 21.74s =============================
+
+M1-01  AC-5.3, D2  Clone.record_path -> `git rev-parse --absolute-git-dir`/framework-install-mode.json (the per-worktree git dir, not the common dir)
+  UNIT: ============================= 52 passed in 19.25s =============================
+  E2E:  FAILED test\e2e_installer\e2e_install_mode.py::test_get_answers_alike_in_the_checkout_and_its_linked_worktree
+        E AssertionError: get from A's scripts/install_mode.py in A's worktree prints ['not-installed'], not ['no-commit']
+        ========================= 1 failed, 5 passed in 9.04s =========================
+  KILLED (e2e)
+
+M1-02  AC-5.3, UB-2  read_mode: the marker fallback deleted (no record -> not-installed always)
+  (a first run piped through grep was discarded and re-run with complete output)
+  UNIT: FAILED src/payload/test/test_install_mode.py::test_get_prints_committed_for_a_marker_and_no_record
+        ======================== 1 failed, 51 passed in 17.89s ========================
+  E2E:  FAILED test\e2e_installer\e2e_install_mode.py::test_get_answers_alike_in_the_checkout_and_its_linked_worktree
+        E AssertionError: get in B prints ['not-installed'], not ['committed'] ... get in B's worktree prints ['not-installed'], not ['committed']
+        ========================= 1 failed, 5 passed in 7.67s =========================
+  KILLED
+
+M1-03  AC-5.3  read_mode checks the marker before the record
+  UNIT: FAILED ...::test_a_record_wins_over_the_marker
+        FAILED ...::test_a_malformed_record_exits_1_naming_the_file[empty|not-utf-8|not-json|a-string|an-array|no-mode|another-mode|a-number-mode|a-null-mode] (9 rows)
+        ======================= 10 failed, 42 passed in 30.18s ========================
+  E2E:  FAILED ...::test_set_records_the_mode_in_the_git_common_directory
+        FAILED ...::test_get_answers_alike_in_the_checkout_and_its_linked_worktree
+        ======================== 2 failed, 4 passed in 12.26s =========================
+  KILLED
+
+M1-04  AC-5.3, D2  _recorded_mode returns None for a missing or other mode instead of raising
+  UNIT: FAILED ...::test_a_malformed_record_exits_1_naming_the_file[no-mode|another-mode|a-number-mode|a-null-mode] (4 rows)
+        ======================== 4 failed, 48 passed in 23.24s ========================
+  E2E:  ============================== 6 passed in 9.92s ==============================
+  KILLED (unit)
+
+M1-05  AC-5.1, D2  JSON_INDENT = 2 -> 4
+  UNIT: FAILED ...::test_set_writes_the_record_and_get_returns_it[committed|no-commit]
+        FAILED ...::test_set_replaces_a_record_that_exists[committed-to-no-commit|no-commit-to-committed]
+        ======================== 4 failed, 48 passed in 31.16s ========================
+  KILLED
+
+M1-06  AC-2.2 (CRLF)  whole_lines keeps the carriage return (`return list(pieces)`)
+  UNIT: FAILED ...::test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+        Failing explicit example: ExcludeCase(prior=b'/present\r\n', entries=('/present',)); out 'excluded /present\n' != ''
+        ======================== 1 failed, 51 passed in 28.48s ========================
+  KILLED
+
+M1-07  AC-2.2 (no final LF)  separator = NO_BYTES always
+  UNIT: FAILED ...::test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+        ExcludeCase(prior=b'# lines', entries=('/new', '/new')): the file holds b'# lines/new\n', expected b'# lines\n/new\n'
+        ======================== 1 failed, 51 passed in 19.95s ========================
+  KILLED
+
+M1-08  AC-2.2 (byte for byte)  prior bytes written as prior.replace(b"\r\n", b"\n")
+  UNIT: FAILED ...::test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+        ExcludeCase(prior=b'/present\r\n/last', ...): the file holds b'/present\n/last\n/new\n', expected b'/present\r\n/last\n/new\n'
+        ======================== 1 failed, 51 passed in 28.12s ========================
+  KILLED
+
+M1-09  AC-2.2  whole_lines always drops the last piece (an unterminated last line is no whole line)
+  UNIT: FAILED ...::test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+        Failing explicit example: ExcludeCase(prior=b'# lines\n/present', entries=('/present',)); out 'excluded /present\n' != ''
+        ======================== 1 failed, 51 passed in 22.70s ========================
+  KILLED
+
+M1-10  AC-2.2 (once each)  `and entry not in appended` deleted
+  UNIT: FAILED ...::test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+        FAILED ...::test_exclude_creates_the_exclude_file_where_absent
+        ======================== 2 failed, 50 passed in 30.42s ========================
+  KILLED
+
+M1-11  AC-2.2 (one refused entry writes none)  _refuse_entries(entries=entries[:1])
+  UNIT: FAILED ...::test_a_refused_entry_writes_no_entry[<each of 9 entries>-after-valid-entries] (9 rows)
+        ======================== 9 failed, 43 passed in 27.47s ========================
+  KILLED
+
+M1-12  AC-2.2, D3  the "!" negation refusal deleted
+  UNIT: FAILED ...::test_a_refused_entry_writes_no_entry[negation-alone]
+        FAILED ...::test_a_refused_entry_writes_no_entry[negation-after-valid-entries]
+        ======================== 2 failed, 50 passed in 22.71s ========================
+  KILLED
+
+M1-13  AC-2.2 (entry before file)  write_marker writes the marker, then add_excludes
+  UNIT: FAILED ...::test_a_failed_exclude_leaves_the_written_file_absent[marker]
+        ======================== 1 failed, 51 passed in 19.28s ========================
+  E2E:  ============================= 6 passed in 21.16s ==============================
+  KILLED (unit)
+
+M1-14  AC-2.2 (entry before file)  write_local_instructions writes CLAUDE.local.md, then add_excludes
+  UNIT: FAILED ...::test_a_failed_exclude_leaves_the_written_file_absent[instructions]
+        ======================== 1 failed, 51 passed in 28.54s ========================
+  KILLED
+
+M1-15  AC-2.1  write_marker: _refuse_tracked deleted
+  UNIT: FAILED ...::test_a_tracked_target_path_is_refused_before_any_write[marker]
+        ======================== 1 failed, 51 passed in 22.60s ========================
+  KILLED
+
+M1-16  AC-2.1  write_local_instructions: _refuse_tracked deleted
+  UNIT: FAILED ...::test_a_tracked_target_path_is_refused_before_any_write[instructions]
+        ======================== 1 failed, 51 passed in 18.69s ========================
+  KILLED
+
+M1-17  AC-2.1 (refusal before any write)  write_marker: add_excludes, then _refuse_tracked
+  UNIT: FAILED ...::test_a_tracked_target_path_is_refused_before_any_write[marker]
+        assert b"# the clone...WORK_COMMIT\n" == b"# the clone...he-operator\n"
+        ======================== 1 failed, 51 passed in 24.87s ========================
+  KILLED
+
+M1-18  AC-4.1  marker fields matched with pattern.match instead of fullmatch
+  UNIT: FAILED ...::test_a_malformed_marker_line_writes_nothing[sha-trailing-character|date-trailing-character|tag-trailing-character]
+        ======================== 3 failed, 49 passed in 22.68s ========================
+  KILLED
+
+M1-19  AC-4.1  marker line split with line.split() (any whitespace)
+  UNIT: FAILED ...::test_a_malformed_marker_line_writes_nothing[two-spaces]
+        ======================== 1 failed, 51 passed in 33.24s ========================
+  KILLED
+
+M1-20  D3 refusal (no AC)  COMMIT_SHA_RE = [0-9a-fA-F]{7,40}(?:[0-9a-f]{24})?  (short and uppercase shas accepted)
+  UNIT: ============================= 52 passed in 26.33s =============================
+  E2E:  ============================= 6 passed in 15.81s ==============================
+  SURVIVED
+
+M1-21  AC-3.2  local_instructions_bytes: imports = False
+  UNIT: FAILED ...::test_instructions_import_a_root_agents_md_once[agents-md-imported-first]
+        ======================== 1 failed, 51 passed in 24.41s ========================
+  E2E:  FAILED ...::test_claude_local_md_holds_the_root_instructions_and_imports_agents_md
+        E AssertionError: ...CLAUDE.local.md holds 0 lines that are exactly '@AGENTS.md', not one
+        ======================== 1 failed, 5 passed in 17.02s =========================
+  KILLED
+
+M1-22  AC-3.2 (no second import)  imports = (root / AGENTS_FILE).is_file()
+  UNIT: FAILED ...::test_instructions_import_a_root_agents_md_once[import-already-in-file]
+        ======================== 1 failed, 51 passed in 50.12s ========================
+  KILLED
+
+M1-23  AC-3.1  write_local_instructions also writes CLAUDE.md
+  UNIT: FAILED ...::test_instructions_leave_a_tracked_claude_md_as_it_was
+        ======================== 1 failed, 51 passed in 47.58s ========================
+  E2E:  FAILED ...::test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were
+        FAILED ...::test_claude_local_md_holds_the_root_instructions_and_imports_agents_md
+        ======================== 2 failed, 4 passed in 17.53s =========================
+  KILLED
+
+M1-24  AC-2.1, AC-2.2  INSTRUCTIONS_ENTRY = "/CLAUDE.local.mdx"
+  UNIT: FAILED ...::test_instructions_leave_a_tracked_claude_md_as_it_was
+        ======================== 1 failed, 51 passed in 40.50s ========================
+  E2E:  FAILED ...::test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were
+        E AssertionError: git status --porcelain --untracked-files=all prints '?? CLAUDE.local.md\n' after the sequence
+        FAILED ...::test_every_written_path_is_excluded_by_the_clone_exclude_file
+        E ... CLAUDE.local.md is not ignored: [... 'check-ignore', '-v', '-z', '--stdin'] ...: exit 1
+        ======================== 2 failed, 4 passed in 13.27s =========================
+  KILLED
+
+M1-25  AC-5.1 (set replaces)  record_mode writes only where no record exists
+  UNIT: FAILED ...::test_set_replaces_a_record_that_exists[committed-to-no-commit|no-commit-to-committed]
+        ======================== 2 failed, 50 passed in 34.82s ========================
+  KILLED
+
+M1-26  AC-5.3 (outside git exits 1)  Clone.at falls back to root/.git on UpdateCheckError
+  UNIT: FAILED ...::test_get_outside_git_exits_1
+        ======================== 1 failed, 51 passed in 47.21s ========================
+  KILLED
+
+M1-27  AC-2.2 from a linked worktree  Clone.exclude_path -> `git rev-parse --absolute-git-dir`/info/exclude
+  UNIT: ======================== 52 passed in 64.01s (0:01:04) ========================
+  E2E:  ============================= 6 passed in 22.99s ==============================
+  SURVIVED (every exclude call of the suites runs in a main checkout, where both directories coincide)
+
+M1-28  UB-1  layout.json: the install_mode.py shared row deleted
+  LAYOUT: FAILED test/test_framework_install_layout.py::test_layout_matches_setup_prompts
+          E AssertionError: ... the layout lacks RowFacts(source='src/payload/scripts/install_mode.py', target='scripts/install_mode.py', tree='shared', ...)
+          ============================== 1 failed in 10.04s ==============================
+  KILLED
+
+M1-29  wave stub  main(): `return EXIT_OK` right after parse_args
+  UNIT: ============================= 52 failed in 30.88s =============================
+  E2E:  ============================= 6 failed in 15.54s ==============================
+  KILLED
+
+# Green after every restore:
+#   python scripts/run_tests.py src/payload/test/test_install_mode.py test/test_framework_install_layout.py
+#   ============================= 53 passed in 47.29s =============================
+#   python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
+#   ======================= 14 passed in 169.76s (0:02:49) ========================
+#
+# Line coverage of the change by its unit tests:
+#   python scripts/run_tests.py src/payload/test/test_install_mode.py -o "addopts=-ra --import-mode=importlib --cov=src/payload/scripts --cov-report=term-missing:skip-covered"
+#   src\payload\scripts\install_mode.py  298  27  91%  188, 193, 233-234, 250-254, 256-257, 279-280, 291-292, 316, 351-352, 371-372, 427-428, 431-432, 434, 551-552
+#   ============================= 52 passed in 31.78s =============================
+#   (the .coverage file the run wrote was deleted)
+#
+# Totals: 29 mutants, 27 killed, 2 survived (M1-20, M1-27).

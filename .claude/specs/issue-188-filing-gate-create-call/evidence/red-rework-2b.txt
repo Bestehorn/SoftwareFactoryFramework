@@ -1,0 +1,40 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [199 items]
+
+..................................................................F..... [ 36%]
+........................................................................ [ 72%]
+.............F.........................................                  [100%]
+================================== FAILURES ===================================
+_ test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-from-a-subshell-opening-a-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:301: in test_a_command_that_creates_nothing_is_allowed_without_a_note
+    assert decision.stderr == ""
+E   AssertionError: assert 'issue-filing...cipline.md.\n' == ''
+E     
+E     [0m[92m+ issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,[39;49;00m[90m[39;49;00m
+E     [92m+   heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still[39;49;00m[90m[39;49;00m
+E     [92m+   required by .claude/rules/issue-filing-discipline.md.[39;49;00m[90m[39;49;00m
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-subshell-opening-a-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:558: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=$((gh issue create -t t -b plain); true)'
+E     issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+E       heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+E       required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-from-a-subshell-opening-a-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-subshell-opening-a-substitution]
+======================== 2 failed, 197 passed in 7.25s ========================
+exit=1

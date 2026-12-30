@@ -1,0 +1,157 @@
+CI verdict for PR 198, head f8cad368b2cd4f6bc32f96bf270f19c3d0701f69, read 2026-12-28T22:20:47Z through scripts/github_wrapper.py
+
+$ python scripts/github_wrapper.py ci runs --sha f8cad368b2cd4f6bc32f96bf270f19c3d0701f69
+run 52396268801, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52396268801 --timeout-seconds 540
+{"run_id": 52396268801, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52396268801"}
+
+$ python scripts/github_wrapper.py get-jobs 52396268801
+162073120825   completed    success      forge
+162073121109   completed    success      installer-e2e (ubuntu-latest)
+162073121151   completed    success      verify (tests)
+162073121267   completed    success      verify (types)
+162073121276   completed    success      forge-gitlab
+162073121343   completed    success      verify (security)
+162073121376   completed    success      installer-e2e (windows-latest)
+162073121891   completed    success      verify (lint)
+162078189459   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep --job "verify \(tests\)" --context 2 "src/hooks/tests|RUN |PASS |FAIL " 52396268801
+(hits quoted, job 162073121151, step "Run python scripts/run_checks.py --group tests")
+line 458: testpaths: src/hooks/tests, src/payload/test, test
+line 610: src/hooks/tests/test_gate_filing.py                                           265      0   100%
+line 897: ======================= 8134 passed in 158.15s (0:02:38) =======================
+line 898: --- PASS tests/pytest (158.9s, exit 0)
+line 918: 1273 passed in 13.26s
+line 919: --- PASS tests/hook-suite (13.5s, exit 0)
+line 923: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+
+Every statement of src/hooks/tests/test_gate_filing.py ran (0 missed), so the end-to-end check named in change.md,
+test_the_installed_gate_judges_the_create_call_through_the_launcher, executed in this job and the run passed.
+
+======== Rework 1: head 0147e08be18e04ec4b2817eb726563b0d458c4e4, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha 0147e08be18e04ec4b2817eb726563b0d458c4e4  # pragma: allowlist secret
+run 52403645271, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52403645271 --timeout-seconds 540
+{"run_id": 52403645271, "status": "queued", "timeout_seconds": 540}   (exit 11, re-issued)
+{"run_id": 52403645271, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52403645271"}
+
+$ python scripts/github_wrapper.py get-jobs 52403645271
+162098132904   completed    success      forge-gitlab
+162098133292   completed    success      verify (types)
+162098133385   completed    success      forge
+162098133521   completed    success      verify (security)
+162098133600   completed    success      verify (tests)
+162098133609   completed    success      verify (lint)
+162098133615   completed    success      installer-e2e (ubuntu-latest)
+162098134232   completed    success      installer-e2e (windows-latest)
+162103332417   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep --job "verify \(tests\)" "test_gate_filing.py |[0-9]+ passed|CHECK SUMMARY|testpaths" 52403645271
+line 458: testpaths: src/hooks/tests, src/payload/test, test
+line 611: src/hooks/tests/test_gate_filing.py                                           286      0   100%
+line 898: ======================= 8178 passed in 156.84s (0:02:36) =======================
+line 919: 1273 passed in 13.60s
+line 924: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+
+======== Rework 2: head 5348e71a6da6b3cafd4f6a50daf816427a7d9c9c, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha 5348e71a6da6b3cafd4f6a50daf816427a7d9c9c  # pragma: allowlist secret
+run 52409690960, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52409690960 --timeout-seconds 540
+{"run_id": 52409690960, "status": "in_progress", "timeout_seconds": 540}   (exit 11, re-issued twice)
+{"run_id": 52409690960, "status": "completed", "conclusion": "failure", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52409690960"}
+
+$ python scripts/github_wrapper.py get-jobs 52409690960
+162118356397   completed    success      installer-e2e (windows-latest)
+162118356724   completed    success      installer-e2e (ubuntu-latest)
+162118356785   completed    failure      forge
+162118356817   completed    success      forge-gitlab
+162118356885   completed    success      verify (security)
+162118356960   completed    success      verify (lint)
+162118357019   completed    success      verify (tests)
+162118357089   completed    success      verify (types)
+162128389415   completed    failure      report
+
+$ python scripts/github_wrapper.py get-logs --failed-only 52409690960   (forge, the lines that decide)
+Machine A: `file` exited 1:
+Machine B: `file` exited 1:
+FAILED test/forge/forge_framework_update.py::test_two_filers_leave_one_open_issue - AssertionError: the open issues labelled framework-update are [] 180 seconds after the first list
+FAILED test/forge/forge_framework_update.py::test_hold_stops_take - (the same assertion)
+FAILED test/forge/forge_framework_update.py::test_two_racing_claimers_one_holder - (the same assertion)
+FAILED test/forge/forge_framework_update.py::test_closed_issue_skips_tag - (the same assertion)
+FAILED test/forge/forge_framework_update.py::test_forge_facts - AssertionError: refs/heads/framework-update-v2026.01.07 does not exist; test_two_racing_claimers_one_holder pushes it
+================== 5 failed, 47 passed in 1212.88s (0:20:12) ===================
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped; forge job: failure
+
+5 failures across 1 job (report only relays forge) -> 1 root cause: `framework_update_issue.py file` exited 1 on both
+machines, so no update issue was filed and the four later tests waited for it. The step's standard error is not in
+the log: `_run_steps` logged standard output only. The delta 0147e08..5348e71 touches src/hooks/gate_filing.py, its
+test and the spec; no file under test/forge or src/payload refers to src/hooks, and the forge job passed on 0147e08
+(run 52403645271). Fix in this batch: `_run_steps` logs each step's standard error too.
+
+======== Head 640ef0e9905661eca12868c86d473870b8763b77 (the forge logging fix), read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha 640ef0e9905661eca12868c86d473870b8763b77  # pragma: allowlist secret
+run 52413415178, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52413415178 --timeout-seconds 540
+{"run_id": 52413415178, "status": "in_progress", "timeout_seconds": 540}   (exit 11, re-issued)
+{"run_id": 52413415178, "status": "completed", "conclusion": "failure", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52413415178"}
+
+$ python scripts/github_wrapper.py get-jobs 52413415178
+162130809284   completed    success      installer-e2e (ubuntu-latest)
+162130809657   completed    success      installer-e2e (windows-latest)
+162130809725   completed    success      verify (types)
+162130809764   completed    success      forge
+162130809798   completed    success      forge-gitlab
+162130809831   completed    success      verify (lint)
+162130809835   completed    success      verify (security)
+162130809857   completed    failure      verify (tests)
+162135648464   completed    failure      report
+
+$ python scripts/github_wrapper.py get-logs --failed-only 52413415178   (verify (tests), the lines that decide)
+src/payload/test/test_framework_installer_git.py:470: in test_redirecting_variables_ignored
+E   AssertionError: install changed the decoy repository (AC-3.4)
+E     Right contains 1 more item:
+E     {'.git/objects/maintenance.lock': b''}
+================== 1 failed, 8201 passed in 165.80s (0:02:45) ==================
+1273 passed in 13.28s
+report: [FAIL] tests/pytest exit 1
+
+1 failure across 1 job (report only relays it) -> 1 root cause: the decoy's snapshot before `install` held the lock a
+detached automatic maintenance takes after the fixture's `git commit` (git 2.56.1 on the runner); it finished before
+the snapshot after. Fix in this batch: the installer fixtures' git calls carry `maintenance.auto=false` and
+`gc.auto=0` (DL-008). The forge job passed in this run.
+
+======== Rework 3: head bb91be1d97cdb0bc0059c220055db02506d45ec7, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha bb91be1d97cdb0bc0059c220055db02506d45ec7  # pragma: allowlist secret
+run 52418111441, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52418111441 --timeout-seconds 540
+{"run_id": 52418111441, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52418111441"}
+
+$ python scripts/github_wrapper.py get-jobs 52418111441
+162146798102   completed    success      forge
+162146798233   completed    success      verify (lint)
+162146798248   completed    success      verify (types)
+162146798265   completed    success      verify (security)
+162146798362   completed    success      installer-e2e (windows-latest)
+162146798386   completed    success      verify (tests)
+162146798396   completed    success      forge-gitlab
+162146798413   completed    success      installer-e2e (ubuntu-latest)
+162152022689   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep "passed in|CHECK SUMMARY" 52418111441   (the lines that decide)
+verify (tests): 8212 passed in 205.08s (0:03:25); 1273 passed in 18.58s; CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+forge: 52 passed in 617.37s; forge-gitlab: 49 passed in 282.41s
+installer-e2e (windows-latest): 8 passed; installer-e2e (ubuntu-latest): 8 passed
+verify (lint) 2/2, verify (types) 1/1, verify (security) 2/2; report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+
+Verdict: every job green on bb91be1, with no skip, xfail or deselect added by the branch. The forge job passed with the
+standard-error logging of 640ef0e; the installer suite passed with maintenance off in its fixtures (DL-008).

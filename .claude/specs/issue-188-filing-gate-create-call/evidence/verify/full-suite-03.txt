@@ -1,0 +1,71 @@
+Whole-suite verdict, verify 03 (issue 188, rework 2). Read through scripts/github_wrapper.py (wait-run, get-run,
+get-jobs, ci logs of the failed jobs, ci grep). Delta under test: 0147e08..5348e71; the CI head 640ef0e is 5348e71
+plus one commit touching only test/forge/forge_framework_update.py and evidence/ci-verdict.txt.
+git diff --stat 5348e71 640ef0e -- src : empty
+git diff --stat origin/main 640ef0e -- src/payload test : test/forge/forge_framework_update.py only (2 insertions, 1 deletion)
+
+== Run 52413415178 (the verdict run) ==
+head_sha: 640ef0e9905661eca12868c86d473870b8763b77  # pragma: allowlist secret
+event: pull_request (PR 198), run_attempt 1, created 2026-12-29T00:02:24Z, updated 2026-12-29T00:12:33Z
+status: completed, conclusion: failure (wait-run exit 10)
+jobs (get-jobs 52413415178):
+162130809284   completed    success      installer-e2e (ubuntu-latest)
+162130809657   completed    success      installer-e2e (windows-latest)
+162130809725   completed    success      verify (types)
+162130809764   completed    success      forge
+162130809798   completed    success      forge-gitlab
+162130809831   completed    success      verify (lint)
+162130809835   completed    success      verify (security)
+162130809857   completed    failure      verify (tests)
+162135648464   completed    failure      report
+verify (tests), step "Run python scripts/run_checks.py --group tests":
+  src/payload/test/test_framework_installer_git.py:470: in test_redirecting_variables_ignored
+      assert whole_snapshot(root=decoy.root) == decoy_before, "install changed the decoy repository (AC-3.4)"
+  E   AssertionError: install changed the decoy repository (AC-3.4)
+  E     Omitting 48 identical items, use -vv to show
+  E     Right contains 1 more item:
+  E     {'.git/objects/maintenance.lock': b''}
+  FAILED src/payload/test/test_framework_installer_git.py::test_redirecting_variables_ignored - AssertionError: install changed the decoy repository (AC-3.4)
+  ================== 1 failed, 8201 passed in 165.80s (0:02:45) ==================
+  1273 passed in 13.28s   (hook suite)
+  CHECK SUMMARY - 1 passed, 1 failed, 0 skipped
+    [FAIL] tests/pytest  exit 1
+    [PASS] tests/hook-suite  exit 0
+report:
+  CHECK SUMMARY - 6 passed, 1 failed, 0 skipped
+    [PASS] lint/ruff-check  exit 0
+    [PASS] lint/ruff-format  exit 0
+    [PASS] security/bandit  exit 0
+    [PASS] security/detect-secrets  exit 0
+    [FAIL] tests/pytest  exit 1
+    [PASS] tests/hook-suite  exit 0
+    [PASS] types/mypy  exit 0
+The right side of the assertion is decoy_before: the snapshot taken BEFORE install holds
+.git/objects/maintenance.lock (empty) and the snapshot after install does not.
+Relation to the delta: the test file imports only __future__, importlib.util, sys, pathlib, types, typing, hypothesis
+and pytest, and loads the installer through its fixtures; no src/hooks module. The branch changes nothing under
+src/payload. The same src/payload and test file passed verify (tests) in run 52409690960 below.
+ci grep "test_redirecting_variables_ignored|maintenance\.lock" over the last 25 failed runs' verify (tests) jobs:
+hits in 52413415178 (the assertion above) and in 52364002957 (a different failure of the same test:
+"AttributeError: module 'stat' has no attribute 'IO_REPARSE_TAG_MOUNT_POINT'", at line 448). The maintenance.lock
+assertion occurs only in 52413415178.
+Verdict: RED. The whole-suite claim on the head is REFUTED (V3-8); no line of the delta is behind the failure.
+
+== Run 52409690960 (5348e71, superseded) ==
+head_sha: 5348e71a6da6b3cafd4f6a50daf816427a7d9c9c  # pragma: allowlist secret
+conclusion: failure
+jobs (get-jobs 52409690960):
+162118356397   completed    success      installer-e2e (windows-latest)
+162118356724   completed    success      installer-e2e (ubuntu-latest)
+162118356785   completed    failure      forge
+162118356817   completed    success      forge-gitlab
+162118356885   completed    success      verify (security)
+162118356960   completed    success      verify (lint)
+162118357019   completed    success      verify (tests)
+162118357089   completed    success      verify (types)
+162128389415   completed    failure      report
+forge: 5 failed in test/forge/forge_framework_update.py; framework_update_issue.py file exited 1 on both machines
+with empty stdout, the other four tests waited on an issue that was never filed. report: red from forge only, its
+7 checks PASS. framework_update_issue.py imports framework_settings, framework_update_check and suite_semaphore, not
+the gate. ci grep finds the "file exited 1" line in 52409690960 and not in 52403645271 (0147e08, green).
+Per the coordinator this run is not the verdict run; 52413415178 is.
