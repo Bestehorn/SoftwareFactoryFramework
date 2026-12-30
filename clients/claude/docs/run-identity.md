@@ -106,10 +106,12 @@ flight.** Only an affirmative statement releases the brake.
 | `Status` | `NOT_STARTED`, `NOT_YET_STARTED`, `UNSTARTED`, `NOT_IN_PROGRESS`, `NOT_WORKING`, `IDLE`, `PENDING`, `NEW`, `NONE`, `UNSET` (whole value, any case) | work in flight |
 | `Phase` or `Status` | `DONE`, `COMPLETE`, `COMPLETED`, `FINISHED`, `CLOSED`, `ABANDONED`, `ESCALATED`, `CANCELLED`, `CANCELED` (whole value, any case) | not finished |
 | `Phase` | `HANDED_OFF` (also `HANDEDOFF`, `HANDED-OFF`; whole value, any case) — ONLY when `MODE` starts with `SINGLE_ISSUE` AND `check-handoff <CURRENT_ISSUE>` exits 0 | not finished (`QUEUED` included: a queued PR is waited for) |
+| `Phase` | `PARKED` (whole value, any case) — ONLY when `MODE` is exactly `SINGLE_ISSUE_FLEET` (any case, hyphens normalised), `PARKED_ON` is one of the values of the next row, AND the keeper's ownership record `~/.sff/fleet/legs/<SESSION_ID>.json` names this session and this project under a live keeper heartbeat (`~/.sff/fleet/host/heartbeat.json`) | not finished |
+| `PARKED_ON` | `ci <run>`, `landing #<PR>`, `trunk <run>`, `approval #<PR>`, `answer`, `drain` (whole value, any case; `<run>` and `<PR>` are numbers) — read only with `Phase: PARKED` | any other value releases nothing |
 | `AWAITING_USER` | a SUBSTANTIVE reason — see below | no escalation recorded |
 | `CURRENT_ISSUE`, `CURRENT_SPEC`, `BRANCH`, `WORKTREE`, `PR`, `MODE` | EMPTY, anything from `<` to `>`, or `none`, `-`, `--`, `n/a`, `na`, `unset`, `unknown`, `empty`, `null`, `nil`, `tbd`, `todo`, `pending`, `placeholder`, `xxx` (whole value, any case) = NOTHING RECORDED | a real recorded value |
 
-Six consequences worth internalising:
+Seven consequences worth internalising:
 
 - **A terminal value must be the WHOLE value.** `Phase: DONE` releases;
   `Phase: waiting to be DONE` and `Status: COMPLETED (was IN_PROGRESS)` do not — that is
@@ -160,6 +162,12 @@ Six consequences worth internalising:
   loop records `QUEUED_PRS: #<a> #<b>` (the whole list, last value wins) and `Phase: LOAD_ISSUES`, and
   waits for every queued PR before DONE; a run whose `MODE` was lost keeps its brake too. It is a
   separate set from the terminal values on purpose, so no loop can end itself by handing off.
+- **`PARKED` releases a fleet leg its live keeper owns, and nothing else.** A leg the keeper started
+  parks at a wait with `Phase: PARKED` and `PARKED_ON:` naming what it waits on, and ends with its
+  SESSION verdict. Every Stop gate releases it only while the keeper's ownership record names the
+  session and the project and the keeper's heartbeat is younger than twice its tick deadline; any
+  other run that records `PARKED` keeps its brake, and `QUEUED` stays a non-release in the fleet mode
+  too.
 - **`WORKABLE_ISSUES_REMAIN` gates NOTHING.** It once WAS the block condition — which is
   how `/work-issue` runs, which set it to `no`, came to be ungated. Today it selects the
   refusal's wording and feeds the progress fingerprint; it can neither hold a turn nor

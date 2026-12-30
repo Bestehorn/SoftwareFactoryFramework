@@ -11,12 +11,16 @@ that resolves correctly only when a caller happens to hold some global cannot pa
 from __future__ import annotations
 
 import ast
+import datetime as dt
+import errno
+import itertools
 import json
+import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple, Type, Union
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Sequence, Set, Tuple, Type, Union
 
 import pytest
 
@@ -803,3 +807,1012 @@ def test_the_host_root_reads_no_environment_variable() -> None:
         attributes = {node.attr for node in nodes if isinstance(node, ast.Attribute)}
         used = sorted((names | attributes) & ENVIRONMENT_NAMES)
         assert used == [], f"{label} names {used}"
+
+
+# ==========================================================================================================
+# #104 — the ownership check, the PARKED rule and release_kind (design D2, D3, D4)
+# ==========================================================================================================
+
+KEEPER_ID = "keeper-7f3a"
+OTHER_KEEPER_ID = "keeper-0c41"
+FLEET_PROJECT_DIRNAME = "project"
+ELSEWHERE_DIRNAME = "elsewhere"
+EMPTY_HOST_ROOT_DIRNAME = "empty-host-root"
+#: A field neither fleet file defines: ignored, so it changes no decision (design D2).
+EXTRA_FIELD = "started_at"
+EXTRA_VALUE = "2026-12-30T11:00:00Z"
+#: The beat, in whole seconds so its `HEARTBEAT_FORMAT` stamp reads back as the same instant.
+BEAT = dt.datetime(year=2026, month=12, day=30, hour=12, minute=0, second=0, tzinfo=dt.timezone.utc)
+BEAT_AT = BEAT.strftime(lib.HEARTBEAT_FORMAT)
+BEAT_SECONDS = BEAT.timestamp()
+STALE_SECONDS = lib.FLEET_HEARTBEAT_STALE_SECONDS
+#: Beats so far from any clock that the default `now` finds them stale, one either way.
+ANCIENT_BEAT_AT = "2000-01-01T00:00:00Z"
+FUTURE_BEAT_AT = "2100-01-01T00:00:00Z"
+NUL = "\x00"
+NOT_JSON = "{not json"
+NESTED_PAST_THE_RECURSION_LIMIT = "[" * 100_000
+NOT_UTF8 = b"\xff\xfe{\x00"
+NON_STRING_FIELD = 7
+#: The run fields of the P-UB2 pools and the release rows, written as literals.
+STATUS_NOT_STARTED = "NOT_STARTED"
+STATUS_IN_PROGRESS = "IN_PROGRESS"
+STATUS_COMPLETED = "COMPLETED"
+PHASE_DONE = "DONE"
+PHASE_HANDED_OFF = "HANDED_OFF"
+PHASE_QUEUED = "QUEUED"
+PHASE_PARKED = "PARKED"
+PHASE_FIX = "FIX"
+AWAITING_NONE = "none"
+AWAITING_TOKEN = "waiting"
+AWAITING_REASON = "waiting on the production credential for the smoke test"
+MODE_SINGLE_ISSUE = "SINGLE_ISSUE"
+MODE_FLEET_LITERAL = "SINGLE_ISSUE_FLEET"
+MODE_NUMBERED = "SINGLE_ISSUE_574"
+MODE_LOOP = "ISSUE_LOOP"
+MODE_UNSET_WORD = "unset"
+PARKED_ON_CI = "ci 1"
+PARKED_ON_NONE = "none"
+PARITY_STATUSES = (STATUS_NOT_STARTED, STATUS_IN_PROGRESS, STATUS_COMPLETED, "")
+PARITY_PHASES = (PHASE_DONE, PHASE_HANDED_OFF, PHASE_QUEUED, PHASE_PARKED, PHASE_FIX, "")
+PARITY_AWAITING = (AWAITING_NONE, AWAITING_TOKEN, AWAITING_REASON)
+#: MODE unset: the empty value (no MODE line) and the placeholder word `unset`, both.
+PARITY_MODES = (MODE_SINGLE_ISSUE, MODE_FLEET_LITERAL, MODE_NUMBERED, MODE_LOOP, "", MODE_UNSET_WORD)
+PARITY_PARKED_ON = (PARKED_ON_CI, PARKED_ON_NONE)
+#: The AC-2.2 product: the words of the fleet mode, each separator, each padding (left, right).
+FLEET_MODE_WORDS = ("single", "issue", "fleet")
+MODE_SEPARATORS = ("_", "-")
+MODE_PADDINGS = (("", ""), ("  ", ""), ("", "\t"), (" \t", "  "))
+NEAR_MISS_SUFFIXES = ("", "_574", "_FLEET_2", "FLEET", "_FLEE")
+
+
+def _alternating_case(text: str) -> str:
+    """`text` with its characters upper, lower, upper, ... by position."""
+    return "".join(char.upper() if index % 2 == 0 else char.lower() for index, char in enumerate(text))
+
+
+MODE_CASES: Tuple[Callable[[str], str], ...] = (str.lower, str.upper, _alternating_case)
+
+
+def _write_file(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=text, encoding="utf-8")
+
+
+def _edited(
+    fields: Dict[str, object], changes: Optional[Dict[str, object]], dropped: Iterable[str]
+) -> Dict[str, object]:
+    """`fields` with `changes` applied and the `dropped` fields removed."""
+    edited = dict(fields)
+    edited.update(changes or {})
+    for name in dropped:
+        del edited[name]
+    return edited
+
+
+class FleetHost:
+    """The fleet arena of design § Testing Strategy under `root`: a host root holding a keeper heartbeat of KEEPER_ID
+    stamped `beat_at` and SID's ownership record for `root / "project"`, and the arguments `ownership()` passes
+    `fleet_ownership`, each the valid one until an edit replaces it. Seeded through the hooklib path functions."""
+
+    def __init__(self, root: Path, beat_at: str = BEAT_AT, now: Optional[float] = BEAT_SECONDS) -> None:
+        self.root = root
+        self.host_root = root / HOST_ROOT_UNDER_TEST
+        self.project = root / FLEET_PROJECT_DIRNAME
+        self.project.mkdir(parents=True)
+        self.record = lib.fleet_record_path(host_root=self.host_root, session=SID)
+        self.heartbeat = lib.fleet_heartbeat_path(host_root=self.host_root)
+        self.beat_at = beat_at
+        self.call_host_root: Optional[Path] = self.host_root
+        self.call_project: Optional[Path] = self.project
+        self.call_session = SID
+        self.now = now
+        self.write_record()
+        self.write_heartbeat()
+
+    def record_fields(self, session: str = SID) -> Dict[str, object]:
+        return {
+            lib.FLEET_FIELD_SESSION_ID: session,
+            lib.FLEET_FIELD_PROJECT: str(self.project),
+            lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+        }
+
+    def heartbeat_fields(self) -> Dict[str, object]:
+        return {lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID, lib.FLEET_FIELD_BEAT_AT: self.beat_at}
+
+    def write_record(self, changes: Optional[Dict[str, object]] = None, dropped: Iterable[str] = ()) -> None:
+        record = _edited(fields=self.record_fields(), changes=changes, dropped=dropped)
+        _write_file(path=self.record, text=json.dumps(obj=record))
+
+    def write_record_text(self, text: str) -> None:
+        _write_file(path=self.record, text=text)
+
+    def write_record_bytes(self, data: bytes) -> None:
+        self.record.write_bytes(data=data)
+
+    def write_record_as_array(self) -> None:
+        _write_file(path=self.record, text=json.dumps(obj=list(self.record_fields().values())))
+
+    def remove_record(self) -> None:
+        self.record.unlink()
+
+    def make_record_a_directory(self) -> None:
+        self.record.unlink()
+        self.record.mkdir()
+
+    def write_record_of(self, session: str) -> None:
+        """A valid ownership record of `session`, at `session`'s path."""
+        path = lib.fleet_record_path(host_root=self.host_root, session=session)
+        _write_file(path=path, text=json.dumps(obj=self.record_fields(session=session)))
+
+    def write_heartbeat(self, changes: Optional[Dict[str, object]] = None, dropped: Iterable[str] = ()) -> None:
+        heartbeat = _edited(fields=self.heartbeat_fields(), changes=changes, dropped=dropped)
+        _write_file(path=self.heartbeat, text=json.dumps(obj=heartbeat))
+
+    def write_heartbeat_text(self, text: str) -> None:
+        _write_file(path=self.heartbeat, text=text)
+
+    def write_heartbeat_as_array(self) -> None:
+        _write_file(path=self.heartbeat, text=json.dumps(obj=list(self.heartbeat_fields().values())))
+
+    def remove_heartbeat(self) -> None:
+        self.heartbeat.unlink()
+
+    def make_heartbeat_a_directory(self) -> None:
+        self.heartbeat.unlink()
+        self.heartbeat.mkdir()
+
+    def drop_host_root(self) -> None:
+        self.call_host_root = None
+
+    def use_host_root(self, host_root: Path) -> None:
+        self.call_host_root = host_root
+
+    def drop_project(self) -> None:
+        self.call_project = None
+
+    def use_session(self, session: str) -> None:
+        self.call_session = session
+
+    def use_now(self, now: float) -> None:
+        self.now = now
+
+    def ownership(self) -> lib.FleetOwnership:
+        return lib.fleet_ownership(
+            host_root=self.call_host_root, session=self.call_session, project_dir=self.call_project, now=self.now
+        )
+
+
+def _owned() -> lib.FleetOwnership:
+    return lib.FleetOwnership(owned=True, reason=lib.OWNERSHIP_OWNED)
+
+
+def _refused(reason: str) -> lib.FleetOwnership:
+    return lib.FleetOwnership(owned=False, reason=reason)
+
+
+def _fleet_mode_spellings() -> List[str]:
+    """SINGLE_ISSUE_FLEET in each case, with each separator at each of its two places, under each padding."""
+    first, second, third = FLEET_MODE_WORDS
+    return [
+        f"{left}{case(first + one + second + two + third)}{right}"
+        for case, one, two, (left, right) in itertools.product(
+            MODE_CASES, MODE_SEPARATORS, MODE_SEPARATORS, MODE_PADDINGS
+        )
+    ]
+
+
+def test_mode_is_fleet_reads_every_spelling_of_the_fleet_mode() -> None:
+    """AC-2.2: SINGLE_ISSUE_FLEET in lower, upper and alternating case x `_` or `-` at each separator x unpadded or
+    padded with whitespace on either or both sides is the fleet mode — the exhaustive product."""
+    spellings = _fleet_mode_spellings()
+    assert len(set(spellings)) == len(MODE_CASES) * len(MODE_SEPARATORS) ** 2 * len(MODE_PADDINGS)
+    refused = [spelling for spelling in spellings if lib.mode_is_fleet(mode=spelling) is not True]
+    assert refused == [], f"spellings of the fleet mode that mode_is_fleet refuses: {refused}"
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [pytest.param(None, id="None")]
+    + [pytest.param(MODE_SINGLE_ISSUE + suffix, id=MODE_SINGLE_ISSUE + suffix) for suffix in NEAR_MISS_SUFFIXES],
+)
+def test_mode_is_fleet_refuses_a_value_that_only_starts_with_single_issue(mode: Optional[str]) -> None:
+    """AC-2.2: SINGLE_ISSUE followed by "", `_574`, `_FLEET_2`, `FLEET` or `_FLEE`, and no MODE at all, is not the
+    fleet mode: one exact value, never a prefix."""
+    assert lib.mode_is_fleet(mode=mode) is False
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param("ci 12", id="ci"),
+        pytest.param("CI 12", id="ci-upper"),
+        pytest.param("ci   12", id="ci-wide"),
+        pytest.param("Ci\t12", id="ci-tab"),
+        pytest.param("ci 123456", id="ci-long-number"),
+        pytest.param("  ci 12  ", id="ci-padded"),
+        pytest.param("trunk 7", id="trunk"),
+        pytest.param("TRUNK  7", id="trunk-upper-wide"),
+        pytest.param("landing #7", id="landing"),
+        pytest.param("Landing #7", id="landing-title"),
+        pytest.param("LANDING \t #7", id="landing-upper-mixed-space"),
+        pytest.param("approval #3", id="approval"),
+        pytest.param("APPROVAL   #30", id="approval-upper-wide"),
+        pytest.param("answer", id="answer"),
+        pytest.param("Answer", id="answer-title"),
+        pytest.param(" drain ", id="drain-padded"),
+        pytest.param("DRAIN", id="drain-upper"),
+    ],
+)
+def test_parked_on_is_valid_accepts_the_six_forms(value: str) -> None:
+    """AC-5.4 (design D3): `ci <n>`, `trunk <n>`, `landing #<n>`, `approval #<n>`, `answer` and `drain`, the word in
+    any case, any run of whitespace after it, the whole stripped value."""
+    assert lib.parked_on_is_valid(value=value) is True
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        pytest.param(None, id="None"),
+        pytest.param("", id="empty"),
+        pytest.param("none", id="none"),
+        pytest.param("<run>", id="template"),
+        pytest.param("ci <run>", id="ci-template"),
+        pytest.param("ci", id="ci-without-number"),
+        pytest.param("landing #", id="landing-without-number"),
+        pytest.param("landing 12", id="landing-without-hash"),
+        pytest.param("waiting for CI", id="prose"),
+        pytest.param("ci12", id="ci-without-space"),
+        pytest.param("trunk #12", id="trunk-with-hash"),
+        pytest.param("ci 12 again", id="ci-trailing-words"),
+    ],
+)
+def test_parked_on_is_valid_refuses_a_placeholder(value: Optional[str]) -> None:
+    """AC-5.4 (design D3): every other value is a placeholder PARKED_ON."""
+    assert lib.parked_on_is_valid(value=value) is False
+
+
+@pytest.mark.parametrize(
+    "phase, expected",
+    [
+        pytest.param("PARKED", True, id="PARKED"),
+        pytest.param(" parked ", True, id="padded-lower"),
+        pytest.param("Parked", True, id="Parked"),
+        pytest.param("DONE", False, id="DONE"),
+        pytest.param("QUEUED", False, id="QUEUED"),
+        pytest.param("", False, id="empty"),
+        pytest.param(None, False, id="None"),
+    ],
+)
+def test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree(phase: Optional[str], expected: bool) -> None:
+    """Design D3, UB-6: `phase_is_parked` is PARKED whole value, any case; `_phase_is_parked(fields)` gives the same
+    answer as `phase_is_parked(value=fields.get(STATE_PHASE, ""))` for each (None: no Phase field)."""
+    fields: Dict[str, str] = {} if phase is None else {lib.STATE_PHASE: phase}
+    assert lib.phase_is_parked(value=phase) is expected
+    assert lib._phase_is_parked(fields=fields) is expected
+    assert lib._phase_is_parked(fields=fields) is lib.phase_is_parked(value=fields.get(lib.STATE_PHASE, ""))
+
+
+def test_the_staleness_bound_is_twice_the_tick_deadline() -> None:
+    """Design D2 (pin): FLEET_HEARTBEAT_STALE_SECONDS is 2 * FLEET_TICK_DEADLINE_SECONDS."""
+    assert lib.FLEET_HEARTBEAT_STALE_SECONDS == 2 * lib.FLEET_TICK_DEADLINE_SECONDS
+
+
+#: One row per check of the D2 table, each a list of edits to the valid arena and the reason expected; a row naming
+#: several defects answers the earliest check's reason (the checks run in order).
+OWNERSHIP_CASES = [
+    pytest.param([lambda fleet: fleet.drop_host_root()], lib.OWNERSHIP_NO_HOST_ROOT, id="1-host-root-none"),
+    pytest.param(
+        [
+            lambda fleet: fleet.drop_host_root(),
+            lambda fleet: fleet.drop_project(),
+            lambda fleet: fleet.use_session(session=""),
+        ],
+        lib.OWNERSHIP_NO_HOST_ROOT,
+        id="1-before-every-later-check",
+    ),
+    pytest.param([lambda fleet: fleet.drop_project()], lib.OWNERSHIP_NO_PROJECT, id="2-project-none"),
+    pytest.param(
+        [lambda fleet: fleet.drop_project(), lambda fleet: fleet.use_session(session="../x")],
+        lib.OWNERSHIP_NO_PROJECT,
+        id="2-before-the-session",
+    ),
+    pytest.param([lambda fleet: fleet.use_session(session="")], lib.OWNERSHIP_NO_SESSION, id="3-session-empty"),
+    pytest.param([lambda fleet: fleet.use_session(session="../x")], lib.OWNERSHIP_NO_SESSION, id="3-traversal"),
+    pytest.param([lambda fleet: fleet.use_session(session="a/b")], lib.OWNERSHIP_NO_SESSION, id="3-separator"),
+    pytest.param([lambda fleet: fleet.use_session(session=".x")], lib.OWNERSHIP_NO_SESSION, id="3-leading-dot"),
+    pytest.param([lambda fleet: fleet.use_session(session="abc\n")], lib.OWNERSHIP_NO_SESSION, id="3-abc-newline"),
+    pytest.param(
+        [lambda fleet: fleet.use_session(session=SID + "\n")], lib.OWNERSHIP_NO_SESSION, id="3-own-id-newline"
+    ),
+    pytest.param(
+        [lambda fleet: fleet.use_session(session=""), lambda fleet: fleet.remove_record()],
+        lib.OWNERSHIP_NO_SESSION,
+        id="3-before-the-record",
+    ),
+    pytest.param([lambda fleet: fleet.remove_record()], lib.OWNERSHIP_NO_RECORD, id="4-record-absent"),
+    pytest.param(
+        [lambda fleet: fleet.remove_record(), lambda fleet: fleet.write_record_of(session=OTHER_SID)],
+        lib.OWNERSHIP_NO_RECORD,
+        id="4-only-another-session-s-record",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.use_host_root(host_root=fleet.root / EMPTY_HOST_ROOT_DIRNAME)],
+        lib.OWNERSHIP_NO_RECORD,
+        id="4-host-root-absent",
+    ),
+    pytest.param([lambda fleet: fleet.make_record_a_directory()], lib.OWNERSHIP_NO_RECORD, id="4-record-a-directory"),
+    pytest.param(
+        [lambda fleet: fleet.remove_record(), lambda fleet: fleet.remove_heartbeat()],
+        lib.OWNERSHIP_NO_RECORD,
+        id="4-before-the-heartbeat",
+    ),
+    pytest.param([lambda fleet: fleet.write_record_text(text=NOT_JSON)], lib.OWNERSHIP_MALFORMED, id="5-not-json"),
+    pytest.param([lambda fleet: fleet.write_record_text(text="")], lib.OWNERSHIP_MALFORMED, id="5-empty-file"),
+    pytest.param([lambda fleet: fleet.write_record_as_array()], lib.OWNERSHIP_MALFORMED, id="5-json-array"),
+    pytest.param(
+        [lambda fleet: fleet.write_record_text(text=json.dumps(obj=SID))], lib.OWNERSHIP_MALFORMED, id="5-json-string"
+    ),
+    pytest.param([lambda fleet: fleet.write_record_text(text="null")], lib.OWNERSHIP_MALFORMED, id="5-json-null"),
+    pytest.param(
+        [lambda fleet: fleet.write_record_text(text=NESTED_PAST_THE_RECURSION_LIMIT)],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-nested-past-the-recursion-limit",
+    ),
+    pytest.param([lambda fleet: fleet.write_record_bytes(data=NOT_UTF8)], lib.OWNERSHIP_MALFORMED, id="5-not-utf-8"),
+    pytest.param(
+        [lambda fleet: fleet.write_record(dropped=(lib.FLEET_FIELD_SESSION_ID,))],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-session-id-missing",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(dropped=(lib.FLEET_FIELD_PROJECT,))],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-project-missing",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(dropped=(lib.FLEET_FIELD_KEEPER_ID,))],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-keeper-id-missing",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_SESSION_ID: ""})],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-session-id-empty",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: ""})],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-project-empty",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_KEEPER_ID: ""})],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-keeper-id-empty",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_SESSION_ID: NON_STRING_FIELD})],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-session-id-not-a-string",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: [str(fleet.project)]})],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-project-not-a-string",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_KEEPER_ID: NON_STRING_FIELD})],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-keeper-id-not-a-string",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record_text(text=NOT_JSON), lambda fleet: fleet.use_now(now=BEAT_SECONDS * 2)],
+        lib.OWNERSHIP_MALFORMED,
+        id="5-before-the-heartbeat",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_SESSION_ID: OTHER_SID})],
+        lib.OWNERSHIP_OTHER_SESSION,
+        id="6-another-session",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_SESSION_ID: SID.upper()})],
+        lib.OWNERSHIP_OTHER_SESSION,
+        id="6-own-id-in-another-case",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_SESSION_ID: SID + " "})],
+        lib.OWNERSHIP_OTHER_SESSION,
+        id="6-own-id-padded",
+    ),
+    pytest.param(
+        [
+            lambda fleet: fleet.write_record(
+                changes={lib.FLEET_FIELD_SESSION_ID: OTHER_SID, lib.FLEET_FIELD_PROJECT: FLEET_PROJECT_DIRNAME}
+            )
+        ],
+        lib.OWNERSHIP_OTHER_SESSION,
+        id="6-before-the-project",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: FLEET_PROJECT_DIRNAME})],
+        lib.OWNERSHIP_OTHER_PROJECT,
+        id="7-relative-project",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: str(fleet.root / ELSEWHERE_DIRNAME)})],
+        lib.OWNERSHIP_OTHER_PROJECT,
+        id="7-another-directory",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: str(fleet.project) + NUL})],
+        lib.OWNERSHIP_OTHER_PROJECT,
+        id="7-absolute-project-holding-a-nul",
+    ),
+    pytest.param(
+        [
+            lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: FLEET_PROJECT_DIRNAME}),
+            lambda fleet: fleet.remove_heartbeat(),
+        ],
+        lib.OWNERSHIP_OTHER_PROJECT,
+        id="7-before-the-heartbeat",
+    ),
+    pytest.param([lambda fleet: fleet.remove_heartbeat()], lib.OWNERSHIP_NO_HEARTBEAT, id="8-heartbeat-absent"),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat_text(text=NOT_JSON)], lib.OWNERSHIP_NO_HEARTBEAT, id="8-not-json"
+    ),
+    pytest.param([lambda fleet: fleet.write_heartbeat_as_array()], lib.OWNERSHIP_NO_HEARTBEAT, id="8-json-array"),
+    pytest.param(
+        [lambda fleet: fleet.make_heartbeat_a_directory()], lib.OWNERSHIP_NO_HEARTBEAT, id="8-heartbeat-a-directory"
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(dropped=(lib.FLEET_FIELD_KEEPER_ID,))],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-keeper-id-missing",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: ""})],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-keeper-id-empty",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: NON_STRING_FIELD})],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-keeper-id-not-a-string",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(dropped=(lib.FLEET_FIELD_BEAT_AT,))],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-beat-at-missing",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_BEAT_AT: "yesterday"})],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-beat-at-unparseable",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_BEAT_AT: "2026-12-30 12:00:00"})],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-beat-at-another-format",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_BEAT_AT: int(BEAT_SECONDS)})],
+        lib.OWNERSHIP_NO_HEARTBEAT,
+        id="8-beat-at-not-a-string",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.use_now(now=BEAT_SECONDS - (STALE_SECONDS + 1))],
+        lib.OWNERSHIP_STALE,
+        id="9-past-the-bound-before-the-beat",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.use_now(now=BEAT_SECONDS + (STALE_SECONDS + 1))],
+        lib.OWNERSHIP_STALE,
+        id="9-past-the-bound-after-the-beat",
+    ),
+    pytest.param(
+        [
+            lambda fleet: fleet.use_now(now=BEAT_SECONDS + (STALE_SECONDS + 1)),
+            lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: OTHER_KEEPER_ID}),
+        ],
+        lib.OWNERSHIP_STALE,
+        id="9-before-the-keeper",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: OTHER_KEEPER_ID})],
+        lib.OWNERSHIP_OTHER_KEEPER,
+        id="10-another-keeper",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID.upper()})],
+        lib.OWNERSHIP_OTHER_KEEPER,
+        id="10-own-keeper-in-another-case",
+    ),
+    pytest.param([], lib.OWNERSHIP_OWNED, id="owned"),
+    pytest.param(
+        [lambda fleet: fleet.use_now(now=BEAT_SECONDS - STALE_SECONDS)],
+        lib.OWNERSHIP_OWNED,
+        id="owned-at-the-bound-before-the-beat",
+    ),
+    pytest.param(
+        [lambda fleet: fleet.use_now(now=BEAT_SECONDS + STALE_SECONDS)],
+        lib.OWNERSHIP_OWNED,
+        id="owned-at-the-bound-after-the-beat",
+    ),
+    pytest.param(
+        [
+            lambda fleet: fleet.write_record(
+                changes={lib.FLEET_FIELD_PROJECT: str(fleet.project / ".." / FLEET_PROJECT_DIRNAME)}
+            )
+        ],
+        lib.OWNERSHIP_OWNED,
+        id="owned-project-spelled-through-its-parent",
+    ),
+    pytest.param(
+        [
+            lambda fleet: fleet.write_record(changes={EXTRA_FIELD: EXTRA_VALUE}),
+            lambda fleet: fleet.write_heartbeat(changes={EXTRA_FIELD: EXTRA_VALUE}),
+        ],
+        lib.OWNERSHIP_OWNED,
+        id="owned-other-fields-ignored",
+    ),
+]
+
+
+@pytest.mark.parametrize("edits, reason", OWNERSHIP_CASES)
+def test_fleet_ownership_answers_the_first_check_that_fails(
+    tmp_path: Path, edits: Sequence[Callable[[FleetHost], None]], reason: str
+) -> None:
+    """AC-5.1 to AC-5.3 (design D2): one seeded host root per row of the D2 table; the reason is the hooklib constant
+    of the first check that fails, `owned` true only when every check holds; `fleet_ownership` never raises."""
+    fleet = FleetHost(root=tmp_path)
+    for edit in edits:
+        edit(fleet)
+    answer = fleet.ownership()
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+
+
+def test_a_relative_project_is_another_project_where_it_resolves_to_the_project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.1 (design D2 check 7): a relative `project` is refused for being relative, even run from the directory
+    against which it resolves to the gates' project directory."""
+    fleet = FleetHost(root=tmp_path)
+    fleet.write_record(changes={lib.FLEET_FIELD_PROJECT: FLEET_PROJECT_DIRNAME})
+    monkeypatch.chdir(path=tmp_path)
+    assert Path(FLEET_PROJECT_DIRNAME).resolve() == fleet.project.resolve(), "the relative project names the project"
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_OTHER_PROJECT)
+
+
+def _resolve_refusing(self: Path, strict: bool = False) -> Path:
+    """A replacement of `Path.resolve` refusing every path, as `resolve` refuses a NUL character on some
+    interpreters."""
+    raise ValueError(f"embedded null character in path, refused for the test: {self!r}")
+
+
+def test_a_project_resolve_refuses_is_another_project(tmp_path: Path) -> None:
+    """AC-5.1 (design D2 check 7): with `pathlib.Path.resolve` raising ValueError, the valid arena's reason is
+    `other project`; `fleet_ownership` does not raise."""
+    fleet = FleetHost(root=tmp_path)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name="resolve", value=_resolve_refusing)
+        answer = fleet.ownership()
+    assert answer == _refused(reason=lib.OWNERSHIP_OTHER_PROJECT)
+
+
+def _is_file_refusing(refused: Callable[[Path], bool]) -> Callable[..., bool]:
+    """A replacement of `Path.is_file` raising PermissionError for each path `refused` names, as `Path.is_file`
+    propagates a permission error (docs.python.org/3.9/library/pathlib.html, `Path.is_file`); every other path is
+    answered as `Path.is_file` answers it."""
+    real_is_file = Path.is_file
+
+    def is_file(self: Path, **kwargs: Any) -> bool:
+        if refused(self):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(self))
+        return real_is_file(self=self, **kwargs)
+
+    return is_file
+
+
+def test_a_host_root_is_file_refuses_has_no_record(tmp_path: Path) -> None:
+    """AC-2.1 (design D2 check 4): with `Path.is_file` raising PermissionError for every path under the host root,
+    the reason is `no record`; `fleet_ownership` does not raise."""
+    fleet = FleetHost(root=tmp_path)
+
+    def under_the_host_root(path: Path) -> bool:
+        return path == fleet.host_root or fleet.host_root in path.parents
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name="is_file", value=_is_file_refusing(refused=under_the_host_root))
+        answer = fleet.ownership()
+    assert answer == _refused(reason=lib.OWNERSHIP_NO_RECORD)
+
+
+def test_a_heartbeat_is_file_refuses_is_no_heartbeat(tmp_path: Path) -> None:
+    """AC-2.1 (design D2 check 8): with `Path.is_file` raising PermissionError only for the heartbeat's path, the
+    reason is `no heartbeat`; `fleet_ownership` does not raise."""
+    fleet = FleetHost(root=tmp_path)
+
+    def the_heartbeat(path: Path) -> bool:
+        return path == fleet.heartbeat
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name="is_file", value=_is_file_refusing(refused=the_heartbeat))
+        answer = fleet.ownership()
+    assert answer == _refused(reason=lib.OWNERSHIP_NO_HEARTBEAT)
+
+
+def test_fleet_ownership_reads_the_clock_when_no_now_is_given(tmp_path: Path) -> None:
+    """Design D2: `now` defaults to `time.time()`, so a heartbeat stamped by `utc_stamp` just now is live."""
+    fleet = FleetHost(root=tmp_path, beat_at=lib.utc_stamp(), now=None)
+    assert fleet.ownership() == _owned()
+
+
+@pytest.mark.parametrize(
+    "beat_at",
+    [pytest.param(ANCIENT_BEAT_AT, id="ancient"), pytest.param(FUTURE_BEAT_AT, id="future")],
+)
+def test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given(tmp_path: Path, beat_at: str) -> None:
+    """Design D2 check 9 against the default `now`: a beat far before or far after the clock is stale."""
+    fleet = FleetHost(root=tmp_path, beat_at=beat_at, now=None)
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_STALE)
+
+
+class OwnershipCall(NamedTuple):
+    host_root: Optional[Path]
+    session: str
+    project_dir: Optional[Path]
+    now: Optional[float]
+
+
+class OwnershipRecorder:
+    """A replacement of `hooklib.fleet_ownership` that records each call and answers owned."""
+
+    def __init__(self) -> None:
+        self.calls: List[OwnershipCall] = []
+
+    def __call__(
+        self, *, host_root: Optional[Path], session: str, project_dir: Optional[Path], now: Optional[float] = None
+    ) -> lib.FleetOwnership:
+        self.calls.append(OwnershipCall(host_root=host_root, session=session, project_dir=project_dir, now=now))
+        return _owned()
+
+
+def _owned_parked_leg(fleet: FleetHost, phase: str, mode: str, parked_on: str) -> bool:
+    return lib.owned_parked_leg(
+        phase=phase,
+        mode=mode,
+        parked_on=parked_on,
+        session=fleet.call_session,
+        project_dir=fleet.call_project,
+        host_root=fleet.call_host_root,
+        now=fleet.now,
+    )
+
+
+#: A run whose one failing field test is named in its id.
+LEG_FIELD_FAILURES = [
+    pytest.param(PHASE_FIX, MODE_FLEET_LITERAL, PARKED_ON_CI, id="phase-not-parked"),
+    pytest.param(PHASE_PARKED, MODE_SINGLE_ISSUE, PARKED_ON_CI, id="mode-not-fleet"),
+    pytest.param(PHASE_PARKED, MODE_FLEET_LITERAL, PARKED_ON_NONE, id="parked-on-a-placeholder"),
+]
+
+
+def test_owned_parked_leg_holds_for_a_parked_fleet_leg_its_keeper_owns(tmp_path: Path) -> None:
+    """Design D3: PARKED, the fleet mode and `ci 1` under a valid seeded host root is an owned parked leg, in any
+    spelling the three field tests accept; the same run without its record is not."""
+    fleet = FleetHost(root=tmp_path)
+    assert _owned_parked_leg(fleet=fleet, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI) is True
+    assert _owned_parked_leg(fleet=fleet, phase=" parked ", mode="single-issue-fleet", parked_on="CI  1") is True
+    fleet.remove_record()
+    assert _owned_parked_leg(fleet=fleet, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI) is False
+
+
+@pytest.mark.parametrize("phase, mode, parked_on", LEG_FIELD_FAILURES)
+def test_owned_parked_leg_fails_when_one_field_test_fails(
+    tmp_path: Path, phase: str, mode: str, parked_on: str
+) -> None:
+    """Design D3: the valid seeded host root does not make a run an owned parked leg when one field test fails."""
+    fleet = FleetHost(root=tmp_path)
+    assert _owned_parked_leg(fleet=fleet, phase=phase, mode=mode, parked_on=parked_on) is False
+
+
+def test_owned_parked_leg_asks_the_ownership_check_once_the_field_tests_hold(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design D3: with the three field tests holding, `owned_parked_leg` asks `fleet_ownership` once, with the run's
+    identity, and answers what it says."""
+    fleet = FleetHost(root=tmp_path)
+    recorder = OwnershipRecorder()
+    monkeypatch.setattr(target=lib, name="fleet_ownership", value=recorder)
+    assert _owned_parked_leg(fleet=fleet, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI) is True
+    assert recorder.calls == [
+        OwnershipCall(host_root=fleet.host_root, session=SID, project_dir=fleet.project, now=BEAT_SECONDS)
+    ]
+
+
+@pytest.mark.parametrize("phase, mode, parked_on", LEG_FIELD_FAILURES)
+def test_a_failing_field_test_never_asks_the_ownership_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str, mode: str, parked_on: str
+) -> None:
+    """UB-9 (unit level): with `hooklib.fleet_ownership` replaced by a recorder, a run failing one field test leaves
+    the recorder empty, so nothing under the host root is read."""
+    fleet = FleetHost(root=tmp_path)
+    recorder = OwnershipRecorder()
+    monkeypatch.setattr(target=lib, name="fleet_ownership", value=recorder)
+    assert _owned_parked_leg(fleet=fleet, phase=phase, mode=mode, parked_on=parked_on) is False
+    assert recorder.calls == []
+
+
+class RunFields(NamedTuple):
+    """The run fields `release_kind` and `run_is_released` read."""
+
+    status: str
+    phase: str
+    awaiting: str = AWAITING_NONE
+    mode: str = MODE_SINGLE_ISSUE
+    parked_on: str = PARKED_ON_NONE
+
+
+PARKED_LEG = RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI)
+
+
+def _kind_without_fleet(fields: RunFields) -> Optional[str]:
+    return lib.release_kind(status=fields.status, phase=fields.phase, awaiting=fields.awaiting, mode=fields.mode)
+
+
+def _kind_with_fleet(fields: RunFields, fleet: FleetHost) -> Optional[str]:
+    return lib.release_kind(
+        status=fields.status,
+        phase=fields.phase,
+        awaiting=fields.awaiting,
+        mode=fields.mode,
+        parked_on=fields.parked_on,
+        session=fleet.call_session,
+        project_dir=fleet.call_project,
+        host_root=fleet.call_host_root,
+        now=fleet.now,
+    )
+
+
+def _released_without_fleet(fields: RunFields) -> bool:
+    return lib.run_is_released(status=fields.status, phase=fields.phase, awaiting=fields.awaiting, mode=fields.mode)
+
+
+def _released_with_fleet(fields: RunFields, fleet: FleetHost) -> bool:
+    return lib.run_is_released(
+        status=fields.status,
+        phase=fields.phase,
+        awaiting=fields.awaiting,
+        mode=fields.mode,
+        parked_on=fields.parked_on,
+        session=fleet.call_session,
+        project_dir=fleet.call_project,
+        host_root=fleet.call_host_root,
+        now=fleet.now,
+    )
+
+
+#: One row per kind, each run holding that kind alone (or none), with the valid arena's fleet arguments.
+SINGLE_KINDS = [
+    pytest.param(RunFields(status=STATUS_NOT_STARTED, phase=PHASE_FIX), lib.RELEASE_IDLE, id="idle"),
+    pytest.param(RunFields(status="", phase=PHASE_FIX), lib.RELEASE_IDLE, id="idle-no-status"),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_FIX, awaiting=AWAITING_REASON),
+        lib.RELEASE_ESCALATION,
+        id="escalation",
+    ),
+    pytest.param(RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_DONE), lib.RELEASE_TERMINAL, id="terminal-phase"),
+    pytest.param(RunFields(status=STATUS_COMPLETED, phase=PHASE_FIX), lib.RELEASE_TERMINAL, id="terminal-status"),
+    pytest.param(RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF), lib.RELEASE_HANDOFF, id="handoff"),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF, mode=MODE_FLEET_LITERAL),
+        lib.RELEASE_HANDOFF,
+        id="handoff-in-the-fleet-mode",
+    ),
+    pytest.param(PARKED_LEG, lib.RELEASE_PARKED, id="parked"),
+    pytest.param(RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_FIX), None, id="nothing"),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF, mode=MODE_LOOP), None, id="handoff-of-a-loop"
+    ),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_QUEUED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI),
+        None,
+        id="queued-in-the-fleet-mode",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_PARKED, mode=MODE_SINGLE_ISSUE, parked_on=PARKED_ON_CI),
+        None,
+        id="parked-outside-the-fleet-mode",
+    ),
+]
+
+#: Each pair of kinds that can hold together: the run holding both, the earlier kind, the same run with the earlier
+#: kind removed, and the later kind it then answers. HANDOFF and PARKED never hold together (two Phase values);
+#: TERMINAL holds beside HANDOFF or PARKED only through Status (rung 3's `phase_is_terminal(value=status)`).
+RELEASE_PAIRS = [
+    pytest.param(
+        RunFields(status=STATUS_NOT_STARTED, phase=PHASE_FIX, awaiting=AWAITING_REASON),
+        lib.RELEASE_IDLE,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_FIX, awaiting=AWAITING_REASON),
+        lib.RELEASE_ESCALATION,
+        id="idle-over-escalation",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_NOT_STARTED, phase=PHASE_DONE),
+        lib.RELEASE_IDLE,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_DONE),
+        lib.RELEASE_TERMINAL,
+        id="idle-over-terminal",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_NOT_STARTED, phase=PHASE_HANDED_OFF),
+        lib.RELEASE_IDLE,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF),
+        lib.RELEASE_HANDOFF,
+        id="idle-over-handoff",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_NOT_STARTED, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI),
+        lib.RELEASE_IDLE,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI),
+        lib.RELEASE_PARKED,
+        id="idle-over-parked",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_DONE, awaiting=AWAITING_REASON),
+        lib.RELEASE_ESCALATION,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_DONE, awaiting=AWAITING_NONE),
+        lib.RELEASE_TERMINAL,
+        id="escalation-over-terminal",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF, awaiting=AWAITING_REASON),
+        lib.RELEASE_ESCALATION,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF, awaiting=AWAITING_NONE),
+        lib.RELEASE_HANDOFF,
+        id="escalation-over-handoff",
+    ),
+    pytest.param(
+        RunFields(
+            status=STATUS_IN_PROGRESS,
+            phase=PHASE_PARKED,
+            awaiting=AWAITING_REASON,
+            mode=MODE_FLEET_LITERAL,
+            parked_on=PARKED_ON_CI,
+        ),
+        lib.RELEASE_ESCALATION,
+        RunFields(
+            status=STATUS_IN_PROGRESS,
+            phase=PHASE_PARKED,
+            awaiting=AWAITING_NONE,
+            mode=MODE_FLEET_LITERAL,
+            parked_on=PARKED_ON_CI,
+        ),
+        lib.RELEASE_PARKED,
+        id="escalation-over-parked",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_COMPLETED, phase=PHASE_HANDED_OFF),
+        lib.RELEASE_TERMINAL,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_HANDED_OFF),
+        lib.RELEASE_HANDOFF,
+        id="terminal-over-handoff",
+    ),
+    pytest.param(
+        RunFields(status=STATUS_COMPLETED, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI),
+        lib.RELEASE_TERMINAL,
+        RunFields(status=STATUS_IN_PROGRESS, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI),
+        lib.RELEASE_PARKED,
+        id="terminal-over-parked",
+    ),
+]
+
+
+@pytest.mark.parametrize("fields, kind", SINGLE_KINDS)
+def test_release_kind_names_the_one_release_that_holds(tmp_path: Path, fields: RunFields, kind: Optional[str]) -> None:
+    """Design D4: a run holding one release is answered with its RELEASE_* constant, a run holding none with None."""
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+
+
+@pytest.mark.parametrize("both, earlier, without_earlier, later", RELEASE_PAIRS)
+def test_release_kind_answers_the_earlier_of_two_kinds_that_hold(
+    tmp_path: Path, both: RunFields, earlier: str, without_earlier: RunFields, later: str
+) -> None:
+    """UB-3 (design D4): where two kinds hold, the earlier in IDLE, ESCALATION, TERMINAL, HANDOFF, PARKED answers;
+    the same run without the earlier kind answers the later one, so both did hold."""
+    fleet = FleetHost(root=tmp_path)
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+    assert _kind_with_fleet(fields=without_earlier, fleet=fleet) == later
+
+
+def test_release_kind_names_no_parked_release_without_a_record_or_the_fleet_arguments(tmp_path: Path) -> None:
+    """Design D4 rung 5: the owned parked leg is RELEASE_PARKED; called without the fleet arguments, and again after
+    its record is removed, nothing holds."""
+    fleet = FleetHost(root=tmp_path)
+    assert _kind_with_fleet(fields=PARKED_LEG, fleet=fleet) == lib.RELEASE_PARKED
+    assert _kind_without_fleet(fields=PARKED_LEG) is None
+    fleet.remove_record()
+    assert _kind_with_fleet(fields=PARKED_LEG, fleet=fleet) is None
+
+
+def _parity_inputs() -> List[RunFields]:
+    """The P-UB2 product of the pools."""
+    return [
+        RunFields(status=status, phase=phase, awaiting=awaiting, mode=mode, parked_on=parked_on)
+        for status, phase, awaiting, mode, parked_on in itertools.product(
+            PARITY_STATUSES, PARITY_PHASES, PARITY_AWAITING, PARITY_MODES, PARITY_PARKED_ON
+        )
+    ]
+
+
+def _pre_change_released(fields: RunFields) -> bool:
+    """The P-UB2 oracle: `run_is_released` before #104 (`git show HEAD:src/hooks/hooklib.py`), written out."""
+    return (
+        lib.status_is_idle(status=fields.status)
+        or lib.is_substantive_escalation(value=fields.awaiting)
+        or lib.phase_is_terminal(value=fields.phase)
+        or lib.phase_is_terminal(value=fields.status)
+        or (lib.phase_is_handoff(value=fields.phase) and lib.mode_is_single_issue(mode=fields.mode))
+    )
+
+
+def _is_owned_parked_input(fields: RunFields) -> bool:
+    return fields.phase == PHASE_PARKED and fields.mode == MODE_FLEET_LITERAL and fields.parked_on == PARKED_ON_CI
+
+
+def _live_fleet(root: Path) -> FleetHost:
+    """The valid arena with a heartbeat stamped now, asked with no `now`."""
+    return FleetHost(root=root, beat_at=lib.utc_stamp(), now=None)
+
+
+def test_p_ub2_run_is_released_without_the_fleet_arguments_is_the_pre_change_formula() -> None:
+    """UB-2, AC-2.3 (P-UB2, pass 1): over the whole product, `run_is_released(status, phase, awaiting, mode)` is the
+    pre-change formula."""
+    differing = [
+        fields
+        for fields in _parity_inputs()
+        if _released_without_fleet(fields=fields) != _pre_change_released(fields=fields)
+    ]
+    assert differing == [], f"run_is_released differs from the pre-change formula for {differing}"
+
+
+def test_p_ub2_an_owned_record_adds_only_the_owned_parked_leg(tmp_path: Path) -> None:
+    """AC-2.3 (P-UB2, pass 2): with the fleet arguments, a valid seeded record and a live heartbeat for every input,
+    `run_is_released` is the pre-change formula, or true for Phase PARKED, MODE SINGLE_ISSUE_FLEET and `ci 1`."""
+    fleet = _live_fleet(root=tmp_path)
+    differing = [
+        fields
+        for fields in _parity_inputs()
+        if _released_with_fleet(fields=fields, fleet=fleet)
+        != (_pre_change_released(fields=fields) or _is_owned_parked_input(fields=fields))
+    ]
+    assert differing == [], f"run_is_released with an owned record differs from the oracle for {differing}"
+
+
+def test_p_ub2_release_kind_names_a_release_exactly_when_run_is_released(tmp_path: Path) -> None:
+    """Design D4 (P-UB2, both passes): `release_kind(...) is not None` equals `run_is_released(...)` for every input,
+    without the fleet arguments and with them."""
+    fleet = _live_fleet(root=tmp_path)
+    without = [
+        fields
+        for fields in _parity_inputs()
+        if (_kind_without_fleet(fields=fields) is not None) != _released_without_fleet(fields=fields)
+    ]
+    with_fleet = [
+        fields
+        for fields in _parity_inputs()
+        if (_kind_with_fleet(fields=fields, fleet=fleet) is not None)
+        != _released_with_fleet(fields=fields, fleet=fleet)
+    ]
+    assert without == [], f"release_kind and run_is_released disagree without the fleet arguments for {without}"
+    assert with_fleet == [], f"release_kind and run_is_released disagree with the fleet arguments for {with_fleet}"
+
+
+def test_the_fleet_mode_stays_a_single_issue_work_run_and_claiming_mode() -> None:
+    """UB-7 (pin): the prefix predicates read SINGLE_ISSUE_FLEET as a single-issue MODE, a work run and a claiming
+    MODE."""
+    assert lib.FLEET_MODE == MODE_FLEET_LITERAL
+    assert lib.mode_is_single_issue(mode=MODE_FLEET_LITERAL) is True
+    assert lib.mode_is_work_run(mode=MODE_FLEET_LITERAL) is True
+    assert lib.CLAIMING_MODE_RE.match(string=MODE_FLEET_LITERAL) is not None

@@ -47,3 +47,11 @@
 **Alternatives considered:** re-run the hook suite on a Wave 0-only checkout. Rejected: about 17 minutes of a shared suite slot for no new information, and the Wave 1 green run runs the whole hook suite again.
 **Evidence:** evidence/wave-0-suite.txt (FAILURES block, short test summary).
 **Artifacts touched:** src/hooks/hooklib.py, src/hooks/hooks.py, src/hooks/supervisor.py (task 0.1), evidence/wave-0-suite.txt
+
+## DL-007 — 2026-12-30T18:05:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Take Wave 2's red capture as two captures of disjoint files: the contract file first, so task 2.4 starts while task 2.1's rows are still being written; the hooklib rows get their own capture before task 2.3.
+**Driver:** tasks 2.2/2.4 (`test/test_run_identity_parked.py`, `clients/claude/docs/run-identity.md`) share no file with tasks 2.1/2.3; `parallel-by-default.md`.
+**Alternatives considered:** one capture of both files after task 2.1 — rejected, it idles task 2.4 for no extra proof.
+**Evidence:** evidence/wave-2-red-contract.txt ("12 failed, 2 passed"; red-for-right-reason OK).
+**Artifacts touched:** evidence/wave-2-red-contract.txt

@@ -366,7 +366,7 @@ def phase_is_handoff(value: Optional[str]) -> bool:
 
 def phase_is_parked(value: Optional[str]) -> bool:
     """True when the Phase is in PARKED_PHASES, whole value, any case (#104 design D3)."""
-    return False
+    return (value or "").strip().upper() in PARKED_PHASES
 
 
 def mode_is_loop(mode: Optional[str]) -> bool:
@@ -381,12 +381,12 @@ def mode_is_single_issue(mode: Optional[str]) -> bool:
 
 def mode_is_fleet(mode: Optional[str]) -> bool:
     """True when MODE is exactly FLEET_MODE, any case, hyphens read as underscores (#104 design D3)."""
-    return False
+    return (mode or "").strip().replace("-", "_").upper() == FLEET_MODE
 
 
 def parked_on_is_valid(value: Optional[str]) -> bool:
     """True when the stripped PARKED_ON value matches PARKED_ON_RE (#104 design D3)."""
-    return False
+    return PARKED_ON_RE.fullmatch(string=(value or "").strip()) is not None
 
 
 def owned_parked_leg(
@@ -401,7 +401,9 @@ def owned_parked_leg(
 ) -> bool:
     """A parked fleet leg its live keeper owns (#104 design D3): the three field tests, then `fleet_ownership`, which
     runs only when all three hold."""
-    return False
+    if not (phase_is_parked(value=phase) and mode_is_fleet(mode=mode) and parked_on_is_valid(value=parked_on)):
+        return False
+    return fleet_ownership(host_root=host_root, session=session, project_dir=project_dir, now=now).owned
 
 
 def release_kind(
@@ -418,7 +420,24 @@ def release_kind(
 ) -> Optional[str]:
     """The first release that holds, in the order RELEASE_IDLE, RELEASE_ESCALATION, RELEASE_TERMINAL,
     RELEASE_HANDOFF, RELEASE_PARKED; None when none does (#104 design D4)."""
-    return None
+    if status_is_idle(status=status):
+        return RELEASE_IDLE
+    if is_substantive_escalation(value=awaiting):
+        return RELEASE_ESCALATION
+    if phase_is_terminal(value=phase) or phase_is_terminal(value=status):
+        return RELEASE_TERMINAL
+    if phase_is_handoff(value=phase) and mode_is_single_issue(mode=mode):
+        return RELEASE_HANDOFF
+    owned = owned_parked_leg(
+        phase=phase,
+        mode=mode,
+        parked_on=parked_on,
+        session=session,
+        project_dir=project_dir,
+        host_root=host_root,
+        now=now,
+    )
+    return RELEASE_PARKED if owned else None
 
 
 def run_is_released(
@@ -434,12 +453,20 @@ def run_is_released(
     now: Optional[float] = None,
 ) -> bool:
     """The affirmative releases every Stop gate agrees on: idle, terminal, a single-issue hand-off, a real
-    escalation. Anything else, on a run that claimed work, is unfinished work."""
-    if status_is_idle(status) or phase_is_terminal(phase) or phase_is_terminal(status):
-        return True
-    if phase_is_handoff(phase) and mode_is_single_issue(mode):
-        return True
-    return is_substantive_escalation(awaiting)
+    escalation, and a parked fleet leg its live keeper owns — `release_kind` names one (#104 design D4). Without the
+    fleet arguments the parked release never holds. Anything else, on a run that claimed work, is unfinished work."""
+    kind = release_kind(
+        status=status,
+        phase=phase,
+        awaiting=awaiting,
+        mode=mode,
+        parked_on=parked_on,
+        session=session,
+        project_dir=project_dir,
+        host_root=host_root,
+        now=now,
+    )
+    return kind is not None
 
 
 #: The settings accessors loaded so far, by resolved path, for the life of the process: loaded modules only, so a
@@ -823,12 +850,98 @@ def fleet_stop_path(*, host_root: Path, session: str) -> Path:
     return _fleet_dir(host_root=host_root) / FLEET_STOP_DIRNAME / _fleet_session_key(session=session)
 
 
+#: The fields an ownership record and the keeper heartbeat must hold as non-empty strings (#104 design D2).
+FLEET_RECORD_FIELDS = (FLEET_FIELD_SESSION_ID, FLEET_FIELD_PROJECT, FLEET_FIELD_KEEPER_ID)
+FLEET_HEARTBEAT_FIELDS = (FLEET_FIELD_KEEPER_ID, FLEET_FIELD_BEAT_AT)
+
+
+def _not_owned(*, reason: str) -> FleetOwnership:
+    """The answer of `fleet_ownership` when the check of `reason` fails."""
+    return FleetOwnership(owned=False, reason=reason)
+
+
+def _fleet_file_exists(*, path: Path) -> bool:
+    """`path.is_file()`, False when it raises: `Path.is_file` propagates a permission error
+    (docs.python.org/3.9/library/pathlib.html, `Path.is_file`), caught as `_mtime` catches OSError."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
+def _fleet_fields(*, path: Path, names: Tuple[str, ...]) -> Optional[Dict[str, str]]:
+    """The `names` fields of the JSON object in `path`, each a non-empty string; other keys are ignored. None when the
+    file does not parse as an object, or a named field is absent or not a non-empty string. Read and parsed as
+    `_registry_entries` reads a registry."""
+    try:
+        data = json.loads(s=read_text(path=path))
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    fields: Dict[str, str] = {}
+    for name in names:
+        value = data.get(name)
+        if not isinstance(value, str) or not value:
+            return None
+        fields[name] = value
+    return fields
+
+
+def _fleet_project_matches(*, project: str, project_dir: Path) -> bool:
+    """True when the recorded `project` is absolute and resolves, non-strictly, to `project_dir` resolved (#104 design
+    D2 check 7); False when either resolve raises (a NUL character, a symlink loop)."""
+    try:
+        recorded = Path(project)
+        return recorded.is_absolute() and recorded.resolve() == project_dir.resolve()
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
+def _heartbeat_ownership(*, host_root: Path, keeper_id: str, now: Optional[float]) -> FleetOwnership:
+    """Checks 8 to 10 of `fleet_ownership` (#104 design D2), for a record written by `keeper_id`: the heartbeat parses
+    with a non-empty `keeper_id` and a parseable `beat_at`, the beat lies within FLEET_HEARTBEAT_STALE_SECONDS of
+    `now` (else `time.time()`) either way, and its keeper is the record's. Never raises."""
+    heartbeat_path = fleet_heartbeat_path(host_root=host_root)
+    heartbeat = (
+        _fleet_fields(path=heartbeat_path, names=FLEET_HEARTBEAT_FIELDS)
+        if _fleet_file_exists(path=heartbeat_path)
+        else None
+    )
+    beat = _heartbeat_time(value=heartbeat[FLEET_FIELD_BEAT_AT]) if heartbeat is not None else None
+    if heartbeat is None or beat is None:
+        return _not_owned(reason=OWNERSHIP_NO_HEARTBEAT)
+    clock = time.time() if now is None else now
+    if abs(clock - beat) > FLEET_HEARTBEAT_STALE_SECONDS:
+        return _not_owned(reason=OWNERSHIP_STALE)
+    if heartbeat[FLEET_FIELD_KEEPER_ID] != keeper_id:
+        return _not_owned(reason=OWNERSHIP_OTHER_KEEPER)
+    return FleetOwnership(owned=True, reason=OWNERSHIP_OWNED)
+
+
 def fleet_ownership(
     *, host_root: Optional[Path], session: str, project_dir: Optional[Path], now: Optional[float] = None
 ) -> FleetOwnership:
     """Whether the live keeper's record names `session` for `project_dir` (#104 design D2): ten checks in order, the
-    first that fails its reason. Never raises."""
-    return FleetOwnership(owned=False, reason="")
+    first that fails its reason. Never raises: a read, parse, resolve or compare that fails fails its check."""
+    if host_root is None:
+        return _not_owned(reason=OWNERSHIP_NO_HOST_ROOT)
+    if project_dir is None:
+        return _not_owned(reason=OWNERSHIP_NO_PROJECT)
+    try:
+        record_path = fleet_record_path(host_root=host_root, session=session)
+    except FleetSessionIdError:
+        return _not_owned(reason=OWNERSHIP_NO_SESSION)
+    if not _fleet_file_exists(path=record_path):
+        return _not_owned(reason=OWNERSHIP_NO_RECORD)
+    record = _fleet_fields(path=record_path, names=FLEET_RECORD_FIELDS)
+    if record is None:
+        return _not_owned(reason=OWNERSHIP_MALFORMED)
+    if record[FLEET_FIELD_SESSION_ID] != session:
+        return _not_owned(reason=OWNERSHIP_OTHER_SESSION)
+    if not _fleet_project_matches(project=record[FLEET_FIELD_PROJECT], project_dir=project_dir):
+        return _not_owned(reason=OWNERSHIP_OTHER_PROJECT)
+    return _heartbeat_ownership(host_root=host_root, keeper_id=record[FLEET_FIELD_KEEPER_ID], now=now)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1502,7 +1615,9 @@ REGISTRY_HEARTBEAT = "last_heartbeat"
 REGISTRY_STATE_DIR = "state_dir"
 REGISTRY_RUN_ID = "run_id"
 HEARTBEAT_FORMAT = "%Y-%m-%dT%H:%M:%SZ"  # utc_stamp's format, read as UTC
-#: `Phase: PARKED` is #104's value, read here ahead of it.
+#: `Phase: PARKED`, whole value, any case, as `phase_is_parked` reads it (#104 design D3): a run recording it holds
+#: no follow here (`_phase_is_parked`), while a Stop gate releases it only as a parked fleet leg its live keeper owns
+#: (`owned_parked_leg`).
 PARKED_PHASES = frozenset({"PARKED"})
 #: The longest a working run goes without writing is a queued PR's `wait-landed`, which the loop gate's brake
 #: bounds with "Not landed after 3 hours".
@@ -1527,7 +1642,8 @@ def _mtime(path: Path) -> Optional[float]:
 
 
 def _heartbeat_time(value: object) -> Optional[float]:
-    """A registry `last_heartbeat` as seconds since the epoch, read as UTC; None when absent or unparseable."""
+    """A `HEARTBEAT_FORMAT` stamp — a registry `last_heartbeat`, a fleet heartbeat's `beat_at` — as seconds since
+    the epoch, read as UTC; None when absent or unparseable."""
     if not isinstance(value, str):
         return None
     try:
@@ -1543,7 +1659,7 @@ def _newest_within_window(signs: Iterable[Optional[float]], now: float) -> bool:
 
 
 def _phase_is_parked(fields: Dict[str, str]) -> bool:
-    return fields.get(STATE_PHASE, "").strip().upper() in PARKED_PHASES
+    return phase_is_parked(value=fields.get(STATE_PHASE, ""))
 
 
 def _fields_released(fields: Dict[str, str]) -> bool:

@@ -1,0 +1,1279 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_hook_state_lib.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 235 items
+
+src\hooks\tests\test_hook_state_lib.py ................................. [ 14%]
+.......................................................F......FFFFFFFFFF [ 44%]
+FFFFFFF............FFF.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 75%]
+FFFFFFFFFFFFFFFFFFFFFFFFF...F...FFFFFFFF....FFFFFFFFFF.FF.               [100%]
+
+================================== FAILURES ===================================
+__________ test_mode_is_fleet_reads_every_spelling_of_the_fleet_mode __________
+src\hooks\tests\test_hook_state_lib.py:1011: in test_mode_is_fleet_reads_every_spelling_of_the_fleet_mode
+    assert refused == [], f"spellings of the fleet mode that mode_is_fleet refuses: {refused}"
+E   AssertionError: spellings of the fleet mode that mode_is_fleet refuses: ['single_issue_fleet', '  single_issue_fleet', 'single_issue_fleet\t', ' \tsingle_issue_fleet  ', 'single_issue-fleet', '  single_issue-fleet', 'single_issue-fleet\t', ' \tsingle_issue-fleet  ', 'single-issue_fleet', '  single-issue_fleet', 'single-issue_fleet\t', ' \tsingle-issue_fleet  ', 'single-issue-fleet', '  single-issue-fleet', 'single-issue-fleet\t', ' \tsingle-issue-fleet  ', 'SINGLE_ISSUE_FLEET', '  SINGLE_ISSUE_FLEET', 'SINGLE_ISSUE_FLEET\t', ' \tSINGLE_ISSUE_FLEET  ', 'SINGLE_ISSUE-FLEET', '  SINGLE_ISSUE-FLEET', 'SINGLE_ISSUE-FLEET\t', ' \tSINGLE_ISSUE-FLEET  ', 'SINGLE-ISSUE_FLEET', '  SINGLE-ISSUE_FLEET', 'SINGLE-ISSUE_FLEET\t', ' \tSINGLE-ISSUE_FLEET  ', 'SINGLE-ISSUE-FLEET', '  SINGLE-ISSUE-FLEET', 'SINGLE-ISSUE-FLEET\t', ' \tSINGLE-ISSUE-FLEET  ', 'SiNgLe_iSsUe_fLeEt', '  SiNgLe_iSsUe_fLeEt', 'SiNgLe_iSsUe_fLeEt\t', ' \tSiNgLe_iSsUe_fLeEt  ', 'SiNgLe_iSsUe-fLeEt', '  SiNgLe_iSsUe-fLeEt', 'SiNgLe_iSsUe-fLeEt\t', ' \tSiNgLe_iSsUe-fLeEt  ', 'SiNgLe-iSsUe_fLeEt', '  SiNgLe-iSsUe_fLeEt', 'SiNgLe-iSsUe_fLeEt\t', ' \tSiNgLe-iSsUe_fLeEt  ', 'SiNgLe-iSsUe-fLeEt', '  SiNgLe-iSsUe-fLeEt', 'SiNgLe-iSsUe-fLeEt\t', ' \tSiNgLe-iSsUe-fLeEt  ']
+E   assert ['single_issu...e-fleet', ...] == []
+E     
+E     Left contains 48 more items, first extra item: 'single_issue_fleet'
+E     Use -v to get more diff
+______________ test_parked_on_is_valid_accepts_the_six_forms[ci] ______________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='ci 12')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+___________ test_parked_on_is_valid_accepts_the_six_forms[ci-upper] ___________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='CI 12')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+___________ test_parked_on_is_valid_accepts_the_six_forms[ci-wide] ____________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='ci   12')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+____________ test_parked_on_is_valid_accepts_the_six_forms[ci-tab] ____________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='Ci\t12')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+________ test_parked_on_is_valid_accepts_the_six_forms[ci-long-number] ________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='ci 123456')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+__________ test_parked_on_is_valid_accepts_the_six_forms[ci-padded] ___________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='  ci 12  ')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+____________ test_parked_on_is_valid_accepts_the_six_forms[trunk] _____________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='trunk 7')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+_______ test_parked_on_is_valid_accepts_the_six_forms[trunk-upper-wide] _______
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='TRUNK  7')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+___________ test_parked_on_is_valid_accepts_the_six_forms[landing] ____________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='landing #7')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+________ test_parked_on_is_valid_accepts_the_six_forms[landing-title] _________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='Landing #7')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+__ test_parked_on_is_valid_accepts_the_six_forms[landing-upper-mixed-space] ___
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='LANDING \t #7')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+___________ test_parked_on_is_valid_accepts_the_six_forms[approval] ___________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='approval #3')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+_____ test_parked_on_is_valid_accepts_the_six_forms[approval-upper-wide] ______
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='APPROVAL   #30')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+____________ test_parked_on_is_valid_accepts_the_six_forms[answer] ____________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='answer')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+_________ test_parked_on_is_valid_accepts_the_six_forms[answer-title] _________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='Answer')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+_________ test_parked_on_is_valid_accepts_the_six_forms[drain-padded] _________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value=' drain ')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+_________ test_parked_on_is_valid_accepts_the_six_forms[drain-upper] __________
+src\hooks\tests\test_hook_state_lib.py:1050: in test_parked_on_is_valid_accepts_the_six_forms
+    assert lib.parked_on_is_valid(value=value) is True
+E   AssertionError: assert False is True
+E    +  where False = <function parked_on_is_valid at 0x000002249A7B0A90>(value='DRAIN')
+E    +    where <function parked_on_is_valid at 0x000002249A7B0A90> = lib.parked_on_is_valid
+_ test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree[PARKED] _
+src\hooks\tests\test_hook_state_lib.py:1091: in test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree
+    assert lib.phase_is_parked(value=phase) is expected
+E   AssertionError: assert False is True
+E    +  where False = <function phase_is_parked at 0x000002249A7B0510>(value='PARKED')
+E    +    where <function phase_is_parked at 0x000002249A7B0510> = lib.phase_is_parked
+_ test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree[padded-lower] _
+src\hooks\tests\test_hook_state_lib.py:1091: in test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree
+    assert lib.phase_is_parked(value=phase) is expected
+E   AssertionError: assert False is True
+E    +  where False = <function phase_is_parked at 0x000002249A7B0510>(value=' parked ')
+E    +    where <function phase_is_parked at 0x000002249A7B0510> = lib.phase_is_parked
+_ test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree[Parked] _
+src\hooks\tests\test_hook_state_lib.py:1091: in test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree
+    assert lib.phase_is_parked(value=phase) is expected
+E   AssertionError: assert False is True
+E    +  where False = <function phase_is_parked at 0x000002249A7B0510>(value='Parked')
+E    +    where <function phase_is_parked at 0x000002249A7B0510> = lib.phase_is_parked
+__ test_fleet_ownership_answers_the_first_check_that_fails[1-host-root-none] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no host root')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no host root'
+E       - no host root
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[1-before-every-later-check] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no host root')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no host root'
+E       - no host root
+E     Use -v to get more diff
+___ test_fleet_ownership_answers_the_first_check_that_fails[2-project-none] ___
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no project'
+E       - no project
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[2-before-the-session] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no project'
+E       - no project
+E     Use -v to get more diff
+__ test_fleet_ownership_answers_the_first_check_that_fails[3-session-empty] ___
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[3-traversal] _____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[3-separator] _____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+___ test_fleet_ownership_answers_the_first_check_that_fails[3-leading-dot] ____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+___ test_fleet_ownership_answers_the_first_check_that_fails[3-abc-newline] ____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+__ test_fleet_ownership_answers_the_first_check_that_fails[3-own-id-newline] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[3-before-the-record] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...='no session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no session'
+E       - no session
+E     Use -v to get more diff
+__ test_fleet_ownership_answers_the_first_check_that_fails[4-record-absent] ___
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...n='no record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no record'
+E       - no record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[4-only-another-session-s-record] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...n='no record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no record'
+E       - no record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[4-host-root-absent] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...n='no record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no record'
+E       - no record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[4-record-a-directory] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...n='no record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no record'
+E       - no record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[4-before-the-heartbeat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...n='no record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no record'
+E       - no record
+E     Use -v to get more diff
+_____ test_fleet_ownership_answers_the_first_check_that_fails[5-not-json] _____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[5-empty-file] ____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[5-json-array] ____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+___ test_fleet_ownership_answers_the_first_check_that_fails[5-json-string] ____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[5-json-null] _____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-nested-past-the-recursion-limit] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[5-not-utf-8] _____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-session-id-missing] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-project-missing] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-keeper-id-missing] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-session-id-empty] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+__ test_fleet_ownership_answers_the_first_check_that_fails[5-project-empty] ___
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-keeper-id-empty] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-session-id-not-a-string] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-project-not-a-string] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-keeper-id-not-a-string] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[5-before-the-heartbeat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ormed record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'malformed record'
+E       - malformed record
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[6-another-session] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other session'
+E       - other session
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[6-own-id-in-another-case] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other session'
+E       - other session
+E     Use -v to get more diff
+__ test_fleet_ownership_answers_the_first_check_that_fails[6-own-id-padded] ___
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other session'
+E       - other session
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[6-before-the-project] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther session')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other session'
+E       - other session
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[7-relative-project] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other project'
+E       - other project
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[7-another-directory] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other project'
+E       - other project
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[7-absolute-project-holding-a-nul] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other project'
+E       - other project
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[7-before-the-heartbeat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other project'
+E       - other project
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-heartbeat-absent] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_____ test_fleet_ownership_answers_the_first_check_that_fails[8-not-json] _____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+____ test_fleet_ownership_answers_the_first_check_that_fails[8-json-array] ____
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-heartbeat-a-directory] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-keeper-id-missing] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-keeper-id-empty] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-keeper-id-not-a-string] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-missing] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-unparseable] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-another-format] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-not-a-string] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[9-past-the-bound-before-the-beat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...le heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'stale heartbeat'
+E       - stale heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[9-past-the-bound-after-the-beat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...le heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'stale heartbeat'
+E       - stale heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[9-before-the-keeper] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...le heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'stale heartbeat'
+E       - stale heartbeat
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[10-another-keeper] __
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...other keeper')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other keeper'
+E       - other keeper
+E     Use -v to get more diff
+_ test_fleet_ownership_answers_the_first_check_that_fails[10-own-keeper-in-another-case] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...other keeper')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other keeper'
+E       - other keeper
+E     Use -v to get more diff
+_______ test_fleet_ownership_answers_the_first_check_that_fails[owned] ________
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...eason='owned')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: False != True
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_fleet_ownership_answers_the_first_check_that_fails[owned-at-the-bound-before-the-beat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...eason='owned')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: False != True
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_fleet_ownership_answers_the_first_check_that_fails[owned-at-the-bound-after-the-beat] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...eason='owned')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: False != True
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_fleet_ownership_answers_the_first_check_that_fails[owned-project-spelled-through-its-parent] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...eason='owned')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: False != True
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_fleet_ownership_answers_the_first_check_that_fails[owned-other-fields-ignored] _
+src\hooks\tests\test_hook_state_lib.py:1372: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...eason='owned')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: False != True
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_relative_project_is_another_project_where_it_resolves_to_the_project _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests\test_hook_state_lib.py:1384: in test_a_relative_project_is_another_project_where_it_resolves_to_the_project
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_OTHER_PROJECT)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other project'
+E       - other project
+E     Use -v to get more diff
+______________ test_a_project_resolve_refuses_is_another_project ______________
+src\hooks\tests\test_hook_state_lib.py:1400: in test_a_project_resolve_refuses_is_another_project
+    assert answer == _refused(reason=lib.OWNERSHIP_OTHER_PROJECT)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...ther project')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'other project'
+E       - other project
+E     Use -v to get more diff
+_______________ test_a_host_root_is_file_refuses_has_no_record ________________
+src\hooks\tests\test_hook_state_lib.py:1428: in test_a_host_root_is_file_refuses_has_no_record
+    assert answer == _refused(reason=lib.OWNERSHIP_NO_RECORD)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...n='no record')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no record'
+E       - no record
+E     Use -v to get more diff
+______________ test_a_heartbeat_is_file_refuses_is_no_heartbeat _______________
+src\hooks\tests\test_hook_state_lib.py:1442: in test_a_heartbeat_is_file_refuses_is_no_heartbeat
+    assert answer == _refused(reason=lib.OWNERSHIP_NO_HEARTBEAT)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...no heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'no heartbeat'
+E       - no heartbeat
+E     Use -v to get more diff
+__________ test_fleet_ownership_reads_the_clock_when_no_now_is_given __________
+src\hooks\tests\test_hook_state_lib.py:1448: in test_fleet_ownership_reads_the_clock_when_no_now_is_given
+    assert fleet.ownership() == _owned()
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...eason='owned')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: False != True
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+____ test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given[ancient] ____
+src\hooks\tests\test_hook_state_lib.py:1458: in test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_STALE)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...le heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'stale heartbeat'
+E       - stale heartbeat
+E     Use -v to get more diff
+____ test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given[future] _____
+src\hooks\tests\test_hook_state_lib.py:1458: in test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_STALE)
+E   AssertionError: assert FleetOwnershi...se, reason='') == FleetOwnershi...le heartbeat')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     ['reason']
+E     
+E     Drill down into differing attribute reason:
+E       reason: '' != 'stale heartbeat'
+E       - stale heartbeat
+E     Use -v to get more diff
+_____ test_owned_parked_leg_holds_for_a_parked_fleet_leg_its_keeper_owns ______
+src\hooks\tests\test_hook_state_lib.py:1505: in test_owned_parked_leg_holds_for_a_parked_fleet_leg_its_keeper_owns
+    assert _owned_parked_leg(fleet=fleet, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI) is True
+E   AssertionError: assert False is True
+E    +  where False = _owned_parked_leg(fleet=<test_hook_state_lib.FleetHost object at 0x000002249ADB7CF0>, phase='PARKED', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1')
+__ test_owned_parked_leg_asks_the_ownership_check_once_the_field_tests_hold ___
+src\hooks\tests\test_hook_state_lib.py:1528: in test_owned_parked_leg_asks_the_ownership_check_once_the_field_tests_hold
+    assert _owned_parked_leg(fleet=fleet, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI) is True
+E   AssertionError: assert False is True
+E    +  where False = _owned_parked_leg(fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB71770>, phase='PARKED', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1')
+__________ test_release_kind_names_the_one_release_that_holds[idle] ___________
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'IDLE'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB73F70>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249AB73F70> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on0'))
+_____ test_release_kind_names_the_one_release_that_holds[idle-no-status] ______
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'IDLE'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB53E30>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249AB53E30> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on1'))
+_______ test_release_kind_names_the_one_release_that_holds[escalation] ________
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'ESCALATION'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB53B10>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249AB53B10> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on2'))
+_____ test_release_kind_names_the_one_release_that_holds[terminal-phase] ______
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'TERMINAL'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB53430>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249AB53430> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on3'))
+_____ test_release_kind_names_the_one_release_that_holds[terminal-status] _____
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'TERMINAL'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB536B0>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249AB536B0> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on4'))
+_________ test_release_kind_names_the_one_release_that_holds[handoff] _________
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'HANDOFF'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249AB71B30>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249AB71B30> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on5'))
+_ test_release_kind_names_the_one_release_that_holds[handoff-in-the-fleet-mode] _
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'HANDOFF'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF0190>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249ABF0190> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on6'))
+_________ test_release_kind_names_the_one_release_that_holds[parked] __________
+src\hooks\tests\test_hook_state_lib.py:1715: in test_release_kind_names_the_one_release_that_holds
+    assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
+E   AssertionError: assert None == 'PARKED'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF0730>)
+E    +    where <test_hook_state_lib.FleetHost object at 0x000002249ABF0730> = FleetHost(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36945/test_release_kind_names_the_on7'))
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-escalation] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'IDLE'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF0D70>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-terminal] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'IDLE'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF0F50>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-handoff] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'IDLE'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF11D0>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-parked] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'IDLE'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF13B0>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[escalation-over-terminal] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'ESCALATION'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF16D0>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[escalation-over-handoff] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'ESCALATION'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF1BD0>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[escalation-over-parked] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'ESCALATION'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF1EF0>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[terminal-over-handoff] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'TERMINAL'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF20D0>)
+_ test_release_kind_answers_the_earlier_of_two_kinds_that_hold[terminal-over-parked] _
+src\hooks\tests\test_hook_state_lib.py:1725: in test_release_kind_answers_the_earlier_of_two_kinds_that_hold
+    assert _kind_with_fleet(fields=both, fleet=fleet) == earlier
+E   AssertionError: assert None == 'TERMINAL'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF2170>)
+_ test_release_kind_names_no_parked_release_without_a_record_or_the_fleet_arguments _
+src\hooks\tests\test_hook_state_lib.py:1733: in test_release_kind_names_no_parked_release_without_a_record_or_the_fleet_arguments
+    assert _kind_with_fleet(fields=PARKED_LEG, fleet=fleet) == lib.RELEASE_PARKED
+E   AssertionError: assert None == 'PARKED'
+E    +  where None = _kind_with_fleet(fields=RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), fleet=<test_hook_state_lib.FleetHost object at 0x000002249ABF2490>)
+E    +  and   'PARKED' = lib.RELEASE_PARKED
+__________ test_p_ub2_an_owned_record_adds_only_the_owned_parked_leg __________
+src\hooks\tests\test_hook_state_lib.py:1790: in test_p_ub2_an_owned_record_adds_only_the_owned_parked_leg
+    assert differing == [], f"run_is_released with an owned record differs from the oracle for {differing}"
+E   AssertionError: run_is_released with an owned record differs from the oracle for [RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1')]
+E   assert [RunFields(st...ed_on='ci 1')] == []
+E     
+E     Left contains 2 more items, first extra item: RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1')
+E     Use -v to get more diff
+____ test_p_ub2_release_kind_names_a_release_exactly_when_run_is_released _____
+src\hooks\tests\test_hook_state_lib.py:1808: in test_p_ub2_release_kind_names_a_release_exactly_when_run_is_released
+    assert without == [], f"release_kind and run_is_released disagree without the fleet arguments for {without}"
+E   AssertionError: release_kind and run_is_released disagree without the fleet arguments for [RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='none', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='none', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='none', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='none', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='none', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='NOT_STARTED', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='none', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='IN_PROGRESS', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='none', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='none', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='none', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='none', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='none', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='none', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='COMPLETED', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='DONE', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='none', mode='', parked_on='none'), RunFields(status='', phase='DONE', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='none', mode='unset', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting', mode='', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='', phase='DONE', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='none', mode='unset', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='', phase='HANDED_OFF', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='none', mode='', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='none', mode='unset', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='', phase='QUEUED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='none', mode='', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='none', mode='unset', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='', phase='PARKED', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='FIX', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='FIX', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='none', mode='', parked_on='none'), RunFields(status='', phase='FIX', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='none', mode='unset', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting', mode='', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='', phase='FIX', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none'), RunFields(status='', phase='', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='', awaiting='none', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='', awaiting='none', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='', awaiting='none', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='', awaiting='none', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='', awaiting='none', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='', awaiting='none', mode='', parked_on='ci 1'), RunFields(status='', phase='', awaiting='none', mode='', parked_on='none'), RunFields(status='', phase='', awaiting='none', mode='unset', parked_on='ci 1'), RunFields(status='', phase='', awaiting='none', mode='unset', parked_on='none'), RunFields(status='', phase='', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='', awaiting='waiting', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='', awaiting='waiting', mode='', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting', mode='', parked_on='none'), RunFields(status='', phase='', awaiting='waiting', mode='unset', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting', mode='unset', parked_on='none'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE', parked_on='none'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_FLEET', parked_on='none'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='SINGLE_ISSUE_574', parked_on='none'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='ISSUE_LOOP', parked_on='none'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='', parked_on='none'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='ci 1'), RunFields(status='', phase='', awaiting='waiting on the production credential for the smoke test', mode='unset', parked_on='none')]
+E   assert [RunFields(st...='none'), ...] == []
+E     
+E     Left contains 756 more items, first extra item: RunFields(status='NOT_STARTED', phase='DONE', awaiting='none', mode='SINGLE_ISSUE', parked_on='ci 1')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_state_lib.py::test_mode_is_fleet_reads_every_spelling_of_the_fleet_mode
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[ci]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[ci-upper]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[ci-wide]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[ci-tab]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[ci-long-number]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[ci-padded]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[trunk]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[trunk-upper-wide]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[landing]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[landing-title]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[landing-upper-mixed-space]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[approval]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[approval-upper-wide]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[answer]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[answer-title]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[drain-padded]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_parked_on_is_valid_accepts_the_six_forms[drain-upper]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree[PARKED]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree[padded-lower]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_phase_is_parked_and_the_parked_test_of_live_unparked_runs_agree[Parked]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[1-host-root-none]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[1-before-every-later-check]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[2-project-none]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[2-before-the-session]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-session-empty]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-traversal]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-separator]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-leading-dot]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-abc-newline]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-own-id-newline]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[3-before-the-record]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[4-record-absent]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[4-only-another-session-s-record]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[4-host-root-absent]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[4-record-a-directory]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[4-before-the-heartbeat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-not-json]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-empty-file]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-json-array]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-json-string]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-json-null]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-nested-past-the-recursion-limit]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-not-utf-8]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-session-id-missing]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-project-missing]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-keeper-id-missing]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-session-id-empty]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-project-empty]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-keeper-id-empty]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-session-id-not-a-string]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-project-not-a-string]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-keeper-id-not-a-string]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[5-before-the-heartbeat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[6-another-session]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[6-own-id-in-another-case]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[6-own-id-padded]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[6-before-the-project]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[7-relative-project]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[7-another-directory]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[7-absolute-project-holding-a-nul]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[7-before-the-heartbeat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-heartbeat-absent]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-not-json]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-json-array]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-heartbeat-a-directory]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-keeper-id-missing]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-keeper-id-empty]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-keeper-id-not-a-string]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-missing]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-unparseable]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-another-format]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[8-beat-at-not-a-string]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[9-past-the-bound-before-the-beat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[9-past-the-bound-after-the-beat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[9-before-the-keeper]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[10-another-keeper]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[10-own-keeper-in-another-case]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[owned]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[owned-at-the-bound-before-the-beat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[owned-at-the-bound-after-the-beat]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[owned-project-spelled-through-its-parent]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[owned-other-fields-ignored]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_relative_project_is_another_project_where_it_resolves_to_the_project
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_project_resolve_refuses_is_another_project
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_host_root_is_file_refuses_has_no_record
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_heartbeat_is_file_refuses_is_no_heartbeat
+FAILED src\hooks\tests\test_hook_state_lib.py::test_fleet_ownership_reads_the_clock_when_no_now_is_given
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given[ancient]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given[future]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_owned_parked_leg_holds_for_a_parked_fleet_leg_its_keeper_owns
+FAILED src\hooks\tests\test_hook_state_lib.py::test_owned_parked_leg_asks_the_ownership_check_once_the_field_tests_hold
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[idle]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[idle-no-status]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[escalation]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[terminal-phase]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[terminal-status]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[handoff]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[handoff-in-the-fleet-mode]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_the_one_release_that_holds[parked]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-escalation]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-terminal]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-handoff]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[idle-over-parked]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[escalation-over-terminal]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[escalation-over-handoff]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[escalation-over-parked]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[terminal-over-handoff]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_answers_the_earlier_of_two_kinds_that_hold[terminal-over-parked]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_release_kind_names_no_parked_release_without_a_record_or_the_fleet_arguments
+FAILED src\hooks\tests\test_hook_state_lib.py::test_p_ub2_an_owned_record_adds_only_the_owned_parked_leg
+FAILED src\hooks\tests\test_hook_state_lib.py::test_p_ub2_release_kind_names_a_release_exactly_when_run_is_released
+====================== 112 failed, 123 passed in 23.58s =======================
+exit=1

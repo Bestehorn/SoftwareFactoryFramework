@@ -63,7 +63,7 @@ Every wave:
 
 ## Wave 2 — the ownership check, the PARKED rule and §5 (D2, D3, D4, D8)
 
-- [ ] 2.1 TEST: the hooklib-unit rows for `mode_is_fleet` (the exhaustive product); the `parked_on_is_valid` table;
+- [x] 2.1 TEST: the hooklib-unit rows for `mode_is_fleet` (the exhaustive product); the `parked_on_is_valid` table;
   `fleet_ownership`, one seeded host root per D2 row, with the newline id, the NUL `project`, `pathlib.Path.resolve`
   raising `ValueError`, `Path.is_file` raising `PermissionError` and check 9 at and past the bound either way;
   `FLEET_HEARTBEAT_STALE_SECONDS` equals `2 * FLEET_TICK_DEADLINE_SECONDS`; `release_kind` precedence; P-UB2 in
@@ -71,15 +71,15 @@ Every wave:
   `test_framework_follow.py` and `test_framework_follow_e2e.py` in the green run. — Files:
   `src/hooks/tests/test_hook_state_lib.py` — Validates: AC-1.6, AC-2.2, AC-2.3, AC-5.1, AC-5.2, AC-5.3, AC-5.4, UB-2,
   UB-3, UB-6, UB-7
-- [ ] 2.2 TEST: `test/test_run_identity_parked.py` (new), the Contract text rows, hooklib loaded by path as
+- [x] 2.2 TEST: `test/test_run_identity_parked.py` (new), the Contract text rows, hooklib loaded by path as
   `test/test_framework_root_agreement.py` `load_hooklib` does. — Files: `test/test_run_identity_parked.py` —
   Validates: AC-4.1, AC-4.2, AC-4.3
-- [ ] 2.3 IMPL: D2's `fleet_ownership`, its ten checks in order, never raising; D3's `mode_is_fleet`,
+- [x] 2.3 IMPL: D2's `fleet_ownership`, its ten checks in order, never raising; D3's `mode_is_fleet`,
   `parked_on_is_valid`, `phase_is_parked` (`_phase_is_parked` delegating to it, the `PARKED_PHASES` comment
   restated) and `owned_parked_leg`, the ownership check only after the three field tests; D4's `release_kind` and
   `run_is_released` as its boolean; `_fields_released` unchanged. — Files: `src/hooks/hooklib.py` — Validates:
   AC-1.6, AC-2.2, AC-2.3, AC-5.1, AC-5.2, AC-5.3, AC-5.4, UB-2, UB-3, UB-6, UB-7
-- [ ] 2.4 IMPL: D8 in §5: the `Phase` PARKED row and the `PARKED_ON` row after the HANDED_OFF row, "Six
+- [x] 2.4 IMPL: D8 in §5: the `Phase` PARKED row and the `PARKED_ON` row after the HANDED_OFF row, "Six
   consequences" made "Seven" with the new consequence, the HANDED_OFF row's `QUEUED` clause kept. — Files:
   `clients/claude/docs/run-identity.md` — Validates: AC-4.1, AC-4.2, AC-4.3
 
