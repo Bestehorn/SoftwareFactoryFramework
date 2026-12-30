@@ -119,3 +119,27 @@
 **Alternatives considered:** putting it in `hooklib`.
 **Evidence:** design.md, the interpreter section; issue 209 comment 8223423651 (Q001).
 **Artifacts touched:** design.md
+
+## DL-016 — 2026-12-30T15:16:49Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Fix R-A1 by letting `test/test_layout.py` `resolves` accept a token that is a source value of `config/toolchain.json` `files`, not by a `git cat-file` lookup in the pinned release.
+**Driver:** review/spec-review/iteration-01.md#A1 and review/test-architect/iteration-01.md#A1 proposed the two forms
+**Alternatives considered:** test-architect A1, three named files resolved against `.claude/FRAMEWORK_COMMIT` with `git cat-file -e`: a git call per token and a hard-coded file list
+**Evidence:** config/toolchain.json `files` maps `scripts/setup-hooks.sh` to `templates/setup-hooks.sh.template`; test/test_layout.py `toolchain_files`, `resolves`
+**Artifacts touched:** review/review-latest.md
+
+## DL-017 — 2026-12-30T15:16:49Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The session-start gate allows silently when the project directory is not the top level of its work tree (R-C9), and best-practice C1 is raised to B and merged into R-B2. DL-004's citation of UB-2 for the relative `.githooks` value should read UB-6.
+**Driver:** review/spec-review/iteration-01.md#C1, review/devops/iteration-01.md#C3 and #B2, review/spec-review/iteration-01.md#D1
+**Alternatives considered:** devops C3 restating only UB-11's parenthetical, which leaves the gate printing a failure line for `hooks.py selftest` under the scoped temp
+**Evidence:** src/hooks/gate_scoped_temp.py points the temp directory inside the tree; requirements.md UB-6 and UB-11
+**Artifacts touched:** review/review-latest.md
+
+## DL-018 — 2026-12-30T15:24:04Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The Python hooks live in `templates/githooks/` under `file-organization.md` rule 2 (git hooks shipped verbatim) although rule 3 keeps Python out of `templates/`; the rule-3 wording is a findings-ledger row.
+**Driver:** review/standards/iteration-01.md#S-C1; AC-3.1
+**Alternatives considered:** moving the hook sources under `src/payload/` with a `.py` suffix, which changes the installed `.githooks/` names git looks for
+**Evidence:** test/test_layout.py `test_python_lives_only_in_src_test_and_scripts`; docs/findings-ledger.md row "file-organization.md"
+**Artifacts touched:** design.md § Deviations flagged, docs/findings-ledger.md

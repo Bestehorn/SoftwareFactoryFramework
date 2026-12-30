@@ -152,11 +152,12 @@ running the tracked hooks, so that the removal of the bash files rests on a run 
   root's venv, which is the main checkout's venv unless a record names another root.
 - **UB-7** The tracked hooks SHALL CONTINUE TO ship executable: the `layout.json` row `templates/githooks/` →
   `.githooks/` keeps `"executable": true`, and the setup prompts commit them with an executable index mode (Part 2.2).
-  The setup step SHALL CONTINUE TO set their executable bit on a POSIX file system.
+  The setup step SHALL CONTINUE TO set their executable bit on a POSIX file system, except when the session-start gate
+  runs it (AC-2.2).
 - **UB-8** The setup step SHALL CONTINUE TO exit non-zero, naming the path, when the working tree holds no
-  `.githooks`. When `.secrets.baseline` is missing and `.pre-commit-config.yaml` names `detect-secrets`, it SHALL
-  CONTINUE TO note that the baseline is missing. When a system `core.hooksPath` is set, it SHALL CONTINUE TO note the
-  value it overrides.
+  `.githooks`. When `.secrets.baseline` is missing and `.pre-commit-config.yaml` names `detect-secrets`, its command
+  line SHALL CONTINUE TO note that the baseline is missing. When a system `core.hooksPath` is set, its command line
+  SHALL CONTINUE TO note the value it overrides.
 - **UB-9** `src/hooks/gate_tdd.py` `run` SHALL CONTINUE TO refuse an agent's `git config core.hooksPath` writes (set
   or unset) and a `-c core.hooksPath=` option on commit and push, as `src/hooks/tests/test_bypass_spellings.py` pins.
   It SHALL CONTINUE TO allow the command that runs the setup step.
@@ -164,8 +165,9 @@ running the tracked hooks, so that the removal of the bash files rests on a run 
   `core.hooksPath` untouched at every scope, and the gate SHALL print nothing about the hooks (DL-003). The Rule 8 row
   "Part 2.3: `core.hooksPath` | skipped: #179" in `prompts/setup-claude.txt` SHALL CONTINUE TO hold, as
   `test/test_install_mode_texts.py` pins.
-- **UB-11** In a directory that is not a git working tree (`hooks.py selftest` runs gates in one), the session-start
-  gate SHALL CONTINUE TO write nothing and print nothing about the hooks. It SHALL CONTINUE TO never block or fail a
+- **UB-11** In a directory that is not the top level of a git working tree, including one outside git
+  (`hooks.py selftest` runs gates in one), the session-start gate SHALL CONTINUE TO write nothing and print nothing
+  about the hooks. It SHALL CONTINUE TO never block or fail a
   session start.
 - **UB-12** `framework_install.py plan` and `install --plan-only` SHALL CONTINUE TO write nothing, git config
   included.
