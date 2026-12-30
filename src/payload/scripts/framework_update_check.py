@@ -21,6 +21,14 @@ THE CALL CONTRACT
   Command: python scripts/framework_update_check.py (python3 on a host without python), with the project root as the
   working directory and no argument.
 
+  The framework root (issue #182): where the git common directory of the project root's clone holds a root record,
+  framework-root.json, naming a usable framework root, the check and record-source act on that root's own clone, which
+  framework_settings.framework_roots resolves once per run. The settings, the installed tag, every git command and the
+  three files below are then the framework root's; of the project only the git files that lead to the record and the
+  record itself are read, and nothing is written there. A record that names no usable root exits 1 before any process
+  starts, its message naming the record and the path it holds, where it holds one. With no record, the clone is the
+  project root's.
+
   Exit status:
     0   EXIT_CURRENT         current: the newest tag is not newer than the installed tag
     10  EXIT_AVAILABLE       available <tag>: the update steps (#93) may run
@@ -901,14 +909,18 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """The check with no argument, or `record-source --framework <path>`, from the working directory, the project root.
-    A refused setting or a failure is logged one detail per line, with no traceback, and exits `EXIT_ERROR`; a usage
-    error exits `EXIT_USAGE` (argparse's own exit)."""
+    """The check with no argument, or `record-source --framework <path>`, on the framework root of the working
+    directory, the project root, which `framework_settings.framework_roots` resolves once after the arguments parse:
+    the root a usable root record names (issue #182, design D9), else the working directory. A refused setting, a root
+    record that names no usable root, or a failure is logged one detail per line, with no traceback, and exits
+    `EXIT_ERROR`; a usage error exits `EXIT_USAGE` (argparse's own exit)."""
     arguments = _parser().parse_args(args=None if argv is None else list(argv))
+    working = Path.cwd()
     try:
+        roots = framework_settings.framework_roots(start=working, default=working)
         if arguments.command == CMD_RECORD_SOURCE:
-            return record_source(root=Path.cwd(), framework=Path(arguments.framework))
-        return run_check(root=Path.cwd(), now=datetime.now(tz=timezone.utc), host_name=socket.gethostname())
+            return record_source(root=roots.framework, framework=Path(arguments.framework))
+        return run_check(root=roots.framework, now=datetime.now(tz=timezone.utc), host_name=socket.gethostname())
     except (framework_settings.SettingsError, UpdateCheckError) as error:
         for detail in error.details:
             logger.error("%s", detail)

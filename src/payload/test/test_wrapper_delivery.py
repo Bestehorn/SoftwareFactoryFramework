@@ -18,6 +18,13 @@ and the settings it reads before the hand-off: ``dequeue-pr 77 --reason-file <pa
 ``dequeue 77 --reason-file <path>``, the steward reading the file, so the reason's text never crosses a shell; a GitHub
 ``dequeue-pr`` given neither ``--reason`` nor ``--reason-file`` is a usage error, and GitLab hands any argv unchanged.
 
+Issue #182's rows (its AC-2.1, AC-2.2, AC-3.1 and AC-4.2; its design D1, D3, D7 and D8) run each wrapper's ``main`` in a
+target whose ``.git`` holds the root record in the ``json.dumps`` form of that design's D1 (``write_root_record``),
+naming a framework root beside it (``enter_configured_target``): the steward run is ``<root>/scripts/merge_steward.py``
+with the target as its working directory, the queue's host is the root's ``delivery.host``, a record naming a missing
+directory refuses the verb (GitHub 2, GitLab 1) naming the record and that directory, and ``run_main`` given
+``roots_calls`` counts ``main``'s calls of ``framework_settings.framework_roots`` (``count_framework_roots``).
+
 Run: ``python scripts/run_tests.py test/test_wrapper_delivery.py`` (no network; the steward is not executed).
 """
 
@@ -29,7 +36,7 @@ import logging
 import subprocess
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 import pytest
 
@@ -83,6 +90,25 @@ FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 GITLAB_HOSTNAME = "gitlab.example.invalid"
 GITLAB_PROJECT_ID = "example/sff-test-delivery"
+
+# Issue #182 (design D1, D3, D7): the root record in a checkout's git directory, which no `commondir` file points
+# elsewhere, so it is the git common directory; its one member; the directories each row builds under `tmp_path`; the
+# steward script under the framework root; and each wrapper's refusal exit for a root record that names no usable root.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+RECORD_ENCODING = "utf-8"
+TARGET_NAME = "target"
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+STEWARD_SCRIPT_PATH = Path("scripts") / "merge_steward.py"
+STEWARD_ENQUEUE = "enqueue"
+KWARG_CWD = "cwd"
+ROOT_REFUSED_EXIT = {HOST_GITHUB: 2, HOST_GITLAB: 1}  # GitHubAPIError's EXIT_REFUSED, GitLabAPIError's EXIT_API_ERROR
+#: The settings accessor each wrapper imports, and the resolver every listed script calls once (design D3).
+ACCESSOR_ATTRIBUTE = "framework_settings"
+ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the settings accessor has no framework_roots (issue #182, design D3)"
 
 #: The delivery verbs, their arguments and the steward verb each one runs.
 DELIVERY_VERB_CASES = [
@@ -312,27 +338,90 @@ def test_a_settings_error_refuses_the_delivery_verb_cleanly(
     assert tracebacks == [], f"records logged with a traceback: {tracebacks}"
 
 
-def run_main(*, wrapper: ModuleType, argv: Sequence[str]) -> Any:
+def count_framework_roots(*, wrapper: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]) -> None:
+    """Wrap the ``framework_roots`` of the settings accessor ``wrapper`` imports in a counting stand-in for the rest of
+    the test: each call's keyword arguments are appended to ``calls`` and the real function answers (issue #182,
+    AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails on that assertion
+    and is never patched."""
+    accessor = getattr(wrapper, ACCESSOR_ATTRIBUTE, None)
+    assert isinstance(accessor, ModuleType), f"{wrapper.__file__} imports no {ACCESSOR_ATTRIBUTE}"
+    assert hasattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=ATTRIBUTE_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def run_main(
+    *,
+    wrapper: ModuleType,
+    argv: Sequence[str],
+    monkeypatch: Optional[pytest.MonkeyPatch] = None,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
+) -> Any:
     """``wrapper.main(argv=argv)``'s exit code: its return value, or the code of the ``SystemExit`` an argparse usage
-    error raises."""
+    error raises. Given ``roots_calls``, the accessor's ``framework_roots`` is first wrapped through ``monkeypatch`` in
+    the counting stand-in of ``count_framework_roots``, which appends each call to that list."""
+    if roots_calls is not None:
+        assert monkeypatch is not None, "counting framework_roots needs the test's monkeypatch"
+        count_framework_roots(wrapper=wrapper, monkeypatch=monkeypatch, calls=roots_calls)
     try:
         return wrapper.main(argv=list(argv))
     except SystemExit as exit_request:
         return exit_request.code
 
 
-def enter_wrapper_project(*, root: Path, host: str) -> None:
+def enter_wrapper_project(*, root: Path, host: str, delivery_host: Optional[str] = None) -> None:
     """What the wrapper of ``host`` reads in ``main`` before it hands a delivery verb to the steward, written under
-    ``root``: its token file, and ``config/framework.json`` naming ``host`` as ``delivery.host``; for GitHub a
-    ``.git/config`` whose ``origin`` names a GitHub repository, for GitLab the ``gitlab.hostname`` and
-    ``gitlab.project_id`` settings."""
-    settings: Dict[str, Any] = {NAMESPACE_DELIVERY: {FIELD_MERGE: MERGE_STEWARD, FIELD_HOST: host}}
+    ``root``: its token file, and ``config/framework.json`` naming ``delivery_host`` (``None``: ``host``) as
+    ``delivery.host``; for GitHub a ``.git/config`` whose ``origin`` names a GitHub repository, for GitLab the
+    ``gitlab.hostname`` and ``gitlab.project_id`` settings."""
+    queue_host = host if delivery_host is None else delivery_host
+    settings: Dict[str, Any] = {NAMESPACE_DELIVERY: {FIELD_MERGE: MERGE_STEWARD, FIELD_HOST: queue_host}}
     if host == HOST_GITHUB:
         write_text(root=root, relative=GIT_CONFIG_FILE, text=GIT_CONFIG_TEXT)
     else:
         settings[NAMESPACE_GITLAB] = {FIELD_HOSTNAME: GITLAB_HOSTNAME, FIELD_PROJECT_ID: GITLAB_PROJECT_ID}
     write_text(root=root, relative=FRAMEWORK_FILE, text=json.dumps(settings))
     write_text(root=root, relative=TOKEN_FILES[host], text=TOKEN)
+
+
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in ``target``'s ``.git``, holding ``value`` in the ``json.dumps``
+    form of that design's D1, as its D2 has the tests write it: the record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_bytes(data=json.dumps(obj={ROOT_MEMBER: value}).encode(encoding=RECORD_ENCODING))
+    return record
+
+
+def enter_configured_target(
+    *, base: Path, host: str, target_delivery_host: str, monkeypatch: pytest.MonkeyPatch
+) -> Tuple[Path, Path]:
+    """``base/framework-root`` holding what the ``host`` wrapper reads before the hand-off (``enter_wrapper_project``),
+    ``delivery.host`` ``host``; ``base/target`` holding the same with ``delivery.host`` ``target_delivery_host`` and a
+    root record naming the framework root, made the working directory: the target and the framework root."""
+    framework = base / FRAMEWORK_ROOT_NAME
+    enter_wrapper_project(root=framework, host=host)
+    target = base / TARGET_NAME
+    enter_wrapper_project(root=target, host=host, delivery_host=target_delivery_host)
+    write_root_record(target=target, value=framework.as_posix())
+    monkeypatch.chdir(target)
+    return target, framework
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message or an argument may name ``path``: as given and resolved, each in the platform's
+    and the ``/`` form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether ``text`` names ``path`` in one of its ``path_texts``."""
+    return any(form in text for form in path_texts(path=path))
 
 
 @pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
@@ -386,3 +475,108 @@ def test_dequeue_pr_given_neither_reason_option(
         assert command is not None, "the steward never ran"
         unparsed = [STEWARD_STDIN_OPTION, STEWARD_DEQUEUE, PR_NUMBER]
         assert command[2:] == unparsed, "the argv after the verb reaches the steward unparsed"
+
+
+# --- Issue #182: the framework root (AC-2.1, AC-2.2, AC-3.1, AC-4.2; design D1, D3, D7, D8) ------------------------
+
+
+@pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
+def test_a_configured_target_runs_the_framework_roots_steward(
+    path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #182 AC-2.1, AC-2.2 (design D7): from a target whose root record names a usable framework root, a
+    delivery verb through ``main`` runs ``<root>/scripts/merge_steward.py`` with the token on standard input and the
+    target as the steward's working directory, and returns the steward's exit code."""
+    wrapper = load(path=path)
+    host = host_of(path=path)
+    target, framework = enter_configured_target(
+        base=tmp_path, host=host, target_delivery_host=host, monkeypatch=monkeypatch
+    )
+    seen = capture(monkeypatch=monkeypatch, code=STEWARD_EXIT)
+
+    code = run_main(wrapper=wrapper, argv=[DELIVERY_VERB, *DELIVERY_ARGS])
+
+    assert code == STEWARD_EXIT, f"exit {code}: the steward did not run, or its exit code did not pass through"
+    command = seen.get(SEEN_COMMAND)
+    assert command is not None, "the steward never ran"
+    steward = framework / STEWARD_SCRIPT_PATH
+    assert command[1] in path_texts(path=steward), (
+        f"the steward run is {command[1]!r}, the working directory's, not the framework root's {steward}"
+    )
+    assert command[2:] == [STEWARD_STDIN_OPTION, STEWARD_ENQUEUE, *DELIVERY_ARGS]
+    assert TOKEN not in " ".join(command), "the token never reaches argv"
+    assert str(seen.get(KWARG_INPUT, "")).startswith(TOKEN), "the token goes on standard input"
+    assert KWARG_ENV not in seen, "nothing passes through the environment"
+    working = seen.get(KWARG_CWD)
+    assert working is None or str(working) in path_texts(path=target), f"the steward runs in {working}, not {target}"
+
+
+@pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
+def test_a_configured_target_reads_the_framework_roots_delivery_settings(
+    path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Issue #182 AC-2.1 (design D7): the queue's host is the framework root's ``delivery.host``: with the root's
+    naming this wrapper's host and the target's naming the other one, a delivery verb through ``main`` runs the steward
+    and returns its exit code."""
+    caplog.set_level(level=logging.DEBUG)
+    wrapper = load(path=path)
+    host = host_of(path=path)
+    enter_configured_target(
+        base=tmp_path, host=host, target_delivery_host=other_host(host=host), monkeypatch=monkeypatch
+    )
+    seen = capture(monkeypatch=monkeypatch, code=STEWARD_EXIT)
+
+    code = run_main(wrapper=wrapper, argv=[DELIVERY_VERB, *DELIVERY_ARGS])
+
+    assert code == STEWARD_EXIT, (
+        f"exit {code}: the target's {KEY_DELIVERY_HOST} was read, not the framework root's; "
+        f"log {log_text(caplog=caplog)!r}"
+    )
+    assert SEEN_COMMAND in seen, "the steward never ran"
+
+
+@pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
+def test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb(
+    path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes a delivery verb through
+    ``main`` return the wrapper's refusal exit (GitHub 2, GitLab 1) and run no steward, and the log names the record
+    and that directory."""
+    caplog.set_level(level=logging.DEBUG)
+    wrapper = load(path=path)
+    host = host_of(path=path)
+    target = tmp_path / TARGET_NAME
+    missing = tmp_path / MISSING_ROOT_NAME
+    enter_wrapper_project(root=target, host=host)
+    record = write_root_record(target=target, value=missing.as_posix())
+    monkeypatch.chdir(target)
+    seen = capture(monkeypatch=monkeypatch, code=STEWARD_EXIT)
+
+    code = run_main(wrapper=wrapper, argv=[DELIVERY_VERB, *DELIVERY_ARGS])
+
+    assert code == ROOT_REFUSED_EXIT[host], (
+        f"exit {code}: the root record was not read; the steward ran with {seen.get(SEEN_COMMAND)}"
+    )
+    assert seen == {}, "a target whose framework root is missing never runs the steward"
+    logged = log_text(caplog=caplog)
+    assert names_path(text=logged, path=record), f"the log does not name the record {record}: {logged!r}"
+    assert names_path(text=logged, path=missing), f"the log does not name the directory {missing}: {logged!r}"
+    assert not missing.exists(), f"the refusal created {missing}"
+
+
+@pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
+def test_main_resolves_the_framework_root_once(path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #182 AC-4.2 (design D3): from a configured target, a delivery verb's ``main`` calls the settings
+    accessor's ``framework_roots`` once, and returns the steward's exit code."""
+    wrapper = load(path=path)
+    host = host_of(path=path)
+    enter_configured_target(base=tmp_path, host=host, target_delivery_host=host, monkeypatch=monkeypatch)
+    capture(monkeypatch=monkeypatch, code=STEWARD_EXIT)
+    roots_calls: List[Dict[str, Any]] = []
+
+    code = run_main(
+        wrapper=wrapper, argv=[DELIVERY_VERB, *DELIVERY_ARGS], monkeypatch=monkeypatch, roots_calls=roots_calls
+    )
+
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    assert code == STEWARD_EXIT, f"exit {code}: the steward did not run, or its exit code did not pass through"

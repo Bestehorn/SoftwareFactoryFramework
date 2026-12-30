@@ -1,0 +1,1038 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_root_agreement.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_round3.py src/payload/test/test_framework_settings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [234 items]
+
+FFFFFFFFFFFFFF.FFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.FFFFFFFFFFFFF. [ 30%]
+....F................F.................................................. [ 61%]
+........................................................................ [ 92%]
+.....FF..FFFFF....                                                       [100%]
+================================== FAILURES ===================================
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[record-is-a-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[no-dot-git] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[last-part-ends-in-space] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[last-part-ends-in-period] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[main-checkout-without-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[main-checkout-with-usable-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[inner-part-ends-in-period] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[subdirectory-of-configured-checkout] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[linked-worktree-record-in-common-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[record-names-missing-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[relative-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[other-platform-absolute-form] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[escaped-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[extra-member] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[not-json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[byte-order-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[spaced-with-line-end] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[record-is-a-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[last-part-ends-in-space] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[last-part-ends-in-period] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[inner-part-ends-in-period] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[subdirectory-of-configured-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:990: in test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory
+    lib = hook_runtime()
+          ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[no-dot-git] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[main-checkout-without-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[main-checkout-with-usable-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[linked-worktree-record-in-common-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[record-names-missing-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[relative-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[other-platform-absolute-form] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[escaped-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[main-checkout-with-usable-record] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1056: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert started.resolve() == expected.resolve(), f"the launcher started {started}, not {expected}: {shown}"
+E   AssertionError: the launcher started D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d2\target\.claude\hooks\hooks.py, not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d2\root\.claude\hooks\hooks.py: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/root"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d2\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/target/.claude/hooks/hooks.py') == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/root/.claude/hooks/hooks.py')
+E    +  where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/target/.claude/hooks/hooks.py') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/target/.claude/hooks/hooks.py').resolve
+E    +  and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/root/.claude/hooks/hooks.py') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d2/root/.claude/hooks/hooks.py').resolve
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[extra-member] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+__ test_the_scripts_resolver_returns_the_usable_root_else_refuses[not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[byte-order-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_scripts_resolver_returns_the_usable_root_else_refuses[spaced-with-line-end] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1018: in test_the_scripts_resolver_returns_the_usable_root_else_refuses
+    accessor = scripts_resolver()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:417: in scripts_resolver
+    assert hasattr(accessor, name), f"framework_settings defines no {name} (design D3)"
+E   AssertionError: framework_settings defines no framework_roots (design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_settings' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>, 'framework_roots')
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[linked-worktree-record-in-common-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1056: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert started.resolve() == expected.resolve(), f"the launcher started {started}, not {expected}: {shown}"
+E   AssertionError: the launcher started D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d3\linked\.claude\hooks\hooks.py, not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d3\root\.claude\hooks\hooks.py: a linked worktree, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/root"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d3\linked\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/linked/.claude/hooks/hooks.py') == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/root/.claude/hooks/hooks.py')
+E    +  where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/linked/.claude/hooks/hooks.py') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/linked/.claude/hooks/hooks.py').resolve
+E    +  and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/root/.claude/hooks/hooks.py') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d3/root/.claude/hooks/hooks.py').resolve
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[record-names-missing-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d4/missing"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d4\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...est-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d4\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[extra-member] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv0\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv0\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv0\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv0/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv0/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv0/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[relative-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "../root"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d5\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...est-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d5\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[other-platform-absolute-form] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d6/root"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d6\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...est-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d6\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+__ test_pre_commit_takes_the_venv_and_the_config_the_record_names[not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv1\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv1\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv1\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv1/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv1/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv1/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[escaped-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "D:\\/Users\\/bestem\\/AppData\\/Local\\/Temp\\/pytest-of-bestem\\/pytest-1234\\/popen-gw1\\/test_the_launcher_starts_the_d7\\/root"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d7\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...est-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d7\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[extra-member] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d8/root", "mode": "companion"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d8\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...est-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d8\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[not-json] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d9/root\n'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d9\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...est-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d9\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[byte-order-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv2\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv2\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv2\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv2/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv2/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv2/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[byte-order-mark] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'\xef\xbb\xbf{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d10/root"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d10\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...st-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d10\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[spaced-with-line-end] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1056: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert started.resolve() == expected.resolve(), f"the launcher started {started}, not {expected}: {shown}"
+E   AssertionError: the launcher started D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d11\target\.claude\hooks\hooks.py, not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d11\root\.claude\hooks\hooks.py: a main checkout, record b'{ "root" : "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/root" }\n'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d11\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/target/.claude/hooks/hooks.py') == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/root/.claude/hooks/hooks.py')
+E    +  where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/target/.claude/hooks/hooks.py') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/target/.claude/hooks/hooks.py').resolve
+E    +  and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/root/.claude/hooks/hooks.py') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d11/root/.claude/hooks/hooks.py').resolve
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[spaced-with-line-end] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1073: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert [call.key() for call in calls] == [expected.key()], (
+E   AssertionError: a main checkout, record b'{ "root" : "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/root" }\n': the hook ran [], not [StubCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/root', program='pre-commit', arguments=('run', '--hook-stage', 'pre-commit', '--config', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/root/.pre-commit-config.yaml'))]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert [] == [(WindowsPath...onfig.yaml'))]
+E     
+E     Right contains one more item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv...pData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv3/root/.pre-commit-config.yaml[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[record-is-a-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record a directory; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d12\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...st-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d12\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[last-part-ends-in-space] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d13/root "}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d13\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...st-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d13\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[last-part-ends-in-period] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d14/root."}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d14\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...st-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d14\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-is-a-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv4\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv4\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv4\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[inner-part-ends-in-period] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1048: in test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names
+    assert completed.returncode == EXIT_LAUNCHER_REFUSED, f"the launcher did not exit 1: {shown}"
+E   AssertionError: the launcher did not exit 1: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_the_launcher_starts_the_d15/inner./leaf"}'; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_the_launcher_starts_the_d15\target\.claude\hooks\hooks.py
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...st-of-bestem\\pytest-1234\\popen-gw1\\test_the_launcher_starts_the_d15\\target\\.claude\\hooks\\hooks.py\n', stderr='').returncode
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-space] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv5\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv5\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv5\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-period] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv6\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv6\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv6\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[main-checkout-with-usable-record] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1073: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert [call.key() for call in calls] == [expected.key()], (
+E   AssertionError: a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/root"}': the hook ran [], not [StubCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/root', program='pre-commit', arguments=('run', '--hook-stage', 'pre-commit', '--config', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/target/.pre-commit-config.yaml'))]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert [] == [(WindowsPath...onfig.yaml'))]
+E     
+E     Right contains one more item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv...ata/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv1/target/.pre-commit-config.yaml[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[inner-part-ends-in-period] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_commit_takes_the_venv7\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv7\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_commit_takes_the_venv7\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv7/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv7/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr...st_pre_commit_takes_the_venv7/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[subdirectory-of-configured-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1073: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert [call.key() for call in calls] == [expected.key()], (
+E   AssertionError: a subdirectory of a main checkout, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/root"}': the hook ran [], not [StubCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/root', program='pre-commit', arguments=('run', '--hook-stage', 'pre-commit', '--config', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/root/.pre-commit-config.yaml'))]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/target/sub', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert [] == [(WindowsPath...onfig.yaml'))]
+E     
+E     Right contains one more item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv...pData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_commit_takes_the_venv8/root/.pre-commit-config.yaml[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[linked-worktree-record-in-common-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1073: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert [call.key() for call in calls] == [expected.key()], (
+E   AssertionError: a linked worktree, record b'{"root": "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/root"}': the hook ran [], not [StubCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/root', program='pre-commit', arguments=('run', '--hook-stage', 'pre-commit', '--config', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/root/.pre-commit-config.yaml'))]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/linked', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert [] == [(WindowsPath...onfig.yaml'))]
+E     
+E     Right contains one more item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv...pData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv2/root/.pre-commit-config.yaml[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-names-missing-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_pre_commit_takes_the_venv3\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv3\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv3\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv3/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv3/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv3/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_ test_pre_push_in_outage_mode_takes_the_venv_config_and_runner_from_the_root _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1107: in test_pre_push_in_outage_mode_takes_the_venv_config_and_runner_from_the_root
+    assert [call.key() for call in calls] == [call.key() for call in expected], (
+E   AssertionError: the hook ran [], not [StubCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/root', program='pre-commit', arguments=('run', '--hook-stage', 'pre-push', '--all-files', '--config', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/root/.pre-commit-config.yaml')), StubCall(directory='D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/root', program='python', arguments=('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/root/scripts/run_tests.py',))]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/githooks-copy', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: no venv interpreter found under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/remote.git'
+E     
+E   assert [] == [(WindowsPath...n_tests.py'))]
+E     
+E     Right contains 2 more items, first extra item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t...pData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_in_outage_mode_t0/root/.pre-commit-config.yaml[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[relative-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_pre_commit_takes_the_venv4\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv4\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv4\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv4/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+__________ test_pre_push_refuses_a_record_naming_a_missing_directory __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1121: in test_pre_push_refuses_a_record_naming_a_missing_directory
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_pre_push_refuses_a_record0\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_push_refuses_a_record0\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/githooks-copy', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: no venv interpreter found under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/remote.git'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: no venv interpreter found under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/ta...:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/remote.git'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_pre_push_refuses_a_record0\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr.../Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/remote.git'\n").stdout
+E    +    and   "ERROR: no venv interpreter found under /tmp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/ta...:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/remote.git'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pr.../Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/test_pre_push_refuses_a_record0/remote.git'\n").stderr
+_______________ test_both_resolvers_name_the_record_file_alike ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1128: in test_both_resolvers_name_the_record_file_alike
+    assert hasattr(lib, NAME_ROOT_RECORD_FILENAME), f"hooklib defines no {NAME_ROOT_RECORD_FILENAME}"
+E   AssertionError: hooklib defines no ROOT_RECORD_FILENAME
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'ROOT_RECORD_FILENAME')
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[other-platform-absolute-form] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_pre_commit_takes_the_venv5\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv5\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv5\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv5/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+__________ test_the_launcher_and_both_resolvers_agree_on_any_record ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1253: in test_the_launcher_and_both_resolvers_agree_on_any_record
+    @given(draw=RECORD_DRAWS)
+                   ^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_framework_root_agreement.py:1261: in test_the_launcher_and_both_resolvers_agree_on_any_record
+    found = resolvers()
+            ^^^^^^^^^^^
+test\test_framework_root_agreement.py:422: in resolvers
+    return Resolvers(hook_runtime=hook_runtime(), scripts=scripts_resolver())
+                                  ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+E   (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_launcher_and_both_resolvers_agree_on_any_record(
+E       agreement_layout=Layout(project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/target'),
+E        work_tree=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/target'),
+E        root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/root'),
+E        record=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/target/.git/framework-root.json'),
+E        hooks=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/githooks-copy'),
+E        no_hooks=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/no-hooks')),
+E       draw=RecordDraw(kind='a missing directory',
+E        around=('', '', '', '', '', ''),
+E        member_noise='',
+E        member_at=0,
+E        value_noise='',
+E        value_at=0),
+E   )
+_________ test_pre_commit_agrees_with_the_launcher_and_both_resolvers _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1270: in test_pre_commit_agrees_with_the_launcher_and_both_resolvers
+    @given(draw=RECORD_DRAWS)
+                   ^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_framework_root_agreement.py:1276: in test_pre_commit_agrees_with_the_launcher_and_both_resolvers
+    found = resolvers()
+            ^^^^^^^^^^^
+test\test_framework_root_agreement.py:422: in resolvers
+    return Resolvers(hook_runtime=hook_runtime(), scripts=scripts_resolver())
+                                  ^^^^^^^^^^^^^^
+test\test_framework_root_agreement.py:409: in hook_runtime
+    assert hasattr(lib, NAME_FRAMEWORK_ROOT), f"hooklib defines no {NAME_FRAMEWORK_ROOT} (design D4)"
+E   AssertionError: hooklib defines no framework_root (design D4)
+E   assert False
+E    +  where False = hasattr(<module 'framework_root_agreement_hooklib' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\hooks\\hooklib.py'>, 'framework_root')
+E   (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_pre_commit_agrees_with_the_launcher_and_both_resolvers(
+E       agreement_layout=Layout(project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/target'),
+E        work_tree=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/target'),
+E        root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/root'),
+E        record=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/target/.git/framework-root.json'),
+E        hooks=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/githooks-copy'),
+E        no_hooks=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw0/agreement0/no-hooks')),
+E       draw=RecordDraw(kind='a missing directory',
+E        around=('', '', '', '', '', ''),
+E        member_noise='',
+E        member_at=0,
+E        value_noise='',
+E        value_at=0),
+E   )
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[escaped-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1069: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:808: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw1\test_pre_commit_takes_the_venv6\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv6\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target/.git/framework-root.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target/venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw1\\test_pre_commit_takes_the_venv6\\...t.json', '/tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stdout
+E    +    and   "ERROR: pre-commit not found in the project venv under /tmp/pytest-of-bestem/pytest-1234/popen-gw1/test_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_pr...st_pre_commit_takes_the_venv6/target/venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n").stderr
+_____________ test_degraded_stop_counts_under_the_framework_root ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_round3.py:193: in test_degraded_stop_counts_under_the_framework_root
+    assert root_counter.is_file(), f"no counter under the root's agent state; counters found: {found}"
+E   AssertionError: no counter under the root's agent state; counters found: ['target/.claude/agent-state/issue-work-orchestrator/.stop-gate-counters/degraded-cafe0003.count']
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1234/popen-gw1/test_degraded_stop_counts_unde0/root/.claude/agent-state/issue-work-orchestrator/.stop-gate-counters/degraded-cafe0003.count').is_file
+______ test_get_from_a_configured_target_reads_the_framework_roots_file _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_settings.py:2313: in test_get_from_a_configured_target_reads_the_framework_roots_file
+    assert printed == [GET_MERGE_ROOT_LINE], f"get from the configured target printed {printed}, not the root's value"
+E   AssertionError: get from the configured target printed ['"direct" (default)'], not the root's value
+E   assert ['"direct" (default)'] == ['"steward" (...mework.json)']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33m"[39;49;00m[33mdirect[39;49;00m[33m"[39;49;00m[33m (default)[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m"[39;49;00m[33msteward[39;49;00m[33m"[39;49;00m[33m (config/framework.json)[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_get_from_a_target_whose_root_is_missing_is_a_settings_error _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_settings.py:2341: in test_get_from_a_target_whose_root_is_missing_is_a_settings_error
+    assert code == EXIT_SETTINGS_ERROR, f"get from a target whose root is missing exited {code} printing {printed!r}"
+E   AssertionError: get from a target whose root is missing exited 0 printing '"direct" (default)\n'
+E   assert 0 == 1
+___________ test_a_usable_root_without_a_dispatcher_starts_nothing ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:2100: in test_a_usable_root_without_a_dispatcher_starts_nothing
+    assert (started.returncode, started.stdout, started.stderr) == (0, "", ""), (
+E   AssertionError: AC-1.1: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_a_usable_root_without_a_d0\target\.git\framework-root.json names D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_a_usable_root_without_a_d0\root, which holds no dispatcher, so none starts (not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1234\popen-gw0\test_a_usable_root_without_a_d0\target\.claude\hooks\hooks.py); exit 0
+E     stdout: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1234\\popen-gw0\\test_a_usable_root_without_a_d0\\target\\.claude\\hooks\\hooks.py\n'
+E     stderr: ''
+E   assert (0, 'D:\\User...oks.py\n', '') == (0, '', '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33mbestem[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mTemp[39;49;00m[33m\\[39;49;00m[33mpytest-of-bestem[39;49;00m[33m\\[39;49;00m[33mpytest-1234[39;49;00m[33m\\[39;49;00m[33mpopen-gw0[39;49;00m[33m\\[39;49;00m[33mtest_a_usable_root_without_a_d0[39;49;00m[33m\\[39;49;00m[33mtarget[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mhooks[39;49;00m[33m\\[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________ test_a_previous_launcher_hook_counts_as_the_framework_entry _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:2109: in test_a_previous_launcher_hook_counts_as_the_framework_entry
+    previous = _previous_launcher()
+               ^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_dispatcher.py:2058: in _previous_launcher
+    assert hasattr(hooks, "PREVIOUS_LAUNCHERS"), "hooks.PREVIOUS_LAUNCHERS is not defined yet"
+E   AssertionError: hooks.PREVIOUS_LAUNCHERS is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'PREVIOUS_LAUNCHERS')
+__________ test_registration_local_replaces_previous_launcher_hooks ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:2126: in test_registration_local_replaces_previous_launcher_hooks
+    previous = _previous_launcher()
+               ^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_dispatcher.py:2058: in _previous_launcher
+    assert hasattr(hooks, "PREVIOUS_LAUNCHERS"), "hooks.PREVIOUS_LAUNCHERS is not defined yet"
+E   AssertionError: hooks.PREVIOUS_LAUNCHERS is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'PREVIOUS_LAUNCHERS')
+______________ test_registration_check_names_a_previous_launcher ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:2152: in test_registration_check_names_a_previous_launcher
+    previous = _previous_launcher()
+               ^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_dispatcher.py:2058: in _previous_launcher
+    assert hasattr(hooks, "PREVIOUS_LAUNCHERS"), "hooks.PREVIOUS_LAUNCHERS is not defined yet"
+E   AssertionError: hooks.PREVIOUS_LAUNCHERS is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'PREVIOUS_LAUNCHERS')
+___ test_a_previous_launcher_starts_the_projects_dispatcher_under_a_record ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:2168: in test_a_previous_launcher_starts_the_projects_dispatcher_under_a_record
+    previous = _previous_launcher()
+               ^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_dispatcher.py:2058: in _previous_launcher
+    assert hasattr(hooks, "PREVIOUS_LAUNCHERS"), "hooks.PREVIOUS_LAUNCHERS is not defined yet"
+E   AssertionError: hooks.PREVIOUS_LAUNCHERS is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'PREVIOUS_LAUNCHERS')
+=========================== short test summary info ===========================
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[record-is-a-directory]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[no-dot-git]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[last-part-ends-in-space]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[last-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[main-checkout-without-record]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[main-checkout-with-usable-record]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[inner-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[subdirectory-of-configured-checkout]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[linked-worktree-record-in-common-directory]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[record-names-missing-directory]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[relative-value]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[other-platform-absolute-form]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[escaped-value]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[extra-member]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[not-json]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[byte-order-mark]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[spaced-with-line-end]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[record-is-a-directory]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[last-part-ends-in-space]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[last-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[inner-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory[subdirectory-of-configured-checkout]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[no-dot-git]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[main-checkout-without-record]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[main-checkout-with-usable-record]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[linked-worktree-record-in-common-directory]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[record-names-missing-directory]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[relative-value]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[other-platform-absolute-form]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[escaped-value]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[main-checkout-with-usable-record]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[extra-member]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[not-json]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[byte-order-mark]
+FAILED test/test_framework_root_agreement.py::test_the_scripts_resolver_returns_the_usable_root_else_refuses[spaced-with-line-end]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[linked-worktree-record-in-common-directory]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[record-names-missing-directory]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[extra-member]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[relative-value]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[other-platform-absolute-form]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[not-json]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[escaped-value]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[extra-member]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[not-json]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[byte-order-mark]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[byte-order-mark]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[spaced-with-line-end]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[spaced-with-line-end]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[record-is-a-directory]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[last-part-ends-in-space]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[last-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-is-a-directory]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names[inner-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-space]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[main-checkout-with-usable-record]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[inner-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[subdirectory-of-configured-checkout]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[linked-worktree-record-in-common-directory]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-names-missing-directory]
+FAILED test/test_framework_root_agreement.py::test_pre_push_in_outage_mode_takes_the_venv_config_and_runner_from_the_root
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[relative-value]
+FAILED test/test_framework_root_agreement.py::test_pre_push_refuses_a_record_naming_a_missing_directory
+FAILED test/test_framework_root_agreement.py::test_both_resolvers_name_the_record_file_alike
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[other-platform-absolute-form]
+FAILED test/test_framework_root_agreement.py::test_the_launcher_and_both_resolvers_agree_on_any_record
+FAILED test/test_framework_root_agreement.py::test_pre_commit_agrees_with_the_launcher_and_both_resolvers
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[escaped-value]
+FAILED src/hooks/tests/test_round3.py::test_degraded_stop_counts_under_the_framework_root
+FAILED src/payload/test/test_framework_settings.py::test_get_from_a_configured_target_reads_the_framework_roots_file
+FAILED src/payload/test/test_framework_settings.py::test_get_from_a_target_whose_root_is_missing_is_a_settings_error
+FAILED src/hooks/tests/test_dispatcher.py::test_a_usable_root_without_a_dispatcher_starts_nothing
+FAILED src/hooks/tests/test_dispatcher.py::test_a_previous_launcher_hook_counts_as_the_framework_entry
+FAILED src/hooks/tests/test_dispatcher.py::test_registration_local_replaces_previous_launcher_hooks
+FAILED src/hooks/tests/test_dispatcher.py::test_registration_check_names_a_previous_launcher
+FAILED src/hooks/tests/test_dispatcher.py::test_a_previous_launcher_starts_the_projects_dispatcher_under_a_record
+================== 76 failed, 158 passed in 87.50s (0:01:27) ==================

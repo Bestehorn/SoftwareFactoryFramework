@@ -26,6 +26,12 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.1 and AC-3.3 rows only;
 this module is not shipped (design § Testing Strategy).
 
+Issue #182 adds the framework-root rows (its AC-2.1, AC-2.3, AC-3.1 and AC-4.2; its design D1, D3, D7 and D9): a
+target and a framework root, each a ``git init`` repository of ``Repositories``, the target's git directory holding the
+root record in the ``json.dumps`` form of that design's D1 (``write_root_record``). ``call_main`` given ``roots_calls``
+wraps ``framework_settings.framework_roots``, reached through the check's attribute of that name, in a counting
+stand-in only after asserting that the accessor has it (``count_framework_roots``).
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_check.py`` (needs git on PATH; no network).
 """
 
@@ -372,6 +378,21 @@ KWARG_NOW = "now"
 KWARG_HOST_NAME = "host_name"
 TEXT_MODE_KWARGS = ("text", "universal_newlines", "encoding", "errors")
 REPLACE_REFUSED = "the target is open in another process"
+
+# --- Issue #182: the framework root (its design D1, D3, D9) ---------------------------------------------------------
+#: The root record of issue #182's design D1, in a checkout's git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+FRAMEWORK_ROOT_DIR_NAME = "framework-root"
+TARGET_DIR_NAME = "target"
+MISSING_ROOT_DIR_NAME = "missing-root"
+#: The target's own `update.source_url`: a listing that names it read the target's settings, not the root's.
+TARGET_SOURCE_URL = "https://example.invalid/target.git"
+NAME_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
+#: The check's three files in a clone's shared git directory: the stamp, the result record and the lock file.
+CHECK_FILE_NAMES: Tuple[str, ...] = (STAMP_FILENAME, RESULT_FILENAME, LOCK_FILENAME)
 
 #: AC-2.1: computes the offset for one host name in a fresh interpreter. argv: the script, the host name. It prints
 #: the offset and `hash()` of the host name.
@@ -757,9 +778,56 @@ def call_check(*, check: ModuleType, root: Path, now: datetime = NOW, host_name:
     return check.run_check(root=root, now=now, host_name=host_name)
 
 
-def call_main(*, check: ModuleType, root: Path, argv: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> object:
-    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code."""
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in `target`'s git directory, which `git init` made its common
+    directory, holding `value` in the `json.dumps` form of that design's D1, as its D2 has the tests write it: the
+    record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    write_bytes(path=record, data=json.dumps(obj={ROOT_MEMBER: value}).encode(encoding=TEXT_ENCODING))
+    return record
+
+
+def path_texts(*, path: Path) -> FrozenSet[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return frozenset(text for form in (path, path.resolve()) for text in (str(form), form.as_posix()))
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its `path_texts`."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def count_framework_roots(*, check: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]) -> None:
+    """Wrap `framework_settings.framework_roots`, reached through the check's attribute, for the rest of the test in a
+    counting stand-in that appends each call's keyword arguments to `calls` and delegates to the real function (issue
+    #182, AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails on that
+    assertion and is never patched."""
+    require(module=check, names=(NAME_SETTINGS_MODULE,))
+    settings_module = check.framework_settings
+    assert hasattr(settings_module, NAME_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(settings_module, NAME_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=settings_module, name=NAME_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def call_main(
+    *,
+    check: ModuleType,
+    root: Path,
+    argv: Sequence[str],
+    monkeypatch: pytest.MonkeyPatch,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
+) -> object:
+    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code. Given
+    `roots_calls` (once per test), `framework_settings.framework_roots` is first wrapped in the counting stand-in of
+    `count_framework_roots`, which appends each call to that list (issue #182)."""
     monkeypatch.chdir(path=root)
+    if roots_calls is not None:
+        count_framework_roots(check=check, monkeypatch=monkeypatch, calls=roots_calls)
     try:
         return check.main(argv=list(argv))
     except SystemExit as exit_request:
@@ -2475,3 +2543,128 @@ def test_the_public_helpers_answer_as_their_private_forms(tmp_path: Path) -> Non
     assert_url_refusals_answer(check=check)
     assert_release_tags_answer(check=check)
     assert_marker_text_tag_answers(check=check, base=tmp_path)
+
+
+# --- Issue #182: the framework root's clone (its AC-2.1, AC-2.3, AC-3.1, AC-4.2) ------------------------------------
+
+
+def runs_in(*, run: RecordedRun, directory: Path) -> bool:
+    """Whether `run` was given `directory` as its working directory."""
+    cwd = run.kwargs.get(KWARG_CWD)
+    return cwd is not None and Path(cwd).resolve() == directory.resolve()
+
+
+def test_the_check_from_a_configured_target_keeps_its_files_in_the_framework_roots_clone(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.3, AC-4.2 (design D3, D9): `main` started in a target whose root record names a framework root,
+    itself a clone, lists the root's `update.source_url`, judges the root's installed tag, keeps the stamp, the result
+    record and the lock file in the root's shared git directory and writes nothing in the target, runs every git
+    command in the root, and calls `framework_roots` once."""
+    check = load_check(names=(NAME_MAIN,))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.project(name=FRAMEWORK_ROOT_DIR_NAME)
+    framework_common = repos.common(project=framework)
+    target = repos.project(
+        name=TARGET_DIR_NAME,
+        settings=update_settings(overrides={MEMBER_SOURCE_URL: TARGET_SOURCE_URL}),
+        claude_tag=NEWER_TAG,
+    )
+    target_common = repos.common(project=target)
+    write_root_record(target=target, value=framework.as_posix())
+    before = snapshot(root=target)
+    roots_calls: List[Dict[str, Any]] = []
+    capsys.readouterr()
+    with recording_processes(answers={LS_REMOTE: listing_answer(tags=(NEWER_TAG,))}) as processes:
+        code = call_main(check=check, root=target, argv=[], monkeypatch=monkeypatch, roots_calls=roots_calls)
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    landed = [name for name in CHECK_FILE_NAMES if (target_common / name).exists()]
+    assert landed == [], (
+        f"the check kept {landed} in the target's shared git directory {target_common}, not in the framework root's "
+        f"{framework_common} (AC-2.3)"
+    )
+    changed = changed_paths(before=before, after=snapshot(root=target))
+    assert changed == [], f"the check wrote {changed} in the target {target}"
+    assert code == EXIT_AVAILABLE, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=LINE_AVAILABLE_NEWER.format(source=SOURCE_LISTED))
+    assert read_json(path=framework_common / RESULT_FILENAME) == VALID_RECORD
+    assert len(stamp_lines(common=framework_common)) == 1
+    assert (framework_common / LOCK_FILENAME).is_file(), f"no lock file in {framework_common}"
+    listings = processes.listings()
+    assert len(listings) == 1, processes.started()
+    assert listings[0].argv[-2] == SOURCE_URL, f"the listing names {listings[0].argv[-2]}, not the root's {SOURCE_URL}"
+    elsewhere = [
+        run.argv for run in processes.runs if is_git(argv=run.argv) and not runs_in(run=run, directory=framework)
+    ]
+    assert elsewhere == [], f"git ran outside the framework root {framework}: {elsewhere}"
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+
+
+def test_record_source_from_a_configured_target_writes_the_framework_roots_settings(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1 (design D7, D9): `record-source --framework <clone>` started in a target whose root record
+    names a framework root stores the clone's `origin`, its user information removed, as `update.source_url` in the
+    root's `config/framework.json`, prints only `SOURCE_RECORDED_LINE` and exits 0; the target gets no
+    `config/framework.json` and no other change."""
+    check = load_check(names=(NAME_MAIN, NAME_RECORD_SOURCE))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.clone_with_origin(name=FRAMEWORK_DIR_NAME, url=URL_HTTPS_TOKEN)
+    root = repos.project(name=FRAMEWORK_ROOT_DIR_NAME, settings=settings_bytes(update={MEMBER_MODE: MODE_ASK}))
+    target = repos.repository(name=TARGET_DIR_NAME)
+    write_root_record(target=target, value=root.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = call_main(
+        check=check,
+        root=target,
+        argv=[CMD_RECORD_SOURCE, OPTION_FRAMEWORK, str(framework)],
+        monkeypatch=monkeypatch,
+    )
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    target_settings = target / PROJECT_FILE
+    assert not target_settings.exists(), (
+        f"record-source wrote {target_settings} in the target: {target_settings.read_bytes()!r}; the value belongs in "
+        f"{root / PROJECT_FILE} (AC-2.1)"
+    )
+    changed = changed_paths(before=before, after=snapshot(root=target))
+    assert changed == [], f"record-source wrote {changed} in the target {target}"
+    assert code == EXIT_RECORDED, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=SOURCE_RECORDED_LINE)
+    assert TOKEN_FRAGMENT not in out + err, f"the output holds the credential: {out}{err}"
+    assert stored_source_url(project=root) == URL_HTTPS
+
+
+def test_the_check_from_a_target_whose_root_is_missing_exits_1(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes `main` exit 1 before any
+    process starts, print nothing on standard output, write nothing, and log a message that names the record and that
+    directory."""
+    check = load_check(names=(NAME_MAIN,))
+    caplog.set_level(level=logging.DEBUG)
+    target = repos.project(name=TARGET_DIR_NAME)
+    missing = repos.base / MISSING_ROOT_DIR_NAME
+    record = write_root_record(target=target, value=missing.as_posix())
+    base = repos.base.resolve()
+    before = snapshot(root=base)
+    capsys.readouterr()
+    with recording_processes(answers={LS_REMOTE: listing_answer(tags=(NEWER_TAG,))}) as processes:
+        code = call_main(check=check, root=target, argv=[], monkeypatch=monkeypatch)
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    assert code == EXIT_ERROR, f"the check from a target whose root is missing exited {code!r}: {out}{err}"
+    assert out == NO_OUTPUT
+    assert names_path(text=err, path=record), f"the record {record} is not named: {err}"
+    assert names_path(text=err, path=missing), f"the directory {missing} is not named: {err}"
+    assert processes.started() == [], f"the refused check started {processes.started()}"
+    assert changed_paths(before=before, after=snapshot(root=base)) == []
+    assert not missing.exists()

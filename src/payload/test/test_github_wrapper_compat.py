@@ -14,6 +14,13 @@ path in a child interpreter that stops at its credential refusal. The claimer's 
 ``--host``, ``--run-id`` or ``--claim-host`` that no claim can record is a usage error, and ``resolve_claimer`` called
 with such a run id refuses it naming ``--run-id``. No test opens a connection.
 
+Issue #182's rows (its AC-2.1, AC-2.2, AC-3.1 and AC-4.2; its design D1, D3, D7 and D8) run ``main`` in a target whose
+``.git`` holds the root record in the ``json.dumps`` form of that design's D1 (``write_root_record``), naming a
+framework root beside it (``enter_configured_target``): the credential refusal names the root's
+``credentials/github-pat.txt`` while the target holds a token file of its own; the root's token reaches the target's
+``origin``; a record naming a missing directory exits 2 naming the record and that directory; and ``run_main`` given
+``roots_calls`` counts ``main``'s calls of ``framework_settings.framework_roots`` (``count_framework_roots``).
+
 Run: ``python scripts/run_tests.py test/test_github_wrapper_compat.py`` (no network).
 """
 
@@ -33,7 +40,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, Iterator, List, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Set, Tuple
 
 import pytest
 
@@ -91,6 +98,22 @@ NAMESPACE_DELIVERY = "delivery"
 HOST_REFUSED = "bitbucket"  # not one of the values `delivery.host` allows ("", github, gitlab)
 REFUSED_FRAMEWORK_SETTINGS = json.dumps({NAMESPACE_DELIVERY: {FIELD_HOST: HOST_REFUSED}})
 
+# Issue #182 (design D1, D3): the root record in a checkout's git directory, which no `commondir` file points elsewhere,
+# so it is the git common directory; its one member; and the directories each row builds under `tmp_path`.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+RECORD_ENCODING = "utf-8"
+TARGET_NAME = "target"
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+#: The settings accessor the entry script imports, and the resolver every listed script calls once (design D3).
+ACCESSOR_ATTRIBUTE = "framework_settings"
+ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the settings accessor has no framework_roots (issue #182, design D3)"
+#: A framework root holding neither a credentials file nor a `.git/config`.
+EMPTY_ROOT = fx.Project(credential=None, config=None)
+
 
 @pytest.fixture(autouse=True)
 def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -103,19 +126,92 @@ def load_wrapper(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return fx.load_script(path=ENTRY_SCRIPT, name=WRAPPER_MODULE, monkeypatch=monkeypatch)
 
 
-def run_main(*, wrapper: ModuleType, argv: Sequence[str]) -> int:
-    """The exit code of ``wrapper.main(argv=argv)``: its return value, or the code of the ``SystemExit`` it raises."""
+def count_framework_roots(*, wrapper: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]) -> None:
+    """Wrap the ``framework_roots`` of the settings accessor ``wrapper`` imports in a counting stand-in for the rest of
+    the test: each call's keyword arguments are appended to ``calls`` and the real function answers (issue #182,
+    AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails on that assertion
+    and is never patched."""
+    accessor = getattr(wrapper, ACCESSOR_ATTRIBUTE, None)
+    assert isinstance(accessor, ModuleType), f"{ENTRY_SCRIPT} imports no {ACCESSOR_ATTRIBUTE}"
+    assert hasattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=ATTRIBUTE_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def run_main(
+    *,
+    wrapper: ModuleType,
+    argv: Sequence[str],
+    monkeypatch: Optional[pytest.MonkeyPatch] = None,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
+) -> int:
+    """The exit code of ``wrapper.main(argv=argv)``: its return value, or the code of the ``SystemExit`` it raises.
+    Given ``roots_calls``, the accessor's ``framework_roots`` is first wrapped through ``monkeypatch`` in the counting
+    stand-in of ``count_framework_roots``, which appends each call to that list."""
     main = getattr(wrapper, "main", None)
     assert callable(main), f"{ENTRY_SCRIPT} defines no main"
     assert "argv" in inspect.signature(main).parameters, (
         f"{ENTRY_SCRIPT}: main takes no argv; design D6 gives the entry script main(argv=None) -> int"
     )
+    if roots_calls is not None:
+        assert monkeypatch is not None, "counting framework_roots needs the test's monkeypatch"
+        count_framework_roots(wrapper=wrapper, monkeypatch=monkeypatch, calls=roots_calls)
     try:
         result = main(argv=list(argv))
     except SystemExit as exc:
         return fx.exit_code_of(exc=exc)
     assert isinstance(result, int), f"main(argv={list(argv)}) returned {result!r}, not an exit code"
     return result
+
+
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in ``target``'s ``.git``, holding ``value`` in the ``json.dumps``
+    form of that design's D1, as its D2 has the tests write it: the record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_bytes(data=json.dumps(obj={ROOT_MEMBER: value}).encode(encoding=RECORD_ENCODING))
+    return record
+
+
+def enter_configured_target(
+    *,
+    base: Path,
+    target_files: Any,
+    root_files: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    routes: Sequence[Any] = (),
+) -> Tuple[Any, Path, Path]:
+    """``root_files`` (a ``Project``) built in ``base/framework-root``; ``target_files`` built in ``base/target`` by
+    ``fx.enter_project``, which makes it the working directory and installs the fake host holding ``routes``; and the
+    target's root record naming the framework root: the fake host, the framework root and the record."""
+    framework = base / FRAMEWORK_ROOT_NAME
+    framework.mkdir(parents=True)
+    root_files.build(root=framework)
+    target = base / TARGET_NAME
+    host = fx.enter_project(project=target_files, root=target, monkeypatch=monkeypatch, routes=routes)
+    record = write_root_record(target=target, value=framework.as_posix())
+    return host, framework, record
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message may name ``path``: as given and resolved, each in the platform's and the ``/``
+    form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether ``text`` names ``path`` in one of its ``path_texts``."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def logged_text(*, caplog: pytest.LogCaptureFixture, stderr: str) -> str:
+    """Every log record's message, one per line, then standard error."""
+    return "\n".join([*(record.getMessage() for record in caplog.records), stderr])
 
 
 def _option_strings(*, parser: argparse.ArgumentParser) -> Iterator[Tuple[str, str]]:
@@ -727,3 +823,123 @@ def test_a_claimer_id_no_claim_can_record_is_a_usage_error(
     assert captured.out == ""
     sent = [f"{request.method} {request.url}" for request in host.requests]
     assert sent == [], f"a usage error sent requests: {sent}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #182: the framework root (AC-2.1, AC-2.2, AC-3.1, AC-4.2; design D1, D3, D7, D8)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _issue_1_route() -> Any:
+    """``get-issue 1`` answered, so a run that sends it is recorded here rather than failed by the fake host."""
+    return fx.StaticRouteSpec(method=fx.METHOD_GET, url=ISSUE_1_PATH, replies=(fx.Reply(body=fx.ISSUE_5),))
+
+
+def test_a_configured_target_reads_the_credential_under_the_framework_root(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1 (design D7, D8): from a target whose root record names a usable framework root that holds no
+    ``credentials/github-pat.txt``, ``get-issue 1`` exits 2, sends nothing, and its refusal names
+    ``<root>/credentials/github-pat.txt``, although the target holds a token file of its own."""
+    caplog.set_level(level=logging.DEBUG)
+    host, framework, _ = enter_configured_target(
+        base=tmp_path,
+        target_files=fx.PROJECT,
+        root_files=EMPTY_ROOT,
+        monkeypatch=monkeypatch,
+        routes=(_issue_1_route(),),
+    )
+
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=GET_ISSUE_1)
+
+    captured = capsys.readouterr()
+    assert exit_code == fx.EXIT_REFUSED, (
+        f"exit {exit_code}: the target's {fx.CREDENTIALS_FILE} was read, not the framework root's; "
+        f"requests {host.urls()}"
+    )
+    assert host.requests == [], f"a request was sent without the framework root's credential: {host.urls()}"
+    credential = framework / fx.CREDENTIALS_FILE
+    logged = logged_text(caplog=caplog, stderr=captured.err)
+    assert names_path(text=logged, path=credential), f"the refusal does not name {credential}: {logged!r}"
+
+
+def test_a_configured_target_sends_the_roots_token_to_the_targets_origin(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1, AC-2.2 (design D7): from a configured target holding no credentials file, ``get-issue 1``
+    sends the framework root's token to the repository of the target's ``origin``, and exits 0; the root's own
+    ``.git/config`` names a GitLab origin, which the wrapper would refuse."""
+    caplog.set_level(level=logging.DEBUG)
+    host, _, _ = enter_configured_target(
+        base=tmp_path,
+        target_files=fx.NO_CREDENTIAL,
+        root_files=fx.FOREIGN_ORIGIN,
+        monkeypatch=monkeypatch,
+        routes=(_issue_1_route(),),
+    )
+
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=GET_ISSUE_1)
+
+    captured = capsys.readouterr()
+    logged = logged_text(caplog=caplog, stderr=captured.err)
+    assert exit_code == fx.EXIT_OK, f"exit {exit_code}: the framework root's token was not read; log {logged!r}"
+    sent = [(request.method, request.path, request.header(name=fx.HEADER_AUTHORIZATION)) for request in host.requests]
+    assert sent == [(fx.METHOD_GET, ISSUE_1_PATH, f"Bearer {fx.FIXTURE_TOKEN}")], f"the requests sent: {sent}"
+    host.assert_every_request_routed()
+
+
+def test_a_target_whose_framework_root_is_missing_is_refused(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes ``get-issue 1`` exit 2 and
+    send nothing, and the refusal names the record and that directory."""
+    caplog.set_level(level=logging.DEBUG)
+    target = tmp_path / TARGET_NAME
+    missing = tmp_path / MISSING_ROOT_NAME
+    host = fx.enter_project(project=fx.PROJECT, root=target, monkeypatch=monkeypatch, routes=(_issue_1_route(),))
+    record = write_root_record(target=target, value=missing.as_posix())
+
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=GET_ISSUE_1)
+
+    captured = capsys.readouterr()
+    assert exit_code == fx.EXIT_REFUSED, f"exit {exit_code}: the root record was not read; requests {host.urls()}"
+    assert host.requests == [], f"a target whose framework root is missing sent requests: {host.urls()}"
+    logged = logged_text(caplog=caplog, stderr=captured.err)
+    assert names_path(text=logged, path=record), f"the refusal does not name the record {record}: {logged!r}"
+    assert names_path(text=logged, path=missing), f"the refusal does not name the directory {missing}: {logged!r}"
+    assert not missing.exists(), f"the refusal created {missing}"
+
+
+def test_main_resolves_the_framework_root_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 AC-4.2 (design D3): from a configured target, ``main`` calls the settings accessor's
+    ``framework_roots`` once, and the run sends its one request."""
+    host, _, _ = enter_configured_target(
+        base=tmp_path,
+        target_files=fx.NO_CREDENTIAL,
+        root_files=fx.FOREIGN_ORIGIN,
+        monkeypatch=monkeypatch,
+        routes=(_issue_1_route(),),
+    )
+    roots_calls: List[Dict[str, Any]] = []
+
+    exit_code = run_main(
+        wrapper=load_wrapper(monkeypatch=monkeypatch),
+        argv=GET_ISSUE_1,
+        monkeypatch=monkeypatch,
+        roots_calls=roots_calls,
+    )
+
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    assert exit_code == fx.EXIT_OK, f"exit {exit_code}; stderr {capsys.readouterr().err!r}"
+    assert [request.path for request in host.requests] == [ISSUE_1_PATH], host.urls()
