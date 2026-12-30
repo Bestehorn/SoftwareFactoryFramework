@@ -156,7 +156,7 @@ Capture, green once after T24: the readers the header names.
 
 ## Close (the conductor)
 
-- [ ] T25 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
+- [x] T25 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
   one pass; `post-activity.md` items 4 and 5; one findings-ledger row for requirements § Residuals' `OS` line (D10)
   and one for the `::$INDEX_ALLOCATION` observation of `review/security/iteration-03.md` (DL-021), each written with
   `python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W` and committed before the

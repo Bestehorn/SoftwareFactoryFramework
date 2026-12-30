@@ -253,3 +253,12 @@
 **Evidence:** evidence/verifier-report-03.md sections 2 and 4; issue 182 comment 8201418015.
 **Supersedes:** none
 **Artifacts touched:** src/hooks/tests/test_framework_root.py and src/payload/test modules (rework 3)
+
+## DL-030 — 2026-12-30T12:49:40Z — issue-work-orchestrator — phase:MERGE
+
+**Decision:** Merge PR 207 on its green CI run without a fourth check, as the operator answered; T25 ticked against CI run 52627178852.
+**Driver:** the operator's answer to issue 182 comment 8201418015, verbatim "Merge all three" (posted on the issue as comment 8221349123).
+**Alternatives considered:** a fourth check (declined by the operator).
+**Evidence:** evidence/ci-verdict.txt; evidence/red/rework-3.txt (8 of 8 changes caught); evidence/green/rework-3.txt.
+**Supersedes:** DL-029
+**Artifacts touched:** tasks.md (T25), evidence/ci-verdict.txt
