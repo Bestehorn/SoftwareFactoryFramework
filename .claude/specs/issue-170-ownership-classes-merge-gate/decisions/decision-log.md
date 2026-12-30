@@ -266,3 +266,11 @@
 **Alternatives considered:** none (the two blocks are independent additions).
 **Evidence:** `test_framework_installer_git.py` `test_a_fixture_repository_starts_no_automatic_maintenance`, `test_merge_file_clean_and_conflict`; the reviewer's runs "46 passed", "9 passed", "76 passed".
 **Artifacts touched:** src/payload/test/test_framework_installer_git.py
+
+## DL-034 — 2026-12-30T05:10:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Waves 3 and 4's open implementation choices are accepted as built: a numbered Kiro backup is `<path>.bak.<n>` with `n` ASCII digits and no leading zero, the highest `n` newest, else `<path>.bak`; a failed listing of a descriptor's directory is an `InstallerError` naming it; the backup helpers are module functions of `commands.py`, since `project.py` was no task's file; `make_plan` refuses a `files` path recorded `structured`; `own` also refuses a path the path rule rejects (exit 22).
+**Driver:** the reports of tasks 3.3, 3.5, 3.7 and 4.3, each naming a case D5, D8 or D9 leaves open.
+**Alternatives considered:** Moving the backup helpers into `Project` (a file outside wave 4's tasks; no behaviour differs).
+**Evidence:** `commands.py` `newest_backup`, `restored_paths`, `OwnCommand`; `planning.py` `rule_of`; `test_framework_installer_commands.py` `test_tolerant_without_matching_backup_is_managed`, `test_own_refusals`.
+**Artifacts touched:** none

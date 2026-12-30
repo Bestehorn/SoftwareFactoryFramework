@@ -176,6 +176,25 @@ test records a ``project`` path or a structured path by editing the lock JSON, a
 * ``test_apply_skips_seeded_and_project_files`` (AC-5.1, AC-5.2): ``plan`` names no present seeded file and no project
   file, whatever the target holds; ``apply`` leaves each byte for byte.
 
+Issue #170 task 4.1 (design D7, D8, D9, D10), each an update from ``fx.CLASSED_RELEASE`` to ``fx.CLASSED_LATER_RELEASE``
+whose plan, files and lock are literals: ``LATER_PLAN`` is the plan of an untouched install, and ``later_lock_failures``
+judges the lock ``apply`` writes against D10's members as D1 renders them. A test records overlays by editing the lock
+JSON in D7's "Recording" shape (``record_overlays``), and Kiro's backups as committed files beside the descriptor
+(``BackupCase``, D8):
+
+* ``test_apply_keeps_project_class_and_reason`` (AC-1.2, D9 "Project"): a ``files`` path recorded ``project`` that the
+  target installs keeps its class and reason in the lock ``apply`` writes; the record of one the target drops is gone.
+* ``test_project_gates_and_hooks_config_survive`` (UB-2): a project's own gate and its ``hooks.config.json`` are byte
+  for byte as they were after ``install``, ``plan`` and ``apply``.
+* ``test_apply_restores_a_kiro_rewrite`` (AC-6.1): a rewritten descriptor whose newest backup matches its recorded
+  digest is ``replace`` and gets the target's bytes; every backup stays as it was.
+* ``test_tolerant_without_matching_backup_is_managed`` (AC-6.2, UB-7): a rewritten descriptor whose newest backup is
+  missing or does not match is ``changed since install``, left as it was and in ``left_to_merge``.
+* ``test_apply_applies_overlays`` (AC-7.2): overlays apply in the lock's order after the row's rewrite; ``apply`` writes
+  the overlaid literal bytes and keeps the overlays; ``verify`` with the source then exits 0 and names no path.
+* ``test_overlay_that_does_not_apply_leaves_the_path`` (AC-7.3): each of D7's three overlays that do not apply makes
+  its path ``changed since install``, left byte for byte; a present seeded file stays unnamed.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -298,6 +317,7 @@ LOCK_JSON_INDENT = 2
 #: The class records of issue #170 design D1, each a member only when it is not empty.
 FIELD_CLASSES = "classes"
 FIELD_REASONS = "reasons"
+FIELD_OVERLAYS = "overlays"
 FIELD_FRAMEWORK_ENTRIES = "framework_entries"
 TEXT_ENCODING = "utf-8"
 LINE_FEED = "\n"
@@ -2630,6 +2650,15 @@ def record_structured(*, root: Path, path: str, identities: Sequence[Tuple[str, 
     write_lock_document(root=root, document=document)
 
 
+def record_overlays(*, root: Path, overlays: Sequence[Mapping[str, str]]) -> None:
+    """`overlays` appended in their order to the `overlays` list of the lock JSON under `root`, as a project records
+    an overlay by editing its lock (design D7 "Recording", the record `lock.py`'s docstring describes): each object its
+    `path`, `kind` and that kind's members. The checksum file is left as it is."""
+    document = read_lock_document(root=root)
+    document.setdefault(FIELD_OVERLAYS, []).extend(dict(overlay) for overlay in overlays)
+    write_lock_document(root=root, document=document)
+
+
 def own_arguments(*, path: str, reason: str) -> List[str]:
     """`own <path> --reason <reason>` (design D9)."""
     return [VERB_OWN, path, OPTION_REASON, reason]
@@ -2913,20 +2942,30 @@ def test_own_refusals(tmp_path: Path) -> None:
 @dataclass(frozen=True)
 class ClassedUpdate:
     """One update from the classed release to its successor in a `framework-update-<tag>` worktree: the outcomes of
-    `plan` and `apply`, and the worktree's `snapshot` before and after."""
+    `plan` and `apply`, the worktree's `snapshot` before and after, and the worktree itself, for a verb run after
+    `apply`."""
 
     planned: Outcome
     applied: Outcome
     before: Mapping[str, Optional[bytes]]
     after: Mapping[str, Optional[bytes]]
+    worktree: Path
 
 
 def classed_update(
-    *, engine: Engine, tmp_path: Path, framework: Any, name: str, owned: Sequence[str], edits: Sequence[Edit]
+    *,
+    engine: Engine,
+    tmp_path: Path,
+    framework: Any,
+    name: str,
+    owned: Sequence[str],
+    edits: Sequence[Edit],
+    overlays: Sequence[Mapping[str, str]] = (),
 ) -> ClassedUpdate:
     """A dual project `name` with the classed release installed in process with the `github` group and committed;
-    each of `owned` recorded `project` in its lock and `edits` made, both committed; then `plan` and `apply` of the
-    later classed release in a new worktree on `framework-update-<its tag>`."""
+    each of `owned` recorded `project` in its lock, `overlays` recorded in its lock (`record_overlays`) and `edits`
+    made, all committed; then `plan` and `apply` of the later classed release in a new worktree on
+    `framework-update-<its tag>`."""
     project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name)
     installed = engine.run(
         root=project.root, arguments=install_arguments(tag=fx.CLASSED_TAG, source=framework.url, groups=GITHUB_GROUP)
@@ -2935,13 +2974,17 @@ def classed_update(
     project.commit_all(message=INSTALL_COMMIT)
     for path in owned:
         record_project(root=project.root, path=path, reason=OWN_REASON)
+    if overlays:
+        record_overlays(root=project.root, overlays=overlays)
     make_edits(root=project.root, edits=edits)
     project.commit_all(message=EDIT_COMMIT)
     worktree = add_worktree(project=project, tmp_path=tmp_path, name=f"{name}-update", branch=CLASSED_UPDATE_BRANCH)
     before = fx.snapshot(root=worktree)
     planned = engine.run(root=worktree, arguments=plan_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
     applied = engine.run(root=worktree, arguments=apply_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
-    return ClassedUpdate(planned=planned, applied=applied, before=before, after=fx.snapshot(root=worktree))
+    return ClassedUpdate(
+        planned=planned, applied=applied, before=before, after=fx.snapshot(root=worktree), worktree=worktree
+    )
 
 
 def applied_class_failures(*, document: Mapping[str, Any]) -> List[str]:
@@ -3032,3 +3075,602 @@ def test_apply_skips_seeded_and_project_files(tmp_path: Path) -> None:
         before=run.before, after=run.after, plan=printed_plan(outcome=run.planned), target=fx.CLASSED_LATER_INSTALLED
     )
     assert failures == [], f"apply departs from the plan it follows: {failures}"
+
+
+# ====================================================================================================================
+# Issue #170 task 4.1: `plan` and `apply` by class, overlays and the Kiro backup (design D7, D8, D9, D10)
+# ====================================================================================================================
+
+# --- What `plan` prints (design D5) ---------------------------------------------------------------------------------
+#: The categories in the order `plan` prints them, `merge` after `remove` (issue #170 D5, AC-3.1).
+CLASSED_PLAN_CATEGORIES: Tuple[str, ...] = (REPLACE, ADD, REMOVE, MERGE, CHANGED_SINCE_INSTALL)
+#: The plan from the classed release, installed and left as it is, to its successor (design D5's table): the managed
+#: and merged files the target changes are `replace` and the managed file it drops is `remove`; the present seeded
+#: files and the files the target keeps as they are are unnamed.
+LATER_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType(
+    {REPLACE: (fx.HOOKS_TARGET, fx.GUIDE_TARGET, fx.TOOL_TARGET), REMOVE: (fx.UTIL_TARGET,)}
+)
+
+# --- AC-1.2, D9 "Project": the project paths the lock `apply` writes keeps and drops --------------------------------
+#: The `files` paths recorded `project` that the target installs: each keeps its class and its reason (AC-1.2).
+KEPT_OWNED: Tuple[str, ...] = (fx.GUIDE_TARGET,)
+#: The `files` path recorded `project` that the target drops: the lock `apply` writes holds no record of it (D9).
+DROPPED_OWNED: Tuple[str, ...] = (fx.UTIL_TARGET,)
+#: The project's edit of the kept project file, which the target changes too.
+KEPT_OWNED_EDITS: Tuple[Edit, ...] = (Edit(path=fx.GUIDE_TARGET, data=fx.GUIDE_NEWER_KIRO + LOCAL_EDIT),)
+#: What `plan` prints for that state: `LATER_PLAN` without the two project paths (AC-5.2).
+KEPT_OWNED_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType({REPLACE: (fx.HOOKS_TARGET, fx.TOOL_TARGET)})
+
+# --- UB-2: a project's own gate and its hooks configuration ---------------------------------------------------------
+PROJECT_GATE_PATH = f"{fx.CLAUDE_HOOKS_TARGET}gate_local.py"
+PROJECT_GATE = b'"""A gate of the project\'s own, which no release ships."""\nHOOK = "local"\n'
+HOOKS_CONFIG_PATH = f"{fx.CLAUDE_HOOKS_TARGET}hooks.config.json"
+HOOKS_CONFIG = b'{"disabled_gates": ["framework-paths"]}\n'
+#: The project's own files in `.claude/hooks/`, beside the framework files `apply` replaces and removes there.
+PROJECT_HOOK_FILES: Mapping[str, bytes] = MappingProxyType(
+    {PROJECT_GATE_PATH: PROJECT_GATE, HOOKS_CONFIG_PATH: HOOKS_CONFIG}
+)
+GATES_PROJECT = "project-gates"
+
+# --- The Kiro backup (design D8; https://kiro.dev/docs/cli/v3/upgrade-agent/: "If a backup file already exists,
+# numbered suffixes are used (.bak.1, .bak.2, etc.)") -----------------------------------------------------------------
+BACKUP_SUFFIX = ".bak"
+NUMBERED_BACKUP_SUFFIX = ".bak.{number}"
+CRLF_BYTES = b"\r\n"
+#: A descriptor as Kiro's upgrade rewrote it: it differs from every recorded digest.
+KIRO_REWRITTEN_AGENT = b'{\n  "name": "agent",\n  "tools": ["*"]\n}\n'
+#: A backup that matches no recorded digest.
+STALE_AGENT = b'{"name": "a descriptor an earlier release installed"}\n'
+#: The tolerant descriptors and the content the classed release installs and records for each, which its successor
+#: installs unchanged (`fx.CLASSED_LATER_INSTALLED`).
+TOLERANT_CONTENTS: Mapping[str, bytes] = MappingProxyType(
+    {fx.AGENT_TARGET: fx.AGENT, fx.ADDED_AGENT_TARGET: fx.ADDED_AGENT}
+)
+
+
+def numbered_backup(*, number: int) -> str:
+    """The suffix of Kiro's backup number `number`: `.bak.<number>`."""
+    return NUMBERED_BACKUP_SUFFIX.format(number=number)
+
+
+def crlf(*, data: bytes) -> bytes:
+    """`data` with each LF written as CR LF."""
+    return data.replace(LINE_FEED_BYTES, CRLF_BYTES)  # bytes.replace takes its values positionally
+
+
+class BackupCase(NamedTuple):
+    """A tolerant descriptor the project holds as Kiro's upgrade rewrote it: its install `path`, and each backup beside
+    it, the suffix after `path` (`.bak`, `.bak.<n>`) mapped to the backup's bytes."""
+
+    path: str
+    backups: Mapping[str, bytes]
+
+
+#: The projects of `test_apply_restores_a_kiro_rewrite`, each with two descriptors whose newest backup (the highest
+#: numbered `.bak.<n>`, else `.bak`) matches the recorded content: a matching `.bak`; a CR LF `.bak`; a stale `.bak`
+#: beside a matching `.bak.1`; a stale `.bak.1` and `.bak.9` beside a matching `.bak.10`.
+RESTORED_PROJECTS: Mapping[str, Tuple[BackupCase, ...]] = MappingProxyType(
+    {
+        "restored-bak": (
+            BackupCase(path=fx.AGENT_TARGET, backups=MappingProxyType({BACKUP_SUFFIX: fx.AGENT})),
+            BackupCase(
+                path=fx.ADDED_AGENT_TARGET, backups=MappingProxyType({BACKUP_SUFFIX: crlf(data=fx.ADDED_AGENT)})
+            ),
+        ),
+        "restored-numbered": (
+            BackupCase(
+                path=fx.AGENT_TARGET,
+                backups=MappingProxyType({BACKUP_SUFFIX: STALE_AGENT, numbered_backup(number=1): fx.AGENT}),
+            ),
+            BackupCase(
+                path=fx.ADDED_AGENT_TARGET,
+                backups=MappingProxyType(
+                    {
+                        numbered_backup(number=1): STALE_AGENT,
+                        numbered_backup(number=9): STALE_AGENT,
+                        numbered_backup(number=10): fx.ADDED_AGENT,
+                    }
+                ),
+            ),
+        ),
+    }
+)
+#: The projects of `test_tolerant_without_matching_backup_is_managed`, each with two descriptors whose newest backup
+#: is missing or does not match: no backup; a stale `.bak`; a matching `.bak` beside a stale `.bak.1`; a matching
+#: `.bak.1` and `.bak.9` beside a stale `.bak.10`.
+UNRESTORED_PROJECTS: Mapping[str, Tuple[BackupCase, ...]] = MappingProxyType(
+    {
+        "unrestored-bak": (
+            BackupCase(path=fx.AGENT_TARGET, backups=MappingProxyType({})),
+            BackupCase(path=fx.ADDED_AGENT_TARGET, backups=MappingProxyType({BACKUP_SUFFIX: STALE_AGENT})),
+        ),
+        "unrestored-numbered": (
+            BackupCase(
+                path=fx.AGENT_TARGET,
+                backups=MappingProxyType({BACKUP_SUFFIX: fx.AGENT, numbered_backup(number=1): STALE_AGENT}),
+            ),
+            BackupCase(
+                path=fx.ADDED_AGENT_TARGET,
+                backups=MappingProxyType(
+                    {
+                        numbered_backup(number=1): fx.ADDED_AGENT,
+                        numbered_backup(number=9): fx.ADDED_AGENT,
+                        numbered_backup(number=10): STALE_AGENT,
+                    }
+                ),
+            ),
+        ),
+    }
+)
+
+# --- AC-7.2, AC-7.3: overlays recorded in the lock (design D7 "Shape", "Recording") ---------------------------------
+OVERLAY_PATH = "path"
+OVERLAY_KIND = "kind"
+OVERLAY_TEXT = "text"
+OVERLAY_REPLACEMENT = "replacement"
+OVERLAY_LINE = "line"
+OVERLAY_NAME = "name"
+OVERLAY_VALUE = "value"
+OVERLAY_REPLACE = "replace"
+OVERLAY_FRONT_MATTER = "front-matter"
+OVERLAY_PARAMETER = "parameter"
+OVERLAY_EXCLUDE = "exclude"
+#: D7 "Placeholder": `{{name}}`.
+PLACEHOLDER_OPEN = "{{"
+PLACEHOLDER_CLOSE = "}}"
+#: The line that opens front matter (D7 "Shape").
+FRONT_MATTER_OPENER = b"---\n"
+
+
+def replace_overlay(*, path: str, text: str, replacement: str) -> Mapping[str, str]:
+    """A `replace` overlay object of the lock JSON."""
+    return MappingProxyType(
+        {OVERLAY_PATH: path, OVERLAY_KIND: OVERLAY_REPLACE, OVERLAY_TEXT: text, OVERLAY_REPLACEMENT: replacement}
+    )
+
+
+def parameter_overlay(*, path: str, name: str, value: str) -> Mapping[str, str]:
+    """A `parameter` overlay object of the lock JSON."""
+    return MappingProxyType(
+        {OVERLAY_PATH: path, OVERLAY_KIND: OVERLAY_PARAMETER, OVERLAY_NAME: name, OVERLAY_VALUE: value}
+    )
+
+
+def front_matter_overlay(*, path: str, line: str) -> Mapping[str, str]:
+    """A `front-matter` overlay object of the lock JSON."""
+    return MappingProxyType({OVERLAY_PATH: path, OVERLAY_KIND: OVERLAY_FRONT_MATTER, OVERLAY_LINE: line})
+
+
+def exclude_overlay(*, path: str) -> Mapping[str, str]:
+    """An `exclude` overlay object of the lock JSON."""
+    return MappingProxyType({OVERLAY_PATH: path, OVERLAY_KIND: OVERLAY_EXCLUDE})
+
+
+#: The text of the Kiro guide that only the row's rewrite writes (`fx.GUIDE_LATER` holds `.claude/rules/` there).
+GUIDE_REWRITTEN_TEXT = ".kiro/steering/"
+#: Overlays that apply (AC-7.2): two replacements of `hooks.py` whose order matters, since the second replaces the
+#: text the first writes; a replacement of the Kiro guide's text after its rewrite; an exclusion of `github_tool.py`.
+APPLIED_OVERLAYS: Tuple[Mapping[str, str], ...] = (
+    replace_overlay(path=fx.HOOKS_TARGET, text="later", replacement="later, kept"),
+    replace_overlay(path=fx.HOOKS_TARGET, text="kept", replacement="kept by the project"),
+    replace_overlay(path=fx.GUIDE_TARGET, text=GUIDE_REWRITTEN_TEXT, replacement="the project's "),
+    exclude_overlay(path=fx.GITHUB_TOOL_TARGET),
+)
+#: The overlaid literal bytes of `fx.HOOKS_LATER` and `fx.GUIDE_LATER_KIRO`.
+OVERLAID_HOOKS = b"HOOKS = 'later, kept by the project'\n"
+OVERLAID_GUIDE = b"Read the project's house rules.md last.\n"
+#: What `plan` prints with those overlays: the overlaid files `replace`, the excluded one `remove` (D5: an exclusion
+#: takes `T` away), beside `LATER_PLAN`'s.
+APPLIED_OVERLAYS_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType(
+    {
+        REPLACE: (fx.HOOKS_TARGET, fx.GUIDE_TARGET, fx.TOOL_TARGET),
+        REMOVE: (fx.GITHUB_TOOL_TARGET, fx.UTIL_TARGET),
+    }
+)
+
+
+def overlaid_later_files() -> Dict[str, bytes]:
+    """The later classed release's installed content with `APPLIED_OVERLAYS`: the overlaid `hooks.py` and guide, and
+    no `github_tool.py`."""
+    files = dict(fx.CLASSED_LATER_INSTALLED)
+    files.update({fx.HOOKS_TARGET: OVERLAID_HOOKS, fx.GUIDE_TARGET: OVERLAID_GUIDE})
+    del files[fx.GITHUB_TOOL_TARGET]
+    return files
+
+
+#: A replacement text, a parameter and a front-matter line the later release's content does not hold.
+ABSENT_TEXT = "a text no release holds"
+ABSENT_PARAMETER = "project_name"
+OWNER_LINE = "owner: the project"
+#: Overlays that do not apply (AC-7.3's three cases), and one on the present seeded house rules, which stay unnamed.
+UNAPPLIED_OVERLAYS: Tuple[Mapping[str, str], ...] = (
+    replace_overlay(path=fx.HOOKS_TARGET, text=ABSENT_TEXT, replacement="the project's text"),
+    parameter_overlay(path=fx.GUIDE_TARGET, name=ABSENT_PARAMETER, value="the project"),
+    front_matter_overlay(path=fx.TOOL_TARGET, line=OWNER_LINE),
+    front_matter_overlay(path=fx.HOUSE_RULES_TARGET, line=OWNER_LINE),
+)
+#: The paths whose overlay does not apply and that are neither project nor present seeded files.
+UNAPPLIED_PATHS: Tuple[str, ...] = (fx.HOOKS_TARGET, fx.GUIDE_TARGET, fx.TOOL_TARGET)
+#: What `plan` prints for them: each `changed since install`, `tool.py` though the lock records it `merged`.
+UNAPPLIED_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType(
+    {REMOVE: (fx.UTIL_TARGET,), CHANGED_SINCE_INSTALL: UNAPPLIED_PATHS}
+)
+
+
+# --- The plan and the lock of an update to the later classed release ------------------------------------------------
+
+
+def classed_plan_lines(*, plan: Mapping[str, Sequence[str]]) -> List[str]:
+    """The lines `plan` prints for `plan` (category to paths; a category it lacks names none): each category in print
+    order, `merge` among them, its paths sorted, each line the category, a TAB and the path (issue #170 D5)."""
+    unknown = sorted(set(plan) - set(CLASSED_PLAN_CATEGORIES))
+    assert not unknown, f"no such category {unknown}: the categories are {CLASSED_PLAN_CATEGORIES}"
+    return [
+        PLAN_LINE.format(category=category, path=path)
+        for category in CLASSED_PLAN_CATEGORIES
+        for path in sorted(plan.get(category, ()))
+    ]
+
+
+def plan_with(*, plan: Mapping[str, Sequence[str]], category: str, paths: Sequence[str]) -> Dict[str, Tuple[str, ...]]:
+    """A copy of `plan` (category to paths) with `paths` added to `category`."""
+    extended = {name: tuple(named) for name, named in plan.items()}
+    extended[category] = (*extended.get(category, ()), *paths)
+    return extended
+
+
+def later_lock_failures(
+    *,
+    after: Mapping[str, Optional[bytes]],
+    files: Mapping[str, bytes],
+    classes: Mapping[str, str],
+    left_to_merge: Sequence[str] = (),
+    reasons: Optional[Mapping[str, str]] = None,
+    overlays: Sequence[Mapping[str, str]] = (),
+) -> List[str]:
+    """Each way the lock files in `after` are not those `apply` of the later classed release writes (design D10) for
+    the target's overlaid files `files`: one checksum line per file with the digest of its content, and the lock JSON,
+    in its bytes as D1 renders them, holding #168's members for `files`, the `github` group and `left_to_merge`, each
+    file's class of `classes`, `reasons` when given, and `overlays`, the replaced lock's list, when it is not empty."""
+    failures: List[str] = []
+    expected_checksums = checksum_file(digests=file_digests(files=files))
+    if after.get(CHECKSUM_PATH) != expected_checksums:
+        failures.append(f"{CHECKSUM_PATH} holds {after.get(CHECKSUM_PATH)!r}, not {expected_checksums!r}")
+    expected: Dict[str, Any] = {
+        FIELD_FORMAT: LOCK_FORMAT,
+        FIELD_RELEASE_TAG: fx.CLASSED_LATER_TAG,
+        FIELD_GROUPS: sorted(GITHUB_GROUP),
+        FIELD_FILES: {path: fx.INSTALL_SOURCES[path] for path in files},
+        FIELD_LEFT_TO_MERGE: sorted(left_to_merge),
+        FIELD_CLASSES: {path: classes[path] for path in files},
+    }
+    if reasons:
+        expected[FIELD_REASONS] = dict(reasons)
+    if overlays:
+        expected[FIELD_OVERLAYS] = [dict(overlay) for overlay in overlays]
+    failures.extend(lock_json_failures(data=after.get(LOCK_PATH), expected=expected))
+    return failures
+
+
+def planned_outcomes(*, runs: Mapping[str, ClassedUpdate]) -> Dict[str, str]:
+    """What `plan` gave in each of `runs`, for a failure message."""
+    return {name: run.planned.described() for name, run in runs.items()}
+
+
+# --- AC-1.2, D9 "Project": apply keeps a project path's class and reason --------------------------------------------
+
+
+def test_apply_keeps_project_class_and_reason(tmp_path: Path) -> None:
+    """Issue #170 AC-1.2, D9 "Project", D10 `apply`: a `files` path the replaced lock records `project`, which the
+    project edited and the target changes, keeps the class `project` and its reason in the lock `apply` writes, with
+    the target's digest; the record of a `project` path the target drops is not kept. `plan` names neither path,
+    `apply` exits 0 and leaves both files as they were."""
+    owned = (*KEPT_OWNED, *DROPPED_OWNED)
+    installed = {path: path in fx.CLASSED_LATER_INSTALLED for path in owned}
+    expected_installed = {**dict.fromkeys(KEPT_OWNED, True), **dict.fromkeys(DROPPED_OWNED, False)}
+    assert installed == expected_installed, f"which owned paths the later release installs: {installed}"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="kept-project",
+            owned=owned,
+            edits=KEPT_OWNED_EDITS,
+        )
+    expected = classed_plan_lines(plan=KEPT_OWNED_PLAN)
+    assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
+    assert run.planned.lines() == expected, f"plan does not print {expected} (AC-5.2): {run.planned.described()}"
+    assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
+    kept = {path: run.after.get(path) for path in owned}
+    assert kept == {path: run.before.get(path) for path in owned}, "apply wrote or deleted a project file (AC-5.2)"
+    classes = {**fx.CLASSED_LATER_FILE_CLASSES, **dict.fromkeys(KEPT_OWNED, fx.CLASS_PROJECT)}
+    failures = later_lock_failures(
+        after=run.after,
+        files=fx.CLASSED_LATER_INSTALLED,
+        classes=classes,
+        reasons=dict.fromkeys(KEPT_OWNED, OWN_REASON),
+    )
+    assert failures == [], f"the lock apply wrote does not keep the project class and reason (AC-1.2): {failures}"
+
+
+# --- UB-2: a project's own gates and hooks configuration ------------------------------------------------------------
+
+
+def project_hook_files(*, snapshot: Mapping[str, Optional[bytes]]) -> Dict[str, Optional[bytes]]:
+    """What `snapshot` holds at each path of `PROJECT_HOOK_FILES`."""
+    return {path: snapshot.get(path) for path in PROJECT_HOOK_FILES}
+
+
+def test_project_gates_and_hooks_config_survive(tmp_path: Path) -> None:
+    """Issue #170 UB-2: a project's own gate `.claude/hooks/gate_local.py` and its `.claude/hooks/hooks.config.json`,
+    beside the framework files `apply` replaces and removes in `.claude/hooks/`, are byte for byte as they were after
+    `install`, after `plan` and after `apply` (the entry script runs it); `plan` names neither."""
+    released = sorted(set(PROJECT_HOOK_FILES) & set(fx.INSTALL_SOURCES))
+    assert released == [], f"a release installs the project's own files {released}"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=GATES_PROJECT)
+    for path, data in PROJECT_HOOK_FILES.items():
+        fx.write_bytes(path=project.root / path, data=data)
+    held: Dict[str, Dict[str, Optional[bytes]]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        installed = engine.run(
+            root=project.root,
+            arguments=install_arguments(tag=fx.CLASSED_TAG, source=framework.url, groups=GITHUB_GROUP),
+        )
+        held[VERB_INSTALL] = project_hook_files(snapshot=fx.snapshot(root=project.root))
+        project.commit_all(message=INSTALL_COMMIT)
+        worktree = add_worktree(
+            project=project, tmp_path=tmp_path, name=f"{GATES_PROJECT}-update", branch=CLASSED_UPDATE_BRANCH
+        )
+        before = fx.snapshot(root=worktree)
+        planned = engine.run(root=worktree, arguments=plan_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
+        held[VERB_PLAN] = project_hook_files(snapshot=fx.snapshot(root=worktree))
+        applied = engine.run(
+            root=worktree, arguments=apply_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url), child=True
+        )
+        after = fx.snapshot(root=worktree)
+    held[VERB_APPLY] = project_hook_files(snapshot=after)
+    expected = classed_plan_lines(plan=LATER_PLAN)
+    assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+    assert planned.status == EXIT_SUCCESS, f"plan: {planned.described()}"
+    assert planned.lines() == expected, f"plan does not print {expected}: {planned.described()}"
+    assert applied.status == EXIT_SUCCESS, f"apply: {applied.described()}"
+    assert held == dict.fromkeys(held, dict(PROJECT_HOOK_FILES)), f"the project's own hook files changed (UB-2): {held}"
+    failures = apply_failures(
+        before=before, after=after, plan=printed_plan(outcome=planned), target=fx.CLASSED_LATER_INSTALLED
+    )
+    assert failures == [], f"apply departs from the plan it follows: {failures}"
+
+
+# --- AC-6.1, AC-6.2, D8: the Kiro backup ----------------------------------------------------------------------------
+
+
+def backup_paths(*, cases: Sequence[BackupCase]) -> List[str]:
+    """The install path of every backup of `cases`."""
+    return [f"{case.path}{suffix}" for case in cases for suffix in case.backups]
+
+
+def backup_edits(*, cases: Sequence[BackupCase]) -> Tuple[Edit, ...]:
+    """The project's edits for `cases`: each descriptor rewritten as Kiro's upgrade writes it, and each backup beside
+    it with its bytes."""
+    edits = [Edit(path=case.path, data=KIRO_REWRITTEN_AGENT) for case in cases]
+    edits.extend(
+        Edit(path=f"{case.path}{suffix}", data=data) for case in cases for suffix, data in case.backups.items()
+    )
+    return tuple(edits)
+
+
+def backup_updates(
+    *, engine: Engine, tmp_path: Path, framework: Any, projects: Mapping[str, Sequence[BackupCase]]
+) -> Dict[str, ClassedUpdate]:
+    """`classed_update` of each project of `projects`, its descriptors rewritten and its backups committed."""
+    return {
+        name: classed_update(
+            engine=engine, tmp_path=tmp_path, framework=framework, name=name, owned=(), edits=backup_edits(cases=cases)
+        )
+        for name, cases in projects.items()
+    }
+
+
+def backup_plans(*, projects: Mapping[str, Sequence[BackupCase]], category: str) -> Dict[str, List[str]]:
+    """What `plan` prints for each of `projects`: `LATER_PLAN`, each descriptor in `category`."""
+    return {
+        name: classed_plan_lines(plan=plan_with(plan=LATER_PLAN, category=category, paths=[c.path for c in cases]))
+        for name, cases in projects.items()
+    }
+
+
+def tolerant_contents_failures() -> List[str]:
+    """Each way the fixture departs from what the backup cases assume: both descriptors `tolerant` in either classed
+    release, and `TOLERANT_CONTENTS` what the classed release installs and its successor installs too."""
+    failures: List[str] = []
+    installed = expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP)
+    for path, content in TOLERANT_CONTENTS.items():
+        classes = (fx.CLASSED_FILE_CLASSES.get(path), fx.CLASSED_LATER_FILE_CLASSES.get(path))
+        if classes != (fx.CLASS_TOLERANT, fx.CLASS_TOLERANT):
+            failures.append(f"{path} has the classes {classes}, not {fx.CLASS_TOLERANT} in both releases")
+        if installed.get(path) != content or fx.CLASSED_LATER_INSTALLED.get(path) != content:
+            failures.append(f"the classed releases do not both install {content!r} at {path}")
+    return failures
+
+
+def backup_failures(*, run: ClassedUpdate, cases: Sequence[BackupCase], restored: bool) -> List[str]:
+    """Each way `run`'s `apply` departs from AC-6.1 (`restored`) or AC-6.2 for the descriptors of `cases`: its status;
+    each descriptor's bytes, the target's when restored and as they were otherwise; every backup in the worktree and
+    as it was (D8: never written or deleted); only the planned paths and the lock files changed; and the lock it
+    wrote, which leaves each descriptor that is not restored to the merge (AC-2.1)."""
+    failures = [] if run.applied.status == EXIT_SUCCESS else [f"apply: {run.applied.described()}"]
+    paths = [case.path for case in cases]
+    expected = {path: fx.CLASSED_LATER_INSTALLED[path] if restored else run.before.get(path) for path in paths}
+    held = {path: run.after.get(path) for path in paths}
+    if held != expected:
+        failures.append(f"the descriptors hold {held}, not {expected}")
+    backups = backup_paths(cases=cases)
+    absent = [path for path in backups if not isinstance(run.before.get(path), bytes)]
+    if absent:
+        failures.append(f"the update worktree holds no backup {absent}")
+    changed = [path for path in backups if run.after.get(path) != run.before.get(path)]
+    if changed:
+        failures.append(f"apply wrote or deleted the backups {changed} (D8)")
+    failures.extend(
+        apply_failures(
+            before=run.before,
+            after=run.after,
+            plan=printed_plan(outcome=run.planned),
+            target=fx.CLASSED_LATER_INSTALLED,
+        )
+    )
+    failures.extend(
+        later_lock_failures(
+            after=run.after,
+            files=fx.CLASSED_LATER_INSTALLED,
+            classes=fx.CLASSED_LATER_FILE_CLASSES,
+            left_to_merge=() if restored else paths,
+        )
+    )
+    return failures
+
+
+def test_apply_restores_a_kiro_rewrite(tmp_path: Path) -> None:
+    """Issue #170 AC-6.1, D8: a tolerant Kiro descriptor that Kiro's upgrade rewrote, whose newest backup (the highest
+    numbered `<path>.bak.<n>`, else `<path>.bak`) matches its recorded digest with each CR LF read as LF, is `replace`,
+    and `apply` writes the target's bytes to it, leaving every backup as it was and the descriptor out of
+    `left_to_merge`: for a matching `<path>.bak`, a CR LF backup, a stale `<path>.bak` beside a matching
+    `<path>.bak.1`, and a stale `<path>.bak.1` and `<path>.bak.9` beside a matching `<path>.bak.10`."""
+    assert tolerant_contents_failures() == [], tolerant_contents_failures()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        runs = backup_updates(engine=engine, tmp_path=tmp_path, framework=framework, projects=RESTORED_PROJECTS)
+    planned = {name: run.planned.lines() for name, run in runs.items()}
+    expected = backup_plans(projects=RESTORED_PROJECTS, category=REPLACE)
+    assert planned == expected, (
+        f"plan does not name each restored descriptor {REPLACE} (AC-6.1): {planned_outcomes(runs=runs)}"
+    )
+    failures = {
+        name: backup_failures(run=runs[name], cases=cases, restored=True) for name, cases in RESTORED_PROJECTS.items()
+    }
+    assert failures == dict.fromkeys(RESTORED_PROJECTS, []), f"apply does not restore the descriptors: {failures}"
+
+
+def test_tolerant_without_matching_backup_is_managed(tmp_path: Path) -> None:
+    """Issue #170 AC-6.2, UB-7, D8: a tolerant Kiro descriptor that Kiro's upgrade rewrote, whose newest backup is
+    missing or does not match its recorded digest, is planned and applied as a managed file: `changed since install`,
+    left byte for byte and recorded in `left_to_merge`, every backup as it was. The cases: no backup, a stale
+    `<path>.bak`, a matching `<path>.bak` beside a stale `<path>.bak.1`, and a matching `<path>.bak.1` and
+    `<path>.bak.9` beside a stale `<path>.bak.10` (the highest number, not the last name in text order)."""
+    assert tolerant_contents_failures() == [], tolerant_contents_failures()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        runs = backup_updates(engine=engine, tmp_path=tmp_path, framework=framework, projects=UNRESTORED_PROJECTS)
+    planned = {name: run.planned.lines() for name, run in runs.items()}
+    expected = backup_plans(projects=UNRESTORED_PROJECTS, category=CHANGED_SINCE_INSTALL)
+    assert planned == expected, (
+        f"plan does not name each descriptor {CHANGED_SINCE_INSTALL} (AC-6.2, UB-7): {planned_outcomes(runs=runs)}"
+    )
+    failures = {
+        name: backup_failures(run=runs[name], cases=cases, restored=False)
+        for name, cases in UNRESTORED_PROJECTS.items()
+    }
+    assert failures == dict.fromkeys(UNRESTORED_PROJECTS, []), f"apply does not treat them as managed: {failures}"
+
+
+# --- AC-7.2, AC-7.3: overlays ---------------------------------------------------------------------------------------
+
+
+def test_apply_applies_overlays(tmp_path: Path) -> None:
+    """Issue #170 AC-7.2, D7 "Application", D10: overlays recorded in the lock apply to the target's content in the
+    lock's order and after the row's rewrite: two replacements of `hooks.py`, the second replacing the text the first
+    writes; one of the Kiro guide's text that only its rewrite writes; and an exclusion of `github_tool.py`. `plan`
+    names the overlaid files `replace` and the excluded one `remove`; `apply` writes the overlaid literal bytes,
+    deletes the excluded file, and writes a lock of the overlaid digests that keeps the overlays as they were; then
+    `verify` with the source exits 0 and names no path."""
+    assert fx.HOOKS_LATER == b"HOOKS = 'later'\n", f"the later release's hooks.py is {fx.HOOKS_LATER!r}"
+    assert fx.GUIDE_LATER_KIRO == b"Read .kiro/steering/house rules.md last.\n", repr(fx.GUIDE_LATER_KIRO)
+    rewritten_only = GUIDE_REWRITTEN_TEXT.encode(encoding=TEXT_ENCODING) not in fx.GUIDE_LATER
+    assert rewritten_only, f"the guide's source holds {GUIDE_REWRITTEN_TEXT}, which only its rewrite should write"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="applied-overlays",
+            owned=(),
+            edits=(),
+            overlays=APPLIED_OVERLAYS,
+        )
+        verified = engine.run(root=run.worktree, arguments=verify_arguments(offline=False, source=framework.url))
+    expected = classed_plan_lines(plan=APPLIED_OVERLAYS_PLAN)
+    assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
+    assert run.planned.lines() == expected, f"plan does not print {expected} (AC-7.2): {run.planned.described()}"
+    assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
+    written = {path: run.after.get(path) for path in (fx.HOOKS_TARGET, fx.GUIDE_TARGET, fx.GITHUB_TOOL_TARGET)}
+    overlaid = {fx.HOOKS_TARGET: OVERLAID_HOOKS, fx.GUIDE_TARGET: OVERLAID_GUIDE, fx.GITHUB_TOOL_TARGET: None}
+    assert written == overlaid, f"apply did not write the overlaid bytes (AC-7.2): {written}"
+    target = overlaid_later_files()
+    failures = apply_failures(before=run.before, after=run.after, plan=printed_plan(outcome=run.planned), target=target)
+    failures.extend(
+        later_lock_failures(
+            after=run.after, files=target, classes=fx.CLASSED_LATER_FILE_CLASSES, overlays=APPLIED_OVERLAYS
+        )
+    )
+    assert failures == [], f"apply departs from the overlaid plan or its lock (AC-7.2, D10): {failures}"
+    assert verified.status == EXIT_SUCCESS, f"verify with the source after apply: {verified.described()}"
+    assert verified.lines() == [], f"verify names paths after apply (AC-7.2): {verified.described()}"
+
+
+def test_overlay_that_does_not_apply_leaves_the_path(tmp_path: Path) -> None:
+    """Issue #170 AC-7.3, D5 "Precedence", D10: a replacement whose text the target's `hooks.py` lacks, a parameter
+    whose placeholder the Kiro guide lacks, and a front-matter line for `tool.py`, which has no front matter, each name
+    its path `changed since install`, whatever its class (the lock records `tool.py` `merged`); `apply` leaves the
+    three byte for byte and lists them in `left_to_merge`, keeping the overlays. A front-matter line for the present
+    seeded house rules, which have no front matter either, leaves them unnamed and as they were (AC-5.1)."""
+    placeholder = f"{PLACEHOLDER_OPEN}{ABSENT_PARAMETER}{PLACEHOLDER_CLOSE}".encode(encoding=TEXT_ENCODING)
+    held = {
+        "replace text": ABSENT_TEXT.encode(encoding=TEXT_ENCODING) in fx.HOOKS_LATER,
+        "placeholder": placeholder in fx.GUIDE_LATER_KIRO,
+        "tool.py front matter": fx.TOOL_LATER.startswith(FRONT_MATTER_OPENER),
+        "house rules front matter": fx.HOUSE_RULES_LATER.startswith(FRONT_MATTER_OPENER),
+    }
+    assert held == dict.fromkeys(held, False), f"the later release's content holds what the overlays need: {held}"
+    seeded = (fx.CLASSED_FILE_CLASSES[fx.HOUSE_RULES_TARGET], fx.CLASSED_LATER_FILE_CLASSES[fx.HOUSE_RULES_TARGET])
+    assert seeded == (fx.CLASS_SEEDED, fx.CLASS_SEEDED), f"the house rules have the classes {seeded}"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="unapplied-overlays",
+            owned=(),
+            edits=(),
+            overlays=UNAPPLIED_OVERLAYS,
+        )
+    expected = classed_plan_lines(plan=UNAPPLIED_PLAN)
+    assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
+    assert run.planned.lines() == expected, f"plan does not print {expected} (AC-7.3): {run.planned.described()}"
+    assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
+    left = (*UNAPPLIED_PATHS, fx.HOUSE_RULES_TARGET)
+    kept = {path: run.after.get(path) for path in left}
+    assert kept == {path: run.before.get(path) for path in left}, f"apply changed a path it leaves (AC-7.3): {kept}"
+    failures = apply_failures(
+        before=run.before, after=run.after, plan=printed_plan(outcome=run.planned), target=fx.CLASSED_LATER_INSTALLED
+    )
+    failures.extend(
+        later_lock_failures(
+            after=run.after,
+            files=fx.CLASSED_LATER_INSTALLED,
+            classes=fx.CLASSED_LATER_FILE_CLASSES,
+            left_to_merge=UNAPPLIED_PATHS,
+            overlays=UNAPPLIED_OVERLAYS,
+        )
+    )
+    assert failures == [], f"apply departs from the plan or its lock (AC-7.3, D10): {failures}"

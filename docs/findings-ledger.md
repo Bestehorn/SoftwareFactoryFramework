@@ -129,3 +129,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | release.yml, ci.yml | actions/checkout@v4 and setup-python@v5 are Node 20 majors; Node 24 ones exist | #173 design.md D9, DL-018 | moving edits ci.yml (UB-5); both keep today's pins | open |
 | 2026-12-29 | framework_release.py publish | the already-released check reads repos/list-releases, which lagged a create by ~2 s | #173 verifier-report-02.md | one publish per tag at a time; no duplicate seen | open |
 | 2026-12-29 | github wrapper search limit | recurred: reset reached by runner clock, 403 held, retries 0 s | trunk run 52575990501 forge_issue_search | reset wait floored 2/4/8 s | enforced src/payload/test/test_github_api_transport.py |
+| 2026-12-30 | update paths gate | the framework-paths gate refuses a framework-file write off a framework-update-* branch | #170 src/hooks/gate_framework_paths.py | the open 2026-12-26 row's work, done in #170 | promoted #170 |

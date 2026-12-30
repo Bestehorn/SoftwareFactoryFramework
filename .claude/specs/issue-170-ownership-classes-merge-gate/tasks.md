@@ -212,7 +212,7 @@ python scripts/memory_compile.py search update paths gate
 
 The second line is AC-9.1's check (4.2), captured red and green.
 
-- [ ] 4.1 TEST: `test_apply_keeps_project_class_and_reason` with its owned `files` path;
+- [x] 4.1 TEST: `test_apply_keeps_project_class_and_reason` with its owned `files` path;
   `test_project_gates_and_hooks_config_survive`; `test_apply_restores_a_kiro_rewrite` and
   `test_tolerant_without_matching_backup_is_managed` (the backup cases § Testing Strategy lists);
   `test_apply_applies_overlays` (then `verify` with the source exits 0 and names no overlaid path);
@@ -220,10 +220,10 @@ The second line is AC-9.1's check (4.2), captured red and green.
   `test_apply_follows_plan` and `test_apply_commits_nothing` unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py, src/payload/test/framework_installer_fixtures.py — Validates:
   AC-1.2, AC-2.1, AC-2.2, AC-6.1, AC-6.2, AC-7.2, AC-7.3, UB-2, UB-3, UB-7, UB-10
-- [ ] 4.2 TEST: `python scripts/memory_compile.py search update paths gate` prints no row whose subject is
+- [x] 4.2 TEST: `python scripts/memory_compile.py search update paths gate` prints no row whose subject is
   `update paths gate` and whose status is `promoted #170`; its captured output is the red run. — Files: none —
   Validates: AC-9.1
-- [ ] 4.3 IMPL: `commands.py`: `UpdateCommand.update_plan` reads the target through `read_target`, applies `overlaid`
+- [x] 4.3 IMPL: `commands.py`: `UpdateCommand.update_plan` reads the target through `read_target`, applies `overlaid`
   with the lock's overlays (the target files and `unapplied`), reads the newest Kiro backup of each `differs` tolerant
   path through `Project.state_of` (D8), and passes `backups` and `unapplied` to `make_plan`; `UpdatePlan.new_lock`
   gives the `files` paths' digests, `classes`, `reasons`, `overlays` and `left_to_merge` as D10 states them, and drops
@@ -231,7 +231,7 @@ The second line is AC-9.1's check (4.2), captured red and green.
   only when it is named `add`, and never writes or deletes a `project` path; a `merge` path is written by 5.3. — Files:
   src/payload/scripts/framework_installer/commands.py — Green: 4.1 — Validates: AC-1.1, AC-1.2, AC-1.3, AC-2.1, AC-2.2,
   AC-5.1, AC-5.2, AC-6.1, AC-6.2, AC-7.2, AC-7.3, UB-3
-- [ ] 4.4 IMPL: one row written by `python scripts/memory_compile.py ledger add` with subject `update paths gate` and
+- [x] 4.4 IMPL: one row written by `python scripts/memory_compile.py ledger add` with subject `update paths gate` and
   `--status "promoted #170"`, pointing at this issue; the file is never edited by hand. — Files:
   docs/findings-ledger.md (through the tool) — Green: 4.2 — Validates: AC-9.1
 

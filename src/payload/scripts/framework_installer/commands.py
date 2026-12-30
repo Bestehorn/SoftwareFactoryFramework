@@ -1,5 +1,5 @@
 """The installer engine's verbs (issue #168, design § Components, § Data flow, D2, D8, D10, D11 and D12; issue #170,
-design D9, D10 and D11): ``Command`` and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``,
+design D7, D8, D9, D10 and D11): ``Command`` and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``,
 ``VerifyCommand``, ``StatusCommand`` and ``OwnCommand``.
 
 A ``Command`` is one verb run from the project root, the current directory (§ Data flow, "The root"). ``run`` prints
@@ -32,17 +32,26 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   release tag is refused, naming it, before any git process; then ``lock.read_lock`` (no lock is refused, AC-4.4);
   then a tag that orders before the lock's by ``framework_update_check.release_tag_key`` is refused, naming both
   (AC-4.3; an equal tag is planned); then the present trees, the source, the top level and the cache, which refuses a
-  tag that names no release (AC-4.2). It reads the target with ``release.read_release`` for the present trees and the
-  lock's groups, gives each locked path its state against its recorded digest and each target path the lock does not
-  record its state against the target's, and prints ``planning.make_plan``'s entries, one line each: the category, a
-  TAB and the path. It writes nothing outside the bare cache (AC-4.7).
+  tag that names no release (AC-4.2). It reads the target with ``release.read_target`` for the present trees and the
+  lock's groups, and applies the lock's overlays to its files with ``overlays.overlaid`` (issue #170 D7, AC-7.2): an
+  excluded file is no target file, and a path with an overlay that does not apply is ``unapplied`` (AC-7.3). It gives
+  each locked path its state against its recorded digest and each target path the lock does not record its state
+  against the target's; for each path the lock records ``tolerant`` whose state is ``differs`` it reads the newest
+  Kiro backup beside it, the highest-numbered ``<path>.bak.<n>``, else ``<path>.bak``, through ``Project.state_of``
+  against the recorded digest, and the path is restored when that state is ``same`` (D8, AC-6.1). It prints
+  ``planning.make_plan``'s entries for those states, the restored paths and the ``unapplied`` ones, one line each: the
+  category, a TAB and the path. It writes nothing outside the bare cache (AC-4.7), and no backup at all.
 * ``apply`` (§ Data flow ``apply``; AC-5.1 to AC-5.5): ``plan``'s steps, with D2's branch (``project.BranchRule``; a
   detached HEAD is refused) and an empty ``status --porcelain --untracked-files=normal`` checked after the top level
   and before the cache, so a refusal writes nothing. Every path it would delete or write is judged by
   ``paths.target_on_disk`` before the first change; then it deletes the ``remove`` paths, writes the ``replace`` and
-  ``add`` paths with the target's content, leaves each ``changed since install`` path as it is, and writes
+  ``add`` paths with the target's overlaid content, leaves each ``changed since install`` path as it is, and writes
   ``lock.render_lock``'s files for the target, the checksum file first and the lock JSON last: the target's files and
-  digests, the lock's groups, and ``left_to_merge`` the target paths the plan names ``changed since install`` (AC-5.2).
+  digests, the lock's groups, and ``left_to_merge`` the target paths the plan names ``changed since install`` (AC-5.2);
+  each file's target class, but ``project`` with its reason where the replaced lock records it, so the record of a
+  ``project`` path the target does not install is dropped (issue #170 D9 "Project", D10, AC-1.2); and the lock's
+  ``overlays`` unchanged. The plan names a ``seeded`` path only ``add`` and a ``project`` path never (D5), so ``apply``
+  writes a seeded file only where none is and never writes or deletes a project file (AC-5.1, AC-5.2).
   It writes no marker, commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its
   first write is a ``WriteError`` naming the paths written (AC-5.5). It prints nothing.
 * ``verify`` (§ Data flow ``verify --offline``, ``verify``): ``lock.read_lock``, then ``verifying.check_offline``'s
@@ -76,7 +85,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import ClassVar, Collection, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple, Type
+from typing import ClassVar, Collection, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Set, Tuple, Type
 
 import framework_settings
 import framework_update_check
@@ -110,10 +119,10 @@ from framework_installer.lock import (
     render_lock,
 )
 from framework_installer.overlays import overlaid
-from framework_installer.ownership import CLASS_PROJECT, CLASS_SEEDED
+from framework_installer.ownership import CLASS_PROJECT, CLASS_SEEDED, CLASS_TOLERANT
 from framework_installer.paths import checked_path, target_on_disk
 from framework_installer.planning import Category, Plan, make_plan
-from framework_installer.project import BRANCH_PREFIX, BranchRule, FileWriter, Project
+from framework_installer.project import BRANCH_PREFIX, STATE_DIFFERS, STATE_SAME, BranchRule, FileWriter, Project
 from framework_installer.release import ReleaseFile, read_release, read_target
 from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_offline, check_release
 
@@ -312,12 +321,21 @@ def lock_writes(*, lock: Lock) -> List[PendingWrite]:
 #: The categories whose paths `apply` writes with the target's content (§ Data flow ``apply`` step 2).
 WRITTEN_CATEGORIES: FrozenSet[Category] = frozenset({Category.REPLACE, Category.ADD})
 
+# --- The Kiro backup (issue #170 design D8; https://kiro.dev/docs/cli/v3/upgrade-agent/: "If a backup file already
+# exists, numbered suffixes are used (.bak.1, .bak.2, etc.)") ---------------------------------------------------------
+#: The suffix of a file's first Kiro backup, `<path>.bak`; a numbered backup is `<path>.bak.<n>`.
+BACKUP_SUFFIX = ".bak"
+BACKUP_NUMBER_SEPARATOR = "."
+#: The `<n>` of a numbered backup as Kiro writes it: ASCII digits without a leading zero.
+BACKUP_NUMBER_RE = re.compile(pattern=r"[1-9][0-9]*", flags=re.ASCII)
+MESSAGE_BACKUPS_UNREAD = "the Kiro backups beside {path!r} cannot be listed: {reason}"
+
 
 @dataclass(frozen=True)
 class UpdatePlan:
     """An update to the release `tag` of the project whose lock is `lock`: the target's framework files `target`
-    (`release.read_release` for the present trees and the lock's groups) and `make_plan`'s `plan` from the lock to
-    them."""
+    (`release.read_target` for the present trees and the lock's groups, with the lock's overlays applied by
+    `overlays.overlaid`, issue #170 D7) and `make_plan`'s `plan` from the lock to them."""
 
     tag: str
     lock: Lock
@@ -333,21 +351,36 @@ class UpdatePlan:
         return [f"{entry.category.value}{LINE_SEPARATOR}{entry.path}" for entry in self.plan.entries]
 
     def new_lock(self) -> Lock:
-        """The lock `apply` writes: every target file with its target digest, the lock's groups, and the target paths
-        the plan names `changed since install` left to the merge (AC-5.2); a changed path the target drops is not
-        recorded."""
+        """The lock `apply` writes (issue #170 D10 `apply`): every target file with its target digest and its target
+        class, but the class `project` and its reason for each path the replaced lock records `project` (AC-1.2), so
+        the record of a `project` path the target does not install is dropped (D9 "Project"); the lock's groups and
+        its `overlays`, unchanged; and the target paths the plan names `changed since install` left to the merge
+        (AC-5.2), a changed path the target drops not recorded."""
         targets = {file.install_path for file in self.target}
         changed = self.paths(categories=(Category.CHANGED_SINCE_INSTALL,))
-        return release_lock(
+        released = release_lock(
             tag=self.tag,
             groups=self.lock.groups,
             files=self.target,
             left_to_merge=[path for path in changed if path in targets],
         )
+        owned = {path for path in released.files if self.lock.class_of(path=path) == CLASS_PROJECT}
+        # dataclasses.replace takes the object positionally only
+        return dataclasses.replace(
+            released,
+            classes={
+                path: CLASS_PROJECT if path in owned else file_class for path, file_class in released.classes.items()
+            },
+            reasons={path: self.lock.reasons[path] for path in sorted(owned)},
+            overlays=tuple(self.lock.overlays),
+        )
 
     def writes(self) -> List[PendingWrite]:
-        """What `apply` writes, in write order: each `replace` and `add` path with the target's content, then the
-        checksum file and the lock JSON last (§ Data flow ``apply`` steps 2 and 3); no marker."""
+        """What `apply` writes, in write order: each `replace` and `add` path with the target's overlaid content, then
+        the checksum file and the lock JSON last (§ Data flow ``apply`` steps 2 and 3); no marker and no `merge` path.
+        The plan names a `seeded` path only `add` and a `project` path never (D5 "Precedence", `planning.SeededRule`,
+        `planning.ProjectRule`), so a seeded path is written only when it is named `add`, and a project path is never
+        written (AC-5.1, AC-5.2)."""
         files = {file.install_path: file for file in self.target}
         writes = [
             PendingWrite(path=path, data=files[path].content, executable=files[path].executable)
@@ -366,6 +399,40 @@ def path_states(*, project: Project, lock: Lock, target: Sequence[ReleaseFile]) 
         if file.install_path not in states:
             states[file.install_path] = project.state_of(path=file.install_path, digest=digest(data=file.content))
     return states
+
+
+def newest_backup(*, root: Path, path: str) -> str:
+    """The install path of the newest Kiro backup of the file at the install path `path` below `root` (issue #170
+    D8): the highest-numbered `<path>.bak.<n>` beside it, the numbers compared as integers, else `<path>.bak`, whether
+    a file is there or not. The file's directory is judged by `target_on_disk`, so a link refuses here."""
+    target = target_on_disk(root=root, path=path)
+    prefix = f"{target.name}{BACKUP_SUFFIX}{BACKUP_NUMBER_SEPARATOR}"
+    try:
+        names = [entry.name for entry in target.parent.iterdir()]
+    except OSError as error:
+        reason = error.strerror or str(error) or type(error).__name__
+        raise InstallerError(message=MESSAGE_BACKUPS_UNREAD.format(path=path, reason=reason)) from None
+    numbers = [
+        int(name[len(prefix) :])
+        for name in names
+        if name.startswith(prefix) and BACKUP_NUMBER_RE.fullmatch(string=name[len(prefix) :]) is not None
+    ]
+    if not numbers:
+        return f"{path}{BACKUP_SUFFIX}"
+    return f"{path}{BACKUP_SUFFIX}{BACKUP_NUMBER_SEPARATOR}{max(numbers)}"
+
+
+def restored_paths(*, project: Project, lock: Lock, states: Mapping[str, str]) -> FrozenSet[str]:
+    """`make_plan`'s `backups` (issue #170 D8, AC-6.1): each path the lock records `tolerant` whose state in `states`
+    is `differs` and whose newest Kiro backup (`newest_backup`), read through `Project.state_of` against the path's
+    recorded digest with each CR LF read as LF, is `same`. A backup is read only, never written or deleted."""
+    return frozenset(
+        path
+        for path in lock.files
+        if lock.class_of(path=path) == CLASS_TOLERANT
+        and states[path] == STATE_DIFFERS
+        and project.state_of(path=newest_backup(root=project.root, path=path), digest=lock.digests[path]) == STATE_SAME
+    )
 
 
 def apply_changes(*, root: Path, deletes: Sequence[str], writes: Sequence[PendingWrite]) -> None:
@@ -520,7 +587,9 @@ class UpdateCommand(ReleaseCommand):
     def update_plan(self) -> UpdatePlan:
         """The plan from the project's lock to the release `--release` names, every refusal before the first write:
         the tag's form, the lock, the tag order and the present trees with no git process (D8 "Order"), then the
-        source, the top level, `check_tree`'s project-side checks and the cache."""
+        source, the top level, `check_tree`'s project-side checks and the cache. The target is read through
+        `read_target` and overlaid with the lock's overlays (issue #170 D7, § Data flow ``plan`` steps 1 and 2); the
+        states, the restored tolerant paths (D8) and the paths whose overlay does not apply go to `make_plan` (D5)."""
         tag = self.checked_tag(tag=self.arguments.release)
         lock = read_lock(root=self.root)
         self.check_order(tag=tag, lock=lock)
@@ -530,9 +599,18 @@ class UpdateCommand(ReleaseCommand):
         project_git = self.checked_project_git()
         self.check_tree(project_git=project_git, tag=tag)
         cache = self.release_cache(project_git=project_git, tag=tag, source=source)
-        target = tuple(read_release(cache=cache, tag=tag, trees=trees, groups=lock.groups))
+        release = read_target(cache=cache, tag=tag, trees=trees, groups=lock.groups)
+        applied = overlaid(files=release.files, overlays=lock.overlays)
+        target = tuple(applied.files)
         states = path_states(project=project, lock=lock, target=target)
-        return UpdatePlan(tag=tag, lock=lock, target=target, plan=make_plan(lock=lock, states=states, target=target))
+        plan = make_plan(
+            lock=lock,
+            states=states,
+            target=target,
+            backups=restored_paths(project=project, lock=lock, states=states),
+            unapplied=applied.unapplied,
+        )
+        return UpdatePlan(tag=tag, lock=lock, target=target, plan=plan)
 
     def check_order(self, *, tag: str, lock: Lock) -> None:
         """Refuse a `tag` that orders before the lock's release tag by `release_tag_key`, naming both; an equal tag is
