@@ -6,12 +6,14 @@ and follows the scenario's script, read from ``scripts/<session id>.json`` besid
 a script (``main(argv=sys.argv[1:])``) and is importable for ``install``, ``write_script`` and its constants, which
 scenarios use when they write a script.
 
-Built so far: the argument list (D1), the client directory and the script hand-over (D2), the script's validation and
-the session loop of ``say``, ``tool`` and ``finish`` with its success and max-turns ends (D3), the registered hooks of
-SessionStart, PreToolUse and Stop (D4), their payloads and the transcript (D5), and the stream (D6). Each refusal is a
-``FakeClientError``, on which ``main`` exits ``EXIT_USAGE`` with the message on standard error, before any hook runs.
-The other endings (D3's ``park``, ``ask``, ``hang`` and ``api_error``, StopFailure, and D7's ``stop_hooks``) are not
-carried out yet: a script holding one of those actions is refused before any hook runs. Standard library only.
+Built: the argument list (D1), the client directory and the script hand-over (D2), the script's validation and the
+session loop of every action of D3's table (``say``, ``tool``, ``finish``, ``park``, ``ask``, ``hang`` and
+``api_error``) with its success, max-turns and API-error ends and the hang, the ``park`` and ``ask`` lines appended to
+the run's ``resume_state.md`` (D3), the registered hooks of SessionStart, PreToolUse, Stop and StopFailure (D4), their
+payloads and the transcript (D5), the stream (D6), and the script's ``stop_hooks`` (D7). Each refusal is a
+``FakeClientError``, on which ``main`` exits ``EXIT_USAGE`` with the message on standard error: the argument list, the
+script and the settings sources are refused before any hook runs, and a ``park`` or an ``ask`` whose run has no
+``resume_state.md`` is refused at its step, with no ``result``. Standard library only.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from dataclasses import dataclass
@@ -131,8 +134,28 @@ ENDING_ACTIONS = frozenset({ACTION_FINISH, ACTION_PARK, ACTION_ASK, ACTION_HANG,
 LAST_ONLY_ACTIONS = frozenset({ACTION_HANG, ACTION_API_ERROR})
 #: The fields whose ``str.splitlines()`` has exactly one element, so they cannot add a field line (D3).
 SINGLE_LINE_FIELDS = frozenset({KEY_EVENT, KEY_QUESTION})
-#: The actions the session loop carries out so far (D3); a script holding another is refused before any hook runs.
-CARRIED_OUT_ACTIONS = frozenset({ACTION_SAY, ACTION_TOOL, ACTION_FINISH})
+
+# --- The run's state file (D3): the path ``InstalledClone.run_dir`` names, and the lines ``park`` and ``ask`` append --
+AGENT_STATE_DIRECTORY = "agent-state"
+ORCHESTRATOR_DIRECTORY = "issue-work-orchestrator"
+RUNS_DIRECTORY = "runs"
+#: A run's directory is named by its session id's first eight characters (``InstalledClone.run_dir``).
+RUN_KEY_LENGTH = 8
+RESUME_STATE_NAME = "resume_state.md"
+#: A plain ``Name: value`` field line, the spelling the hooks read (``agent-state-convention.md`` §1b).
+FIELD_SEPARATOR = ": "
+FIELD_PHASE = "Phase"
+FIELD_PARKED_ON = "PARKED_ON"
+FIELD_AWAITING_USER = "AWAITING_USER"
+PHASE_PARKED = "PARKED"
+#: The event an ``ask`` parks on (AC-2.4).
+PARKED_ON_ANSWER = "answer"
+
+# --- The other endings (D3) ------------------------------------------------------------------------------------------
+#: The API-error event's text is this prefix and the category (D3's ``api_error`` row).
+API_ERROR_PREFIX = "API Error: "
+#: ``hang`` blocks on an event no one sets, this many seconds at a time, so it never spins and a signal ends it.
+HANG_STEP_SECONDS = 1.0
 
 # --- A settings source's keys (D4); ``type`` is also every stream event's and content block's kind -----------------
 KEY_HOOKS = "hooks"
@@ -156,6 +179,8 @@ HANDLER_TYPE_COMMAND = "command"
 EVENT_SESSION_START = "SessionStart"
 EVENT_PRE_TOOL_USE = "PreToolUse"
 EVENT_STOP = "Stop"
+#: Runs in place of Stop when the turn ends on an API error; its exit is ignored (D4's table).
+EVENT_STOP_FAILURE = "StopFailure"
 #: The events whose hook events the stream carries with or without ``--include-hook-events`` (D6 item 1).
 ALWAYS_ANNOUNCED_EVENTS = frozenset({EVENT_SESSION_START})
 #: The matchers that match every tool, beside no matcher at all (D4 "Matching").
@@ -176,7 +201,7 @@ KILL_WAIT_SECONDS = 5.0
 EXIT_BLOCK = 2
 #: A hook's and the fake's success exit.
 EXIT_SUCCESS = 0
-#: The fake's exit after the max-turns end (D3 step 4).
+#: The fake's exit after the max-turns and the API-error ends (D3 step 4).
 EXIT_ERROR = 1
 
 # --- SessionStart's ``source`` (D5) ----------------------------------------------------------------------------------
@@ -196,6 +221,7 @@ KEY_STOP_HOOK_ACTIVE = "stop_hook_active"
 KEY_LAST_ASSISTANT_MESSAGE = "last_assistant_message"
 KEY_BACKGROUND_TASKS = "background_tasks"
 KEY_SESSION_CRONS = "session_crons"
+#: StopFailure's payload key of the category (D5), also the API-error assistant event's (D6 item 3).
 KEY_ERROR = "error"
 
 # --- The stream's keys (D4, D6) and the transcript's (D5) -----------------------------------------------------------
@@ -416,6 +442,35 @@ class Transcript:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open(mode="a", encoding=TEXT_ENCODING, newline=LINE_END) as handle:
             handle.write(_line(record=record))
+
+
+class RunState:
+    """The run's ``resume_state.md`` (D3), which the project's SessionStart hooks seed for the session, in the run
+    directory ``InstalledClone.run_dir`` names. ``park`` and ``ask`` append plain ``Name: value`` lines at its end, the
+    last occurrence of a field being the one the hooks read (``agent-state-convention.md`` §1b)."""
+
+    def __init__(self, *, path: Path) -> None:
+        self.path = path
+
+    def append(self, *, fields: Sequence[tuple[str, str]]) -> None:
+        """Appends one ``Name: value`` line per field, in order, the first on a line of its own; a missing file, or one
+        that cannot be read or written, is ``FakeInputError`` naming it (D3)."""
+        if not self.path.is_file():
+            raise self._error(problem="does not exist; the SessionStart hooks seed it for the session")
+        lines = "".join(f"{name}{FIELD_SEPARATOR}{value}{LINE_END}" for name, value in fields)
+        try:
+            existing = self.path.read_bytes()
+            opens_a_line = not existing or existing.endswith(LINE_END.encode(encoding=TEXT_ENCODING))
+            with self.path.open(mode="a", encoding=TEXT_ENCODING, newline=LINE_END) as handle:
+                handle.write(lines if opens_a_line else LINE_END + lines)
+        except OSError as error:
+            raise self._error(problem=f"cannot be appended to ({error})") from error
+
+    def _error(self, *, problem: str) -> FakeInputError:
+        """The refusal of the state file: its message names the file."""
+        return FakeInputError(
+            message=f"the run's state file {self.path} {problem}", details={DETAIL_PATH: str(self.path)}
+        )
 
 
 class HookRunner:
@@ -916,15 +971,16 @@ def _transcript_path(*, client: Path, session_id: str) -> Path:
     return Path(client).resolve().parent / TRANSCRIPTS_DIRECTORY / f"{session_id}{TRANSCRIPT_SUFFIX}"
 
 
-def _check_carried_out(*, script: Script, path: Path) -> None:
-    """Every step's action is one the session loop carries out so far (``CARRIED_OUT_ACTIONS``); another is
-    ``FakeScriptError`` naming the step, before any hook runs."""
-    for index, step in enumerate(script.steps):
-        if step.action not in CARRIED_OUT_ACTIONS:
-            carried_out = sorted(CARRIED_OUT_ACTIONS)
-            raise _script_error(
-                path=path, index=index, problem=f"the fake does not carry out `{step.action}` yet, only {carried_out}"
-            )
+def _state_path(*, cwd: Path, session_id: str) -> Path:
+    """D3: ``<cwd>/.claude/agent-state/issue-work-orchestrator/runs/<session_id[:8]>/resume_state.md``, the run's state
+    file in the directory ``InstalledClone.run_dir`` names."""
+    runs = cwd / CLAUDE_DIRECTORY / AGENT_STATE_DIRECTORY / ORCHESTRATOR_DIRECTORY / RUNS_DIRECTORY
+    return runs / session_id[:RUN_KEY_LENGTH] / RESUME_STATE_NAME
+
+
+def _parked_fields(*, event: str) -> list[tuple[str, str]]:
+    """The fields of a park on ``event``: ``Phase: PARKED``, then ``PARKED_ON: <event>`` (D3's ``park`` row)."""
+    return [(FIELD_PHASE, PHASE_PARKED), (FIELD_PARKED_ON, event)]
 
 
 # --- D3, D5 and D6: the session loop ----------------------------------------------------------------------------------
@@ -941,9 +997,10 @@ def _prompt_record(*, prompt: str) -> dict[str, Any]:
 
 
 class SessionLeg:
-    """One leg of a fake session (D3 to D6): SessionStart's hooks, ``system/init`` and the prompt's transcript record,
-    then each step in order, each turn ending through the Stop hooks; the session ends with the success or the
-    max-turns end, and ``run`` gives the exit code."""
+    """One leg of a fake session (D3 to D7): SessionStart's hooks, ``system/init`` and the prompt's transcript record,
+    then each step in order, each turn ending through the Stop hooks unless the script turns them off; the session ends
+    with the success, the max-turns or the API-error end, whose exit code ``run`` gives, or hangs until a signal ends
+    the process."""
 
     def __init__(
         self, *, arguments: Arguments, script: Script, entries: Sequence[HookEntry], cwd: Path, client: Path
@@ -954,6 +1011,7 @@ class SessionLeg:
         self.cwd = cwd
         self.stream = EventStream(session_id=arguments.session_id)
         self.transcript = Transcript(path=_transcript_path(client=client, session_id=arguments.session_id))
+        self.state = RunState(path=_state_path(cwd=cwd, session_id=arguments.session_id))
         self.runner = HookRunner(cwd=cwd, stream=self.stream, include_hook_events=arguments.include_hook_events)
         self.session = Session()
         self.started = time.monotonic()
@@ -964,6 +1022,10 @@ class SessionLeg:
             ACTION_SAY: self._say,
             ACTION_TOOL: self._tool,
             ACTION_FINISH: self._finish,
+            ACTION_PARK: self._park,
+            ACTION_ASK: self._ask,
+            ACTION_HANG: self._hang,
+            ACTION_API_ERROR: self._api_error,
         }
 
     def run(self) -> int:
@@ -1046,6 +1108,42 @@ class SessionLeg:
         self.ending_text = fields[KEY_TEXT]
         return self._end_again()
 
+    def _park(self, *, fields: Mapping[str, Any]) -> Optional[int]:
+        """``park``: ``Phase: PARKED`` and ``PARKED_ON: <event>`` appended once to the run's state file, then
+        ``finish`` (AC-2.3); a re-end appends nothing."""
+        self.state.append(fields=_parked_fields(event=fields[KEY_EVENT]))
+        return self._finish(fields=fields)
+
+    def _ask(self, *, fields: Mapping[str, Any]) -> Optional[int]:
+        """``ask``: ``AWAITING_USER: <question>``, ``Phase: PARKED`` and ``PARKED_ON: answer`` appended once to the
+        run's state file, then ``finish`` (AC-2.4)."""
+        question = (FIELD_AWAITING_USER, fields[KEY_QUESTION])
+        self.state.append(fields=[question, *_parked_fields(event=PARKED_ON_ANSWER)])
+        return self._finish(fields=fields)
+
+    def _hang(self, *, fields: Mapping[str, Any]) -> NoReturn:
+        """``hang``, which has no field: standard output flushed, then the fake blocks on an event no one sets,
+        ``HANG_STEP_SECONDS`` at a time, until a signal ends the process. It writes no ``result`` and runs no Stop
+        entry (AC-2.5)."""
+        sys.stdout.flush()
+        never_set = threading.Event()
+        while True:
+            never_set.wait(timeout=HANG_STEP_SECONDS)
+
+    def _api_error(self, *, fields: Mapping[str, Any]) -> int:
+        """``api_error``: one assistant text event ``API Error: <category>`` whose ``error`` is the category, the
+        StopFailure entries in place of Stop's, whatever they exit (D4's table), then the API-error end (AC-2.6)."""
+        if self._at_turn_limit():
+            return self._end_max_turns()
+        category = fields[KEY_CATEGORY]
+        self.ending_text = f"{API_ERROR_PREFIX}{category}"
+        self._assistant_text(text=self.ending_text, error=category)
+        payload = self._payload(
+            event=EVENT_STOP_FAILURE, fields={KEY_ERROR: category, KEY_LAST_ASSISTANT_MESSAGE: self.ending_text}
+        )
+        self.runner.run(entries=self._entries_of(event=EVENT_STOP_FAILURE), payload=payload)
+        return self._end_api_error()
+
     # --- D3 step 3: ending the turn -----------------------------------------------------------------------------------
 
     def _end_again(self) -> Optional[int]:
@@ -1058,7 +1156,10 @@ class SessionLeg:
     def _end_turn(self) -> Optional[int]:
         """The Stop hooks with ``stop_hook_active`` and the ending text: the success end when no entry exits 2, or when
         Stop hooks have already continued the turn ``CONTINUATION_CAP`` times in a row; otherwise the session goes on,
-        ``continuations`` one more and ``stop_hook_active`` true (AC-1.7)."""
+        ``continuations`` one more and ``stop_hook_active`` true (AC-1.7). With the script's ``stop_hooks`` false no
+        Stop entry runs, and the turn ends as if every one allowed it (D7, AC-2.7)."""
+        if not self.script.stop_hooks:
+            return self._end_success()
         payload = self._payload(
             event=EVENT_STOP,
             fields={
@@ -1090,6 +1191,12 @@ class SessionLeg:
         self._result(subtype=SUBTYPE_ERROR_MAX_TURNS, is_error=True, ending={KEY_ERRORS: errors})
         return EXIT_ERROR
 
+    def _end_api_error(self) -> int:
+        """``result`` of subtype ``success`` with ``is_error`` true (research "API errors") and the error text as
+        ``result``; exit 1 (AC-2.6)."""
+        self._result(subtype=SUBTYPE_SUCCESS, is_error=True, ending={KEY_RESULT: self.ending_text})
+        return EXIT_ERROR
+
     def _result(self, *, subtype: str, is_error: bool, ending: Mapping[str, Any]) -> None:
         """The one ``result`` event, last (D6 item 4), holding ``ending``: its ``result`` or its ``errors``."""
         fields: dict[str, Any] = {
@@ -1112,9 +1219,9 @@ class SessionLeg:
         """``--max-turns`` is given and ``turns`` has reached it, so no further assistant event may be written."""
         return self.arguments.max_turns is not None and self.session.turns >= self.arguments.max_turns
 
-    def _assistant(self, *, block: Mapping[str, Any], stop_reason: str) -> None:
-        """One assistant event, a turn, holding ``block`` (D6 item 3), appended to the transcript before the hooks
-        after it run (D5)."""
+    def _assistant(self, *, block: Mapping[str, Any], stop_reason: str, error: Optional[str] = None) -> None:
+        """One assistant event, a turn, holding ``block`` and, on the API-error event, ``error`` (D6 item 3), appended
+        to the transcript before the hooks after it run (D5)."""
         message = {
             KEY_ID: f"{MESSAGE_ID_PREFIX}{uuid.uuid4().hex}",
             KEY_TYPE: MESSAGE_TYPE,
@@ -1124,13 +1231,16 @@ class SessionLeg:
             KEY_STOP_REASON: stop_reason,
             KEY_USAGE: _zero_usage(),
         }
-        event = self.stream.emit(event_type=TYPE_ASSISTANT, fields={KEY_PARENT_TOOL_USE_ID: None, KEY_MESSAGE: message})
+        fields: dict[str, Any] = {KEY_PARENT_TOOL_USE_ID: None, KEY_MESSAGE: message}
+        if error is not None:
+            fields[KEY_ERROR] = error
+        event = self.stream.emit(event_type=TYPE_ASSISTANT, fields=fields)
         self.transcript.append(record=event)
         self.session.turns += 1
         self.last_stop_reason = stop_reason
 
-    def _assistant_text(self, *, text: str) -> None:
-        self._assistant(block={KEY_TYPE: BLOCK_TEXT, KEY_TEXT: text}, stop_reason=STOP_REASON_END_TURN)
+    def _assistant_text(self, *, text: str, error: Optional[str] = None) -> None:
+        self._assistant(block={KEY_TYPE: BLOCK_TEXT, KEY_TEXT: text}, stop_reason=STOP_REASON_END_TURN, error=error)
 
     def _tool_result(self, *, tool_use_id: str, content: str, is_error: bool) -> None:
         """One ``user`` event holding the ``tool_result`` block answering ``tool_use_id`` (D6 item 3), appended to the
@@ -1161,21 +1271,21 @@ class SessionLeg:
 
 
 def main(*, argv: Sequence[str]) -> int:
-    """Runs one leg of a fake session (D1 to D6). It parses ``argv`` (D1), reads the script once (D2, D3) and the
-    settings sources (D4); a ``FakeClientError`` exits ``EXIT_USAGE``, its message on standard error, before any hook
-    runs. It then runs the leg in the working directory and returns its exit code (D3 step 4)."""
+    """Runs one leg of a fake session (D1 to D7). It parses ``argv`` (D1), reads the script once (D2, D3) and the
+    settings sources (D4), all before any hook runs, then runs the leg in the working directory and returns its exit
+    code (D3 step 4). A ``FakeClientError`` exits ``EXIT_USAGE``, its message on standard error: one of the argument
+    list, the script or a settings source before any hook runs, and the run's state file's at a ``park`` or an ``ask``
+    step (D3)."""
     client = Path(__file__).resolve()
     try:
         arguments = parse_arguments(argv=argv)
-        script_path = _script_path(client=client, session_id=arguments.session_id)
-        script = load_script(path=script_path)
-        _check_carried_out(script=script, path=script_path)
+        script = load_script(path=_script_path(client=client, session_id=arguments.session_id))
         cwd = Path.cwd().resolve()
         entries = hook_entries(sources=settings_sources(cwd=cwd, settings=arguments.settings))
+        return SessionLeg(arguments=arguments, script=script, entries=entries, cwd=cwd, client=client).run()
     except FakeClientError as error:
         logger.error(msg=str(error))
         return EXIT_USAGE
-    return SessionLeg(arguments=arguments, script=script, entries=entries, cwd=cwd, client=client).run()
 
 
 if __name__ == "__main__":

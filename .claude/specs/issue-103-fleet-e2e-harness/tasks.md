@@ -108,10 +108,10 @@ Every wave:
 
 ## Wave 3 — the fake's other endings (D3's `park`, `ask`, `hang` and `api_error`; D7)
 
-- [ ] 3.1 TEST: `test/test_fake_claude.py`: AC-1.2's StopFailure entries under the flag; AC-1.4's StopFailure
+- [x] 3.1 TEST: `test/test_fake_claude.py`: AC-1.2's StopFailure entries under the flag; AC-1.4's StopFailure
   payload; AC-2.3's to AC-2.7's rows, AC-2.6 parametrized over every StopFailure `error` value of the hooks reference.
   — Files: `test/test_fake_claude.py` — Validates: AC-1.2, AC-1.4, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7
-- [ ] 3.2 IMPL: D3's `park`, `ask`, `hang` and `api_error` rows, the `resume_state.md` append and its
+- [x] 3.2 IMPL: D3's `park`, `ask`, `hang` and `api_error` rows, the `resume_state.md` append and its
   `FakeInputError`, the API-error and hang ends; D4's StopFailure row and hook events; D5's StopFailure payload; D7.
   — Files: `test/e2e/fake_claude.py` — Validates: AC-1.2, AC-1.4, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7
 

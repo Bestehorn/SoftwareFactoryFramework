@@ -1,5 +1,5 @@
 """The fake client's argument list, its script hand-over, its imports and its session, offline (issue #103, design.md D1
-to D6, Testing Strategy, Correctness Properties AC-1.1 to AC-1.8, AC-2.1, AC-2.2).
+to D7, Testing Strategy, Correctness Properties AC-1.1 to AC-1.8, AC-2.1 to AC-2.7).
 
 The subjects are loaded by path inside each test body, after an assertion that the file exists, in the order of design
 Testing Strategy: ``test/e2e/fake_claude.py`` under ``fake_claude``, then ``test/client_contract/stream_reader.py`` and
@@ -41,7 +41,8 @@ test.
   no other hook event appears; with it, each PreToolUse and Stop entry that ran has both, and StopFailure, which did not
   run, has none. After ``system/init`` the other events are one ``assistant`` text event per ``say`` and ``finish``,
   one ``assistant`` ``tool_use`` and then one ``user`` ``tool_result`` for the ``tool``, and the ``result`` last.
-  StopFailure's hook events are task 3.1's rows.
+  A ``say``, ``api_error`` script, under each plan shape: the StopFailure entry ran once, with both its hook events
+  under the flag and none without it; after ``system/init`` come the ``say`` text, the API-error text, the result.
 - AC-1.3: each entry ran once, its stdin a JSON object of its event, the project its working directory and its
   ``CLAUDE_PROJECT_DIR`` while the fake's own environment names another directory. A handler the project's settings and
   the ``--settings`` source (a file, inline JSON) both hold ran once, and a distinct one ran. A PreToolUse entry whose
@@ -51,7 +52,8 @@ test.
   ``transcripts/<S>.jsonl``), ``cwd`` and ``hook_event_name`` and its event's keys hold D5's values, ``tool_use_id`` the
   stream's block id and ``stop_hook_active`` false, then true after a block. The transcript the first Stop entry found
   reads, through ``hooklib``, as the step's text, the ``-p`` prompt and one tool call since an offset of 0.
-  StopFailure's payload is task 3.1's row.
+  StopFailure's payload holds the common fields, the category as ``error`` and ``API Error: <category>`` as
+  ``last_assistant_message``.
 - AC-1.5: a SessionStart entry that exits 2: its ``hook_response`` comes before ``system/init``, and the result is
   success.
 - AC-1.6: a blocked call's ``tool_result`` content is the recorder's stderr with ``is_error`` true, an allowed one's the
@@ -71,6 +73,19 @@ test.
   index 1 has an unknown action exits 2 naming that index, and no hook runs.
 - AC-2.2: a ``finish`` whose Stop entry allows: one Stop record, then success, ``is_error`` false, the step's text as
   ``result``, exit 0.
+- AC-2.3: a ``park`` on each single-line ``PARKED_ON`` value of design note §3 but ``answer``: the seeded
+  ``runs/<S[:8]>/resume_state.md`` keeps its text and gains ``Phase: PARKED`` and ``PARKED_ON: <event>``; one Stop
+  record, then success. With no such file, ``park`` and ``ask`` exit 2 naming it, with no result and no Stop record
+  (D3's ``FakeInputError``).
+- AC-2.4: an ``ask``: the seeded file gains ``AWAITING_USER: <question>``, ``Phase: PARKED`` and
+  ``PARKED_ON: answer``; one Stop record, then success.
+- AC-2.5: a ``say``, ``hang`` script: once the stream shows the ``say`` event, a bounded ``wait`` raises
+  ``TimeoutExpired``; after ``terminate`` there is no ``result`` line and no Stop record.
+- AC-2.6: an ``api_error`` of each StopFailure ``error`` value C of the hooks reference: the assistant event's
+  ``error`` is C and its text ``API Error: C``; StopFailure ran once with ``error`` C and that text as
+  ``last_assistant_message``, Stop never; the result is ``success`` with ``is_error`` true and the text; exit 1.
+- AC-2.7: a ``tool``, ``finish`` script with ``stop_hooks`` false and a Stop entry that always blocks: no Stop record,
+  one SessionStart and one PreToolUse record, the steps' events, then success, exit 0.
 
 Every expected value is this module's own literal; the script's and the settings' keys are the fake's ``KEY_*`` and
 ``ACTION_*`` constants, which scenarios write scripts with. The stream's and the payloads' keys the tests judge are this
@@ -91,11 +106,12 @@ import shlex
 import shutil
 import subprocess
 import sys
+import threading
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, ContextManager, Mapping, Optional, Sequence
+from typing import IO, Any, ContextManager, Mapping, Optional, Sequence
 
 import pytest
 from hypothesis import given, settings
@@ -470,6 +486,81 @@ CAP_SCRIPTS = {
     "finish-tool-finish": ((SHAPE_FINISH, SHAPE_TOOL, SHAPE_FINISH), 2),
     "finish-say-finish": ((SHAPE_FINISH, SHAPE_SAY, SHAPE_FINISH), 1),
 }
+
+# --- The other endings (design D3's ``park``, ``ask``, ``hang`` and ``api_error``; D4, D5, D7) ------------------------
+#: AC-2.6: the StopFailure ``error`` values, in the order of code.claude.com/docs/en/hooks "StopFailure input": "Error
+#: type: rate_limit, authentication_failed, oauth_org_not_allowed, account_on_hold, billing_error, invalid_request,
+#: model_not_found, server_error, max_output_tokens, cloud_credential_error, or unknown. For an HTTP 529 overloaded
+#: response, the value is server_error".
+STOP_FAILURE_ERRORS = (
+    "rate_limit",
+    "authentication_failed",
+    "oauth_org_not_allowed",
+    "account_on_hold",
+    "billing_error",
+    "invalid_request",
+    "model_not_found",
+    "server_error",
+    "max_output_tokens",
+    "cloud_credential_error",
+    "unknown",
+)
+#: AC-1.2, AC-1.4: the category of the StopFailure stream and payload runs, the hooks reference's StopFailure example.
+EXAMPLE_ERROR = "rate_limit"
+#: D3: the API-error event's text, so StopFailure's ``last_assistant_message`` and the result's ``result``, is
+#: ``API Error: <category>``.
+API_ERROR_PREFIX = "API Error: "
+#: The assistant event's ``error`` (research "API errors"; ``test/client_contract/schemas/stream_events.json``'s
+#: assistant keys) and StopFailure's payload ``error`` (hooks reference "StopFailure input").
+STREAM_ERROR = "error"
+PAYLOAD_ERROR = "error"
+#: AC-1.2, AC-1.4, AC-2.6: an ``api_error`` script runs SessionStart and StopFailure once each, PreToolUse and Stop
+#: never.
+API_ERROR_RUNS = {EVENT_SESSION_START: 1, EVENT_PRE_TOOL_USE: 0, EVENT_STOP: 0, EVENT_STOP_FAILURE: 1}
+#: AC-2.7: a ``tool``, ``finish`` script with ``stop_hooks`` false runs no Stop entry.
+NO_STOP_RUNS = {EVENT_SESSION_START: 1, EVENT_PRE_TOOL_USE: 1, EVENT_STOP: 0, EVENT_STOP_FAILURE: 0}
+#: AC-2.3, AC-2.4: a ``park`` or an ``ask`` ends the turn as ``finish`` does, through one Stop that allows.
+PARK_RUNS = {EVENT_SESSION_START: 1, EVENT_STOP: 1, EVENT_STOP_FAILURE: 0}
+#: AC-2.5: the ``say``, ``hang`` script runs SessionStart only.
+HANG_RUNS = {EVENT_SESSION_START: 1, EVENT_STOP: 0, EVENT_STOP_FAILURE: 0}
+#: D3: the run's state file, ``<cwd>/.claude/agent-state/issue-work-orchestrator/runs/<session id[:8]>/
+#: resume_state.md``, in the directory ``test/fleet_support/installed_clone.py`` ``InstalledClone.run_dir`` names.
+AGENT_STATE_DIRECTORY = "agent-state"
+ORCHESTRATOR_DIRECTORY = "issue-work-orchestrator"
+RUNS_DIRECTORY = "runs"
+RUN_KEY_LENGTH = 8
+RESUME_STATE_NAME = "resume_state.md"
+#: The seeded state file's lines: a registered run's plain ``Name: value`` fields (``agent-state-convention.md`` §1b).
+SEEDED_STATE_LINES = (f"SESSION_ID: {SESSION_ID}", "MODE: SINGLE_ISSUE_FLEET", "Phase: IMPLEMENT")
+#: AC-2.3, AC-2.4: the field lines ``park`` and ``ask`` append (design note §3 "A leg parks and resumes", "A worker
+#: needs an answer").
+FIELD_SEPARATOR = ": "
+PHASE_PARKED_LINE = "Phase: PARKED"
+PARKED_ON_FIELD = "PARKED_ON"
+AWAITING_USER_FIELD = "AWAITING_USER"
+#: AC-2.4: ``ask`` parks on ``answer``.
+ANSWER_EVENT = "answer"
+#: AC-2.3: the single-line ``PARKED_ON`` values of design note §3 (``docs/reports/fleet-keeper-design-2026-12-04.md``
+#: "A leg parks and resumes": ``ci <run> | landing #<PR> | trunk <run> | approval #<PR> | answer``; "Stopping a leg":
+#: ``drain``), ``answer`` left to AC-2.4.
+DRAIN_EVENT = "drain"
+PARK_EVENTS = {
+    "ci": "ci 4242",
+    "landing": "landing #87",
+    "trunk": "trunk 4243",
+    "approval": "approval #87",
+    DRAIN_EVENT: DRAIN_EVENT,
+}
+PARK_TEXT = "Parked until the event arrives"
+ASK_TEXT = "Asked on the issue"
+QUESTION = "Which release tag should the update promote?"
+#: The step names of the state-file refusal (D3's ``FakeInputError``).
+SHAPE_PARK = "park"
+SHAPE_ASK = "ask"
+#: AC-2.5: the bounded wait that must raise ``TimeoutExpired`` once the stream shows the events before ``hang``, and the
+#: file the hanging fake's stderr goes to, so no pipe fills while its stdout is read.
+HANG_WAIT_SECONDS = 2.0
+HANG_STDERR_NAME = "hang-stderr.txt"
 
 # --- The import and string rules (AC-1.1, AC-1.8) --------------------------------------------------------------------
 #: The interpreter's standard-library top-level modules (Python 3.10+; CI runs 3.10).
@@ -1304,6 +1395,200 @@ def _transcript_problems(*, hooklib: ModuleType, records: Sequence[Mapping[str, 
     return [f"at the first Stop, hooklib reads the last text, the prompt and the tool calls as {found}, not {expected}"]
 
 
+# --- The other endings (AC-1.2, AC-1.4, AC-2.3 to AC-2.7) -------------------------------------------------------------
+
+
+def _api_error_text(*, category: str) -> str:
+    """D3: the API-error event's text for ``category``."""
+    return f"{API_ERROR_PREFIX}{category}"
+
+
+def _api_error_step(*, fake: ModuleType, category: str) -> dict[str, Any]:
+    """An ``api_error`` step of ``category``."""
+    return {fake.KEY_ACTION: fake.ACTION_API_ERROR, fake.KEY_CATEGORY: category}
+
+
+def _park_step(*, fake: ModuleType, event: str) -> dict[str, Any]:
+    """A ``park`` step on ``event`` with ``PARK_TEXT``."""
+    return {fake.KEY_ACTION: fake.ACTION_PARK, fake.KEY_EVENT: event, fake.KEY_TEXT: PARK_TEXT}
+
+
+def _ask_step(*, fake: ModuleType) -> dict[str, Any]:
+    """An ``ask`` step of ``QUESTION`` with ``ASK_TEXT``."""
+    return {fake.KEY_ACTION: fake.ACTION_ASK, fake.KEY_QUESTION: QUESTION, fake.KEY_TEXT: ASK_TEXT}
+
+
+def _parking_step(*, fake: ModuleType, shape: str) -> dict[str, Any]:
+    """The step a state-file refusal names: a ``park`` on ``drain`` or the ``ask``."""
+    if shape == SHAPE_PARK:
+        return _park_step(fake=fake, event=DRAIN_EVENT)
+    return _ask_step(fake=fake)
+
+
+def _assistant_errors(*, events: Sequence[Mapping[str, Any]]) -> list[tuple[Any, Any]]:
+    """The text of each assistant event's one block and the event's ``error`` (``None`` when absent), in order."""
+    return [
+        (_only_block(event=event).get(BLOCK_TEXT), event.get(STREAM_ERROR))
+        for event in events
+        if _kind(event=event) == TYPE_ASSISTANT
+    ]
+
+
+def _stop_failure_problems(*, records: Sequence[Mapping[str, Any]], category: str) -> list[str]:
+    """D5: the one StopFailure payload holds ``category`` as ``error`` and its error text as
+    ``last_assistant_message``."""
+    found = [
+        (payload.get(PAYLOAD_ERROR), payload.get(PAYLOAD_LAST_ASSISTANT_MESSAGE))
+        for payload in _payloads(records=records, label=EVENT_STOP_FAILURE)
+    ]
+    expected = [(category, _api_error_text(category=category))]
+    if found == expected:
+        return []
+    return [f"the StopFailure payloads' error and last message are {found}, not {expected}"]
+
+
+def _api_error_end_problems(*, run: FakeRun, events: Sequence[Mapping[str, Any]], category: str) -> list[str]:
+    """D3 step 4, the API-error end: exit 1 and a last ``success`` result with ``is_error`` true and the error text as
+    its ``result``."""
+    problems = _end_problems(run=run, events=events, exit_code=EXIT_ERROR, subtype=SUBTYPE_SUCCESS, is_error=True)
+    result = _result_of(events=events)
+    text = _api_error_text(category=category)
+    if result is not None and result.get(RESULT_RESULT) != text:
+        problems.append(f"the result's text is {result.get(RESULT_RESULT)!r}, not {text!r}")
+    return problems
+
+
+def _state_path(*, project: Project) -> Path:
+    """D3: ``<project>/.claude/agent-state/issue-work-orchestrator/runs/<S[:8]>/resume_state.md``."""
+    run_directory = project.directory / CLAUDE_DIRECTORY / AGENT_STATE_DIRECTORY / ORCHESTRATOR_DIRECTORY
+    return run_directory / RUNS_DIRECTORY / SESSION_ID[:RUN_KEY_LENGTH] / RESUME_STATE_NAME
+
+
+def _seeded_state(*, project: Project) -> tuple[Path, str]:
+    """The run's state file, created holding ``SEEDED_STATE_LINES``, and the text it holds."""
+    path = _state_path(project=project)
+    path.parent.mkdir(parents=True)
+    text = "\n".join(SEEDED_STATE_LINES) + "\n"
+    path.write_text(data=text, encoding=TEXT_ENCODING)
+    return path, path.read_text(encoding=TEXT_ENCODING)
+
+
+def _field_line(*, name: str, value: str) -> str:
+    """A plain ``Name: value`` field line."""
+    return f"{name}{FIELD_SEPARATOR}{value}"
+
+
+def _appended_problems(*, path: Path, seed: str, block: Sequence[str]) -> list[str]:
+    """D3: ``path`` still starts with ``seed``, and the lines after it that are not blank are ``block``, appended
+    once."""
+    if not path.is_file():
+        return [f"the state file {path} is gone"]
+    text = path.read_text(encoding=TEXT_ENCODING)
+    if not text.startswith(seed):
+        return [f"the state file {path} no longer starts with the seeded text {seed!r}: {text!r}"]
+    appended = [line for line in text[len(seed) :].splitlines() if line.strip()]
+    if appended == list(block):
+        return []
+    return [f"the lines appended to the state file are {appended}, not {list(block)}"]
+
+
+def _names_any_path(*, text: str, paths: Sequence[Path]) -> bool:
+    """``text`` names one of ``paths``, as the platform writes it or with forward slashes (``_path_naming``)."""
+    return any(_path_naming(path=path).search(text) is not None for path in paths)
+
+
+@dataclass
+class StreamWatch:
+    """AC-2.5: the lines a reader thread took from the fake's stdout, each with its line end; ``shown`` is set once a
+    line is the assistant text event of ``SAY_TEXT``, and ``settled`` then or at the end of the stream."""
+
+    lines: list[str] = dataclasses.field(default_factory=list)
+    shown: threading.Event = dataclasses.field(default_factory=threading.Event)
+    settled: threading.Event = dataclasses.field(default_factory=threading.Event)
+
+
+@dataclass(frozen=True)
+class HangRun:
+    """AC-2.5: a run of the fake left to hang. ``shown`` says whether the stream showed the ``SAY_TEXT`` event within
+    ``FAKE_TIMEOUT_SECONDS``; ``early_exit`` is the exit code ``wait(timeout=HANG_WAIT_SECONDS)`` returned, ``None``
+    when that wait raised ``TimeoutExpired``; ``run`` is the output once the process was terminated."""
+
+    shown: bool
+    early_exit: Optional[int]
+    run: FakeRun
+
+
+def _is_text_event(*, line: str, text: str) -> bool:
+    """``line`` is a JSON assistant event whose one block is the text ``text``."""
+    try:
+        event = json.loads(s=line)
+    except ValueError:
+        return False
+    if not isinstance(event, dict) or _kind(event=event) != TYPE_ASSISTANT:
+        return False
+    block = _only_block(event=event)
+    return block.get(BLOCK_TYPE) == BLOCK_KIND_TEXT and block.get(BLOCK_TEXT) == text
+
+
+def _watch_stream(*, stream: IO[bytes], watch: StreamWatch) -> None:
+    """Reads ``stream`` to its end into ``watch``: ``shown`` and ``settled`` are set at the ``SAY_TEXT`` event, and
+    ``settled`` at the end."""
+    while True:
+        raw = stream.readline()
+        if not raw:
+            break
+        line = _decoded(data=raw)
+        watch.lines.append(line)
+        if _is_text_event(line=line, text=SAY_TEXT):
+            watch.shown.set()
+            watch.settled.set()
+    watch.settled.set()
+
+
+def _ended(*, process: subprocess.Popen[bytes]) -> None:
+    """``process`` terminated when it still runs, and killed when it then outlives ``FAKE_TIMEOUT_SECONDS``."""
+    if process.poll() is None:
+        process.terminate()
+    try:
+        process.wait(timeout=FAKE_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait(timeout=FAKE_TIMEOUT_SECONDS)
+
+
+def _run_hanging_fake(*, project: Project, argv: Sequence[str], stderr_path: Path) -> HangRun:
+    """AC-2.5: the client started as ``_run_fake`` starts it, its stdout read by a thread and its stderr written to
+    ``stderr_path``. Once the stream shows the ``SAY_TEXT`` event or ends, within ``FAKE_TIMEOUT_SECONDS``, one
+    ``wait(timeout=HANG_WAIT_SECONDS)``; then the process is terminated, whatever that wait gave."""
+    command = [sys.executable, ISOLATED_FLAG, str(project.client), *argv]
+    watch = StreamWatch()
+    with stderr_path.open(mode="wb") as stderr_file:
+        process = subprocess.Popen(
+            args=command, cwd=project.directory, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=stderr_file
+        )
+        stream = process.stdout
+        assert stream is not None, f"the fake's stdout is no pipe: {command!r}"
+        reader = threading.Thread(target=lambda: _watch_stream(stream=stream, watch=watch), daemon=True)
+        early_exit: Optional[int] = None
+        try:
+            reader.start()
+            watch.settled.wait(timeout=FAKE_TIMEOUT_SECONDS)
+            try:
+                early_exit = process.wait(timeout=HANG_WAIT_SECONDS)
+            except subprocess.TimeoutExpired:
+                early_exit = None
+        finally:
+            _ended(process=process)
+            reader.join(timeout=FAKE_TIMEOUT_SECONDS)
+            stream.close()
+    run = FakeRun(
+        exit_code=process.returncode,
+        stdout="".join(watch.lines),
+        stderr=_decoded(data=stderr_path.read_bytes()),
+    )
+    return HangRun(shown=watch.shown.is_set(), early_exit=early_exit, run=run)
+
+
 # --- The import, string and guard rules ------------------------------------------------------------------------------
 
 
@@ -1993,3 +2278,225 @@ def test_finish_ends_with_a_success_result_once_no_stop_entry_blocks(tmp_path: P
         problems += _success_problems(run=run, events=events, text=FINISH_TEXT)
         problems += _count_problems(records=_records(project=project), expected={EVENT_STOP: 1})
         assert not problems, "a finish whose Stop entry allows:\n" + _shown(problems=problems, run=run)
+
+
+# --- AC-1.2, AC-1.4: StopFailure's hook events and payload ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    argnames=("resume", "include_hook_events"), argvalues=list(PLAN_SHAPES.values()), ids=list(PLAN_SHAPES)
+)
+def test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload(
+    resume: bool, include_hook_events: bool, tmp_path: Path
+) -> None:
+    """AC-1.2, AC-1.4: a ``say``, ``api_error`` script under each plan shape runs the StopFailure entry once and the
+    Stop entry never; with the flag StopFailure's entry has one ``hook_started`` and one ``hook_response``, without it
+    none; the stream keeps D6's shape and order, the API-error event carrying the category as ``error``; and the
+    StopFailure payload holds the common fields, the category as ``error`` and its text as ``last_assistant_message``
+    (D4, D5)."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        steps = [
+            _step(fake=fake, action=fake.ACTION_SAY, text=SAY_TEXT),
+            _api_error_step(fake=fake, category=EXAMPLE_ERROR),
+        ]
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(
+            builder=subjects.builder,
+            project=project,
+            session_id=SESSION_ID,
+            resume=resume,
+            include_hook_events=include_hook_events,
+        )
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        records = _records(project=project)
+        problems += _count_problems(records=records, expected=API_ERROR_RUNS)
+        problems += _shape_problems(events=events) + _identity_problems(events=events)
+        problems += _pairing_problems(events=events)
+        problems += _before_init_problems(events=events, records=records)
+        problems += _flagged_hook_problems(events=events, records=records, flagged=include_hook_events)
+        text = _api_error_text(category=EXAMPLE_ERROR)
+        expected_signatures = [
+            (TYPE_ASSISTANT, BLOCK_KIND_TEXT, SAY_TEXT),
+            (TYPE_ASSISTANT, BLOCK_KIND_TEXT, text),
+            (TYPE_RESULT, SUBTYPE_SUCCESS, text),
+        ]
+        signatures = _step_signatures(events=events)
+        if signatures != expected_signatures:
+            problems.append(f"after system/init the other events are {signatures}, not {expected_signatures}")
+        errors = _assistant_errors(events=events)
+        if errors != [(SAY_TEXT, None), (text, EXAMPLE_ERROR)]:
+            problems.append(f"the assistant events' texts and errors are {errors}, not the say's and {EXAMPLE_ERROR}")
+        problems += _common_payload_problems(records=records, project=project)
+        problems += _session_start_problems(records=records, resume=resume)
+        problems += _stop_failure_problems(records=records, category=EXAMPLE_ERROR)
+        assert not problems, f"the api_error script under {argv!r}:\n" + _shown(problems=problems, run=run)
+
+
+# --- AC-2.3, AC-2.4: park and ask -------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="event", argvalues=list(PARK_EVENTS.values()), ids=list(PARK_EVENTS))
+def test_park_appends_its_block_to_the_run_state_then_ends_as_finish(event: str, tmp_path: Path) -> None:
+    """AC-2.3: a ``park`` on a single-line ``PARKED_ON`` value of design note §3 leaves the seeded
+    ``runs/<S[:8]>/resume_state.md`` starting with its text and appends ``Phase: PARKED`` and ``PARKED_ON: <event>``
+    once; the turn then ends as ``finish`` does: one Stop record, then success with the step's text (D3)."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        state, seed = _seeded_state(project=project)
+        script = {fake.KEY_STEPS: [_park_step(fake=fake, event=event)]}
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=script)
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        problems += _success_problems(run=run, events=events, text=PARK_TEXT)
+        problems += _count_problems(records=_records(project=project), expected=PARK_RUNS)
+        block = [PHASE_PARKED_LINE, _field_line(name=PARKED_ON_FIELD, value=event)]
+        problems += _appended_problems(path=state, seed=seed, block=block)
+        assert not problems, f"a park on {event!r}:\n" + _shown(problems=problems, run=run)
+
+
+def test_ask_appends_the_question_and_parks_on_answer_then_ends_as_finish(tmp_path: Path) -> None:
+    """AC-2.4: an ``ask`` of a question leaves the seeded state file starting with its text and appends
+    ``AWAITING_USER: <question>``, ``Phase: PARKED`` and ``PARKED_ON: answer`` once; the turn then ends as ``finish``
+    does: one Stop record, then success with the step's text (D3)."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        state, seed = _seeded_state(project=project)
+        _write_script(
+            fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: [_ask_step(fake=fake)]}
+        )
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        problems += _success_problems(run=run, events=events, text=ASK_TEXT)
+        problems += _count_problems(records=_records(project=project), expected=PARK_RUNS)
+        block = [
+            _field_line(name=AWAITING_USER_FIELD, value=QUESTION),
+            PHASE_PARKED_LINE,
+            _field_line(name=PARKED_ON_FIELD, value=ANSWER_EVENT),
+        ]
+        problems += _appended_problems(path=state, seed=seed, block=block)
+        assert not problems, f"an ask of {QUESTION!r}:\n" + _shown(problems=problems, run=run)
+
+
+@pytest.mark.parametrize(argnames="shape", argvalues=[SHAPE_PARK, SHAPE_ASK])
+def test_park_and_ask_refuse_a_run_with_no_state_file_naming_it(shape: str, tmp_path: Path) -> None:
+    """AC-2.3, AC-2.4, D3: with no ``runs/<S[:8]>/resume_state.md``, a ``park`` or an ``ask`` is ``FakeInputError``:
+    exit 2, stderr naming the file, no ``result`` event and no Stop record."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        state = _state_path(project=project)
+        assert not state.exists(), f"the state file {state} exists before the test writes any"
+        script = {fake.KEY_STEPS: [_parking_step(fake=fake, shape=shape)]}
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=script)
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        problems = [] if run.exit_code == EXIT_USAGE else [f"exit code {run.exit_code}, not {EXIT_USAGE}"]
+        if not _names_any_path(text=run.stderr, paths=[state, state.resolve()]):
+            problems.append(f"stderr does not name the state file {state}")
+        events, _ = _events(run=run)
+        if _result_of(events=events) is not None:
+            problems.append("the refusal wrote a `result` event")
+        problems += _count_problems(records=_records(project=project), expected={EVENT_STOP: 0})
+        assert not problems, f"a {shape} with no state file at {state}:\n" + _shown(problems=problems, run=run)
+
+
+# --- AC-2.5: hang -----------------------------------------------------------------------------------------------------
+
+
+def test_hang_writes_no_result_and_runs_until_it_is_terminated(tmp_path: Path) -> None:
+    """AC-2.5: a ``say``, ``hang`` script: once the stream shows the ``say`` event, a ``wait(timeout=...)`` raises
+    ``TimeoutExpired``; after ``terminate`` every stdout line is JSON, none is a ``result``, and no Stop or StopFailure
+    entry ran (D3, D6)."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        steps = [_step(fake=fake, action=fake.ACTION_SAY, text=SAY_TEXT), {fake.KEY_ACTION: fake.ACTION_HANG}]
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        hang = _run_hanging_fake(project=project, argv=argv, stderr_path=tmp_path / HANG_STDERR_NAME)
+        problems = []
+        if not hang.shown:
+            problems.append(f"within {FAKE_TIMEOUT_SECONDS} s the stream did not show the say event before the hang")
+        if hang.early_exit is not None:
+            problems.append(f"the fake exited {hang.early_exit} within {HANG_WAIT_SECONDS} s instead of hanging")
+        events, parsed = _events(run=hang.run)
+        problems += parsed
+        results = [position for position, event in enumerate(iterable=events) if _kind(event=event) == TYPE_RESULT]
+        if results:
+            problems.append(f"the hanging fake wrote a `result` event at {results}")
+        problems += _count_problems(records=_records(project=project), expected=HANG_RUNS)
+        assert not problems, "a hang:\n" + _shown(problems=problems, run=hang.run)
+
+
+# --- AC-2.6: api_error ------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="category", argvalues=list(STOP_FAILURE_ERRORS))
+def test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result(
+    category: str, tmp_path: Path
+) -> None:
+    """AC-2.6: an ``api_error`` of a StopFailure ``error`` value C of the hooks reference writes one assistant event,
+    its ``error`` C and its text ``API Error: C``; runs the StopFailure entry once, with ``error`` C and that text as
+    ``last_assistant_message``, and the Stop entry never; then ends with a ``success`` result whose ``is_error`` is true
+    and whose ``result`` is the text, exit 1 (D3, D5)."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        script = {fake.KEY_STEPS: [_api_error_step(fake=fake, category=category)]}
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=script)
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        records = _records(project=project)
+        problems += _api_error_end_problems(run=run, events=events, category=category)
+        problems += _count_problems(records=records, expected=API_ERROR_RUNS)
+        errors = _assistant_errors(events=events)
+        expected = [(_api_error_text(category=category), category)]
+        if errors != expected:
+            problems.append(f"the assistant events' texts and errors are {errors}, not {expected}")
+        problems += _stop_failure_problems(records=records, category=category)
+        assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+
+
+# --- AC-2.7: the Stop gate disabled -----------------------------------------------------------------------------------
+
+
+def test_a_script_with_stop_hooks_off_ends_with_no_stop_entry_run(tmp_path: Path) -> None:
+    """AC-2.7, D7: a ``tool``, ``finish`` script whose ``stop_hooks`` is false, with a Stop entry that always blocks,
+    runs no Stop entry and the SessionStart and PreToolUse entries once each; its events are the steps', then success
+    with the step's text, exit 0."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path, behaviours={EVENT_STOP: BLOCKING})
+        steps = [
+            _tool_step(fake=fake, name=TOOL_NAME, tool_input=TOOL_INPUT, result=TOOL_RESULT),
+            _step(fake=fake, action=fake.ACTION_FINISH, text=FINISH_TEXT),
+        ]
+        script = {fake.KEY_STEPS: steps, fake.KEY_STOP_HOOKS: False}
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=script)
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        records = _records(project=project)
+        problems += _success_problems(run=run, events=events, text=FINISH_TEXT)
+        problems += _count_problems(records=records, expected=NO_STOP_RUNS)
+        problems += _flagged_hook_problems(events=events, records=records, flagged=True)
+        signatures = _step_signatures(events=events)
+        expected = STREAM_SIGNATURES[1:]
+        if signatures != expected:
+            problems.append(f"after system/init the other events are {signatures}, not {expected}")
+        assert not problems, "a script with stop_hooks false:\n" + _shown(problems=problems, run=run)
