@@ -593,11 +593,12 @@ def _run_steps(*, runs: Sequence[Tuple[Machine, Sequence[str]]]) -> List[Any]:
     ]
     for (machine, arguments), answer in zip(runs, answers):
         logger.info(
-            "Machine %s: `%s` exited %s: %s",
+            "Machine %s: `%s` exited %s: %s; standard error: %s",
             machine.name,
             _command(arguments=arguments),
             answer.returncode,
             answer.stdout.strip(),
+            answer.stderr.strip(),
         )
     return answers
 

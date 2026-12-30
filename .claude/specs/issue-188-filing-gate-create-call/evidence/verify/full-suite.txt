@@ -1,0 +1,26 @@
+$ python scripts/github_wrapper.py wait-run 52396268801 --timeout-seconds 540
+{"run_id": 52396268801, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52396268801"}
+exit=0
+
+$ python scripts/github_wrapper.py get-run 52396268801   (fields quoted from the complete response)
+  "head_branch": "issue-188-filing-gate-create-call",
+  "head_sha": "f8cad368b2cd4f6bc32f96bf270f19c3d0701f69",  # pragma: allowlist secret
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+  "pull_requests": [ ... "number": 198 ... ]
+
+$ git -C <worktree> rev-parse HEAD
+f8cad368b2cd4f6bc32f96bf270f19c3d0701f69
+
+$ python scripts/github_wrapper.py get-jobs 52396268801
+162073120825   completed    success      forge
+162073121109   completed    success      installer-e2e (ubuntu-latest)
+162073121151   completed    success      verify (tests)
+162073121267   completed    success      verify (types)
+162073121276   completed    success      forge-gitlab
+162073121343   completed    success      verify (security)
+162073121376   completed    success      installer-e2e (windows-latest)
+162073121891   completed    success      verify (lint)
+162078189459   completed    success      report
+exit=0
