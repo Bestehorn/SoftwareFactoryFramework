@@ -314,3 +314,12 @@
 **Alternatives considered:** rebase onto origin/main after 171 lands — the same ten conflicts, spread across 8 replayed commits; wait for 171's CI before starting — idle wall time.
 **Evidence:** `git merge-tree --write-tree --name-only issue-171-rollback-hold-in-lock issue-170-ownership-classes-merge-gate` (10 CONFLICT lines); `git log origin/main..HEAD` (15 commits, 8 touching the conflicting paths).
 **Artifacts touched:** none yet (the merge is delegated to code-merge-reviewer)
+
+## DL-040 — 2026-12-30T15:26:55Z — code-merge-reviewer — phase:PR
+
+**Decision:** Merge b7849de resolves the ten conflicts by keeping both sides whole. One `lock._lock_of` reads the four class records and `held_releases`, and `release_lock` passes both. The engine's dispatcher recognition follows origin/main's new launcher: `structured.LAUNCHER`, a new pinned `PREVIOUS_LAUNCHERS`, and the settings template regenerated.
+**Driver:** Each side's reader built the `Lock` from a fixed field list, so either one alone dropped the other's members. `test/test_framework_entries.py` failed twice after the merge, because 6f9c41b changed `hooks.LAUNCHER` and `_is_dispatcher_entry` while the 170 side's copies kept the old text.
+**Alternatives considered:** Take 171's `_lock_of` — every `read_lock` and `lock_from_bytes` loses the classes. Take 170's `read_lock` — the holds are lost. Copy only the new `LAUNCHER` — a group with the earlier launcher becomes a project entry beside the new group, so the dispatcher runs twice per event.
+**Evidence:** `test_lock_with_class_records_and_holds_round_trips` fails with either reader's field list and passes merged. The "an earlier release's launcher" case of `test_customised_framework_entry_is_left_to_merge` fails without `KNOWN_LAUNCHERS`. Tests: 67, 30, 10, 407, 41, 131, 24 and 321 passed. `run_checks` lint, types and security: 5 passed, 0 failed.
+**Supersedes:** none
+**Artifacts touched:** lock.py, commands.py, cli.py, git.py, verifying.py, structured.py, framework_install.py, docs/forLLMConsumption.md, templates/framework-entries/settings.json.template, test_framework_installer_{lock,git,commands,structured}.py, test/test_framework_entries.py
