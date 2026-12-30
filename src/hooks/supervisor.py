@@ -92,7 +92,13 @@ def model_replied_since(transcript: Optional[Path], since: dt.datetime) -> bool:
     return False
 
 
-def judge(request: Dict[str, Any], now: dt.datetime) -> Dict[str, Any]:
+def judge(
+    request: Dict[str, Any],
+    now: dt.datetime,
+    *,
+    project_dir: Optional[Path] = None,
+    host_root: Optional[Path] = None,
+) -> Dict[str, Any]:
     state = Path(str(request.get("state_file") or ""))
     states = lib.StateCache()
     status, phase = states.field(state, "Status"), states.field(state, "Phase")

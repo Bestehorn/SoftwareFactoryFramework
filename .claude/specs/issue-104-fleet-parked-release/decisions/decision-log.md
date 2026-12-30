@@ -39,3 +39,11 @@
 **Alternatives considered:** run the full panel again. Rejected, because no design choice changed.
 **Evidence:** review/<lane>/iteration-02.md verdicts; `src/hooks/hooks.py` `dispatch` (early stop only for pre-tool-use); `git log` 3a1c830.
 **Artifacts touched:** design.md (by spec-author), review/review-latest.md
+
+## DL-006 — 2026-12-30T17:27:49Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Accept the Wave 0 suite run as UB-1's proof with one failure: the run waited for a suite slot and collected after task 1.2 had added its three rows, and its one failure is that task's red row. It is not re-run.
+**Driver:** evidence/wave-0-suite.txt: "1 failed, 1466 passed"; the failure is `test_the_resume_request_directory_comes_from_hooklib`. Every other test passes on the stubs, every pre-existing one included.
+**Alternatives considered:** re-run the hook suite on a Wave 0-only checkout. Rejected: about 17 minutes of a shared suite slot for no new information, and the Wave 1 green run runs the whole hook suite again.
+**Evidence:** evidence/wave-0-suite.txt (FAILURES block, short test summary).
+**Artifacts touched:** src/hooks/hooklib.py, src/hooks/hooks.py, src/hooks/supervisor.py (task 0.1), evidence/wave-0-suite.txt

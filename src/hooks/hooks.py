@@ -280,6 +280,8 @@ def dispatch(  # noqa: C901 — the per-event policy, in one place
     environ: Optional[dict] = None,
     cwd: Optional[Path] = None,
     hooks_dir: Optional[Path] = None,
+    *,
+    host_root: Optional[Path] = None,
 ) -> Any:
     """Run every gate of `event` against the payload and combine their decisions into a hooklib.Decision.
     Never raises for a gate failure; requires the library (callers without it take `degraded`)."""

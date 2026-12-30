@@ -19,7 +19,7 @@ Every wave:
 
 ## Wave 0 — stubs
 
-- [ ] 0.1 STUB: every name the design adds, with a placeholder body; no existing body changes. In `hooklib.py`,
+- [x] 0.1 STUB: every name the design adds, with a placeholder body; no existing body changes. In `hooklib.py`,
   before `selftest`: the constants of D1 to D4 and D7 with their design values (`FLEET_TICK_DEADLINE_SECONDS`: the
   Tick deadline of `docs/reports/fleet-keeper-design-2026-12-04.md` §2); `FleetError`,
   `HostRootUnavailableError`, `FleetSessionIdError` and `FleetOwnership`; `default_host_root`, `host_root_or_none`,
