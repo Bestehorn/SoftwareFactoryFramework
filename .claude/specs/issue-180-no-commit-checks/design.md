@@ -1,6 +1,6 @@
 # Design — issue #180: run the checks without editing the target's pyproject.toml
 
-Requirements: `requirements.md`. Decisions: `decisions/decision-log.md`, DL-001 to DL-013. Tier M.
+Requirements: `requirements.md`. Decisions: `decisions/decision-log.md`, DL-001 to DL-014. Tier M.
 
 ## User Prompts
 
@@ -290,9 +290,11 @@ install with their assertions unchanged; the new tests reuse `isolate`, `CallRec
 - `test_an_unconfigured_tool_passes_with_a_note` — through `run_check`: PASS, the output names the files looked for.
 - `test_target_halves_exclude_every_hidden_path_under_their_paths` — each path of `H(P)` in its own `--extend-exclude=`
   token, in its own mypy `--exclude=` pattern, for `src/aws_config.py` literally `--exclude=^src/aws_config\.py/?$`,
-  and in bandit's `-x` list; no hidden path outside `P`; among the stubbed tracked files, a hidden `.py` file and a
-  `.py` file below a hidden directory are not in the detect-secrets list and a hidden `.env` is; with a hidden `src/fw`
-  beside a target `src/fwx`, no mypy pattern matches `src/fwx/` under `re.search`, as mypy applies it.
+  and in bandit's `-x` list; no hidden path outside `P`; the detect-secrets list equals the stubbed tracked files
+  without `.secrets.baseline` and the framework files, over stubbed tracked files holding a hidden `.py` under a name
+  of `LINT_PATHS`, a hidden `.py` outside every name of `LINT_PATHS`, a `.py` below a hidden directory, a hidden
+  `.env` and a `.py` below the target `src/fwx`; with a hidden `src/fw` beside a target `src/fwx`, no mypy pattern
+  matches `src/fwx/` under `re.search`, as mypy applies it.
 - `test_framework_halves_judge_the_framework_files_by_the_profile` — `--isolated`, each pair after `--config`, then
   `F(P)` with a file below a hidden directory; bandit with `-s` and no `-c`, `--ini` or `-r`.
 - `test_a_long_framework_file_list_runs_in_batches` — every batch keeps the framework half's leading arguments.

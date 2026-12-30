@@ -104,3 +104,10 @@
 **Alternatives considered:** add `--follow-imports=silent` when a hidden path sits under `src` — changes the target's configuration (AC-2.1).
 **Evidence:** review/best-practice/iteration-02.md#B1 (7 errors in an imported excluded `aws_config.py`); review/spec-review/iteration-02.md#C1
 **Artifacts touched:** requirements.md, design.md
+
+## DL-014 — 2026-12-30T22:40:54Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Approve the design as reviewed at iteration 04 (every lane READY, A+B = 0) and move to TASKS; the secret scan leaves out only tracked framework files (security iteration-03 B1 edit).
+**Driver:** `review/security/iteration-04.md` and `review/test-architect/iteration-04.md` verdicts READY.
+**Evidence:** both lane files (Verdict lines); `review/review-latest.md`.
+**Artifacts touched:** design.md, review/review-latest.md
