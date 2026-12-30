@@ -109,10 +109,10 @@ fails is the reason; `now` defaults to `time.time()`:
 reason. `Path.is_file` propagates permission errors (docs.python.org/3.9/library/pathlib.html, `Path.is_file`), so a
 `PermissionError` under the host root answers `no record` at check 4 and `no heartbeat` at check 8, caught as `_mtime`
 catches `OSError`. Check 7 resolves non-strictly ("resolved as far as possible", same page, `Path.resolve`), and a
-`ValueError` there (a NUL character in `project`) answers `other project`. `Path` equality is case-insensitive on
-Windows (same page: `PureWindowsPath('foo') == PureWindowsPath('FOO')`). In the requirements' words: checks 5 to 7
-make a record forged, checks 8 to 10 stale, and a foreign session is check 4 for this session while another session's
-record exists.
+`ValueError` there (a NUL character in `project`, on an interpreter whose `resolve` refuses one) answers `other
+project`. `Path` equality is case-insensitive on Windows (same page: `PureWindowsPath('foo') ==
+PureWindowsPath('FOO')`). In the requirements' words: checks 5 to 7 make a record forged, checks 8 to 10 stale, and a
+foreign session is check 4 for this session while another session's record exists.
 
 ### D3 — The PARKED rule
 
@@ -122,9 +122,10 @@ record exists.
 - `STATE_PARKED_ON = "PARKED_ON"`; `PARKED_ON_RE = re.compile(r"^(?:(?:ci|trunk)\s+[0-9]+|(?:landing|approval)\s+#[0-9]+
   |answer|drain)$", re.IGNORECASE)` (written without the line break); `parked_on_is_valid(value: Optional[str]) -> bool`
   matches the stripped value. Every `PLACEHOLDERS` word, a `<…>` template and `ci <run>` fail it by construction.
-- `phase_is_parked(value: Optional[str]) -> bool` — the whole value, any case, in the existing `PARKED_PHASES`.
-  `_phase_is_parked(fields)` returns `phase_is_parked(value=fields.get(STATE_PHASE, ""))`, the same answer for every
-  input, so `live_unparked_runs` is unchanged (UB-6); the `PARKED_PHASES` comment is restated to name this rule.
+- `phase_is_parked(value: Optional[str]) -> bool` — `(value or "").strip().upper() in PARKED_PHASES`, the form of
+  `phase_is_terminal`. `_phase_is_parked(fields)` returns `phase_is_parked(value=fields.get(STATE_PHASE, ""))`, the
+  same answer for every input, so `live_unparked_runs` is unchanged (UB-6); the `PARKED_PHASES` comment is restated
+  to name this rule.
 - `owned_parked_leg(*, phase: str, mode: str, parked_on: str, session: str, project_dir: Optional[Path], host_root:
   Optional[Path], now: Optional[float] = None) -> bool` — `phase_is_parked(value=phase) and mode_is_fleet(mode=mode)
   and parked_on_is_valid(value=parked_on) and fleet_ownership(...).owned`. The ownership check, the only step that
@@ -213,11 +214,13 @@ SESSION verdict is then refused by the session-verdict gate, whose message is th
 
 - `gate_stop_failure.run`: `released = lib.run_is_released(status, phase, awaiting, mode)` becomes `released =
   ctx.release_of(state=state) is not None`, so an owned parked leg queues no resume request (AC-1.6); `requests`
-  becomes `lib.resume_requests_dir(base=ctx.state_base)` (D7). Every other line is unchanged.
+  becomes `lib.resume_requests_dir(base=ctx.state_base)` (D7). The request's session key is written as
+  `lib.RESUME_REQUEST_SESSION_ID`; every other line is unchanged.
 - `supervisor.judge(request, now, *, project_dir: Optional[Path] = None, host_root: Optional[Path] = None)` passes
   `parked_on=states.field(path=state, name=lib.STATE_PARKED_ON)`,
   `session=str(request.get(lib.RESUME_REQUEST_SESSION_ID) or "")`, `project_dir` and `host_root` to `run_is_released`
-  by name. These are the arguments K4 (#113) calls it with. `scan` passes its `project` and `lib.host_root_or_none()`.
+  by name. These are the arguments K4 (#113) calls it with. Its returned row reads
+  `request.get(lib.RESUME_REQUEST_SESSION_ID)` too. `scan` passes its `project` and `lib.host_root_or_none()`.
   Without the new arguments `judge` answers as today (AC-2.3, UB-1).
 - `supervisor.requests_dir(project)` returns `lib.resume_requests_dir(base=lib.agent_state_dir(directory=project))`,
   the path it builds by hand today (UB-11).
@@ -225,8 +228,7 @@ SESSION verdict is then refused by the session-verdict gate, whose message is th
 ### D7 — One run-id function and the agent-state derivations
 
 - `session_run_id(session: str) -> str` returns `session[:8]`, today's run id (AC-3.3, UB-5). It is the one place a
-  session id is sliced to derive a run directory, a counter path, a registry entry or the repair text; N1 (#138)
-  changes its body only.
+  session id is sliced for the sites of AC-3.4; N1 (#138) changes its body only.
 - `agent_state_dir(directory: Path, host: Host = CLAUDE) -> Path` returns `directory / host.config_dir /
   AGENT_STATE_DIRNAME`; `Context.state_base` builds its answer through it, the same path as today.
 - `resume_requests_dir(base: Path) -> Path` returns `base / ORCHESTRATOR_DIRNAME / RESUME_REQUESTS_DIRNAME`.
@@ -310,8 +312,8 @@ Stop dispatch -> each Stop gate -> Context.release_of / Context.owned_parked_leg
 
 Every fleet test passes its own host root under `tmp_path`, sets no environment variable and touches no real home. A
 fleet arena records `Status: IN_PROGRESS`, `AWAITING_USER: none`, `CURRENT_ISSUE: 104`, `MODE: SINGLE_ISSUE_FLEET`,
-`Phase: PARKED` and `PARKED_ON: ci 123` in its run's `resume_state.md`, with a live heartbeat and a valid record
-under its host root. Each positive case is asserted beside the same arena without its record; each negative case
+`Phase: PARKED` and `PARKED_ON: ci 123` in its run's `resume_state.md` and its contract acknowledgement in the run
+directory, with a live heartbeat and a valid record under its host root. Each positive case is asserted beside the same arena without its record; each negative case
 differs from the arena only in what it names.
 
 - **hooklib units** (`src/hooks/tests/test_hook_state_lib.py`):
@@ -327,9 +329,11 @@ differs from the arena only in what it names.
     table: the six forms, word case and inner spacing varied; `""`, `none`, `<run>`, `ci <run>`, `ci`, `landing #`,
     `landing 12`, `waiting for CI` refused (AC-5.4).
   - `fleet_ownership`: one seeded host root per row of the D2 table, asserting its reason (AC-5.1 to AC-5.3); the
-    `other project` row includes a `project` holding a NUL character; with `Path.is_file` raising `PermissionError`
-    under the host root the reason is `no record`; check 9 runs with `now` at the beat minus and plus
-    `FLEET_HEARTBEAT_STALE_SECONDS + 1`, both `stale heartbeat`, and at the bound exactly, both `owned` (AC-5.2).
+    `no session` row includes an id ending in a newline; the `other project` row includes an absolute `project`
+    holding a NUL character; with `Path.is_file` raising `PermissionError` under the host root the reason is `no
+    record`, and with it raising only for the heartbeat's path, `no heartbeat`; check 9 runs with `now` at the beat
+    minus and plus `FLEET_HEARTBEAT_STALE_SECONDS + 1`, both `stale heartbeat`, and at the bound exactly, both `owned`
+    (AC-5.2).
   - `release_kind` precedence: each pair of kinds that can hold together answers the earlier (UB-3).
   - P-UB2 parity (UB-2, AC-2.3): exhaustive over the product of pools that hold every vocabulary class — Status
     `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, empty; Phase `DONE`, `HANDED_OFF`, `QUEUED`, `PARKED`, `FIX`, empty;
@@ -348,8 +352,8 @@ differs from the arena only in what it names.
     `session_run_id`, in `gate_session_register.run`, `gate_issue_loop._broken_message`, `hooks._selftest_checks`,
     `hooks._selftest_session_verdict` or `supervisor.py`, and no `"agent-state"` or `".resume-requests"` string
     constant in the two self-tests or `supervisor.py`.
-  - Environment pin (AC-3.1): an `ast` walk finds no `environ`, `getenv` or `putenv` name or attribute in
-    `default_host_root`, `host_root_or_none` or `Context.host_root`.
+  - Environment pin (AC-3.1): an `ast` walk finds each of `default_host_root`, `host_root_or_none` and
+    `Context.host_root`, and no `environ`, `getenv` or `putenv` name or attribute in any of them.
 - **Gates, called directly** with `Context(host_root=...)`, which the helpers `Arena.ctx` (`test_stop_gates.py`),
   `context` (`test_session_verdict.py`), `decide` (`test_no_idle_wait.py`), `fail` and `stop`
   (`test_delivery_gates.py`) pass on:
@@ -362,9 +366,9 @@ differs from the arena only in what it names.
     (AC-1.2); each not-owned cause exits 0 with `not released` in the log (AC-2.1).
   - `test_no_idle_wait.py` — a waiting text of an owned parked leg exits 0 (AC-1.4); each not-owned cause exits 2
     (AC-2.1).
-  - In the issue-loop and no-idle-wait suites, the unresolvable-root cause passes no host root, replaces
-    `pathlib.Path.home` with a function raising `RuntimeError`, and asserts `ctx.host_root is None` beside the
-    unreleased decision (AC-2.1).
+  - In each of the four gate suites, the unresolvable-root cause passes no host root, replaces `pathlib.Path.home`
+    with a function raising `RuntimeError`, and asserts `ctx.host_root is None` beside the unreleased decision
+    (AC-2.1).
   - `test_delivery_gates.py` — stop failure: no resume request for an owned parked leg, one for a not-owned one;
     `judge` answers `finished` with the new arguments and its pre-change verdict without them (AC-1.6, AC-2.3);
     `supervisor.requests_dir` equals today's literal path (UB-11); with `hooklib.resume_requests_dir` replaced by a
@@ -374,15 +378,16 @@ differs from the arena only in what it names.
   cwd=arena, hooks_dir=HOOKS_DIR, host_root=host)` runs the real Stop gates in their real order. AC-1.5: exit 0 for an
   owned parked leg whose last text is a SESSION verdict, preceded by a waiting sentence in a second case. AC-5.1 to
   AC-5.6: one parametrised case per listed defect, each exits 2, and each is paired with its control — the same arena
-  with the defect removed exits 0 — so the refusal is the defect's; AC-5.1 includes a `project` holding a NUL
-  character. For AC-2.1, the arena with `Path.is_file` raising `PermissionError` under the host root exits 2; neither
-  it nor the NUL case leaves an `ABORTED` line in the decision log. UB-9: with `hooklib.fleet_ownership` replaced by a
-  recorder, runs failing one field test each (`SINGLE_ISSUE`, `PARKED`, `ci 1`; the fleet mode, `FIX`, `ci 1`; the
-  fleet mode, `PARKED`, `none`) leave it empty, and after every dispatcher case the host root holds only the files the
-  test seeded. CI's `verify (tests)` job (`.github/workflows/ci.yml` job `verify`, `python scripts/run_checks.py
+  with the defect removed exits 0 — so the refusal is the defect's; AC-5.1 includes an absolute `project` holding a
+  NUL character. For AC-2.1, the arena with `Path.is_file` raising `PermissionError` under the host root exits 2;
+  neither it nor the NUL case leaves an `ABORTED` line in the decision log. UB-9: with `hooklib.fleet_ownership`
+  replaced by a recorder, the fleet arena leaves a call recorded, while runs failing one field test each
+  (`SINGLE_ISSUE`, `PARKED`, `ci 1`; the fleet mode, `FIX`, `ci 1`; the fleet mode, `PARKED`, `none`) leave it empty,
+  and after every dispatcher case the host root holds only the files the test seeded. CI's `verify (tests)` job (`.github/workflows/ci.yml` job `verify`, `python scripts/run_checks.py
   --group tests`) runs it; no step is a person's. K4's harness scenario is a residual.
 - **Contract text** (`test/test_run_identity_parked.py`, new): §5 of `clients/claude/docs/run-identity.md` names
-  `PARKED` with `SINGLE_ISSUE_FLEET`, the six PARKED_ON forms and `QUEUED` as a non-release; `FLEET_MODE`,
+  `PARKED` with `SINGLE_ISSUE_FLEET`, the six PARKED_ON forms and that any other value releases nothing, and
+  `QUEUED` as a non-release; `FLEET_MODE`,
   `PARKED_PHASES` and `PARKED_ON_RE` of hooklib, loaded by path as `test/test_framework_root_agreement.py`
   `load_hooklib` does, agree with them, `PARKED_ON_RE` matching each §5 form with `<run>` and `<PR>` written as `12`
   and none of the four numbered forms as written (AC-4.1 to AC-4.3).
@@ -409,7 +414,7 @@ differs from the arena only in what it names.
 | AC-3.4 | example, marker; source pin | marker in every path and text, compared whole; no slice |
 | AC-3.5 | example, marker; source pin | the marker directory holds the stop-failure request and is `requests_dir`'s answer; no string constant |
 | AC-4.1 | text | §5's PARKED row names `SINGLE_ISSUE_FLEET` and the ownership record; `FLEET_MODE`, `PARKED_PHASES` agree |
-| AC-4.2 | text | §5's PARKED_ON row holds the six forms verbatim; each, `<run>` and `<PR>` written as `12`, matches `PARKED_ON_RE`; the four numbered forms as written do not |
+| AC-4.2 | text | §5's PARKED_ON row holds the six forms verbatim; each, `<run>` and `<PR>` written as `12`, matches `PARKED_ON_RE`; the four numbered forms as written do not; the row says any other value releases nothing |
 | AC-4.3 | text | §5 keeps `QUEUED` a non-release |
 | AC-5.1 | example, dispatcher and unit | exit 2 per forged case with its exit-0 control; reasons `malformed record`, `other session`, `other project` (a NUL character included) |
 | AC-5.2 | example, dispatcher and unit | exit 2 per stale case with its control; reasons `no heartbeat`, `stale heartbeat` (past the bound either way, `owned` at it), `other keeper` |
@@ -425,7 +430,7 @@ differs from the arena only in what it names.
 | UB-6 | existing suites | `test_framework_follow_e2e.py` PARKED cases |
 | UB-7 | example | `mode_is_single_issue("SINGLE_ISSUE_FLEET")`, `mode_is_work_run(...)`, `CLAIMING_MODE_RE.match("SINGLE_ISSUE_FLEET")` true |
 | UB-8 | example, dispatcher | AC-5.5 and AC-5.6 cases |
-| UB-9 | example, dispatcher | the ownership recorder stays empty for each single failing field test; the host root holds only the seeded files |
+| UB-9 | example, dispatcher | the ownership recorder holds a call for the fleet arena and stays empty for each single failing field test; the host root holds only the seeded files |
 | UB-10 | source; existing suite | outside the source pin's scope; `test_fail_closed_missing_library_blocks` (`_degraded_stop`) passes unchanged |
 | UB-11 | example | both directories equal today's literal paths |
 
