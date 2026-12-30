@@ -1,0 +1,25 @@
+# Decision Log
+
+## DL-001 — 2026-12-30T17:49:50Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** Tier M, as filed: new test infrastructure (a fake client, scenarios and a CI job) with a design choice in how the fake runs the real hooks.
+**Driver:** issue #103 body, `Tier:` line; `proportionality.md` tier table.
+**Alternatives considered:** S — refused, the ask spans a new client, a fixture, a CI job and their tests.
+**Evidence:** issue #103 body (`get-issue 103`), `prompt.md` § Scope.
+**Artifacts touched:** prompt.md, qa_log.md
+
+## DL-002 — 2026-12-30T17:49:50Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** The GitHub-hosted e2e job does not run the AWS deployed-runner verifier, which stays runnable locally by one documented command; the design picks the mechanism, and no skip or silent guard is allowed.
+**Driver:** AC-4/AC-5 run `--group e2e` in CI, and `test/e2e/e2e_runner_deployed.py` needs an AWS profile CI does not hold.
+**Alternatives considered:** a credential guard that passes — refused, a disguised skip (`tests-must-not-fail.md`); a narrower CI command — refused, AC-5 names the e2e group.
+**Evidence:** research/codebase-integration.md § Conflicts 1; `.github/workflows/ci.yml` header.
+**Artifacts touched:** requirements.md (dispatched)
+
+## DL-003 — 2026-12-30T17:49:50Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** The fake also accepts `--include-hook-events`, and an API-error exit fires the StopFailure hooks with the documented payload before a non-zero exit; the layout pins of `test_e2e_layout.py`, `test_forge_suite_layout.py` and `test_forge_gitlab_layout.py` are rewritten by this spec, keeping their intent; the scenarios run one at a time.
+**Driver:** X1's leg passes `session_builder.HOOK_EVENTS_FLAG`; an API error reaches hooks only through StopFailure; the pins fail the moment the ask lands; X1's `refuse_distributed_run`.
+**Alternatives considered:** none that meets AC-1, AC-2 and AC-5 together.
+**Evidence:** research/codebase-integration.md § Conflicts 2–5; research/claude-headless-cli.md § API errors.
+**Artifacts touched:** requirements.md (dispatched)
