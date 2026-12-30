@@ -528,7 +528,7 @@ leg parking within the stop bound are those issues' checks; this change ships no
 | AC-1.4 | example, dispatcher | `PARKED_ON: landing #1540`, and `#<PR>` without a PR |
 | AC-1.5 | example, dispatcher | literals `'Phase: PARKED'`, `'PARKED_ON:'` after `THE WAYS OUT` |
 | AC-2.1 | example, direct and dispatcher | failure recorded, no request file, `KEEPER_OWNS` logged, silent exit 0 |
-| AC-3.1 | example | exit 2; `park now`, stop path, `SESSION verdict`; with a state file, its path, `PARKED_ON: drain` |
+| AC-3.1 | example | exit 2; `park now`, stop path, `SESSION verdict`; with a state file, its path, `Phase: PARKED`, `PARKED_ON: drain` |
 | AC-3.2 | example; property P-AC3 | exit 0 for every state-file write and generated drain command |
 | AC-3.3 | example per clause; property P-AC3 | exit 2 for each listed shape and for every drain command with one poison |
 | AC-3.4 | example per cause | exit 0, silent, equal to the empty-root decision |
