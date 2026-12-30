@@ -63,3 +63,11 @@
 **Alternatives considered:** wait for task 3.2 before any Wave 3 implementation — rejected, it idles five tasks for no extra proof.
 **Evidence:** evidence/wave-3-red-gates.txt ("6 failed, 213 passed"; red-for-right-reason OK); test_hook_state_lib.py 235 passed with 3.5 in place.
 **Artifacts touched:** src/hooks/hooklib.py (`Context.release_of`, `Context.owned_parked_leg`), evidence/wave-3-red-gates.txt
+
+## DL-009 — 2026-12-30T20:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY iteration 01 yields 3 material findings (verifier F1, standards STD-V-B1, test-architect B1) → 3 root causes, all fixed in one batch with one push: a `supervisor.scan` test, the no-idle-wait rows for a non-fleet MODE and a placeholder PARKED_ON, and named arguments at the listed sites. Security C1 (an empty home gives a relative host root) is fixed too, being a few lines with one test (`issue-filing-discipline.md` branch 2); the 75-character commit subject (standards C1) stays, a force-push being the only remedy.
+**Driver:** evidence/verify/REPORT-verifier.md F1; review/standards/verify-01.md; review/test-architect/verify-01.md; review/security/verify-01.md C1.
+**Alternatives considered:** a ledger row for security C1 — rejected, the fix is smaller than the row's follow-up.
+**Evidence:** evidence/verify/mutant-wave-3-supervisor-scan.txt (survived, 132 passed); CI run 52822722932 success on 50d4fcb.
+**Artifacts touched:** src/hooks/hooklib.py, src/hooks/hooks.py, src/hooks/tests/ (five files), test/test_run_identity_parked.py

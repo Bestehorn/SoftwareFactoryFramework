@@ -1,0 +1,48 @@
+MUTANT M2b (wave 2, fleet_ownership check 7, AC-5.1 relative project): src/hooks/hooklib.py _fleet_project_matches 'recorded.is_absolute() and recorded.resolve() == project_dir.resolve()' -> 'recorded.resolve() == project_dir.resolve()' (a relative project that resolves to the project is accepted)
+diff --git a/src/hooks/hooklib.py b/src/hooks/hooklib.py
+index b4dcf9b..02657cb 100644
+--- a/src/hooks/hooklib.py
++++ b/src/hooks/hooklib.py
+@@ -805 +805,3 @@ def default_host_root() -> Path:
+-    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source."""
++    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source. An
++    empty home answers a relative path, which would put the host root under the hook's working directory, so a
++    home that is not absolute resolves nothing either."""
+@@ -811,0 +814,2 @@ def default_host_root() -> Path:
++    if not home.is_absolute():
++        raise HostRootUnavailableError(message=f"the home directory {str(home)!r} is not absolute: no host root")
+@@ -896 +900 @@ def _fleet_project_matches(*, project: str, project_dir: Path) -> bool:
+-        return recorded.is_absolute() and recorded.resolve() == project_dir.resolve()
++        return recorded.resolve() == project_dir.resolve()
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_hook_state_lib.py test/test_run_identity_parked.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 252 items
+
+src\hooks\tests\test_hook_state_lib.py ................................. [ 13%]
+........................................................................ [ 41%]
+........................................................................ [ 70%]
+....................F........................................            [ 94%]
+test\test_run_identity_parked.py ..............                          [100%]
+
+================================== FAILURES ===================================
+_ test_a_relative_project_is_another_project_where_it_resolves_to_the_project _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests\test_hook_state_lib.py:1398: in test_a_relative_project_is_another_project_where_it_resolves_to_the_project
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_OTHER_PROJECT)
+E   AssertionError: assert FleetOwnershi...eason='owned') == FleetOwnershi...ther project')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: True != False
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/hooks/tests/test_hook_state_lib.py::test_a_relative_project_is_another_project_where_it_resolves_to_the_project
+======================== 1 failed, 251 passed in 5.38s ========================
+exit=1

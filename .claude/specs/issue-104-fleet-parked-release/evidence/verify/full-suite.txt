@@ -1,0 +1,14 @@
+python scripts/github_wrapper.py wait-run 52822722932 --timeout-seconds 540
+{"run_id": 52822722932, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52822722932"}
+exit=0
+python scripts/github_wrapper.py get-jobs 52822722932
+163512274892   completed    success      installer-e2e (windows-latest)
+163512275148   completed    success      verify (tests)
+163512275217   completed    success      verify (security)
+163512275229   completed    success      installer-e2e (ubuntu-latest)
+163512275298   completed    success      verify (types)
+163512275341   completed    success      verify (lint)
+163512275474   completed    success      forge
+163512275503   completed    success      forge-gitlab
+163518552794   completed    success      report
+exit=0

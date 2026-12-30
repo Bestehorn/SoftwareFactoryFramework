@@ -1,0 +1,62 @@
+MUTANT M2 (wave 2, fleet_ownership staleness): src/hooks/hooklib.py _heartbeat_ownership 'abs(clock - beat) > FLEET_HEARTBEAT_STALE_SECONDS' -> 'clock - beat > FLEET_HEARTBEAT_STALE_SECONDS' (a future-dated heartbeat is live)
+diff --git a/src/hooks/hooklib.py b/src/hooks/hooklib.py
+index b4dcf9b..cfc5c73 100644
+--- a/src/hooks/hooklib.py
++++ b/src/hooks/hooklib.py
+@@ -805 +805,3 @@ def default_host_root() -> Path:
+-    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source."""
++    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source. An
++    empty home answers a relative path, which would put the host root under the hook's working directory, so a
++    home that is not absolute resolves nothing either."""
+@@ -811,0 +814,2 @@ def default_host_root() -> Path:
++    if not home.is_absolute():
++        raise HostRootUnavailableError(message=f"the home directory {str(home)!r} is not absolute: no host root")
+@@ -915 +919 @@ def _heartbeat_ownership(*, host_root: Path, keeper_id: str, now: Optional[float
+-    if abs(clock - beat) > FLEET_HEARTBEAT_STALE_SECONDS:
++    if clock - beat > FLEET_HEARTBEAT_STALE_SECONDS:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_hook_state_lib.py test/test_run_identity_parked.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 252 items
+
+src\hooks\tests\test_hook_state_lib.py ................................. [ 13%]
+........................................................................ [ 41%]
+........................................................................ [ 70%]
+..........F...............F..................................            [ 94%]
+test\test_run_identity_parked.py ..............                          [100%]
+
+================================== FAILURES ===================================
+_ test_fleet_ownership_answers_the_first_check_that_fails[9-past-the-bound-before-the-beat] _
+src\hooks\tests\test_hook_state_lib.py:1386: in test_fleet_ownership_answers_the_first_check_that_fails
+    assert answer == lib.FleetOwnership(owned=reason == lib.OWNERSHIP_OWNED, reason=reason)
+E   AssertionError: assert FleetOwnershi...eason='owned') == FleetOwnershi...le heartbeat')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: True != False
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+____ test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given[future] _____
+src\hooks\tests\test_hook_state_lib.py:1472: in test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given
+    assert fleet.ownership() == _refused(reason=lib.OWNERSHIP_STALE)
+E   AssertionError: assert FleetOwnershi...eason='owned') == FleetOwnershi...le heartbeat')
+E     
+E     Differing attributes:
+E     ['owned', 'reason']
+E     
+E     Drill down into differing attribute owned:
+E       owned: True != False
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/hooks/tests/test_hook_state_lib.py::test_fleet_ownership_answers_the_first_check_that_fails[9-past-the-bound-before-the-beat]
+FAILED src/hooks/tests/test_hook_state_lib.py::test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given[future]
+======================== 2 failed, 250 passed in 7.97s ========================
+exit=1
