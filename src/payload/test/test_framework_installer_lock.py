@@ -98,6 +98,15 @@ The rows of issue #170:
 * ``test_lock_without_class_records_renders_today`` (UB-3, UB-4; D1 "Members"): a ``Lock`` built with its five fields
   alone, and one with the four class records empty, both render #168's literal bytes; ``read_lock`` of those bytes
   gives four empty records and ``class_of`` ``managed`` for every ``files`` key.
+* ``test_read_lock_refuses_each_rule`` (verify-01 finding F-5, mutants L1 to L8; AC-1.5; D1 "Rules", D4): parametrized
+  over a valid lock (``fixture_literal`` without class records, or ``base_record``) changed so that it breaks exactly
+  one rule, each case id led by the mutant that drops that rule's check: ``classes`` not an object, ``reasons`` with a
+  value that is no text (L1), an ``overlays`` item that is no object (L2), ``framework_entries`` not an object (L3), a
+  blank reason (L4), a ``framework_entries`` key that is a ``files`` key too (L5), one that is none of D3's three paths
+  (L6), a ``CLAUDE.md`` identity of two strings (L7), and one whose class is ``tolerant`` (L8). The valid lock is read;
+  the changed one is refused by ``read_lock`` with an ``InstallerError`` that is neither a ``NoLockError`` nor a
+  ``RefusedError``, whose details are one problem line naming the case's texts. With the rule's check dropped, the
+  changed lock breaks no rule, so ``read_lock`` reads it.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_lock.py`` (pure: no git, no network).
 """
@@ -1507,3 +1516,206 @@ def test_lock_without_class_records_renders_today(tmp_path: Path) -> None:
     assert held == {}, f"read_lock of #168's lock read class records {held}"
     managed = {path: CLASS_MANAGED for path in literal.files}
     assert classes_of == managed, f"class_of of #168's lock gave {classes_of}, not {managed} (UB-3)"
+
+
+# ====================================================================================================================
+# Issue #170, verify-01 finding F-5: each rule of D1 "Rules" the reader checks, one lock per rule (AC-1.5, D4)
+# ====================================================================================================================
+
+# --- The cases, each led by the mutant of `framework_installer.lock` that drops the rule's check (verify-01) ---------
+CASE_CLASSES_NOT_AN_OBJECT = "L1-classes-not-an-object"
+CASE_REASONS_NOT_TEXT = "L1-reasons-value-not-text"
+CASE_OVERLAY_NOT_AN_OBJECT = "L2-overlays-item-not-an-object"
+CASE_ENTRIES_NOT_AN_OBJECT = "L3-framework-entries-not-an-object"
+CASE_BLANK_REASON = "L4-blank-reason"
+CASE_ENTRY_KEY_IS_FILES_KEY = "L5-framework-entries-key-is-files-key"
+CASE_ENTRY_KEY_NOT_STRUCTURED = "L6-framework-entries-key-not-structured"
+CASE_SECTION_OF_TWO_STRINGS = "L7-section-identity-of-two-strings"
+CASE_ENTRY_KEY_TOLERANT = "L8-framework-entries-key-class-tolerant"
+RULE_CASE_NAMES: Tuple[str, ...] = (
+    CASE_CLASSES_NOT_AN_OBJECT,
+    CASE_REASONS_NOT_TEXT,
+    CASE_OVERLAY_NOT_AN_OBJECT,
+    CASE_ENTRIES_NOT_AN_OBJECT,
+    CASE_BLANK_REASON,
+    CASE_ENTRY_KEY_IS_FILES_KEY,
+    CASE_ENTRY_KEY_NOT_STRUCTURED,
+    CASE_SECTION_OF_TWO_STRINGS,
+    CASE_ENTRY_KEY_TOLERANT,
+)
+#: A reason of white space alone (D1 "Rules": a `project` path's reason is not blank).
+BLANK_REASON = "   "
+#: A `CLAUDE.md` section's heading line, and a second string no `SectionFormat` identity holds (D4).
+SECTION_HEADING = f"{HEADING_PREFIX}House rules"
+SECTION_SECOND_PART = "a second string"
+#: The words of each rule's problem line, as `framework_installer.lock` writes them (D1 "Rules").
+SHAPE_OBJECT_OF_PATH = "is not an object of path to"
+SHAPE_LIST_OF_OBJECTS = "is not a list of objects"
+SHAPE_OBJECT_OF_IDENTITIES = "is not an object of path to lists of identities"
+BLANK_REASON_WORDS = "blank reason"
+FILES_KEY_TOO_WORDS = f"which is a {JSON_FILES} key too"
+NONE_OF_STRUCTURED_WORDS = f"which is none of {', '.join(STRUCTURED_TARGETS)}"
+NOT_AN_IDENTITY_WORDS = "is not an identity of its format"
+NEITHER_STRUCTURED_NOR_PROJECT_WORDS = f"is neither {CLASS_STRUCTURED} nor {CLASS_PROJECT}"
+
+
+@dataclass(frozen=True)
+class RuleCase:
+    """One lock that breaks exactly one rule of D1 "Rules": the valid lock files it changes (JSON members and checksum
+    file), the changed ones, and the texts its one problem line names."""
+
+    valid_document: Mapping[str, Any]
+    valid_checksums: bytes
+    document: Mapping[str, Any]
+    checksums: bytes
+    needles: Tuple[str, ...]
+
+
+def with_entries(
+    *, document: Mapping[str, Any], path: str, identities: Sequence[Identity], value: str
+) -> Dict[str, Any]:
+    """`document` with the framework entries of `path` set to `identities` and the class of `path` to `value`."""
+    entries = {**document[JSON_FRAMEWORK_ENTRIES], path: [list(identity) for identity in identities]}
+    changed = with_member(document=document, name=JSON_FRAMEWORK_ENTRIES, value=entries)
+    return with_class(document=changed, path=path, value=value)
+
+
+def rule_cases() -> Dict[str, RuleCase]:
+    """verify-01 F-5's cases, by name: L1 to L3 change a member's shape, so the reader stops before the rules and each
+    is the lock without that member once the shape check is dropped (`fixture_literal`'s, or `base_record`'s without
+    overlays, both valid); L4 to L8 change `base_record` in one point that no other rule judges."""
+    plain = fixture_literal()
+    plain_document = plain.document()
+    plain_checksums = checksum_file(digests=plain.digests())
+    base = base_record()
+    base_document = base.document()
+    base_checksums = base.checksums()
+    overlay_as_path = [
+        fx.GUIDE_TARGET if index == FRONT_MATTER_INDEX else item
+        for index, item in enumerate(base_document[JSON_OVERLAYS])
+    ]
+    entries_without_paths = [list(identity) for identity in BASE_FRAMEWORK_ENTRIES[SETTINGS_TARGET]]
+    gitignore_digest = sha256_hex(data=fx.GITIGNORE_BYTES)
+    plain_cases = {
+        CASE_CLASSES_NOT_AN_OBJECT: (
+            with_member(document=plain_document, name=JSON_CLASSES, value=sorted(plain.files)),
+            (f"{JSON_CLASSES} {SHAPE_OBJECT_OF_PATH}",),
+        ),
+        CASE_REASONS_NOT_TEXT: (
+            with_member(document=plain_document, name=JSON_REASONS, value={fx.UTIL_TARGET: [UTIL_REASON]}),
+            (f"{JSON_REASONS} {SHAPE_OBJECT_OF_PATH}",),
+        ),
+        CASE_ENTRIES_NOT_AN_OBJECT: (
+            with_member(document=plain_document, name=JSON_FRAMEWORK_ENTRIES, value=entries_without_paths),
+            (f"{JSON_FRAMEWORK_ENTRIES} {SHAPE_OBJECT_OF_IDENTITIES}",),
+        ),
+    }
+    base_cases = {
+        CASE_OVERLAY_NOT_AN_OBJECT: (
+            with_member(document=base_document, name=JSON_OVERLAYS, value=overlay_as_path),
+            (f"{JSON_OVERLAYS} {SHAPE_LIST_OF_OBJECTS}",),
+        ),
+        CASE_BLANK_REASON: (
+            with_reason(document=base_document, path=fx.UTIL_TARGET, value=BLANK_REASON),
+            (fx.UTIL_TARGET, BLANK_REASON_WORDS),
+        ),
+        CASE_ENTRY_KEY_NOT_STRUCTURED: (
+            with_entries(
+                document=base_document, path=EXTRA_TARGET, identities=((SECTION_HEADING,),), value=CLASS_STRUCTURED
+            ),
+            (EXTRA_TARGET, NONE_OF_STRUCTURED_WORDS),
+        ),
+        CASE_SECTION_OF_TWO_STRINGS: (
+            with_entries(
+                document=base_document,
+                path=CLAUDE_MD_TARGET,
+                identities=((SECTION_HEADING, SECTION_SECOND_PART),),
+                value=CLASS_STRUCTURED,
+            ),
+            (CLAUDE_MD_TARGET, SECTION_SECOND_PART, NOT_AN_IDENTITY_WORDS),
+        ),
+        CASE_ENTRY_KEY_TOLERANT: (
+            with_class(document=base_document, path=GITIGNORE_TARGET, value=CLASS_TOLERANT),
+            (GITIGNORE_TARGET, CLASS_TOLERANT, NEITHER_STRUCTURED_NOR_PROJECT_WORDS),
+        ),
+    }
+    cases = {
+        name: RuleCase(
+            valid_document=plain_document,
+            valid_checksums=plain_checksums,
+            document=document,
+            checksums=plain_checksums,
+            needles=needles,
+        )
+        for name, (document, needles) in plain_cases.items()
+    }
+    cases.update(
+        {
+            name: RuleCase(
+                valid_document=base_document,
+                valid_checksums=base_checksums,
+                document=document,
+                checksums=base_checksums,
+                needles=needles,
+            )
+            for name, (document, needles) in base_cases.items()
+        }
+    )
+    # L5: `.gitignore`, a `framework_entries` key of the class `structured` with an identity of its format, recorded as
+    # a `files` key too, with its checksum line: no rule but "no `framework_entries` key is a `files` key" judges it.
+    cases[CASE_ENTRY_KEY_IS_FILES_KEY] = RuleCase(
+        valid_document=base_document,
+        valid_checksums=base_checksums,
+        document=with_file(document=base_document, target=GITIGNORE_TARGET, source=fx.UNMAPPED_SOURCE),
+        checksums=checksum_file(digests={**base.digests, GITIGNORE_TARGET: gitignore_digest}),
+        needles=(GITIGNORE_TARGET, FILES_KEY_TOO_WORDS),
+    )
+    return cases
+
+
+def refusal_problems(*, lock_module: ModuleType, errors: ModuleType, root: Path) -> Tuple[str, Tuple[str, ...]]:
+    """What `read_lock` of `root` gives: `ACCEPTED` and no problem, or the kind of error it raised (`NO_LOCK`,
+    `REFUSED_ERROR`, `INSTALLER_ERROR`, or any other) and its problem lines (`InstallerError.details`)."""
+    try:
+        lock_module.read_lock(root=root)
+    except errors.NoLockError as error:
+        return NO_LOCK, tuple(error.details)
+    except errors.RefusedError as error:
+        return REFUSED_ERROR, tuple(error.details)
+    except errors.InstallerError as error:
+        return INSTALLER_ERROR, tuple(error.details)
+    except Exception as error:
+        return RAISED.format(name=type(error).__name__, error=error), (str(error),)
+    return ACCEPTED, ()
+
+
+@pytest.mark.parametrize(argnames="case_name", argvalues=RULE_CASE_NAMES)
+def test_read_lock_refuses_each_rule(tmp_path: Path, case_name: str) -> None:
+    """verify-01 F-5, mutants L1 to L8 (AC-1.5; D1 "Rules", D4), one per case id: the valid lock is read; the case's
+    lock, which breaks exactly one rule, is refused by `read_lock` with an `InstallerError` that is neither a
+    `NoLockError` nor a `RefusedError`, whose details are one problem line naming the case's texts. L1: `classes` not
+    an object, `reasons` with a value that is no text; L2: an `overlays` item that is no object; L3:
+    `framework_entries` not an object; L4: a blank reason; L5: a `framework_entries` key that is a `files` key too; L6:
+    a `framework_entries` key that is none of D3's three paths; L7: a `CLAUDE.md` identity of two strings; L8: a
+    `framework_entries` key of the class `tolerant`. Each mutant drops the one check, so `read_lock` reads its case."""
+    case = rule_cases()[case_name]
+    assert case.document != case.valid_document, f"the case {case_name} does not change the valid lock"
+    valid_root = tmp_path / ACCEPTED
+    write_lock_files(
+        root=valid_root, json_data=lock_json(document=case.valid_document), checksum_data=case.valid_checksums
+    )
+    root = tmp_path / case_name
+    write_lock_files(root=root, json_data=lock_json(document=case.document), checksum_data=case.checksums)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+        errors = installer.module(name=ERRORS_MODULE, names=(*ERROR_NAMES, NAME_REFUSED_ERROR))
+        valid = refusal_problems(lock_module=lock_module, errors=errors, root=valid_root)
+        refusal, problems = refusal_problems(lock_module=lock_module, errors=errors, root=root)
+    assert valid == (ACCEPTED, ()), f"read_lock did not read the valid lock of the {case_name} case: {valid}"
+    assert refusal == INSTALLER_ERROR, (
+        f"read_lock of the {case_name} lock gave {refusal}, not {INSTALLER_ERROR}: {list(problems)}"
+    )
+    assert len(problems) == 1, f"the {case_name} lock does not break exactly one rule: {list(problems)}"
+    unnamed = [needle for needle in case.needles if not names_needle(text=problems[0], needle=needle)]
+    assert unnamed == [], f"read_lock's refusal of the {case_name} lock does not name {unnamed}: {problems[0]}"

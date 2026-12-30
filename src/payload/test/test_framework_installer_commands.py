@@ -218,6 +218,9 @@ and nothing else:
   not JSON are ``changed since install``, byte for byte, in ``left_to_merge``, with the target's identities recorded.
 * ``test_merge_git_calls_are_isolated`` (UB-8): a merging ``apply`` starts ``git merge-file``, every git process
   isolated, nothing committed, pushed or fetched from the project's remote.
+* ``test_project_copy_of_a_missing_structured_file_is_none`` (AC-4.2; verify-01 F-2, mutant K1): in process,
+  ``commands.project_copy`` gives None for each structured path with no file, each copy's bytes, and ``b""`` for an
+  empty copy.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
@@ -4102,6 +4105,15 @@ CUSTOMISED_EDITS: Tuple[Edit, ...] = (
 )
 CUSTOMISED_PATHS: Tuple[str, ...] = (fx.SETTINGS_TARGET, fx.CLAUDE_MD_TARGET)
 
+# --- A missing structured copy (AC-4.2 "A missing structured file counts as a copy that holds no entry") ------------
+NAME_PROJECT_COPY = "project_copy"
+#: The projects `project_copy` reads, by name: one with no structured file, one with `COPY_EDITS`' copies and one
+#: whose three copies are empty, so a missing copy is told apart from an empty one.
+NO_COPY_PROJECT = "no-copy"
+COPIES_PROJECT = "copies"
+EMPTY_COPIES_PROJECT = "empty-copies"
+EMPTY_COPY = b""
+
 
 # --- Judging a merge and a union ------------------------------------------------------------------------------------
 
@@ -4428,6 +4440,35 @@ def test_apply_leaves_a_customised_structured_file(tmp_path: Path) -> None:
         *structured_lock_failures(run=run, left_to_merge=CUSTOMISED_PATHS),
     ]
     assert failures == [], f"apply does not leave the customised structured files to the merge (AC-4.2): {failures}"
+
+
+# --- AC-4.2, D4: a missing structured copy is no copy ---------------------------------------------------------------
+
+
+def test_project_copy_of_a_missing_structured_file_is_none(tmp_path: Path) -> None:
+    """verify-01 F-2, mutant K1; issue #170 AC-4.2 ("A missing structured file counts as a copy that holds no entry"),
+    design D4: in process, `commands.project_copy` gives None for each of D3's three structured paths that has no file
+    in the project, the copy's bytes for each that has one, and `b""` for each empty one, so a missing copy is told
+    apart from an empty one. Mutant K1 gives `b""` for a missing copy."""
+    roots = {name: tmp_path / name for name in (NO_COPY_PROJECT, COPIES_PROJECT, EMPTY_COPIES_PROJECT)}
+    for root in roots.values():
+        root.mkdir()
+    for edit in COPY_EDITS:
+        fx.write_bytes(path=roots[COPIES_PROJECT] / edit.path, data=edit.data)
+        fx.write_bytes(path=roots[EMPTY_COPIES_PROJECT] / edit.path, data=EMPTY_COPY)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        commands = engine.module(name=COMMANDS_MODULE, names=(NAME_PROJECT_COPY,))
+        read = {
+            name: {path: commands.project_copy(root=root, path=path) for path in STRUCTURED_PATHS}
+            for name, root in roots.items()
+        }
+    expected = {
+        NO_COPY_PROJECT: dict.fromkeys(STRUCTURED_PATHS, None),
+        COPIES_PROJECT: {edit.path: edit.data for edit in COPY_EDITS},
+        EMPTY_COPIES_PROJECT: dict.fromkeys(STRUCTURED_PATHS, EMPTY_COPY),
+    }
+    assert read == expected, f"project_copy read {read}, not {expected} (AC-4.2: a missing copy is None)"
 
 
 # --- UB-8: the merge's git calls are isolated -----------------------------------------------------------------------

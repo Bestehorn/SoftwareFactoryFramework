@@ -79,6 +79,10 @@ member", "Trees" and "Reading"). What the row reads besides the names above, eac
   ``read_target(...).files``. Each read starts one ``ls-tree`` and two ``cat-file --batch`` processes, one batch
   exactly ``layout.json``'s name and the other exactly the files' and the read sources' names. One variant per
   structured source, that source's line feeds made CR LF, is refused naming the source.
+* ``test_read_target_refuses_a_structured_source_that_is_no_file`` (AC-1.2, D3 "Reading"; verify-01 F-6, mutants R1
+  and R2): over variants of ``fx.CLASSED_RELEASE``, a structured source the release does not hold is refused with a
+  ``ReleaseError`` naming it ``not a file of the release``, and one committed as a symlink or a gitlink with one naming
+  its kind and ``a structured source is a file``.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_release.py`` (needs git on PATH; no
 network).
@@ -237,6 +241,15 @@ LF_BYTES = b"\n"
 CR_LF_BYTES = b"\r\n"
 #: What `read_contents`' refusal of a blob with CR LF names besides the release path.
 CR_LF_MARK = "CR LF"
+#: The structured source the variants of verify-01 F-6 take out of the classed release or commit as no file: the
+#: `.gitignore`'s, read with every tree mix (design D3 "Trees"), so every read reaches its check.
+BROKEN_SOURCE = fx.GITIGNORE_ENTRIES_SOURCE
+BROKEN_SOURCE_TARGET = fx.GITIGNORE
+#: What `check_structured_source`'s refusals name besides the source (design D3 "Reading").
+NOT_A_RELEASE_FILE_MARK = "is not a file of the release"
+STRUCTURED_FILE_MARK = "a structured source is a file"
+SYMLINK_KIND = "a symlink"
+GITLINK_KIND = "a gitlink"
 
 #: A `ReleaseFile` with its class: install path, source path, installed content, executable, class.
 ClassedFields = Tuple[str, str, bytes, bool, str]
@@ -644,9 +657,9 @@ def accepted_outcome(*, release_module: ModuleType, errors: ModuleType, cache: A
 # --- Issue #170: the classed release (design D2, D3) ----------------------------------------------------------------
 
 
-def classed_variant(*, tag: str, changed: Mapping[str, bytes]) -> Any:
-    """The classed release as `tag`, with `changed` laid over its tree."""
-    files = dict(fx.CLASSED_RELEASE.files)
+def classed_variant(*, tag: str, changed: Mapping[str, bytes], removed: Sequence[str] = ()) -> Any:
+    """The classed release as `tag`, with `removed` taken out of its tree and `changed` laid over it."""
+    files = {path: data for path, data in fx.CLASSED_RELEASE.files.items() if path not in removed}
     files.update(changed)
     return fx.Release(tag=tag, files=MappingProxyType(files), executable=fx.CLASSED_RELEASE.executable)
 
@@ -662,6 +675,41 @@ def cr_lf_refusals() -> Tuple[Refusal, ...]:
         variant = Variant(case=f"{source}-with-cr-lf", release=release)
         refusals.append(Refusal(variant=variant, named=(source,), error=NAME_RELEASE_ERROR))
     return tuple(refusals)
+
+
+def structured_source_refusals() -> Tuple[Refusal, ...]:
+    """One variant of the classed release per refusal of `release.check_structured_source` (design D3 "Reading"):
+    `BROKEN_SOURCE` taken out of its tree, then committed as a symlink and as a gitlink instead; each is refused with
+    a `ReleaseError` whose message names every text of its `named`. The variants with entries only the index holds
+    come last."""
+    return (
+        Refusal(
+            variant=Variant(
+                case="structured-source-absent",
+                release=classed_variant(tag="v2001.04.01", changed={}, removed=(BROKEN_SOURCE,)),
+            ),
+            named=(BROKEN_SOURCE, BROKEN_SOURCE_TARGET, NOT_A_RELEASE_FILE_MARK),
+            error=NAME_RELEASE_ERROR,
+        ),
+        Refusal(
+            variant=Variant(
+                case="structured-source-a-symlink",
+                release=classed_variant(tag="v2001.04.02", changed={}, removed=(BROKEN_SOURCE,)),
+                entries=(IndexEntry(mode=MODE_SYMLINK, path=BROKEN_SOURCE, data=LINK_TEXT),),
+            ),
+            named=(BROKEN_SOURCE, BROKEN_SOURCE_TARGET, SYMLINK_KIND, STRUCTURED_FILE_MARK),
+            error=NAME_RELEASE_ERROR,
+        ),
+        Refusal(
+            variant=Variant(
+                case="structured-source-a-gitlink",
+                release=classed_variant(tag="v2001.04.03", changed={}, removed=(BROKEN_SOURCE,)),
+                entries=(IndexEntry(mode=MODE_GITLINK, path=BROKEN_SOURCE, object_id=GITLINK_COMMIT),),
+            ),
+            named=(BROKEN_SOURCE, BROKEN_SOURCE_TARGET, GITLINK_KIND, STRUCTURED_FILE_MARK),
+            error=NAME_RELEASE_ERROR,
+        ),
+    )
 
 
 def require_file_class(*, release_file: type) -> None:
@@ -746,20 +794,33 @@ def classed_read_failures(*, read: ClassedRead, types: TargetTypes, cache_dir: P
     return failures
 
 
-def cr_lf_outcome(*, release_module: ModuleType, errors: ModuleType, cache: Any, refusal: Refusal) -> str:
-    """`REFUSED` when `read_target` refuses the variant with `refusal.error` naming its source and `CR LF`, as
-    `read_contents` refuses a file's blob; `ACCEPTED` when it reads it, else how its error departs from that."""
+def read_target_outcome(
+    *, release_module: ModuleType, errors: ModuleType, cache: Any, refusal: Refusal, named: Sequence[str]
+) -> str:
+    """`REFUSED` when `read_target` refuses the variant, read with every tree and the group, with `refusal.error` and
+    a message that names each of `named`; `ACCEPTED` when it reads it, else how its error departs from that."""
     try:
         release_module.read_target(cache=cache, tag=refusal.variant.release.tag, trees=ALL_TREES, groups=ALL_GROUPS)
     except errors.InstallerError as error:
         message = str(error)
         if not isinstance(error, getattr(errors, refusal.error)):
             return f"{type(error).__name__}, not {refusal.error}: {message}"
-        named = [*refusal.named, CR_LF_MARK]
         if not all(text in message for text in named):
-            return f"{refusal.error} naming not all of {named}: {message}"
+            return f"{refusal.error} naming not all of {list(named)}: {message}"
         return REFUSED
     return ACCEPTED
+
+
+def cr_lf_outcome(*, release_module: ModuleType, errors: ModuleType, cache: Any, refusal: Refusal) -> str:
+    """`REFUSED` when `read_target` refuses the variant with `refusal.error` naming its source and `CR LF`, as
+    `read_contents` refuses a file's blob; `ACCEPTED` when it reads it, else how its error departs from that."""
+    return read_target_outcome(
+        release_module=release_module,
+        errors=errors,
+        cache=cache,
+        refusal=refusal,
+        named=[*refusal.named, CR_LF_MARK],
+    )
 
 
 # --- AC-1.1, AC-1.2: the files of each selection --------------------------------------------------------------------
@@ -926,4 +987,37 @@ def test_read_target_reads_structured_sources(tmp_path: Path) -> None:
         failure for read in reads for failure in classed_read_failures(read=read, types=types, cache_dir=cache_dir)
     ]
     assert failures == [], LINE_FEED.join(failures)
+    assert outcomes == [(refusal.variant.case, REFUSED) for refusal in refusals]
+
+
+# --- verify-01 F-6: a structured source that is no file of the release (issue #170 D3 "Reading") -------------------
+
+
+def test_read_target_refuses_a_structured_source_that_is_no_file(tmp_path: Path) -> None:
+    """verify-01 F-6, mutants R1 and R2; issue #170 AC-1.2, design D3 "Reading": a structured item whose `source` the
+    release's tree does not hold is refused with a `ReleaseError` naming the source, its target and `is not a file of
+    the release` (mutant R1 drops that refusal, so the read goes on to the blob batch); one whose `source` the tree
+    holds as a symlink or a gitlink is refused with one naming the source, its target, the kind and `a structured
+    source is a file`, as a read row's link is refused (mutant R2 drops that refusal, so the entry is read as a
+    blob)."""
+    refusals = structured_source_refusals()
+    framework = make_variants(tmp_path=tmp_path, variants=[refusal.variant for refusal in refusals])
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        release_module = installer.module(name=RELEASE_MODULE, names=(NAME_READ_TARGET,))
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR, NAME_RELEASE_ERROR))
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        tags = [refusal.variant.release.tag for refusal in refusals]
+        cache = release_cache(git=git, project=project, source=framework.url, tags=tags)
+        outcomes = [
+            (
+                refusal.variant.case,
+                read_target_outcome(
+                    release_module=release_module, errors=errors, cache=cache, refusal=refusal, named=refusal.named
+                ),
+            )
+            for refusal in refusals
+        ]
     assert outcomes == [(refusal.variant.case, REFUSED) for refusal in refusals]

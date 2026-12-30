@@ -367,10 +367,18 @@ def load_gate(monkeypatch: pytest.MonkeyPatch, names: Sequence[str]) -> ModuleTy
 def decide(
     gate: ModuleType, tool: WriteTool, target: str, project_dir: Path, process_cwd: Optional[Path] = None
 ) -> lib.Decision:
-    """The gate's decision on `tool` writing `target`, with `project_dir` as the payload's cwd and so as
-    `ctx.project_dir` (the environment is empty), and `process_cwd` (default `project_dir`) as the process cwd."""
+    """The gate's decision on `tool` writing `target`: the tool's own input with `target` in its target field."""
     tool_input: Dict[str, object] = dict(tool.other_input)
     tool_input[tool.target_field] = target
+    return decide_input(gate=gate, tool=tool, tool_input=tool_input, project_dir=project_dir, process_cwd=process_cwd)
+
+
+def decide_input(
+    gate: ModuleType, tool: WriteTool, tool_input: object, project_dir: Path, process_cwd: Optional[Path] = None
+) -> lib.Decision:
+    """The gate's decision on a `tool` call whose payload carries `tool_input` as given (any JSON value), with
+    `project_dir` as the payload's cwd and so as `ctx.project_dir` (the environment is empty), and `process_cwd`
+    (default `project_dir`) as the process cwd."""
     payload = {
         FIELD_HOOK_EVENT: tool.event,
         FIELD_CWD: str(project_dir),
@@ -526,6 +534,82 @@ def test_allows_every_other_call(
         (project / GIT_DIRNAME / HEAD).unlink()
     decision = decide(gate=gate, tool=WRITE, target=str(project / case.target), project_dir=project)
     assert decision.exit_code == ALLOW, f"{case.case_id}: Write of {case.target} refused: {decision.stderr}"
+
+
+#: The shapes of a `tool_input` that names no target (design D12: the first non-empty string of its target fields).
+NO_TARGET_FIELD_ABSENT = "target-field-absent"
+NO_TARGET_FIELD_EMPTY = "target-field-empty"
+NO_TARGET_FIELD_NOT_A_STRING = "target-field-not-a-string"
+NO_TARGET_INPUT_A_LIST = "tool-input-a-list"
+NO_TARGET_INPUT_NULL = "tool-input-null"
+NO_TARGET_KINDS = (
+    NO_TARGET_FIELD_ABSENT,
+    NO_TARGET_FIELD_EMPTY,
+    NO_TARGET_FIELD_NOT_A_STRING,
+    NO_TARGET_INPUT_A_LIST,
+    NO_TARGET_INPUT_NULL,
+)
+
+
+def no_target_input(kind: str, tool: WriteTool, target: str) -> object:
+    """A `tool_input` of `tool` of the shape `kind`, which names no target. Where the shape can hold one, it holds
+    `target` (the managed file): a list, or a list in the target field, so only the shape keeps the call from naming
+    it."""
+    if kind == NO_TARGET_INPUT_A_LIST:
+        return [target]
+    if kind == NO_TARGET_INPUT_NULL:
+        return None
+    tool_input: Dict[str, object] = dict(tool.other_input)
+    if kind == NO_TARGET_FIELD_EMPTY:
+        tool_input[tool.target_field] = ""
+    elif kind == NO_TARGET_FIELD_NOT_A_STRING:
+        tool_input[tool.target_field] = [target]
+    else:
+        assert kind == NO_TARGET_FIELD_ABSENT, f"no tool_input of the shape {kind}"
+    return tool_input
+
+
+@pytest.mark.parametrize("kind", NO_TARGET_KINDS)
+@pytest.mark.parametrize("tool", WRITE_TOOLS, ids=[tool.name for tool in WRITE_TOOLS])
+def test_allows_a_call_that_names_no_target(
+    tool: WriteTool, kind: str, templates: Templates, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """verify-01 F-1, mutant G1 (AC-8.5): a write call whose `tool_input` names no target (its target field absent,
+    empty or not a string, or a `tool_input` that is no object) is allowed, in a checkout on `main` whose lock records
+    the managed file the call would otherwise name. G1 refuses every call that names no target."""
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+    project = copy_checkout(templates=templates, head=HEAD_ON_MAIN, root=tmp_path / PROJECT_DIR)
+    place(root=project, lock=MANAGED_LOCK, targets=(MANAGED_PATH,))
+    tool_input = no_target_input(kind=kind, tool=tool, target=str(project / MANAGED_PATH))
+    decision = decide_input(gate=gate, tool=tool, tool_input=tool_input, project_dir=project)
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+
+
+#: `.git` files that name no git dir: hooklib reads a linked worktree's git dir only from its `gitdir: <path>` line.
+GIT_FILES_WITHOUT_A_GITDIR: Tuple[Tuple[str, bytes], ...] = (
+    ("empty-git-file", b""),
+    ("git-file-without-a-gitdir-line", b"worktree: no gitdir line\n"),
+)
+
+
+@pytest.mark.parametrize(
+    "dot_git",
+    [dot_git for _, dot_git in GIT_FILES_WITHOUT_A_GITDIR],
+    ids=[dot_git_id for dot_git_id, _ in GIT_FILES_WITHOUT_A_GITDIR],
+)
+def test_allows_a_worktree_whose_git_file_names_no_git_dir(
+    dot_git: bytes, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """verify-01 F-1, mutant G2 (AC-8.5, fail open): the containing worktree's `.git` is a file that names no git
+    dir, so its HEAD is one the gate cannot read and a write of a managed file is allowed. G2 reads that HEAD as a
+    detached one and refuses the write."""
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+    project = tmp_path / PROJECT_DIR
+    write_file(path=project / GIT_DIRNAME, data=dot_git)
+    place(root=project, lock=MANAGED_LOCK, targets=(MANAGED_PATH,))
+    assert lib._git_dir_noexec(project_dir=project) is None, f"hooklib reads a git dir from the .git file {dot_git!r}"
+    decision = decide(gate=gate, tool=WRITE, target=str(project / MANAGED_PATH), project_dir=project)
+    assert decision.exit_code == ALLOW, f".git file {dot_git!r}: Write of {MANAGED_PATH} refused: {decision.stderr}"
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -700,6 +784,35 @@ def test_reftable_head_is_asked_of_git(
         assert args == SYMBOLIC_REF_ARGS, f"git was asked {args}, not {SYMBOLIC_REF_ARGS}"
         assert cwd.resolve() == linked.resolve(), f"git was asked in {cwd}, not the containing worktree {linked}"
     assert decision.exit_code == answer.expected, f"{answer.case_id}: exit {decision.exit_code}: {decision.stderr}"
+
+
+#: git's answer naming a branch that is not UTF-8 (`\xff` starts no UTF-8 sequence); even decoded with replacement
+#: characters the name is no update branch, so only an unreadable HEAD allows the call.
+NON_UTF8_ANSWER = GitAnswer(
+    case_id="status-0-names-a-branch-not-in-utf-8",
+    status=0,
+    stdout=b"refs/heads/main-\xff\n",
+    raises=False,
+    expected=ALLOW,
+)
+
+
+def test_reftable_head_named_not_in_utf_8_is_unreadable(
+    reftable_worktrees: Tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """verify-01 F-1, mutant G3 (AC-8.5, fail open): git's `symbolic-ref` exits 0 for the reftable HEAD stub but
+    prints a name that is not UTF-8, a HEAD the gate cannot read, so a write of a managed file is allowed. G3 reads
+    that HEAD as a detached one and refuses the write."""
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+    main, linked = reftable_worktrees
+    with pytest.raises(UnicodeDecodeError):
+        NON_UTF8_ANSWER.stdout.decode(encoding=TEXT_ENCODING)
+    recorder = GitRecorder(answer=NON_UTF8_ANSWER)
+    monkeypatch.setattr(target=lib, name=NAME_GIT_BYTES, value=recorder)
+    decision = decide(gate=gate, tool=WRITE, target=str(linked / MANAGED_PATH), project_dir=main)
+    asked = [args for args, _ in recorder.calls]
+    assert asked == [SYMBOLIC_REF_ARGS], f"git was asked {asked}, not once {SYMBOLIC_REF_ARGS}"
+    assert decision.exit_code == NON_UTF8_ANSWER.expected, f"exit {decision.exit_code}: {decision.stderr}"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

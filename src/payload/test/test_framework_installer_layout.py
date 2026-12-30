@@ -52,6 +52,11 @@ member"). What these tests read besides the names above:
   with a ``ReleaseError`` that names the breach, and the item breaches at once in one.
 * ``test_layout_without_new_members_reads_as_today`` (UB-3, D2, D3): the #168 fixture layout gives every row
   ``managed``, no ``structured`` item and today's fields, and a ``LayoutRow`` built as today is ``managed``.
+* ``test_structured_item_not_an_object_is_refused`` (AC-1.2, D3 "Reading"; verify-01 F-6, mutant Y1): a ``structured``
+  item that is a list, a string or null is refused with a ``ReleaseError`` naming it ``not an object``.
+* ``test_prefix_row_onto_a_structured_target_is_refused`` (AC-1.2, D3, DL-029; verify-01 F-6, mutant Y2): a prefix row
+  whose target directory holds ``.claude/settings.json`` is refused naming the row and the target; the same row with
+  ``settings.json`` in its ``exclude``, or with no ``structured`` member, is accepted.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_layout.py`` (no git, no network).
 """
@@ -252,6 +257,27 @@ ROW_ONTO_SETTINGS: Dict[str, Any] = {
     fx.FIELD_TREE: fx.TREE_CLAUDE,
 }
 NOT_NAMED = "the message {message!r} does not name {name!r}"
+
+# --- verify-01 F-6: a structured item that is not an object, a prefix row onto a structured target (D3, DL-029) ----
+#: Items of the `structured` member that are not objects, by case: a `[target, source]` list, a bare target and null.
+NON_OBJECT_ITEMS: Tuple[Tuple[str, Any], ...] = (
+    ("item-a-list", [SETTINGS_TARGET, SETTINGS_SOURCE]),
+    ("item-a-string", SETTINGS_TARGET),
+    ("item-null", None),
+)
+#: What the refusal of a `structured` member whose first item is not an object names (design D3 "The member").
+FIRST_ITEM_NOT_AN_OBJECT = f"{FIELD_STRUCTURED} item 0 is not an object"
+#: A prefix row onto the whole `.claude/` directory, from `CLAUDE_CLIENT_PREFIX` (invented row data): it maps that
+#: prefix's `settings.json` to the structured target `.claude/settings.json`, which D3's member names (DL-029).
+CLAUDE_TREE_TARGET = ".claude/"
+SETTINGS_NAME = "settings.json"
+PREFIX_ROW_ONTO_CLAUDE: Dict[str, Any] = {
+    fx.FIELD_SOURCE: CLAUDE_CLIENT_PREFIX,
+    fx.FIELD_TARGET: CLAUDE_TREE_TARGET,
+    fx.FIELD_TREE: fx.TREE_CLAUDE,
+}
+#: The same row with `settings.json` in its `exclude`: it maps no structured target.
+PREFIX_ROW_EXCLUDING_SETTINGS: Dict[str, Any] = {**PREFIX_ROW_ONTO_CLAUDE, fx.FIELD_EXCLUDE: [SETTINGS_NAME]}
 
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
@@ -707,3 +733,58 @@ def test_layout_without_new_members_reads_as_today() -> None:
     expected_rows = sorted((expected_fields(row=row) for row in fixture_rows), key=repr)
     assert parsed == expected_rows, f"the #168 layout read the rows {parsed}, not today's {expected_rows}"
     assert built_class == CLASS_MANAGED, f"a LayoutRow built without file_class is {built_class!r} (design D2)"
+
+
+# --- verify-01 F-6: the structured member's items and the prefix rows (issue #170 D3 "Reading", DL-029) -----------
+
+
+def test_structured_item_not_an_object_is_refused() -> None:
+    """verify-01 F-6, mutant Y1; issue #170 AC-1.2, design D3 "The member" and "Reading": a `structured` item that is
+    not an object (a `[target, source]` list, a bare target, null), ahead of D3's three items, is refused with one
+    `ReleaseError` naming `structured item 0 is not an object`. Mutant Y1 drops that check, so the item's members are
+    read off a value that has none and `parse_layout` raises no `ReleaseError` naming it."""
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        layout_module = installer.module(name=LAYOUT_MODULE, names=(NAME_PARSE_LAYOUT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_RELEASE_ERROR,))
+        refusals = {
+            case: refusal_failures(
+                layout_module=layout_module,
+                refused=errors.ReleaseError,
+                layout=with_structured(member=[item, *structured_items(pairs=STRUCTURED_PAIRS)]),
+                names=(FIRST_ITEM_NOT_AN_OBJECT,),
+            )
+            for case, item in NON_OBJECT_ITEMS
+        }
+    failed = {case: failures for case, failures in refusals.items() if failures}
+    assert failed == {}, f"structured items that are not objects were not refused with a ReleaseError (D3): {failed}"
+
+
+def test_prefix_row_onto_a_structured_target_is_refused() -> None:
+    """verify-01 F-6, mutant Y2; issue #170 AC-1.2, design D3 "The member", DL-029: a prefix row whose target directory
+    holds a structured target the member names (`.claude/` holds `.claude/settings.json`) is refused with one
+    `ReleaseError` naming the row's source and the target, as an exact row onto it is. The same row with
+    `settings.json` in its `exclude` maps no structured target, and the row in a layout with no `structured` member
+    breaks no rule of D3 (DL-029): both are accepted. Mutant Y2 reads every prefix row as mapping no target, so the
+    first layout is accepted too."""
+    member = structured_items(pairs=STRUCTURED_PAIRS)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        layout_module = installer.module(name=LAYOUT_MODULE, names=(NAME_PARSE_LAYOUT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_RELEASE_ERROR,))
+        refused = refusal_failures(
+            layout_module=layout_module,
+            refused=errors.ReleaseError,
+            layout=with_structured(member=member, rows=(PREFIX_ROW_ONTO_CLAUDE,)),
+            names=(CLAUDE_CLIENT_PREFIX, SETTINGS_TARGET),
+        )
+        accepted = {
+            case: parse_outcome(layout_module=layout_module, refused=errors.ReleaseError, layout=layout)
+            for case, layout in (
+                ("settings-excluded", with_structured(member=member, rows=(PREFIX_ROW_EXCLUDING_SETTINGS,))),
+                ("no-structured-member", with_rows(rows=(PREFIX_ROW_ONTO_CLAUDE,))),
+            )
+        }
+    assert refused == [], f"a prefix row onto a structured target was not refused with a ReleaseError (D3): {refused}"
+    not_accepted = {case: outcome for case, outcome in accepted.items() if outcome != ACCEPTED}
+    assert not_accepted == {}, f"parse_layout did not accept these prefix rows (D3, DL-029): {not_accepted}"

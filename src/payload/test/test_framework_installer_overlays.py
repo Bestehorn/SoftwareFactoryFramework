@@ -55,6 +55,12 @@ Rows:
   and a ``parameter`` that fills it. Both match only the rewritten text. In the lock's order the literal result holds
   the value; reversed, the parameter does not apply, the path is in ``unapplied`` and the literal result holds
   ``{{team}}``.
+* ``test_overlay_shape_is_refused`` (AC-7.1, D7 "Shape"; verify-01 F-4, mutants O1 to O7): one case per rule, each
+  case id naming the mutant that accepts it: a path that is not a string, a path ``paths.checked_path`` refuses, a
+  member that is not a string, a member that is not UTF-8 text, an empty ``text`` and an empty ``line``, a ``line`` of
+  two lines, and a ``name`` that is no parameter name. ``overlay_problems`` gives exactly one problem line, ending in
+  the rule the case breaks (a refused path's line is ``checked_path``'s own refusal), and ``overlaid`` raises an
+  ``InstallerError`` whose ``details`` are that line.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_overlays.py`` (pure: no git, no network).
 """
@@ -100,6 +106,8 @@ OVERLAYS_MODULE = "overlays"
 RELEASE_MODULE = "release"
 LAYOUT_MODULE = "layout"
 GIT_MODULE = "git"
+ERRORS_MODULE = "errors"
+NAME_INSTALLER_ERROR = "InstallerError"
 NAME_OVERLAY = "Overlay"
 NAME_OVERLAID = "overlaid"
 NAME_OVERLAID_FILES = "OverlaidFiles"
@@ -474,6 +482,102 @@ ORDER_OVERLAYS: Tuple[OverlayRecord, ...] = (
 IN_LOCK_ORDER = b"Read .kiro/steering/platform/house rules.md, run .kiro/hooks-bin/hooks.py, see .kiro/docs/.\n"
 IN_REVERSED_ORDER = b"Read .kiro/steering/{{team}}/house rules.md, run .kiro/hooks-bin/hooks.py, see .kiro/docs/.\n"
 
+# --- D7 "Shape": the overlays the shape refuses (verify-01 F-4, mutants O1 to O7) -------------------------------------
+#: How `overlay_problems` names an overlay's path, as `paths.checked_path` names it in its refusal.
+PATH_WHAT = "the overlay path"
+#: D7's parameter names, as the problem line of a `name` that is none spells the rule.
+PARAMETER_NAME_PATTERN = "[A-Za-z_][A-Za-z0-9_]*"
+#: A lock path that is a JSON number, and a lock member that is JSON `null`.
+NUMBER_PATH = 7
+NULL_MEMBER = None
+#: A path the path rule refuses, and `checked_path`'s reason for it.
+DOTTED_PATH = "scripts/../tool.py"
+DOTTED_REASON = "it has the component '..'"
+#: A JSON string can hold a lone surrogate, which no UTF-8 text holds.
+LONE_SURROGATE = "\ud800"
+LINE_FEED = "\n"
+TWO_LINES = f"{FRONT_MATTER_LINE}{LINE_FEED}name: reviewer"
+NOT_A_PARAMETER_NAME = "team-name"
+SHAPE_TEXT = "alpha"
+SHAPE_REPLACEMENT = "beta"
+
+
+@dataclass(frozen=True)
+class ShapeCase:
+    """One overlay that breaks one rule of D7 "Shape": the case id (its mutant first), the overlay's path, kind and
+    members as a lock item may hold them, and the end of the one problem line `overlay_problems` gives for it."""
+
+    case: str
+    path: object
+    kind: str
+    members: Tuple[Tuple[str, object], ...]
+    problem: str
+
+
+def shape_case_id(case: ShapeCase) -> str:
+    """The pytest id of `case` (pytest calls it positionally)."""
+    return case.case
+
+
+SHAPE_CASES: Tuple[ShapeCase, ...] = (
+    ShapeCase(
+        case="O1-a-path-that-is-not-a-string",
+        path=NUMBER_PATH,
+        kind=KIND_EXCLUDE,
+        members=(),
+        problem=f"{PATH_WHAT} {NUMBER_PATH!r} is not a string",
+    ),
+    ShapeCase(
+        case="O2-a-path-checked-path-refuses",
+        path=DOTTED_PATH,
+        kind=KIND_EXCLUDE,
+        members=(),
+        problem=f"{PATH_WHAT} {DOTTED_PATH!r} is refused: {DOTTED_REASON}",
+    ),
+    ShapeCase(
+        case="O3-a-member-that-is-not-a-string",
+        path=TOOL_PATH,
+        kind=KIND_REPLACE,
+        members=((FIELD_TEXT, SHAPE_TEXT), (FIELD_REPLACEMENT, NULL_MEMBER)),
+        problem=f"{FIELD_REPLACEMENT} is not a string",
+    ),
+    ShapeCase(
+        case="O4-a-member-that-is-not-utf-8-text",
+        path=TOOL_PATH,
+        kind=KIND_REPLACE,
+        members=((FIELD_TEXT, SHAPE_TEXT), (FIELD_REPLACEMENT, f"{SHAPE_REPLACEMENT}{LONE_SURROGATE}")),
+        problem=f"{FIELD_REPLACEMENT} is not {TEXT_ENCODING} text",
+    ),
+    ShapeCase(
+        case="O5-an-empty-text",
+        path=TOOL_PATH,
+        kind=KIND_REPLACE,
+        members=((FIELD_TEXT, ""), (FIELD_REPLACEMENT, SHAPE_REPLACEMENT)),
+        problem=f"{FIELD_TEXT} is empty",
+    ),
+    ShapeCase(
+        case="O5-an-empty-line",
+        path=AGENT_PATH,
+        kind=KIND_FRONT_MATTER,
+        members=((FIELD_LINE, ""),),
+        problem=f"{FIELD_LINE} is empty",
+    ),
+    ShapeCase(
+        case="O6-a-line-of-two-lines",
+        path=AGENT_PATH,
+        kind=KIND_FRONT_MATTER,
+        members=((FIELD_LINE, TWO_LINES),),
+        problem=f"{FIELD_LINE} is more than one line",
+    ),
+    ShapeCase(
+        case="O7-a-name-that-is-no-parameter-name",
+        path=TOOL_PATH,
+        kind=KIND_PARAMETER,
+        members=((FIELD_NAME, NOT_A_PARAMETER_NAME), (FIELD_VALUE, TEAM_VALUE)),
+        problem=f"{FIELD_NAME} {NOT_A_PARAMETER_NAME!r} is not a parameter name ({PARAMETER_NAME_PATTERN})",
+    ),
+)
+
 
 # --- The engine, loaded in a test's body ----------------------------------------------------------------------------
 
@@ -489,11 +593,14 @@ class Outcome:
 class Engine:
     """The engine modules a test reads, each asserted by `load_engine` before any test reads it."""
 
-    def __init__(self, *, overlays: ModuleType, release: ModuleType, layout: ModuleType, git: ModuleType) -> None:
+    def __init__(
+        self, *, overlays: ModuleType, release: ModuleType, layout: ModuleType, git: ModuleType, errors: ModuleType
+    ) -> None:
         self.overlays = overlays
         self.release = release
         self.layout = layout
         self.git = git
+        self.errors = errors
 
     def overlay(self, *, record: OverlayRecord) -> Any:
         """`record` as an `overlays.Overlay`, built by keyword."""
@@ -526,7 +633,8 @@ def keywords_of(*, target: Any) -> FrozenSet[str]:
 
 def load_engine(*, monkeypatch: pytest.MonkeyPatch) -> Engine:
     """The engine through `fx.load_installer`: `overlays` first, its D7 constants and keywords asserted, then the
-    existing `release`, `layout` and `git` modules the cases build their inputs and oracles with."""
+    existing `release`, `layout` and `git` modules the cases build their inputs and oracles with, and `errors` for the
+    refusal of a broken shape."""
     installer = fx.load_installer(monkeypatch=monkeypatch)
     overlays = installer.module(name=OVERLAYS_MODULE, names=OVERLAYS_NAMES)
     constants = {name: getattr(overlays, name) for name in SHAPE_CONSTANTS}
@@ -540,7 +648,8 @@ def load_engine(*, monkeypatch: pytest.MonkeyPatch) -> Engine:
     )
     layout = installer.module(name=LAYOUT_MODULE, names=(NAME_PARSE_LAYOUT, NAME_APPLY_REWRITE))
     git = installer.module(name=GIT_MODULE, names=(NAME_TREE_ENTRY,))
-    return Engine(overlays=overlays, release=release, layout=layout, git=git)
+    errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR,))
+    return Engine(overlays=overlays, release=release, layout=layout, git=git, errors=errors)
 
 
 def with_content(*, file: Any, content: bytes) -> Any:
@@ -702,4 +811,29 @@ def test_overlays_apply_in_lock_order_after_rewrite() -> None:
     assert reversed_order.unapplied == frozenset({fx.GUIDE_TARGET}), (
         f"reversed, the parameter finds no {{{{team}}}}, so {fx.GUIDE_TARGET} is unapplied, not "
         f"{sorted(reversed_order.unapplied)}"
+    )
+
+
+# --- AC-7.1: the shape an overlay must have -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=SHAPE_CASES, ids=shape_case_id)
+def test_overlay_shape_is_refused(case: ShapeCase) -> None:
+    """verify-01 F-4, mutants O1 to O7 (the case id names its mutant); AC-7.1, design D7 "Shape": an overlay that
+    breaks one rule of the shape gets exactly one problem line from `overlay_problems`, ending in the rule it breaks
+    (O1 a path that is not a string, O2 `paths.checked_path`'s own refusal of the path, O3 a member that is not a
+    string, O4 one that is not UTF-8 text, O5 an empty `text` or `line`, O6 a `line` of two lines, O7 a `name` that is
+    no parameter name), and `overlaid` refuses it with an `InstallerError` whose details are that line. Each mutant
+    accepts its case: `overlay_problems` gives no line, and `overlaid` raises nothing."""
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(monkeypatch=patch)
+        overlay = engine.overlays.Overlay(path=case.path, kind=case.kind, members=dict(case.members))
+        problems = list(engine.overlays.overlay_problems(overlay=overlay))
+        assert len(problems) == 1 and problems[0].endswith(case.problem), (
+            f"overlay_problems gave {problems} for {case}, not one line ending in {case.problem!r} (D7 'Shape')"
+        )
+        with pytest.raises(expected_exception=engine.errors.InstallerError) as refusal:
+            engine.overlays.overlaid(files=[], overlays=[overlay])
+    assert refusal.value.details == tuple(problems), (
+        f"overlaid refused {case} with the details {refusal.value.details}, not {problems}"
     )

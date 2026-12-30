@@ -29,7 +29,8 @@ interface task 1.12 builds):
 * ``StructuredOutcome``: ``category``, the word ``plan`` prints for the path (``merge`` or ``changed since install``,
   plain ``str`` values as ``project.STATE_*`` are) or None for an unnamed path; ``content``, the union's bytes, which
   ``apply`` writes, when ``category`` is ``merge``.
-* ``errors.EntriesError``: an ``errors.InstallerError``.
+* ``errors.EntriesError``: an ``errors.InstallerError``. ``errors.ReleaseError``: what ``union`` and
+  ``structured_outcomes`` raise for a target source the format cannot parse (DL-029).
 
 The oracle (§ Correctness Properties AC-4.1, AC-4.2): ``FormatOracle`` restates D4's entry, identity and project text of
 each format (``SettingsOracle``, ``SectionOracle``, ``LineOracle``) and parses the copy, the target and the union with
@@ -63,8 +64,14 @@ Rows:
   in an older launcher form (either separator) and two dispatcher groups for one event: ``changed since install``.
 * ``test_formatting_alone_is_no_change`` (AC-4.2): a re-indented and a compact settings copy, and CR LF copies of all
   three files, are unnamed, and their union equals the copy.
-* ``test_unparsable_copy_raises_entries_error`` (AC-4.2): a settings copy that is not JSON, or not a JSON object, makes
-  ``union`` raise ``EntriesError`` and is named ``changed since install``.
+* ``test_unparsable_copy_raises_entries_error`` (AC-4.2): a copy that is not UTF-8 (each path), a settings copy that is
+  not JSON, not a JSON object, whose ``permissions`` or ``hooks`` is not a JSON object or whose event is not a list,
+  and a settings copy that holds a list of the target as no list, make ``union`` raise ``EntriesError`` with its
+  refusal, and the path is named ``changed since install``.
+* ``test_unparsable_target_source_is_a_release_error`` (DL-029): each unparsable copy, as the target release's source,
+  makes ``union`` and ``structured_outcomes`` raise ``errors.ReleaseError`` naming the path and the refusal.
+* ``test_shapeless_hook_group_is_a_project_entry`` (AC-4.1): a group that is not an object, or whose ``hooks`` is not a
+  list, runs no dispatcher, even one that names the dispatcher's path: it is kept in place, the target's group after.
 * ``test_tailored_permissions_are_kept`` (AC-4.1, design D3 "The shipped sources"): a copy without the AWS and MCP rules
   of ``prompts/setup-claude.txt`` Part 5.1 keeps them absent, even where ``own`` names them.
 
@@ -78,6 +85,7 @@ import collections.abc
 import importlib.util
 import inspect
 import json
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -132,7 +140,8 @@ STRUCTURED_NAMES: Tuple[str, ...] = (
 )
 NAME_INSTALLER_ERROR = "InstallerError"
 NAME_ENTRIES_ERROR = "EntriesError"
-ERRORS_NAMES: Tuple[str, ...] = (NAME_INSTALLER_ERROR, NAME_ENTRIES_ERROR)
+NAME_RELEASE_ERROR = "ReleaseError"
+ERRORS_NAMES: Tuple[str, ...] = (NAME_INSTALLER_ERROR, NAME_ENTRIES_ERROR, NAME_RELEASE_ERROR)
 ATTRIBUTE_TREE = "tree"
 ATTRIBUTE_CATEGORY = "category"
 ATTRIBUTE_CONTENT = "content"
@@ -158,6 +167,8 @@ CHANGED = "changed since install"
 
 # --- Text -----------------------------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
+#: An encoding that writes a character outside ASCII as a byte UTF-8 cannot read.
+LATIN_1 = "latin-1"
 LF = "\n"
 CRLF = "\r\n"
 SPACE = " "
@@ -185,8 +196,10 @@ CONTAINER_MEMBERS = frozenset({FIELD_PERMISSIONS, FIELD_HOOKS})
 SETTINGS_INDENT = 2
 SCHEMA_URL = "https://json.schemastore.org/claude-code-settings.json"
 DEFAULT_MODE = "acceptEdits"
+#: A project's title with a character outside ASCII.
+PROJECT_TITLE = "Pr\u00fcfstand"
 #: A project member with a character outside ASCII, which `ensure_ascii=False` writes as it is.
-ENV_MEMBER: Mapping[str, str] = MappingProxyType({"PROJECT_TITLE": "Pr\u00fcfstand"})
+ENV_MEMBER: Mapping[str, str] = MappingProxyType({"PROJECT_TITLE": PROJECT_TITLE})
 
 # --- The hook events and the dispatcher (src/hooks/hooks.py `LAUNCHER`, `DISPATCHER_PATHS`, `registration_block`) ---
 EVENT_PRE_TOOL_USE = "PreToolUse"
@@ -594,13 +607,115 @@ FORMATTING_COPIES: Mapping[str, Tuple[str, bytes]] = MappingProxyType(
     }
 )
 
-# --- The settings copies a format cannot parse (AC-4.2; design D4 "The formats") ------------------------------------
-UNPARSABLE_COPIES: Mapping[str, bytes] = MappingProxyType(
+# --- The hook groups that launch nothing (AC-4.1; design D4, `hooks._hook_launches`) --------------------------------
+#: Groups of `Stop` that are not an object, or whose `hooks` is not a list: none runs the dispatcher, though the first
+#: names its path, so each is a project entry.
+SHAPELESS_GROUPS: Mapping[str, Any] = MappingProxyType(
     {
-        "not JSON": b'{"permissions": {"allow": ["Bash(pytest:*)"\n',
-        "not a JSON object": b"[]\n",
+        "a group that is not an object": OLDER_COMMAND.format(
+            path=DISPATCHER_PATH_SLASH, event=EVENT_ARGUMENTS[EVENT_STOP]
+        ),
+        "a group with no hooks": {FIELD_MATCHER: SHELL_MATCHER},
+        "a group whose hooks is null": {FIELD_MATCHER: SHELL_MATCHER, FIELD_HOOKS: None},
     }
 )
+#: Each shapeless group kept in place under `Stop`, the target's `Stop` group appended after it.
+SHAPELESS_GROUP_EXAMPLES: Mapping[str, UnionExample] = MappingProxyType(
+    {
+        case: UnionExample(
+            copy=settings_with_hooks(hooks={EVENT_PRE_TOOL_USE: [PRE_TOOL_USE_GROUP], EVENT_STOP: [group]}),
+            target=TARGETS[SETTINGS_PATH],
+            own=SETTINGS_OWN,
+            union=settings_with_hooks(
+                hooks={EVENT_PRE_TOOL_USE: [PRE_TOOL_USE_GROUP], EVENT_STOP: [group, STOP_GROUP]}
+            ),
+        )
+        for case, group in SHAPELESS_GROUPS.items()
+    }
+)
+
+
+# --- The copies a format cannot parse, or whose entries the union cannot place (AC-4.2; design D4 "The formats") ----
+
+
+class RefusedFile(NamedTuple):
+    """A structured file the engine refuses: its path, its bytes and the words of the refusal its error names."""
+
+    path: str
+    data: bytes
+    refusal: str
+
+
+def latin_1_bytes(*, text: str) -> bytes:
+    """`text` as Latin-1 bytes, which UTF-8 cannot read where `text` holds a character outside ASCII."""
+    return text.encode(encoding=LATIN_1)
+
+
+#: The files a format cannot parse: each refused as a copy (`EntriesError`) and as a target source (`ReleaseError`).
+UNPARSABLE_COPIES: Mapping[str, RefusedFile] = MappingProxyType(
+    {
+        "not JSON": RefusedFile(
+            path=SETTINGS_PATH,
+            data=b'{"permissions": {"allow": ["Bash(pytest:*)"\n',
+            refusal=f"{SETTINGS_PATH} is not JSON",
+        ),
+        "not a JSON object": RefusedFile(
+            path=SETTINGS_PATH, data=b"[]\n", refusal=f"{SETTINGS_PATH} is not a JSON object"
+        ),
+        "settings not UTF-8": RefusedFile(
+            path=SETTINGS_PATH,
+            data=latin_1_bytes(text=json.dumps(obj={FIELD_ENV: dict(ENV_MEMBER)}, ensure_ascii=False) + LF),
+            refusal=f"{SETTINGS_PATH} is not UTF-8 text",
+        ),
+        "CLAUDE.md not UTF-8": RefusedFile(
+            path=CLAUDE_MD_PATH,
+            data=latin_1_bytes(text=f"{PREAMBLE}{HEADING_THIS_PROJECT}\n- The {PROJECT_TITLE} is the test bench.\n"),
+            refusal=f"{CLAUDE_MD_PATH} is not UTF-8 text",
+        ),
+        ".gitignore not UTF-8": RefusedFile(
+            path=GITIGNORE_PATH,
+            data=latin_1_bytes(text=f"# The {PROJECT_TITLE} build output\ndist/\n"),
+            refusal=f"{GITIGNORE_PATH} is not UTF-8 text",
+        ),
+        "permissions not a JSON object": RefusedFile(
+            path=SETTINGS_PATH,
+            data=settings_bytes(document={FIELD_PERMISSIONS: [RULE_PYTEST]}),
+            refusal=f"{SETTINGS_PATH}: {FIELD_PERMISSIONS} is not a JSON object",
+        ),
+        "hooks not a JSON object": RefusedFile(
+            path=SETTINGS_PATH,
+            data=settings_bytes(document={FIELD_HOOKS: [STOP_GROUP]}),
+            refusal=f"{SETTINGS_PATH}: {FIELD_HOOKS} is not a JSON object",
+        ),
+        # An event the target carries none of, so no appended entry reaches the event either.
+        "an event's groups not a list": RefusedFile(
+            path=SETTINGS_PATH,
+            data=settings_bytes(document={FIELD_HOOKS: {EVENT_POST_TOOL_USE: SECRET_POST_GROUP}}),
+            refusal=f"{SETTINGS_PATH}: {FIELD_HOOKS}.{EVENT_POST_TOOL_USE} is not a list",
+        ),
+    }
+)
+#: The settings copies that parse but hold a list of the target as no list: the union has no place for its entries.
+UNPLACEABLE_COPIES: Mapping[str, RefusedFile] = MappingProxyType(
+    {
+        "a target list held as a rule": RefusedFile(
+            path=SETTINGS_PATH,
+            data=settings_bytes(
+                document={
+                    FIELD_PERMISSIONS: {LIST_ALLOW: RULE_RUFF, LIST_DENY: [RULE_CREDENTIALS]},
+                    FIELD_HOOKS: TARGET_SETTINGS[FIELD_HOOKS],
+                }
+            ),
+            refusal=(
+                f"{SETTINGS_PATH}: {FIELD_PERMISSIONS}.{LIST_ALLOW} is not a list, so "
+                f"{(FIELD_PERMISSIONS, LIST_ALLOW, RULE_RUFF)!r} has no place"
+            ),
+        ),
+    }
+)
+REFUSED_COPIES: Mapping[str, RefusedFile] = MappingProxyType({**UNPARSABLE_COPIES, **UNPLACEABLE_COPIES})
+#: The words a `ReleaseError` for a target source starts with, before the path and the format's refusal.
+TARGET_REFUSAL = "the target release's entries of"
 
 
 # --- The oracle: D4's entries, identities and project text, restated -----------------------------------------------
@@ -1163,6 +1278,7 @@ def literal_example_failures() -> List[str]:
     failures: List[str] = []
     examples = [
         *((path, example) for path, example in KEEP_IN_PLACE_EXAMPLES.items()),
+        *((SETTINGS_PATH, example) for example in SHAPELESS_GROUP_EXAMPLES.values()),
         (
             SETTINGS_PATH,
             UnionExample(
@@ -1397,18 +1513,63 @@ def test_formatting_alone_is_no_change(case: str) -> None:
 # --- AC-4.2: a copy the format cannot parse -------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("case", sorted(UNPARSABLE_COPIES))
+@pytest.mark.parametrize("case", sorted(REFUSED_COPIES))
 def test_unparsable_copy_raises_entries_error(case: str) -> None:
-    """AC-4.2, D4 "The formats": a settings copy that is not a JSON object makes `union` raise `EntriesError`, and the
-    path is named `changed since install`."""
-    copy = UNPARSABLE_COPIES[case]
-    target = TARGETS[SETTINGS_PATH]
+    """AC-4.2, D4 "The formats"; verify-01 F-3, mutants S1 to S4: a copy that is not UTF-8 (S1: never read with
+    replacement characters), a settings copy that is not JSON or not a JSON object, whose `permissions` or `hooks` is
+    not a JSON object (S2) or whose event is not a list (S3), and one that holds a list of the target as no list (S4),
+    make `union` raise `EntriesError` with its refusal, and the path is named `changed since install`."""
+    copy = REFUSED_COPIES[case]
+    target = TARGETS[copy.path]
+    own = OWN[copy.path]
     with pytest.MonkeyPatch.context() as patch:
         engine = engine_of(installer=fx.load_installer(monkeypatch=patch))
-        with pytest.raises(engine.errors.EntriesError):
-            engine.structured.union(path=SETTINGS_PATH, copy=copy, own=SETTINGS_OWN, target=target)
-        outcome = outcome_of(engine=engine, path=SETTINGS_PATH, copy=copy, own=SETTINGS_OWN, target=target)
+        with pytest.raises(engine.errors.EntriesError, match=re.escape(copy.refusal)):
+            engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+        outcome = outcome_of(engine=engine, path=copy.path, copy=copy.data, own=own, target=target)
         assert outcome.category == CHANGED
+
+
+# --- DL-029: a target source the format cannot parse is a release the engine refuses --------------------------------
+
+
+@pytest.mark.parametrize("case", sorted(UNPARSABLE_COPIES))
+def test_unparsable_target_source_is_a_release_error(case: str) -> None:
+    """DL-029, D4 "The formats"; verify-01 F-6, mutant S5: each file a format cannot parse, shipped as the target
+    release's source, makes `union` and `structured_outcomes` raise `ReleaseError` naming the path and the refusal,
+    never union the copy with an empty target nor name the path `changed since install`."""
+    source = UNPARSABLE_COPIES[case]
+    copy = KEEP_IN_PLACE_EXAMPLES[source.path].copy
+    own = OWN[source.path]
+    refusal = re.escape(f"{TARGET_REFUSAL} {source.path}: {source.refusal}")
+    with pytest.MonkeyPatch.context() as patch:
+        engine = engine_of(installer=fx.load_installer(monkeypatch=patch))
+        with pytest.raises(engine.errors.ReleaseError, match=refusal):
+            engine.structured.union(path=source.path, copy=copy, own=own, target=source.data)
+        with pytest.raises(engine.errors.ReleaseError, match=refusal):
+            engine.structured.structured_outcomes(
+                copies={source.path: copy}, own={source.path: own}, targets={source.path: source.data}
+            )
+
+
+# --- AC-4.1: a hook group that launches nothing is a project entry --------------------------------------------------
+
+
+@pytest.mark.parametrize("case", sorted(SHAPELESS_GROUP_EXAMPLES))
+def test_shapeless_hook_group_is_a_project_entry(case: str) -> None:
+    """AC-4.1, D4 `SettingsEntriesFormat`, `hooks._hook_launches`; verify-01 F-3, mutant S6: a group that is not an
+    object, or whose `hooks` is not a list, launches nothing, so it runs no dispatcher even where its text names the
+    dispatcher's path: it is a project entry, kept in place under its event, the target's group of the event after
+    it, and the path is a `merge`."""
+    example = SHAPELESS_GROUP_EXAMPLES[case]
+    with pytest.MonkeyPatch.context() as patch:
+        engine = engine_of(installer=fx.load_installer(monkeypatch=patch))
+        union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+        assert union == example.union
+        outcome = outcome_of(
+            engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target
+        )
+        assert (outcome.category, outcome.content) == (MERGE, example.union)
 
 
 # --- AC-4.1: the project's tailoring of the permissions is kept -----------------------------------------------------
