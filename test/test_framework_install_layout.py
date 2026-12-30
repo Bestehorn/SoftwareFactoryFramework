@@ -212,6 +212,7 @@ D6_SHARED: Tuple[Tuple[str, str, Optional[str], bool], ...] = (
     ("src/payload/scripts/run_checks.py", "scripts/run_checks.py", None, False),
     ("src/payload/scripts/ci_outage_mode.py", "scripts/ci_outage_mode.py", None, False),
     ("src/payload/scripts/framework_settings.py", "scripts/framework_settings.py", None, False),
+    ("src/payload/scripts/install_mode.py", "scripts/install_mode.py", None, False),
     ("src/payload/scripts/framework_update_check.py", "scripts/framework_update_check.py", None, False),
     ("src/payload/scripts/framework_update_issue.py", "scripts/framework_update_issue.py", None, False),
     ("src/payload/scripts/reap_agent_temp.py", "scripts/reap_agent_temp.py", None, False),

@@ -1,0 +1,1266 @@
+===== M0r-rework-reverted: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M0r-rework-reverted applied: gate_filing.py = f8cad36 (the wave-1 gate, before rework 1)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+...........................................................F............ [ 40%]
+...................................................F..F.FF.FFF..F....... [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-from-a-heredoc-in-a-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:290: in test_a_command_that_creates_nothing_is_allowed_without_a_note
+    assert decision.stderr == ""
+E   AssertionError: assert 'issue-filing...cipline.md.\n' == ''
+E     
+E     [0m[92m+ issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,[39;49;00m[90m[39;49;00m
+E     [92m+   heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still[39;49;00m[90m[39;49;00m
+E     [92m+   required by .claude/rules/issue-filing-discipline.md.[39;49;00m[90m[39;49;00m
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=`gh issue create -t t -b plain`'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'echo "$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'env -u X gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cat <(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'exec -a x glab issue create -t t -d plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cd issue-wt && N=$(python scripts/github_wrapper.py create-issue --title t --body-file rel-bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-commit-message-in-a-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'git commit -m "$(cat <<\'EOF\'\nTeach the gate\'s create-issue judgement\nEOF\n)" && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+E     issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+E       heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+E       required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-from-a-heredoc-in-a-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-commit-message-in-a-substitution]
+======================= 9 failed, 168 passed in 10.09s ========================
+exit=1
+
+===== M7e-eval-strings-ignored: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M7e-eval-strings-ignored applied: '    if program == EVAL_WORD:\n        return WORD_JOINER.join(word.text for word in argv[1:])\n' -> '    if program == EVAL_WORD:\n        return None\n'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+..........................................................F........F.... [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_____ test_a_readable_provenance_free_body_is_blocked[gh-inside-an-eval] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'eval gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'eval eval eval eval echo create-issue'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-inside-an-eval]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command]
+======================== 2 failed, 175 passed in 7.32s ========================
+exit=1
+
+===== M8-depth-limit-99: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M8-depth-limit-99 applied: 'MAX_NESTING = 3 ' -> 'MAX_NESTING = 99 '
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+.......................................................................F [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'eval eval eval eval echo create-issue'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command]
+======================== 1 failed, 176 passed in 8.98s ========================
+exit=1
+
+===== M9-depth-limit-1: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M9-depth-limit-1 applied: 'MAX_NESTING = 3 ' -> 'MAX_NESTING = 1 '
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+.............................................................F.......... [ 40%]
+.............................................................F.......... [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_command_that_creates_nothing_is_allowed_without_a_note[three-evals-deep-echoing-create-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:289: in test_a_command_that_creates_nothing_is_allowed_without_a_note
+    assert decision.exit_code == ALLOW, decision.stderr
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+E     
+E     First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+E       1. Blocking the current task?  -> fix it in the current change, do not file.
+E       2. Small and clear (a few lines, no design choice, no new dependency)?
+E          -> FIX IT NOW and do not file. This is the expected outcome for most
+E             defects noticed in passing.
+E       3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+E          OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+E          -> file it, and say which one.
+E       4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+E          Filing nothing is a valid and expected outcome.
+E     
+E     If the evaluation still says FILE, put these lines in the issue body (prefer
+E     delegating the filing to the issue-intake agent, which emits them):
+E       Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+E       Subject: product|process
+E       Spawned-from: #<N>            (only when Origin is spawned-*)
+E       Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[quotes-backticks-and-parentheses-inside-a-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --title "$(echo \')\' "(" `echo x`)" --body-file bad.md'
+E     issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+E       heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+E       required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[three-evals-deep-echoing-create-issue]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[quotes-backticks-and-parentheses-inside-a-substitution]
+======================== 2 failed, 175 passed in 6.96s ========================
+exit=1
+
+===== M10-whitespace-word-never-wrapper: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M10-whitespace-word-never-wrapper applied: 'char.isspace() for char in word.text) and not after_interpreter:' -> 'char.isspace() for char in word.text):'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+...F.............................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[spaced-wrapper-path-after-the-interpreter] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'python "/opt/Code Workspace/scripts/github_wrapper.py" create-issue --title t --body-file bad.md'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[spaced-wrapper-path-after-the-interpreter]
+======================== 1 failed, 176 passed in 7.66s ========================
+exit=1
+
+===== M13-comment-rule-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M13-comment-rule-off applied: '        elif char == COMMENT:\n' -> '        elif False:\n'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.....F...........................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[comment-holding-a-variable-after-a-provenance-free-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md  # it\'s $HOME'
+E     issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+E       heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+E       required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[comment-holding-a-variable-after-a-provenance-free-file]
+======================== 1 failed, 176 passed in 7.50s ========================
+exit=1
+
+===== M15-argv-skips-nothing: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M15-argv-skips-nothing applied: '    and those options\' values) skipped."""\n    index = 0' -> '    and those options\' values) skipped."""\n    return words\n    index = 0'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+..........................................................F...F..F..F... [ 81%]
+F..F.............................                                        [100%]
+================================== FAILURES ===================================
+___ test_a_readable_provenance_free_body_is_blocked[gh-after-an-assignment] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'GH_REPO=o/r gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_readable_provenance_free_body_is_blocked[gh-inside-an-if] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'if gh issue create -t t -b plain; then :; fi'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_a_readable_provenance_free_body_is_blocked[gh-behind-env] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'env gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'env -u X gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[gh-behind-nohup-time-and-command] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'nohup time -p command gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'exec -a x glab issue create -t t -d plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-after-an-assignment]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-inside-an-if]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-env]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-nohup-time-and-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name]
+======================== 6 failed, 171 passed in 8.77s ========================
+exit=1
+
+===== M16-prefix-commands-empty: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M16-prefix-commands-empty applied: 'PREFIX_COMMANDS = frozenset({"env", "exec", "command", "nohup", "time"})' -> 'PREFIX_COMMANDS = frozenset()'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+................................................................F...F..F [ 81%]
+..F..............................                                        [100%]
+================================== FAILURES ===================================
+_______ test_a_readable_provenance_free_body_is_blocked[gh-behind-env] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'env gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'env -u X gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[gh-behind-nohup-time-and-command] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'nohup time -p command gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'exec -a x glab issue create -t t -d plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-env]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-nohup-time-and-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name]
+======================== 4 failed, 173 passed in 7.31s ========================
+exit=1
+
+===== M17-cd-expanding-target-followed: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M17-cd-expanding-target-followed applied: '    if not targets or targets[0].expands or' -> '    if not targets or'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+......................................................F................. [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_body_file_value_this_gate_cannot_resolve_fails_open[an-expanding-cd-is-not-followed-into-a-directory-of-that-name] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:362: in test_a_body_file_value_this_gate_cannot_resolve_fails_open
+    assert decision.exit_code == ALLOW, decision.stderr
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+E     
+E     First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+E       1. Blocking the current task?  -> fix it in the current change, do not file.
+E       2. Small and clear (a few lines, no design choice, no new dependency)?
+E          -> FIX IT NOW and do not file. This is the expected outcome for most
+E             defects noticed in passing.
+E       3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+E          OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+E          -> file it, and say which one.
+E       4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+E          Filing nothing is a valid and expected outcome.
+E     
+E     If the evaluation still says FILE, put these lines in the issue body (prefer
+E     delegating the filing to the issue-intake agent, which emits them):
+E       Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+E       Subject: product|process
+E       Spawned-from: #<N>            (only when Origin is spawned-*)
+E       Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_body_file_value_this_gate_cannot_resolve_fails_open[an-expanding-cd-is-not-followed-into-a-directory-of-that-name]
+======================== 1 failed, 176 passed in 8.07s ========================
+exit=1
+
+===== N1-close-at-any-paren-inside: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N1-close-at-any-paren-inside applied: 'elif operator == CLOSE_PAREN and self.depth and not self.open_parentheses:' -> 'elif operator == CLOSE_PAREN and self.depth:'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+============================= 177 passed in 7.37s =============================
+exit=0
+
+===== N2-open-paren-not-counted: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N2-open-paren-not-counted applied: '            self.open_parentheses += 1\n' -> '            pass\n'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+============================= 177 passed in 6.91s =============================
+exit=0
+
+===== N3-close-at-depth-0-too: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N3-close-at-depth-0-too applied: 'elif operator == CLOSE_PAREN and self.depth and not self.open_parentheses:' -> 'elif operator == CLOSE_PAREN and not self.open_parentheses:'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+============================= 177 passed in 7.41s =============================
+exit=0
+
+===== N4-unclosed-substitution-accepted: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N4-unclosed-substitution-accepted applied: '        if self.depth and not self.closed:\n            raise UnsplittableCommandError("an unclosed substitution")\n' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+...........................F.....                                        [100%]
+================================== FAILURES ===================================
+_ test_an_unsplittable_command_keeps_the_raw_text_judgement[unclosed-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:569: in test_an_unsplittable_command_keeps_the_raw_text_judgement
+    assert decision.exit_code == ALLOW, decision.stderr
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+E     
+E     First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+E       1. Blocking the current task?  -> fix it in the current change, do not file.
+E       2. Small and clear (a few lines, no design choice, no new dependency)?
+E          -> FIX IT NOW and do not file. This is the expected outcome for most
+E             defects noticed in passing.
+E       3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+E          OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+E          -> file it, and say which one.
+E       4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+E          Filing nothing is a valid and expected outcome.
+E     
+E     If the evaluation still says FILE, put these lines in the issue body (prefer
+E     delegating the filing to the issue-intake agent, which emits them):
+E       Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+E       Subject: product|process
+E       Spawned-from: #<N>            (only when Origin is spawned-*)
+E       Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_an_unsplittable_command_keeps_the_raw_text_judgement[unclosed-substitution]
+======================== 1 failed, 176 passed in 9.08s ========================
+exit=1
+
+===== N5-substitution-not-recorded: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N5-substitution-not-recorded applied: '        self.substitutions.append(self.text[index : inner.index - 1])\n' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................F....F..F..F.... [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'echo "$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cat <(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cd issue-wt && N=$(python scripts/github_wrapper.py create-issue --title t --body-file rel-bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd]
+======================== 4 failed, 173 passed in 6.91s ========================
+exit=1
+
+===== N6-backtick-not-recorded: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N6-backtick-not-recorded applied: '            self.substitutions.append(BACKTICK_ESCAPE_RE.sub(r"\\1", self.text[start + 1 : self.index - 1]))\n' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+...........................................................F............ [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=`gh issue create -t t -b plain`'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution]
+======================== 1 failed, 176 passed in 7.62s ========================
+exit=1
+
+===== N7-backtick-escapes-kept: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N7-backtick-escapes-kept applied: 'BACKTICK_ESCAPE_RE.sub(r"\\1", self.text[start + 1 : self.index - 1])' -> 'self.text[start + 1 : self.index - 1]'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+============================= 177 passed in 8.07s =============================
+exit=0
+
+===== N8-lexer-depth-limit-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N8-lexer-depth-limit-off applied: '        if self.depth >= MAX_NESTING:\n            raise UnsplittableCommandError("substitutions nested deeper than this gate follows")\n' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+============================= 177 passed in 8.56s =============================
+exit=0
+
+===== N9-nested-drops-substitutions: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N9-nested-drops-substitutions applied: '    nested = list(simple.substitutions)\n' -> '    nested = []\n'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+..........................................................F...F..F..F... [ 81%]
+F................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=`gh issue create -t t -b plain`'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'echo "$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cat <(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cd issue-wt && N=$(python scripts/github_wrapper.py create-issue --title t --body-file rel-bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd]
+======================== 5 failed, 172 passed in 7.41s ========================
+exit=1
+
+===== N10-nested-drops-command-strings: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N10-nested-drops-command-strings applied: '    string = None if creates else _command_string(argv=_argv(words=simple.words))' -> '    string = None'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+.............................................F..F....F.F..F.F........... [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+___ test_a_readable_provenance_free_body_is_blocked[inside-a-bash-c-string] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'bash -c "python scripts/github_wrapper.py create-issue --title t --body \'plain\'"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_readable_provenance_free_body_is_blocked[inside-an-sh-lc-string] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'sh -lc "python scripts/github_wrapper.py create-issue --title t --body \'plain\'"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-powershell-command] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'powershell -NoProfile -Command "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_readable_provenance_free_body_is_blocked[inside-a-cmd-c-string] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cmd /c "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'eval eval eval eval echo create-issue'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____ test_a_readable_provenance_free_body_is_blocked[gh-inside-an-eval] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'eval gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-bash-c-string]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-an-sh-lc-string]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-powershell-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-cmd-c-string]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-inside-an-eval]
+======================== 6 failed, 171 passed in 8.34s ========================
+exit=1
+
+===== N11-substitution-tokens-dropped: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N11-substitution-tokens-dropped applied: '            self.tokens.extend(Substitution(text=text) for text in self.substitutions)\n' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................F...F..F...F...F [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=`gh issue create -t t -b plain`'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'echo "$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cat <(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cd issue-wt && N=$(python scripts/github_wrapper.py create-issue --title t --body-file rel-bad.md)'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-backtick-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd]
+======================== 5 failed, 172 passed in 7.72s ========================
+exit=1
+
+===== N12-substitution-only-command-dropped: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N12-substitution-only-command-dropped applied: '        if words or substitutions:\n' -> '        if words:\n'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+.................................                                        [100%]
+============================= 177 passed in 8.97s =============================
+exit=0
+
+===== N13-option-value-not-skipped: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N13-option-value-not-skipped applied: '                index += 2 if words[index].text in PREFIX_OPTIONS_WITH_VALUE else 1' -> '                index += 1'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+....................................................................F... [ 81%]
+..F..............................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'env -u X gh issue create -t t -b plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'exec -a x glab issue create -t t -d plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[gh-behind-env-with-an-option-value]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name]
+======================== 2 failed, 175 passed in 8.51s ========================
+exit=1
+
+===== N14-option-values-only-u: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N14-option-values-only-u applied: '    {"-u", "--unset", "-C", "--chdir", "-S", "--split-string", "-a", "-f", "--format", "-o", "--output"}' -> '    {"-u"}'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+F................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'exec -a x glab issue create -t t -d plain'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[glab-behind-exec-with-a-name]
+======================== 1 failed, 176 passed in 9.34s ========================
+exit=1
+
+===== N15-create-calls-depth-limit-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N15-create-calls-depth-limit-off applied: '            if depth >= MAX_NESTING:\n                raise UnsplittableCommandError("commands nested deeper than this gate follows", details=nested)\n' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................................ [ 40%]
+........................................................................ [ 81%]
+F................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'eval eval eval eval echo create-issue'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[past-the-depth-limit-whatever-the-innermost-command]
+======================== 1 failed, 176 passed in 8.35s ========================
+exit=1
+
+===== N16-nested-directories-unknown: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N16-nested-directories-unknown applied: '            calls.extend(_create_calls(command=nested, directories=simple.directories, depth=depth + 1))' -> '            calls.extend(_create_calls(command=nested, directories=None, depth=depth + 1))'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+....................F................................................... [ 40%]
+................................................F...F......F....F...F... [ 81%]
+F................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_provenance_complete_body_is_allowed_in_every_spelling[bash-c-string-with-a-provenance-complete-body-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:241: in test_a_provenance_complete_body_is_allowed_in_every_spelling
+    assert_verified_allow(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:152: in assert_verified_allow
+    assert NOT_READABLE_MARKER not in decision.stderr, decision.stderr
+E   AssertionError: issue-filing-gate: --body-file 'good.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 'is not readable from here' not in 'issue-filin...ipline.md.\n'
+E     
+E     'is not readable from here' is contained here:
+E       issue-filing-gate: --body-file 'good.md' is not readable from here; provenance not verified. Allowing.
+E     ?                                          +++++++++++++++++++++++++
+E         The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-powershell-command] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'powershell -NoProfile -Command "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+E     issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+___ test_a_readable_provenance_free_body_is_blocked[inside-a-cmd-c-string] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cmd /c "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+E     issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'N=$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'echo "$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)"'
+E     issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cat <(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)'
+E     issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'cd issue-wt && N=$(python scripts/github_wrapper.py create-issue --title t --body-file rel-bad.md)'
+E     issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; provenance not verified. Allowing.
+E       The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; proven... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_provenance_complete_body_is_allowed_in_every_spelling[bash-c-string-with-a-provenance-complete-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-powershell-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-cmd-c-string]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-command-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-process-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-after-a-cd]
+======================== 7 failed, 170 passed in 8.98s ========================
+exit=1
+
+===== N18-closed-flag-ignored: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant N18-closed-flag-ignored applied: '        while self.index < len(self.text) and not self.closed:' -> '        while self.index < len(self.text):'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [177 items]
+
+..........................................................F............. [ 40%]
+.......................................................F.....F.F........ [ 81%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+_ test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-from-a-heredoc-in-a-substitution] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:290: in test_a_command_that_creates_nothing_is_allowed_without_a_note
+    assert decision.stderr == ""
+E   AssertionError: assert 'issue-filing...cipline.md.\n' == ''
+E     
+E     [0m[92m+ issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,[39;49;00m[90m[39;49;00m
+E     [92m+   heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still[39;49;00m[90m[39;49;00m
+E     [92m+   required by .claude/rules/issue-filing-discipline.md.[39;49;00m[90m[39;49;00m
+_ test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'echo "$(python scripts/github_wrapper.py create-issue --title t --body-file bad.md)"'
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-commit-message-in-a-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'git commit -m "$(cat <<\'EOF\'\nTeach the gate\'s create-issue judgement\nEOF\n)" && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+E     issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+E       heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+E       required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+_ test_a_readable_provenance_free_body_is_blocked[quotes-backticks-and-parentheses-inside-a-substitution] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:516: in test_a_readable_provenance_free_body_is_blocked
+    assert_block(decide(command, project), command)
+src\hooks\tests\test_gate_filing.py:157: in assert_block
+    assert decision.exit_code == BLOCK, f"not blocked: {command!r}\n{decision.stderr}"
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --title "$(echo \')\' "(" `echo x`)" --body-file bad.md'
+E     issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+E       heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+E       required by .claude/rules/issue-filing-discipline.md.
+E     
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-from-a-heredoc-in-a-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-substitution-in-double-quotes]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-commit-message-in-a-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[quotes-backticks-and-parentheses-inside-a-substitution]
+======================= 4 failed, 173 passed in 10.37s ========================
+exit=1
+
+===== after all mutants: git status --porcelain -- src =====
+[]

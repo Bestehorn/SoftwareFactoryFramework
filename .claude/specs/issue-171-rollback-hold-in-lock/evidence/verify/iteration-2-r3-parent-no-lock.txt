@@ -1,0 +1,48 @@
+# Iteration 2, R-3 (AC-3.3): mutant r3-parent-no-lock, the MESSAGE_PARENT_NO_LOCK refusal stubbed out
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..3efb578 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -841,7 +841,7 @@ class RollbackCommand(Command):
+         )
+         if merged is None:
+             raise RefusedError(message=MESSAGE_MERGE_NO_LOCK.format(merge=merge))
+-        if document is None:
++        if False:
+             raise RefusedError(message=MESSAGE_PARENT_NO_LOCK.format(merge=merge, parent=commits.parent))
+         parent_lock = self.parent_lock(commits=commits, document=document, checksums=checksums)
+         tag = recorded_release(document=merged)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_rollback_refuses_merges_without_lock_or_release
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________ test_rollback_refuses_merges_without_lock_or_release _____________
+src\payload\test\test_framework_installer_commands.py:3693: in test_rollback_refuses_merges_without_lock_or_release
+    assert failures == {}, (
+E   AssertionError: rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {'a merge whose first parent holds no lock: --merge 40eaf4c68e25b6d65b89e79b9373d76d41793e6b in rollback': ['exit 1, not 22', 'exit 1\n--- stdout\n\n--- reasons\nthe lock of 8c121ebf8e92358639ab936531fffa0fa20badc8, the first parent of 40eaf4c68e25b6d65b89e79b9373d76d41793e6b: its checksum file config/framework-lock.sha256 does not exist\n']}
+E   assert {'a merge who...not exist\n']} == {}
+E     
+E     Left contains 1 more item:
+E     {'a merge whose first parent holds no lock: --merge 40eaf4c68e25b6d65b89e79b9373d76d41793e6b in rollback': ['exit '
+E                                                                                                                 '1, '
+E                                                                                                                 'not '
+E                                                                                                                 '22',
+E                                                                                                                 'exit '...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 8c121ebf8e92358639ab936531fffa0fa20badc8 is not an update merge: it holds no config/framework-lock.json
+ERROR    framework_installer:cli.py:180 the lock of 8c121ebf8e92358639ab936531fffa0fa20badc8, the first parent of 40eaf4c68e25b6d65b89e79b9373d76d41793e6b: its checksum file config/framework-lock.sha256 does not exist
+ERROR    framework_installer:cli.py:180 d4435bc931bf6441e9feef1df195fe6d6d8edeea is not an update merge: the release it records, v2000.01.02, does not order after its first parent's v2000.01.02
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_refuses_merges_without_lock_or_release
+====================== 1 failed, 46 deselected in 31.23s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

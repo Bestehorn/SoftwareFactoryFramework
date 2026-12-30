@@ -9,14 +9,28 @@ call is bounded by ``framework_settings.GIT_TIMEOUT_SECONDS``. A git that cannot
 a status its step does not expect raises ``GitCallError``, naming the step, git's exit status and git's standard error
 folded to one line.
 
+``IsolatedGit`` also holds the three reads that ``ProjectGit`` and ``CacheGit`` share (issue #171, design D4 steps 4
+and 5). ``read_objects`` feeds object names to one ``cat-file --batch`` on its standard input, never as arguments, and
+``parse_batch`` reads the answers by position (D9), None for a name git does not find. ``resolve_commit`` is the full
+commit id ``rev-parse --verify --quiet <revision>`` prints, None when it exits ``REV_PARSE_NO_COMMIT``; any other
+status but 0 raises ``GitCallError``, and so does an answer ``COMMIT_ID_RE`` does not fully match
+(``MESSAGE_NOT_COMMIT``). ``is_ancestor`` is ``merge-base --is-ancestor``: True on ``ANCESTOR_YES``, False on
+``ANCESTOR_NO``, and a ``GitCallError`` on any other status.
+
 ``ProjectGit`` asks the project for its top level, its git common directory (a relative answer read against the root,
 the rule of ``framework_update_check.common_git_dir``), its branch (None on a detached HEAD) and its
 ``status --porcelain`` with the file-system monitor and the optional locks off; its ``merge_file`` runs
 ``merge-file -p -q`` over three files in a fresh temporary directory, never in the project (issue #170, design D6
-"The call"). ``CacheGit`` reads the bare cache
-through ``-c core.hooksPath=<cache>/hooks-off --git-dir=<cache>``: ``read_blobs`` feeds the
-``refs/tags/<tag>:<path>`` names to ``cat-file --batch`` on its standard input, never as arguments (AC-3.1), and
-``parse_batch`` reads the answers by position (D9).
+"The call"). For the rollback verb (issue #171,
+design D4 steps 7 to 9) it also writes: ``revert_merge`` is ``revert --no-commit --no-rerere-autoupdate -m 1 <merge>``,
+exits 0 and 1 accepted (``REVERT_ACCEPTED``); ``unmerged_paths`` the paths ``diff --name-only --diff-filter=U -z``
+lists, decoded with ``surrogateescape``; ``add`` is one ``add -- <paths>``; ``commit`` is ``commit --quiet -m
+<subject> -m <body>``, which runs the project's hooks, never ``--no-verify``, bounded by ``COMMIT_TIMEOUT_SECONDS``
+(``framework_update_issue.HOOKED_GIT_TIMEOUT_SECONDS``'s value, defined here because the engine does not import that
+script); ``restore_head`` is ``reset --hard --quiet <head> --``. None of them pushes, fetches or names a remote, and
+each carries the prefix. ``CacheGit`` reads the bare cache
+through ``-c core.hooksPath=<cache>/hooks-off --git-dir=<cache>``: ``read_blobs`` passes the
+``refs/tags/<tag>:<path>`` names to ``read_objects``, so they reach git on its standard input (AC-3.1).
 
 ``CacheGit.ensure`` makes the cache of one framework source, ``<git common dir>/framework-cache/<key>.git`` (``<key>``
 the first ``CACHE_KEY_DIGITS`` hexadecimal digits of the SHA-256 of the source as git is given it, so a cache answers
@@ -24,9 +38,10 @@ for the one source it was filled from; DL-013), with ``init --quiet --bare`` and
 missing, and keeps it when it is there (D8 "Cache"; AC-3.2). ``ensure_release`` fetches from
 the source only when ``rev-parse --verify --quiet refs/tags/<tag>^{commit}`` fails, with R2 §1's refspecs and no ``+``,
 bounded by ``FETCH_TIMEOUT_SECONDS`` (D8 "Fetch"; AC-3.3), then refuses a tag the cache still lacks and a tag whose
-commit ``refs/remotes/framework/main`` does not contain (D8 "Release check"; AC-4.2). ``FrameworkSource`` is the source
-as git is given it (D8 "Source refusals"): a URL as given, an existing directory as its ``file:`` URL; a fetch's
-``GitCallError`` carries none of its forms. ``list_tree`` reads ``ls-tree -r -z --full-tree`` (§ Git calls "Calls").
+commit ``refs/remotes/framework/main`` does not contain, which ``on_main`` asks ``is_ancestor`` (D8 "Release check";
+AC-4.2). ``FrameworkSource`` is the source as git is given it (D8 "Source refusals"): a URL as given, an existing
+directory as its ``file:`` URL; a fetch's ``GitCallError`` carries none of its forms. ``list_tree`` reads
+``ls-tree -r -z --full-tree`` (§ Git calls "Calls").
 
 Standard library only. The sibling scripts ``framework_settings`` and ``framework_update_check`` are imported by name
 from the directory the package sits in (design D9).
@@ -98,6 +113,50 @@ STEP_STATUS = step_name(arguments=STATUS_PORCELAIN)
 STEP_CAT_FILE = step_name(arguments=CAT_FILE_BATCH)
 STEP_MERGE_FILE = step_name(arguments=MERGE_FILE_ARGUMENTS)
 
+# --- The shared reads (issue #171, design D4 steps 4 and 5) ---------------------------------------------------------
+REV_PARSE_VERIFY: Tuple[str, ...] = ("rev-parse", "--verify", "--quiet")
+#: `rev-parse --verify --quiet`'s exit status for a revision that names no object: it exits non-zero without a message
+#: (git-scm.com git-rev-parse, `--quiet`), and that status is 1 (design D4 step 4).
+REV_PARSE_NO_COMMIT = 1
+#: A commit id as `rev-parse` prints it, SHA-1 or SHA-256.
+COMMIT_ID_RE = re.compile(pattern=r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+MESSAGE_NOT_COMMIT = "{step} printed {answer!r}, not a commit id"
+MERGE_BASE_IS_ANCESTOR: Tuple[str, ...] = ("merge-base", "--is-ancestor")
+#: `merge-base --is-ancestor`: 0 an ancestor, 1 not, any other status an error (git-scm.com git-merge-base), the
+#: values of `framework_update_issue.ANCESTOR_YES` and `ANCESTOR_NO` (design D8 "Release check").
+ANCESTOR_YES = 0
+ANCESTOR_NO = 1
+
+# --- The rollback's project calls (issue #171, design D4 steps 4 and 7 to 10) ---------------------------------------
+HEAD_REVISION = "HEAD"
+#: A commit's first and second parent (git-scm.com gitrevisions, `<rev>^<n>`).
+FIRST_PARENT = "^1"
+SECOND_PARENT = "^2"
+END_OF_OPTIONS = "--"
+#: `git revert` of a merge against its first parent, its changes left in the index and the working tree and no commit
+#: made (git-scm.com git-revert, `--no-commit`), no rerere resolution staged.
+REVERT_MERGE: Tuple[str, ...] = ("revert", "--no-commit", "--no-rerere-autoupdate", "-m", "1")
+#: The exits of `git revert` the verb reads on (design D4 step 7): 0 a clean revert, 1 one that left conflicts.
+REVERT_ACCEPTED: FrozenSet[int] = frozenset({0, 1})
+UNMERGED_PATHS: Tuple[str, ...] = ("diff", "--name-only", "--diff-filter=U", "-z")
+#: The restore of D4: `HEAD`, the index and the working tree reset to the commit given after it, then `--`.
+RESET_HARD: Tuple[str, ...] = ("reset", "--hard", "--quiet")
+ADD_COMMAND = "add"
+COMMIT_QUIET: Tuple[str, ...] = ("commit", "--quiet")
+MESSAGE_OPTION = "-m"
+#: The bound on the rollback's one commit, which runs the project's hooks (never `--no-verify`): ten minutes, the
+#: value of `framework_update_issue.HOOKED_GIT_TIMEOUT_SECONDS`, which the engine does not import (design D4 step 9).
+COMMIT_TIMEOUT_SECONDS = 600
+STEP_UNMERGED = step_name(arguments=UNMERGED_PATHS)
+STEP_COMMIT = step_name(arguments=COMMIT_QUIET)
+
+
+def restore_arguments(*, head: str) -> Tuple[str, ...]:
+    """The rollback's restore after its revert began, the commit `head` in full: `reset --hard --quiet <head> --`
+    (issue #171, design D4)."""
+    return (*RESET_HARD, head, END_OF_OPTIONS)
+
+
 # --- The batch (git-scm.com git-cat-file, OUTPUT; design D9) --------------------------------------------------------
 TEXT_ENCODING = "utf-8"
 DECODE_ERRORS = "replace"
@@ -129,13 +188,7 @@ FETCH_REFSPECS: Tuple[str, ...] = ("refs/tags/v*:refs/tags/v*", f"refs/heads/mai
 #: The bound on the one fetch from the source, which may cross a network (§ Git calls "Process"): five minutes, the
 #: bound `framework_update_issue.WRAPPER_TIMEOUT_SECONDS` gives one network-bound wrapper call.
 FETCH_TIMEOUT_SECONDS = 300
-REV_PARSE_VERIFY: Tuple[str, ...] = ("rev-parse", "--verify", "--quiet")
 PEEL_TO_COMMIT = "^{commit}"
-MERGE_BASE_IS_ANCESTOR: Tuple[str, ...] = ("merge-base", "--is-ancestor")
-#: `merge-base --is-ancestor`: 0 an ancestor, 1 not, any other status an error (git-scm.com git-merge-base), the
-#: values of `framework_update_issue.ANCESTOR_YES` and `ANCESTOR_NO` (design D8 "Release check").
-ANCESTOR_YES = 0
-ANCESTOR_NO = 1
 #: What a `GitCallError` of the fetch holds where git's message named the source (§ Git calls "Process").
 SOURCE_PLACEHOLDER = "<source>"
 REFUSAL_SEPARATOR = "; "
@@ -261,6 +314,43 @@ class IsolatedGit:
             raise GitCallError(message=failure_message(step=step, result=result))
         return result.output
 
+    def read_objects(self, *, names: Sequence[str]) -> List[Optional[bytes]]:
+        """The contents of each object `names` names, by position, None for a name git does not find: one
+        `cat-file --batch` that reads the names from its standard input, never as arguments, its answers read by
+        `parse_batch` (issue #171, design D4 step 5; D9). No names start no process."""
+        if not names:
+            return []
+        output = self.check(step=STEP_CAT_FILE, arguments=CAT_FILE_BATCH, names=names)
+        return parse_batch(names=names, output=output)
+
+    def resolve_commit(self, *, revision: str) -> Optional[str]:
+        """The full commit id `rev-parse --verify --quiet <revision>` prints, None when it exits `REV_PARSE_NO_COMMIT`;
+        any other status but 0 raises `GitCallError`, and so does an answer `COMMIT_ID_RE` does not fully match
+        (`MESSAGE_NOT_COMMIT`) (issue #171, design D4 step 4)."""
+        arguments = (*REV_PARSE_VERIFY, revision)
+        step = step_name(arguments=arguments)
+        result = self.run(step=step, arguments=arguments)
+        if result.returncode == REV_PARSE_NO_COMMIT:
+            return None
+        if result.returncode != GIT_SUCCESS:
+            raise GitCallError(message=failure_message(step=step, result=result))
+        answer = result.output.decode(encoding=ASCII_ENCODING, errors=DECODE_ERRORS).strip()
+        if COMMIT_ID_RE.fullmatch(string=answer) is None:
+            raise GitCallError(message=MESSAGE_NOT_COMMIT.format(step=step, answer=answer))
+        return answer
+
+    def is_ancestor(self, *, ancestor: str, descendant: str) -> bool:
+        """`merge-base --is-ancestor <ancestor> <descendant>`: `ANCESTOR_YES` is True, `ANCESTOR_NO` False, and any
+        other status raises `GitCallError` (issue #171, design D4 step 4)."""
+        arguments = (*MERGE_BASE_IS_ANCESTOR, ancestor, descendant)
+        step = step_name(arguments=arguments)
+        result = self.run(step=step, arguments=arguments)
+        if result.returncode == ANCESTOR_YES:
+            return True
+        if result.returncode == ANCESTOR_NO:
+            return False
+        raise GitCallError(message=failure_message(step=step, result=result))
+
     def _started(
         self, *, argv: List[str], names: Optional[Sequence[str]], output: IO[bytes], errors: IO[bytes], timeout: int
     ) -> int:
@@ -338,6 +428,46 @@ class ProjectGit(IsolatedGit):
         if result.returncode in MERGE_CONFLICT_STATUSES:
             return None
         raise GitCallError(message=failure_message(step=STEP_MERGE_FILE, result=result))
+
+    def revert_merge(self, *, merge: str) -> None:
+        """`revert --no-commit --no-rerere-autoupdate -m 1 <merge>`, the commit `merge` given in full: a clean revert
+        (0) and one that left conflicts (1) return, and any other exit raises `GitCallError` (#171 design D4 step 7)."""
+        arguments = (*REVERT_MERGE, merge)
+        step = step_name(arguments=arguments)
+        result = self.run(step=step, arguments=arguments)
+        if result.returncode not in REVERT_ACCEPTED:
+            raise GitCallError(message=failure_message(step=step, result=result))
+
+    def unmerged_paths(self) -> List[str]:
+        """The paths `diff --name-only --diff-filter=U -z` lists, each once and sorted, each decoded from UTF-8 with
+        `surrogateescape`, so a name that is not UTF-8 keeps its bytes (#171 design D4 step 7)."""
+        output = self.check(step=STEP_UNMERGED, arguments=UNMERGED_PATHS)
+        names = {
+            record.decode(encoding=TEXT_ENCODING, errors=PATH_DECODE_ERRORS)
+            for record in output.split(sep=RECORD_END)
+            if record
+        }
+        return sorted(names)
+
+    def restore_head(self, *, head: str) -> None:
+        """`reset --hard --quiet <head> --` (`restore_arguments`): `HEAD`, the index and the working tree as the
+        commit `head` holds them, and `REVERT_HEAD` deleted (#171 design D4, the restore)."""
+        arguments = restore_arguments(head=head)
+        self.check(step=step_name(arguments=arguments), arguments=arguments)
+
+    def add(self, *, paths: Sequence[str]) -> None:
+        """`add -- <paths>`, one call for every path (#171 design D4 step 8)."""
+        arguments = (ADD_COMMAND, END_OF_OPTIONS, *paths)
+        self.check(step=step_name(arguments=arguments), arguments=arguments)
+
+    def commit(self, *, subject: str, body: str) -> None:
+        """`commit --quiet -m <subject> -m <body>`, the project's hooks run (never `--no-verify`), bounded by
+        `COMMIT_TIMEOUT_SECONDS` (#171 design D4 step 9). A refused hook raises `GitCallError` with its message."""
+        self.check(
+            step=STEP_COMMIT,
+            arguments=(*COMMIT_QUIET, MESSAGE_OPTION, subject, MESSAGE_OPTION, body),
+            timeout=COMMIT_TIMEOUT_SECONDS,
+        )
 
     def _one_line(self, *, step: str, arguments: Sequence[str]) -> str:
         return _answer_line(step=step, output=self.check(step=step, arguments=arguments))
@@ -480,16 +610,9 @@ class CacheGit(IsolatedGit):
             raise GitCallError(message=source.scrubbed(text=error.message)) from None
 
     def on_main(self, *, tag: str) -> bool:
-        """`merge-base --is-ancestor refs/tags/<tag>^{commit} refs/remotes/framework/main`: `ANCESTOR_YES` is True,
-        `ANCESTOR_NO` False, and any other status raises `GitCallError`."""
-        arguments = (*MERGE_BASE_IS_ANCESTOR, tag_commit(tag=tag), FRAMEWORK_MAIN)
-        step = step_name(arguments=arguments)
-        result = self.run(step=step, arguments=arguments)
-        if result.returncode == ANCESTOR_YES:
-            return True
-        if result.returncode == ANCESTOR_NO:
-            return False
-        raise GitCallError(message=failure_message(step=step, result=result))
+        """`is_ancestor` of `refs/tags/<tag>^{commit}` and `refs/remotes/framework/main`: `merge-base --is-ancestor`'s
+        `ANCESTOR_YES` is True, `ANCESTOR_NO` False, and any other status raises `GitCallError`."""
+        return self.is_ancestor(ancestor=tag_commit(tag=tag), descendant=FRAMEWORK_MAIN)
 
     def list_tree(self, *, tag: str) -> List[TreeEntry]:
         """The entries of `ls-tree -r -z --full-tree refs/tags/<tag>`, in git's order (§ Git calls "Calls")."""
@@ -498,12 +621,8 @@ class CacheGit(IsolatedGit):
 
     def read_blobs(self, *, tag: str, paths: Sequence[str]) -> List[Optional[bytes]]:
         """The contents of `refs/tags/<tag>:<path>` for each of `paths`, by position, None for a path the tag does not
-        hold: one `cat-file --batch` that reads the names from its standard input (AC-3.1)."""
-        names = [object_name(tag=tag, path=path) for path in paths]
-        if not names:
-            return []
-        output = self.check(step=STEP_CAT_FILE, arguments=CAT_FILE_BATCH, names=names)
-        return parse_batch(names=names, output=output)
+        hold: `read_objects` of those names, one `cat-file --batch` that reads them from its standard input (AC-3.1)."""
+        return self.read_objects(names=[object_name(tag=tag, path=path) for path in paths])
 
 
 # --- The batch's input and output (design D9) -----------------------------------------------------------------------

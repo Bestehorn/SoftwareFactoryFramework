@@ -1,0 +1,38 @@
+# Iteration 2, R-1 (AC-5.2): mutant w3-rollback-drops-holds, new_holds drops the lock's holds under --rollback
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..b3120b2 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -430,7 +430,7 @@ class UpdatePlan:
+     def new_holds(self) -> Tuple[str, ...]:
+         """The holds of the lock `apply` writes: `held_after` of the lock's holds, and for a rollback of the lock's
+         release tag too, against the target `tag`, the tags newer than it (#171 D5, D6; AC-3.2, AC-5.2)."""
+-        holds = [*self.lock.holds, self.lock.release_tag] if self.rollback else list(self.lock.holds)
++        holds = [self.lock.release_tag] if self.rollback else list(self.lock.holds)
+         return held_after(holds=holds, release=self.tag)
+ 
+     def new_lock(self) -> Lock:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_apply_rollback_keeps_newer_holds
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________________ test_apply_rollback_keeps_newer_holds ____________________
+src\payload\test\test_framework_installer_commands.py:2773: in test_apply_rollback_keeps_newer_holds
+    assert held == expected, f"the lock apply --rollback wrote holds {held!r}, not {expected!r} (AC-5.2, AC-3.2)"
+E   AssertionError: the lock apply --rollback wrote holds ['v2000.01.03'], not ['v2000.01.03', 'v2000.01.05'] (AC-5.2, AC-3.2)
+E   assert ['v2000.01.03'] == ['v2000.01.03', 'v2000.01.05']
+E     
+E     Right contains one more item: 'v2000.01.05'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_rollback_keeps_newer_holds
+====================== 1 failed, 46 deselected in 15.00s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

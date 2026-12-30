@@ -9,10 +9,18 @@ directory, a copy of ``src/hooks`` made as ``test_reinject.copy_hooks`` makes it
 host's ``agent-state/``. The Kiro scenario puts ``.kiro/FRAMEWORK_COMMIT`` and ``.kiro/hooks-bin`` in place of
 ``.claude/FRAMEWORK_COMMIT`` and ``.claude/hooks``.
 
+The update-steps project of scenario 9 (#171 design § Testing Strategy, End-to-end check) also commits, in that one
+commit, ``scripts/framework_update_issue.py`` copied from ``src/payload/scripts/``, a stub ``scripts/github_wrapper.py``
+that appends its arguments to ``wrapper-calls.txt`` beside the project and exits 1, and the installer lock
+``config/framework-lock.json`` on ``v2026.01.05``; a bare ``origin.git`` holds its ``main``. An update merge moves the
+marker and the lock to ``v2026.01.06``; ``git revert --no-commit -m 1`` of the merge, the lock's ``held_releases`` set
+to ``v2026.01.06`` and ``git commit`` roll it back, and ``main`` is pushed.
+
 The children: the check runs as ``sys.executable scripts/framework_update_check.py`` from the checkout, as the caller
-texts run it; the dispatcher runs as ``sys.executable <hooks dir>/hooks.py session-start`` (Kiro: ``kiro_hooks.py
-agentSpawn``) with a session-start payload on standard input and the checkout as its working directory, as
-``test_framework_follow_e2e.Machine`` runs it. Each row asserts the script's path is a file before it starts the
+texts run it, and the update step as ``sys.executable scripts/framework_update_issue.py file``; the dispatcher runs
+as ``sys.executable <hooks dir>/hooks.py session-start`` (Kiro: ``kiro_hooks.py agentSpawn``) with a session-start
+payload on standard input and the checkout as its working directory, as ``test_framework_follow_e2e.Machine`` runs
+it. Each row asserts the script's path is a file before it starts the
 child. Every child is bounded and runs with ``check=False``, its environment this process's without any ``GIT_``
 variable, ``CLAUDE_PROJECT_DIR``, ``KIRO_PROJECT_DIR`` and ``PYTHONPATH``; a child that overruns its bound fails the
 row on an assertion. The framework remote is a local path, so no row reaches the network. ``<common>`` is what
@@ -29,6 +37,7 @@ The scenarios and the criteria they carry (design § End-to-end check):
 6. ``test_a_failed_listing_writes_nothing``: AC-3.4, AC-1.5.
 7. ``test_a_linked_worktree_shares_the_record``: the shared git directory (requirements Glossary), AC-2.2, AC-5.1.
 8. ``test_kiro_host_prints_the_line``: AC-4.2, AC-5.1, design D10.
+9. ``test_a_reverted_merge_held_by_the_lock_files_no_issue``: #171 AC-1.1, AC-1.2, AC-2.1, UB-1, UB-7.
 
 The expected lines are this module's literals (design D6 and D7). Git is asserted on PATH, never skipped.
 
@@ -110,8 +119,36 @@ STATE_AVAILABLE = "available"
 STATE_HELD = "held"
 STATE_IN_PROGRESS = "in-progress"
 REASON_COOLDOWN = "cooldown"
+REASON_ROLLED_BACK = "rolled-back"
 ISSUE_NUMBER = 7
 JSON_INDENT = 2
+
+# --- The update step, its stub wrapper and the installer lock (#171 design § End-to-end check) ----------------------
+ISSUE_FILENAME = "framework_update_issue.py"
+ISSUE_SOURCE = SCRIPTS_SOURCE / ISSUE_FILENAME
+ISSUE_RELATIVE = Path(SCRIPTS_DIR_NAME) / ISSUE_FILENAME
+STEP_FILE = "file"
+WRAPPER_FILENAME = "github_wrapper.py"
+CALLS_FILENAME = "wrapper-calls.txt"
+#: The stub wrapper: it appends its arguments, one line per call, to `{calls}` and exits 1, so any forge call that the
+#: update step makes leaves a line in that file.
+STUB_WRAPPER = (
+    '"""A stand-in for the project\'s git wrapper: it appends its arguments to the calls file and exits 1."""\n'
+    "import sys\n"
+    "from pathlib import Path\n"
+    "\n"
+    'with Path({calls!r}).open(mode="a", encoding="utf-8") as calls:\n'
+    '    calls.write(" ".join(sys.argv[1:]) + "\\n")\n'
+    "sys.exit(1)\n"
+)
+INSTALLER_LOCK = Path("config") / "framework-lock.json"
+LOCK_FORMAT = 1
+FIELD_LOCK_FORMAT = "format"
+FIELD_RELEASE_TAG = "release_tag"
+FIELD_GROUPS = "groups"
+FIELD_FILES = "files"
+FIELD_LEFT_TO_MERGE = "left_to_merge"
+FIELD_HELD_RELEASES = "held_releases"
 
 # --- Tags -----------------------------------------------------------------------------------------------------------
 INSTALLED_TAG = "v2026.01.05"
@@ -133,6 +170,7 @@ EXIT_NOT_CONFIGURED = 14
 LINE_AVAILABLE = "available {tag}; installed {installed} ({source})"
 LINE_CURRENT = "current {tag} ({source})"
 LINE_COOLDOWN = "held {tag}: cooldown until {until} ({source})"
+LINE_ROLLED_BACK = "held {tag}: rolled-back ({source})"  # #171 AC-1.1
 LINE_IN_PROGRESS = "in-progress {tag}: issue #{issue} ({source})"
 LINE_BUSY = "busy: another check of this clone is running"
 LINE_OFF = "off: update.mode is off; nothing checked"
@@ -142,6 +180,11 @@ SOURCE_RECORDED = "recorded {stamp}"
 TRACEBACK = "Traceback"
 #: What git says when it refuses a `<transport>::` URL itself: the check refuses it before git runs (design D5).
 GIT_NOT_ALLOWED = "not allowed"
+
+# --- What the update step `file` prints and its exit statuses (#93 design D4; #171 AC-2.1) --------------------------
+EXIT_FILE_DONE = 0
+LINE_NOTHING_TO_FILE = "nothing to file"
+LINE_FILE_ROLLED_BACK = "held {tag}: rolled-back"
 
 # --- What session start prints (design D7) --------------------------------------------------------------------------
 UPDATE_HEAD = "FRAMEWORK UPDATE"
@@ -170,16 +213,28 @@ PUSH_ONE = ("push", "--quiet", ORIGIN)
 REMOTE_ADD = ("remote", "add", ORIGIN)
 WORKTREE_ADD = ("worktree", "add", "--detach")
 COMMON_DIR = ("rev-parse", "--git-common-dir")
+HEAD_COMMIT = ("rev-parse", "HEAD")
+PUSH_TRUNK = ("push", "--quiet", ORIGIN, TRUNK)
+CHECKOUT_NEW_BRANCH = ("checkout", "--quiet", "-b")
+CHECKOUT = ("checkout", "--quiet")
+MERGE_NO_FAST_FORWARD = ("merge", "--quiet", "--no-ff", "-m")
+REVERT_MAINLINE = ("revert", "--no-commit", "-m", "1")
+FIRST_PARENT = "{commit}^1"
 PUBLISHED_FILE = "RELEASE.txt"
 PUBLISHED_TEXT = "the framework\n"
 PUBLISHER_COMMIT = "Publish the framework"
 PROJECT_COMMIT = "Install the framework fixture"
 TAG_MESSAGE = "release {tag}"
+UPDATE_BRANCH = f"framework-update-{NEWER_TAG}"
+UPDATE_COMMIT = "Update the framework to {tag}"
+MERGE_COMMIT = "Merge {branch}"
+ROLLBACK_COMMIT = "Roll back the framework update to {tag}"
 
 # --- The fixture's directories --------------------------------------------------------------------------------------
 E2E_DIR_NAME = "e2e"
 FRAMEWORK_DIR_NAME = "framework.git"
 FRAMEWORK_AWAY_DIR_NAME = "framework-renamed-away.git"
+ORIGIN_DIR_NAME = "origin.git"
 PUBLISHER_DIR_NAME = "publisher"
 PROJECT_DIR_NAME = "project"
 LINKED_DIR_NAME = "linked"
@@ -275,6 +330,26 @@ def available_record() -> Dict[str, object]:
     return {FIELD_STATE: STATE_AVAILABLE, FIELD_TAG: NEWER_TAG, FIELD_INSTALLED: INSTALLED_TAG}
 
 
+def rolled_back_record() -> Dict[str, object]:
+    """The record of a tag the lock holds (#171 AC-1.2, AC-2.1)."""
+    return {FIELD_STATE: STATE_HELD, FIELD_TAG: NEWER_TAG, FIELD_REASON: REASON_ROLLED_BACK}
+
+
+def lock_text(*, tag: str, holds: Sequence[str] = ()) -> str:
+    """An installer lock on `tag` with no group and no file, as `framework_installer.lock.render_lock` renders it:
+    sorted keys, an indent of two, a closing LF, and `held_releases` only when it holds a release (#171 design D1)."""
+    document: Dict[str, object] = {
+        FIELD_LOCK_FORMAT: LOCK_FORMAT,
+        FIELD_RELEASE_TAG: tag,
+        FIELD_GROUPS: [],
+        FIELD_FILES: {},
+        FIELD_LEFT_TO_MERGE: [],
+    }
+    if holds:
+        document[FIELD_HELD_RELEASES] = list(holds)
+    return json.dumps(obj=document, sort_keys=True, indent=JSON_INDENT) + LINE_FEED
+
+
 # --- Files ----------------------------------------------------------------------------------------------------------
 
 
@@ -320,6 +395,13 @@ def assert_none_of_the_check_files(*, common: Path, after: str) -> None:
     assert not present, f"{after} writes none of the check's files, but {common} holds {present}"
 
 
+def assert_no_forge_call(*, calls: Path, after: str) -> None:
+    """The stub wrapper's calls file is absent or empty: no issue filed and no forge call (#171 design § End-to-end
+    check, step 4)."""
+    made = calls.read_text(encoding=TEXT_ENCODING) if calls.is_file() else NO_OUTPUT
+    assert made == NO_OUTPUT, f"{after} makes no forge call, but the stub wrapper ran with:\n{made}"
+
+
 # --- Children -------------------------------------------------------------------------------------------------------
 
 
@@ -360,10 +442,12 @@ def outcome(*, completed: subprocess.CompletedProcess[str]) -> str:
     )
 
 
-def assert_check(*, completed: subprocess.CompletedProcess[str], exit_status: int, line: str) -> None:
-    """The check exited `exit_status` and printed exactly the one line `line` (design D6)."""
-    assert completed.returncode == exit_status, f"the check exits {exit_status}; {outcome(completed=completed)}"
-    assert completed.stdout.splitlines() == [line], f"the check prints {line!r} alone; {outcome(completed=completed)}"
+def assert_check(
+    *, completed: subprocess.CompletedProcess[str], exit_status: int, line: str, what: str = "the check"
+) -> None:
+    """`what` (the check by default) exited `exit_status` and printed exactly the one line `line` (design D6)."""
+    assert completed.returncode == exit_status, f"{what} exits {exit_status}; {outcome(completed=completed)}"
+    assert completed.stdout.splitlines() == [line], f"{what} prints {line!r} alone; {outcome(completed=completed)}"
 
 
 def assert_check_failed(
@@ -444,6 +528,8 @@ class UpdateProject:
         self.publisher = root / PUBLISHER_DIR_NAME
         self.checkout = root / PROJECT_DIR_NAME
         self.no_hooks = root / NO_HOOKS_DIR_NAME
+        self.origin = root / ORIGIN_DIR_NAME
+        self.calls = root / CALLS_FILENAME
 
     def identity(self) -> List[str]:
         """Hooks off, a fixed user, no signing of a commit or a tag, no newline conversion, `main`."""
@@ -467,9 +553,12 @@ class UpdateProject:
         assert completed.returncode == GIT_SUCCESS, f"git {' '.join(args)} failed; {outcome(completed=completed)}"
         return completed.stdout
 
-    def build(self) -> UpdateProject:
+    def build(self, *, update_steps: bool = False) -> UpdateProject:
+        """The project's one commit; with `update_steps`, the update step, the stub wrapper and the installer lock on
+        the installed release in it too, and the bare `origin` holding its `main` (#171 design § End-to-end check)."""
         assert shutil.which(cmd=GIT_PROGRAM) is not None, GIT_MISSING
-        for source in (*SCRIPT_SOURCES, HOOKS_SOURCE / self.client.dispatcher, HOOKS_SOURCE / NOTICE_FILENAME):
+        script_sources = (*SCRIPT_SOURCES, ISSUE_SOURCE) if update_steps else SCRIPT_SOURCES
+        for source in (*script_sources, HOOKS_SOURCE / self.client.dispatcher, HOOKS_SOURCE / NOTICE_FILENAME):
             assert source.is_file(), MISSING_SOURCE.format(path=source)
         self.root.mkdir(parents=True)
         self.no_hooks.mkdir()
@@ -477,14 +566,21 @@ class UpdateProject:
         self.git(cwd=self.root, args=[*INIT, self.checkout.as_posix()])
         scripts = self.checkout / SCRIPTS_DIR_NAME
         scripts.mkdir()
-        for source in SCRIPT_SOURCES:
+        for source in script_sources:
             shutil.copyfile(src=str(source), dst=str(scripts / source.name))
         copy_hooks(destination=self.checkout / self.client.hooks_dir)
         write_text(path=self.checkout / GITIGNORE, text=f"{self.client.config_dir}/{AGENT_STATE}/{LINE_FEED}")
         self.write_marker(checkout=self.checkout, tag=INSTALLED_TAG)
         self.write_settings(update={MEMBER_SOURCE_URL: self.framework.as_posix()})
+        if update_steps:
+            write_text(path=scripts / WRAPPER_FILENAME, text=STUB_WRAPPER.format(calls=self.calls.as_posix()))
+            self.write_lock(tag=INSTALLED_TAG)
         self.git(cwd=self.checkout, args=ADD_ALL)
         self.git(cwd=self.checkout, args=[*COMMIT, PROJECT_COMMIT])
+        if update_steps:
+            self.git(cwd=self.root, args=[*INIT_BARE, self.origin.as_posix()])
+            self.git(cwd=self.checkout, args=[*REMOTE_ADD, self.origin.as_posix()])
+            self.git(cwd=self.checkout, args=PUSH_TRUNK)
         return self
 
     def publish(self) -> None:
@@ -513,16 +609,49 @@ class UpdateProject:
         """The project's `config/framework.json`, `update` as its `update` object (the other keys at their default)."""
         write_text(path=self.checkout / PROJECT_SETTINGS, text=json_text(document={NAMESPACE_UPDATE: {**update}}))
 
+    def write_lock(self, *, tag: str, holds: Sequence[str] = ()) -> None:
+        """The project's installer lock on `tag`, holding `holds` (#171 design D1)."""
+        write_text(path=self.checkout / INSTALLER_LOCK, text=lock_text(tag=tag, holds=holds))
+
+    def merge_update(self) -> str:
+        """An update merge on `main`: a branch whose one commit moves the marker and the lock to the newer release,
+        merged with `--no-ff`. The merge's commit name."""
+        self.git(cwd=self.checkout, args=[*CHECKOUT_NEW_BRANCH, UPDATE_BRANCH])
+        self.write_marker(checkout=self.checkout, tag=NEWER_TAG)
+        self.write_lock(tag=NEWER_TAG)
+        self.git(cwd=self.checkout, args=ADD_ALL)
+        self.git(cwd=self.checkout, args=[*COMMIT, UPDATE_COMMIT.format(tag=NEWER_TAG)])
+        self.git(cwd=self.checkout, args=[*CHECKOUT, TRUNK])
+        message = MERGE_COMMIT.format(branch=UPDATE_BRANCH)
+        self.git(cwd=self.checkout, args=[*MERGE_NO_FAST_FORWARD, message, UPDATE_BRANCH])
+        return self.git(cwd=self.checkout, args=HEAD_COMMIT).strip()
+
+    def roll_back(self, *, merge: str) -> None:
+        """`git revert --no-commit -m 1 <merge>`, which gives back the installed release's marker and lock, the lock's
+        `held_releases` set to the newer release, `git commit`, and `main` pushed (#171 design § End-to-end check)."""
+        self.git(cwd=self.checkout, args=[*REVERT_MAINLINE, merge])
+        expected = {
+            INSTALLER_LOCK: lock_text(tag=INSTALLED_TAG),
+            Path(self.client.config_dir) / MARKER_FILENAME: marker_line(tag=INSTALLED_TAG),
+        }
+        reverted = {relative: (self.checkout / relative).read_text(encoding=TEXT_ENCODING) for relative in expected}
+        assert reverted == expected, f"the revert gives back the installed release's lock and marker: {reverted}"
+        self.write_lock(tag=INSTALLED_TAG, holds=(NEWER_TAG,))
+        self.git(cwd=self.checkout, args=ADD_ALL)
+        self.git(cwd=self.checkout, args=[*COMMIT, ROLLBACK_COMMIT.format(tag=INSTALLED_TAG)])
+        self.git(cwd=self.checkout, args=PUSH_TRUNK)
+
     def common_of(self, *, checkout: Path) -> Path:
         """What `git rev-parse --git-common-dir` names for `checkout`, resolved; a relative answer is relative to
         `checkout`."""
         answer = self.git(cwd=checkout, args=COMMON_DIR).strip()
         return (checkout / answer).resolve()
 
-    def add_worktree(self) -> Path:
-        """A `git worktree add` checkout of the project's one commit."""
+    def add_worktree(self, *, commit: Optional[str] = None) -> Path:
+        """A detached `git worktree add` checkout of `commit`, the project's `HEAD` by default."""
         linked = self.root / LINKED_DIR_NAME
-        self.git(cwd=self.checkout, args=[*WORKTREE_ADD, linked.as_posix()])
+        revision = () if commit is None else (commit,)
+        self.git(cwd=self.checkout, args=[*WORKTREE_ADD, linked.as_posix(), *revision])
         return linked
 
     def check(
@@ -532,6 +661,12 @@ class UpdateProject:
         where = checkout or self.checkout
         assert (where / CHECK_RELATIVE).is_file(), MISSING_SOURCE.format(path=where / CHECK_RELATIVE)
         return run_bounded(argv=[sys.executable, CHECK_RELATIVE.as_posix()], cwd=where, timeout_seconds=timeout_seconds)
+
+    def file_step(self, *, checkout: Optional[Path] = None) -> subprocess.CompletedProcess[str]:
+        """`sys.executable scripts/framework_update_issue.py file` from `checkout` (the project by default)."""
+        where = checkout or self.checkout
+        assert (where / ISSUE_RELATIVE).is_file(), MISSING_SOURCE.format(path=where / ISSUE_RELATIVE)
+        return run_bounded(argv=[sys.executable, ISSUE_RELATIVE.as_posix(), STEP_FILE], cwd=where)
 
     def session_start(self, *, checkout: Optional[Path] = None) -> subprocess.CompletedProcess[str]:
         """The checkout's own session-start dispatcher as a child process, as the harness spawns it; it exits 0."""
@@ -554,8 +689,8 @@ class UpdateProject:
         return started
 
 
-def build_project(*, tmp_path: Path, client: Client = CLAUDE_CLIENT) -> UpdateProject:
-    return UpdateProject(root=tmp_path / E2E_DIR_NAME, client=client).build()
+def build_project(*, tmp_path: Path, client: Client = CLAUDE_CLIENT, update_steps: bool = False) -> UpdateProject:
+    return UpdateProject(root=tmp_path / E2E_DIR_NAME, client=client).build(update_steps=update_steps)
 
 
 # --- The scenarios --------------------------------------------------------------------------------------------------
@@ -666,6 +801,56 @@ def test_a_record_of_the_update_steps_is_kept(tmp_path: Path) -> None:
         phrases=(UPDATE_WAITING.format(tag=NEWER_TAG, issue=ISSUE_NUMBER), INFORMATION_ONLY),
         what="the session start",
     )
+
+
+def test_a_reverted_merge_held_by_the_lock_files_no_issue(tmp_path: Path) -> None:
+    """Scenario 9 (#171 AC-1.1, AC-1.2, AC-2.1, UB-1, UB-7; design § End-to-end check, steps 1 to 4): with the update
+    merge reverted and the lock holding its tag, the check exits 11 with `held <tag>: rolled-back (listed)` and records
+    the hold, and `file` has nothing to file; in a linked worktree at the merge's first parent, whose lock holds
+    nothing, the check lists `available`, and `file` there reads the hold in the trunk's lock, exits 11 with
+    `held <tag>: rolled-back` and records it. The stub wrapper never runs: no issue is filed, no forge call made."""
+    project = build_project(tmp_path=tmp_path, update_steps=True)
+    common = project.common_of(checkout=project.checkout)
+    merge = project.merge_update()
+    project.roll_back(merge=merge)
+    assert not (common / STAMP_FILENAME).exists(), "the row starts with no stamp, so the check lists"
+
+    held = project.check()
+    assert_check(
+        completed=held,
+        exit_status=EXIT_HELD,
+        line=LINE_ROLLED_BACK.format(tag=NEWER_TAG, source=SOURCE_LISTED),
+    )
+    record = result_record(common=common)
+    assert record == rolled_back_record(), f"the result file holds the rolled-back record (AC-1.2): {record}"
+    assert_no_forge_call(calls=project.calls, after="the check")
+    kept = (common / RESULT_FILENAME).read_bytes()
+
+    nothing = project.file_step()
+    assert_check(completed=nothing, exit_status=EXIT_FILE_DONE, line=LINE_NOTHING_TO_FILE, what="file")
+    assert (common / RESULT_FILENAME).read_bytes() == kept, "file with no available record writes nothing"
+    assert_no_forge_call(calls=project.calls, after="file on the held record")
+
+    linked = project.add_worktree(commit=FIRST_PARENT.format(commit=merge))
+    lock = (linked / INSTALLER_LOCK).read_text(encoding=TEXT_ENCODING)
+    assert lock == lock_text(tag=INSTALLED_TAG), f"the merge's first parent's lock holds no release: {lock}"
+    (common / STAMP_FILENAME).unlink()
+    listed = project.check(checkout=linked)
+    assert_check(completed=listed, exit_status=EXIT_AVAILABLE, line=available_line(source=SOURCE_LISTED))
+    record = result_record(common=common)
+    assert record == available_record(), f"a working tree whose lock holds nothing records available: {record}"
+    assert_no_forge_call(calls=project.calls, after="the check in the linked worktree")
+
+    filed = project.file_step(checkout=linked)
+    assert_check(
+        completed=filed,
+        exit_status=EXIT_HELD,
+        line=LINE_FILE_ROLLED_BACK.format(tag=NEWER_TAG),
+        what="file in the linked worktree",
+    )
+    record = result_record(common=common)
+    assert record == rolled_back_record(), f"file records the trunk's hold (AC-2.1): {record}"
+    assert_no_forge_call(calls=project.calls, after="file in the linked worktree")
 
 
 def test_off_and_not_configured_write_nothing(tmp_path: Path) -> None:

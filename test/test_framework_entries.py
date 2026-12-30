@@ -2,11 +2,12 @@
 "The formats", DL-024).
 
 ``framework_installer/structured.py`` recognises the framework's hook group of a ``.claude/settings.json`` copy as
-``hooks._is_dispatcher_entry`` does: its ``args`` hold the launcher, or its command and args hold the dispatcher's path
-in either separator. The engine imports nothing from ``src/hooks/``, so it keeps its own copies, ``structured.LAUNCHER``
-and ``structured.DISPATCHER_PATHS``, and this test pins each to ``hooks.LAUNCHER`` and ``hooks.DISPATCHER_PATHS`` of
-this checkout's ``src/hooks/hooks.py``: a launcher the hook runtime changes and the engine does not would make the
-union keep the framework's old group as a project entry and add the new one beside it (D4 "Alternatives").
+``hooks._is_dispatcher_entry`` does: its ``args`` hold the launcher or an earlier release's launcher, or its command
+and args hold the dispatcher's path in either separator. The engine imports nothing from ``src/hooks/``, so it keeps its
+own copies, ``structured.LAUNCHER``, ``structured.PREVIOUS_LAUNCHERS`` and ``structured.DISPATCHER_PATHS``, and this
+test pins each to ``hooks.LAUNCHER``, ``hooks.PREVIOUS_LAUNCHERS`` and ``hooks.DISPATCHER_PATHS`` of this checkout's
+``src/hooks/hooks.py``: a launcher the hook runtime changes and the engine does not would make the union keep the
+framework's old group as a project entry and add the new one beside it (D4 "Alternatives").
 
 The release's framework entries are its sources of those entries (issue #170, ``tasks.md`` task 2.3; AC-4.1; design D3
 "The shipped sources"): the three ``framework-entries`` templates under ``templates``. Each source equals what it is
@@ -33,7 +34,8 @@ and ``src/payload/``, and the hooks suite is installed into projects, where ``sr
 Rows:
 
 * ``test_dispatcher_recognition_is_the_hooks_one`` (AC-4.1, D4, DL-024): ``structured.LAUNCHER`` equals
-  ``hooks.LAUNCHER`` and ``structured.DISPATCHER_PATHS`` equals ``hooks.DISPATCHER_PATHS``.
+  ``hooks.LAUNCHER``, ``structured.PREVIOUS_LAUNCHERS`` equals ``hooks.PREVIOUS_LAUNCHERS`` and
+  ``structured.DISPATCHER_PATHS`` equals ``hooks.DISPATCHER_PATHS``.
 * ``test_settings_hooks_are_the_registration`` (AC-4.1, D3): the settings template's ``hooks`` member equals the
   ``hooks`` member of ``registration_block()``, whose ``PreToolUse`` matcher names every tool of the ``framework-paths``
   gate.
@@ -91,8 +93,9 @@ HOOK_MODULES = (HOOKS_MODULE, "hooklib")
 # --- The names compared (design D4 "The formats", DL-024) -----------------------------------------------------------
 STRUCTURED_MODULE = "structured"
 NAME_LAUNCHER = "LAUNCHER"
+NAME_PREVIOUS_LAUNCHERS = "PREVIOUS_LAUNCHERS"
 NAME_DISPATCHER_PATHS = "DISPATCHER_PATHS"
-RECOGNITION_NAMES = (NAME_LAUNCHER, NAME_DISPATCHER_PATHS)
+RECOGNITION_NAMES = (NAME_LAUNCHER, NAME_PREVIOUS_LAUNCHERS, NAME_DISPATCHER_PATHS)
 
 # --- The release's sources of the framework entries (design D3 "The shipped sources") ------------------------------
 ENTRIES_DIR = ROOT / "templates" / "framework-entries"
@@ -250,6 +253,9 @@ def test_dispatcher_recognition_is_the_hooks_one(hooks_module: ModuleType) -> No
         installer = fx.load_installer(monkeypatch=patch)
         structured = installer.module(name=STRUCTURED_MODULE, names=RECOGNITION_NAMES)
         assert structured.LAUNCHER == hooks_module.LAUNCHER, "structured.LAUNCHER is not hooks.LAUNCHER"
+        assert structured.PREVIOUS_LAUNCHERS == hooks_module.PREVIOUS_LAUNCHERS, (
+            "structured.PREVIOUS_LAUNCHERS is not hooks.PREVIOUS_LAUNCHERS"
+        )
         assert structured.DISPATCHER_PATHS == hooks_module.DISPATCHER_PATHS, (
             f"structured.DISPATCHER_PATHS is {structured.DISPATCHER_PATHS!r}, not {hooks_module.DISPATCHER_PATHS!r}"
         )

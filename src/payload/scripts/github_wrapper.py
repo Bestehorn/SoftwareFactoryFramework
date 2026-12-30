@@ -148,6 +148,10 @@ beside --body.
 
 Credentials: credentials/github-pat.txt (one-line PAT, gitignored).
 The owner/repo are auto-detected from .git/config — do NOT hardcode them.
+The framework root (issue #182): when the working directory's clone holds a root record (framework-root.json in its git
+common directory, read by scripts/framework_settings.py `framework_roots`), the credentials file, the delivery
+settings and scripts/merge_steward.py are the framework root's, named in full; .git/config and the steward's working
+directory stay the working directory's. A record that names no usable root exits 2, naming the record.
 
 This wrapper is the project's mandated entry point for all GitHub API
 operations (see .kiro/steering/use-git-wrapper-scripts.md). Direct use
@@ -192,7 +196,8 @@ from typing import List, Optional, Sequence, Tuple
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/github_wrapper.py`, the interpreter already put this directory first; loaded by path
     # (`importlib.util.spec_from_file_location`), it did not. Either way the package beside the script imports, and so
-    # does the settings accessor, scripts/framework_settings.py, which only the delivery verbs read (issue #91 D9).
+    # does the settings accessor, scripts/framework_settings.py: every verb reads it through `framework_roots`, once
+    # in `main` (issue #182 design D3, D7), and only the delivery verbs read a setting (issue #91 D9).
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import framework_settings
@@ -205,9 +210,15 @@ from github_api.commands._common import EPHEMERAL_REPOSITORY_PREFIX, TEST_MARKER
 from github_api.errors import GitHubAPIError
 from github_api.transport import Transport
 
-CREDENTIALS_FILE = Path("credentials") / "github-pat.txt"
+#: The directory the framework's files are read under (issue #182, design D7, D8): `Path()`, the working directory,
+#: until `main` binds the framework root `framework_settings.framework_roots` resolves (`_bind_framework_root`), so with
+#: no root record every path and every message is as before. `CREDENTIALS_FILE` and `STEWARD_SCRIPT` lie under it.
+FRAMEWORK_ROOT = Path()
+CREDENTIALS_RELATIVE = Path("credentials") / "github-pat.txt"
+CREDENTIALS_FILE = FRAMEWORK_ROOT / CREDENTIALS_RELATIVE
 PLACEHOLDER = "PASTE_YOUR_GITHUB_PAT_HERE"
 
+#: The target clone's own state: always the working directory's (issue #182, AC-2.2).
 GIT_CONFIG_FILE = Path(".git") / "config"
 ORIGIN_SECTION = 'remote "origin"'
 ORIGIN_URL_KEY = "url"
@@ -234,14 +245,15 @@ EXIT_API_ERROR = 1
 #: `ConnectionError`s, a cut-short or malformed answer is an `http.client.HTTPException`, a read timeout is
 #: `socket.timeout` (`TimeoutError` from Python 3.10). A handler's own file errors are other `OSError`s and stay out.
 UNANSWERED_REQUEST_ERRORS = (http.client.HTTPException, ConnectionError, socket.timeout)
-EXIT_REFUSED = 2  # a usage error (argparse's code), a credential, repository or delivery-setting refusal
+EXIT_REFUSED = 2  # a usage error (argparse's), a framework-root, credential, repository or delivery-setting refusal
 
 logger = logging.getLogger("github_wrapper")
 
 
 # The delivery verbs (`enqueue-pr`, `dequeue-pr`, `queue-status`) — a REFERENCE IMPLEMENTATION, wired as-is in
 # main(); test/test_wrapper_delivery.py (src/payload/test/test_wrapper_delivery.py) pins it.
-STEWARD_SCRIPT = Path("scripts") / "merge_steward.py"
+STEWARD_RELATIVE = Path("scripts") / "merge_steward.py"
+STEWARD_SCRIPT = FRAMEWORK_ROOT / STEWARD_RELATIVE
 DELIVERY_VERBS = {
     "enqueue-pr": "enqueue",
     "dequeue-pr": "dequeue",
@@ -267,16 +279,40 @@ METAVAR_PATH = "PATH"
 STEWARD_JSON = "--json"
 
 
+def _bind_framework_root() -> None:
+    """Resolve the working directory's framework root once (issue #182, design D3, D7) and read the framework's files
+    under it from then on: `FRAMEWORK_ROOT`, `CREDENTIALS_FILE` and `STEWARD_SCRIPT` are rebound, as
+    `merge_steward.configure_references` rebinds its pattern, and the delivery settings follow `FRAMEWORK_ROOT`
+    (`_settings_root`). `GIT_CONFIG_FILE` and the steward's working directory stay the working directory's. Not
+    configured, the root is `Path()` and every path is as before (design D8). A root record that names no usable root
+    raises `GitHubAPIError` with the accessor's message, which names the record and the path it holds."""
+    global FRAMEWORK_ROOT, CREDENTIALS_FILE, STEWARD_SCRIPT
+    try:
+        roots = framework_settings.framework_roots(start=Path.cwd(), default=Path())
+    except framework_settings.SettingsError as exc:
+        raise GitHubAPIError(message=str(exc)) from None
+    FRAMEWORK_ROOT = roots.framework
+    CREDENTIALS_FILE = FRAMEWORK_ROOT / CREDENTIALS_RELATIVE
+    STEWARD_SCRIPT = FRAMEWORK_ROOT / STEWARD_RELATIVE
+
+
+def _settings_root() -> Path:
+    """The root the settings accessor reads the delivery settings under: `FRAMEWORK_ROOT` anchored at the working
+    directory, so the working directory itself until `main` binds a framework root, which is absolute."""
+    return Path.cwd() / FRAMEWORK_ROOT
+
+
 def steward_delegate(verb: str, args: list[str], token: str, host: str) -> int:
     """Run the project's merge steward for one delivery verb and return its exit code (0 accepted, 4 refused
     with the reason printed, 1 host error, 2 usage). This wrapper's own token goes to the steward on STDIN —
     never in argv, a URL, an environment variable or a second credential file. The queue lives on ONE host, the
     setting `delivery.host` (unset: github), read through scripts/framework_settings.py: on any other — a host kept
     as a read-only archive or mirror — every delivery verb refuses, because no PR lands there. A settings error is
-    logged, naming the verb, and returns `EXIT_REFUSED`; the steward is not run."""
+    logged, naming the verb, and returns `EXIT_REFUSED`; the steward is not run. The settings and `STEWARD_SCRIPT`
+    are the framework root's (`_bind_framework_root`); the steward runs in the working directory, the target."""
     try:
         settings = framework_settings.read_settings(
-            root=Path.cwd(), namespaces=(framework_settings.NAMESPACE_DELIVERY,)
+            root=_settings_root(), namespaces=(framework_settings.NAMESPACE_DELIVERY,)
         )
     except framework_settings.SettingsError as exc:
         logger.error("%s: %s", verb, exc)
@@ -489,15 +525,17 @@ def _run_command(*, args: argparse.Namespace, token: str, owner: str, repo: str)
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run one subcommand and return its exit code; `argv` `None` reads `sys.argv[1:]`.
 
-    The output streams become UTF-8 before anything is parsed (`_parse`). The token (`_load_token`) and the
-    repository (`_detect_repo`) are then read, a refusal of either logged and exiting 2. While the test marker
-    (`-X sff_test_marker`) is set, an origin that names no `sff-test-*` repository is refused the same way
-    (`_refuse_unless_ephemeral`), before the steward or any handler runs, so nothing is sent. A delivery verb returns
-    `steward_delegate`'s code; any other subcommand runs its handler (`_run_command`).
+    The output streams become UTF-8 before anything is parsed (`_parse`). The framework root is then resolved once
+    (`_bind_framework_root`, issue #182), and the token (`_load_token`) and the repository (`_detect_repo`) are read,
+    a refusal of any of them logged and exiting 2. While the test marker (`-X sff_test_marker`) is set, an origin that
+    names no `sff-test-*` repository is refused the same way (`_refuse_unless_ephemeral`), before the steward or any
+    handler runs, so nothing is sent. A delivery verb returns `steward_delegate`'s code; any other subcommand runs its
+    handler (`_run_command`).
     """
     _force_utf8_output()
     args, steward_args = _parse(arguments=list(sys.argv[1:] if argv is None else argv))
     try:
+        _bind_framework_root()
         token = _load_token()
         owner, repo = _detect_repo()
         _refuse_unless_ephemeral(owner=owner, repo=repo)

@@ -1,0 +1,144 @@
+=== MUTANT F1 framework_stale_cached keys its cache on the project's marker (src/hooks/hooklib.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [24 items]
+
+..................FF....                                                 [100%]
+================================== FAILURES ===================================
+_ test_the_freshness_cache_is_keyed_on_the_root_s_release_marker[the-root-moves-to-a-new-release] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:697: in test_the_freshness_cache_is_keyed_on_the_root_s_release_marker
+    assert (second, checks) == (expected_tag, expected_checks), (
+E   AssertionError: the-root-moves-to-a-new-release: the second read answers v2026.01.02 after the checks ['v2026.01.02'], not v2026.03.02 after ['v2026.01.02', 'v2026.03.02']
+E   assert ('v2026.01.02...v2026.01.02']) == ('v2026.03.02...v2026.03.02'])
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mv2026.01.02[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mv2026.03.02[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_freshness_cache_is_keyed_on_the_root_s_release_marker[only-the-target-s-marker-moves] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:697: in test_the_freshness_cache_is_keyed_on_the_root_s_release_marker
+    assert (second, checks) == (expected_tag, expected_checks), (
+E   AssertionError: only-the-target-s-marker-moves: the second read answers v2026.01.02 after the checks ['v2026.01.02', 'v2026.01.02'], not v2026.01.02 after ['v2026.01.02']
+E   assert ('v2026.01.02...v2026.01.02']) == ('v2026.01.02...v2026.01.02'])
+E     
+E     At index 1 diff: [0m[[33m'[39;49;00m[33mv2026.01.02[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mv2026.01.02[39;49;00m[33m'[39;49;00m][90m[39;49;00m != [0m[[33m'[39;49;00m[33mv2026.01.02[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_freshness_cache_is_keyed_on_the_root_s_release_marker[the-root-moves-to-a-new-release]
+FAILED src\hooks\tests\test_framework_root.py::test_the_freshness_cache_is_keyed_on_the_root_s_release_marker[only-the-target-s-marker-moves]
+======================== 2 failed, 22 passed in 7.23s =========================
+
+=== MUTANT F2a gate_issue_loop takes the wrapper, interpreter and settings from the project (src/hooks/gate_issue_loop.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [24 items]
+
+....................FF..                                                 [100%]
+================================== FAILURES ===================================
+_ test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter[the-root-names-the-steward] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:739: in test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter
+    assert recorder.started == expected, (
+E   AssertionError: the-root-names-the-steward: the loop gate started [], not [StartedProcess(interpreter=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw0/test_the_loop_gate_checks_a_ha0/root/venv/Scripts/python.exe'), script=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw0/test_the_loop_gate_checks_a_ha0/root/scripts/github_wrapper.py'), arguments=('check-handoff', '182'), cwd=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw0/test_the_loop_gate_checks_a_ha0/target'))]; it said ''
+E   assert [] == [StartedProce...ha0/target'))]
+E     
+E     Right contains one more item: [0mStartedProcess(interpreter=WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw0/test...th([39;49;00m[33m'[39;49;00mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-[94m1501[39;49;00m/popen-gw0/test_the_loop_gate_checks_a_ha0/target[33m'[39;49;00m[33m))[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter[only-the-target-names-the-steward] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:739: in test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter
+    assert recorder.started == expected, (
+E   AssertionError: only-the-target-names-the-steward: the loop gate started [StartedProcess(interpreter=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw1/test_the_loop_gate_checks_a_ha0/target/venv/Scripts/python.exe'), script=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw1/test_the_loop_gate_checks_a_ha0/target/scripts/github_wrapper.py'), arguments=('check-handoff', '182'), cwd=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw1/test_the_loop_gate_checks_a_ha0/target'))], not []; it said ''
+E   assert [StartedProce...ha0/target'))] == []
+E     
+E     Left contains one more item: [0mStartedProcess(interpreter=WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1501/popen-gw1/test...th([39;49;00m[33m'[39;49;00mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-[94m1501[39;49;00m/popen-gw1/test_the_loop_gate_checks_a_ha0/target[33m'[39;49;00m[33m))[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter[the-root-names-the-steward]
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter[only-the-target-names-the-steward]
+======================== 2 failed, 22 passed in 7.53s =========================
+
+=== MUTANT F2b gate_issue_loop drops marker_dir=ctx.framework_root (src/hooks/gate_issue_loop.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [24 items]
+
+.......................F                                                 [100%]
+================================== FAILURES ===================================
+____ test_the_loop_gate_s_freshness_check_reads_the_root_s_release_marker _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:763: in test_the_loop_gate_s_freshness_check_reads_the_root_s_release_marker
+    assert decision.exit_code == EXIT_BLOCK and expected in decision.stderr, (
+E   AssertionError: the freshness refusal does not hold 'this checkout runs v2026.01.02.' after the checks read ['v2026.01.01']: exit 2, standard error 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.31; this checkout runs v2026.01.01.\nThe rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they\nare read from this checkout, which nobody has moved.\n\nThe checkout is strictly behind `refs/remotes/origin/main` and no path the fast-forward touches is modified, staged or untracked. Run:\n    git -C "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1502\\popen-gw1\\test_the_loop_gate_s_freshness0\\target" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main\nIt is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that stopped being true.\nThen read `.claude/hooks/REVISION_NOTICE.md`.\n\nThen create this file so this message does not repeat:\n    D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1502\\popen-gw1\\test_the_loop_gate_s_freshness0\\root\\.claude\\agent-state\\issue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n'
+E   assert (2 == 2 and 'this checkout runs v2026.01.02.' in 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.31; this checkout r...ssue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n')
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...sue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n').exit_code
+E    +  and   'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.31; this checkout r...ssue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...sue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n').stderr
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_s_freshness_check_reads_the_root_s_release_marker
+======================== 1 failed, 23 passed in 16.50s ========================
+
+=== MUTANT F4 hooklib.framework_root re-raises an unreadable record (src/hooks/hooklib.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [24 items]
+
+.......................F                                                 [100%]
+================================== FAILURES ===================================
+________________ test_an_unreadable_record_reads_as_no_record _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:796: in test_an_unreadable_record_reads_as_no_record
+    assert same_path(found=found, expected=world.target), (
+E   AssertionError: framework_root of a target whose record cannot be read gives PermissionError('the root record cannot be read: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1503\\popen-gw0\\test_an_unreadable_record_read0\\target\\.git\\framework-root.json'), not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1503\popen-gw0\test_an_unreadable_record_read0\target
+E   assert False
+E    +  where False = same_path(found=PermissionError('the root record cannot be read: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1503\\popen-gw0\\test_an_unreadable_record_read0\\target\\.git\\framework-root.json'), expected=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1503/popen-gw0/test_an_unreadable_record_read0/target'))
+E    +    where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1503/popen-gw0/test_an_unreadable_record_read0/target') = World(target=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1503/popen-gw0/test_an_unreadable...Data/Local/Temp/pytest-of-bestem/pytest-1503/popen-gw0/test_an_unreadable_record_read0/third'), now=1798572058.3281004).target
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_an_unreadable_record_reads_as_no_record
+======================== 1 failed, 23 passed in 7.52s =========================
+
+=== MUTANT F3 framework_settings.framework_roots lets the OSError escape (src/payload/scripts/framework_settings.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [120 items]
+
+........................................................................ [ 60%]
+.............................................F..                         [100%]
+================================== FAILURES ===================================
+_____ test_an_unreadable_root_record_is_a_framework_root_error_naming_it ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2416: in test_an_unreadable_root_record_is_a_framework_root_error_naming_it
+    assert isinstance(raised, accessor.FrameworkRootError), (
+E   AssertionError: an unreadable root record raised PermissionError ([Errno 13] the root record is refused by the test's read stand-in: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1504\\popen-gw1\\test_an_unreadable_root_record0\\target\\.git\\framework-root.json'), not FrameworkRootError
+E   assert False
+E    +  where False = isinstance(PermissionError(13, "the root record is refused by the test's read stand-in"), <class 'framework_settings_under_test_70.FrameworkRootError'>)
+E    +    where <class 'framework_settings_under_test_70.FrameworkRootError'> = <module 'framework_settings_under_test_70' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-182\\src\\payload\\scripts\\framework_settings.py'>.FrameworkRootError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_an_unreadable_root_record_is_a_framework_root_error_naming_it
+======================= 1 failed, 119 passed in 32.05s ========================
+
+=== 5 of 5 mutants killed

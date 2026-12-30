@@ -61,7 +61,8 @@ Rows:
 * ``test_project_hook_group_is_kept`` (AC-4.1): a group whose command is ``python tools/secret_hooks.py`` is a project
   entry, kept in place, also under an event whose dispatcher group ``own`` holds and the target dropped.
 * ``test_customised_framework_entry_is_left_to_merge`` (AC-4.2): a tailored ``## Always`` section, a dispatcher group
-  in an older launcher form (either separator) and two dispatcher groups for one event: ``changed since install``.
+  in an older launcher form (either separator), one that runs an earlier release's launcher
+  (``hooks.PREVIOUS_LAUNCHERS``) and two dispatcher groups for one event: ``changed since install``.
 * ``test_formatting_alone_is_no_change`` (AC-4.2): a re-indented and a compact settings copy, and CR LF copies of all
   three files, are unnamed, and their union equals the copy.
 * ``test_unparsable_copy_raises_entries_error`` (AC-4.2): a copy that is not UTF-8 (each path), a settings copy that is
@@ -218,6 +219,29 @@ EVENT_ARGUMENTS: Mapping[str, str] = MappingProxyType(
 #: `hooks.LAUNCHER`, written out: the program a framework group runs (design D4; DL-024 pins the engine's copy).
 LAUNCHER = (
     "import os,sys,runpy;"
+    "d=os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd();"
+    "g=os.path.join(d,'.git');"
+    "t=os.path.isfile(g) and open(g,'rb').read().decode('utf-8','replace').strip() or '';"
+    "g=g if os.path.isdir(g) else t.startswith('gitdir:') and os.path.join(d,t[7:].strip()) or '';"
+    "c=os.path.join(g,'commondir');"
+    "c=g and (os.path.isfile(c) and os.path.join(g,open(c,'rb').read().decode('utf-8','replace').strip()) or g);"
+    "f=c and os.path.join(c,'framework-root.json');"
+    "e=f and os.path.exists(f);"
+    "b=(e and os.path.isfile(f) and open(f,'rb').read().decode('latin-1') or '')"
+    ".replace(chr(13),'').replace(chr(10),'');"
+    "s=b.split(chr(34));"
+    "v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5"
+    " and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';"
+    "u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/')"
+    " and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);"
+    "e and not u and sys.exit('no usable framework root in '+f);"
+    "p=os.path.join(u and v or d,'.claude','hooks','hooks.py');"
+    "sys.argv=[p]+sys.argv[1:];"
+    "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')"
+)
+#: `hooks.PREVIOUS_LAUNCHERS[0]`, written out: an earlier release's launcher, whose group is still the framework's.
+PREVIOUS_LAUNCHER = (
+    "import os,sys,runpy;"
     "p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');"
     "sys.argv=[p]+sys.argv[1:];"
     "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')"
@@ -273,12 +297,15 @@ COMPACT_SEPARATORS = (",", ":")
 # --- Building the literal files -------------------------------------------------------------------------------------
 
 
-def dispatcher_group(*, event: str, matcher: Optional[str] = None, timeout: int = DISPATCHER_TIMEOUT) -> Dict[str, Any]:
-    """The group `hooks.py registration` prints for `event` (`hooks.registration_block`): the launcher in exec form."""
+def dispatcher_group(
+    *, event: str, matcher: Optional[str] = None, timeout: int = DISPATCHER_TIMEOUT, launcher: str = LAUNCHER
+) -> Dict[str, Any]:
+    """The group `hooks.py registration` prints for `event` (`hooks.registration_block`): the launcher in exec form;
+    with `launcher` an earlier release's, the group that release registered."""
     hook = {
         FIELD_TYPE: COMMAND_TYPE,
         FIELD_COMMAND: INTERPRETER,
-        FIELD_ARGS: [*INTERPRETER_FLAGS, PROGRAM_FLAG, LAUNCHER, EVENT_ARGUMENTS[event]],
+        FIELD_ARGS: [*INTERPRETER_FLAGS, PROGRAM_FLAG, launcher, EVENT_ARGUMENTS[event]],
         FIELD_TIMEOUT: timeout,
     }
     group: Dict[str, Any] = {FIELD_HOOKS: [hook]}
@@ -306,11 +333,12 @@ def project_group(*, command: str, matcher: Optional[str] = None) -> Dict[str, A
 
 
 def altered_groups(*, event: str) -> Tuple[Dict[str, Any], ...]:
-    """Dispatcher groups of `event` that differ from the framework's: both older forms, a longer timeout and a
-    matcher a project gate widened."""
+    """Dispatcher groups of `event` that differ from the framework's: both older forms, an earlier release's launcher,
+    a longer timeout and a matcher a project gate widened."""
     return (
         older_group(event=event, path=DISPATCHER_PATH_SLASH),
         older_group(event=event, path=DISPATCHER_PATH_BACKSLASH),
+        dispatcher_group(event=event, launcher=PREVIOUS_LAUNCHER),
         dispatcher_group(event=event, matcher=SHELL_MATCHER, timeout=LONGER_TIMEOUT),
         dispatcher_group(event=event, matcher=WIDENED_MATCHER),
     )
@@ -578,6 +606,17 @@ CUSTOMISED_COPIES: Mapping[str, Tuple[str, bytes]] = MappingProxyType(
                 }
             ),
         ),
+        "an earlier release's launcher": (
+            SETTINGS_PATH,
+            settings_with_hooks(
+                hooks={
+                    EVENT_PRE_TOOL_USE: [
+                        dispatcher_group(event=EVENT_PRE_TOOL_USE, matcher=SHELL_MATCHER, launcher=PREVIOUS_LAUNCHER)
+                    ],
+                    EVENT_STOP: [STOP_GROUP],
+                }
+            ),
+        ),
         "two dispatcher groups for one event": (
             SETTINGS_PATH,
             settings_with_hooks(
@@ -801,14 +840,14 @@ class FormatOracle(abc.ABC):
 
 
 def launches_dispatcher(*, hook: Any) -> bool:
-    """`hooks._is_dispatcher_entry`'s test for one hook: the launcher in `args`, or the dispatcher's path in either
-    separator in the command and args."""
+    """`hooks._is_dispatcher_entry`'s test for one hook: the launcher or an earlier release's launcher in `args`, or
+    the dispatcher's path in either separator in the command and args."""
     if not isinstance(hook, dict):
         return False
     raw_args = hook.get(FIELD_ARGS)
     args = raw_args if isinstance(raw_args, list) else []
     text = SPACE.join([str(hook.get(FIELD_COMMAND, "")), *(str(arg) for arg in args)])
-    return LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS)
+    return LAUNCHER in args or PREVIOUS_LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS)
 
 
 def runs_dispatcher(*, group: Any) -> bool:

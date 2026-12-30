@@ -1,0 +1,161 @@
+# Verifier mutants, wave 2 (prompts/setup-claude.txt, templates/README.md, docs/forLLMConsumption.md)
+# Worktree D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177, HEAD c9aea2d2fd1bc863e2c180690a1ca6c448143695
+# Every mutant was applied in place, run, then restored in the same shell call with
+#   git -C <worktree> checkout -- <mutated file(s)>
+# and `git status --porcelain` printed only "?? .claude/specs/issue-177-no-commit-install-question/evidence/ci-verdict.txt"
+# (a file another agent wrote during this run; never touched here).
+#
+# Command unless named: TEXTS = python scripts/run_tests.py --tb=no test/test_install_mode_texts.py   (40 items)
+# "S" = an oracle phrase still matches after the mutant; the clause's meaning is inverted.
+
+M2-01  AC-1.1, AC-1.2  question options swapped: no-commit first, committed (Recommended) second
+  FAILED test/test_install_mode_texts.py::test_rule_6_asks_the_install_mode_question
+  ======================== 1 failed, 39 passed in 8.06s =========================
+  KILLED
+
+M2-02  AC-1.1  "write nothing in the target's working tree or git directory until it is answered;" deleted
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  ======================== 1 failed, 39 passed in 10.69s ========================
+  KILLED
+
+M2-03  AC-1.1 (S)  "- `not-installed`: ask the question below" -> "- `not-installed`: never ask the question below"
+  ============================= 40 passed in 12.09s =============================
+  SURVIVED
+
+M2-04  AC-1.2  Rule 7 "both questions go in one message." -> "both questions go in separate messages."
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  ======================== 1 failed, 39 passed in 5.71s =========================
+  KILLED
+
+M2-05  AC-1.2 (S)  Rule 7 "both questions go in one message." -> "both questions never go in one message."
+  ============================== 40 passed in 5.53s ==============================
+  SURVIVED
+
+M2-06  AC-1.1, AC-1.2  three option lines added (question block six lines)  [--tb=line]
+  FAILED test/test_install_mode_texts.py::test_rule_6_asks_the_install_mode_question
+  E AssertionError: ... AC-1.2: the question block is 6 lines, at most 5 allowed
+                        AC-1.1, AC-1.2: the option lines offer ['committed (Recommended)', 'no-commit', 'skip', 'later', 'custom'], ...
+  ======================== 1 failed, 39 passed in 4.83s =========================
+  KILLED
+
+M2-07  AC-5.1  "root before any other write." -> "root after every other write."
+  FAILED test/test_install_mode_texts.py::test_rule_6_records_the_answer_first
+  ======================== 1 failed, 39 passed in 4.60s =========================
+  KILLED
+
+M2-08  AC-5.2  Install state line "install_mode.py get" -> "install_mode.py status"
+  FAILED test/test_install_mode_texts.py::test_rule_6_takes_the_state_from_the_script
+  ======================== 1 failed, 39 passed in 4.09s =========================
+  KILLED
+
+M2-09  AC-5.2, UB-2  "`committed` or `no-commit`: ask nothing and apply that mode." -> "... ask the question below again and apply the answer."
+  FAILED test/test_install_mode_texts.py::test_rule_6_takes_the_state_from_the_script
+  ======================== 1 failed, 39 passed in 4.44s =========================
+  KILLED
+
+M2-10  AC-1.1 (S)  Rule 7 "only the operator can write, outside the target's working tree and git directory" -> "... inside the target's working tree and git directory"
+  ============================= 40 passed in 4.58s ==============================
+  SURVIVED (the oracle's "outside" matches the same sentence's later "given a `dir` outside the target")
+
+M2-11  AC-1.1  Rule 6 "Only Rule 7's pin and export come first: ..." deleted
+  FAILED test/test_install_mode_texts.py::test_rule_6_puts_rule_7_first - Asser...
+  ======================== 1 failed, 39 passed in 5.07s =========================
+  KILLED
+
+M2-12  AC-2.3  Part 4 row "skipped: #180" -> "untracked only"
+  FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 4 pyproject.toml]
+  ======================== 1 failed, 39 passed in 4.48s =========================
+  KILLED
+
+M2-13  AC-2.3  Part 7 row deleted
+  FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 7 the CI jobs]
+  ======================== 1 failed, 39 passed in 4.40s =========================
+  KILLED
+
+M2-14  AC-2.3  Part 5.3 labels row "skipped: #183" -> "skipped: #999"
+  FAILED test/test_install_mode_texts.py::test_every_row_of_rule_8_takes_one_branch
+  FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 5.3 the update labels]
+  ======================== 2 failed, 38 passed in 4.88s =========================
+  KILLED
+
+M2-15  AC-2.3  untracked-only definition "... `install_mode.py exclude` before the file." -> "... after the file."
+  FAILED test/test_install_mode_texts.py::test_rule_8_defines_the_branches_and_the_entries
+  ======================== 1 failed, 39 passed in 4.27s =========================
+  KILLED
+
+M2-16  AC-2.3  hooks row -> "untracked only: merged into `.claude/settings.local.json`"
+  FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Parts 6.2, 12.2 the hooks block]
+  ======================== 1 failed, 39 passed in 4.34s =========================
+  KILLED
+
+M2-17  AC-2.4  item 16 "prints nothing" -> "prints the framework files"
+  FAILED test/test_install_mode_texts.py::test_part_11_item_16_checks_the_status
+  ======================== 1 failed, 39 passed in 4.69s =========================
+  KILLED
+
+M2-18  AC-2.4  Situation line "- Install mode: ..." deleted
+  FAILED test/test_install_mode_texts.py::test_the_situation_names_the_install_mode
+  ======================== 1 failed, 39 passed in 4.26s =========================
+  KILLED
+
+M2-19  AC-3.1  Part 8.1 row -> "untracked only: the root instructions merged into `CLAUDE.md`"
+  FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 8.1 CLAUDE.md]
+  ======================== 1 failed, 39 passed in 4.73s =========================
+  KILLED
+
+M2-20  AC-4.1  Part 11 marker row -> "untracked only: written to `.claude/FRAMEWORK_COMMIT` as in the committed install"
+  FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 the marker]
+  ======================== 1 failed, 39 passed in 4.30s =========================
+  KILLED
+
+M2-21  UB-1  Rule 8 "In the no-commit mode only, this rule governs" -> "In every install mode, this rule governs"
+  FAILED test/test_install_mode_texts.py::test_rule_8_is_the_no_commit_mode_only
+  ======================== 1 failed, 39 passed in 4.58s =========================
+  KILLED
+
+M2-22  UB-1  Part 5.3 "`src/payload/scripts/install_mode.py` to `scripts/install_mode.py` beside it" -> "nothing else beside it"
+  FAILED test/test_install_mode_texts.py::test_part_5_3_copies_the_script_beside_the_settings_accessor
+  ======================== 1 failed, 39 passed in 4.08s =========================
+  KILLED
+
+M2-23, M2-24  UB-1 (one run, two independent rows)  templates/README.md row "Always (" -> "No-commit installs only ("; map bullet "`test/e2e_installer/e2e_install_mode.py`" -> "`test/e2e_installer/`"
+  FAILED test/test_install_mode_texts.py::test_the_map_names_the_script - Asser...
+  FAILED test/test_install_mode_texts.py::test_the_templates_readme_ships_the_script_always
+  ======================== 2 failed, 38 passed in 4.71s =========================
+  KILLED (both)
+
+M2-25  UB-1  Shipped Python entry "`scripts/install_mode.py` (...)," deleted
+  FAILED test/test_install_mode_texts.py::test_the_shipped_python_list_names_the_script
+  ======================== 1 failed, 39 passed in 5.09s =========================
+  KILLED
+
+M2-26  UB-2  Rule 7 "The question is not asked when `config/framework.json` already sets `update.mode`." -> "The question is asked on every run."
+  python scripts/run_tests.py --tb=no test/test_install_mode_texts.py test/test_framework_update_check_texts.py   (58 items)
+  FAILED test/test_framework_update_check_texts.py::test_the_setup_prompts_ask_the_mode_once[prompts/setup-claude.txt Rule 7]
+  ======================== 1 failed, 57 passed in 4.47s =========================
+  KILLED
+
+M2-27  UB-1  Part 8.1 "Create or merge a root `CLAUDE.md`." -> "Create a root `CLAUDE.local.md`."
+  FAILED test/test_install_mode_texts.py::test_the_committed_install_keeps_its_wording[Part 8.1]
+  ======================== 1 failed, 39 passed in 4.21s =========================
+  KILLED
+
+M2-28  AC-1.1 (S)  "write nothing in the target's working tree or git directory until it is answered" -> "write nothing outside the target's ..."
+  ============================= 40 passed in 4.91s ==============================
+  SURVIVED
+
+M2-29  AC-1.2 (S)  Rule 6 "in one message with Rule 7's question" -> "never in one message ..." AND Rule 7 "both questions go in one message" -> "never go in one message"
+  ============================= 40 passed in 4.66s ==============================
+  SURVIVED
+
+M2-30  wave revert  the three files restored from refs/remotes/origin/main into the working tree:
+  git -C <worktree> restore --source=refs/remotes/origin/main --worktree -- prompts/setup-claude.txt templates/README.md docs/forLLMConsumption.md
+  38 FAILED rows (every row but test_the_committed_install_keeps_its_wording[Part 8.1] and [Part 12.2], which hold on the base by design)
+  ======================== 38 failed, 2 passed in 4.67s =========================
+  KILLED
+
+# Green after every restore:
+#   python scripts/run_tests.py test/test_install_mode_texts.py test/test_framework_update_check_texts.py test/test_release_install_instructions.py
+#   ============================= 134 passed in 4.97s =============================
+#
+# Totals: 30 mutants, 25 killed, 5 survived (M2-03, M2-05, M2-10, M2-28, M2-29).

@@ -113,6 +113,11 @@
       "tree": "shared"
     },
     {
+      "source": "src/payload/scripts/install_mode.py",
+      "target": "scripts/install_mode.py",
+      "tree": "shared"
+    },
+    {
       "source": "src/payload/scripts/framework_update_check.py",
       "target": "scripts/framework_update_check.py",
       "tree": "shared"

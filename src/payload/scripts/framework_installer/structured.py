@@ -6,8 +6,9 @@ in (D3 "Trees"):
 
 * ``SettingsEntriesFormat`` (``.claude/settings.json``, ``claude``). The copy is a JSON object. A permission entry is a
   string of a list under ``permissions``, identified as ``("permissions", <list name>, <rule>)``. A hook entry is a
-  group of an event under ``hooks``. The group that runs the dispatcher (its ``args`` hold ``LAUNCHER``, or its
-  command and args hold one of ``DISPATCHER_PATHS``, as ``hooks._is_dispatcher_entry`` recognises it) is
+  group of an event under ``hooks``. The group that runs the dispatcher (its ``args`` hold one of
+  ``KNOWN_LAUNCHERS``, ``LAUNCHER`` or an earlier release's, or its command and args hold one of
+  ``DISPATCHER_PATHS``, as ``hooks._is_dispatcher_entry`` recognises it) is
   ``("hooks", <Event>)`` whatever the form of its launch; any other group is ``("hooks", <Event>, <canonical JSON>)``.
   Every other member of the object, and every member of ``permissions`` that is not a list, is project text.
 * ``SectionFormat`` (``CLAUDE.md``, ``claude``). An entry is a level-2 section: a line that starts with ``## `` outside
@@ -35,9 +36,9 @@ than as exactly one entry equal to the target's (settings as parsed JSON, text w
 ``merge``, with the union as its ``content``, when the union differs from the copy (settings compared as parsed JSON,
 text with CR LF read as LF), and no category when it does not.
 
-``LAUNCHER`` and ``DISPATCHER_PATHS`` are the engine's copies of ``hooks.LAUNCHER`` and ``hooks.DISPATCHER_PATHS``: the
-engine imports nothing from ``src/hooks/``, and ``test/test_framework_entries.py`` pins the copies to the originals
-(DL-024).
+``LAUNCHER``, ``PREVIOUS_LAUNCHERS`` and ``DISPATCHER_PATHS`` are the engine's copies of ``hooks.LAUNCHER``,
+``hooks.PREVIOUS_LAUNCHERS`` and ``hooks.DISPATCHER_PATHS``: the engine imports nothing from ``src/hooks/``, and
+``test/test_framework_entries.py`` pins the copies to the originals (DL-024).
 
 Pure (design § Components): no process, no file. Standard library only.
 """
@@ -84,10 +85,36 @@ ARGUMENT_SEPARATOR = " "
 #: `hooks.LAUNCHER`: the program a registered framework hook group runs.
 LAUNCHER = (
     "import os,sys,runpy;"
-    "p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');"
+    "d=os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd();"
+    "g=os.path.join(d,'.git');"
+    "t=os.path.isfile(g) and open(g,'rb').read().decode('utf-8','replace').strip() or '';"
+    "g=g if os.path.isdir(g) else t.startswith('gitdir:') and os.path.join(d,t[7:].strip()) or '';"
+    "c=os.path.join(g,'commondir');"
+    "c=g and (os.path.isfile(c) and os.path.join(g,open(c,'rb').read().decode('utf-8','replace').strip()) or g);"
+    "f=c and os.path.join(c,'framework-root.json');"
+    "e=f and os.path.exists(f);"
+    "b=(e and os.path.isfile(f) and open(f,'rb').read().decode('latin-1') or '')"
+    ".replace(chr(13),'').replace(chr(10),'');"
+    "s=b.split(chr(34));"
+    "v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5"
+    " and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';"
+    "u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/')"
+    " and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);"
+    "e and not u and sys.exit('no usable framework root in '+f);"
+    "p=os.path.join(u and v or d,'.claude','hooks','hooks.py');"
     "sys.argv=[p]+sys.argv[1:];"
     "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')"
 )
+#: `hooks.PREVIOUS_LAUNCHERS`: the launcher text of every earlier release, newest first; a group that runs one is
+#: still the framework's group, as the hook runtime counts it.
+PREVIOUS_LAUNCHERS = (
+    "import os,sys,runpy;"
+    "p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');"
+    "sys.argv=[p]+sys.argv[1:];"
+    "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+)
+#: `hooks.KNOWN_LAUNCHERS`: every launcher text a framework group may hold.
+KNOWN_LAUNCHERS = (LAUNCHER, *PREVIOUS_LAUNCHERS)
 #: `hooks.DISPATCHER_PATHS`: the dispatcher's path in an older command form, in either separator.
 DISPATCHER_PATHS = (".claude/hooks/hooks.py", ".claude\\hooks\\hooks.py")
 
@@ -203,10 +230,11 @@ def _hook_launches(*, group: Any) -> List[Tuple[List[Any], str]]:
 
 
 def runs_dispatcher(*, group: Any) -> bool:
-    """A hook group that runs the dispatcher, as `hooks._is_dispatcher_entry` recognises one: the launcher in a hook's
-    `args`, or the dispatcher's path in either separator in its command and args."""
+    """A hook group that runs the dispatcher, as `hooks._is_dispatcher_entry` recognises one: the launcher or a
+    previous launcher in a hook's `args`, or the dispatcher's path in either separator in its command and args."""
     return any(
-        LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+        any(launcher in args for launcher in KNOWN_LAUNCHERS) or any(path in text for path in DISPATCHER_PATHS)
+        for args, text in _hook_launches(group=group)
     )
 
 

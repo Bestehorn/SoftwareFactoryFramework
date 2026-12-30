@@ -108,6 +108,42 @@ The rows of issue #170:
   ``RefusedError``, whose details are one problem line naming the case's texts. With the rule's check dropped, the
   changed lock breaks no rule, so ``read_lock`` reads it.
 
+Issue #171 (``tasks.md`` task 2.1; AC-5.2, UB-5; design D1, D2 and D6) adds the lock's holds. What its rows read:
+
+* ``FIELD_HELD_RELEASES``: the lock JSON's member ``held_releases``, the check's own constant (D2).
+* ``Lock.holds``: the release tags the lock holds, any collection of ``str``; a ``Lock`` built without it holds none
+  (D1). Each row asserts the field (``dataclasses.fields``) before it builds a ``Lock`` with it, so it fails on that
+  assertion before the change.
+* ``render_lock`` writes ``held_releases`` beside the five members, sorted by ``release_tag_key``, each tag once, and
+  only when ``holds`` is not empty; it refuses with an ``InstallerError`` a hold that the check's guarded reading of a
+  tag refuses: no string, a string ``release_tag_key`` refuses, or one it raises ``ValueError`` on (D1, D2).
+* ``read_lock`` reads the member into ``holds``: no member and ``[]`` are no hold, and a member that is not a list of
+  release tags is refused with an ``InstallerError`` that is not a ``NoLockError``. ``read_lock_listing`` does not read
+  it (D1).
+* ``held_after(*, holds, release)``: the tags of ``holds`` newer than ``release`` by ``release_tag_key``, each once and
+  sorted (D6).
+
+Rows of #171:
+
+* ``test_render_lock_writes_holds_sorted_once_and_only_when_held`` (D1, UB-5): holds out of order, two of them twice,
+  render as the test's own JSON with ``held_releases`` in tag order, which is not their text order; empty holds and a
+  lock built without them render today's bytes.
+* ``test_render_lock_refuses_a_hold_the_check_refuses`` (D1, D2): one valid hold renders; that hold beside each entry
+  the guarded reading refuses is refused.
+* ``test_read_lock_reads_holds_and_refuses_a_member_not_a_list_of_tags`` (D1): no member, ``[]`` and a list of tags are
+  read; each member that is no list, and each list holding a refused entry, is refused; ``read_lock_listing`` reads
+  each refused pair.
+* ``test_held_after`` (AC-5.2, D6): the tags kept, in order, for holds with older, equal, newer and repeated tags.
+* ``test_lock_with_holds_keeps_format_and_checksums`` (UB-5): ``format`` 1, the five members and ``held_releases``,
+  the checksum file of the lock without holds, and ``read_lock`` reading everything back.
+
+The row of the two together (#170 D1 and D9 ``own``, #171 D1):
+
+* ``test_lock_with_class_records_and_holds_round_trips``: ``base_record`` holding holds out of order renders the
+  test's own JSON, the four records beside ``held_releases`` in tag order, and the checksum file of the same lock
+  without either; ``read_lock`` and ``lock_from_bytes`` each read every record and the holds back; ``own PATH --reason
+  TEXT`` keeps the holds and the other records, gives the path ``project`` and the reason, and leaves the checksum file.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_lock.py`` (pure: no git, no network).
 """
 
@@ -123,10 +159,10 @@ import logging
 import re
 import string
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Collection, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -1716,3 +1752,400 @@ def test_read_lock_refuses_each_rule(tmp_path: Path, case_name: str) -> None:
     assert len(problems) == 1, f"the {case_name} lock does not break exactly one rule: {list(problems)}"
     unnamed = [needle for needle in case.needles if not names_needle(text=problems[0], needle=needle)]
     assert unnamed == [], f"read_lock's refusal of the {case_name} lock does not name {unnamed}: {problems[0]}"
+
+
+# --- #171: the holds the lock records (design D1, D2 and D6) --------------------------------------------------------
+NAME_FIELD_HELD_RELEASES = "FIELD_HELD_RELEASES"
+NAME_HELD_AFTER = "held_after"
+NAME_READ_LOCK_LISTING = "read_lock_listing"
+#: The field `Lock` gains (D1); `assert_lock_takes_holds` asserts it before a row builds a `Lock` with it.
+LOCK_FIELD_HOLDS = "holds"
+JSON_HELD_RELEASES = "held_releases"
+LOCK_MEMBERS_WITH_HOLDS = LOCK_MEMBERS | {JSON_HELD_RELEASES}
+#: Older than every fixture release.
+ANCIENT_TAG = "v2000.01.01"
+COUNTER_NINE_TAG = f"{fx.NEWER_TAG}.9"
+COUNTER_TEN_TAG = f"{fx.NEWER_TAG}.10"
+#: Holds in the order `release_tag_key` gives them, which is not their text order: as text, `COUNTER_TEN_TAG` sorts
+#: before `COUNTER_NINE_TAG`.
+HOLDS_IN_TAG_ORDER: Tuple[str, ...] = (fx.NEWER_TAG, COUNTER_NINE_TAG, COUNTER_TEN_TAG, fx.SIDE_TAG)
+#: The same holds out of order, two of them twice.
+HOLDS_OUT_OF_ORDER: Tuple[str, ...] = (
+    fx.SIDE_TAG,
+    COUNTER_TEN_TAG,
+    fx.NEWER_TAG,
+    COUNTER_NINE_TAG,
+    fx.SIDE_TAG,
+    COUNTER_TEN_TAG,
+)
+LATEST_NAME = "latest"
+UNPADDED_TAG = "v2000.1.3"
+NO_CALENDAR_DATE_TAG = "v2000.02.30"
+#: A release tag after a space: `release_tag_key` matches the whole text, so it refuses it.
+SPACED_TAG = f" {fx.NEWER_TAG}"
+#: Digits `int` refuses with `ValueError`, past the interpreter's limit on the digits of an integer string, so
+#: `release_tag_key` raises on the tag whose counter they are; the guarded reading refuses that tag (design D2).
+COUNTER_PAST_THE_DIGIT_LIMIT = "1" * (sys.get_int_max_str_digits() + 1)
+TAG_PAST_THE_DIGIT_LIMIT = f"{fx.NEWER_TAG}.{COUNTER_PAST_THE_DIGIT_LIMIT}"
+#: Entries of a hold the check's guarded reading of a tag refuses (D1, D2), by case.
+REFUSED_HOLD_ENTRIES: Tuple[Tuple[str, object], ...] = (
+    ("a-number", 1),
+    ("null", None),
+    ("true", True),
+    ("a-list-of-the-tag", [fx.NEWER_TAG]),
+    ("an-object", {JSON_RELEASE_TAG: fx.NEWER_TAG}),
+    ("an-empty-string", ""),
+    ("latest", LATEST_NAME),
+    ("unpadded", UNPADDED_TAG),
+    ("no-calendar-date", NO_CALENDAR_DATE_TAG),
+    ("after-a-space", SPACED_TAG),
+    ("a-counter-past-the-digit-limit", TAG_PAST_THE_DIGIT_LIMIT),
+)
+#: `held_releases` members that are no list (D1), by case.
+NOT_A_LIST_MEMBERS: Tuple[Tuple[str, object], ...] = (
+    ("the-tag-as-a-string", fx.NEWER_TAG),
+    ("an-object-keyed-by-the-tag", {fx.NEWER_TAG: fx.NEWER_TAG}),
+    ("a-number", 1),
+    ("null", None),
+    ("true", True),
+)
+#: Empty holds, by case: each renders as the lock built without holds does (D1, UB-5).
+EMPTY_HOLDS: Tuple[Tuple[str, Collection[str]], ...] = (
+    ("an-empty-tuple", ()),
+    ("an-empty-list", []),
+    ("an-empty-frozenset", frozenset()),
+)
+#: `held_after(holds, release)` (D6), by case: the holds, the release, and the tags it keeps, in order.
+HELD_AFTER_CASES: Tuple[Tuple[str, Collection[str], str, Tuple[str, ...]], ...] = (
+    (
+        "newer-kept-each-once-in-tag-order",
+        (*HOLDS_OUT_OF_ORDER, fx.OLDER_TAG, ANCIENT_TAG),
+        fx.OLDER_TAG,
+        HOLDS_IN_TAG_ORDER,
+    ),
+    ("the-release-itself-dropped", (fx.NEWER_TAG, COUNTER_NINE_TAG), fx.NEWER_TAG, (COUNTER_NINE_TAG,)),
+    (
+        "a-release-with-a-counter",
+        (fx.NEWER_TAG, COUNTER_TEN_TAG, COUNTER_NINE_TAG),
+        COUNTER_NINE_TAG,
+        (COUNTER_TEN_TAG,),
+    ),
+    ("every-hold-older", (ANCIENT_TAG, fx.OLDER_TAG, fx.NEWER_TAG), fx.SIDE_TAG, ()),
+    ("no-hold", (), fx.NEWER_TAG, ()),
+    (
+        "a-set-of-holds",
+        frozenset(HOLDS_IN_TAG_ORDER),
+        fx.NEWER_TAG,
+        (COUNTER_NINE_TAG, COUNTER_TEN_TAG, fx.SIDE_TAG),
+    ),
+)
+
+
+def assert_lock_takes_holds(*, lock_module: ModuleType) -> None:
+    """`Lock` has the field #171 adds, so a row that builds a `Lock` with it fails here, on an assertion, before the
+    change (the `tasks.md` preamble)."""
+    names = [field.name for field in fields(class_or_instance=lock_module.Lock)]
+    assert LOCK_FIELD_HOLDS in names, f"Lock has no field {LOCK_FIELD_HOLDS} (#171 design D1); its fields are {names}"
+
+
+def assert_counter_past_the_digit_limit() -> None:
+    """The premise of the digit-limit case: `int` raises `ValueError` on the counter of `TAG_PAST_THE_DIGIT_LIMIT`."""
+    with pytest.raises(expected_exception=ValueError):
+        int(COUNTER_PAST_THE_DIGIT_LIMIT)
+
+
+def held_lock(*, literal: LockLiteral, lock_module: ModuleType, holds: Collection[object]) -> Any:
+    """`literal` as the engine's `Lock`, holding `holds`."""
+    built = literal.build(lock_module=lock_module)
+    return lock_module.Lock(
+        release_tag=built.release_tag,
+        groups=built.groups,
+        files=built.files,
+        digests=built.digests,
+        left_to_merge=built.left_to_merge,
+        holds=holds,
+    )
+
+
+def held_document(*, literal: LockLiteral, member: object) -> Dict[str, Any]:
+    """`literal`'s lock JSON members, with `held_releases` set to `member`."""
+    return with_member(document=literal.document(), name=JSON_HELD_RELEASES, value=member)
+
+
+def render_outcome(*, lock_module: ModuleType, errors: ModuleType, lock: Any) -> str:
+    """`REFUSED` when `render_lock` raises an `InstallerError` for `lock`, `ACCEPTED` when it renders it, else what it
+    raised."""
+    try:
+        lock_module.render_lock(lock=lock)
+    except errors.InstallerError:
+        return REFUSED
+    except Exception as error:
+        return RAISED.format(name=type(error).__name__, error=error)
+    return ACCEPTED
+
+
+def listing_outcome(*, lock_module: ModuleType, root: Path) -> object:
+    """What `read_lock_listing` reads in `root`, or what it raised."""
+    try:
+        return lock_module.read_lock_listing(root=root)
+    except Exception as error:
+        return RAISED.format(name=type(error).__name__, error=error)
+
+
+# --- #171 D1, UB-5: render_lock writes the holds --------------------------------------------------------------------
+
+
+def test_render_lock_writes_holds_sorted_once_and_only_when_held() -> None:
+    """#171 design D1, UB-5: `render_lock` writes `held_releases`, the lock's holds sorted by `release_tag_key` and
+    each tag once, in the JSON beside the five members; a lock whose holds are empty, and one built without them,
+    holds no hold and renders today's bytes, with no `held_releases` member."""
+    literal = fixture_literal()
+    assert list(HOLDS_IN_TAG_ORDER) != sorted(HOLDS_IN_TAG_ORDER), "the holds must order apart from their text"
+    assert len(set(HOLDS_OUT_OF_ORDER)) < len(HOLDS_OUT_OF_ORDER), "the holds must name a tag twice to test the once"
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_FIELD_HELD_RELEASES))
+        assert_lock_takes_holds(lock_module=lock_module)
+        member = lock_module.FIELD_HELD_RELEASES
+        built = literal.build(lock_module=lock_module)
+        default_holds = list(built.holds)
+        unheld = dict(lock_module.render_lock(lock=built))
+        held = dict(
+            lock_module.render_lock(
+                lock=held_lock(literal=literal, lock_module=lock_module, holds=HOLDS_OUT_OF_ORDER),
+            )
+        )
+        empty = {
+            case: dict(lock_module.render_lock(lock=held_lock(literal=literal, lock_module=lock_module, holds=holds)))
+            for case, holds in EMPTY_HOLDS
+        }
+    assert member == JSON_HELD_RELEASES, f"the lock names its holds {member!r}, not {JSON_HELD_RELEASES!r}"
+    assert default_holds == [], f"a Lock built without holds holds {default_holds}"
+    checksums = checksum_file(digests=literal.digests())
+    expected_held = {
+        LOCK_CHECKSUM_PATH: checksums,
+        LOCK_JSON_PATH: lock_json(document=held_document(literal=literal, member=list(HOLDS_IN_TAG_ORDER))),
+    }
+    assert held == expected_held, f"render_lock gave {held!r}, not {expected_held!r}"
+    today = {LOCK_CHECKSUM_PATH: checksums, LOCK_JSON_PATH: lock_json(document=literal.document())}
+    assert unheld == today, f"a lock built without holds renders {unheld!r}, not {today!r}"
+    differing = {case: files for case, files in empty.items() if files != today}
+    assert differing == {}, f"a lock with empty holds does not render today's bytes {today!r}: {differing!r}"
+
+
+def test_render_lock_refuses_a_hold_the_check_refuses() -> None:
+    """#171 design D1, D2: `render_lock` refuses with an `InstallerError` a lock that holds, beside a valid hold, an
+    entry the check's guarded reading of a tag refuses (no string, a string `release_tag_key` refuses, or one it
+    raises `ValueError` on), so the engine never writes a lock `read_lock` would refuse; the valid hold renders."""
+    literal = fixture_literal()
+    assert_counter_past_the_digit_limit()
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR,))
+        assert_lock_takes_holds(lock_module=lock_module)
+        valid = render_outcome(
+            lock_module=lock_module,
+            errors=errors,
+            lock=held_lock(literal=literal, lock_module=lock_module, holds=(fx.NEWER_TAG,)),
+        )
+        refusals = {
+            case: render_outcome(
+                lock_module=lock_module,
+                errors=errors,
+                lock=held_lock(literal=literal, lock_module=lock_module, holds=(fx.NEWER_TAG, entry)),
+            )
+            for case, entry in REFUSED_HOLD_ENTRIES
+        }
+    assert valid == ACCEPTED, f"render_lock did not render a lock holding {fx.NEWER_TAG}: {valid}"
+    not_refused = {case: outcome for case, outcome in refusals.items() if outcome != REFUSED}
+    assert not_refused == {}, f"render_lock did not refuse these holds with an InstallerError: {not_refused}"
+
+
+# --- #171 D1: read_lock reads the holds -----------------------------------------------------------------------------
+
+
+def test_read_lock_reads_holds_and_refuses_a_member_not_a_list_of_tags(tmp_path: Path) -> None:
+    """#171 design D1: `read_lock` reads `held_releases` into `Lock.holds`, no member and `[]` being no hold. A member
+    that is no list, and a list holding an entry the check's guarded reading of a tag refuses, are refused with an
+    `InstallerError` that is not a `NoLockError` (#168 AC-10.2); `read_lock_listing` (`status`) does not read it."""
+    literal = fixture_literal()
+    assert_counter_past_the_digit_limit()
+    checksums = checksum_file(digests=literal.digests())
+    read_cases: Tuple[Tuple[str, Dict[str, Any], Tuple[str, ...]], ...] = (
+        ("no-member", literal.document(), ()),
+        ("an-empty-list", held_document(literal=literal, member=[]), ()),
+        ("holds", held_document(literal=literal, member=list(HOLDS_IN_TAG_ORDER)), HOLDS_IN_TAG_ORDER),
+    )
+    read_roots: Dict[str, Path] = {}
+    for case, document, _ in read_cases:
+        read_roots[case] = tmp_path / case
+        write_lock_files(root=read_roots[case], json_data=lock_json(document=document), checksum_data=checksums)
+    refused_members = (
+        *((f"entry-{case}", [fx.NEWER_TAG, entry]) for case, entry in REFUSED_HOLD_ENTRIES),
+        *((f"member-{case}", member) for case, member in NOT_A_LIST_MEMBERS),
+    )
+    refused_roots: Dict[str, Path] = {}
+    for case, member in refused_members:
+        refused_roots[case] = tmp_path / case
+        write_lock_files(
+            root=refused_roots[case],
+            json_data=lock_json(document=held_document(literal=literal, member=member)),
+            checksum_data=checksums,
+        )
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_READ_LOCK, NAME_READ_LOCK_LISTING))
+        errors = installer.module(name=ERRORS_MODULE, names=ERROR_NAMES)
+        assert_lock_takes_holds(lock_module=lock_module)
+        read = {case: sorted(lock_module.read_lock(root=root).holds) for case, root in read_roots.items()}
+        refusals = {
+            case: read_outcome(lock_module=lock_module, errors=errors, root=root)
+            for case, root in refused_roots.items()
+        }
+        listings = {case: listing_outcome(lock_module=lock_module, root=root) for case, root in refused_roots.items()}
+    expected_read = {case: sorted(holds) for case, _, holds in read_cases}
+    assert read == expected_read, f"read_lock read the holds {read}, not {expected_read}"
+    not_refused = {case: outcome for case, outcome in refusals.items() if outcome != REFUSED}
+    assert not_refused == {}, (
+        f"read_lock did not refuse these {JSON_HELD_RELEASES} members with an InstallerError other than NoLockError: "
+        f"{not_refused}"
+    )
+    listing = (literal.release_tag, sorted(literal.files))
+    not_listed = {case: outcome for case, outcome in listings.items() if outcome != listing}
+    assert not_listed == {}, f"read_lock_listing did not read {listing} beside these members: {not_listed}"
+
+
+# --- #171 AC-5.2, D6: the holds newer than a release ----------------------------------------------------------------
+
+
+def test_held_after() -> None:
+    """#171 AC-5.2, design D6: `held_after(holds, release)` gives exactly the tags of `holds` newer than `release` by
+    `release_tag_key`, each once and in that order; a tag equal to or older than `release` is left out."""
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_HELD_AFTER,))
+        found = {
+            case: list(lock_module.held_after(holds=holds, release=release))
+            for case, holds, release, _ in HELD_AFTER_CASES
+        }
+    expected = {case: list(kept) for case, _, _, kept in HELD_AFTER_CASES}
+    assert found == expected, f"held_after kept {found}, not {expected}"
+
+
+# --- #171 UB-5: a lock with holds keeps its format and its checksum file --------------------------------------------
+
+
+def test_lock_with_holds_keeps_format_and_checksums(tmp_path: Path) -> None:
+    """#171 UB-5, design D1: a lock with holds keeps `format` 1 and § Lock's five members beside `held_releases`; its
+    checksum file is the one the same lock without holds renders, one line per `files` key and none for a hold; and
+    `read_lock` reads its five attributes and its holds back."""
+    literal = fixture_literal()
+    root = tmp_path / PROJECT_DIR
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = installer.module(
+            name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_READ_LOCK, NAME_LOCK_FORMAT)
+        )
+        assert_lock_takes_holds(lock_module=lock_module)
+        lock_format = lock_module.LOCK_FORMAT
+        rendered = dict(
+            lock_module.render_lock(
+                lock=held_lock(literal=literal, lock_module=lock_module, holds=HOLDS_IN_TAG_ORDER),
+            )
+        )
+        unheld = dict(lock_module.render_lock(lock=literal.build(lock_module=lock_module)))
+        write_rendered(root=root, rendered=rendered)
+        read = lock_module.read_lock(root=root)
+        read_holds = sorted(read.holds)
+        attributes = read_back(lock=read)
+    document = json.loads(rendered[LOCK_JSON_PATH].decode(encoding=TEXT_ENCODING))
+    value = document.get(JSON_FORMAT)
+    assert (lock_format, type(value), value) == (KNOWN_FORMAT, int, KNOWN_FORMAT), (
+        f"a lock with holds records {JSON_FORMAT} {value!r}; the engine's format is {lock_format!r}"
+    )
+    members = sorted(document)
+    assert members == sorted(LOCK_MEMBERS_WITH_HOLDS), f"the lock JSON with holds holds the members {members}"
+    expected_checksums = checksum_file(digests=literal.digests())
+    assert rendered[LOCK_CHECKSUM_PATH] == expected_checksums, (
+        f"the checksum file of a lock with holds is {rendered[LOCK_CHECKSUM_PATH]!r}, not {expected_checksums!r}"
+    )
+    assert unheld[LOCK_CHECKSUM_PATH] == rendered[LOCK_CHECKSUM_PATH], (
+        "the checksum file of a lock with holds is not the one of the same lock without holds"
+    )
+    lines = rendered[LOCK_CHECKSUM_PATH].decode(encoding=TEXT_ENCODING).splitlines()
+    named = sorted(line.partition(DIGEST_SEPARATOR)[2] for line in lines)
+    assert named == sorted(document[JSON_FILES]), f"the checksum file names {named}, not the files keys"
+    expected = expected_read_back(literal=literal)
+    assert attributes == expected, f"read_lock read back {attributes}, not {expected}"
+    assert read_holds == sorted(HOLDS_IN_TAG_ORDER), f"read_lock read the holds {read_holds}"
+
+
+# --- #170 D1 with #171 D1: the class records and the holds in one lock -----------------------------------------------
+NAME_LOCK_FROM_BYTES = "lock_from_bytes"
+COMBINED_DIR = "class-records-and-holds"
+
+
+def held_class_record_lock(
+    *, record: ClassRecordLock, lock_module: ModuleType, overlays_module: ModuleType, holds: Collection[str]
+) -> Any:
+    """`record` as the engine's `Lock`, built by keyword with its nine fields and holding `holds`."""
+    built = record.build(lock_module=lock_module, overlays_module=overlays_module)
+    return lock_module.Lock(
+        release_tag=built.release_tag,
+        groups=built.groups,
+        files=built.files,
+        digests=built.digests,
+        left_to_merge=built.left_to_merge,
+        classes=built.classes,
+        reasons=built.reasons,
+        overlays=built.overlays,
+        framework_entries=built.framework_entries,
+        holds=holds,
+    )
+
+
+def test_lock_with_class_records_and_holds_round_trips(tmp_path: Path) -> None:
+    """#170 D1 and #171 D1 together: a lock with the four class records and holds out of order renders the test's own
+    JSON, the records beside `held_releases` in tag order, and the checksum file of the same lock without either;
+    `read_lock` and `lock_from_bytes` each read every record and the holds back; `own PATH --reason TEXT` keeps the
+    holds and every other record, gives the path `project` and the reason, and leaves the checksum file as it was."""
+    record = base_record()
+    root = tmp_path / COMBINED_DIR
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = load_class_records(
+            installer=installer, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_READ_LOCK, NAME_LOCK_FROM_BYTES)
+        )
+        assert_lock_takes_holds(lock_module=lock_module)
+        overlays_module = installer.module(name=OVERLAYS_MODULE, names=(NAME_OVERLAY,))
+        cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN,))
+        lock = held_class_record_lock(
+            record=record, lock_module=lock_module, overlays_module=overlays_module, holds=HOLDS_OUT_OF_ORDER
+        )
+        rendered = dict(lock_module.render_lock(lock=lock))
+        plain = dict(lock_module.render_lock(lock=fixture_literal().build(lock_module=lock_module)))
+        write_rendered(root=root, rendered=rendered)
+        reads = {
+            NAME_READ_LOCK: lock_module.read_lock(root=root),
+            NAME_LOCK_FROM_BYTES: lock_module.lock_from_bytes(
+                document=rendered[LOCK_JSON_PATH], checksums=rendered[LOCK_CHECKSUM_PATH]
+            ),
+        }
+        owned = run_verb(cli=cli, root=root, arguments=own_arguments())
+    held = with_member(document=record.document(), name=JSON_HELD_RELEASES, value=list(HOLDS_IN_TAG_ORDER))
+    expected = {LOCK_CHECKSUM_PATH: record.checksums(), LOCK_JSON_PATH: lock_json(document=held)}
+    assert rendered == expected, f"render_lock gave {rendered!r}, not {expected!r}"
+    assert rendered[LOCK_CHECKSUM_PATH] == plain[LOCK_CHECKSUM_PATH], (
+        "the checksum file of a lock with class records and holds is not the one of the same lock without either"
+    )
+    views = {name: (lock_view(lock=read), sorted(read.holds)) for name, read in reads.items()}
+    expected_views = {name: (record.view(), sorted(HOLDS_IN_TAG_ORDER)) for name in reads}
+    assert views == expected_views, f"the readers read back {views}, not {expected_views}"
+    assert owned.status == EXIT_SUCCESS, f"{VERB_OWN} {OWN_PATH} on a lock with holds: {owned.described()}"
+    project = with_class(document=held, path=OWN_PATH, value=CLASS_PROJECT)
+    expected_owned = lock_json(document=with_reason(document=project, path=OWN_PATH, value=OWN_REASON))
+    written = (root / LOCK_JSON_PATH).read_bytes()
+    assert written == expected_owned, f"{VERB_OWN} wrote {written!r}, not {expected_owned!r}"
+    checksums = (root / LOCK_CHECKSUM_PATH).read_bytes()
+    assert checksums == rendered[LOCK_CHECKSUM_PATH], f"{VERB_OWN} changed the checksum file to {checksums!r}"

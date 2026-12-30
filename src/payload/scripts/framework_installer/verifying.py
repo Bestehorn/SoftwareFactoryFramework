@@ -1,17 +1,20 @@
 """The installer engine's verify reports (issue #168, design § Data flow ``verify --offline`` and ``verify``, D10,
-D11; AC-6.1, AC-6.3, AC-6.4): ``VerifyReport``, ``check_offline`` and ``check_release``.
+D11; AC-6.1, AC-6.3, AC-6.4; issue #171, design D7, AC-4.1): ``VerifyReport``, ``check_offline``, ``check_release``
+and ``check_history``.
 
 A ``VerifyReport`` names paths, each by one word, ordered by path and at most once per path:
 
 * ``missing`` and ``differs``: a locked file that is missing or differs from its recorded digest, and that the lock
   does not list as left to the update run's merge;
 * ``left to merge``: such a file that the lock lists in ``left_to_merge`` (AC-6.1);
-* ``release differs``: a lock entry whose source path or recorded digest is not the release's (AC-6.4).
+* ``release differs``: a lock entry whose source path or recorded digest is not the release's (AC-6.4);
+* ``unheld rollback``: the release tag the previous commit's lock records, when the lock's tag orders before it and
+  the lock does not hold it (#171 D7, AC-4.1). This entry's ``path`` holds that tag, not a path.
 
-Its ``drift`` is true exactly when an entry's word is ``missing``, ``differs`` or ``release differs``: D10's drift
-status. A ``left to merge`` entry alone is not drift (AC-6.1). Its ``lines()`` are the word, a TAB and the path, one
-per entry, as ``plan`` prints its lines (§ Data flow ``plan`` step 4); a path and the word ``left to merge`` can hold a
-space, so the TAB is what separates them.
+Its ``drift`` is true exactly when an entry's word is ``missing``, ``differs``, ``release differs`` or
+``unheld rollback`` (``DRIFT_WORDS``): D10's drift status. A ``left to merge`` entry alone is not drift (AC-6.1). Its
+``lines()`` are the word, a TAB and the path, one per entry, as ``plan`` prints its lines (§ Data flow ``plan`` step
+4); a path and the words ``left to merge`` and ``unheld rollback`` can hold a space, so the TAB is what separates them.
 
 ``check_offline`` is the report of ``verify --offline`` (§ Data flow, step 2). It takes ``Project.state_of`` of each
 install path the lock records, which reads each CR LF as LF (D11), so a file that matches its digest except for CRLF
@@ -30,28 +33,38 @@ Each check passes over the lock entries whose class (``Lock.class_of``) it skips
 structured file is never a ``files`` key, so neither check names it. A lock that records no class gives each path
 ``managed``, which neither check skips, so such a lock is checked as before.
 
-Neither check starts a process or opens a socket (AC-6.2): ``check_offline`` reads the project's files through
-``Project``, and ``check_release`` compares values it is given. Standard library only.
+``check_history`` is the history half of ``verify`` (#171 D7). ``previous`` is the release tag the lock of the previous
+commit (``HEAD^1``) records, as ``VerifyCommand.previous_release`` reads it, or None when there is none to compare. It
+names ``unheld rollback`` with ``previous`` as the entry's path exactly when the lock's ``release_tag`` orders before
+``previous`` by ``framework_update_check.release_tag_key`` and ``previous`` is not in ``lock.holds``, compared as exact
+text; a ``previous`` of None names nothing. It orders the two tags by ``lock.release_key``, the key of the hold order,
+so a tag it compares that the check's guarded reading (``framework_update_check.is_release_tag``) refuses raises
+``InstallerError``, as a lock whose tag is no release tag is an error of the lock.
+
+No check starts a process or opens a socket (AC-6.2): ``check_offline`` reads the project's files through
+``Project``, and ``check_release`` and ``check_history`` compare values they are given. Standard library only.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Collection, Dict, FrozenSet, List, NamedTuple, Tuple
+from typing import Collection, Dict, FrozenSet, List, NamedTuple, Optional, Tuple
 
 from framework_installer import checksums
-from framework_installer.lock import Lock
+from framework_installer.lock import Lock, release_key
 from framework_installer.ownership import CLASS_MERGED, CLASS_PROJECT, CLASS_SEEDED
 from framework_installer.project import STATE_DIFFERS, STATE_MISSING, STATE_SAME, Project
 from framework_installer.release import ReleaseFile
 
-# --- The report's words (design § Data flow, `verify --offline` and `verify`) ---------------------------------------
+# --- The report's words (design § Data flow, `verify --offline` and `verify`; #171 D7) ------------------------------
 WORD_MISSING = STATE_MISSING
 WORD_DIFFERS = STATE_DIFFERS
 WORD_LEFT_TO_MERGE = "left to merge"
 WORD_RELEASE_DIFFERS = "release differs"
+#: The lock moved back to an older release than the previous commit's lock, and does not hold that one (#171 D7).
+WORD_UNHELD_ROLLBACK = "unheld rollback"
 #: The words that are drift (D10's drift status); `left to merge` is not (AC-6.1).
-DRIFT_WORDS: FrozenSet[str] = frozenset({WORD_MISSING, WORD_DIFFERS, WORD_RELEASE_DIFFERS})
+DRIFT_WORDS: FrozenSet[str] = frozenset({WORD_MISSING, WORD_DIFFERS, WORD_RELEASE_DIFFERS, WORD_UNHELD_ROLLBACK})
 #: What separates a line's word from its path, as in `plan`'s lines.
 LINE_SEPARATOR = "\t"
 
@@ -80,7 +93,7 @@ class VerifyReport:
 
     @property
     def drift(self) -> bool:
-        """An entry's word is `missing`, `differs` or `release differs`."""
+        """An entry's word is `missing`, `differs`, `release differs` or `unheld rollback` (`DRIFT_WORDS`)."""
         return any(entry.word in DRIFT_WORDS for entry in self.entries)
 
     def lines(self) -> List[str]:
@@ -139,3 +152,17 @@ def check_release(*, lock: Lock, release_files: Collection[ReleaseFile]) -> Veri
         if release_file is None or not entry_matches(lock=lock, path=path, release_file=release_file):
             entries.append(ReportEntry(word=WORD_RELEASE_DIFFERS, path=path))
     return VerifyReport(entries=tuple(entries))
+
+
+# --- verify, the history half (#171 D7, AC-4.1) ---------------------------------------------------------------------
+
+
+def check_history(*, lock: Lock, previous: Optional[str]) -> VerifyReport:
+    """The history half of `verify`: `unheld rollback` with `previous` as its path when `lock.release_tag` orders
+    before `previous` by `release_tag_key` and `lock.holds` does not hold `previous` as exact text; nothing otherwise,
+    and nothing when `previous` is None (#171 D7 "Nothing to compare")."""
+    if previous is None or previous in lock.holds:
+        return VerifyReport(entries=())
+    if release_key(tag=lock.release_tag) >= release_key(tag=previous):
+        return VerifyReport(entries=())
+    return VerifyReport(entries=(ReportEntry(word=WORD_UNHELD_ROLLBACK, path=previous),))

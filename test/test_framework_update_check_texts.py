@@ -12,7 +12,8 @@ its D8 and D9 state:
 - ``test_the_call_contract_is_stated`` (AC-6.2): ``docs/framework-update-check.md`` and the module docstring of
   ``src/payload/scripts/framework_update_check.py``, read as text and parsed with ``ast``, never imported, each state
   D9's contract: the command, no argument, the project root, every exit status followed by its meaning, the three
-  files and the directory they lie in, the result file's states and members, and both writers.
+  files and the directory they lie in, the result file's states and members, and both writers. Issue #171 (AC-1.1,
+  AC-1.2, AC-2.1, its design D8): the reasons of ``held`` include ``rolled-back``.
 - ``test_the_setup_prompts_ask_the_mode_once`` (AC-7.1): setup-claude Rule 7 and setup-kiro Rule 6 hold
   ``update.mode``, ``ask (Recommended)``, ``auto`` and ``off`` in that order, and one sentence naming
   ``config/framework.json`` and ``already sets update.mode``, the condition that skips the question.
@@ -142,6 +143,8 @@ FIELD_WAITING = "waiting_for_approval"
 REASON_COOLDOWN = "cooldown"
 REASON_SKIPPED = "skipped"
 REASON_HOLD = "hold"
+# Issue #171 design D8: the update steps' `held` row gains the reason of a release a lock's `held_releases` holds.
+REASON_ROLLED_BACK = "rolled-back"
 CONTRACT_PHRASES = (
     CHECK_COMMAND,
     NO_ARGUMENT,
@@ -165,6 +168,7 @@ CONTRACT_PHRASES = (
     REASON_COOLDOWN,
     REASON_SKIPPED,
     REASON_HOLD,
+    REASON_ROLLED_BACK,
 )
 # D9's exit statuses, the values of D2's `EXIT_*` constants, each with the first words of its meaning. A status is
 # stated where it is followed, across at most a few non-word characters and an optional `EXIT_*` name, by its meaning,

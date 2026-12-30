@@ -401,7 +401,8 @@ def delivery_settings(project_dir: Path) -> Dict[str, str]:
     set), by their names after `delivery.`, read through the project's settings accessor: each value that is a
     non-blank string, stripped, and DELIVERY_DEFAULTS for every other. A gate that reads this FAILS OPEN: no accessor,
     one that cannot load, and any error of its read (a broken or refused settings file included) give
-    DELIVERY_DEFAULTS, today's behaviour, and print nothing."""
+    DELIVERY_DEFAULTS, today's behaviour, and print nothing. The gates pass `Context.framework_root` as `project_dir`
+    (issue #182, design D5), so the accessor is the framework root's, with that root as its root."""
     settings = dict(DELIVERY_DEFAULTS)
     try:
         module = _settings_module(project_dir=project_dir)
@@ -420,7 +421,8 @@ def delivery_settings(project_dir: Path) -> Dict[str, str]:
 def project_wrapper(project_dir: Path) -> Optional[Path]:
     """The project's git wrapper: `scripts/<host>_wrapper.py` for the host the `delivery.host` setting names, else
     the first of `scripts/gitlab_wrapper.py`, `scripts/github_wrapper.py` that exists. A project kept on two hosts
-    (the second a read-only archive) has both wrappers; the queue's host decides which one answers."""
+    (the second a read-only archive) has both wrappers; the queue's host decides which one answers. The gates pass
+    `Context.framework_root` as `project_dir` and run the wrapper in the project directory (issue #182, design D5)."""
     host = delivery_settings(project_dir=project_dir).get("host", "").strip().lower()
     names = ["gitlab_wrapper.py", "github_wrapper.py"]
     if host in ("github", "gitlab"):
@@ -857,10 +859,13 @@ def _trunk_is_newer(
     return newer_tag or (bool(trunk_contract) and trunk_contract > local_contract)
 
 
-def framework_stale(project_dir: Path, local_version: str, host: Host = CLAUDE) -> Optional[FrameworkStale]:
+def framework_stale(
+    project_dir: Path, local_version: str, host: Host = CLAUDE, *, marker_dir: Optional[Path] = None
+) -> Optional[FrameworkStale]:
     """A FrameworkStale for the fetched trunk that carries the newest framework newer than this checkout's — by
     the release tag of `<host.config_dir>/FRAMEWORK_COMMIT` or by `<host.hooks_dir>/CONTRACT_VERSION` — else None.
-    The checkout's side is `local_version` and its marker as the working tree holds it.
+    The checkout's side is `local_version` and the marker as the working tree of `marker_dir` holds it — the framework
+    root (issue #182, design D5); None means `project_dir`, today's reading. Every git call runs in `project_dir`.
 
     Reads local tracking refs only (no network); scans every remote, because a project may push to `gitlab` and
     keep `origin` as a frozen archive. Every trunk's two object names go to ONE `cat-file --batch` on STDIN, so no
@@ -873,7 +878,7 @@ def framework_stale(project_dir: Path, local_version: str, host: Host = CLAUDE) 
     if not refs:
         return None
     local = "" if local_version == UNVERSIONED else local_version
-    local_tag = marker_tag(line=local_marker(project_dir=project_dir, host=host))
+    local_tag = marker_tag(line=local_marker(project_dir=project_dir if marker_dir is None else marker_dir, host=host))
     local_key = release_tag_key(tag=local_tag)
     paths = (f"{host.hooks_dir}/{CONTRACT_FILENAME}", f"{host.config_dir}/{MARKER_FILENAME}")
     names = [f"{ref}:{path}" for ref in refs for path in paths]
@@ -952,6 +957,103 @@ def _git_common_dir_noexec(project_dir: Path) -> Optional[Path]:
         if rel:
             common = Path(rel) if Path(rel).is_absolute() else gitdir / rel
     return common if common.is_dir() else None
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The framework root (issue #182, design D1 and D4). A target clone names the directory its framework files live
+# in with ONE record in its git common directory. The launcher (`hooks.LAUNCHER`), the scripts'
+# `framework_settings.framework_roots` and the git hooks each carry their own copy of this grammar, and
+# `test/test_framework_root_agreement.py` holds the four to the same answers.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The root record, in the git common directory: one per clone, read from the main checkout and every linked worktree.
+ROOT_RECORD_FILENAME = "framework-root.json"  # framework_settings.ROOT_RECORD_FILE_NAME
+#: The record's one member: its text is `json.dumps({"root": <absolute path>})`, optionally followed by a line end.
+ROOT_RECORD_FIELD = "root"  # framework_settings.ROOT_MEMBER
+#: Removed from the record's bytes before the grammar applies: every carriage return and every line feed.
+ROOT_RECORD_LINE_ENDS = (b"\r", b"\n")
+#: The only bytes a record holds after that: printable ASCII, space through tilde (the POSIX locale's `print` class).
+ROOT_RECORD_FIRST_BYTE = 0x20
+ROOT_RECORD_LAST_BYTE = 0x7E
+ROOT_RECORD_ENCODING = "ascii"
+ROOT_RECORD_BACKSLASH = "\\"
+#: The double quotes split a record into exactly five parts: `{`, the member, `:`, the value, `}`.
+ROOT_RECORD_QUOTE = '"'
+ROOT_RECORD_PART_COUNT = 5
+ROOT_RECORD_TOKENS = ("{", ROOT_RECORD_FIELD, ":", "}")
+#: Stripped from the first, third and fifth parts before they are compared: spaces (U+0020) only.
+ROOT_RECORD_PADDING = " "
+#: The value's absolute form, as `Path.as_posix()` gives it: `/...` on POSIX, `<drive letter>:/...` on Windows.
+ROOT_POSIX_PREFIX = "/"
+ROOT_WINDOWS_PREFIX_RE = re.compile(r"[A-Za-z]:/")
+ROOT_PART_SEPARATOR = "/"
+#: A part ending in one of these is refused, a `.` or `..` part included: Windows path normalization trims a part's
+#: final period and the last part's trailing spaces and periods, and Git Bash trims neither.
+ROOT_PART_REFUSED_ENDINGS = (" ", ".")
+
+
+def _root_record_value(data: bytes) -> Optional[str]:
+    """The value design D1's grammar reads from a root record's bytes, None when they do not match it: with every
+    carriage return and line feed removed, what remains is printable ASCII with no backslash, and its double quotes
+    split it into exactly `{`, `root`, `:`, the value and `}`, the first, third and fifth compared with their spaces
+    stripped. That is the text `json.dumps({"root": value})` writes for such a value; a JSON escape, a tab, a
+    byte-order mark or any other byte outside printable ASCII does not match."""
+    kept = data
+    for line_end in ROOT_RECORD_LINE_ENDS:
+        kept = kept.replace(line_end, b"")
+    if any(byte < ROOT_RECORD_FIRST_BYTE or byte > ROOT_RECORD_LAST_BYTE for byte in kept):
+        return None
+    text = kept.decode(encoding=ROOT_RECORD_ENCODING)
+    if ROOT_RECORD_BACKSLASH in text:
+        return None
+    parts = text.split(sep=ROOT_RECORD_QUOTE)
+    if len(parts) != ROOT_RECORD_PART_COUNT:
+        return None
+    opening, member, colon, value, closing = parts
+    tokens = (
+        opening.strip(ROOT_RECORD_PADDING),
+        member,
+        colon.strip(ROOT_RECORD_PADDING),
+        closing.strip(ROOT_RECORD_PADDING),
+    )
+    return value if tokens == ROOT_RECORD_TOKENS else None
+
+
+def _is_usable_root(value: str) -> bool:
+    """Design D1's "Usable": `value` is an absolute path in the form `Path.as_posix()` gives on this platform —
+    starting with `/` on POSIX, with a drive letter, `:` and `/` on Windows — no `/`-separated part of which ends in
+    a space or a period, and it names an existing directory. The form is tested before anything touches the path, so
+    a value of another form (a `//host/share` path on Windows) is never opened."""
+    if os.name == "nt":
+        absolute = ROOT_WINDOWS_PREFIX_RE.match(string=value) is not None
+    else:
+        absolute = value.startswith(ROOT_POSIX_PREFIX)
+    if not absolute:
+        return False
+    if any(part.endswith(ROOT_PART_REFUSED_ENDINGS) for part in value.split(sep=ROOT_PART_SEPARATOR)):
+        return False
+    return Path(value).is_dir()
+
+
+def framework_root(project_dir: Path, host: Host = CLAUDE) -> Path:
+    """The framework root of `project_dir` (design D4): the directory the root record names when the record is usable
+    by design D1, else `project_dir`; for `KIRO`, `project_dir`, with nothing read (UB-4). The record is
+    `ROOT_RECORD_FILENAME` in the common directory `_git_common_dir_noexec` finds, so a directory that is not the top
+    of a checkout is not configured. Starts no process and never raises: a record that is absent, unreadable, a
+    directory or not usable reads as no record (AC-3.3), so no gate blocks because of it."""
+    if host == KIRO:
+        return project_dir
+    try:
+        common = _git_common_dir_noexec(project_dir=project_dir)
+        record = common / ROOT_RECORD_FILENAME if common is not None else None
+        if record is None or not record.is_file():
+            return project_dir
+        value = _root_record_value(data=record.read_bytes())
+        if value is None or not _is_usable_root(value=value):
+            return project_dir
+        return Path(value)
+    except (OSError, ValueError):
+        return project_dir
 
 
 def _local_settings_root(project_dir: Path) -> Path:
@@ -1064,22 +1166,28 @@ def _cached_answer(entry: object, key: Dict[str, str]) -> Tuple[bool, Optional[F
 
 
 def framework_stale_cached(
-    project_dir: Path, local_version: str, host: Host = CLAUDE, cache_dir: Optional[Path] = None
+    project_dir: Path,
+    local_version: str,
+    host: Host = CLAUDE,
+    cache_dir: Optional[Path] = None,
+    *,
+    marker_dir: Optional[Path] = None,
 ) -> Optional[FrameworkStale]:
     """`framework_stale`, answered from `<cache_dir>/.framework-stale.json` while nothing it reads has changed.
     Measured: the three git calls cost about 1.5 s of a loaded Windows host per Stop event, 485 turn-ends a
     day across one machine's sessions, for an answer that changes only when a fetch moves a tracking ref.
-    The key is the refs fingerprint, the checkout's own version, the hooks dir and the checkout's marker line (a
-    file read, no process), so a moved ref, a bumped CONTRACT_VERSION, a fast-forward or another host all miss.
+    The key is the refs fingerprint, the checkout's own version, the hooks dir and the marker line of `marker_dir`
+    (a file read, no process; None means `project_dir`, as for `framework_stale`), so a moved ref, a bumped
+    CONTRACT_VERSION, a fast-forward or another host all miss.
     Without a fingerprint (not a checkout root) or a cache dir, this IS the uncached call."""
     fingerprint = refs_fingerprint(project_dir=project_dir)
     if fingerprint is None or cache_dir is None:
-        return framework_stale(project_dir=project_dir, local_version=local_version, host=host)
+        return framework_stale(project_dir=project_dir, local_version=local_version, host=host, marker_dir=marker_dir)
     key = {
         CACHE_KEY_FINGERPRINT: fingerprint,
         CACHE_KEY_HOOKS_DIR: host.hooks_dir,
         CACHE_KEY_LOCAL: local_version,
-        CACHE_KEY_MARKER: local_marker(project_dir=project_dir, host=host),
+        CACHE_KEY_MARKER: local_marker(project_dir=project_dir if marker_dir is None else marker_dir, host=host),
     }
     cache = cache_dir / FRAMEWORK_STALE_CACHE
     try:
@@ -1089,7 +1197,7 @@ def framework_stale_cached(
     hit, answer = _cached_answer(entry=entry, key=key)
     if hit:
         return answer
-    result = framework_stale(project_dir=project_dir, local_version=local_version, host=host)
+    result = framework_stale(project_dir=project_dir, local_version=local_version, host=host, marker_dir=marker_dir)
     write_json_atomic(
         path=cache,
         data={
@@ -1151,10 +1259,13 @@ def _changed_touched_paths(project_dir: Path, ref: str) -> List[bytes]:
     return sorted({path for path in touched.split(b"\0") if path} & changed)
 
 
-def framework_follow_verdict(*, project_dir: Path, stale: FrameworkStale, session: str) -> FollowVerdict:
+def framework_follow_verdict(
+    *, project_dir: Path, stale: FrameworkStale, session: str, framework_root: Optional[Path] = None
+) -> FollowVerdict:
     """The verdict for a stale main checkout, decided in the order DIVERGED, BLOCKED, HOLD, FOLLOW (design D3),
     against `refs/remotes/<stale.ref>`. It reads the working tree, so it is never cached. A git call that cannot run
-    or exits with a status it cannot read gives UNCHECKED. At most three git processes, none of them a move."""
+    or exits with a status it cannot read gives UNCHECKED. At most three git processes, none of them a move, each in
+    `project_dir`; HOLD's runs are read as `live_unparked_runs` reads them under `framework_root` (issue #182)."""
     ref = REMOTE_REFS_PREFIX + stale.ref
     try:
         ancestor, _ = _git_bytes(args=["merge-base", "--is-ancestor", "HEAD", ref], cwd=project_dir)
@@ -1169,7 +1280,7 @@ def framework_follow_verdict(*, project_dir: Path, stale: FrameworkStale, sessio
         shown = tuple(path.decode(encoding="utf-8", errors="replace") for path in blocked[:BLOCKED_PATH_LIMIT])
         return FollowVerdict(verdict=BLOCKED, paths=shown, more=len(blocked) - len(shown), runs=())
     if stale.contract_change:
-        runs = live_unparked_runs(project_dir=project_dir, session=session)
+        runs = live_unparked_runs(project_dir=project_dir, session=session, framework_root=framework_root)
         if runs:
             return FollowVerdict(verdict=HOLD, paths=(), more=0, runs=runs)
     return FollowVerdict(verdict=FOLLOW, paths=(), more=0, runs=())
@@ -1300,15 +1411,20 @@ def _spec_state_holds(state: Path, session: str, now: float) -> bool:
     return _newest_within_window(signs=(_mtime(path=state),), now=now)
 
 
-def live_unparked_runs(*, project_dir: Path, session: str, now: Optional[float] = None) -> Tuple[str, ...]:
+def live_unparked_runs(
+    *, project_dir: Path, session: str, now: Optional[float] = None, framework_root: Optional[Path] = None
+) -> Tuple[str, ...]:
     """The runs of this clone that hold a contract change (design D4): for each host, the live, unparked entries of
     `<config_dir>/agent-state/issue-work-orchestrator/registry.json` other than `session`'s, and `spec-conductor`
     when that host's single-run spec state holds. Sorted, without repeats. The registry `status` is not read:
-    every session is seeded `starting` and nothing writes `active` (DL-007)."""
+    every session is seeded `starting` and nothing writes `active` (DL-007). Claude Code's agent state is read
+    under `framework_root` and Kiro's under `project_dir` (issue #182, design D5, UB-4); None means `project_dir`
+    for both, today's reading."""
     moment = time.time() if now is None else now
     held: Set[str] = set()
     for host in HOSTS:
-        state_root = project_dir / host.config_dir / AGENT_STATE_DIRNAME
+        base = project_dir if framework_root is None or host == KIRO else framework_root
+        state_root = base / host.config_dir / AGENT_STATE_DIRNAME
         held.update(_registered_runs_holding(orch=state_root / ORCHESTRATOR_DIRNAME, session=session, now=moment))
         if _spec_state_holds(state=state_root / SINGLETON_DIRNAME / STATE_FILENAME, session=session, now=moment):
             held.add(SINGLETON_DIRNAME)
@@ -1321,11 +1437,16 @@ UPDATE_ISSUE_TITLE = "Framework update to {tag}"
 WRAPPER_PLACEHOLDER = "scripts/<wrapper>.py"
 
 
-def wrapper_text(project_dir: Path) -> str:
-    """The project's git wrapper as the messages name it, relative to the project and with `/` separators;
-    WRAPPER_PLACEHOLDER when there is none."""
-    wrapper = project_wrapper(project_dir=project_dir)
-    return wrapper.relative_to(project_dir).as_posix() if wrapper else WRAPPER_PLACEHOLDER
+def wrapper_text(project_dir: Path, *, framework_root: Optional[Path] = None) -> str:
+    """The git wrapper under `framework_root` (None means `project_dir`, today's reading) as the messages name it,
+    with `/` separators: relative to `project_dir` when it lies under it (today's text), else its absolute path
+    (issue #182, design D5); WRAPPER_PLACEHOLDER when there is none."""
+    wrapper = project_wrapper(project_dir=project_dir if framework_root is None else framework_root)
+    if wrapper is None:
+        return WRAPPER_PLACEHOLDER
+    if wrapper.is_relative_to(project_dir):
+        return wrapper.relative_to(project_dir).as_posix()
+    return wrapper.as_posix()
 
 
 def _cannot_follow_lines(stale: FrameworkStale, verdict: str, wrapper: str) -> List[str]:
@@ -1350,7 +1471,8 @@ def framework_follow_lines(
     *, project_dir: Path, stale: FrameworkStale, verdict: FollowVerdict, host: Host, wrapper: str
 ) -> List[str]:
     """The words of each verdict, one list element per line, shared by session start and the loop gate (design
-    D6). `wrapper` is `wrapper_text(project_dir)`. Raises ValueError for a verdict that is none of the five."""
+    D6). `wrapper` is `wrapper_text(project_dir, framework_root=...)`. Raises ValueError for a verdict that is none of
+    the five."""
     ref = REMOTE_REFS_PREFIX + stale.ref
     if verdict.verdict == FOLLOW:
         held = ", and no other registered run of this clone is live and not parked" if stale.contract_change else ""
@@ -1915,7 +2037,8 @@ def is_git_push(stripped: str) -> bool:
 
 
 def python_interpreter(project_dir: Path) -> Optional[str]:
-    """A project venv interpreter when present, else the running interpreter."""
+    """A venv interpreter under `project_dir` when present, else the running interpreter. The gates pass
+    `Context.framework_root` as `project_dir` (issue #182, design D5)."""
     for candidate in (
         project_dir / "venv" / "Scripts" / "python.exe",
         project_dir / "venv" / "bin" / "python",
@@ -2042,6 +2165,7 @@ class Context:
         #: the gates of this dispatch that have BLOCKED so far, in order (a later gate need not pile on)
         self.blocked_by: List[str] = []
         self._project_dir: Optional[Path] = None
+        self._framework_root: Optional[Path] = None
         self._state_base: Optional[Path] = None
         self._resolved: Dict[str, Tuple[str, Optional[Path]]] = {}
 
@@ -2069,16 +2193,36 @@ class Context:
         return self._project_dir
 
     @property
+    def framework_root(self) -> Path:
+        """The framework root of the project directory (issue #182, design D4 and D5): the module-level
+        `framework_root`, called once per dispatch — so a reader that takes its root from here and a replaced
+        `hooklib.framework_root` agree (AC-4.1). The project directory itself when nothing is configured, and always
+        under Kiro (UB-4)."""
+        if self._framework_root is None:
+            # The module's function, not this property: a method body does not see the class's names.
+            self._framework_root = framework_root(project_dir=self.project_dir, host=self.host)
+        return self._framework_root
+
+    def _framework_root_of(self, directory: Path) -> Path:
+        """The framework root of `directory`: `framework_root` above when it is the project directory, else the
+        module-level function's answer for it."""
+        if directory == self.project_dir:
+            return self.framework_root
+        return framework_root(project_dir=directory, host=self.host)
+
+    @property
     def state_base(self) -> Path:
-        """<config>/agent-state under the DECLARED project: the harness's project-dir variable, else the
-        payload's cwd. Only when neither is present does the ladder consult the git top level and the
-        process cwd. The declared root wins even when its state tree does not exist yet — a previous rung
+        """<config>/agent-state under the framework root of the DECLARED project: the harness's project-dir
+        variable, else the payload's cwd. Only when neither is present does the ladder consult the git top level
+        and the process cwd. The declared root wins even when its state tree does not exist yet — a previous rung
         skipped any candidate without an orchestrator tree and so resolved a fresh project (or a test
-        fixture) to the ENCLOSING repository's real agent state (measured)."""
+        fixture) to the ENCLOSING repository's real agent state (measured). With no root record, the framework
+        root is that directory itself, today's answer (issue #182, design D5, AC-1.2)."""
         if self._state_base is None:
             declared = list(self._candidates(with_git=False))[:-1]  # env and payload cwd only
             roots = declared or list(self._candidates(with_git=True))
-            self._state_base = roots[0] / self.host.config_dir / "agent-state"
+            root = self._framework_root_of(directory=roots[0])
+            self._state_base = root / self.host.config_dir / AGENT_STATE_DIRNAME
         return self._state_base
 
     @property
@@ -2087,7 +2231,8 @@ class Context:
 
     @property
     def contract_version(self) -> str:
-        return contract_version(self.project_dir, self.host)
+        """The contract under the framework root (issue #182, design D5, AC-1.4)."""
+        return contract_version(project_dir=self.framework_root, host=self.host)
 
     def resolve(self, session: Optional[str] = None) -> Tuple[str, Optional[Path]]:
         sid = self.session_id if session is None else session

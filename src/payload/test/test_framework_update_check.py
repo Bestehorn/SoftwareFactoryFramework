@@ -1,21 +1,25 @@
 """Tests for scripts/framework_update_check.py, the daily framework update check (issue #90, design D2 to D6; AC-1.3 to
-AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3), and the public helpers issue #93's
-update steps reuse (its design D3, UB-3).
+AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3), the public helpers issue #93's
+update steps reuse (its design D3, UB-3), and the hold issue #171 reads from the installer lock (its design D2 and D3;
+AC-1.1 to AC-1.3, AC-5.1, UB-4).
 
 Loading: every row loads ``src/payload/scripts/framework_update_check.py`` by path, afresh under a name of its own and
 without a ``sys.modules`` entry (``load_check``), as ``test_framework_settings.load_accessor`` loads the accessor. It
 does so inside the test function, after asserting that the file is one, and reads each name the change adds only after
-an ``assert hasattr`` that names it, so a missing script fails each row on that assertion and never at collection. The
-check imports ``framework_settings`` and ``suite_semaphore`` from its own directory; a row reaches them through the
-check's attributes of those names. The AC-3.3 agreement row loads ``src/hooks/hooklib.py`` by path, registered in
-``sys.modules`` under a name of its own until the test ends (``dataclasses`` reads a class's module from there).
+an ``assert hasattr`` that names it, so a missing script fails each row on that assertion and never at collection. A
+row that passes a keyword a change adds (#171's ``holds``) first asserts it in ``decide``'s signature, so it fails on
+that assertion and never on a ``TypeError``. The check imports ``framework_settings`` and ``suite_semaphore`` from its
+own directory; a row reaches them through the check's attributes of those names. The AC-3.3 agreement row loads
+``src/hooks/hooklib.py`` by path, registered in ``sys.modules`` under a name of its own until the test ends
+(``dataclasses`` reads a class's module from there).
 
 Seams: ``recording_processes`` replaces ``subprocess.run`` and ``subprocess.Popen`` for one block and records every
 call. It answers a scripted ``ls-remote`` or ``get-url`` itself: it writes the scripted bytes into the file object the
 call names for a stream and returns no output for it, or returns them where the call captures the stream. It delegates
 every other call to the real one, so ``git rev-parse --git-common-dir`` and an unscripted ``remote get-url`` run real
 git. An unscripted ``ls-remote`` fails the row, so no row reaches the network, and so does any ``fetch``, ``pull``,
-``push`` or ``update-ref`` (AC-3.2). ``recording_opens`` records every path opened, ``replacing`` every ``os.replace``.
+``push`` or ``update-ref`` (AC-3.2). ``recording_opens`` records every path opened, ``replacing`` every ``os.replace``,
+and ``refusing_connections`` records and refuses every socket connection (#171 AC-1.3).
 ``now``, ``host_name`` and ``today`` are passed in. The rows that judge an error run ``main(argv=...)`` in-process,
 which logs the error and returns 1 (design D2), with the real clock and a stamp far in the past.
 
@@ -23,8 +27,14 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 ``test_framework_settings_e2e.py``), git asserted on PATH. Every child is ``sys.executable``, bounded by
 ``CHILD_TIMEOUT_SECONDS``, its environment without any ``GIT_`` variable. Every credential is a fake.
 
-The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.1 and AC-3.3 rows only;
-this module is not shipped (design § Testing Strategy).
+The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.1 and AC-3.3 rows and
+#171's AC-1.1 and AC-5.1 rows only; this module is not shipped (design § Testing Strategy).
+
+Issue #182 adds the framework-root rows (its AC-2.1, AC-2.3, AC-3.1 and AC-4.2; its design D1, D3, D7 and D9): a
+target and a framework root, each a ``git init`` repository of ``Repositories``, the target's git directory holding the
+root record in the ``json.dumps`` form of that design's D1 (``write_root_record``). ``call_main`` given ``roots_calls``
+wraps ``framework_settings.framework_roots``, reached through the check's attribute of that name, in a counting
+stand-in only after asserting that the accessor has it (``count_framework_roots``).
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_check.py`` (needs git on PATH; no network).
 """
@@ -36,6 +46,7 @@ import contextlib
 import copy
 import hashlib
 import importlib.util
+import inspect
 import io
 import itertools
 import json
@@ -373,6 +384,21 @@ KWARG_HOST_NAME = "host_name"
 TEXT_MODE_KWARGS = ("text", "universal_newlines", "encoding", "errors")
 REPLACE_REFUSED = "the target is open in another process"
 
+# --- Issue #182: the framework root (its design D1, D3, D9) ---------------------------------------------------------
+#: The root record of issue #182's design D1, in a checkout's git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+FRAMEWORK_ROOT_DIR_NAME = "framework-root"
+TARGET_DIR_NAME = "target"
+MISSING_ROOT_DIR_NAME = "missing-root"
+#: The target's own `update.source_url`: a listing that names it read the target's settings, not the root's.
+TARGET_SOURCE_URL = "https://example.invalid/target.git"
+NAME_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
+#: The check's three files in a clone's shared git directory: the stamp, the result record and the lock file.
+CHECK_FILE_NAMES: Tuple[str, ...] = (STAMP_FILENAME, RESULT_FILENAME, LOCK_FILENAME)
+
 #: AC-2.1: computes the offset for one host name in a fresh interpreter. argv: the script, the host name. It prints
 #: the offset and `hash()` of the host name.
 OFFSET_PROBE = "\n".join(
@@ -471,7 +497,7 @@ def cooldown_record(*, tag: str, installed: str, until: str) -> Dict[str, object
 
 
 def held_record(*, tag: str, reason: str) -> Dict[str, object]:
-    """A `held` record of the update steps (#93): `skipped` or `hold`."""
+    """A `held` record of the update steps' shape: `skipped` or `hold` (#93), or `rolled-back` (#171)."""
     return {FIELD_STATE: STATE_HELD, FIELD_TAG: tag, FIELD_REASON: reason}
 
 
@@ -757,9 +783,56 @@ def call_check(*, check: ModuleType, root: Path, now: datetime = NOW, host_name:
     return check.run_check(root=root, now=now, host_name=host_name)
 
 
-def call_main(*, check: ModuleType, root: Path, argv: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> object:
-    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code."""
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in `target`'s git directory, which `git init` made its common
+    directory, holding `value` in the `json.dumps` form of that design's D1, as its D2 has the tests write it: the
+    record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    write_bytes(path=record, data=json.dumps(obj={ROOT_MEMBER: value}).encode(encoding=TEXT_ENCODING))
+    return record
+
+
+def path_texts(*, path: Path) -> FrozenSet[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return frozenset(text for form in (path, path.resolve()) for text in (str(form), form.as_posix()))
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its `path_texts`."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def count_framework_roots(*, check: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]) -> None:
+    """Wrap `framework_settings.framework_roots`, reached through the check's attribute, for the rest of the test in a
+    counting stand-in that appends each call's keyword arguments to `calls` and delegates to the real function (issue
+    #182, AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails on that
+    assertion and is never patched."""
+    require(module=check, names=(NAME_SETTINGS_MODULE,))
+    settings_module = check.framework_settings
+    assert hasattr(settings_module, NAME_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(settings_module, NAME_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=settings_module, name=NAME_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def call_main(
+    *,
+    check: ModuleType,
+    root: Path,
+    argv: Sequence[str],
+    monkeypatch: pytest.MonkeyPatch,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
+) -> object:
+    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code. Given
+    `roots_calls` (once per test), `framework_settings.framework_roots` is first wrapped in the counting stand-in of
+    `count_framework_roots`, which appends each call to that list (issue #182)."""
     monkeypatch.chdir(path=root)
+    if roots_calls is not None:
+        count_framework_roots(check=check, monkeypatch=monkeypatch, calls=roots_calls)
     try:
         return check.main(argv=list(argv))
     except SystemExit as exit_request:
@@ -2475,3 +2548,847 @@ def test_the_public_helpers_answer_as_their_private_forms(tmp_path: Path) -> Non
     assert_url_refusals_answer(check=check)
     assert_release_tags_answer(check=check)
     assert_marker_text_tag_answers(check=check, base=tmp_path)
+
+
+# --- #171 design D2, D3: the hold the installer lock records ----------------------------------------------------------
+NAME_LOCK_HOLDS = "lock_holds"
+NAME_LOCK_RELATIVE = "LOCK_RELATIVE"
+NAME_FIELD_HELD_RELEASES = "FIELD_HELD_RELEASES"
+NAME_REASON_ROLLED_BACK = "REASON_ROLLED_BACK"
+NAME_IS_KEPT = "_is_kept"
+NAME_LINE = "_line"
+#: The keyword `decide` gains (#171 design D3); `assert_decide_takes_holds` asserts it before a row passes it.
+KWARG_HOLDS = "holds"
+LOCK_RELATIVE = "config/framework-lock.json"
+FIELD_HELD_RELEASES = "held_releases"
+REASON_ROLLED_BACK = "rolled-back"
+#: The reasons of a `held` record of the update steps' shape: #93's two and #171's.
+HELD_REASONS: Tuple[str, ...] = (REASON_SKIPPED, REASON_HOLD, REASON_ROLLED_BACK)
+#: The installer lock's five members (#168 § Lock and checksum file), beside which `held_releases` stands.
+LOCK_FIELD_FORMAT = "format"
+LOCK_FIELD_RELEASE_TAG = "release_tag"
+LOCK_FIELD_GROUPS = "groups"
+LOCK_FIELD_FILES = "files"
+LOCK_FIELD_LEFT_TO_MERGE = "left_to_merge"
+LOCK_FORMAT = 1
+NO_MEMBERS: Mapping[str, object] = MappingProxyType({})
+#: Older than the newest tag of every `DECISION_CASES` row.
+ANCIENT_TAG = "v2000.01.01"
+#: A release tag after a space: `release_tag_key` matches the whole text, so it refuses it.
+SPACED_TAG = f" {NEWER_TAG}"
+#: Digits `int` refuses with `ValueError`, past the interpreter's limit on the digits of an integer string, so
+#: `release_tag_key` raises on the tag whose counter they are; the guarded reading refuses that tag (design D2).
+COUNTER_PAST_THE_DIGIT_LIMIT = "1" * (sys.get_int_max_str_digits() + 1)
+TAG_PAST_THE_DIGIT_LIMIT = f"{NEWER_TAG}.{COUNTER_PAST_THE_DIGIT_LIMIT}"
+OPEN_OBJECT = b"{"
+CLOSE_OBJECT = b"}"
+MEMBER_SEPARATOR = b": "
+LINE_ROLLED_BACK_NEWER = f"held {NEWER_TAG}: {REASON_ROLLED_BACK} ({{source}})"
+ROLLED_BACK_NEWER = held_record(tag=NEWER_TAG, reason=REASON_ROLLED_BACK)
+#: What `Decision.outcome` names: a record (or None) decided, or an `UpdateCheckError` raised.
+OUTCOME_DECIDED = "decided"
+OUTCOME_REFUSED = "refused"
+TWO_YEARS_DAYS = 2 * 366
+
+#: A release tag's parts, its calendar date and its counter (None: no counter). `tag_of` and `tuple_of` give the tag
+#: and its key from them, so every order these rows compare is the test's own.
+TagParts = Tuple[date, Optional[int]]
+RELEASE_COUNTERS = st.none() | st.integers(min_value=0, max_value=COUNTER_LIMIT)
+RELEASE_PARTS = st.tuples(st.dates(), RELEASE_COUNTERS)
+#: Minimum ages up to two years, and up to `timedelta`'s largest, past which a tag's date plus the age overflows.
+MINIMUM_AGES = st.integers(min_value=0, max_value=TWO_YEARS_DAYS) | st.integers(
+    min_value=0, max_value=timedelta.max.days
+)
+
+
+def installer_lock_bytes(*, members: Mapping[str, object]) -> bytes:
+    """An installer lock of `INSTALLED_TAG` that installs no file, with `members` beside its five."""
+    document: Dict[str, object] = {
+        LOCK_FIELD_FORMAT: LOCK_FORMAT,
+        LOCK_FIELD_RELEASE_TAG: INSTALLED_TAG,
+        LOCK_FIELD_GROUPS: [],
+        LOCK_FIELD_FILES: {},
+        LOCK_FIELD_LEFT_TO_MERGE: [],
+        **members,
+    }
+    return json_bytes(document=document)
+
+
+def lock_holding(*, member: object) -> bytes:
+    """An installer lock whose `held_releases` member is `member`."""
+    return installer_lock_bytes(members={FIELD_HELD_RELEASES: member})
+
+
+def parts_tag(*, parts: TagParts) -> str:
+    day, counter = parts
+    return tag_of(components=(day.year, day.month, day.day, counter))
+
+
+def parts_key(*, parts: TagParts) -> Tuple[int, int, int, int]:
+    day, counter = parts
+    return tuple_of(components=(day.year, day.month, day.day, counter))
+
+
+def drawn_record(*, data: st.DataObject, tags: Sequence[str], installed: str) -> Optional[Dict[str, object]]:
+    """No record, or a valid record of one row of design D3 (#171's `rolled-back` included) for one of `tags`."""
+    tag = data.draw(strategy=st.sampled_from(elements=tags))
+    until = data.draw(strategy=st.dates()).isoformat()
+    waiting = data.draw(strategy=st.booleans())
+    choices: Tuple[Optional[Dict[str, object]], ...] = (
+        None,
+        current_record(tag=tag, installed=installed),
+        available_record(tag=tag, installed=installed),
+        cooldown_record(tag=tag, installed=installed, until=until),
+        *(held_record(tag=tag, reason=reason) for reason in HELD_REASONS),
+        in_progress_record(tag=tag, waiting=waiting),
+    )
+    return data.draw(strategy=st.sampled_from(elements=choices))
+
+
+def assert_decide_takes_holds(*, check: ModuleType) -> None:
+    """`decide` names the keyword #171 adds, so a row that passes it fails here, on an assertion, before the change."""
+    parameters = inspect.signature(obj=check.decide).parameters
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+
+
+class Decision:
+    """The arguments of one `decide` call but its holds, each passed by name."""
+
+    def __init__(
+        self,
+        *,
+        newest: str,
+        installed: str,
+        record: Optional[Dict[str, object]],
+        minimum_age_days: int,
+        today: date,
+    ) -> None:
+        self.newest = newest
+        self.installed = installed
+        self.record = record
+        self.minimum_age_days = minimum_age_days
+        self.today = today
+
+    def outcome(self, *, check: ModuleType, holds: Optional[Tuple[str, ...]]) -> Tuple[str, object]:
+        """What `decide` gives for these arguments and `holds`, or with no `holds` passed when it is None:
+        (`OUTCOME_DECIDED`, the record or None) or (`OUTCOME_REFUSED`, the error's text). The record it is given is
+        a copy, asserted unchanged."""
+        given = copy.deepcopy(x=self.record)
+        try:
+            if holds is None:
+                decided = check.decide(
+                    newest=self.newest,
+                    installed=self.installed,
+                    record=given,
+                    minimum_age_days=self.minimum_age_days,
+                    today=self.today,
+                )
+            else:
+                decided = check.decide(
+                    newest=self.newest,
+                    installed=self.installed,
+                    record=given,
+                    minimum_age_days=self.minimum_age_days,
+                    today=self.today,
+                    holds=holds,
+                )
+        except check.UpdateCheckError as error:
+            return OUTCOME_REFUSED, error_text(error=error)
+        assert given == self.record, "decide changed the record it was given"
+        return OUTCOME_DECIDED, decided
+
+
+def no_precondition(*, data: bytes) -> None:
+    """A case whose bytes need no premise checked."""
+
+
+def parsing_recurses_too_deep(*, data: bytes) -> None:
+    """The premise of a nesting case: `json.loads` raises `RecursionError` on the bytes, not a decode error."""
+    with pytest.raises(expected_exception=RecursionError):
+        json.loads(s=data.decode(encoding=TEXT_ENCODING))
+
+
+def the_counter_is_past_the_digit_limit(*, data: bytes) -> None:
+    """The premise of the digit-limit case: the bytes hold the tag, and `int` raises `ValueError` on its counter."""
+    assert TAG_PAST_THE_DIGIT_LIMIT.encode(encoding=TEXT_ENCODING) in data
+    with pytest.raises(expected_exception=ValueError):
+        int(COUNTER_PAST_THE_DIGIT_LIMIT)
+
+
+#: #171 design D2: entries of a `held_releases` list the guarded reading of a tag refuses: (the entry, its id, the
+#: premise its bytes need).
+REFUSED_HOLD_ENTRIES: Tuple[Tuple[object, str, Callable[..., None]], ...] = (
+    (ISSUE_NUMBER, "a-number", no_precondition),
+    (None, "null", no_precondition),
+    (True, "true", no_precondition),
+    ([NEWER_TAG], "a-list-of-the-tag", no_precondition),
+    ({FIELD_TAG: NEWER_TAG}, "an-object", no_precondition),
+    (LATEST_TAG_NAME, "latest", no_precondition),
+    (UNPADDED_TAG, "unpadded", no_precondition),
+    (INVALID_DATE_TAG, "no-calendar-date", no_precondition),
+    (SPACED_TAG, "after-a-space", no_precondition),
+    (TAG_PAST_THE_DIGIT_LIMIT, "a-counter-past-the-digit-limit", the_counter_is_past_the_digit_limit),
+)
+#: #171 design D2: `held_releases` members that are no list: (the member, its id).
+NOT_A_LIST_MEMBERS: Tuple[Tuple[object, str], ...] = (
+    (NEWER_TAG, "the-tag-as-a-string"),
+    ({NEWER_TAG: NEWER_TAG}, "an-object-keyed-by-the-tag"),
+    (ISSUE_NUMBER, "a-number"),
+    (None, "null"),
+    (True, "true"),
+)
+NOT_UTF8_LOCK_BYTES = lock_holding(member=[NEWER_TAG]).replace(
+    NEWER_TAG.encode(encoding=TEXT_ENCODING), NEWER_TAG.encode(encoding=TEXT_ENCODING) + NOT_UTF8_BYTE
+)
+DEEP_HOLDS_BYTES = b"".join(
+    (
+        OPEN_OBJECT,
+        json.dumps(obj=FIELD_HELD_RELEASES).encode(encoding=TEXT_ENCODING),
+        MEMBER_SEPARATOR,
+        DEEP_NESTING_BYTES,
+        CLOSE_OBJECT,
+    )
+)
+#: #171 design D2: (the bytes, what `lock_holds` returns for them, the premise the bytes need).
+LOCK_HOLDS_CASES = (
+    pytest.param(installer_lock_bytes(members=NO_MEMBERS), (), no_precondition, id="no-member"),
+    pytest.param(lock_holding(member=[]), (), no_precondition, id="an-empty-list"),
+    pytest.param(lock_holding(member=[NEWER_TAG]), (NEWER_TAG,), no_precondition, id="one-hold"),
+    pytest.param(
+        lock_holding(member=[NEWER_TAG, COUNTER_TEN_TAG]), (NEWER_TAG, COUNTER_TEN_TAG), no_precondition, id="two-holds"
+    ),
+    pytest.param(
+        json_bytes(document={FIELD_HELD_RELEASES: [NEWER_TAG]}), (NEWER_TAG,), no_precondition, id="the-member-alone"
+    ),
+    *(
+        pytest.param(lock_holding(member=[entry, NEWER_TAG]), (NEWER_TAG,), premise, id=f"refused-entry-{ident}")
+        for entry, ident, premise in REFUSED_HOLD_ENTRIES
+    ),
+    *(
+        pytest.param(lock_holding(member=member), (), no_precondition, id=f"member-{ident}")
+        for member, ident in NOT_A_LIST_MEMBERS
+    ),
+    pytest.param(json_bytes(document=[NEWER_TAG]), (), no_precondition, id="document-a-list"),
+    pytest.param(json_bytes(document=FIELD_HELD_RELEASES), (), no_precondition, id="document-a-string"),
+    pytest.param(json_bytes(document=None), (), no_precondition, id="document-null"),
+    pytest.param(NOT_UTF8_LOCK_BYTES, (), no_precondition, id="not-utf-8"),
+    pytest.param(NOT_JSON_BYTES, (), no_precondition, id="not-json"),
+    pytest.param(NO_OUTPUT_BYTES, (), no_precondition, id="empty"),
+    pytest.param(DEEP_NESTING_BYTES, (), parsing_recurses_too_deep, id="deeply-nested-array"),
+    pytest.param(DEEP_HOLDS_BYTES, (), parsing_recurses_too_deep, id="deeply-nested-member"),
+)
+#: #171 design D3: `rolled-back` records of another shape, each no record: (the document, its id).
+INVALID_ROLLED_BACK_RECORDS: Tuple[Tuple[Dict[str, object], str], ...] = (
+    ({**ROLLED_BACK_NEWER, FIELD_INSTALLED: INSTALLED_TAG}, "with-installed"),
+    ({**ROLLED_BACK_NEWER, FIELD_INSTALLED: INSTALLED_TAG, FIELD_UNTIL: COOLDOWN_UNTIL}, "with-installed-and-until"),
+    ({**ROLLED_BACK_NEWER, FIELD_TAG: LATEST_TAG_NAME}, "tag-latest"),
+    ({**ROLLED_BACK_NEWER, FIELD_STATE: STATE_AVAILABLE}, "state-available"),
+)
+#: #171 AC-5.1, UB-4: holds that match no `DECISION_CASES` row's newest tag.
+UNMATCHED_HOLDS = (
+    pytest.param((), id="no-hold"),
+    pytest.param((ANCIENT_TAG,), id="a-hold-older-than-the-newest-tag"),
+)
+#: #171 AC-1.1: the `<source>` after a listing and from the record.
+ROLLED_BACK_SOURCES = (
+    pytest.param(SOURCE_LISTED, id="listed"),
+    pytest.param(recorded_source(stamp=FRESH_STAMP), id="recorded"),
+)
+
+
+def test_the_hold_names_the_lock_its_member_and_the_reason() -> None:
+    """#171 design D2, D3: the check names the working tree's lock `config/framework-lock.json` as a `str` (the
+    engine's `LOCK_PATH` takes it), the lock's member `held_releases` and the reason `rolled-back`."""
+    check = load_check(names=(NAME_LOCK_RELATIVE, NAME_FIELD_HELD_RELEASES, NAME_REASON_ROLLED_BACK))
+    assert check.LOCK_RELATIVE == LOCK_RELATIVE, repr(check.LOCK_RELATIVE)
+    assert check.FIELD_HELD_RELEASES == FIELD_HELD_RELEASES, repr(check.FIELD_HELD_RELEASES)
+    assert check.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(check.REASON_ROLLED_BACK)
+
+
+@pytest.mark.parametrize(argnames=("data", "expected", "premise"), argvalues=LOCK_HOLDS_CASES)
+def test_lock_holds_reads_every_document_shape(
+    data: bytes, expected: Tuple[str, ...], premise: Callable[..., None]
+) -> None:
+    """#171 design D2: `lock_holds(data)` is the entries of a UTF-8 JSON object's `held_releases` list that the
+    guarded reading of a tag accepts, as a tuple; an entry that is no string, no release tag, or one `release_tag_key`
+    raises `ValueError` on is left out. No member, an empty list, a member that is no list, a document that is no
+    object, and bytes that do not decode or parse, a nesting `RecursionError` included, are `()`."""
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+    premise(data=data)
+    assert check.lock_holds(data=data) == expected
+
+
+def test_decide_holds_the_locked_tag() -> None:
+    """#171 AC-1.1 (Correctness Properties): for every newest tag newer than the installed tag (or with no installed
+    tag) and in `holds`, every record (none, or one of any row of design D3, for that tag or another), every minimum
+    age and every day, `decide` returns the `held` `rolled-back` record of that tag and leaves its record as it was."""
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+    assert_decide_takes_holds(check=check)
+
+    @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(data=st.data())
+    def the_hold_property(data: st.DataObject) -> None:
+        first = data.draw(strategy=RELEASE_PARTS)
+        second = data.draw(strategy=RELEASE_PARTS)
+        older, newer = sorted((first, second), key=lambda parts: parts_key(parts=parts))
+        hypothesis.assume(condition=parts_key(parts=older) < parts_key(parts=newer))
+        newest = parts_tag(parts=newer)
+        installed = data.draw(strategy=st.sampled_from(elements=(NO_INSTALLED, parts_tag(parts=older))))
+        drawn = data.draw(strategy=st.lists(elements=RELEASE_PARTS, max_size=TAG_LIST_MAX_SIZE))
+        others = [parts_tag(parts=parts) for parts in drawn]
+        position = data.draw(strategy=st.integers(min_value=0, max_value=len(others)))
+        holds = (*others[:position], newest, *others[position:])
+        decision = Decision(
+            newest=newest,
+            installed=installed,
+            record=drawn_record(data=data, tags=(newest, parts_tag(parts=older), *others), installed=installed),
+            minimum_age_days=data.draw(strategy=MINIMUM_AGES),
+            today=data.draw(strategy=st.dates()),
+        )
+        expected = held_record(tag=newest, reason=REASON_ROLLED_BACK)
+        assert decision.outcome(check=check, holds=holds) == (OUTCOME_DECIDED, expected)
+
+    the_hold_property()
+
+
+def test_decide_without_a_matching_hold_is_unchanged() -> None:
+    """#171 AC-5.1 (Correctness Properties), UB-4: for every holds `S` and every newest tag newer than each tag in `S`,
+    with any installed tag, record, minimum age and day, `decide(holds=S)` decides, or refuses, exactly as
+    `decide(holds=())` does, and `decide` with no `holds` as well."""
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+    assert_decide_takes_holds(check=check)
+
+    @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(data=st.data())
+    def the_unmatched_property(data: st.DataObject) -> None:
+        newer = data.draw(strategy=RELEASE_PARTS)
+        newest = parts_tag(parts=newer)
+        earlier = st.tuples(st.dates(max_value=newer[0]), RELEASE_COUNTERS)
+        drawn = data.draw(strategy=st.lists(elements=earlier, max_size=TAG_LIST_MAX_SIZE))
+        holds = tuple(parts_tag(parts=parts) for parts in drawn if parts_key(parts=parts) < parts_key(parts=newer))
+        other = parts_tag(parts=data.draw(strategy=RELEASE_PARTS))
+        installed = data.draw(strategy=st.sampled_from(elements=(NO_INSTALLED, newest, other)))
+        decision = Decision(
+            newest=newest,
+            installed=installed,
+            record=drawn_record(data=data, tags=(newest, other, *holds), installed=installed),
+            minimum_age_days=data.draw(strategy=MINIMUM_AGES),
+            today=data.draw(strategy=st.dates()),
+        )
+        unheld = decision.outcome(check=check, holds=())
+        assert decision.outcome(check=check, holds=holds) == unheld, holds
+        assert decision.outcome(check=check, holds=None) == unheld, "decide with no holds differs from holds=()"
+
+    the_unmatched_property()
+
+
+@pytest.mark.parametrize(argnames="holds", argvalues=UNMATCHED_HOLDS)
+@pytest.mark.parametrize(
+    argnames=("newest", "installed", "record", "minimum_age_days", "today", "expected"),
+    argvalues=DECISION_CASES,
+)
+def test_the_decision_is_unchanged_by_a_hold_it_does_not_match(
+    newest: str,
+    installed: str,
+    record: Optional[Dict[str, object]],
+    minimum_age_days: int,
+    today: date,
+    expected: object,
+    holds: Tuple[str, ...],
+) -> None:
+    """#171 AC-5.1, UB-4: each row of `test_the_decision` decides the same with `holds=()` and with a hold older than
+    its newest tag, a refused row refused naming the tag and the key."""
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+    assert_decide_takes_holds(check=check)
+    decision = Decision(
+        newest=newest, installed=installed, record=record, minimum_age_days=minimum_age_days, today=today
+    )
+    kind, answer = decision.outcome(check=check, holds=holds)
+    if expected == DECISION_REFUSED:
+        assert kind == OUTCOME_REFUSED, answer
+        assert isinstance(answer, str) and newest in answer and KEY_MINIMUM_AGE in answer, answer
+        return
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+
+
+def test_a_rolled_back_record_is_read_and_never_kept(tmp_path: Path) -> None:
+    """#171 design D3: `read_record` reads `{"state": "held", "tag": <tag>, "reason": "rolled-back"}` back as written
+    and refuses it with another state, tag or members; `_is_kept` keeps no such record, while it keeps `skipped`,
+    `hold` and `in-progress` for the newest tag, so `decide` with no hold replaces it with `available`."""
+    check = load_check(names=(NAME_READ_RECORD, NAME_IS_KEPT, NAME_DECIDE, NAME_REASON_ROLLED_BACK))
+    assert check.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(check.REASON_ROLLED_BACK)
+    path = tmp_path / RESULT_FILENAME
+    write_bytes(path=path, data=json_bytes(document=ROLLED_BACK_NEWER))
+    assert check.read_record(path=path) == ROLLED_BACK_NEWER
+    for document, ident in INVALID_ROLLED_BACK_RECORDS:
+        write_bytes(path=path, data=json_bytes(document=document))
+        assert check.read_record(path=path) is None, ident
+    assert not check._is_kept(record=ROLLED_BACK_NEWER, newest=NEWER_TAG), "a rolled-back record is kept"
+    for kept in (
+        held_record(tag=NEWER_TAG, reason=REASON_SKIPPED),
+        held_record(tag=NEWER_TAG, reason=REASON_HOLD),
+        in_progress_record(tag=NEWER_TAG, waiting=True),
+    ):
+        assert check._is_kept(record=kept, newest=NEWER_TAG), kept
+    decision = Decision(
+        newest=NEWER_TAG,
+        installed=INSTALLED_TAG,
+        record=ROLLED_BACK_NEWER,
+        minimum_age_days=MINIMUM_AGE_DAYS,
+        today=TODAY,
+    )
+    assert decision.outcome(check=check, holds=None) == (OUTCOME_DECIDED, VALID_RECORD)
+
+
+@pytest.mark.parametrize(argnames="source", argvalues=ROLLED_BACK_SOURCES)
+def test_the_rolled_back_line_and_exit_status(source: str) -> None:
+    """#171 AC-1.1, design D3: the record `decide` gives for a held newest tag prints `held <tag>: rolled-back
+    (<source>)` through `LINE_HELD`, with no `until`, after a listing and from the record alike, and exits 11."""
+    check = load_check(names=(NAME_DECIDE, NAME_LINE, NAME_EXIT_STATUS, NAME_REASON_ROLLED_BACK, NAME_ERROR))
+    assert check.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(check.REASON_ROLLED_BACK)
+    assert_decide_takes_holds(check=check)
+    decision = Decision(
+        newest=NEWER_TAG, installed=INSTALLED_TAG, record=None, minimum_age_days=MINIMUM_AGE_DAYS, today=TODAY
+    )
+    assert decision.outcome(check=check, holds=(NEWER_TAG,)) == (OUTCOME_DECIDED, ROLLED_BACK_NEWER)
+    assert check._line(record=ROLLED_BACK_NEWER, source=source) == LINE_ROLLED_BACK_NEWER.format(source=source)
+    assert check.exit_status(record=ROLLED_BACK_NEWER) == EXIT_HELD
+
+
+# --- #171 design D2, AC-1.1 to AC-1.3, UB-4: `run_check` beside the working tree's lock -------------------------------
+NAME_WORKING_TREE_HOLDS = "working_tree_holds"
+ATTRIBUTE_CONNECT = "connect"
+ATTRIBUTE_CONNECT_EX = "connect_ex"
+#: A minimum age under which `NEWER_TAG` is still in its cooldown on `TODAY`, and the `until` its date plus that age
+#: gives: without a hold, the check answers `held` `cooldown` for `NEWER_TAG` under it.
+LONG_MINIMUM_AGE_DAYS = 365
+LONG_COOLDOWN_UNTIL = "2027-01-06"
+#: The listing every row of this section answers with: its newest tag is `NEWER_TAG`.
+NEWEST_HELD_LISTING: Mapping[str, Answer] = MappingProxyType({LS_REMOTE: listing_answer(tags=(OLDER_TAG, NEWER_TAG))})
+#: #171 AC-1.1, AC-1.2: valid records for `NEWER_TAG` beside a working-tree lock that holds it: (the record, the
+#: marker's tag or None for no marker, the minimum age, its id). Without the hold, each answers otherwise: `available`,
+#: `held` `cooldown`, or a record of the update steps the check keeps.
+HELD_RECORDS: Tuple[Tuple[Dict[str, object], Optional[str], int, str], ...] = (
+    (VALID_RECORD, INSTALLED_TAG, MINIMUM_AGE_DAYS, "available"),
+    (
+        available_record(tag=NEWER_TAG, installed=NO_INSTALLED),
+        None,
+        MINIMUM_AGE_DAYS,
+        "available-with-no-installed-tag",
+    ),
+    (
+        cooldown_record(tag=NEWER_TAG, installed=INSTALLED_TAG, until=LONG_COOLDOWN_UNTIL),
+        INSTALLED_TAG,
+        LONG_MINIMUM_AGE_DAYS,
+        "held-cooldown-in-force",
+    ),
+    (held_record(tag=NEWER_TAG, reason=REASON_SKIPPED), INSTALLED_TAG, MINIMUM_AGE_DAYS, "update-steps-skipped"),
+    (held_record(tag=NEWER_TAG, reason=REASON_HOLD), INSTALLED_TAG, MINIMUM_AGE_DAYS, "update-steps-hold"),
+    (
+        in_progress_record(tag=NEWER_TAG, waiting=True),
+        INSTALLED_TAG,
+        MINIMUM_AGE_DAYS,
+        "update-steps-waiting-for-approval",
+    ),
+    (in_progress_record(tag=NEWER_TAG, waiting=False), INSTALLED_TAG, MINIMUM_AGE_DAYS, "update-steps-in-progress"),
+    (ROLLED_BACK_NEWER, INSTALLED_TAG, MINIMUM_AGE_DAYS, "held-rolled-back"),
+)
+HELD_RECORD_CASES = tuple(
+    pytest.param(record, marker_tag, minimum_age_days, id=ident)
+    for record, marker_tag, minimum_age_days, ident in HELD_RECORDS
+)
+#: #171 AC-1.2: (what the result file holds before the listing, None for no file; the marker's tag or None; the
+#: minimum age).
+HELD_LISTING_CASES = (
+    pytest.param(None, INSTALLED_TAG, MINIMUM_AGE_DAYS, id="no-result-file"),
+    pytest.param(None, INSTALLED_TAG, LONG_MINIMUM_AGE_DAYS, id="no-result-file-cooldown-in-force"),
+    pytest.param(None, None, MINIMUM_AGE_DAYS, id="no-result-file-no-installed-tag"),
+    pytest.param(
+        held_record(tag=OLDER_TAG, reason=REASON_SKIPPED),
+        INSTALLED_TAG,
+        MINIMUM_AGE_DAYS,
+        id="update-steps-skipped-for-an-older-tag",
+    ),
+    *HELD_RECORD_CASES,
+)
+#: The two paths of `run_check`: answered from the record under a fresh stamp, and after a listing.
+CHECK_PATHS = (
+    pytest.param(False, id="throttled"),
+    pytest.param(True, id="listed"),
+)
+NO_LOCK_ID = "no-lock"
+HELD_ID = "a-lock-holding-the-newest-tag"
+#: #171 AC-1.3, AC-5.1, UB-4: (the working tree's lock bytes or None for no lock, what `working_tree_holds` returns
+#: for it, its id). Only `HELD_ID` holds the newest tag; each other answers as `NO_LOCK_ID` does.
+LOCK_VARIANTS: Tuple[Tuple[Optional[bytes], Tuple[str, ...], str], ...] = (
+    (None, (), NO_LOCK_ID),
+    (installer_lock_bytes(members=NO_MEMBERS), (), "a-lock-with-no-held-releases"),
+    (lock_holding(member=[]), (), "a-lock-with-an-empty-hold-list"),
+    (lock_holding(member=[OLDER_TAG, INSTALLED_TAG]), (OLDER_TAG, INSTALLED_TAG), "a-lock-holding-older-tags"),
+    (NOT_JSON_BYTES, (), "a-lock-that-does-not-parse"),
+    (lock_holding(member=[OLDER_TAG, NEWER_TAG]), (OLDER_TAG, NEWER_TAG), HELD_ID),
+)
+
+
+@contextlib.contextmanager
+def refusing_connections() -> Iterator[List[str]]:
+    """`socket.socket.connect` and `connect_ex` replaced for one block, as `gitlab_wrapper_fixtures`'s
+    `install_socket_guard` replaces them, by a stand-in that records the address in the list yielded and raises: a
+    forge call fails the row (#171 AC-1.3)."""
+    attempts: List[str] = []
+
+    def refuse(sock: socket.socket, address: Any) -> None:
+        attempts.append(repr(address))
+        raise AssertionError(f"a socket connected to {address!r}: the check makes no forge call (#171 AC-1.3)")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=socket.socket, name=ATTRIBUTE_CONNECT, value=refuse)
+        patch.setattr(target=socket.socket, name=ATTRIBUTE_CONNECT_EX, value=refuse)
+        yield attempts
+
+
+def held_project(*, repos: Repositories, marker_tag: Optional[str], minimum_age_days: int) -> Path:
+    """A project whose working tree's lock holds `NEWER_TAG`, with `minimum_age_days` as its minimum release age and a
+    marker naming `marker_tag` (none when None)."""
+    project = repos.project(
+        settings=update_settings(overrides={MEMBER_MINIMUM_AGE: minimum_age_days}), claude_tag=marker_tag
+    )
+    write_bytes(path=project / LOCK_RELATIVE, data=lock_holding(member=[NEWER_TAG]))
+    return project
+
+
+def assert_rev_parse_and_listings(*, record: ProcessRecord, listings: int) -> None:
+    """The call started `listings` `ls-remote` calls and no process but them and `git rev-parse --git-common-dir`."""
+    others = [
+        argv
+        for argv in record.started()
+        if not (is_git(argv=argv) and (LS_REMOTE in argv or (REV_PARSE in argv and GIT_COMMON_DIR_OPTION in argv)))
+    ]
+    assert others == [], f"the call started {others} besides rev-parse and the listing (#171 AC-1.3)"
+    assert len(record.listings()) == listings, record.started()
+
+
+class CheckOutcome:
+    """What one `run_check` call answered: its exit status, its standard output, every process it started, and the
+    result file's bytes after it."""
+
+    def __init__(self, *, code: object, out: str, processes: ProcessRecord, result: bytes) -> None:
+        self.code = code
+        self.out = out
+        self.processes = processes
+        self.result = result
+
+    def answer(self) -> Tuple[object, str, bytes]:
+        """The exit status, the line and the result file: what UB-4 keeps as it is without a lock."""
+        return self.code, self.out, self.result
+
+
+def call_beside_lock(
+    *,
+    check: ModuleType,
+    repos: Repositories,
+    lock: Optional[bytes],
+    expected: Tuple[str, ...],
+    ident: str,
+    listed: bool,
+    capsys: pytest.CaptureFixture[str],
+) -> CheckOutcome:
+    """A project whose working tree holds `lock` (none when None), a stamp at the threshold (`listed`) or fresh, and
+    `VALID_RECORD`: `working_tree_holds` read alone with every process and open recorded and every socket refused,
+    then one `run_check` with every process recorded and every socket refused."""
+    project = repos.project(name=f"{PROJECT_DIR_NAME}-{ident}")
+    lock_path = (project / LOCK_RELATIVE).resolve()
+    if lock is not None:
+        write_bytes(path=lock_path, data=lock)
+    common = repos.common(project=project)
+    write_stamp(common=common, text=PAST_STAMP if listed else FRESH_STAMP)
+    write_record(common=common, record=VALID_RECORD)
+    with recording_opens() as opens, recording_processes() as reading, refusing_connections() as connections:
+        holds = check.working_tree_holds(root=project)
+    assert holds == expected, f"{ident}: working_tree_holds returned {holds!r}, not {expected!r} (#171 design D2)"
+    assert reading.started() == [], f"{ident}: the hold read started {reading.started()} (#171 AC-1.3)"
+    assert connections == [], f"{ident}: the hold read connected to {connections} (#171 AC-1.3)"
+    opened = {path.resolve() for path in opens.paths}
+    assert opened <= {lock_path}, f"{ident}: the hold read opened {sorted(opened)} besides {lock_path} (#171 AC-1.3)"
+    assert lock is None or opened == {lock_path}, f"{ident}: the hold read did not read {lock_path} (#171 AC-1.3)"
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes, refusing_connections() as refused:
+        code = call_check(check=check, root=project)
+    out = capsys.readouterr().out
+    assert refused == [], f"{ident}: run_check connected to {refused} (#171 AC-1.3)"
+    return CheckOutcome(code=code, out=out, processes=processes, result=(common / RESULT_FILENAME).read_bytes())
+
+
+@pytest.mark.parametrize(argnames="listed", argvalues=CHECK_PATHS)
+@pytest.mark.parametrize(argnames=("record", "marker_tag", "minimum_age_days"), argvalues=HELD_RECORD_CASES)
+def test_check_answers_held_from_the_working_tree_lock(
+    record: Dict[str, object],
+    marker_tag: Optional[str],
+    minimum_age_days: int,
+    listed: bool,
+    repos: Repositories,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """#171 AC-1.1: beside a working-tree lock holding the newest tag, newer than the installed tag or with none
+    installed, a call answered from the record under a fresh stamp and a call after a listing each print
+    `held <tag>: rolled-back (<source>)` and exit 11, whatever the result file records for the tag (`available`,
+    `held` `cooldown`, `skipped`, `hold`, `rolled-back`, `in-progress`) and whatever the tag's cooldown; the throttled
+    call starts no process but `git rev-parse --git-common-dir` and writes nothing, as
+    `test_a_fresh_stamp_and_a_valid_record_answer_without_listing` asserts."""
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+    project = held_project(repos=repos, marker_tag=marker_tag, minimum_age_days=minimum_age_days)
+    common = repos.common(project=project)
+    stamp = PAST_STAMP if listed else FRESH_STAMP
+    write_stamp(common=common, text=stamp)
+    write_record(common=common, record=record)
+    assert check.stamp_is_fresh(stamp=stamp, now=NOW, threshold_seconds=THRESHOLD_SECONDS) is not listed
+    assert check.read_record(path=common / RESULT_FILENAME) == record
+    base = repos.base.resolve()
+    before = snapshot(root=base)
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes:
+        code = call_check(check=check, root=project)
+    assert code == EXIT_HELD
+    if listed:
+        assert len(processes.listings()) == 1, processes.started()
+        assert_one_line(out=capsys.readouterr().out, line=LINE_ROLLED_BACK_NEWER.format(source=SOURCE_LISTED))
+        return
+    assert_one_line(
+        out=capsys.readouterr().out, line=LINE_ROLLED_BACK_NEWER.format(source=recorded_source(stamp=FRESH_STAMP))
+    )
+    assert processes.listings() == []
+    assert_only_rev_parse(record=processes)
+    assert changed_paths(before=before, after=snapshot(root=base)) == []
+
+
+@pytest.mark.parametrize(argnames=("kept", "marker_tag", "minimum_age_days"), argvalues=HELD_LISTING_CASES)
+def test_listing_records_rolled_back(
+    kept: Optional[Dict[str, object]],
+    marker_tag: Optional[str],
+    minimum_age_days: int,
+    repos: Repositories,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """#171 AC-1.2: after a listing whose newest tag the working tree's lock holds, the result file's bytes are
+    `record_bytes` of `{"state": "held", "tag": <tag>, "reason": "rolled-back"}`, read back as that record, whatever
+    the file held before (no file, a record of the check, a record of the update steps the check keeps today, one for
+    an older tag) and whatever the tag's cooldown; the stamp holds `now`, and the call prints its `listed` line and
+    exits 11."""
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+    project = held_project(repos=repos, marker_tag=marker_tag, minimum_age_days=minimum_age_days)
+    common = repos.common(project=project)
+    result = common / RESULT_FILENAME
+    if kept is not None:
+        write_record(common=common, record=kept)
+        assert check.read_record(path=result) == kept
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes:
+        code = call_check(check=check, root=project)
+    assert code == EXIT_HELD
+    assert_one_line(out=capsys.readouterr().out, line=LINE_ROLLED_BACK_NEWER.format(source=SOURCE_LISTED))
+    assert len(processes.listings()) == 1, processes.started()
+    expected = json_bytes(document=ROLLED_BACK_NEWER)
+    assert check.record_bytes(record=ROLLED_BACK_NEWER) == expected
+    assert result.read_bytes() == expected, result.read_bytes()
+    assert check.read_record(path=result) == ROLLED_BACK_NEWER
+    assert stamp_lines(common=common) == [NOW_STAMP]
+
+
+@pytest.mark.parametrize(argnames="listed", argvalues=CHECK_PATHS)
+def test_hold_read_starts_no_process(listed: bool, repos: Repositories, capsys: pytest.CaptureFixture[str]) -> None:
+    """#171 AC-1.3 (Correctness Properties), AC-5.1, UB-4: `working_tree_holds(root)` reads the working tree's lock
+    alone, starting no process and connecting no socket, and a missing lock is `()`; a throttled and a listed
+    `run_check` beside each lock start exactly the processes the same call without a lock starts (`git rev-parse
+    --git-common-dir`, and one `ls-remote` when listed) and connect no socket; a lock with no hold, an empty one, one
+    holding only older tags or one that does not parse answers, prints and records exactly as no lock does, and a lock
+    holding the newest tag answers `held` `rolled-back`."""
+    check = load_check(names=(NAME_RUN_CHECK, NAME_WORKING_TREE_HOLDS))
+    outcomes = {
+        ident: call_beside_lock(
+            check=check, repos=repos, lock=lock, expected=expected, ident=ident, listed=listed, capsys=capsys
+        )
+        for lock, expected, ident in LOCK_VARIANTS
+    }
+    baseline = outcomes[NO_LOCK_ID]
+    source = SOURCE_LISTED if listed else recorded_source(stamp=FRESH_STAMP)
+    assert baseline.code == EXIT_AVAILABLE, baseline.out
+    assert_rev_parse_and_listings(record=baseline.processes, listings=1 if listed else 0)
+    for ident, outcome in outcomes.items():
+        assert outcome.processes.started() == baseline.processes.started(), (
+            f"{ident}: started {outcome.processes.started()}; without a lock {baseline.processes.started()}"
+        )
+        if ident != HELD_ID:
+            assert outcome.answer() == baseline.answer(), f"{ident} answers otherwise than no lock (UB-4, AC-5.1)"
+    held = outcomes[HELD_ID]
+    assert held.code == EXIT_HELD, held.out
+    assert_one_line(out=held.out, line=LINE_ROLLED_BACK_NEWER.format(source=source))
+
+
+# --- Issue #182: the framework root's clone (its AC-2.1, AC-2.3, AC-3.1, AC-4.2) ------------------------------------
+
+
+def runs_in(*, run: RecordedRun, directory: Path) -> bool:
+    """Whether `run` was given `directory` as its working directory."""
+    cwd = run.kwargs.get(KWARG_CWD)
+    return cwd is not None and Path(cwd).resolve() == directory.resolve()
+
+
+def test_the_check_from_a_configured_target_keeps_its_files_in_the_framework_roots_clone(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.3, AC-4.2 (design D3, D9): `main` started in a target whose root record names a framework root,
+    itself a clone, lists the root's `update.source_url`, judges the root's installed tag, keeps the stamp, the result
+    record and the lock file in the root's shared git directory and writes nothing in the target, runs every git
+    command in the root, and calls `framework_roots` once."""
+    check = load_check(names=(NAME_MAIN,))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.project(name=FRAMEWORK_ROOT_DIR_NAME)
+    framework_common = repos.common(project=framework)
+    target = repos.project(
+        name=TARGET_DIR_NAME,
+        settings=update_settings(overrides={MEMBER_SOURCE_URL: TARGET_SOURCE_URL}),
+        claude_tag=NEWER_TAG,
+    )
+    target_common = repos.common(project=target)
+    write_root_record(target=target, value=framework.as_posix())
+    before = snapshot(root=target)
+    roots_calls: List[Dict[str, Any]] = []
+    capsys.readouterr()
+    with recording_processes(answers={LS_REMOTE: listing_answer(tags=(NEWER_TAG,))}) as processes:
+        code = call_main(check=check, root=target, argv=[], monkeypatch=monkeypatch, roots_calls=roots_calls)
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    landed = [name for name in CHECK_FILE_NAMES if (target_common / name).exists()]
+    assert landed == [], (
+        f"the check kept {landed} in the target's shared git directory {target_common}, not in the framework root's "
+        f"{framework_common} (AC-2.3)"
+    )
+    changed = changed_paths(before=before, after=snapshot(root=target))
+    assert changed == [], f"the check wrote {changed} in the target {target}"
+    assert code == EXIT_AVAILABLE, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=LINE_AVAILABLE_NEWER.format(source=SOURCE_LISTED))
+    assert read_json(path=framework_common / RESULT_FILENAME) == VALID_RECORD
+    assert len(stamp_lines(common=framework_common)) == 1
+    assert (framework_common / LOCK_FILENAME).is_file(), f"no lock file in {framework_common}"
+    listings = processes.listings()
+    assert len(listings) == 1, processes.started()
+    assert listings[0].argv[-2] == SOURCE_URL, f"the listing names {listings[0].argv[-2]}, not the root's {SOURCE_URL}"
+    elsewhere = [
+        run.argv for run in processes.runs if is_git(argv=run.argv) and not runs_in(run=run, directory=framework)
+    ]
+    assert elsewhere == [], f"git ran outside the framework root {framework}: {elsewhere}"
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+
+
+def test_record_source_from_a_configured_target_writes_the_framework_roots_settings(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1 (design D7, D9): `record-source --framework <clone>` started in a target whose root record
+    names a framework root stores the clone's `origin`, its user information removed, as `update.source_url` in the
+    root's `config/framework.json`, prints only `SOURCE_RECORDED_LINE` and exits 0; the target gets no
+    `config/framework.json` and no other change."""
+    check = load_check(names=(NAME_MAIN, NAME_RECORD_SOURCE))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.clone_with_origin(name=FRAMEWORK_DIR_NAME, url=URL_HTTPS_TOKEN)
+    root = repos.project(name=FRAMEWORK_ROOT_DIR_NAME, settings=settings_bytes(update={MEMBER_MODE: MODE_ASK}))
+    target = repos.repository(name=TARGET_DIR_NAME)
+    write_root_record(target=target, value=root.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = call_main(
+        check=check,
+        root=target,
+        argv=[CMD_RECORD_SOURCE, OPTION_FRAMEWORK, str(framework)],
+        monkeypatch=monkeypatch,
+    )
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    target_settings = target / PROJECT_FILE
+    assert not target_settings.exists(), (
+        f"record-source wrote {target_settings} in the target: {target_settings.read_bytes()!r}; the value belongs in "
+        f"{root / PROJECT_FILE} (AC-2.1)"
+    )
+    changed = changed_paths(before=before, after=snapshot(root=target))
+    assert changed == [], f"record-source wrote {changed} in the target {target}"
+    assert code == EXIT_RECORDED, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=SOURCE_RECORDED_LINE)
+    assert TOKEN_FRAGMENT not in out + err, f"the output holds the credential: {out}{err}"
+    assert stored_source_url(project=root) == URL_HTTPS
+
+
+def test_the_check_from_a_target_whose_root_is_missing_exits_1(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes `main` exit 1 before any
+    process starts, print nothing on standard output, write nothing, and log a message that names the record and that
+    directory."""
+    check = load_check(names=(NAME_MAIN,))
+    caplog.set_level(level=logging.DEBUG)
+    target = repos.project(name=TARGET_DIR_NAME)
+    missing = repos.base / MISSING_ROOT_DIR_NAME
+    record = write_root_record(target=target, value=missing.as_posix())
+    base = repos.base.resolve()
+    before = snapshot(root=base)
+    capsys.readouterr()
+    with recording_processes(answers={LS_REMOTE: listing_answer(tags=(NEWER_TAG,))}) as processes:
+        code = call_main(check=check, root=target, argv=[], monkeypatch=monkeypatch)
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    assert code == EXIT_ERROR, f"the check from a target whose root is missing exited {code!r}: {out}{err}"
+    assert out == NO_OUTPUT
+    assert names_path(text=err, path=record), f"the record {record} is not named: {err}"
+    assert names_path(text=err, path=missing), f"the directory {missing} is not named: {err}"
+    assert processes.started() == [], f"the refused check started {processes.started()}"
+    assert changed_paths(before=before, after=snapshot(root=base)) == []
+    assert not missing.exists()
+
+
+# --- Issue #171 AC-1.1 under issue #182 design D9: the hold from a configured target ---------------------------------
+#: (whether the framework root's lock holds the newest tag, else the target's lock alone does; the exit status, the
+#: line and the result record `main` answers from the configured target).
+ROOT_LOCK_CASES = (
+    pytest.param(True, EXIT_HELD, LINE_ROLLED_BACK_NEWER, ROLLED_BACK_NEWER, id="the-framework-roots-lock-holds-it"),
+    pytest.param(False, EXIT_AVAILABLE, LINE_AVAILABLE_NEWER, VALID_RECORD, id="only-the-targets-lock-holds-it"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("in_framework_root", "expected_code", "line", "expected_record"), argvalues=ROOT_LOCK_CASES
+)
+def test_the_hold_from_a_configured_target_is_read_from_the_framework_roots_lock(
+    in_framework_root: bool,
+    expected_code: int,
+    line: str,
+    expected_record: Dict[str, object],
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #171 AC-1.1 under issue #182 design D9: `main` started in a target whose root record names a framework
+    root reads the hold from the framework root's installer lock. A lock there holding the newest tag answers
+    `held <tag>: rolled-back (listed)`, exits 11 and records it in the root's shared git directory; a lock holding it
+    in the target alone is not read, and the call answers `available` as it does with no lock."""
+    check = load_check(names=(NAME_MAIN, NAME_WORKING_TREE_HOLDS))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.project(name=FRAMEWORK_ROOT_DIR_NAME)
+    target = repos.project(name=TARGET_DIR_NAME)
+    write_root_record(target=target, value=framework.as_posix())
+    holder = framework if in_framework_root else target
+    write_bytes(path=holder / LOCK_RELATIVE, data=lock_holding(member=[NEWER_TAG]))
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes:
+        code = call_main(check=check, root=target, argv=[], monkeypatch=monkeypatch)
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    assert code == expected_code, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=line.format(source=SOURCE_LISTED))
+    assert len(processes.listings()) == 1, processes.started()
+    assert read_json(path=repos.common(project=framework) / RESULT_FILENAME) == expected_record
+    target_result = repos.common(project=target) / RESULT_FILENAME
+    assert not target_result.exists(), f"the check wrote {target_result} in the target (#182 AC-2.3)"

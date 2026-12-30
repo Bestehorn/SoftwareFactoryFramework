@@ -1,0 +1,364 @@
+########## mutant w4-held-lock; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_commits_revert_and_hold or rollback_after_rollback_keeps_both_holds'
+mutant w4-held-lock applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..a5069a7 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -543,7 +543,7 @@ class UpdateMerge:
+     def held_lock(self, *, holds: Collection[str]) -> Lock:
+         """The first parent's lock holding `held_after` of `holds` (the working tree's), the first parent's holds and
+         the merge's tag against the first parent's tag (D4 step 8)."""
+-        kept = held_after(holds=[*holds, *self.parent_lock.holds, self.tag], release=self.parent_lock.release_tag)
++        kept = held_after(holds=[*holds, *self.parent_lock.holds], release=self.parent_lock.release_tag)
+         return replace(self.parent_lock, holds=kept)  # dataclasses.replace takes the instance positionally
+ 
+     def subject(self) -> str:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_commits_revert_and_hold or rollback_after_rollback_keeps_both_holds
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 41 deselected / 2 selected
+
+src\payload\test\test_framework_installer_commands.py FF                 [100%]
+
+================================== FAILURES ===================================
+____________________ test_rollback_commits_revert_and_hold ____________________
+src\payload\test\test_framework_installer_commands.py:3238: in test_rollback_commits_revert_and_hold
+    assert failures == [], f"rollback departs from AC-3.1: {failures}"
+E   AssertionError: rollback departs from AC-3.1: ["config/framework-lock.json of da2f17f65151c3f1832e60eead6a336411be99a3 is {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.02'}, not 6c09b19424d76cb5cfb722ac7f9f4bcd29ae2f86's with the holds {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.02', 'held_releases': ['v2000.01.03']}"]
+E   assert ["config/fram...000.01.03']}"] == []
+E     
+E     Left contains one more item: "config/framework-lock.json of da2f17f65151c3f1832e60eead6a336411be99a3 is {'files': {'.claude/hooks/hooks.py': 'src/h...format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.02', 'held_releases': ['v2000.01.03']}"
+E     Use -v to get more diff
+________________ test_rollback_after_rollback_keeps_both_holds ________________
+src\payload\test\test_framework_installer_commands.py:3297: in test_rollback_after_rollback_keeps_both_holds
+    assert failures == {name: [] for name in failures}, f"a rollback after a rollback (AC-3.1): {failures}"
+E   AssertionError: a rollback after a rollback (AC-3.1): {'the first rollback': ["config/framework-lock.json of efa335be3f7aa335f5cb25493665a1750687def9 is {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/added.md': 'clients/claude/rules/added.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/added.json': 'clients/kiro/agents/added.json', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.03'}, not 8f2b7e376dae8068283f230021e29bcbf2ebbb67's with the holds {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/added.md': 'clients/claude/rules/added.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/added.json': 'clients/kiro/agents/added.json', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.03', 'held_releases': ['v2000.01.03.1']}"], 'the second rollback': ["config/framework-lock.json of d7b40a88317e87ee95e4717ef1630cd685e9a6a2 is {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.02'}, not 4e3f6d8ddc670c6a4ef1f1514966ea1899ffbf53's with the holds {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.02', 'held_releases': ['v2000.01.03', 'v2000.01.03.1']}"], 'the worktree': []}
+E   assert {'the first r...worktree': []} == {'the first r...worktree': []}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'the second rollback': ["config/framework-lock.json of d7b40a88317e87ee95e4717ef1630cd685e9a6a2 is {'files': {'.claud...': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.02', 'held_releases': ['v2000.01.03', 'v2000.01.03.1']}"]} != {'the second rollback': []}
+E     {'the first rollback': ["config/framework-lock.json of efa335be3f7aa335f5cb25493665a1750687def9 is {'files': {'.claude...at': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.03', 'held_releases': ['v2000.01.03.1']}"]} != {'...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_commits_revert_and_hold
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_after_rollback_keeps_both_holds
+================= 2 failed, 41 deselected in 61.32s (0:01:01) =================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w4-no-restore; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_conflict_restores or rollback_failure_after_revert_restores'
+mutant w4-no-restore applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..79fdd2f 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -889,7 +889,6 @@ class RollbackCommand(Command):
+             project_git.add(paths=[pending.path for pending in writes])
+             project_git.commit(subject=update.subject(), body=update.body())
+         except InstallerError as error:
+-            self.restore(project_git=project_git, head=update.commits.head, error=error)
+             raise
+ 
+     def restore(self, *, project_git: ProjectGit, head: str, error: InstallerError) -> None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_conflict_restores or rollback_failure_after_revert_restores
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 41 deselected / 2 selected
+
+src\payload\test\test_framework_installer_commands.py FF                 [100%]
+
+================================== FAILURES ===================================
+_______________________ test_rollback_conflict_restores _______________________
+src\payload\test\test_framework_installer_commands.py:3441: in test_rollback_conflict_restores
+    assert changed == [], f"the restore after the conflict left {changed} changed (AC-3.3)"
+E   AssertionError: the restore after the conflict left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/dropped.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed (AC-3.3)
+E   assert ['.claude/hoo...ck.json', ...] == []
+E     
+E     Left contains 8 more items, first extra item: '.claude/hooks/hooks.py'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 the revert of 79f596c9f45ae0040ba056e49cd0b91df677fcbb conflicts outside the lock files, so rollback commits nothing: 'scripts/tool.py'
+_________________ test_rollback_failure_after_revert_restores _________________
+src\payload\test\test_framework_installer_commands.py:3504: in test_rollback_failure_after_revert_restores
+    assert stood_in == expected_stand_ins, f"the stand-in stood in for {stood_in}: {details}"
+E   AssertionError: the stand-in stood in for {'a failing git add': ('add',), 'a commit that outlasts its bound': ('commit',), 'a failing git add and a failing restore': ('add',)}: {'a failing git add': 'exit 1\n--- stdout\n\n--- reasons\ngit add -- config/framework-lock.sha256 config/framework-lock.json exited 128: fatal: git add fails here: a failure the test injects (AC-3.3)\n', 'a commit that outlasts its bound': 'exit 1\n--- stdout\n\n--- reasons\ngit commit --quiet did not finish within 600 seconds\n', 'a failing git add and a failing restore': 'exit 1\n--- stdout\n\n--- reasons\ngit add -- config/framework-lock.sha256 config/framework-lock.json exited 128: fatal: git add fails here: a failure the test injects (AC-3.3)\n', 'a refusing pre-commit hook': "exit 1\n--- stdout\n\n--- reasons\ngit commit --quiet exited 1: the test's pre-commit hook refuses this commit (AC-3.3)\n"}
+E   assert {'a failing g...re': ('add',)} == {'a failing g...dd', 'reset')}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'a failing git add and a failing restore': ('add',)} != {'a failing git add and a failing restore': ('add', 'reset')}
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 git add -- config/framework-lock.sha256 config/framework-lock.json exited 128: fatal: git add fails here: a failure the test injects (AC-3.3)
+ERROR    framework_installer:cli.py:180 git commit --quiet did not finish within 600 seconds
+ERROR    framework_installer:cli.py:180 git add -- config/framework-lock.sha256 config/framework-lock.json exited 128: fatal: git add fails here: a failure the test injects (AC-3.3)
+ERROR    framework_installer:cli.py:180 git commit --quiet exited 1: the test's pre-commit hook refuses this commit (AC-3.3)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_conflict_restores
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_failure_after_revert_restores
+================= 2 failed, 41 deselected in 61.49s (0:01:01) =================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w4-mixed-restore; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_conflict_restores or rollback_failure_after_revert_restores'
+mutant w4-mixed-restore applied to src/payload/scripts/framework_installer/git.py
+diff --git a/src/payload/scripts/framework_installer/git.py b/src/payload/scripts/framework_installer/git.py
+index 9793f14..fda7dbe 100644
+--- a/src/payload/scripts/framework_installer/git.py
++++ b/src/payload/scripts/framework_installer/git.py
+@@ -128,7 +128,7 @@ REVERT_MERGE: Tuple[str, ...] = ("revert", "--no-commit", "--no-rerere-autoupdat
+ REVERT_ACCEPTED: FrozenSet[int] = frozenset({0, 1})
+ UNMERGED_PATHS: Tuple[str, ...] = ("diff", "--name-only", "--diff-filter=U", "-z")
+ #: The restore of D4: `HEAD`, the index and the working tree reset to the commit given after it, then `--`.
+-RESET_HARD: Tuple[str, ...] = ("reset", "--hard", "--quiet")
++RESET_HARD: Tuple[str, ...] = ("reset", "--mixed", "--quiet")
+ ADD_COMMAND = "add"
+ COMMIT_QUIET: Tuple[str, ...] = ("commit", "--quiet")
+ MESSAGE_OPTION = "-m"
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_conflict_restores or rollback_failure_after_revert_restores
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 41 deselected / 2 selected
+
+src\payload\test\test_framework_installer_commands.py FF                 [100%]
+
+================================== FAILURES ===================================
+_______________________ test_rollback_conflict_restores _______________________
+src\payload\test\test_framework_installer_commands.py:3441: in test_rollback_conflict_restores
+    assert changed == [], f"the restore after the conflict left {changed} changed (AC-3.3)"
+E   AssertionError: the restore after the conflict left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/dropped.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed (AC-3.3)
+E   assert ['.claude/hoo...ck.json', ...] == []
+E     
+E     Left contains 8 more items, first extra item: '.claude/hooks/hooks.py'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 the revert of 1cff54d6922fae0aa9580b35cda1aaa580e6ccd1 conflicts outside the lock files, so rollback commits nothing: 'scripts/tool.py'
+_________________ test_rollback_failure_after_revert_restores _________________
+src\payload\test\test_framework_installer_commands.py:3506: in test_rollback_failure_after_revert_restores
+    assert restored == {case: [] for case in restored}, f"the restore left the worktree changed (AC-3.3): {restored}"
+E   AssertionError: the restore left the worktree changed (AC-3.3): {'a failing git add': ["the restore left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/dropped.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed"], 'a commit that outlasts its bound': ["the restore left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/dropped.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed"], 'a refusing pre-commit hook': ["the restore left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/dropped.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed"]}
+E   assert {'a failing g...y'] changed"]} == {'a failing g...mit hook': []}
+E     
+E     Differing items:
+E     {'a commit that outlasts its bound': ["the restore left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/...on', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed"]} != {'a commit that outlasts its bound': []}
+E     {'a refusing pre-commit hook': ["the restore left ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/...on', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py'] changed"]} != {'a refusing pre-commit hook': [...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 git add -- config/framework-lock.sha256 config/framework-lock.json exited 128: fatal: git add fails here: a failure the test injects (AC-3.3)
+ERROR    framework_installer:cli.py:180 git commit --quiet did not finish within 600 seconds
+ERROR    framework_installer:cli.py:180 git add -- config/framework-lock.sha256 config/framework-lock.json exited 128: fatal: git add fails here: a failure the test injects (AC-3.3)
+ERROR    framework_installer:cli.py:180 git reset --mixed --quiet 7979ed9a37de64e5d7b13a76a9c750ec8bfa5333 -- exited 128: fatal: git reset fails here: a failure the test injects (AC-3.3)
+ERROR    framework_installer:cli.py:180 the working tree holds an unfinished revert, which git reset --mixed --quiet 7979ed9a37de64e5d7b13a76a9c750ec8bfa5333 -- discards once the cause named above is removed
+ERROR    framework_installer:cli.py:180 git commit --quiet exited 1: the test's pre-commit hook refuses this commit (AC-3.3)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_conflict_restores
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_failure_after_revert_restores
+================= 2 failed, 41 deselected in 82.08s (0:01:22) =================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w4-merge-hex; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_refusals_leave_the_tree'
+mutant w4-merge-hex applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..31ee879 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -202,7 +202,7 @@ ROLLBACK_SUBJECT = "Roll back framework release {tag}"
+ ROLLBACK_REVERTS = "This reverts commit {merge}, reversing changes made to {parent}."
+ ROLLBACK_HOLDS = "The lock holds {tag}."
+ #: D4 step 1: the `--merge` value is lower-case hexadecimal digits, so no option and no revision expression reaches git.
+-MERGE_ID_RE = re.compile(pattern=r"[0-9a-f]+")
++MERGE_ID_RE = re.compile(pattern=r"[0-9a-fA-F]+")
+ #: The two lock files, the paths a revert may leave unmerged and the verb writes whole (D4 steps 7 and 8).
+ LOCK_FILES: Tuple[str, ...] = (LOCK_PATH, CHECKSUM_PATH)
+ PATH_SEPARATOR = ", "
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_refusals_leave_the_tree
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________________ test_rollback_refusals_leave_the_tree ____________________
+src\payload\test\test_framework_installer_commands.py:3402: in test_rollback_refusals_leave_the_tree
+    assert failures == {}, (
+E   AssertionError: rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {'not lower-case hexadecimal: --merge 997A484F18B5425368C9CE3543D62687B8195884 in rollback': ['exit 0, not 22', 'no reason line', "it changed ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.claude/rules/dropped.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py']", "its reasons do not name ['997A484F18B5425368C9CE3543D62687B8195884']", 'the repository changed: before {\'HEAD\': \'a995dec994356ad6637ea7f8898b8bf00fb863af\\n\', \'the ref HEAD names\': \'refs/heads/framework-update-20261227\\n\', "the main checkout\'s HEAD": \'a995dec994356ad6637ea7f8898b8bf00fb863af\\n\', \'every ref\': \'refs/heads/framework-update-20261227 a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/framework-update-20261227-2 866e5df98d3178084f13e4d017f29ed80608d2f7\\nrefs/heads/framework-update-20261227-3 a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/framework-update-v2000.01.03 a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/main a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/project-notes d04d3fb8985aba9e2409fca530b3c5d811d095e9\\n\', \'the staged entries\': \'100644 ec84630b2368aa92500c16c944b5d32461623f6e 0\\t.claude/FRAMEWORK_COMMIT\\n100644 ef285f06d4e7cba525bf499ccd95e8ac516fef0e 0\\t.claude/hooks/hooks.py\\n100644 4c7d9d1ace889adba2ce6d438323a2822b2f352f 0\\t.claude/hooks/lib/util.py\\n100644 916a35a7fe60dd18da51e17bec8b91806ac76731 0\\t.claude/rules/added.md\\n100644 5bdee7ede0158ec3fbee496093d2bb85954bb624 0\\t.claude/rules/house rules.md\\n100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\\t.claude/settings.json\\n100644 039e4d0069c5c26909f86c505b9de66182e6d1f3 0\\t.githooks/pre-commit\\n100644 c18dd8d83ceed1806b50b0aaa46beb7e335fff13 0\\t.gitignore\\n100644 ec84630b2368aa92500c16c944b5d32461623f6e 0\\t.kiro/FRAMEWORK_COMMIT\\n100644 b15fb98ff3f91422e389d743c7e4587030979301 0\\t.kiro/agents/added.json\\n100644 05af7e0ff25a987bd2665d784a1280e6cbbdceae 0\\t.kiro/agents/agent.json\\n100644 4235d5926e7d4166d9ed66cbc785ec08e6a67f3f 0\\t.kiro/docs/guide.md\\n100644 be7ba5ffc06ce6323a21aa97feac256eef3cbdee 0\\t.kiro/steering/product.md\\n100644 a3e9cdc8d78f396296f75950dedc7f5b25ee198a 0\\tconfig/framework-lock.json\\n100644 093133d5223d30e84446ace7b0153f37ba0a0511 0\\tconfig/framework-lock.sha256\\n100644 6ac03e416fbde3f5267b39c7af7f32c39a45c6a1 0\\tdocs/notes.md\\n100644 8e79f00c417b14b52572a01680327fc5d9031264 0\\tscripts/github_tool.py\\n100644 261366a35cc639c2b58939148e7a6b620f6c6848 0\\tscripts/tool.py\\n\', \'the index file\': \'ee67ec28d221565c9ff4ad1c465340c370f622cd52c01b44cc1b631e19db1eab\'}, after {\'HEAD\': \'48f754d0086825a6d9b8bd7406ae1553d2b635e0\\n\', \'the ref HEAD names\': \'refs/heads/framework-update-20261227\\n\', "the main checkout\'s HEAD": \'a995dec994356ad6637ea7f8898b8bf00fb863af\\n\', \'every ref\': \'refs/heads/framework-update-20261227 48f754d0086825a6d9b8bd7406ae1553d2b635e0\\nrefs/heads/framework-update-20261227-2 866e5df98d3178084f13e4d017f29ed80608d2f7\\nrefs/heads/framework-update-20261227-3 a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/framework-update-v2000.01.03 a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/main a995dec994356ad6637ea7f8898b8bf00fb863af\\nrefs/heads/project-notes d04d3fb8985aba9e2409fca530b3c5d811d095e9\\n\', \'the staged entries\': \'100644 ec84630b2368aa92500c16c944b5d32461623f6e 0\\t.claude/FRAMEWORK_COMMIT\\n100644 0ea1017da6e174a3729c141fac90985797720c12 0\\t.claude/hooks/hooks.py\\n100644 4c7d9d1ace889adba2ce6d438323a2822b2f352f 0\\t.claude/hooks/lib/util.py\\n100644 ddc1762323fd5e738328758be6769cc29e42307d 0\\t.claude/rules/dropped.md\\n100644 5bdee7ede0158ec3fbee496093d2bb85954bb624 0\\t.claude/rules/house rules.md\\n100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\\t.claude/settings.json\\n100644 039e4d0069c5c26909f86c505b9de66182e6d1f3 0\\t.githooks/pre-commit\\n100644 c18dd8d83ceed1806b50b0aaa46beb7e335fff13 0\\t.gitignore\\n100644 ec84630b2368aa92500c16c944b5d32461623f6e 0\\t.kiro/FRAMEWORK_COMMIT\\n100644 05af7e0ff25a987bd2665d784a1280e6cbbdceae 0\\t.kiro/agents/agent.json\\n100644 d63c81dbac0c772f4099698b5ebf4530a29878ca 0\\t.kiro/docs/guide.md\\n100644 be7ba5ffc06ce6323a21aa97feac256eef3cbdee 0\\t.kiro/steering/product.md\\n100644 6d15b9d7476f3b2b78c5bde26f379897b3098b7d 0\\tconfig/framework-lock.json\\n100644 d64f2e7377dd344f7e0fd6afd7d10e618342da90 0\\tconfig/framework-lock.sha256\\n100644 6ac03e416fbde3f5267b39c7af7f32c39a45c6a1 0\\tdocs/notes.md\\n100644 8e79f00c417b14b52572a01680327fc5d9031264 0\\tscripts/github_tool.py\\n100644 e694f52ce62daa4a245952b84ba97c543fb82a2f 0\\tscripts/tool.py\\n\', \'the index file\': \'8dde71c5f7d605814d210a09fd946f0cede2883bd5e195ea14d356e912490d7e\'}', "it started git before the checks that start none (D4 steps 1 and 2): [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--show-toplevel'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--verify', '--quiet', '997A484F18B5425368C9CE3543D62687B8195884^{commit}'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--verify', '--quiet', 'HEAD'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--verify', '--quiet', '997a484f18b5425368c9ce3543d62687b8195884^2'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'merge-base', '--is-ancestor', '997a484f18b5425368c9ce3543d62687b8195884', 'a995dec994356ad6637ea7f8898b8bf00fb863af'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--verify', '--quiet', '997a484f18b5425368c9ce3543d62687b8195884^1'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'cat-file', '--batch'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'symbolic-ref', '--quiet', '--short', 'HEAD'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', '-c', 'core.fsmonitor=false', '--no-optional-locks', 'status', '--porcelain', '--untracked-files=normal'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'revert', '--no-commit', '--no-rerere-autoupdate', '-m', '1', '997a484f18b5425368c9ce3543d62687b8195884'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'diff', '--name-only', '--diff-filter=U', '-z'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'add', '--', 'config/framework-lock.sha256', 'config/framework-lock.json'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'commit', '--quiet', '-m', 'Roll back framework release v2000.01.03', '-m', 'This reverts commit 997a484f18b5425368c9ce3543d62687b8195884, reversing changes made to 3f8e87f1dba2632cac6d249c13060975d8a263ab.\\nThe lock holds v2000.01.03.'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--verify', '--quiet', 'HEAD']]", 'exit 0\n--- stdout\nrolled back v2000.01.03 on framework-update-20261227 at 48f754d0086825a6d9b8bd7406ae1553d2b635e0\n\n--- reasons\n']}
+E   assert {'not lower-c...EAD']]", ...]} == {}
+E     
+E     Left contains 1 more item:
+E     {'not lower-case hexadecimal: --merge 997A484F18B5425368C9CE3543D62687B8195884 in rollback': ['exit '
+E                                                                                                   '0, '
+E                                                                                                   'not '
+E                                                                                                   '22',
+E                                                                                                   'no '...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 --merge 'HEAD' is refused: rollback takes a commit id of lower-case hexadecimal digits and no other revision
+ERROR    framework_installer:cli.py:180 the project holds no lock: config/framework-lock.json does not exist
+ERROR    framework_installer:cli.py:180 --merge 0000000000000000000000000000000000000000 names no commit of this repository
+ERROR    framework_installer:cli.py:180 3f8e87f1dba2632cac6d249c13060975d8a263ab is not a merge: it has no second parent, and rollback reverts an update merge
+ERROR    framework_installer:cli.py:180 a995dec994356ad6637ea7f8898b8bf00fb863af is not an update merge: the release it records, v2000.01.03, does not order after its first parent's v2000.01.03
+ERROR    framework_installer:cli.py:180 997a484f18b5425368c9ce3543d62687b8195884 merged the release v2000.01.03, but the lock config/framework-lock.json records v2000.01.02: rollback reverts the merge that installed the lock's own release
+ERROR    framework_installer:cli.py:180 rollback to v2000.01.02 runs on the branch framework-update-v2000.01.02 or a hand-run framework-update-<YYYYMMDD> or framework-update-<YYYYMMDD>-<N>, not on framework-update-v2000.01.03
+ERROR    framework_installer:cli.py:180 rollback to v2000.01.02 runs on the branch framework-update-v2000.01.02 or a hand-run framework-update-<YYYYMMDD> or framework-update-<YYYYMMDD>-<N>, not on a detached HEAD
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_refusals_leave_the_tree
+====================== 1 failed, 42 deselected in 57.50s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w4-other-release; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_refusals_leave_the_tree'
+mutant w4-other-release applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..800b8e5 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -853,7 +853,7 @@ class RollbackCommand(Command):
+             raise RefusedError(
+                 message=MESSAGE_NOT_UPDATE_MERGE.format(merge=merge, tag=tag, parent_tag=parent_lock.release_tag)
+             )
+-        if tag != lock.release_tag:
++        if False:
+             raise RefusedError(message=MESSAGE_OTHER_RELEASE.format(merge=merge, tag=tag, locked=lock.release_tag))
+         return UpdateMerge(commits=commits, tag=tag, parent_lock=parent_lock)
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_refusals_leave_the_tree
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________________ test_rollback_refusals_leave_the_tree ____________________
+src\payload\test\test_framework_installer_commands.py:3402: in test_rollback_refusals_leave_the_tree
+    assert failures == {}, (
+E   AssertionError: rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {"a release other than the lock's: --merge e65fdbebcf47f1141d1d94ff253e8a33a76498cd in reverted": ['exit 0, not 22', 'no reason line', "it changed ['config/framework-lock.json']", "its reasons do not name ['e65fdbebcf47f1141d1d94ff253e8a33a76498cd', 'v2000.01.02']", 'the repository changed: before {\'HEAD\': \'c3dafe1502e727149b03ba2b4618f1da3c9f8d4d\\n\', \'the ref HEAD names\': \'refs/heads/framework-update-20261227-2\\n\', "the main checkout\'s HEAD": \'cde2397bb9434ca63fb98f5df9145078ae35b578\\n\', \'every ref\': \'refs/heads/framework-update-20261227 cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/framework-update-20261227-2 c3dafe1502e727149b03ba2b4618f1da3c9f8d4d\\nrefs/heads/framework-update-20261227-3 cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/framework-update-v2000.01.03 cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/main cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/project-notes 2d3dd0674cd0a7adc165c8b79d3ad4f5e6b0e652\\n\', \'the staged entries\': \'100644 1109c583aef9568eea383cad56ecf1dbaa1a8b39 0\\t.claude/FRAMEWORK_COMMIT\\n100644 0ea1017da6e174a3729c141fac90985797720c12 0\\t.claude/hooks/hooks.py\\n100644 4c7d9d1ace889adba2ce6d438323a2822b2f352f 0\\t.claude/hooks/lib/util.py\\n100644 ddc1762323fd5e738328758be6769cc29e42307d 0\\t.claude/rules/dropped.md\\n100644 5bdee7ede0158ec3fbee496093d2bb85954bb624 0\\t.claude/rules/house rules.md\\n100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\\t.claude/settings.json\\n100644 039e4d0069c5c26909f86c505b9de66182e6d1f3 0\\t.githooks/pre-commit\\n100644 c18dd8d83ceed1806b50b0aaa46beb7e335fff13 0\\t.gitignore\\n100644 1109c583aef9568eea383cad56ecf1dbaa1a8b39 0\\t.kiro/FRAMEWORK_COMMIT\\n100644 05af7e0ff25a987bd2665d784a1280e6cbbdceae 0\\t.kiro/agents/agent.json\\n100644 d63c81dbac0c772f4099698b5ebf4530a29878ca 0\\t.kiro/docs/guide.md\\n100644 be7ba5ffc06ce6323a21aa97feac256eef3cbdee 0\\t.kiro/steering/product.md\\n100644 422d995076f9914a679ed23b50b520cab6a18741 0\\tconfig/framework-lock.json\\n100644 d64f2e7377dd344f7e0fd6afd7d10e618342da90 0\\tconfig/framework-lock.sha256\\n100644 6ac03e416fbde3f5267b39c7af7f32c39a45c6a1 0\\tdocs/notes.md\\n100644 8e79f00c417b14b52572a01680327fc5d9031264 0\\tscripts/github_tool.py\\n100644 e694f52ce62daa4a245952b84ba97c543fb82a2f 0\\tscripts/tool.py\\n\', \'the index file\': \'f4700d3d17c89ecfb23555338a55bf3ab0a1bff08e460eed4511afacae2a61ac\'}, after {\'HEAD\': \'88e4631ed0992258089a7ac11e6cf7b00682773d\\n\', \'the ref HEAD names\': \'refs/heads/framework-update-20261227-2\\n\', "the main checkout\'s HEAD": \'cde2397bb9434ca63fb98f5df9145078ae35b578\\n\', \'every ref\': \'refs/heads/framework-update-20261227 cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/framework-update-20261227-2 88e4631ed0992258089a7ac11e6cf7b00682773d\\nrefs/heads/framework-update-20261227-3 cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/framework-update-v2000.01.03 cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/main cde2397bb9434ca63fb98f5df9145078ae35b578\\nrefs/heads/project-notes 2d3dd0674cd0a7adc165c8b79d3ad4f5e6b0e652\\n\', \'the staged entries\': \'100644 1109c583aef9568eea383cad56ecf1dbaa1a8b39 0\\t.claude/FRAMEWORK_COMMIT\\n100644 0ea1017da6e174a3729c141fac90985797720c12 0\\t.claude/hooks/hooks.py\\n100644 4c7d9d1ace889adba2ce6d438323a2822b2f352f 0\\t.claude/hooks/lib/util.py\\n100644 ddc1762323fd5e738328758be6769cc29e42307d 0\\t.claude/rules/dropped.md\\n100644 5bdee7ede0158ec3fbee496093d2bb85954bb624 0\\t.claude/rules/house rules.md\\n100644 0967ef424bce6791893e9a57bb952f80fd536e93 0\\t.claude/settings.json\\n100644 039e4d0069c5c26909f86c505b9de66182e6d1f3 0\\t.githooks/pre-commit\\n100644 c18dd8d83ceed1806b50b0aaa46beb7e335fff13 0\\t.gitignore\\n100644 1109c583aef9568eea383cad56ecf1dbaa1a8b39 0\\t.kiro/FRAMEWORK_COMMIT\\n100644 05af7e0ff25a987bd2665d784a1280e6cbbdceae 0\\t.kiro/agents/agent.json\\n100644 d63c81dbac0c772f4099698b5ebf4530a29878ca 0\\t.kiro/docs/guide.md\\n100644 be7ba5ffc06ce6323a21aa97feac256eef3cbdee 0\\t.kiro/steering/product.md\\n100644 6d15b9d7476f3b2b78c5bde26f379897b3098b7d 0\\tconfig/framework-lock.json\\n100644 d64f2e7377dd344f7e0fd6afd7d10e618342da90 0\\tconfig/framework-lock.sha256\\n100644 6ac03e416fbde3f5267b39c7af7f32c39a45c6a1 0\\tdocs/notes.md\\n100644 8e79f00c417b14b52572a01680327fc5d9031264 0\\tscripts/github_tool.py\\n100644 e694f52ce62daa4a245952b84ba97c543fb82a2f 0\\tscripts/tool.py\\n\', \'the index file\': \'4ff723fccd69f3fefd46a3201ea6dc525d63dce28712222dd017a71b4a3983da\'}', 'exit 0\n--- stdout\nrolled back v2000.01.03 on framework-update-20261227-2 at 88e4631ed0992258089a7ac11e6cf7b00682773d\n\n--- reasons\n']}
+E   assert {'a release o...- reasons\n']} == {}
+E     
+E     Left contains 1 more item:
+E     {"a release other than the lock's: --merge e65fdbebcf47f1141d1d94ff253e8a33a76498cd in reverted": ['exit '
+E                                                                                                        '0, '
+E                                                                                                        'not '
+E                                                                                                        '22',
+E                                                                                                        'no '...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 --merge 'E65FDBEBCF47F1141D1D94FF253E8A33A76498CD' is refused: rollback takes a commit id of lower-case hexadecimal digits and no other revision
+ERROR    framework_installer:cli.py:180 --merge 'HEAD' is refused: rollback takes a commit id of lower-case hexadecimal digits and no other revision
+ERROR    framework_installer:cli.py:180 the project holds no lock: config/framework-lock.json does not exist
+ERROR    framework_installer:cli.py:180 --merge 0000000000000000000000000000000000000000 names no commit of this repository
+ERROR    framework_installer:cli.py:180 60cc30c0e340bc8a6416cc7175b7397aa7beabb2 is not a merge: it has no second parent, and rollback reverts an update merge
+ERROR    framework_installer:cli.py:180 cde2397bb9434ca63fb98f5df9145078ae35b578 is not an update merge: the release it records, v2000.01.03, does not order after its first parent's v2000.01.03
+ERROR    framework_installer:cli.py:180 rollback to v2000.01.02 runs on the branch framework-update-v2000.01.02 or a hand-run framework-update-<YYYYMMDD> or framework-update-<YYYYMMDD>-<N>, not on framework-update-v2000.01.03
+ERROR    framework_installer:cli.py:180 rollback to v2000.01.02 runs on the branch framework-update-v2000.01.02 or a hand-run framework-update-<YYYYMMDD> or framework-update-<YYYYMMDD>-<N>, not on a detached HEAD
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_refusals_leave_the_tree
+====================== 1 failed, 42 deselected in 56.20s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w4-drop-parent-holds; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_commits_revert_and_hold or rollback_after_rollback_keeps_both_holds or rollback_moves_no_tag or verify_names_unheld_rollback'
+mutant w4-drop-parent-holds applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..2a39678 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -543,7 +543,7 @@ class UpdateMerge:
+     def held_lock(self, *, holds: Collection[str]) -> Lock:
+         """The first parent's lock holding `held_after` of `holds` (the working tree's), the first parent's holds and
+         the merge's tag against the first parent's tag (D4 step 8)."""
+-        kept = held_after(holds=[*holds, *self.parent_lock.holds, self.tag], release=self.parent_lock.release_tag)
++        kept = held_after(holds=[*holds, self.tag], release=self.parent_lock.release_tag)
+         return replace(self.parent_lock, holds=kept)  # dataclasses.replace takes the instance positionally
+ 
+     def subject(self) -> str:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_commits_revert_and_hold or rollback_after_rollback_keeps_both_holds or rollback_moves_no_tag or verify_names_unheld_rollback
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 39 deselected / 4 selected
+
+src\payload\test\test_framework_installer_commands.py ....               [100%]
+
+================ 4 passed, 39 deselected in 165.34s (0:02:45) =================
+exit=0
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w4-contract-word; paired tests ['test/test_framework_update_check_texts.py'] -k 'call_contract_is_stated'
+mutant w4-contract-word applied to docs/framework-update-check.md
+diff --git a/docs/framework-update-check.md b/docs/framework-update-check.md
+index 82ffc73..8b42a7e 100644
+--- a/docs/framework-update-check.md
++++ b/docs/framework-update-check.md
+@@ -66,12 +66,12 @@ The result file is a JSON object, written with an indent of 2 and an LF, whose `
+ | `current` | `tag` (the newest tag), `installed` | the check |
+ | `available` | `tag`, `installed` | the check |
+ | `held` | `tag`, `installed`, `reason` `cooldown` and `until` (`YYYY-MM-DD`) | the check |
+-| `held` | `tag`, `reason` `skipped`, `hold` or `rolled-back` | the update steps (#93, #95): `scripts/framework_update_issue.py`, `skipped` at `file` and `skip`, `hold` at `take`, `rolled-back` at `file` and by the check |
++| `held` | `tag`, `reason` `skipped`, `hold` or `rolled back` | the update steps (#93, #95): `scripts/framework_update_issue.py`, `skipped` at `file` and `skip`, `hold` at `take`, `rolled back` at `file` and by the check |
+ | `in-progress` | `tag`, `issue`, `waiting_for_approval` | the update steps (#93, #95): `scripts/framework_update_issue.py` `file`, `take` and `approve` |
+ 
+ `tag` is a release tag, `vYYYY.MM.DD` or `vYYYY.MM.DD.N` on a calendar date; `installed` is `""` when no marker holds
+ a release tag; `until` is the tag's date plus `update.minimum_release_age_days`, the first UTC date on which the check
+-answers `available`. `skipped`: the update issue was closed as "won't do"; `hold`: a hold label; `rolled-back`: the
++answers `available`. `skipped`: the update issue was closed as "won't do"; `hold`: a hold label; `rolled back`: the
+ release an installer lock's `held_releases` holds (#171), where a lock absent, or one without that list, holds none.
+ `issue` is a positive integer and `waiting_for_approval` a boolean. A file of any other shape is no record: the check
+ lists again.
+@@ -79,12 +79,12 @@ lists again.
+ ## Writers
+ 
+ The check writes `current`, `available`, `held` `cooldown` and, when the working tree's installer lock,
+-`config/framework-lock.json`, holds the newest tag in `held_releases`, `held` `rolled-back`; the update steps,
++`config/framework-lock.json`, holds the newest tag in `held_releases`, `held` `rolled back`; the update steps,
+ `scripts/framework_update_issue.py`, write `in-progress` (`file`, `take`, and `approve` with `waiting_for_approval`
+-`false`) and `held` `skipped` (`file` and `skip`), `hold` (`take`) or `rolled-back` (`file`, when the trunk's installer
++`false`) and `held` `skipped` (`file` and `skip`), `hold` (`take`) or `rolled back` (`file`, when the trunk's installer
+ lock holds the tag). Every writer replaces the file atomically while it holds the lock file. The check never keeps a
+-`held` `rolled-back` record: it reads the working tree's installer lock on every call; while the newest tag is newer
+-than the installed tag and the lock holds it, the answer is `held` `rolled-back` whatever the record and the cooldown,
++`held` `rolled back` record: it reads the working tree's installer lock on every call; while the newest tag is newer
++than the installed tag and the lock holds it, the answer is `held` `rolled back` whatever the record and the cooldown,
+ and a newer release is answered as any release. The check keeps any other record of the update steps while the newest
+ tag is the tag it names and is newer than the calling working tree's installed tag. From a working tree whose
+ installed tag is not older than the record's tag, a throttled call, and a listing whose newest tag is the record's own,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_framework_update_check_texts.py -k call_contract_is_stated
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 18 items / 16 deselected / 2 selected
+
+test\test_framework_update_check_texts.py F.                             [100%]
+
+================================== FAILURES ===================================
+_ test_the_call_contract_is_stated[docs/framework-update-check.md (the topic doc)] _
+test\test_framework_update_check_texts.py:502: in test_the_call_contract_is_stated
+    assert not gaps, f"AC-6.2: {contract.where} does not state the call contract of D9:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.2: docs/framework-update-check.md (the topic doc) does not state the call contract of D9:
+E     does not name 'rolled-back'
+E   assert not ["does not name 'rolled-back'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_check_texts.py::test_the_call_contract_is_stated[docs/framework-update-check.md (the topic doc)]
+================= 1 failed, 1 passed, 16 deselected in 0.83s ==================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

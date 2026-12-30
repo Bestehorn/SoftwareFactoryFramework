@@ -1,0 +1,813 @@
+# tasks: 1.1, 1.2
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_commands.py test/test_framework_update_check_texts.py test/test_framework_update_issue_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [290 items]
+
+........................................................................ [ 24%]
+..................................................................F.FFFF [ 49%]
+FFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.. [ 74%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+================================== FAILURES ===================================
+___________ test_the_hold_names_the_lock_its_member_and_the_reason ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2733: in test_the_hold_names_the_lock_its_member_and_the_reason
+    check = load_check(names=(NAME_LOCK_RELATIVE, NAME_FIELD_HELD_RELEASES, NAME_REASON_ROLLED_BACK))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_81 defines no LOCK_RELATIVE (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_81' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'LOCK_RELATIVE')
+____________ test_lock_holds_reads_every_document_shape[no-member] ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_82 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_82' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+__________ test_lock_holds_reads_every_document_shape[an-empty-list] __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_83 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_83' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+____________ test_lock_holds_reads_every_document_shape[one-hold] _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_84 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_84' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+____________ test_lock_holds_reads_every_document_shape[two-holds] ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_85 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_85' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+________ test_lock_holds_reads_every_document_shape[the-member-alone] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_86 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_86' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_____ test_lock_holds_reads_every_document_shape[refused-entry-a-number] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_87 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_87' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_______ test_lock_holds_reads_every_document_shape[refused-entry-null] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_88 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_88' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_______ test_lock_holds_reads_every_document_shape[refused-entry-true] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_89 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_89' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_lock_holds_reads_every_document_shape[refused-entry-a-list-of-the-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_90 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_90' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_____ test_lock_holds_reads_every_document_shape[refused-entry-an-object] _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_91 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_91' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+______ test_lock_holds_reads_every_document_shape[refused-entry-latest] _______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_92 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_92' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+___ test_lock_holds_reads_every_document_shape[member-the-tag-as-a-string] ____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_60 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_60' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_____ test_lock_holds_reads_every_document_shape[refused-entry-unpadded] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_93 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_93' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_lock_holds_reads_every_document_shape[member-an-object-keyed-by-the-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_61 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_61' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_lock_holds_reads_every_document_shape[refused-entry-no-calendar-date] __
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_94 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_94' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_________ test_lock_holds_reads_every_document_shape[member-a-number] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_62 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_62' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+___ test_lock_holds_reads_every_document_shape[refused-entry-after-a-space] ___
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_95 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_95' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+___________ test_lock_holds_reads_every_document_shape[member-null] ___________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_63 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_63' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_lock_holds_reads_every_document_shape[refused-entry-a-counter-past-the-digit-limit] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_96 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_96' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+___________ test_lock_holds_reads_every_document_shape[member-true] ___________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_64 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_64' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-skipped-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_________ test_lock_holds_reads_every_document_shape[document-a-list] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_65 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_65' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-hold-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+________ test_lock_holds_reads_every_document_shape[document-a-string] ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_66 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_66' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-hold-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+__________ test_lock_holds_reads_every_document_shape[document-null] __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_67 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_67' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-in-progress-for-an-older-tag-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+____________ test_lock_holds_reads_every_document_shape[not-utf-8] ____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_68 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_68' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-in-progress-for-an-older-tag-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+____________ test_lock_holds_reads_every_document_shape[not-json] _____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_69 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_69' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-skipped-for-an-older-tag-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+______________ test_lock_holds_reads_every_document_shape[empty] ______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_70 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_70' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-skipped-for-an-older-tag-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-hold-for-an-older-tag-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_______ test_lock_holds_reads_every_document_shape[deeply-nested-array] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_71 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_71' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-hold-for-an-older-tag-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+______ test_lock_holds_reads_every_document_shape[deeply-nested-member] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2747: in test_lock_holds_reads_every_document_shape
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_72 defines no lock_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_72' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'lock_holds')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-available-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+______________________ test_decide_holds_the_locked_tag _______________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2757: in test_decide_holds_the_locked_tag
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-available-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+______________ test_decide_without_a_matching_hold_is_unchanged _______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2790: in test_decide_without_a_matching_hold_is_unchanged
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-its-own-date-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-equal-to-installed-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-its-own-date-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-equal-to-installed-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-held-for-two-days-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-older-than-installed-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-held-for-two-days-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-older-than-installed-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-before-the-age-is-reached-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-in-progress-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-before-the-age-is-reached-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-in-progress-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-the-age-is-reached-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-skipped-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-the-age-is-reached-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-skipped-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-with-no-minimum-age-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-hold-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-with-no-minimum-age-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-hold-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[date-overflow-no-hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[no-installed-tag-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[date-overflow-a-hold-older-than-the-newest-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[no-installed-tag-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+______________ test_a_rolled_back_record_is_read_and_never_kept _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2849: in test_a_rolled_back_record_is_read_and_never_kept
+    check = load_check(names=(NAME_READ_RECORD, NAME_IS_KEPT, NAME_DECIDE, NAME_REASON_ROLLED_BACK))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_120 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_120' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'REASON_ROLLED_BACK')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newer-is-available-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+______________ test_the_rolled_back_line_and_exit_status[listed] ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2878: in test_the_rolled_back_line_and_exit_status
+    check = load_check(names=(NAME_DECIDE, NAME_LINE, NAME_EXIT_STATUS, NAME_REASON_ROLLED_BACK, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_121 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_121' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'REASON_ROLLED_BACK')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newer-is-available-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_____________ test_the_rolled_back_line_and_exit_status[recorded] _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2878: in test_the_rolled_back_line_and_exit_status
+    check = load_check(names=(NAME_DECIDE, NAME_LINE, NAME_EXIT_STATUS, NAME_REASON_ROLLED_BACK, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:743: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:733: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_122 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_122' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'REASON_ROLLED_BACK')
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-in-progress-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-in-progress-a-hold-older-than-the-newest-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-skipped-no-hold] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2833: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert_decide_takes_holds(check=check)
+src\payload\test\test_framework_update_check.py:2582: in assert_decide_takes_holds
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+E   AssertionError: decide takes no holds (#171 design D3); it takes ['newest', 'installed', 'record', 'minimum_age_days', 'today']
+E   assert 'holds' in mappingproxy(OrderedDict({'newest': <Parameter "newest: 'str'">, 'installed': <Parameter "installed: 'str'">, 'record'...ct[str, object]]'">, 'minimum_age_days': <Parameter "minimum_age_days: 'int'">, 'today': <Parameter "today: 'date'">}))
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_the_hold_names_the_lock_its_member_and_the_reason
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[no-member]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[an-empty-list]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[one-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[two-holds]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[the-member-alone]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-a-number]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-null]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-true]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-a-list-of-the-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-an-object]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-latest]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[member-the-tag-as-a-string]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-unpadded]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[member-an-object-keyed-by-the-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-no-calendar-date]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[member-a-number]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-after-a-space]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[member-null]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-a-counter-past-the-digit-limit]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[member-true]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-skipped-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[document-a-list]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-hold-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[document-a-string]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-hold-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[document-null]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-in-progress-for-an-older-tag-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[not-utf-8]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-in-progress-for-an-older-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[not-json]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-skipped-for-an-older-tag-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[empty]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-skipped-for-an-older-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-hold-for-an-older-tag-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[deeply-nested-array]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-hold-for-an-older-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[deeply-nested-member]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-available-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_decide_holds_the_locked_tag
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-available-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_decide_without_a_matching_hold_is_unchanged
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-its-own-date-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-equal-to-installed-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-its-own-date-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-equal-to-installed-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-held-for-two-days-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-older-than-installed-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-held-for-two-days-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newest-older-than-installed-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-before-the-age-is-reached-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-in-progress-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-before-the-age-is-reached-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-in-progress-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-the-age-is-reached-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-skipped-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-the-age-is-reached-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-skipped-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-with-no-minimum-age-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-hold-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-with-no-minimum-age-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[equal-beside-hold-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[date-overflow-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[no-installed-tag-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[date-overflow-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[no-installed-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_a_rolled_back_record_is_read_and_never_kept
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newer-is-available-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_rolled_back_line_and_exit_status[listed]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newer-is-available-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_rolled_back_line_and_exit_status[recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-in-progress-no-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-in-progress-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-skipped-no-hold]
+================= 74 failed, 216 passed in 481.52s (0:08:01) ==================
+exit=1

@@ -1,9 +1,10 @@
 """Tests for scripts/framework_update_issue.py, the update steps of one clone (issue #93, design D2 to D8; AC-1.2 to
 AC-1.5, AC-1.7, AC-2.1, AC-2.2, AC-3.1 to AC-3.6, AC-4.1, AC-4.2, AC-5.2 to AC-5.4, AC-6.1 to AC-6.3, AC-8.1 to
 AC-8.3), the operator's verbs and the update run's failure verb that issue #95 adds (its design D1 to D10 and D13's
-docstring; AC-1.1 to AC-1.3, AC-2.1 to AC-2.6, AC-3.1 to AC-3.7, AC-5.3 to AC-5.5, AC-6.5, UB-3, UB-7), and the
-previous release tag, the contract line and the body's contract paragraph that issue #173 adds (its design D2, D3 and
-D10; AC-3.2, AC-3.4, AC-4.1, AC-4.2, UB-2 to UB-4).
+docstring; AC-1.1 to AC-1.3, AC-2.1 to AC-2.6, AC-3.1 to AC-3.7, AC-5.3 to AC-5.5, AC-6.5, UB-3, UB-7), the previous
+release tag, the contract line and the body's contract paragraph that issue #173 adds (its design D2, D3 and D10;
+AC-3.2, AC-3.4, AC-4.1, AC-4.2, UB-2 to UB-4), and the hold of the trunk's installer lock that issue #171 adds to
+``file`` (its design D2, D3; AC-2.1, UB-1, UB-2, UB-4).
 
 Loading: every row loads ``src/payload/scripts/framework_update_issue.py`` by path inside the test function, after
 asserting that the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test
@@ -43,12 +44,13 @@ Seams (design D2 names the classes, and no seam through which a step receives it
 Fixtures: real git under ``tmp_path``, git asserted on PATH. A bare repository holding annotated release tags is
 ``update.source_url`` (``FrameworkSource``, built once per module on first use; the contract rows of issue #173 build
 their own per row, each tag on a commit of its own that writes or removes ``src/hooks/CONTRACT_VERSION``). Per row
-(``World``): a bare
-repository as the project's ``origin``; the seed clone that pushed the trunk ``main`` (two commits: the settings and
-markers, then the trunk tip) and later plays the other machine; and the project, a clone whose working tree's markers
-and ``update.mode`` are set apart from the trunk's. Every clone's hooks path is an empty directory, so no hook of this
-host runs. ``FakeForge`` records every call and answers from a model of issues, labels, claims and open update PRs;
-``recording_processes`` records every ``subprocess.run`` and delegates it, or answers a wrapper call.
+(``World``): a bare repository as the project's ``origin``; the seed clone that pushed the trunk ``main`` (two
+commits: the settings, markers and installer lock, then the trunk tip) and later plays the other machine; and the
+project, a clone whose working tree's markers, ``update.mode`` and installer lock ``config/framework-lock.json`` are
+set apart from the trunk's (no lock on either side unless a row names one). Every clone's hooks path is an empty
+directory, so no hook of this host runs. ``FakeForge`` records every call and answers from a model of issues, labels,
+claims and open update PRs; ``recording_processes`` records every ``subprocess.run`` and delegates it, or answers a
+wrapper call.
 
 The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-1.4, AC-2.1/AC-2.2,
 AC-5.2/AC-5.3 and AC-5.4 rows of #93 and the AC-2.3, AC-2.4 and AC-3.5 rows of #95, each over one ``World`` built
@@ -56,6 +58,13 @@ before its examples, and the AC-3.2 row of #173 (``previous_release_tag``), whic
 each example's own ``pytest.MonkeyPatch.context()``. The ``mode`` rows also give the project clone its own
 ``user.name``, ``user.email`` and ``commit.gpgSign false``, since the settings commit is made in a worktree of that
 clone.
+
+Issue #182 adds the framework-root rows (its AC-2.3, AC-3.1 and AC-4.2; its design D1, D3 and D9): the world's project
+clone is the framework root, and a target beside it, a ``git init`` repository, holds in its git directory the root
+record in the ``json.dumps`` form of that design's D1 (``configured_target``). ``record_projects`` replaces the
+script's ``Project`` with a stand-in that records each ``root`` it is given and builds the real one, and
+``count_framework_roots`` wraps ``framework_settings.framework_roots``, reached through the script's attribute of that
+name, in a counting stand-in; each asserts the name it replaces first.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_issue.py`` (needs git on PATH; no network).
 """
@@ -201,6 +210,10 @@ NAME_CROSSED = "Crossed"
 NAME_CROSSED_NOTES = "CrossedNotes"
 NAME_CROSSED_TAGS = "crossed_tags"
 NAME_RELEASE_NOTES = "release_notes"
+#: Issue #171 design D2, D3: the reason `file` records for a tag the trunk's installer lock holds (the check's
+#: constant, which both modules name), and the reader of the trunk's lock.
+NAME_REASON_ROLLED_BACK = "REASON_ROLLED_BACK"
+NAME_TRUNK_HOLDS = "trunk_holds"
 STEP_NAMES: Tuple[str, ...] = (
     NAME_MAIN,
     NAME_MAKE_FORGE,
@@ -403,6 +416,8 @@ STATE_IN_PROGRESS = "in-progress"
 REASON_COOLDOWN = "cooldown"
 REASON_SKIPPED = "skipped"
 REASON_HOLD = "hold"
+#: Issue #171 design D3: a release the trunk's installer lock holds.
+REASON_ROLLED_BACK = "rolled-back"
 COOLDOWN_UNTIL = "2026-01-09"
 IN_PROGRESS_MEMBERS: FrozenSet[str] = frozenset({FIELD_STATE, FIELD_TAG, FIELD_ISSUE, FIELD_WAITING})
 UPDATE_STEPS_HELD_MEMBERS: FrozenSet[str] = frozenset({FIELD_STATE, FIELD_TAG, FIELD_REASON})
@@ -552,6 +567,16 @@ KIRO_MARKER = Path(".kiro") / "FRAMEWORK_COMMIT"
 #: A commit name of one repeated digit: forty hexadecimal digits of high entropy read as a secret to the scan.
 MARKER_SHA = "2" * 40
 MARKER_DATE = "2026-01-05"
+#: Issue #171 design D1, D2: the installer lock (#168) and its five members, beside which `held_releases` stands;
+#: `file` reads the trunk's lock document alone (`git show <trunk ref>:config/framework-lock.json`).
+INSTALLER_LOCK = Path("config") / "framework-lock.json"
+FIELD_HELD_RELEASES = "held_releases"
+LOCK_FIELD_FORMAT = "format"
+LOCK_FIELD_RELEASE_TAG = "release_tag"
+LOCK_FIELD_GROUPS = "groups"
+LOCK_FIELD_FILES = "files"
+LOCK_FIELD_LEFT_TO_MERGE = "left_to_merge"
+LOCK_FORMAT = 1
 
 # --- Git ------------------------------------------------------------------------------------------------------------
 GIT_PROGRAM = "git"
@@ -583,6 +608,8 @@ GONE_REMOTE_DIR_NAME = "remote-gone.git"
 SEED_DIR_NAME = "seed"
 PROJECT_DIR_NAME = "project"
 WORLD_DIR_NAME = "world"
+#: Issue #171 UB-4: the world a no-hold row of `file` is compared with, the same but for its installer locks.
+NO_LOCK_WORLD_DIR_NAME = "world-without-a-lock"
 COPY_DIR_NAME = "scripts-copy"
 SOURCE_WORK_DIR_NAME = "framework-work"
 SOURCE_BARE_DIR_NAME = "framework.git"
@@ -591,6 +618,18 @@ TRUNK_TIP_FILE = "TRUNK_TIP.txt"
 RACER_FILE = "RACER.txt"
 HOLDER_FILE = "HOLDER.txt"
 MOVER_FILE = "MOVER.txt"
+
+# --- Issue #182: the framework root (its design D1, D3, D9) ---------------------------------------------------------
+#: The root record of issue #182's design D1, in a checkout's git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+TARGET_DIR_NAME = "target"
+MISSING_ROOT_DIR_NAME = "missing-root"
+NAME_PROJECT = "Project"
+NAME_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
+KWARG_ROOT = "root"
 
 # --- The forge interface (the seam; module docstring) ---------------------------------------------------------------
 OP_LIST_ISSUES = "list_issues"
@@ -979,6 +1018,38 @@ def write_markers(*, root: Path, markers: Markers) -> None:
             write_bytes(path=path, data=marker_line(tag=tag))
 
 
+@dataclass(frozen=True)
+class InstallerLock:
+    """Issue #171 design D1: an installer lock of `release_tag` that installs no file; `holds` its `held_releases`
+    member, None where the member is absent (a lock written before #171)."""
+
+    release_tag: str
+    holds: Optional[Tuple[str, ...]] = None
+
+
+def installer_lock_bytes(*, lock: InstallerLock) -> bytes:
+    """The lock document: its five members (#168), then `held_releases` when `holds` is not None."""
+    document: Dict[str, object] = {
+        LOCK_FIELD_FORMAT: LOCK_FORMAT,
+        LOCK_FIELD_RELEASE_TAG: lock.release_tag,
+        LOCK_FIELD_GROUPS: [],
+        LOCK_FIELD_FILES: {},
+        LOCK_FIELD_LEFT_TO_MERGE: [],
+    }
+    if lock.holds is not None:
+        document[FIELD_HELD_RELEASES] = list(lock.holds)
+    return json_bytes(document=document)
+
+
+def write_installer_lock(*, root: Path, lock: Optional[InstallerLock]) -> None:
+    """`config/framework-lock.json` under `root`, as `write_markers` writes a marker: absent when `lock` is None."""
+    path = root / INSTALLER_LOCK
+    if lock is None:
+        path.unlink(missing_ok=True)
+    else:
+        write_bytes(path=path, data=installer_lock_bytes(lock=lock))
+
+
 # --- Git fixtures -----------------------------------------------------------------------------------------------------
 
 
@@ -1121,7 +1192,8 @@ def question_source(tmp_path_factory: pytest.TempPathFactory) -> FrameworkSource
 
 @dataclass(frozen=True)
 class WorldSpec:
-    """One row's trunk and working tree: the trunk's `update.mode` and markers, and the working tree's, set apart."""
+    """One row's trunk and working tree: the trunk's `update.mode`, markers and installer lock, and the working
+    tree's, set apart."""
 
     trunk_mode: str = MODE_AUTO
     tree_mode: str = MODE_OFF
@@ -1131,6 +1203,10 @@ class WorldSpec:
     #: The `update.source_url` of the trunk and of the working tree; None: the framework source.
     trunk_source_url: Optional[str] = None
     tree_source_url: Optional[str] = None
+    #: Issue #171 design D2: the installer lock the trunk's first commit holds, and the one in the working tree;
+    #: None: no lock there.
+    trunk_lock: Optional[InstallerLock] = None
+    tree_lock: Optional[InstallerLock] = None
 
 
 DEFAULT_SPEC = WorldSpec()
@@ -1164,6 +1240,7 @@ class World:
         trunk_settings = settings_bytes(mode=spec.trunk_mode, source_url=trunk_url, host=spec.host)
         write_bytes(path=self.seed / PROJECT_FILE, data=trunk_settings)
         write_markers(root=self.seed, markers=spec.trunk_markers)
+        write_installer_lock(root=self.seed, lock=spec.trunk_lock)
         self.trunk_base = self._commit_all(message="the trunk's settings and markers")
         write_bytes(path=self.seed / TRUNK_TIP_FILE, data=b"the trunk tip\n")
         self.trunk_tip = self._commit_all(message="the trunk tip")
@@ -1175,6 +1252,7 @@ class World:
         tree_settings = settings_bytes(mode=spec.tree_mode, source_url=tree_url, host=spec.host)
         write_bytes(path=self.project / PROJECT_FILE, data=tree_settings)
         write_markers(root=self.project, markers=spec.tree_markers)
+        write_installer_lock(root=self.project, lock=spec.tree_lock)
         common = self.git(cwd=self.project, args=["rev-parse", "--git-common-dir"])
         self.common = (self.project / common).resolve()
         self.result = self.common / RESULT_FILENAME
@@ -2140,6 +2218,96 @@ def test_file_exits_landed_when_trunk_carries_tag(
     created = in_progress_line(tag=TARGET_TAG, number=FIRST_CREATED_NUMBER, how=HOW_CREATED)
     assert_outcome(outcome=outcome, code=EXIT_DONE, line=created)
     assert len(harness.forge.calls_of(operation=OP_CREATE_ISSUE)) == 1, harness.forge.operations()
+
+
+# --- Issue #171 AC-2.1, UB-1, UB-4: the trunk's lock holds the tag ----------------------------------------------------
+
+#: Issue #171 AC-2.1, UB-4 (design § Testing Strategy): (the trunk's installer lock, the working tree's, whether
+#: `file` answers held `rolled-back`). The trunk's markers are `INSTALLED_TAG`, older than the target, in each world.
+TRUNK_HOLD_CASES = (
+    pytest.param(
+        InstallerLock(release_tag=INSTALLED_TAG, holds=(MIDDLE_TAG, TARGET_TAG)),
+        None,
+        True,
+        id="trunk-lock-holds-the-tag",
+    ),
+    pytest.param(InstallerLock(release_tag=INSTALLED_TAG), None, False, id="trunk-lock-without-held-releases"),
+    pytest.param(
+        InstallerLock(release_tag=INSTALLED_TAG, holds=(MIDDLE_TAG,)),
+        None,
+        False,
+        id="trunk-lock-holds-an-older-tag-only",
+    ),
+    pytest.param(
+        InstallerLock(release_tag=INSTALLED_TAG),
+        InstallerLock(release_tag=OLDER_TAG, holds=(TARGET_TAG,)),
+        False,
+        id="working-tree-lock-holds-the-tag-trunk-lock-not",
+    ),
+)
+
+
+def require_rolled_back(*, script: ModuleType) -> None:
+    """Issue #171 design D2, D3: the names `file`'s held branch adds, each asserted before a row runs `file`, so every
+    row fails on an assertion before the change: the reason, which is the check's constant, and the trunk's reader."""
+    require(module=script, names=(NAME_REASON_ROLLED_BACK, NAME_TRUNK_HOLDS))
+    check = script.framework_update_check
+    require(module=check, names=(NAME_REASON_ROLLED_BACK,))
+    assert script.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(script.REASON_ROLLED_BACK)
+    assert script.REASON_ROLLED_BACK == check.REASON_ROLLED_BACK, (script.REASON_ROLLED_BACK, check.REASON_ROLLED_BACK)
+
+
+@pytest.mark.parametrize(argnames=("trunk_lock", "tree_lock", "held"), argvalues=TRUNK_HOLD_CASES)
+def test_file_records_rolled_back_for_trunk_hold(
+    trunk_lock: InstallerLock,
+    tree_lock: Optional[InstallerLock],
+    held: bool,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #171 AC-2.1: when the trunk's installer lock holds the target, `file` makes no forge call, records `held`
+    `rolled-back`, prints `held <tag>: rolled-back` and exits held. UB-1, UB-4: a trunk lock without `held_releases`,
+    one holding only an older tag, and a working-tree lock holding the target over a trunk lock without it each
+    create the issue, with the exit status, the line, the forge operations and the record of the same world without
+    a lock."""
+    spec = WorldSpec(trunk_lock=trunk_lock, tree_lock=tree_lock)
+    script, world, harness = make_harness(
+        tmp_path=tmp_path / WORLD_DIR_NAME,
+        source=framework_source,
+        spec=spec,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    require_rolled_back(script=script)
+    outcome = harness.run(argv=FILE_ARGV)
+    if held:
+        assert_outcome(
+            outcome=outcome, code=EXIT_HELD, line=LINE_HELD.format(tag=TARGET_TAG, reason=REASON_ROLLED_BACK)
+        )
+        assert harness.forge.calls == [], harness.forge.operations()
+        assert world.record() == held_record(tag=TARGET_TAG, reason=REASON_ROLLED_BACK)
+        return
+    operations = harness.forge.operations()
+    record = world.record()
+    _, unlocked_world, unlocked = make_harness(
+        tmp_path=tmp_path / NO_LOCK_WORLD_DIR_NAME,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    expected = unlocked.run(argv=FILE_ARGV)
+    created = in_progress_line(tag=TARGET_TAG, number=FIRST_CREATED_NUMBER, how=HOW_CREATED)
+    assert_outcome(outcome=expected, code=EXIT_DONE, line=created)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=created)
+    assert operations == unlocked.forge.operations(), (operations, unlocked.forge.operations())
+    assert len(harness.forge.calls_of(operation=OP_CREATE_ISSUE)) == 1, operations
+    assert record == unlocked_world.record(), (record, unlocked_world.record())
 
 
 # --- AC-1.4: found ----------------------------------------------------------------------------------------------------
@@ -6339,3 +6507,168 @@ def test_body_shows_target_contract_line_computed_from_git(
     assert isinstance(notes, script.CrossedNotes), f"release_notes answered a {type(notes).__name__}"
     assert notes.contract == case.contract
     assert {tag: notes.notes.get(tag) for tag in case.crossed} == {tag: messages[tag] for tag in case.crossed}
+
+
+# --- Issue #182: the framework root's clone (its AC-2.3, AC-3.1, AC-4.2) --------------------------------------------
+
+
+def configured_target(*, world: World, root_value: str) -> Path:
+    """`target` beside the world's repositories, a `git init` repository whose git directory, its common directory,
+    holds the root record of issue #182's design D1 naming `root_value` in the `json.dumps` form of that design's D1,
+    as its D2 has the tests write it."""
+    target = world.base / TARGET_DIR_NAME
+    target.mkdir(parents=True)
+    world.git(cwd=target, args=["init", "-b", TRUNK_BRANCH])
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    write_bytes(path=record, data=json.dumps(obj={ROOT_MEMBER: root_value}).encode(encoding=TEXT_ENCODING))
+    return target
+
+
+def record_projects(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> List[object]:
+    """Replace the script's `Project`, asserted to exist first, until the test ends with a stand-in that appends the
+    `root` each call is given to the list returned and builds the real `Project` from the same arguments."""
+    require(module=script, names=(NAME_PROJECT,))
+    original: Callable[..., Any] = getattr(script, NAME_PROJECT)
+    roots: List[object] = []
+
+    def recording_project(*args: Any, **kwargs: Any) -> Any:
+        roots.append(kwargs.get(KWARG_ROOT))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=script, name=NAME_PROJECT, value=recording_project)
+    return roots
+
+
+def count_framework_roots(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
+    """Wrap `framework_settings.framework_roots`, reached through the script's attribute, until the test ends in a
+    counting stand-in that appends each call's keyword arguments to the list returned and delegates to the real
+    function (issue #182, AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails
+    on that assertion and is never patched."""
+    require(module=script, names=(NAME_SETTINGS_MODULE,))
+    settings_module = script.framework_settings
+    assert hasattr(settings_module, NAME_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(settings_module, NAME_FRAMEWORK_ROOTS)
+    calls: List[Dict[str, Any]] = []
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=settings_module, name=NAME_FRAMEWORK_ROOTS, value=counting_framework_roots)
+    return calls
+
+
+def is_directory(*, given: object, directory: Path) -> bool:
+    """Whether `given` is a path naming `directory`."""
+    return isinstance(given, (str, os.PathLike)) and Path(given).resolve() == directory.resolve()
+
+
+def runs_in(*, run: RecordedRun, directory: Path) -> bool:
+    """Whether `run` was given `directory` as its working directory."""
+    return is_directory(given=run.kwargs.get(KWARG_CWD), directory=directory)
+
+
+def file_bytes(*, root: Path) -> Dict[str, bytes]:
+    """Every file under `root` and its bytes, by POSIX path."""
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob(pattern="*"))
+        if path.is_file()
+    }
+
+
+def changed_files(*, before: Mapping[str, bytes], after: Mapping[str, bytes]) -> List[str]:
+    """Every file created, removed or changed between two `file_bytes` maps."""
+    return sorted(key for key in set(before) | set(after) if before.get(key) != after.get(key))
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its `path_texts`."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def test_a_step_from_a_configured_target_acts_on_the_framework_roots_clone(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.3, AC-4.2 (design D3, D9): from a target whose root record names the framework root, the world's
+    project clone, `main` gives `Project` the framework root, so `file` reads the root's `available` record and trunk,
+    records the open update issue it finds in the root's result file, runs every git command in the root and writes
+    nothing in the target; `main` calls `framework_roots` once."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    arrange_found(world=world, forge=harness.forge)
+    target = configured_target(world=world, root_value=world.project.as_posix())
+    before = file_bytes(root=target)
+    projects = record_projects(script=script, monkeypatch=monkeypatch)
+    roots_calls = count_framework_roots(script=script, monkeypatch=monkeypatch)
+    monkeypatch.chdir(path=target)
+    with recording_processes() as processes:
+        outcome = harness.run(argv=FILE_ARGV)
+    assert len(projects) == 1 and is_directory(given=projects[0], directory=world.project), (
+        f"main gave Project the roots {projects}; the framework root is {world.project} and the target {target} "
+        f"(design D9): {outcome.out}{outcome.err}"
+    )
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    found = in_progress_line(tag=TARGET_TAG, number=FOUND_NUMBER, how=HOW_FOUND)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=found)
+    assert world.record() == in_progress_record(tag=TARGET_TAG, number=FOUND_NUMBER, waiting=False)
+    assert harness.forge.writes() == [], harness.forge.operations()
+    elsewhere = [
+        run.argv for run in processes.runs if is_git(argv=run.argv) and not runs_in(run=run, directory=world.project)
+    ]
+    assert elsewhere == [], f"git ran outside the framework root {world.project}: {elsewhere}"
+    changed = changed_files(before=before, after=file_bytes(root=target))
+    assert changed == [], f"the step wrote {changed} in the target {target}"
+
+
+def test_a_step_from_a_target_whose_root_is_missing_exits_1(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes `main` exit 1 before any
+    process starts and before any forge call, print nothing on standard output, write nothing, and log a message that
+    names the record and that directory."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    arrange_found(world=world, forge=harness.forge)
+    missing = tmp_path / MISSING_ROOT_DIR_NAME
+    target = configured_target(world=world, root_value=missing.as_posix())
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    before = file_bytes(root=target)
+    result_before = world.result_bytes()
+    monkeypatch.chdir(path=target)
+    with recording_processes() as processes:
+        outcome = harness.run(argv=FILE_ARGV)
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+    assert names_path(text=outcome.err, path=record), f"the record {record} is not named: {outcome.err}"
+    assert names_path(text=outcome.err, path=missing), f"the directory {missing} is not named: {outcome.err}"
+    assert [run.argv for run in processes.runs] == [], "the refused step started a process"
+    assert harness.forge.calls == [], harness.forge.operations()
+    assert world.result_bytes() == result_before
+    changed = changed_files(before=before, after=file_bytes(root=target))
+    assert changed == [], f"the refused step wrote {changed} in the target {target}"
+    assert not missing.exists()

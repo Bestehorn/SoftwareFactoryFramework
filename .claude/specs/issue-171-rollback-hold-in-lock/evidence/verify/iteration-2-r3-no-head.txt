@@ -1,0 +1,48 @@
+# Iteration 2, R-3 (AC-3.3): mutant r3-no-head, merge_commits's MESSAGE_NO_HEAD refusal stubbed out
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..badd58e 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -816,7 +816,7 @@ class RollbackCommand(Command):
+         if merge is None:
+             raise RefusedError(message=MESSAGE_NO_SUCH_COMMIT.format(merge=given))
+         head = project_git.resolve_commit(revision=HEAD_REVISION)
+-        if head is None:
++        if False:
+             raise RefusedError(message=MESSAGE_NO_HEAD)
+         if project_git.resolve_commit(revision=f"{merge}{SECOND_PARENT}") is None:
+             raise RefusedError(message=MESSAGE_NOT_MERGE.format(merge=merge))
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_rollback_refuses_merges_without_lock_or_release
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________ test_rollback_refuses_merges_without_lock_or_release _____________
+src\payload\test\test_framework_installer_commands.py:3693: in test_rollback_refuses_merges_without_lock_or_release
+    assert failures == {}, (
+E   AssertionError: rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {'a HEAD that names no commit: --merge e5e2268f49b997ee299b059411f5d32a929b1975 in no-commit-yet': ['exit 1, not 22', "its reasons do not name ['HEAD']", 'exit 1\n--- stdout\n\n--- reasons\nTraceback (most recent call last):\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_install.py", line 52, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\cli.py", line 189, in main\n    outcome = command.run()\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\commands.py", line 791, in run\n    commits = self.merge_commits(project_git=project_git, given=given)\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\commands.py", line 823, in merge_commits\n    if not project_git.is_ancestor(ancestor=merge, descendant=head):\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\git.py", line 334, in is_ancestor\n    step = step_name(arguments=arguments)\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\git.py", line 95, in step_name\n    return " ".join((GIT_PROGRAM, *arguments))\n           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: sequence item 4: expected str instance, NoneType found\n']}
+E   assert {'a HEAD that...ype found\n']} == {}
+E     
+E     Left contains 1 more item:
+E     {'a HEAD that names no commit: --merge e5e2268f49b997ee299b059411f5d32a929b1975 in no-commit-yet': ['exit '
+E                                                                                                         '1, '
+E                                                                                                         'not '
+E                                                                                                         '22',
+E                                                                                                         'its '...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 a006ff7f10fc67563af5801f745ca5130ef2faf6 is not an update merge: it holds no config/framework-lock.json
+ERROR    framework_installer:cli.py:180 e5e2268f49b997ee299b059411f5d32a929b1975 is not an update merge: its first parent a006ff7f10fc67563af5801f745ca5130ef2faf6 holds no config/framework-lock.json
+ERROR    framework_installer:cli.py:180 bf96b2d05d498512d78476abecdfac82ba73add2 is not an update merge: the release it records, v2000.01.02, does not order after its first parent's v2000.01.02
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_refuses_merges_without_lock_or_release
+====================== 1 failed, 46 deselected in 29.50s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

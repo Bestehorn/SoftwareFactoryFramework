@@ -30,6 +30,14 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
 - `src/payload/scripts/framework_settings.py` — the settings accessor (schema, `get`/`list`/`set`/`check`/`migrate`)
   over `config/framework.json` and the gitignored `config/framework.local.json`, read by the hooks, wrappers and steward.
+- The framework root (issue #182): `framework-root.json` in a clone's git common directory, holding
+  `{"root": "<absolute path>"}`, names the directory the framework's own files are read from (the dispatcher, agent
+  state, settings, credentials, the memory docs); git state and the harness files stay in the checkout, and with no
+  record the framework root is the checkout itself. Four readers apply one grammar, held to the same answers by
+  `test/test_framework_root_agreement.py`: `hooks.LAUNCHER`, before any library loads, and the git hooks
+  (`templates/githooks/`) exit 1 naming an unusable record; `framework_settings.framework_roots`, the scripts'
+  resolver, raises `FrameworkRootError` naming it; `hooklib.framework_root`, the hook runtime's, reads it as no record.
+  Nothing writes the record yet (#174). Design: `.claude/specs/issue-182-configurable-framework-root/design.md`.
 - `src/payload/scripts/framework_update_check.py` — the daily framework update check (issue #90): at most about once
   a day per clone it lists the framework's release tags with one credential-free `git ls-remote` and records the
   answer in the shared git directory (`git rev-parse --git-common-dir`): `framework-update-stamp`,
@@ -46,11 +54,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   update run: it applies the release in its own session and hands a run it cannot finish to the operator with `fail`.
   Installed here since v2026.12.26 (the accessor, the check and the steps under `scripts/`): `config/framework.json`
   records `update.source_url`, this repository's own origin, and leaves `update.mode` at its default, `ask`.
-- `src/payload/scripts/framework_install.py` — the installer engine (issues #168, #170), backed by the package
+- `src/payload/scripts/framework_install.py` — the installer engine (issues #168, #170, #171), backed by the package
   `framework_installer/`: `install [--plan-only]`, `plan --release <tag>` (categories `replace`, `add`, `remove`,
   `merge`, `changed since install`), `apply --release <tag>` (on a `framework-update-*` branch with a clean tree),
-  `verify [--offline]`, `status`, and `own PATH --reason TEXT` (records PATH as `project` with the reason; only
-  `config/framework-lock.json` changes). It reads a release only from a bare cache in the git common directory, takes
+  `verify [--offline]`, `status`, `own PATH --reason TEXT` (records PATH as `project` with the reason; only
+  `config/framework-lock.json` changes) and `rollback --merge <commit>` (on such a branch, reverts an update merge and
+  commits). It reads a release only from a bare cache in the git common directory, takes
   the file set from the release's own `framework_installer/layout.json`, and records the installation in
   `config/framework-lock.json` plus `config/framework-lock.sha256` (never in `config/toolchain.json`). The lock gives
   each path an ownership class (`ownership.py`; a layout row's `class`, default `managed`): `managed` is `replace`,
@@ -62,13 +71,23 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   lock's `framework_entries`; `project` is never written, deleted or named by `plan`. The lock also records the
   project's overlays (`replace`, `front-matter`, `parameter`, `exclude`; added by editing the lock, as `lock.py`'s
   docstring describes), applied in the lock's order to each release read; one that does not apply makes its path
-  `changed since install`. Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
+  `changed since install`. The lock's `held_releases` holds a rolled-back release: `rollback` writes it, and so does
+  `apply --release <older tag> --rollback` (`plan --rollback` names it); the update check and the update steps' `file`
+  answer `held` `rolled-back` for it, `verify` (online) names an `unheld rollback`, and an update past it ends the
+  hold. Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
   `verify --offline` as the `framework-verify` check of the `lint` group; the `installer-e2e` job of `ci.yml` runs
   `test/e2e_installer/e2e_installer.py` and `e2e_ownership_classes.py` on Ubuntu and Windows. The shipped gate
   `src/hooks/gate_framework_paths.py` (`framework-paths`, on `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and Kiro's
   `fs_write`) refuses a write to a `managed` file of the target worktree's lock off a `framework-update-*` branch,
   naming both routes (an overlay, or `own`); a worktree without a lock, this repository's among them, is unaffected.
-  Design: `.claude/specs/issue-168-installer-engine/design.md`, `.claude/specs/issue-170-ownership-classes-merge-gate/`.
+  Designs: `.claude/specs/issue-168-installer-engine/design.md`, `.claude/specs/issue-170-ownership-classes-merge-gate/`
+  and `.claude/specs/issue-171-rollback-hold-in-lock/design.md`.
+- `src/payload/scripts/install_mode.py` — the install mode (issue #177), shipped as `scripts/install_mode.py`: `get`
+  answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
+  directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),
+  `marker` (`.claude/FRAMEWORK_COMMIT`) and `instructions --from` (`CLAUDE.local.md`) are the no-commit path's local
+  writes. The setup prompt's Rule 6 asks the mode; Rule 8 is the no-commit path. The `installer-e2e` job runs
+  `test/e2e_installer/e2e_install_mode.py`. Design: `.claude/specs/issue-177-no-commit-install-question/design.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

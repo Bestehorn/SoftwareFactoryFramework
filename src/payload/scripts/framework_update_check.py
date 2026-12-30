@@ -21,6 +21,14 @@ THE CALL CONTRACT
   Command: python scripts/framework_update_check.py (python3 on a host without python), with the project root as the
   working directory and no argument.
 
+  The framework root (issue #182): where the git common directory of the project root's clone holds a root record,
+  framework-root.json, naming a usable framework root, the check and record-source act on that root's own clone, which
+  framework_settings.framework_roots resolves once per run. The settings, the installed tag, every git command and the
+  three files below are then the framework root's; of the project only the git files that lead to the record and the
+  record itself are read, and nothing is written there. A record that names no usable root exits 1 before any process
+  starts, its message naming the record and the path it holds, where it holds one. With no record, the clone is the
+  project root's.
+
   Exit status:
     0   EXIT_CURRENT         current: the newest tag is not newer than the installed tag
     10  EXIT_AVAILABLE       available <tag>: the update steps (#93) may run
@@ -51,18 +59,24 @@ THE CALL CONTRACT
     available    tag and installed
     held         tag, installed, reason cooldown and until (YYYY-MM-DD, the tag's date plus
                  update.minimum_release_age_days); or tag and reason skipped (the update issue was closed as
-                 "won't do") or hold (a hold label)
+                 "won't do"), hold (a hold label) or rolled-back (the release an installer lock's held_releases
+                 holds, #171; a lock absent, or one without that list, holds none)
     in-progress  tag, issue (a positive integer) and waiting_for_approval (a boolean)
   tag is a release tag, vYYYY.MM.DD or vYYYY.MM.DD.N on a calendar date. A file of any other shape is no record, and
   the check lists again.
 
-  Writers: the check writes current, available and held cooldown; the update steps, scripts/framework_update_issue.py,
-  write in-progress and held skipped or hold. Every writer replaces the file atomically while it holds the lock file.
-  The check keeps a record of the update steps while the newest tag is the tag it names and is newer than the calling
-  working tree's installed tag. From a working tree whose installed tag is not older than the record's tag, a
-  throttled call, and a listing whose newest tag is the record's own, answer current, and such a listing replaces the
-  record with current; #93 owns keeping its record until the update lands. The check writes the result file before
-  the stamp, so a failure between them leaves a stale stamp and the next call lists again.
+  Writers: the check writes current, available, held cooldown and, when the working tree's installer lock,
+  config/framework-lock.json, holds the newest tag in held_releases, held rolled-back; the update steps,
+  scripts/framework_update_issue.py, write in-progress and held skipped or hold, and file writes held rolled-back
+  when the trunk's installer lock holds the tag. Every writer replaces the file atomically while it holds the lock
+  file. The check never keeps a held rolled-back record: it reads the working tree's installer lock on every call;
+  while the newest tag is newer than the installed tag and the lock holds it, the answer is held rolled-back whatever
+  the record and the cooldown, and a newer release is answered as any release. The check keeps any other record of
+  the update steps while the newest tag is the tag it names and is newer than the calling working tree's installed
+  tag. From a working tree whose installed tag is not older than the record's tag, a throttled call, and a listing
+  whose newest tag is the record's own, answer current, and such a listing replaces the record with current; #93 owns
+  keeping its record until the update lands. The check writes the result file before the stamp, so a failure between
+  them leaves a stale stamp and the next call lists again.
 
   Cadence: a caller may run the check as often as it likes. While the stamp is younger than
   update.check_interval_hours hours plus this host's fixed offset of less than an hour, it answers from the record,
@@ -85,7 +99,7 @@ import sys
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import IO, Dict, FrozenSet, List, Literal, Optional, Sequence, Tuple
+from typing import IO, Collection, Dict, FrozenSet, List, Literal, Optional, Sequence, Tuple
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/framework_update_check.py`, the interpreter already put this directory first; loaded by
@@ -133,6 +147,13 @@ MARKER_FILENAME = "FRAMEWORK_COMMIT"
 MARKER_PATHS: Tuple[Path, ...] = (Path(".claude") / MARKER_FILENAME, Path(".kiro") / MARKER_FILENAME)
 MARKER_TAG_FIELD = 2
 
+# --- The installer lock's hold (#171 design D2) -----------------------------------------------------------------------
+#: The installer lock in the working tree, relative to the project root: a `str`, which `framework_installer.lock`
+#: takes as its `LOCK_PATH`, so the check, `file` and the engine name one file.
+LOCK_RELATIVE = "config/framework-lock.json"
+#: The lock's member that lists the release tags it holds.
+FIELD_HELD_RELEASES = "held_releases"
+
 # --- The throttle (design D4) ---------------------------------------------------------------------------------------
 SECONDS_PER_HOUR = 60 * 60
 OFFSET_SPAN_SECONDS = SECONDS_PER_HOUR  # the offset lies in [0, OFFSET_SPAN_SECONDS)
@@ -159,8 +180,13 @@ STATE_IN_PROGRESS = "in-progress"
 REASON_COOLDOWN = "cooldown"
 REASON_SKIPPED = "skipped"
 REASON_HOLD = "hold"
-#: The reasons of a `held` record the update steps write (#93); the check writes `cooldown` only.
+#: The release the working tree's lock holds (#171 design D3): written by the check and by `file`, never kept.
+REASON_ROLLED_BACK = "rolled-back"
+#: The reasons of a `held` record the update steps write (#93), which the check keeps; it writes `cooldown` and
+#: `rolled-back` itself.
 UPDATE_STEPS_REASONS: Tuple[str, ...] = (REASON_SKIPPED, REASON_HOLD)
+#: The reasons of a valid `held` record of the update steps' members: theirs and `rolled-back` (#171 design D3).
+UPDATE_STEPS_SHAPE_REASONS: Tuple[str, ...] = (*UPDATE_STEPS_REASONS, REASON_ROLLED_BACK)
 #: The members of each row of design D3's table.
 CHECK_MEMBERS: FrozenSet[str] = frozenset({FIELD_STATE, FIELD_TAG, FIELD_INSTALLED})
 COOLDOWN_MEMBERS: FrozenSet[str] = CHECK_MEMBERS | {FIELD_REASON, FIELD_UNTIL}
@@ -403,6 +429,18 @@ def _is_release_tag(*, value: object) -> bool:
     return isinstance(value, str) and release_tag_key(tag=value) is not None
 
 
+def is_release_tag(*, value: object) -> bool:
+    """The guarded reading of a tag read from a document (#171 design D2): whether `value` is a string that
+    `release_tag_key` accepts. A value that is no string, that `release_tag_key` refuses, or on which it raises
+    `ValueError` (a counter past the interpreter's limit on the digits of an integer string) is no release tag."""
+    if not isinstance(value, str):
+        return False
+    try:
+        return release_tag_key(tag=value) is not None
+    except ValueError:
+        return False
+
+
 def _is_installed(*, value: object) -> bool:
     """The `installed` member: a release tag, or "" when no marker holds one."""
     return isinstance(value, str) and (not value or release_tag_key(tag=value) is not None)
@@ -430,7 +468,7 @@ def _held_is_valid(*, record: Dict[str, object], members: FrozenSet[str]) -> boo
             and _is_installed(value=record[FIELD_INSTALLED])
             and _is_until(value=record[FIELD_UNTIL])
         )
-    return members == UPDATE_STEPS_HELD_MEMBERS and record.get(FIELD_REASON) in UPDATE_STEPS_REASONS
+    return members == UPDATE_STEPS_HELD_MEMBERS and record.get(FIELD_REASON) in UPDATE_STEPS_SHAPE_REASONS
 
 
 def _members_are_valid(*, record: Dict[str, object]) -> bool:
@@ -477,6 +515,40 @@ def record_bytes(*, record: Dict[str, object]) -> bytes:
     return (json.dumps(obj=record, indent=JSON_INDENT) + LINE_END).encode(encoding=TEXT_ENCODING)
 
 
+# --- The installer lock's hold (#171 design D2) -----------------------------------------------------------------------
+
+
+def lock_holds(*, data: bytes) -> Tuple[str, ...]:
+    """The release tags an installer lock's bytes hold: the entries of the `held_releases` list of a UTF-8 JSON object
+    that `is_release_tag` accepts, in the list's order. No member, a member that is no list, a document that is no
+    object, and bytes that do not decode or parse (a nesting `RecursionError` included) hold none, as `read_record`
+    reads a result file that does not parse."""
+    try:
+        document = json.loads(s=data.decode(encoding=TEXT_ENCODING))
+    except (ValueError, RecursionError):  # a decode error is a ValueError; nesting past the limit a RecursionError
+        return ()
+    if not isinstance(document, dict):
+        return ()
+    member = document.get(FIELD_HELD_RELEASES)
+    if not isinstance(member, list):
+        return ()
+    return tuple(entry for entry in member if is_release_tag(value=entry))
+
+
+def working_tree_holds(*, root: Path) -> Tuple[str, ...]:
+    """The release tags the working tree's installer lock `root/LOCK_RELATIVE` holds (#171 design D2), read as
+    `_marker_tag` reads a marker: `lock_holds` of its bytes, `()` when the file does not exist. A file that exists but
+    cannot be read raises naming it. A file read alone: no process, no socket (AC-1.3)."""
+    path = root / LOCK_RELATIVE
+    if not path.is_file():
+        return ()
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        raise UpdateCheckError(message=f"{LOCK_RELATIVE}: cannot be read: {_reason(error=error)}") from None
+    return lock_holds(data=data)
+
+
 # --- The decision (design D6) ---------------------------------------------------------------------------------------
 
 
@@ -485,7 +557,8 @@ def _check_record(*, state: str, tag: str, installed: str) -> Dict[str, object]:
 
 
 def _is_kept(*, record: Dict[str, object], newest: str) -> bool:
-    """A record of the update steps for `newest`: `in-progress`, or `held` `skipped` or `hold` (DL-003)."""
+    """A record of the update steps for `newest`: `in-progress`, or `held` `skipped` or `hold` (DL-003); never `held`
+    `rolled-back`, so every call reads the lock again (#171 design D3)."""
     if record.get(FIELD_TAG) != newest:
         return False
     state = record.get(FIELD_STATE)
@@ -506,16 +579,25 @@ def _cooldown_end(*, tag: str, minimum_age_days: int) -> date:
 
 
 def decide(
-    *, newest: str, installed: str, record: Optional[Dict[str, object]], minimum_age_days: int, today: date
+    *,
+    newest: str,
+    installed: str,
+    record: Optional[Dict[str, object]],
+    minimum_age_days: int,
+    today: date,
+    holds: Collection[str] = (),
 ) -> Optional[Dict[str, object]]:
-    """The record the result file must hold, or None to keep the file as it is (design D6): `current` when `newest` is
-    not newer than `installed` (an absent installed tag is older than any tag); None for a record of the update steps
-    for `newest`; `held` `cooldown` while `today` is before the tag's date plus `minimum_age_days`; else
-    `available`."""
+    """The record the result file must hold, or None to keep the file as it is (design D6, #171 design D3): `current`
+    when `newest` is not newer than `installed` (an absent installed tag is older than any tag); `held` `rolled-back`
+    when `newest` is in `holds`, the release tags the working tree's lock holds, whatever `record` and the cooldown;
+    None for a record of the update steps for `newest`; `held` `cooldown` while `today` is before the tag's date plus
+    `minimum_age_days`; else `available`."""
     newest_key = _required_key(tag=newest)
     installed_key = release_tag_key(tag=installed)
     if installed_key is not None and newest_key <= installed_key:
         return _check_record(state=STATE_CURRENT, tag=newest, installed=installed)
+    if newest in holds:
+        return {FIELD_STATE: STATE_HELD, FIELD_TAG: newest, FIELD_REASON: REASON_ROLLED_BACK}
     if record is not None and _is_kept(record=record, newest=newest):
         return None
     until = _cooldown_end(tag=newest, minimum_age_days=minimum_age_days)
@@ -674,7 +756,8 @@ def _answer_from_record(
     *, clone: _Clone, now: datetime, threshold_seconds: int, minimum_age_days: int
 ) -> Optional[_Answer]:
     """The throttle (design D4): a fresh stamp beside a valid record answers from the record, judged against this
-    working tree's installed tag, and writes nothing; None sends the call on to the listing."""
+    working tree's installed tag and the release tags its lock holds (#171 design D2), and writes nothing; None sends
+    the call on to the listing."""
     stamp = _read_stamp(path=clone.stamp)
     moment = None if stamp is None else _stamp_moment(stamp=stamp)
     if moment is None or not _within(moment=moment, now=now, threshold_seconds=threshold_seconds):
@@ -688,13 +771,14 @@ def _answer_from_record(
         record=record,
         minimum_age_days=minimum_age_days,
         today=_utc_date(now=now),
+        holds=working_tree_holds(root=clone.root),
     )
     return _shown(decided=decided, record=record), SOURCE_RECORDED.format(stamp=_stamp_text(moment=moment))
 
 
 def _listed_answer(*, clone: _Clone, url: str, now: datetime, minimum_age_days: int) -> _Answer:
-    """The listing (design D5), the decision (D6), then the result file (unless kept) and the stamp, each replaced
-    atomically, in that order (D3)."""
+    """The listing (design D5), the decision (D6) with the release tags the working tree's lock holds (#171 design
+    D2), then the result file (unless kept) and the stamp, each replaced atomically, in that order (D3)."""
     newest = newest_tag(listing=_listing(clone=clone, url=url))
     record = read_record(path=clone.result)
     decided = decide(
@@ -703,6 +787,7 @@ def _listed_answer(*, clone: _Clone, url: str, now: datetime, minimum_age_days: 
         record=record,
         minimum_age_days=minimum_age_days,
         today=_utc_date(now=now),
+        holds=working_tree_holds(root=clone.root),
     )
     if decided is not None:
         framework_settings.write_atomically(path=clone.result, data=record_bytes(record=decided), name=RESULT_FILENAME)
@@ -901,14 +986,18 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """The check with no argument, or `record-source --framework <path>`, from the working directory, the project root.
-    A refused setting or a failure is logged one detail per line, with no traceback, and exits `EXIT_ERROR`; a usage
-    error exits `EXIT_USAGE` (argparse's own exit)."""
+    """The check with no argument, or `record-source --framework <path>`, on the framework root of the working
+    directory, the project root, which `framework_settings.framework_roots` resolves once after the arguments parse:
+    the root a usable root record names (issue #182, design D9), else the working directory. A refused setting, a root
+    record that names no usable root, or a failure is logged one detail per line, with no traceback, and exits
+    `EXIT_ERROR`; a usage error exits `EXIT_USAGE` (argparse's own exit)."""
     arguments = _parser().parse_args(args=None if argv is None else list(argv))
+    working = Path.cwd()
     try:
+        roots = framework_settings.framework_roots(start=working, default=working)
         if arguments.command == CMD_RECORD_SOURCE:
-            return record_source(root=Path.cwd(), framework=Path(arguments.framework))
-        return run_check(root=Path.cwd(), now=datetime.now(tz=timezone.utc), host_name=socket.gethostname())
+            return record_source(root=roots.framework, framework=Path(arguments.framework))
+        return run_check(root=roots.framework, now=datetime.now(tz=timezone.utc), host_name=socket.gethostname())
     except (framework_settings.SettingsError, UpdateCheckError) as error:
         for detail in error.details:
             logger.error("%s", detail)

@@ -50,6 +50,15 @@ world's ``framework.json`` and a token file, with ``make_host`` answering the wo
 steward sends is recorded by ``FakeHost`` and a refusal's standard error is argparse's own; argparse's ``SystemExit``
 is read as the run's exit code, so a refused option is an assertion and never an error of the row.
 
+The framework root (issue #182 AC-2.1, AC-2.2, AC-3.1, AC-4.2; its design D1, D3 and D7): ``make_world`` given
+``framework_root`` configures the world's CI clone, the steward's target, with the root record of that design's D1 in
+its git directory, naming that path in the ``json.dumps`` form of its D2 (``write_root_record``). ``run_steward_main``
+runs ``main`` from the working directory a row gives and, with ``with_config`` false, without ``--config``, so the
+steward reads the file its default names; every run records each settings file ``load_settings`` is given and the
+repository of each ``Git`` that ``make_host`` is given, and given ``roots_calls`` it wraps
+``framework_settings.framework_roots`` in a counting stand-in, only after asserting that the accessor the steward
+imported has it (``count_framework_roots``).
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -58,6 +67,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import importlib.util
+import inspect
 import json
 import ntpath
 import os
@@ -67,7 +77,7 @@ import string
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Type
@@ -772,10 +782,14 @@ def make_world(request: pytest.FixtureRequest, tmp_path: Path, seed: Path):
     made: List[World] = []
     host_class = getattr(request, "param", FakeHost)
 
-    def factory(**kwargs: object) -> World:
+    def factory(*, framework_root: Optional[Path] = None, **kwargs: object) -> World:
+        """A `World` in a directory of its own. Given `framework_root`, its CI clone, the steward's target, is
+        configured: its git directory holds the root record of issue #182 naming that path (`write_root_record`)."""
         kwargs.setdefault("host_class", host_class)
         instance = World(tmp_path / f"w{len(made)}", seed, **kwargs)  # type: ignore[arg-type]
         made.append(instance)
+        if framework_root is not None:
+            write_root_record(checkout=instance.ci, root=framework_root)
         return instance
 
     yield factory
@@ -3869,13 +3883,24 @@ STEWARD_TOKEN_FILE_NAME = "steward-token.txt"
 STEWARD_TEST_TOKEN = "steward-test-only-token"
 
 
+@dataclass(frozen=True)
+class HostMade:
+    """One call of the steward's `make_host` in a `run_steward_main` run: the settings it was given and the repository
+    of the `Git` it was given (issue #182)."""
+
+    settings: Any
+    git_directory: Path
+
+
 @dataclass
 class StewardRun:
-    """One in-process run of `merge_steward.main`: its exit code, argparse's `SystemExit` code included, and what it
-    wrote to standard error."""
+    """One in-process run of `merge_steward.main`: its exit code, argparse's `SystemExit` code included, what it
+    wrote to standard error, each settings file `load_settings` was given, and each `make_host` call (issue #182)."""
 
     code: object
     stderr: str
+    settings_paths: List[Path] = field(default_factory=list)
+    hosts_made: List[HostMade] = field(default_factory=list)
 
 
 def queued_pr(*, world: World) -> None:
@@ -3884,21 +3909,42 @@ def queued_pr(*, world: World) -> None:
 
 
 def run_steward_main(
-    *, world: World, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: Sequence[str]
+    *,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: Sequence[str],
+    with_config: bool = True,
+    working_directory: Optional[Path] = None,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
 ) -> StewardRun:
     """`merge_steward.main` on `--config <the world's framework.json> --token-file <a token file>`, then `argv`, with
     `make_host` answering the world's tracker: nothing reaches a network, and every request the steward sends is
-    recorded by `world.host`."""
+    recorded by `world.host`. Issue #182: `with_config` false gives no `--config`, so the steward reads the file its
+    default names; `working_directory`, when given, is the run's working directory; given `roots_calls`,
+    `framework_settings.framework_roots` is first wrapped in the counting stand-in of `count_framework_roots`. The run
+    records each settings file `load_settings` is given and the repository of each `Git` that `make_host` is given."""
     token_file = world.tmp / STEWARD_TOKEN_FILE_NAME
     token_file.write_text(data=STEWARD_TEST_TOKEN + "\n", encoding="utf-8")
-    monkeypatch.setattr(ms, "make_host", lambda settings, token, git: world.host)
-    config = world.tmp / PROJECT_FILE_NAME
+    hosts_made: List[HostMade] = []
+
+    def make_world_host(settings: Any, token: str, git: Any) -> FakeHost:
+        hosts_made.append(HostMade(settings=settings, git_directory=Path(git.cwd)))
+        return world.host
+
+    monkeypatch.setattr(target=ms, name=ATTRIBUTE_MAKE_HOST, value=make_world_host)
+    settings_paths = record_settings_paths(monkeypatch=monkeypatch)
+    if working_directory is not None:
+        monkeypatch.chdir(working_directory)
+    if roots_calls is not None:
+        count_framework_roots(monkeypatch=monkeypatch, calls=roots_calls)
+    config = [OPTION_CONFIG, str(world.tmp / PROJECT_FILE_NAME)] if with_config else []
     capsys.readouterr()
     try:
-        code: object = ms.main(argv=[OPTION_CONFIG, str(config), OPTION_TOKEN_FILE, str(token_file), *argv])
+        code: object = ms.main(argv=[*config, OPTION_TOKEN_FILE, str(token_file), *argv])
     except SystemExit as stop:
         code = stop.code
-    return StewardRun(code=code, stderr=capsys.readouterr().err)
+    return StewardRun(code=code, stderr=capsys.readouterr().err, settings_paths=settings_paths, hosts_made=hosts_made)
 
 
 def assert_nothing_sent(*, world: World) -> None:
@@ -3985,3 +4031,153 @@ def test_dequeue_given_neither_reason_option_keeps_todays_default_reason() -> No
     default of today (UB-1; design D5 gives `--reason-file` the default `argparse.SUPPRESS`)."""
     args = ms.parse_args(argv=[COMMAND_DEQUEUE, str(PARSED_PR)])
     assert (args.pr, args.reason) == (PARSED_PR, TODAYS_DEFAULT_DEQUEUE_REASON)
+
+
+# ------------------------------------------------------------------------------ the framework root (issue #182)
+
+#: The root record of issue #182's design D1, its one member, and the git directory of a clone, which `git clone` makes
+#: its git common directory; written here.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+#: The framework root a configured row lays out, a root no directory is at, and the directory under the root of the
+#: settings file `--config`'s default names there (`config/framework.json`, design D7).
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+ROOT_CONFIG_DIR_NAME = "config"
+#: The queue label the root's settings file sets: `dequeue` removes this label only when the steward read that file.
+STEWARD_QUEUE_LABEL = "queue_label"
+ROOT_QUEUE_LABEL = "framework-root-queue"
+#: The accessor's resolver (design D3), the steward's seams a run records, and the parameter of `load_settings` that
+#: names the settings file.
+ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the settings accessor the steward imported has no framework_roots (issue #182, design D3)"
+ATTRIBUTE_MAKE_HOST = "make_host"
+ATTRIBUTE_LOAD_SETTINGS = "load_settings"
+PARAMETER_PATH = "path"
+#: The steward's own `load_settings`, read once at import, so the recorder of one run never wraps another run's.
+STEWARD_LOAD_SETTINGS: Callable[..., Any] = ms.load_settings
+
+
+def root_record_of(*, checkout: Path) -> Path:
+    """The root record of `checkout`, a clone whose `.git` directory is its git common directory (design D1)."""
+    return checkout / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+
+
+def write_root_record(*, checkout: Path, root: Path) -> Path:
+    """The root record of `checkout` naming `root`, in the `json.dumps` form of issue #182's design D1, as its D2 has
+    the tests write it: the record's path."""
+    record = root_record_of(checkout=checkout)
+    record.write_text(data=json.dumps(obj={ROOT_MEMBER: root.as_posix()}), encoding="utf-8")
+    return record
+
+
+def record_settings_paths(*, monkeypatch: pytest.MonkeyPatch) -> List[Path]:
+    """Wrap the steward's `load_settings` for the rest of the test in a stand-in that appends the settings file each
+    call is given, its default included, to the list returned and delegates to the steward's own (issue #182)."""
+    paths: List[Path] = []
+    signature = inspect.signature(STEWARD_LOAD_SETTINGS)
+
+    def recording_load_settings(*args: Any, **kwargs: Any) -> Any:
+        bound = signature.bind(*args, **kwargs)
+        bound.apply_defaults()
+        paths.append(Path(bound.arguments[PARAMETER_PATH]))
+        return STEWARD_LOAD_SETTINGS(*args, **kwargs)
+
+    monkeypatch.setattr(target=ms, name=ATTRIBUTE_LOAD_SETTINGS, value=recording_load_settings)
+    return paths
+
+
+def count_framework_roots(*, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]) -> None:
+    """Wrap `framework_roots` of the settings accessor the steward imported, for the rest of the test, in a counting
+    stand-in that appends each call's keyword arguments to `calls` and delegates to the real function (issue #182,
+    AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails on that assertion and
+    is never patched."""
+    accessor = ms.framework_settings
+    assert hasattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=ATTRIBUTE_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` as given or resolved, in the platform's or the `/` form."""
+    forms = {spelling for form in (path, path.resolve()) for spelling in (str(form), form.as_posix())}
+    return any(form in text for form in forms)
+
+
+def test_a_configured_target_reads_the_framework_roots_config_and_runs_git_in_the_target(
+    make_world: Callable[..., World],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Issue #182 AC-2.1, AC-2.2, AC-4.2 (design D3, D7): `dequeue 1` without `--config`, started in the CI clone
+    whose root record names a usable framework root, reads the root's `config/framework.json` (`--config`'s default),
+    acts on its queue label, gives `make_host` a `Git` of the target, and `main` calls `framework_roots` once."""
+    framework = tmp_path / FRAMEWORK_ROOT_NAME
+    root_settings = write_settings(
+        directory=framework / ROOT_CONFIG_DIR_NAME,
+        form=FORM_FRAMEWORK,
+        delivery={DELIVERY_STEWARD_MEMBER: {STEWARD_QUEUE_LABEL: ROOT_QUEUE_LABEL}},
+    )
+    world = make_world(framework_root=framework)
+    queued_pr(world=world)
+    roots_calls: List[Dict[str, Any]] = []
+    run = run_steward_main(
+        world=world,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        argv=[COMMAND_DEQUEUE, str(DEQUEUED_PR)],
+        with_config=False,
+        working_directory=world.ci,
+        roots_calls=roots_calls,
+    )
+    assert run.code == ms.EXIT_OK, f"dequeue from the configured target exited {run.code}: {run.stderr}"
+    read = [path.resolve() for path in run.settings_paths]
+    assert read == [root_settings.resolve()], (
+        f"with no {OPTION_CONFIG} the steward read {read}, not the framework root's {root_settings}"
+    )
+    removal = (CALL_REMOVE_LABEL, (DEQUEUED_PR, ROOT_QUEUE_LABEL))
+    assert world.host.calls == [removal], f"the dequeue did not act on the root's settings: {world.host.calls}"
+    repositories = [made.git_directory.resolve() for made in run.hosts_made]
+    assert repositories == [world.ci.resolve()], f"the steward's git runs in {repositories}, not the target {world.ci}"
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+
+
+def test_a_configured_target_whose_framework_root_is_missing_exits_2_naming_the_record_and_the_root(
+    make_world: Callable[..., World],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): `dequeue 1` without `--config`, started in the CI clone whose root record
+    names a missing directory, exits 2 with `merge_steward:` on standard error naming the record and that directory,
+    reads no settings file and sends nothing."""
+    missing = tmp_path / MISSING_ROOT_NAME
+    world = make_world(framework_root=missing)
+    record = root_record_of(checkout=world.ci)
+    assert record.is_file(), f"{record} was not written: the row needs a configured target"
+    assert not missing.exists(), f"{missing} exists: the row needs a root no directory is at"
+    queued_pr(world=world)
+    run = run_steward_main(
+        world=world,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        argv=[COMMAND_DEQUEUE, str(DEQUEUED_PR)],
+        with_config=False,
+        working_directory=world.ci,
+    )
+    assert run.code == ms.EXIT_USAGE, f"dequeue from a target whose root is missing exited {run.code}: {run.stderr}"
+    assert STEWARD_REFUSAL_PREFIX in run.stderr, (
+        f"standard error does not hold {STEWARD_REFUSAL_PREFIX!r}: {run.stderr}"
+    )
+    assert names_path(text=run.stderr, path=record), f"standard error does not name the record {record}: {run.stderr}"
+    assert names_path(text=run.stderr, path=missing), f"standard error does not name {missing}: {run.stderr}"
+    assert run.settings_paths == [], f"the refused run read settings first: {run.settings_paths}"
+    assert_nothing_sent(world=world)
+    assert not missing.exists(), f"the refused run created {missing}"

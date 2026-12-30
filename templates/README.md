@@ -36,6 +36,7 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `scripts/run_checks.py` | Always (runs every check, reports every failure; CI calls this) |
 | `scripts/ci_outage_mode.py` | Always (declares/clears the CI-outage marker the pre-push hook reads) |
 | `scripts/framework_settings.py` | Always (the settings accessor; the hooks, the wrappers and the steward read through it) |
+| `scripts/install_mode.py` | Always (the install-mode record's reader and the no-commit path's local writes, the setup prompt's Rules 6 and 8) |
 | `scripts/github_wrapper.py` | GitHub-hosted projects (includes the REQUIRED blocking `wait-run`, and `enqueue-pr` / `dequeue-pr` / `queue-status` delegating to the merge steward) |
 | `scripts/gitlab_wrapper.py` | GitLab-hosted projects (includes the REQUIRED blocking `pipeline wait`, and the same three queue subcommands) |
 | `test/test_instruction_corpus_budget.py` | Always (caps the always-loaded corpus and the memory docs; the mechanical half of the token budget) |

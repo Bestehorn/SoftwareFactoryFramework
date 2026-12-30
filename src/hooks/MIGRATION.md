@@ -583,6 +583,29 @@ own suite, each is a contract a project had built on and the framework did not k
 - **The self-test leaves project gates out of its scratch project** (an `ORDER` above 100
   or below 10, read from the source). Their libraries under `scripts/` are not copied
   there; the project's own `tests/` modules cover them.
+- **The launcher reads a root record (issue #182).** It looks for `framework-root.json` in
+  the git common directory of the project directory (`CLAUDE_PROJECT_DIR`, else the working
+  directory), found through that directory's `.git` and the `commondir` file, so a session
+  started below the top of a checkout reads none. A record naming a usable framework root
+  starts `<framework root>/.claude/hooks/hooks.py` in place of the project's own; no record
+  starts `<project>/.claude/hooks/hooks.py` as before; a record that is present and not
+  usable makes the launcher exit 1 with one line on standard error naming the record, which
+  the harness reports as a non-blocking error, and no gate starts. A guard that compares
+  the registered launcher with a fixed copy of it sees new text.
+- **A previous registration keeps starting the in-tree dispatcher.** An entry written with
+  an earlier release's launcher (`hooks.PREVIOUS_LAUNCHERS`) still starts
+  `<project>/.claude/hooks/hooks.py` and ignores a root record until the project
+  re-registers: the block `hooks.py registration` prints re-pasted into `settings.json`,
+  and `registration --local` run on every machine, the steps `prompts/update.txt` runs on
+  every promotion. Until then `registration --check` reports its launch as "a previous
+  launcher", and `registration --local` replaces a per-host or no-commit entry written with
+  it rather than adding a second one.
+- **Rolling this release back.** An older release recognises only its own launcher, so its
+  `registration --local` neither removes nor replaces this release's entries. After
+  reverting the promotion, and before the older `registration --local` runs, delete this
+  release's per-host and no-commit entries (the hooks whose last argument is `--per-host`
+  or `--no-commit`) from the local settings file `registration --local` wrote
+  (`hooklib.local_settings_file`).
 
 ## 9. The delivery revision (2026-10-26): what a live project needs, in order
 

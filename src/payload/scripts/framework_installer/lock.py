@@ -4,12 +4,18 @@ D1 and D7 "Recording").
 A project's installation is two committed text files at its root (D1): ``config/framework-lock.json``
 (``LOCK_PATH``) and ``config/framework-lock.sha256`` (``CHECKSUM_PATH``). ``Lock`` is one installation: the release
 tag, the chosen groups, each install path's source path in the release, each install path's digest
-(``checksums.digest`` of its installed content) and the install paths left to the update run's merge. After those five
-it holds four records, each empty by default (issue #170 D1): ``classes``, each recorded path's ownership class, one of
-``ownership.CLASSES``; ``reasons``, the reason of each ``project`` path; ``overlays``, the project's recorded changes
-(``overlays.Overlay`` items in the lock's order); and ``framework_entries``, each structured install path's entry
-identities (``structured.Identity`` tuples, D4). ``Lock.class_of`` gives a path's recorded class, and ``managed`` for a
-path the lock records none for (UB-3).
+(``checksums.digest`` of its installed content), the install paths left to the update run's merge and the release tags
+the lock holds (issue #171, design D1; none when it is built without them). Beside those it holds four records, each
+empty by default (issue #170 D1): ``classes``, each recorded path's ownership class, one of ``ownership.CLASSES``;
+``reasons``, the reason of each ``project`` path; ``overlays``, the project's recorded changes (``overlays.Overlay``
+items in the lock's order); and ``framework_entries``, each structured install path's entry identities
+(``structured.Identity`` tuples, D4). ``Lock.class_of`` gives a path's recorded class, and ``managed`` for a path the
+lock records none for (UB-3).
+
+``LOCK_PATH`` is ``framework_update_check.LOCK_RELATIVE`` and ``FIELD_HELD_RELEASES`` the check's own constant
+(#171 D2), so the check, the update step ``file`` and the engine name one file and one member. A hold is a release
+tag the check's guarded reading of a tag accepts, ``framework_update_check.is_release_tag``: a string
+``release_tag_key`` accepts and does not raise ``ValueError`` on.
 
 ``render_lock`` gives the bytes of both files in write order, the checksum file first and the lock JSON last (§ Data
 flow, ``install`` step 4 and ``apply`` step 3). The JSON is ``json.dumps(sort_keys=True, indent=2)`` of its five
@@ -17,8 +23,11 @@ members plus LF, as UTF-8, with ``groups`` and ``left_to_merge`` sorted, so the 
 OS (AC-3.5); it holds the tag and paths only, no URL, no commit and no digest (AC-2.4). Each of the four records is a
 member only when it is not empty, so a lock without them renders #168's bytes: ``classes`` and ``reasons`` as objects of
 path to text, ``overlays`` as a list of objects, and ``framework_entries`` as an object of path to a list of
-identities, each a list of strings. The checksum file is ``checksums.render_checksums`` of the digests: one
-``<hex>␠␠<path>`` LF line per ``files`` key, sorted by path; a structured path, which is no ``files`` key, has none.
+identities, each a list of strings. A lock that holds a release adds the member ``held_releases``: its holds sorted by
+``release_tag_key`` (equal keys by their text), each tag once; a lock with no hold has no such member and renders the
+bytes it rendered before #171 (UB-5). ``LOCK_FORMAT`` stays 1 (#170 D1, #171 D1). The checksum file is
+``checksums.render_checksums`` of the digests: one ``<hex>␠␠<path>`` LF line per ``files`` key, sorted by path; a
+structured path, which is no ``files`` key, has none, and a hold has none.
 
 Recording an overlay (design D7 "Recording"). A project records a change to a framework file's installed content by
 editing the lock JSON; no verb writes one. It adds to the top-level ``overlays`` list one object per change, in the
@@ -46,10 +55,13 @@ one plain ``InstallerError`` that lists each problem, never a ``NoLockError`` an
 * the lock JSON is not a UTF-8 JSON object, or its ``format`` is not the integer ``LOCK_FORMAT``;
 * a member has the wrong shape: ``release_tag`` a non-empty string, ``groups`` and ``left_to_merge`` lists of
   non-empty strings, ``files`` an object of install path to source path; ``classes`` and ``reasons`` objects of path to
-  a string, ``overlays`` a list of objects, ``framework_entries`` an object of path to a list of lists of strings;
+  a string, ``overlays`` a list of objects, ``framework_entries`` an object of path to a list of lists of strings,
+  ``held_releases`` (when present) a list;
 * a ``files`` key has no checksum line, or a checksum line names no ``files`` key (AC-2.2);
 * a ``left_to_merge`` path is neither a ``files`` key nor a ``framework_entries`` key;
 * ``paths.checked_path`` refuses a ``files`` key or its source path;
+* a ``held_releases`` entry is no release tag by the check's guarded reading (#171 D1). No member and ``[]`` are no
+  hold;
 * a class is none of ``ownership.CLASSES`` (AC-1.5), or names a path that is neither a ``files`` key nor a
   ``framework_entries`` key; a ``framework_entries`` key is a ``files`` key, or its class is neither ``structured``
   nor ``project``; any other path has the class ``structured``;
@@ -60,11 +72,20 @@ one plain ``InstallerError`` that lists each problem, never a ``NoLockError`` an
   not its format's shape (D4).
 
 ``render_lock`` refuses a ``Lock`` that breaks any rule after the member shapes, so the engine never writes a lock it
-would refuse to read. Both files are read with each CR LF as LF (D11), so a CR LF checkout of them reads as the files
-the engine wrote. ``read_lock_listing`` reads the lock JSON alone, for ``status`` (AC-7.2): the tag and the sorted
-install paths, judged by the same rules for that file, none of the four records among them (UB-9).
+would refuse to read: render and read refuse the same holds and the same records. Both files are read with each CR LF
+as LF (D11), so a CR LF checkout of them reads as the files the engine wrote. ``lock_from_bytes`` judges the bytes of
+the two files by the same rules, factored out of ``read_lock``, for the locks the rollback verb reads from a commit
+(#171 D4 step 5); both read the holds and the four records. ``read_lock_listing`` reads the lock JSON alone, for
+``status`` (AC-7.2): the tag and the sorted install paths, judged by the same rules for that file, none of the four
+records among them (UB-9); it does not read ``held_releases``.
+
+``held_after(holds, release)`` is the tags of ``holds`` newer than ``release`` by ``release_tag_key``, each once and
+sorted (#171 D6): the holds that ``apply`` and the rollback verb write. A tag that is no release tag raises
+``InstallerError``. ``release_key(tag)`` is that order's key and that refusal, shared by the hold order, ``held_after``
+and ``verifying.check_history``.
 
 Standard library only, and pure (design § Components): no process and no git runner; it reads the two files only.
+The sibling script ``framework_update_check`` is imported by name from the directory the package sits in (design D9).
 """
 
 from __future__ import annotations
@@ -73,7 +94,9 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Callable, Collection, Dict, FrozenSet, List, Mapping, Sequence, Tuple
+from typing import Any, Callable, Collection, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+import framework_update_check
 
 from framework_installer.checksums import normalised, parse_checksums, render_checksums
 from framework_installer.errors import InstallerError, NoLockError, RefusedError
@@ -88,21 +111,22 @@ from framework_installer.ownership import CLASS_MANAGED, CLASS_PROJECT, CLASS_ST
 from framework_installer.paths import checked_path
 from framework_installer.structured import COMMENT_PREFIX, FIELD_HOOKS, FIELD_PERMISSIONS, HEADING_PREFIX, Identity
 
-# --- The files (design D1) ------------------------------------------------------------------------------------------
-LOCK_PATH = "config/framework-lock.json"
+# --- The files (design D1; #171 D2) ---------------------------------------------------------------------------------
+LOCK_PATH = framework_update_check.LOCK_RELATIVE
 CHECKSUM_PATH = "config/framework-lock.sha256"
-#: The one lock `format` this engine reads; it refuses every other (§ Lock and checksum file).
+#: The one lock `format` this engine reads; it refuses every other (§ Lock and checksum file). A hold keeps it (#171).
 LOCK_FORMAT = 1
 TEXT_ENCODING = "utf-8"
 LINE_END = "\n"
 JSON_INDENT = 2
 
-# --- The lock JSON's members (§ Lock and checksum file) -------------------------------------------------------------
+# --- The lock JSON's members (§ Lock and checksum file; #171 D1) ----------------------------------------------------
 FIELD_FORMAT = "format"
 FIELD_RELEASE_TAG = "release_tag"
 FIELD_GROUPS = "groups"
 FIELD_FILES = "files"
 FIELD_LEFT_TO_MERGE = "left_to_merge"
+FIELD_HELD_RELEASES = framework_update_check.FIELD_HELD_RELEASES
 
 # --- The lock JSON's optional class records (issue #170 design D1), each a member only when it is not empty ---------
 FIELD_CLASSES = "classes"
@@ -130,6 +154,10 @@ READ_WHERE = f"the lock {LOCK_PATH}"
 RENDER_WHERE = "the lock to write"
 MESSAGE_NO_LOCK = f"the project holds no lock: {LOCK_PATH} does not exist"
 RECORDED_WHAT = f"neither {FIELD_FILES} nor {FIELD_FRAMEWORK_ENTRIES} names"
+MESSAGE_NOT_RELEASE_TAG = "{tag!r} is not a release tag"
+
+#: A release tag's order, `framework_update_check.release_tag_key`'s `(year, month, day, N)`.
+TagKey = Tuple[int, int, int, int]
 
 
 # --- The lock -------------------------------------------------------------------------------------------------------
@@ -142,7 +170,8 @@ class Lock:
     hexadecimal digits); and `left_to_merge`, the install paths left to the update run's merge. Then the four records
     of issue #170 D1, each empty by default: `classes`, each recorded path's class; `reasons`, each `project` path's
     reason; `overlays`, the project's recorded changes in the lock's order (D7); and `framework_entries`, each
-    structured install path's entry identities (D4)."""
+    structured install path's entry identities (D4). Last, `holds`, the release tags the lock holds (#171 D1), none
+    when it is built without them."""
 
     release_tag: str
     groups: Collection[str]
@@ -153,6 +182,7 @@ class Lock:
     reasons: Mapping[str, str] = field(default_factory=dict)
     overlays: Sequence[Overlay] = ()
     framework_entries: Mapping[str, Tuple[Identity, ...]] = field(default_factory=dict)
+    holds: Collection[str] = ()
 
     def class_of(self, *, path: str) -> str:
         """The class the lock records for `path`, and `managed` for a path it records none for (UB-3, DL-003)."""
@@ -245,6 +275,15 @@ def _file_problems(*, lock: Lock) -> List[str]:
     return problems
 
 
+def _hold_problems(*, lock: Lock) -> List[str]:
+    """A hold the check's guarded reading of a tag refuses (#171 D1, `framework_update_check.is_release_tag`)."""
+    return [
+        f"{FIELD_HELD_RELEASES} holds {hold!r}, which is not a release tag"
+        for hold in lock.holds
+        if not framework_update_check.is_release_tag(value=hold)
+    ]
+
+
 def _class_problems(*, lock: Lock) -> List[str]:
     """A class that is none of `CLASSES` (AC-1.5), a class for a path the lock records in neither `files` nor
     `framework_entries`, and the class `structured` for a path that is no `framework_entries` key."""
@@ -321,14 +360,43 @@ def _entry_problems(*, lock: Lock) -> List[str]:
 
 
 def _lock_problems(*, lock: Lock) -> List[str]:
-    """Every rule of § Lock and checksum file and of issue #170 D1 "Rules" that `lock` breaks."""
+    """Every rule of § Lock and checksum file, of #171 D1 (the holds) and of issue #170 D1 "Rules" that `lock`
+    breaks."""
     return [
         *_file_problems(lock=lock),
+        *_hold_problems(lock=lock),
         *_class_problems(lock=lock),
         *_reason_problems(lock=lock),
         *_overlay_problems(lock=lock),
         *_entry_problems(lock=lock),
     ]
+
+
+# --- The holds (#171 design D1 and D6) ------------------------------------------------------------------------------
+
+
+def release_key(*, tag: str) -> TagKey:
+    """`release_tag_key` of `tag`; a `tag` the check's guarded reading refuses raises `InstallerError` naming it."""
+    key: Optional[TagKey] = None
+    if framework_update_check.is_release_tag(value=tag):
+        key = framework_update_check.release_tag_key(tag=tag)
+    if key is None:
+        raise InstallerError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
+    return key
+
+
+def _in_tag_order(*, tags: Iterable[str]) -> Tuple[str, ...]:
+    """`tags`, each once, sorted by `release_tag_key` and, for an equal key (`v2026.01.06` and `v2026.01.06.0`), by
+    their text, so the same holds give the same order on every run."""
+    return tuple(sorted(set(tags), key=lambda tag: (release_key(tag=tag), tag)))
+
+
+def held_after(*, holds: Collection[str], release: str) -> Tuple[str, ...]:
+    """The tags of `holds` newer than `release` by `release_tag_key`, each once and sorted (#171 D6): a tag equal to
+    or older than `release` is left out. A tag of `holds`, or a `release`, that is no release tag raises
+    `InstallerError`."""
+    floor = release_key(tag=release)
+    return _in_tag_order(tags=[hold for hold in holds if release_key(tag=hold) > floor])
 
 
 # --- Writing the lock -----------------------------------------------------------------------------------------------
@@ -357,8 +425,9 @@ def _class_records(*, lock: Lock) -> Dict[str, Any]:
 
 def render_lock(*, lock: Lock) -> Mapping[str, bytes]:
     """The two lock files of `lock`, each path relative to the root mapped to the file's bytes, in write order: the
-    checksum file (`CHECKSUM_PATH`) first and the lock JSON (`LOCK_PATH`) last. A `lock` that `read_lock` would refuse
-    raises `InstallerError` listing every problem."""
+    checksum file (`CHECKSUM_PATH`) first and the lock JSON (`LOCK_PATH`) last. The JSON holds `held_releases`, the
+    holds in tag order and each once, only when `lock` holds a release (#171 D1). A `lock` that `read_lock` would
+    refuse raises `InstallerError` listing every problem."""
     _raise_if_any(problems=_lock_problems(lock=lock), where=RENDER_WHERE)
     document: Dict[str, Any] = {
         FIELD_FORMAT: LOCK_FORMAT,
@@ -368,6 +437,9 @@ def render_lock(*, lock: Lock) -> Mapping[str, bytes]:
         FIELD_LEFT_TO_MERGE: sorted(lock.left_to_merge),
         **_class_records(lock=lock),
     }
+    holds = _in_tag_order(tags=lock.holds)
+    if holds:
+        document[FIELD_HELD_RELEASES] = list(holds)
     text = json.dumps(obj=document, sort_keys=True, indent=JSON_INDENT) + LINE_END
     return {
         CHECKSUM_PATH: render_checksums(digests=lock.digests),
@@ -500,12 +572,56 @@ def _framework_entries(*, document: Mapping[str, Any], problems: List[str]) -> D
     return {}
 
 
+def _holds(*, document: Mapping[str, Any], problems: List[str]) -> List[Any]:
+    """The entries of the member `held_releases` (#171 D1): no member is no hold, and a member that is no list (`null`
+    included) is added to `problems`. `_lock_problems` judges each entry, as it judges the holds `render_lock`
+    writes."""
+    if FIELD_HELD_RELEASES not in document:
+        return []
+    value = document[FIELD_HELD_RELEASES]
+    if isinstance(value, list):
+        return list(value)
+    problems.append(f"{FIELD_HELD_RELEASES} is not a list of release tags")
+    return []
+
+
 def _lock_document(*, root: Path) -> Dict[str, Any]:
     """The JSON object `root / LOCK_PATH` holds, its `format` checked; without the file it raises `NoLockError`."""
     data = _read(root=root, relative=LOCK_PATH, when_absent=NoLockError(message=MESSAGE_NO_LOCK))
     document = _document(data=data)
     _check_format(document=document)
     return document
+
+
+def _lock_of(*, document: Mapping[str, Any], checksum_data: bytes) -> Lock:
+    """The `Lock` that the lock JSON object `document`, its `format` already checked, and the checksum file's bytes
+    `checksum_data` hold, each of the four records of issue #170 D1 and the holds of #171 D1 read when present; every
+    refusal of § Lock and checksum file and of those rules raises one `InstallerError` listing every problem."""
+    problems: List[str] = []
+    release_tag = _text(document=document, name=FIELD_RELEASE_TAG, problems=problems)
+    groups = _names(document=document, name=FIELD_GROUPS, problems=problems)
+    files = _files(document=document, problems=problems)
+    left_to_merge = _names(document=document, name=FIELD_LEFT_TO_MERGE, problems=problems)
+    classes = _texts_by_path(document=document, name=FIELD_CLASSES, what="class", problems=problems)
+    reasons = _texts_by_path(document=document, name=FIELD_REASONS, what="reason", problems=problems)
+    overlays = _overlays(document=document, problems=problems)
+    framework_entries = _framework_entries(document=document, problems=problems)
+    holds = _holds(document=document, problems=problems)
+    _raise_if_any(problems=problems, where=READ_WHERE)
+    lock = Lock(
+        release_tag=release_tag,
+        groups=tuple(groups),
+        files=files,
+        digests=dict(parse_checksums(data=checksum_data)),
+        left_to_merge=tuple(left_to_merge),
+        classes=classes,
+        reasons=reasons,
+        overlays=overlays,
+        framework_entries=framework_entries,
+        holds=tuple(holds),
+    )
+    _raise_if_any(problems=_lock_problems(lock=lock), where=READ_WHERE)
+    return lock
 
 
 def read_lock_listing(*, root: Path) -> Tuple[str, List[str]]:
@@ -523,35 +639,22 @@ def read_lock_listing(*, root: Path) -> Tuple[str, List[str]]:
 
 
 def read_lock(*, root: Path) -> Lock:
-    """The `Lock` that `root / LOCK_PATH` and `root / CHECKSUM_PATH` hold, each of the four records read when present.
-    Without the lock JSON it raises `NoLockError` (D10); every other refusal of § Lock and checksum file and of issue
-    #170 D1 "Rules" raises one `InstallerError` listing every problem."""
+    """The `Lock` that `root / LOCK_PATH` and `root / CHECKSUM_PATH` hold, each of the four records and the holds read
+    when present (`_lock_of`). Without the lock JSON it raises `NoLockError` (D10); every other refusal of § Lock and
+    checksum file, of #171 D1 and of issue #170 D1 "Rules" raises one `InstallerError` listing every problem."""
     document = _lock_document(root=root)
     checksum_data = _read(
         root=root,
         relative=CHECKSUM_PATH,
         when_absent=InstallerError(message=f"{READ_WHERE}: its checksum file {CHECKSUM_PATH} does not exist"),
     )
-    problems: List[str] = []
-    release_tag = _text(document=document, name=FIELD_RELEASE_TAG, problems=problems)
-    groups = _names(document=document, name=FIELD_GROUPS, problems=problems)
-    files = _files(document=document, problems=problems)
-    left_to_merge = _names(document=document, name=FIELD_LEFT_TO_MERGE, problems=problems)
-    classes = _texts_by_path(document=document, name=FIELD_CLASSES, what="class", problems=problems)
-    reasons = _texts_by_path(document=document, name=FIELD_REASONS, what="reason", problems=problems)
-    overlays = _overlays(document=document, problems=problems)
-    framework_entries = _framework_entries(document=document, problems=problems)
-    _raise_if_any(problems=problems, where=READ_WHERE)
-    lock = Lock(
-        release_tag=release_tag,
-        groups=tuple(groups),
-        files=files,
-        digests=dict(parse_checksums(data=checksum_data)),
-        left_to_merge=tuple(left_to_merge),
-        classes=classes,
-        reasons=reasons,
-        overlays=overlays,
-        framework_entries=framework_entries,
-    )
-    _raise_if_any(problems=_lock_problems(lock=lock), where=READ_WHERE)
-    return lock
+    return _lock_of(document=document, checksum_data=checksum_data)
+
+
+def lock_from_bytes(*, document: bytes, checksums: bytes) -> Lock:
+    """The `Lock` that the bytes of a lock JSON, `document`, and of its checksum file, `checksums`, hold, judged by
+    the rules `read_lock` applies to the two files (#171 design D4 step 5: the locks of a commit); every refusal
+    raises one `InstallerError` listing every problem, never a `NoLockError`."""
+    parsed = _document(data=document)
+    _check_format(document=parsed)
+    return _lock_of(document=parsed, checksum_data=checksums)
