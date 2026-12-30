@@ -97,6 +97,8 @@ logger = logging.getLogger(LOGGER_NAME)
 
 #: How `main` exits when the working directory's root record names no usable framework root (issue #182, design D7).
 EXIT_ROOT_REFUSED = 2
+#: How `main` exits when the install mode state refuses the run (issue #180, design § Error handling).
+EXIT_MODE_REFUSED = 2
 
 PY = sys.executable
 
@@ -305,6 +307,14 @@ def bandit_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
     )
 
 
+#: The framework's ruff profile (issue #180, design D4): one `KEY = VALUE` string per setting of `src/hooks/ruff.toml`,
+#: each passed as `--config <pair>` after `--isolated` to a framework half of the no-commit mode.
+FRAMEWORK_RUFF_SETTINGS: tuple[str, ...] = ()
+#: The `skips` of the framework repository's `[tool.bandit]`, passed as one `-s` list to the no-commit mode's
+#: `bandit-framework` check (issue #180, design D4).
+FRAMEWORK_BANDIT_SKIPS: tuple[str, ...] = ()
+
+
 # Checks whose tool writes its report to a file rather than to the inherited stdout, by check name, each relative to
 # the framework root. run_check prepares the file before the command and relays its text to its own stdout afterwards
 # (see bandit_argv).
@@ -314,6 +324,59 @@ RELAYED_REPORTS: dict[str, Path] = {"bandit": BANDIT_REPORT}
 # batch of files. run_check runs such a check as several commands when one would not fit (see batches).
 FILE_LIST_FIXED_ARGS: dict[str, int] = {"detect-secrets": 1 + len(DETECT_SECRETS_ARGS)}
 
+# The notes of the no-commit mode (issue #180, design D5): a check with nothing of its own to judge prints one and
+# passes. Each names its check and is ASCII, as the framework-verify messages are.
+NOT_CONFIGURED_TEMPLATE = (
+    "{check}: the target configures no {tool} (looked for {files}) - its source is left to its own checks"
+)
+NO_TARGET_PATHS_TEMPLATE = "{check}: none of {paths} exists - nothing of the target's to judge"
+NO_FRAMEWORK_FILES_TEMPLATE = "{check}: no framework file under {paths} - nothing of the framework's to judge"
+
+
+class InstallStateError(Exception):
+    """An install mode state that refuses the run (issue #180, design § Error handling). The message names the state
+    at fault. ``details`` holds one line per problem found (the message itself when there is one problem), which `main`
+    logs one per line."""
+
+    def __init__(self, message: str, details: Sequence[str] | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.details: tuple[str, ...] = tuple(details) if details else (message,)
+
+
+@dataclass(frozen=True)
+class TargetConfiguration:
+    """Which tools the target configures at its project root (issue #180, design D3), read in the no-commit mode only;
+    each field defaults to its tool not configured.
+
+    `ruff`, `mypy`, `detect_secrets`: the root holds a file of that tool. `bandit_pyproject`: its `pyproject.toml`
+    declares `tool.bandit`, so bandit takes `-c pyproject.toml`. `bandit_ini`: it holds a `.bandit` file, so bandit
+    takes `--ini .bandit`; `bandit_exclude` is that file's `exclude` where it is not empty, else None."""
+
+    ruff: bool = False
+    mypy: bool = False
+    bandit_pyproject: bool = False
+    bandit_ini: bool = False
+    bandit_exclude: str | None = None
+    detect_secrets: bool = False
+
+
+@dataclass(frozen=True)
+class NoCommitInstall:
+    """The no-commit mode's install state (issue #180, design D1): the hidden install's paths, `/`-separated and
+    relative to the project root (`install_mode.hidden_paths`, design D2), and what the target configures (design
+    D3)."""
+
+    hidden: tuple[str, ...]
+    configuration: TargetConfiguration
+
+
+def install_state(*, root: Path) -> NoCommitInstall | None:
+    """The install mode of the project at `root` (issue #180, design D1): None for the committed install, else the
+    no-commit mode's NoCommitInstall; a state that refuses the run raises InstallStateError. The mode is not read yet,
+    so every project is the committed install."""
+    return None
+
 
 # The check inventory. Each entry: (group, name, argv-or-argv-factory).
 # `tests` delegates to run_tests.py so the test invocation has ONE definition (bounded
@@ -321,9 +384,12 @@ FILE_LIST_FIXED_ARGS: dict[str, int] = {"detect-secrets": 1 + len(DETECT_SECRETS
 # `hook-suite` runs the vendored hooks' own suite (hook_suite_argv); CI must run it.
 # `framework-verify` runs the installer engine's `verify --offline` (framework_verify_argv); it reads files only.
 # `e2e` is the post-merge end-to-end job; see e2e_argv and the module docstring.
-def inventory(*, framework: Path) -> tuple[tuple[str, str, Argv | Callable[[], Argv]], ...]:
+def inventory(
+    *, framework: Path, install: NoCommitInstall | None = None
+) -> tuple[tuple[str, str, Argv | Callable[[], Argv]], ...]:
     """The check inventory with every framework file under the framework root `framework` (issue #182, design D7):
-    each factory that names one is bound to that root; the paths checked stay the working directory's."""
+    each factory that names one is bound to that root; the paths checked stay the working directory's. `install`, the
+    no-commit mode's state (issue #180, design D5), does not change the rows yet."""
     return (
         ("lint", "ruff-check", ruff_check_argv),
         ("lint", "ruff-format", ruff_format_argv),
@@ -376,6 +442,17 @@ CONSOLE_SCRIPTS: dict[str, str] = {
     "mypy": "mypy",
     "bandit": "bandit",
     "detect_secrets.pre_commit_hook": "detect-secrets-hook",
+    "pytest": "pytest",
+}
+
+#: The package that installs each module of CONSOLE_SCRIPTS, named by a no-commit SKIP reason's `pip install` command
+#: (issue #180, design D8). bandit's carries the `toml` extra, without which bandit cannot read `-c pyproject.toml`
+#: below Python 3.11.
+PIP_PACKAGES: dict[str, str] = {
+    "ruff": "ruff",
+    "mypy": "mypy",
+    "bandit": "bandit[toml]",
+    "detect_secrets.pre_commit_hook": "detect-secrets",
     "pytest": "pytest",
 }
 

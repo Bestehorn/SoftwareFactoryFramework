@@ -391,6 +391,17 @@ def add_excludes(*, clone: Clone, entries: Sequence[str]) -> List[str]:
     return appended
 
 
+def hidden_paths(*, clone: Clone) -> Tuple[str, ...]:
+    """The paths of the hidden install, read from the clone's exclude file (issue #180, design D2).
+
+    A missing exclude file gives the empty tuple; an unreadable one raises the `InstallModeError` `_exclude_bytes`
+    raises. Each whole line (`whole_lines`) that decodes as UTF-8, starts with `/` and holds none of `*`, `?`, `[` and
+    `\\` counts; its leading `/` and one trailing `/` are dropped, and the rest is kept where it is not empty and names
+    an existing file or directory under `clone.root`. The result is in the file's order, each path once, as
+    `/`-separated paths relative to the root."""
+    return ()
+
+
 # --- The marker (design D3) -----------------------------------------------------------------------------------------
 
 

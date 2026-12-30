@@ -55,11 +55,20 @@ failure list. Everything else in this file is runner-agnostic.
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import subprocess  # nosec B404  # pytest with this script's own argv, never a shell
 import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Optional
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    # Run as `python scripts/run_tests.py`, the interpreter already put this directory first; loaded by path
+    # (`importlib.util.spec_from_file_location`), it did not. Either way the scripts beside this one import, as
+    # run_checks.py imports framework_settings.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 SLOT_IMPORT_ERROR = ""
 suite_slot: Optional[Callable[..., Any]]
@@ -68,6 +77,11 @@ try:
 except ImportError as exc:  # missing, or present but failing to import: run unbounded, and say exactly why
     suite_slot = None
     SLOT_IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
+
+# Left unconfigured: the logging module's last-resort handler writes a warning bare to standard error, so the
+# standard output of --print-command stays the argv alone.
+LOGGER_NAME = "run_tests"
+logger = logging.getLogger(LOGGER_NAME)
 
 # Local parallelism ceiling. A quarter of the cores leaves the machine usable, and capping
 # at MAX_LOCAL_WORKERS keeps a 64-core host from spawning 16 pytest processes per worktree.
@@ -96,6 +110,32 @@ COVERAGE_SOURCE = "src"
 COVERAGE_THRESHOLD = 80
 
 
+class InstallStateError(Exception):
+    """An install mode state this script refuses to run on (issue #180, design § Error handling).
+
+    ``details`` holds one line per problem found (the message itself when there is one problem), as
+    ``framework_settings.SettingsError`` holds them; ``main`` passes them to ``sys.exit`` one per line."""
+
+    def __init__(self, message: str, details: Sequence[str] | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.details: tuple[str, ...] = tuple(details) if details else (message,)
+
+
+@dataclass(frozen=True)
+class NoCommitInstall:
+    """The no-commit install of the root a run starts in (issue #180, design D1): ``hidden``, the paths the mode
+    hides from the target clone, which the pytest command ignores (design D6)."""
+
+    hidden: tuple[str, ...]
+
+
+def install_state(*, root: Path) -> NoCommitInstall | None:
+    """The install mode of ``root`` (issue #180, design D1): None for the committed install, else the no-commit
+    install and its hidden paths. The mode is not read yet, so every root is the committed install."""
+    return None
+
+
 def local_workers(cpu_count: int | None = None) -> int:
     """The bounded local worker count: min(MAX, cores // CORES_PER_WORKER), floor 1."""
     cores = cpu_count if cpu_count is not None else (os.cpu_count() or 1)
@@ -114,12 +154,13 @@ def reject_failfast(extra: list[str]) -> None:
             )
 
 
-def require_pytest() -> None:
+def require_pytest(*, no_commit: bool = False) -> None:
     """Fail with an actionable message when the runner itself is missing.
 
     Worth its own check: a bare `No module named pytest` reaching a caller like the
     pre-push hook reads as "the suite is red", which sends someone hunting for a test
     failure that does not exist. The real cause is an unbuilt or wrong venv.
+    `no_commit` (issue #180, design D8) does not change the message yet.
     """
     try:
         import pytest  # noqa: F401  (probe only)
@@ -162,8 +203,12 @@ def build_command(
     coverage: bool,
     junit: str | None,
     extra: list[str],
+    hidden: tuple[str, ...] | None = None,
 ) -> list[str]:
-    """Assemble the pytest argv. Named parameters per the project's coding standards."""
+    """Assemble the pytest argv. Named parameters per the project's coding standards.
+
+    `hidden` (issue #180, design D6), the no-commit mode's hidden paths, does not change the argv yet.
+    """
     cmd = [sys.executable, "-m", "pytest", *REPORT_ARGS]
 
     if workers == "auto":

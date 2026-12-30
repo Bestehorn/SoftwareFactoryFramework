@@ -26,9 +26,9 @@ Every wave:
 
 ## Wave 0 — stubs
 
-- [ ] 0.1 STUB: `install_mode.hidden_paths(*, clone: Clone) -> Tuple[str, ...]` beside `add_excludes`, returning the
+- [x] 0.1 STUB: `install_mode.hidden_paths(*, clone: Clone) -> Tuple[str, ...]` beside `add_excludes`, returning the
   empty tuple. — Files: `src/payload/scripts/install_mode.py` — Validates: UB-1 (0.4 stays green)
-- [ ] 0.2 STUB: in `run_checks.py`, `EXIT_MODE_REFUSED`, `FRAMEWORK_RUFF_SETTINGS` and `FRAMEWORK_BANDIT_SKIPS` (D4),
+- [x] 0.2 STUB: in `run_checks.py`, `EXIT_MODE_REFUSED`, `FRAMEWORK_RUFF_SETTINGS` and `FRAMEWORK_BANDIT_SKIPS` (D4),
   `PIP_PACKAGES` (D8), `NOT_CONFIGURED_TEMPLATE`, `NO_TARGET_PATHS_TEMPLATE` and `NO_FRAMEWORK_FILES_TEMPLATE` (D5),
   each with its design value but D4's two, each the empty tuple; `InstallStateError`, taking a message and
   `details=None` as `framework_settings.SettingsError` does; frozen `TargetConfiguration` (D3's table, each field
@@ -36,7 +36,7 @@ Every wave:
   `NoCommitInstall` (D1); `install_state(*, root: Path)` returning `None`, which `main` does not call yet; the keyword
   `install: NoCommitInstall | None = None` on `inventory`, ignored, so it returns today's rows. — Files:
   `src/payload/scripts/run_checks.py` — Validates: UB-1 (0.4 stays green)
-- [ ] 0.3 STUB: in `run_tests.py`, the `sys.path` insertion `run_checks.py` has, before the `suite_semaphore` import;
+- [x] 0.3 STUB: in `run_tests.py`, the `sys.path` insertion `run_checks.py` has, before the `suite_semaphore` import;
   a module `logger`, unconfigured; `InstallStateError` as 0.2's; frozen `NoCommitInstall` holding the hidden paths;
   `install_state(*, root: Path)` returning `None`, which `main` does not call yet; the keywords
   `hidden: tuple[str, ...] | None = None` on `build_command` and `no_commit: bool = False` on `require_pytest`, both
