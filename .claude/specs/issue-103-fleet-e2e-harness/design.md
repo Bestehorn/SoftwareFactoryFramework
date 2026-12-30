@@ -14,16 +14,13 @@ The session prompt was `/auto-work`, which picked #103 from the open backlog wit
 
 ## Overview
 
-`test/e2e/fake_claude.py` stands in for `claude`. It takes a keeper leg's argument list and reads the scenario's script
-for its session id from a file beside its own copy. It runs the hooks that the project's `.claude/settings.json` and
-the `--settings` source register, as the client runs them, writes stream-json and a transcript, and follows the script.
-`test/e2e/conftest.py` gives each scenario X1's installed clone on its own `sff-test-*` repository and a copy of the
-fake in the scenario's workspace, and makes every e2e run a one-process run. The first scenario,
-`test/e2e/e2e_session_hooks.py`, finishes one fake session in the clone, then reads the run directory and the hook
-decision log that the real SessionStart and Stop gates wrote. The AWS deployed-runner verifier is renamed out of the
-`e2e_*.py` pattern, so the e2e group no longer collects it, and it keeps one documented local command.
-`.github/workflows/ci.yml` gains a job `e2e` that runs the group with both forge test credentials, and `report` judges
-it.
+`test/e2e/fake_claude.py` stands in for `claude`: it takes a keeper leg's argument list, runs the hooks the project's
+`.claude/settings.json` and the `--settings` source register, writes stream-json and a transcript, and follows the
+scenario's script (D1 to D7). `test/e2e/conftest.py` gives each scenario X1's installed clone on its own `sff-test-*`
+repository and a copy of the fake, and makes every e2e run one process (D8). The first scenario finishes one fake
+session and reads what the real SessionStart and Stop gates wrote (D9). The AWS verifier is renamed out of the
+`e2e_*.py` pattern and keeps one documented command (D10). `ci.yml` gains a job `e2e` that runs the group, and
+`report` judges it (D11).
 
 ## Design
 
@@ -31,7 +28,7 @@ it.
 
 | Path | Role | Main symbols |
 |---|---|---|
-| `test/e2e/fake_claude.py` | the fake client | `main`, `parse_arguments`, `Arguments`, `load_script`, `Script`, `Step`, `hook_entries`, `HookEntry`, `matches`, `HookRunner`, `HookOutcome`, `Session`, `install`, `write_script`, `FakeClientError`, `FakeArgumentError`, `FakeScriptError`, `FakeInputError`, the `KEY_*` and `ACTION_*` constants |
+| `test/e2e/fake_claude.py` | the fake client | `main`, `parse_arguments`, `Arguments`, `load_script`, `Script`, `Step`, `hook_entries`, `HookEntry`, `matches`, `HookRunner`, `HookOutcome`, `Session`, `install`, `write_script`, `FakeClientError`, `FakeArgumentError`, `FakeScriptError`, `FakeInputError`, `CONTINUATION_CAP`, the `KEY_*` and `ACTION_*` constants |
 | `test/e2e/conftest.py` | fixtures, one-process run | `pytest_cmdline_main`, `installed_clone`, `fake_client`, `E2E_COMMAND`, `CLIENT_DIRECTORY` |
 | `test/e2e/e2e_session_hooks.py` | the first scenario | `test_the_fake_client_runs_the_real_session_start_and_stop_hooks` |
 | `test/e2e/verify_deployed_runner.py` | the verifier, renamed from `e2e_runner_deployed.py` | `test_the_deployed_runner_matches_the_settings` (unchanged) |
@@ -43,19 +40,23 @@ it.
 `fake_claude.py` imports the standard library only. Every JSON key it reads or writes is a named constant, which
 scenarios use when they write a script. Every function takes keyword-only parameters, and every call names its
 arguments. `FakeClientError` takes `details=None`; its subclasses are `FakeArgumentError` (the argument list),
-`FakeScriptError` (the script) and `FakeInputError` (a settings source, the run's state file). Hook stdin, stdout and
-stderr, the transcript and `resume_state.md` are read and written as UTF-8. The stream is the program's output,
-written with `sys.stdout.write`, one line per event, flushed per line. Diagnostics go through `logging` to standard
-error. The file runs as a script (`main(argv=sys.argv[1:])`) and is also importable for `install`, `write_script` and
-its constants.
+`FakeScriptError` (the script) and `FakeInputError` (a settings source, the run's state file); `main` exits
+`EXIT_USAGE` (2) on every `FakeClientError`, its message on standard error. Hook stdin, stdout and stderr, the
+transcript and `resume_state.md` are read and written as UTF-8, a hook's stdout and stderr decoded with
+`errors="replace"` (`session_builder.DECODE_ERRORS`). The stream is the program's output, written with
+`sys.stdout.write`, one `json.dumps` line per event with its default `ensure_ascii`, so the stream is ASCII under any
+code page, flushed per line. Diagnostics go through `logging` to standard error. The file runs as a script
+(`main(argv=sys.argv[1:])`) and is also importable for `install`, `write_script` and its constants.
 
 ### D1 — The argument list (AC-1.1)
 
 `parse_arguments(*, argv)` returns a frozen `Arguments` of `prompt`, `settings`, `max_turns`, `session_id`, `resume` and
 `include_hook_events`. It takes the token after `-p` as the prompt, verbatim whatever its first character, before
-`argparse` parses the rest, so a prompt starting with `-` is accepted. The parser has `allow_abbrev=False`, so `--verb`
-is not taken for `--verbose`, and overrides `ArgumentParser.error` to raise `FakeArgumentError`: on Python 3.10,
-`exit_on_error=False` still exits on unrecognised and missing arguments (cpython gh-121018).
+`argparse` parses the rest, so a prompt starting with `-` is accepted. The parser has `add_help=False`, so `-h` and
+`--help` are refused like any other argument outside the set (by default a help action "prints a complete help
+message … and then exits", docs.python.org argparse "action"), and `allow_abbrev=False`, so `--verb` is not taken for
+`--verbose`. It overrides `ArgumentParser.error` to raise `FakeArgumentError`: on Python 3.10, `exit_on_error=False`
+still exits on unrecognised and missing arguments (cpython gh-121018).
 
 - `-p <prompt>` is required, in `session_builder.arguments`' order only: the client's `-p` is a flag with a positional
   prompt (cli-reference).
@@ -67,9 +68,8 @@ is not taken for `--verbose`, and overrides `ArgumentParser.error` to raise `Fak
   its canonical form `str(uuid.UUID(value))`, so it is a safe file name; `write_script` refuses any other `session_id`.
 - `--include-hook-events` is optional (`session_builder.HOOK_EVENTS_FLAG`).
 
-Any other argument, a missing required option or a bad value raises `FakeArgumentError`. `main` then exits
-`EXIT_USAGE` (2) with the message naming the argument on standard error. This happens before the script is read
-and before any hook runs.
+Any other argument, a missing required option or a bad value raises `FakeArgumentError` naming the argument, before
+the script is read and before any hook runs.
 
 ### D2 — How a scenario reaches the fake: the client directory (AC-2.1)
 
@@ -115,11 +115,10 @@ step), and keeps `stop_hook_active`.
    the session ends with the max-turns end (step 4). A `tool` step resets `continuations`.
 3. Ending the turn (`finish`, `park`, `ask` and a re-end): with Stop hooks off, the success end. Otherwise the Stop hooks
    run with `stop_hook_active` and with the step's text as `last_assistant_message`. If no entry exits 2, the success
-   end. If one does and `continuations` already equals `CONTINUATION_CAP`, the success end: the client "overrides the
-   next block and ends the turn" after stop hooks "have continued the turn eight times in a row" (hooks reference).
-   Otherwise `continuations` grows by one, `stop_hook_active` becomes true, and the session goes on with the next step.
-   When no step is left, the fake ends the turn again: one more assistant text event with the same text (a turn), then
-   step 3 again.
+   end. If one does and `continuations` already equals `CONTINUATION_CAP`, the client's cap (AC-1.7), the success end:
+   the client "overrides the next block and ends the turn" (hooks reference "Stop"). Otherwise `continuations` grows by
+   one, `stop_hook_active` becomes true, and the session goes on with the next step. When no step is left, the fake
+   ends the turn again: one more assistant text event with the same text (a turn), then step 3 again.
 4. The ends:
    - success: `result` with subtype `success`, `is_error` false and the last text as `result`; exit 0 (AC-2.2);
    - max turns: subtype `error_max_turns`, `is_error` true and `errors` naming the limit; exit 1 (AC-1.7);
@@ -136,13 +135,13 @@ exit 2.
 
 **Sources.** They are read in this order: `<cwd>/.claude/settings.json` (absent: no entries), then the `--settings`
 value, read as inline JSON when it starts with `{` after white space and as a file path otherwise. A source that is not
-a JSON object, or whose `hooks` member is malformed, is `FakeInputError` before any hook runs.
+a JSON object, whose `hooks` member is malformed, or that holds a handler whose `type` is not `command` is
+`FakeInputError`: exit 2, before any hook runs.
 
 **Merge.** `hook_entries` flattens each source's `hooks.<Event>` groups (`matcher` plus `hooks` handlers) into
 `HookEntry(event, matcher, command, args, timeout)` values. Entries add across sources. An entry equal to an earlier
 one of the same event is dropped: "If you define the same handler in more than one settings file, it runs once" (hooks
-reference). The fake reads "the same handler" as an equal matcher and handler. A handler whose `type` is not `command`
-is `FakeInputError`.
+reference). The fake reads "the same handler" as an equal matcher and handler.
 
 **Matching.** Matchers are evaluated for PreToolUse only, as AC-1.3 states; every other event runs all its entries.
 `matches(*, matcher, tool_name)` follows the hooks reference's table. `*`, an empty string or no matcher matches every
@@ -154,8 +153,8 @@ standing in for JavaScript's.
 
 - exec form when `args` is present: `[shutil.which(cmd=command), *args]`, the command "resolve[d] as an executable on
   `PATH`" (hooks reference "Exec form");
-- shell form otherwise: `[shutil.which(cmd=SHELL), "-c", command]`, `SHELL` being `sh`: `sh` on macOS and Linux and
-  Git Bash's `sh` on Windows;
+- shell form otherwise: `[shutil.which(cmd=SHELL_PROGRAM), "-c", command]`, `SHELL_PROGRAM` being `sh`: `sh` on macOS
+  and Linux and Git Bash's `sh` on Windows;
 - the working directory is the fake's (the clone); the payload JSON goes on stdin; stdout and stderr are captured;
 - `env` is a copy of the fake's environment with `CLAUDE_PROJECT_DIR` set to the working directory, an inherited value
   included. It is passed to the child only; the fake sets no variable of its own process or of the shell
@@ -217,8 +216,9 @@ In order:
    `plugins` are empty lists, `cwd` is the working directory, `model` and `claude_code_version` are the fake's
    constants, `permissionMode` is `default`, `output_style` is `default`, and `apiKeySource` is `none`.
 3. Each step's events:
-   - `assistant` events: `parent_tool_use_id` null; `message` with `id`, `type`, `role`, `model`, one content block,
-     `stop_reason` (`tool_use` or `end_turn`) and `usage` with zero counters; `error` on the API-error event;
+   - `assistant` events: `parent_tool_use_id` null; `message` with a fresh `id` (each event one response, agent-loop
+     "Message types"), `type`, `role`, `model`, one content block, `stop_reason` (`tool_use` or `end_turn`) and
+     `usage` with zero counters; `error` on the API-error event;
    - `user` tool_result events: `message.content` holds one `tool_result` block with `tool_use_id`, `content` and
      `is_error`;
    - with the flag, the hook events of PreToolUse, Stop and StopFailure where those run.
@@ -235,7 +235,9 @@ touched. This models a client with no Stop gate, as V1 #121's scenario needs (pl
 ### D8 — The e2e suite: configuration, fixtures and one process (AC-3.1, AC-3.2, AC-4.1, AC-4.2)
 
 `test/e2e/pytest.ini` is unchanged. `test/e2e/conftest.py` keeps its line that puts the repository root first on
-`sys.path`. Like `test/client_contract/conftest.py`, it loads three files by path, each reused only for the same file:
+`sys.path`; its module docstring names `verify_deployed_runner.py` and the by-path loads in place of
+`e2e_runner_deployed.py` and "imports only the standard library and changes nothing but `sys.path`". Like
+`test/client_contract/conftest.py`, it loads three files by path, each reused only for the same file:
 `test/fleet_support/installed_clone.py` under `fleet_installed_clone`, `test/forge/ephemeral.py` under `forge_ephemeral`,
 and `fake_claude.py` under `fake_claude`. Importing it starts no process, sends nothing and reads no credential (UB-1).
 
@@ -277,7 +279,9 @@ a distributed run fails every scenario, naming the one-process command.
 4. It collects every problem, then ends with one `assert not problems`. The message names each problem, the fake's
    stream and stderr, and the decision-log lines read. The problems it checks for:
    - the fake ended within the bound (a `subprocess.TimeoutExpired` is caught and recorded as a problem with the output
-     it carries), its exit code is 0 and the last stream event is a `result` with `is_error` false;
+     it carries, decoded as UTF-8 with `errors="replace"`: its `stdout` and `stderr` are bytes or `None` whatever
+     `text=True` says, docs.python.org subprocess `TimeoutExpired`), its exit code is 0 and the last stream event is a
+     `result` with `is_error` false;
    - `run_dir/resume_state.md` holds the line `SESSION_ID: <S>`, which `gate_session_register.py` seeds;
    - `decision_lines(name="session-register", decision="SEEDED")` holds a line whose detail is
      `run=<S[:8]> source=startup`, so SessionStart ran with this session's payload;
@@ -309,8 +313,9 @@ Four documents change with it:
   the fleet harness;
 - `docs/forLLMConsumption.md` rewrites the `test/e2e/` entry (the harness, the `e2e` job, the verifier's command) and
   drops "whose e2e group needs AWS access" from the `test/e2e_installer/` entry;
-- `docs/forge-suite.md` "The test credential file" and "The GitLab test credential file" add that a local e2e-group run
-  needs the GitHub file and that in CI the `e2e` job also writes both files;
+- `docs/forge-suite.md` "The test credential file" and "The GitLab test credential file" rewrite their "Only a machine
+  that runs … locally needs the file; in CI, the … job writes it" sentences: a local forge-suite or e2e-group run needs
+  the GitHub file, a local GitLab forge-suite run the GitLab one, and in CI the `e2e` job also writes each file;
 - the `ci.yml` header line "The e2e group … needs AWS access and is not run here" becomes a line on the `e2e` job.
 
 ### D11 — The `e2e` CI job (AC-5.1, AC-5.2)
@@ -361,7 +366,8 @@ runs the installed `scripts/run_checks.py`, whose `e2e_argv` is unchanged (UB-5)
 - `test/test_e2e_layout.py`:
   - `test_the_default_configuration_collects_no_e2e_test` keeps its assertions; its module constant names the
     verifier's new path.
-  - `test_the_e2e_group_collects_one_test_per_entry` covers AC-4.2 and AC-4.3 (Correctness Properties).
+  - `test_the_e2e_group_collects_one_test_per_entry` covers AC-4.2 and AC-4.3 (Correctness Properties). Its docstring
+    and the module's state that collection in place of the group collecting `e2e_runner_deployed.py`'s test.
   - `test_the_e2e_configuration_holds_only_its_python_files` is unchanged, since the ini is unchanged.
   - New tests: the one-process hook, the conftest import guard, the fixture's structure, nothing keeping a test from
     running, the verifier command in the doc, the `e2e` job and the report's verdict on it. They load L by path inside
@@ -369,18 +375,16 @@ runs the installed `scripts/run_checks.py`, whose `e2e_argv` is unchanged (UB-5)
 
 ### Data flow
 
-1. The `e2e` job writes `credentials/github-sff-testing-pat.txt` and `credentials/gitlab-sff-testing-pat.txt`, then
-   runs `run_checks.py --group e2e` (D11).
-2. pytest loads the conftest as an initial conftest, which makes the run one process (D8), and collects `e2e_*.py`.
-3. For each scenario: `installed_clone` refuses a distributed run, then `provision` reads the test token, creates the
-   repository, clones it and fetches the seed. `install_framework` copies `src/hooks/` and writes the registration into
-   `.claude/settings.json`. `fake_client` copies the fake into `<workspace>/client/`.
-4. The scenario writes `client/scripts/<S>.json` and starts the fake in the clone.
-5. The fake runs SessionStart (`LAUNCHER` reads `CLAUDE_PROJECT_DIR` and starts the clone's `hooks.py`), writes
-   `system/init` and the finish text, runs Stop, writes `result` and exits 0.
-6. The scenario reads `run_dir` and `decision_lines`, then asserts (D9).
-7. Teardown: `provision` deletes the repository and removes the workspace: clone, client, script and transcript.
-8. `report` reads `needs.e2e.result`.
+1. The `e2e` job writes both test credential files, then runs `run_checks.py --group e2e` (D11); the initial conftest
+   makes the run one process (D8).
+2. Per scenario: `installed_clone` refuses a distributed run; `provision` creates, clones and seeds the repository;
+   `install_framework` copies `src/hooks/` and writes the registration into `.claude/settings.json`; `fake_client`
+   copies the fake into `<workspace>/client/`.
+3. The scenario writes `client/scripts/<S>.json` and starts the fake in the clone, which runs SessionStart (`LAUNCHER`
+   reads `CLAUDE_PROJECT_DIR` and starts the clone's `hooks.py`), the finish step and Stop, then exits 0.
+4. The scenario reads `run_dir` and `decision_lines` and asserts (D9); teardown removes the repository and the
+   workspace with the clone, client, script and transcript.
+5. `report` reads `needs.e2e.result`.
 
 ### Design choices (each reversible)
 
@@ -429,13 +433,13 @@ The end-to-end check is D9's scenario, run by `python scripts/run_checks.py --gr
 
 | Id | Kind | Oracle |
 |---|---|---|
-| AC-1.1 | property, example | Property: for generated plans (any prompt text, a leading `-` included, positive turn limit, UUID, resume, hook events), `parse_arguments` on `session_builder.arguments(...)[1:]` gives back the plan's values. Example: the four plan shapes each run the fake to a success result. Each of `--bare`, `--permission-mode default`, `--dangerously-skip-permissions`, a missing `--verbose` and a non-canonical id gives exit 2, stderr naming it, no record file and no stdout line. AST: every import's top-level module is in `sys.stdlib_module_names`. |
-| AC-1.2 | example | Every stdout line is a JSON object of a kind D6 names, holding every key D6 lists for its kind, hook events included. With or without the flag, only SessionStart hook events come before the first `system/init`; without it, no other hook event appears. Each `say` and `finish` step is one `assistant` text event with its text; each `tool` step is one `assistant` `tool_use` event, then one `user` `tool_result` event. `result` is last, and every event's `session_id` is S. |
+| AC-1.1 | property, example | Property: for generated plans (any prompt text, a leading `-` included, positive turn limit, UUID, resume, hook events), `parse_arguments` on `session_builder.arguments(...)[1:]` gives back the plan's values. Example: the four plan shapes each run the fake to a success result. Each of `--bare`, `-h`, `--help`, `--permission-mode default`, `--dangerously-skip-permissions`, a missing `--verbose` and a non-canonical id gives exit 2, stderr naming it, no record file and no stdout line. AST: every import's top-level module is in `sys.stdlib_module_names`. |
+| AC-1.2 | example | Every stdout line is a JSON object of a kind D6 names, holding every key D6 lists for its kind, hook events included. With and without the flag, each SessionStart entry's `hook_started` and `hook_response` come before the first `system/init`, and no other event does; without the flag, no other hook event appears; with it, each PreToolUse and Stop entry that ran has both too. Each `say` and `finish` step is one `assistant` text event with its text; each `tool` step is one `assistant` `tool_use` event, then one `user` `tool_result` event. `result` is last, and every event's `session_id` is S. |
 | AC-1.3 | example | Each entry ran once, with the payload on stdin, the project as working directory and `CLAUDE_PROJECT_DIR` naming the project, also when the fake's environment holds another value. A handler that both settings.json and `--settings` hold (as a file and as inline JSON) ran once, and two distinct handlers both ran. A PreToolUse entry whose matcher names another tool did not run. A shell-form entry ran. A Stop entry that outlives its `timeout` and would exit 2 does not block. |
 | AC-1.4 | example | Each payload holds the four common keys and its event's keys with D5's values; `source` is `startup` or `resume`; `tool_use_id` equals the stream's block id; `stop_hook_active` is false, then true after a block. At Stop, `hooklib.transcript_last_assistant_text(transcript_path)` is the step's text and `transcript_current_turn(...).prompt` is the `-p` prompt. After a tool step, `transcript_tool_calls_since`, its `<counter>.offset` seeded at 0, counts it. |
 | AC-1.5 | example | A SessionStart recorder that exits 2: its `hook_response` comes before `system/init`, and the result is success. |
 | AC-1.6 | example | A blocked call's `tool_result` content is the recorder's stderr, with `is_error` true. A tool input that would create a marker file leaves none. |
-| AC-1.7 | example | A Stop that blocks once: a second Stop record, the next step's event, then success. A Stop that always blocks, with `--max-turns`: `error_max_turns`, `is_error` true, exit 1. A Stop that always blocks, with no limit: `CONTINUATION_CAP` + 1 Stop records, then success. |
+| AC-1.7 | example | The Stop always blocks unless stated. A Stop that blocks once: a second Stop record, the next step's event, then success. One `finish` under `--max-turns 1`: `error_max_turns`, `is_error` true, exit 1; with a Stop that allows: success, exit 0. One `finish` with no limit: `CONTINUATION_CAP` + 1 Stop records, then success; the steps `finish`, `tool`, `finish`: `CONTINUATION_CAP` + 2 (the count resets on the tool call); `finish`, `say`, `finish`: `CONTINUATION_CAP` + 1. The expected counts take the cap from the hooks reference ("eight times in a row", AC-1.7) as a literal of the test, and the fake's `CONTINUATION_CAP` equals it. |
 | AC-1.8 | example, AST | Every test of the file runs inside `offline_guard`. The fake imports none of `socket`, `ssl`, `http`, `urllib`, `ftplib`, `smtplib` and `xmlrpc`, and holds no non-docstring string constant naming `credentials` (L's `string_constants`). |
 | AC-2.1 | example | The argument set has no script option (AC-1.1). With no `scripts/<S>.json`: exit 2 naming the path, and no record. With an unknown action: exit 2 naming the step. |
 | AC-2.2 | example | `finish`: success, `is_error` false, exit 0. |
@@ -481,9 +485,8 @@ The end-to-end check is D9's scenario, run by `python scripts/run_checks.py --gr
 - **Local runs.** `python scripts/run_checks.py --group e2e` needs `credentials/github-sff-testing-pat.txt`
   (`docs/forge-suite.md`). Without it, each scenario fails with `provision`'s `ForgeSetupError` naming the file.
 - **The deployed runner.** After `python -m cdk.deploy deploy`, run D10's command (`docs/aws-runner.md` "Verify").
-- **A red scenario.** Its one assertion lists every missing signal with the fake's stream, its stderr and the decision
-  lines, a timed-out fake included. The fake's own refusals exit 2 and name the argument, the step or the path. A
-  distributed run is refused by name.
+- **A red scenario.** D9's one assertion lists every missing signal, a timed-out fake included; the fake's refusals
+  exit 2 naming their subject; a distributed run is refused by name.
 - **Leftovers.** A repository that a killed run left behind is deleted by a later run's `sweep_leftovers`.
 - **A new scenario** is an `e2e_*.py` module whose test functions take `installed_clone` and `fake_client`. The group
   and AC-4.2's AST set pick it up with no other edit.
@@ -518,7 +521,8 @@ The end-to-end check is D9's scenario, run by `python scripts/run_checks.py --gr
   placeholders, a hook's JSON decision output, parallel hook runs, Stop's missing-script rule, the user and local
   settings sources, and the client's positional prompt (D1). A regex matcher runs on Python's `re`. The fake sends
   empty `background_tasks` and `session_crons`; the element shapes of the hooks reference's Stop example are not
-  modelled.
+  modelled. A `say` step is a turn of its own, where the client's text before a tool call shares that call's turn
+  (agent-loop "Turns and messages").
 - The `e2e` job sets no `timeout-minutes`, as no other `ci.yml` job does; a later `hang` scenario needs its own bound.
-- `actions/checkout@v4` and `actions/setup-python@v5` run on Node 20 in every `ci.yml` job, unchanged here: a
-  findings-ledger row.
+- `actions/checkout@v4` and `actions/setup-python@v5` run on Node 20 in every `ci.yml` job, unchanged here, as the open
+  `docs/findings-ledger.md` rows on these pins record (`ci.yml action pins`, #168, #173); no new row.

@@ -55,8 +55,8 @@ client account.
   `--include-hook-events` (`HOOK_EVENTS_FLAG`). IF it is given an argument outside that set, THEN it SHALL exit
   non-zero naming the argument, before any hook runs.
 - **AC-1.2** THE fake SHALL write to stdout one JSON object per line, as stream-json events of the documented kinds and
-  keys (research "stream-json"): `system`/`init` first, preceded only by SessionStart's `hook_started`, `hook_progress`
-  and `hook_response` events, with or without `--include-hook-events`, which adds the other events' hook events
+  keys (research "stream-json"): first, with or without `--include-hook-events`, a `hook_started` and a `hook_response`
+  event for each SessionStart entry, then `system`/`init`, the flag adding the other events' hook events
   (cli-reference `--include-hook-events`); `assistant` events for scripted messages and tool calls, `user` events for
   tool results; one `result` event last, except under AC-2.5 and when the fake refuses with exit 2; the session's id as
   every event's `session_id`.
@@ -76,9 +76,10 @@ client account.
   carry its stderr reason as the call's result.
 - **AC-1.7** WHEN the script ends a turn, THE fake SHALL run the Stop hooks; IF one exits 2, THEN the fake SHALL
   continue the session instead of ending it, unless Stop hooks have already continued it `CONTINUATION_CAP` times in a
-  row since the last tool call (the client's cap, code.claude.com/docs/en/hooks "Stop"), when it SHALL end the turn as
-  if no hook blocked; IF the session needs an assistant event beyond `--max-turns` of them, THEN the fake SHALL write a
-  `result` event with `is_error` true and exit non-zero.
+  row since the last tool call, `CONTINUATION_CAP` being the client's cap ("after stop hooks have continued the turn
+  eight times in a row", code.claude.com/docs/en/hooks "Stop"), when it SHALL end the turn as if no hook blocked; IF
+  the session needs an assistant event beyond `--max-turns` of them, THEN the fake SHALL write a `result` event with
+  `is_error` true and exit non-zero.
 - **AC-1.8** Default-collection tests SHALL check the fake's argument handling (AC-1.1), its stream (AC-1.2) and its
   carrying out of each script action (Requirement 2), with no network call, forge call or credential read.
 

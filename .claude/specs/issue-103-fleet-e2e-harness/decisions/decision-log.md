@@ -39,3 +39,11 @@
 **Alternatives considered:** keep the flag condition — rejected, the fake would write a stream the client never writes.
 **Evidence:** review/*/iteration-01.md.
 **Artifacts touched:** review/review-latest.md
+
+## DL-006 — 2026-12-30T19:30:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Iteration 02's 3 B findings are 3 root causes (R9 to R11), all fixed by restating D1 and two oracle rows; the AC-1.7 checks test-architect B6 asks for are oracle rows of an existing criterion, not new scope, and the Node 20 residual points at the existing ledger rows instead of adding one.
+**Driver:** best-practice B1, test-architect B5 and B6, standards C3 in review/*/iteration-02.md.
+**Alternatives considered:** approve with B6 as a residual — rejected, a criterion whose oracle passes a wrong fake is untested.
+**Evidence:** review/review-latest.md; docs/findings-ledger.md rows of 2026-11-22, #168 and #173.
+**Artifacts touched:** review/review-latest.md
