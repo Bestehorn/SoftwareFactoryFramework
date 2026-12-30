@@ -42,8 +42,8 @@ where a missing tool is installed from. The committed install's command lines do
   under the project root (DL-003).
 - **Framework file** — a Python file that is a hidden path or lies below one.
 - **Target's source** — the files under a check's paths (`LINT_PATHS` for ruff, `BANDIT_PATHS` for bandit, `src` for
-  mypy, the tracked files not named `.secrets.baseline` for the secret scan) that are neither a hidden path nor below
-  one.
+  mypy) that are neither a hidden path nor below one; for the secret scan, the tracked files not named
+  `.secrets.baseline` that are no framework file.
 - **Configures a tool** — the project root holds a file the tool reads its configuration from (design D3, DL-001).
 - **The framework's profile** — what the framework's own CI judges its shipped files by: the ruff settings of
   `src/hooks/ruff.toml`, the bandit skips of the framework's own `[tool.bandit]`, and the hook suite's `pytest.ini`
@@ -80,7 +80,7 @@ scripts report is one the target cares about.
 ### Requirement 3 — the framework's files by the framework's profile (issue AC-3)
 
 As the framework's maintainer, I want the files the framework placed in the tree judged as its own CI judges them, so
-that a local edit to one is caught and the target's profile never fails one.
+that a local edit to one is caught and the target's profile fails one only in a case Residuals name.
 
 - **AC-3.1** WHILE in the no-commit mode, THE ruff lint, ruff format and bandit checks SHALL each judge every framework
   file under their paths by the framework's profile, passed by flag, and SHALL read no configuration file of the
@@ -166,6 +166,6 @@ Each is a findings-ledger row unless it names an issue.
   `ruff check` among them, where git fails in a no-commit clone; by mypy, a hidden module the target imports (DL-013).
 - Secret scan: none without a `.secrets.baseline` (#179); a root record shares one copy; exit 3 asks to `git add` it.
 - Hidden paths: D2 keeps `..`, symbolic links, `,` and trailing spaces; bandit's `-x` drops a target file whose path
-  holds a hidden path; the target half lints a hidden name of `LINT_PATHS`; no secret scan reads a hidden tracked file.
+  holds a hidden path; target halves lint a hidden name of `LINT_PATHS`; no secret scan reads a tracked framework file.
 - Reporting: a note reads `[PASS]`; a batched `bandit-framework` relays its last report only; a target with no test of
   its own fails `tests/pytest` (exit 5); the E2E child runs `-n auto` (ledger row "run_checks tests workers").

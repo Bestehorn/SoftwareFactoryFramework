@@ -29,8 +29,8 @@ nothing else changes. In the no-commit mode:
 - `install_mode.py` gains `hidden_paths`, the hidden install's path list read from the clone's exclude file (D2);
 - `run_checks.py` reads which tools the target configures (D3) and builds a no-commit inventory in which each lint and
   security check becomes a target half, run on the target's configuration with the hidden paths excluded, and a
-  framework half, run on the framework files with the framework's profile passed by flag; mypy has a target half only
-  (D4, D5);
+  framework half, run on the framework files with the framework's profile passed by flag; mypy has a target half only,
+  and so does the secret scan, which leaves out only the framework files (D4, D5);
 - `run_tests.py` adds no coverage option and keeps the hidden paths out of collection (D6);
 - every report stays under the framework root's `reports/` (D7), and a missing tool's message names its `pip install`
   command; Rule 8 of `prompts/setup-claude.txt` gets the rows #180 provides (D8).
@@ -75,9 +75,9 @@ builder takes today's branch (UB-1): `inventory` returns what it returns today a
 These are the paths of the hidden install: Rule 8 writes an anchored entry for each file setup creates (`/scripts/
 run_tests.py`, `/test/test_reap_agent_temp.py`) and one for each directory it creates whole (`/.claude`, `/venv`),
 before the path exists (#177 AC-2.2). Unanchored lines (`__pycache__/`, `.ruff_cache/`) and wildcard lines name no
-install path. An anchored entry the operator adds for a file of their own is a hidden path too; where it names a
-tracked file, that file is judged as a framework file, and the secret scan, whose list is the target's source, leaves
-it out.
+install path. An anchored entry the operator adds for a file of their own is a hidden path too: a tracked Python file
+at or below it is a framework file and is judged as one; the secret scan leaves a hidden tracked file out only where it
+is a framework file (AC-2.3) and scans a tracked hidden file of any other kind, as the committed install does.
 
 For a check whose path list is `P` (`LINT_PATHS`, `BANDIT_PATHS`, and (`src`,) for mypy):
 
@@ -131,9 +131,10 @@ that tool's target half passes with a note instead of running on defaults or on 
   path of H((`src`,)). mypy matches the pattern against each path it discovers, relative to the working directory,
   `/`-separated, a directory with a trailing `/` (`mypy/modulefinder.py` `matches_exclude`), and appends a command-line
   `--exclude` to the `exclude` its configuration file set (`mypy/main.py` `process_options`: `action="append"`, parsed
-  into the options `parse_config_file` filled), so the target's own `exclude` stays whole. mypy still follows a target
-  module's import into a hidden module and reports its errors there, because `--exclude` "does not affect mypy's
-  discovery of files via import following" (mypy.readthedocs.io/en/stable/command_line.html, `--exclude`).
+  into the options `parse_config_file` filled), so the target's own `exclude` stays whole. Where the target's
+  `follow_imports` is mypy's default `normal` (mypy configuration page above, `follow_imports`), mypy still follows a
+  target module's import into a hidden module and reports its errors there, because `--exclude` "does not affect
+  mypy's discovery of files via import following" (mypy.readthedocs.io/en/stable/command_line.html, `--exclude`).
 
 `test/test_check_profile_agreement.py` holds both constants equal to their sources (AC-3.2).
 
@@ -152,7 +153,7 @@ this interpreter, `R` is `framework / REPORTS_DIR`, and `H`, `F` are D2's.
 | types | `mypy` | `PY -m mypy src [--exclude=^<h>/?$ …]` | mypy not configured, or `src` is no directory |
 | security | `bandit` | `PY -m bandit [-c pyproject.toml] [--ini .bandit] -r <existing BANDIT_PATHS> [-x <the .bandit exclude where not empty, then H(BANDIT_PATHS), comma-joined>] -f txt -o R/bandit.txt` | bandit not configured, or no name of `BANDIT_PATHS` exists |
 | security | `bandit-framework` | `PY -m bandit -s <skips> -f txt -o R/bandit-framework.txt <F(BANDIT_PATHS)>` | `F(BANDIT_PATHS)` is empty |
-| security | `detect-secrets` | `PY -m detect_secrets.pre_commit_hook --baseline R/secrets.baseline <the target's source: tracked files not named .secrets.baseline, no hidden path or file below one>` | no `.secrets.baseline` |
+| security | `detect-secrets` | `PY -m detect_secrets.pre_commit_hook --baseline R/secrets.baseline <the target's source: tracked files not named .secrets.baseline that are no framework file>` | no `.secrets.baseline` |
 | tests | `pytest` | unchanged; `run_tests.py` decides (D6) | — |
 | tests | `hook-suite` | unchanged | unchanged |
 | e2e | `e2e` | `PY <framework>/scripts/run_tests.py test/e2e`, without `-o addopts=` | unchanged (`test/e2e` absent) |
@@ -261,9 +262,10 @@ a section on the no-commit mode, and `run_checks.py`'s EXIT CODES names the refu
 ## Security considerations
 
 - Every command stays an argv list started without a shell (`invoke`, `subprocess.call(args=list(argv))`).
-- A hidden path reaches a command only as the value of an `--opt=value` token (`--extend-exclude=`, `--exclude=`,
-  `--ignore=`), inside bandit's `-x` value, or as a framework file whose path starts with a name of the check's path
-  list, so none is read as an option.
+- Outside the secret scan's list, which holds a tracked hidden file that is no framework file as the committed install's
+  list does, a hidden path reaches a command only as the value of an `--opt=value` token (`--extend-exclude=`,
+  `--exclude=`, `--ignore=`), inside bandit's `-x` value, or as a framework file whose path starts with a name of the
+  check's path list, so none is read as an option.
 - The exclude file and the configuration files are the clone's own; nothing is fetched and no credential is read. The
   baseline copy holds what the tracked baseline holds, under the hidden `reports/`.
 
@@ -288,9 +290,9 @@ install with their assertions unchanged; the new tests reuse `isolate`, `CallRec
 - `test_an_unconfigured_tool_passes_with_a_note` — through `run_check`: PASS, the output names the files looked for.
 - `test_target_halves_exclude_every_hidden_path_under_their_paths` — each path of `H(P)` in its own `--extend-exclude=`
   token, in its own mypy `--exclude=` pattern, for `src/aws_config.py` literally `--exclude=^src/aws_config\.py/?$`,
-  and in bandit's `-x` list; no hidden path outside `P`; a hidden path among the stubbed tracked files is not in the
-  detect-secrets list; with a hidden `src/fw` beside a target `src/fwx`, no mypy pattern matches `src/fwx/` under
-  `re.search`, as mypy applies it.
+  and in bandit's `-x` list; no hidden path outside `P`; among the stubbed tracked files, a hidden `.py` file and a
+  `.py` file below a hidden directory are not in the detect-secrets list and a hidden `.env` is; with a hidden `src/fw`
+  beside a target `src/fwx`, no mypy pattern matches `src/fwx/` under `re.search`, as mypy applies it.
 - `test_framework_halves_judge_the_framework_files_by_the_profile` — `--isolated`, each pair after `--config`, then
   `F(P)` with a file below a hidden directory; bandit with `-s` and no `-c`, `--ini` or `-r`.
 - `test_a_long_framework_file_list_runs_in_batches` — every batch keeps the framework half's leading arguments.
@@ -333,16 +335,20 @@ literal argv is built with `os.cpu_count` and `has_xdist` pinned through `monkey
   argv equals exactly `sys.executable -m pytest`, the reporting options, the worker form's `-n`, `--junitxml=<path>`,
   one `--ignore=<h>` per hidden path, then the caller's arguments, written out literally.
 - `test_no_commit_coverage_note_goes_to_standard_error` — `--print-command --coverage` prints the argv alone on
-  standard output.
+  standard output; the warning is read from `streams.err + caplog.text`, as `test_run_checks.py`
+  `test_a_root_record_naming_a_missing_directory_refuses_before_any_check` reads its refusal, and its record's level is
+  `WARNING`.
 - `test_committed_command_is_todays` — parametrized over the worker forms, `--coverage` and `--junit`: today's argv
   written out literally, as `expected_commands` writes `run_checks.py`'s.
 - `test_committed_states_print_todays_command` — parametrized like `test_committed_states_list_todays_commands`:
-  `--print-command --coverage --junit reports/junit.xml` prints today's argv, written out literally.
+  `--print-command --coverage --junit reports/junit.xml` prints today's argv, written out literally; the
+  `NotAGitRepositoryError` line is read, and its level asserted, as
+  `test_no_commit_coverage_note_goes_to_standard_error` reads the warning.
 - `test_fail_fast_is_refused_in_both_modes`.
 - `test_missing_pytest_names_its_pip_command` — the no-commit message names `<sys.executable> -m pip install pytest`
   and holds neither `.[dev]` nor `dependency manifest`; the committed message still names `.[dev]`.
 - `test_the_mode_is_read_once_before_the_command`.
-- `test_an_unreadable_state_refuses_before_pytest`.
+- `test_an_unreadable_state_refuses_before_pytest` — the reason read from `SystemExit.code`.
 
 ### `src/payload/test/test_install_mode.py`
 
@@ -364,9 +370,9 @@ literal argv is built with `os.cpu_count` and `has_xdist` pinned through `monkey
 
 ### `test/test_install_mode_texts.py`
 
-`DIVERGING_STEPS`: the Part 4 step takes `UNTRACKED_ONLY` and names `python -m pip install` and `#180`; a new step for
-Part 11 items 4, 5 takes `UNTRACKED_ONLY` and names `#180`, `bandit finding` and `addopts`; the skipped Part 11 step
-names #179 and #172 only; `SKIP_ISSUES` loses 180; the module docstring follows.
+`DIVERGING_STEPS`: the Part 4 step takes `UNTRACKED_ONLY` and names `python -m pip install`, `"bandit[toml]"` with its
+quotes, and `#180`; a new step for Part 11 items 4, 5 takes `UNTRACKED_ONLY` and names `#180`, `bandit finding` and
+`addopts`; the skipped Part 11 step names #179 and #172 only; `SKIP_ISSUES` loses 180; the module docstring follows.
 
 ### End-to-end — `src/payload/test/test_run_checks_no_commit_e2e.py`
 
