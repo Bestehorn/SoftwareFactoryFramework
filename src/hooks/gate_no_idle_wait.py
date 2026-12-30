@@ -18,7 +18,8 @@ working in the same turn, never for a wait it needs before continuing.
 
 Fail-open, each deliberate: no `transcript_path` in the payload (Kiro); an unreadable transcript; no assistant
 text in the tail; a final text that carries a Completion Block verdict line (the work is declared finished and
-the other Stop gates judge that claim). Own consecutive-block counter with the family's cap, halved (the
+the other Stop gates judge that claim). One release on the blocking path only: a parked fleet leg its live
+keeper owns (#104), which the keeper resumes. Own consecutive-block counter with the family's cap, halved (the
 message is the same every time; four refusals are enough to establish that the model insists), reset whenever
 the final text no longer waits. Decisions are logged like every other gate's.
 """
@@ -70,6 +71,20 @@ def run(ctx: lib.Context) -> lib.Decision:
         lib.counter_reset(counter)
         ctx.log(HOOK, "ALLOW", "the final text does not end the turn to wait")
         return lib.allow()
+    # A parked fleet leg its live keeper owns is resumed by that keeper, so its wait idles nothing (#104 design D5).
+    # Only this path resolves the run: every other decision of the gate is unchanged.
+    verdict, run_dir = ctx.resolve()
+    if verdict == lib.OWNED and run_dir is not None:
+        state = run_dir / lib.RESUME_FILENAME
+        if ctx.owned_parked_leg(state=state):
+            lib.counter_reset(counter=counter)
+            parked_on = ctx.field(path=state, name=lib.STATE_PARKED_ON)
+            ctx.log(
+                hook=HOOK,
+                decision="ALLOW",
+                detail=f"run={run_dir.name} PARKED_ON={parked_on!r}: a parked fleet leg its live keeper owns",
+            )
+            return lib.allow()
 
     blocks = lib.counter_read(counter)
     cap = max(1, ctx.block_cap // 2)

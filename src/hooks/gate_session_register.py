@@ -37,8 +37,8 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — seed, register, ack
         except OSError:
             return lib.allow()
 
-    run_id = sid[:8]
-    state_dir = f"runs/{run_id}"
+    run_id = lib.session_run_id(session=sid)
+    state_dir = f"{lib.RUNS_DIRNAME}/{run_id}"
     run_dir = orch / state_dir
     stamp = lib.utc_stamp()
     source = ctx.payload.source or "unknown"
@@ -106,7 +106,8 @@ CURRENT_TASK: none
     # 2. Upsert the registry entry, ONLY once the state it points at exists — under a lock, because several
     #    sessions start concurrently in one clone and an unlocked read-modify-write drops a sibling's entry.
     #    A registry that does not PARSE is never overwritten: rewriting it from this one entry would delete
-    #    every concurrent session's entry (measured). The run still resolves through the `runs/<sid8>/` rung.
+    #    every concurrent session's entry (measured). The run still resolves through the
+    #    `runs/<session_run_id>/` rung.
     upserted = _upsert_registry(registry, sid, run_id, state_dir, ctx.payload.cwd, stamp)
     if upserted is None:
         ctx.log(HOOK, "REGISTRY_UNREADABLE", f"run={run_id} registry left untouched; resolution via runs/{run_id}/")

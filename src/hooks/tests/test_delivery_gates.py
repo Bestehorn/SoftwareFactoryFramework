@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Dict, List, NamedTuple, Sequence, Tuple
+from typing import Any, Callable, Dict, List, NamedTuple, Sequence, Tuple
 
 import pytest
 
@@ -137,6 +137,49 @@ GIT_IDENTITY = (
     "core.autocrlf=false",
 )
 NO_HOOKS_SUFFIX = "-no-hooks"
+# --- the resume-request directory (issue #104, design D6 and D7)
+#: Today's resume-request directory under a project, spelled out rather than built from hooklib's constants (UB-11).
+TODAYS_REQUESTS_DIR = Path(".claude") / "agent-state" / "issue-work-orchestrator" / ".resume-requests"
+#: The resume request of SID: today's run id, the session id's first eight characters, then `.json` (UB-5).
+REQUEST_NAME = f"{SID[:8]}.json"
+REQUEST_ISSUE = "issue"
+#: The hooklib function the marker replaces (AC-3.5), and the marker directory it answers, outside the arena.
+RESUME_REQUESTS_FUNCTION = "resume_requests_dir"
+MARKER_REQUESTS_DIRNAME = "marker-resume-requests"
+#: A run that claimed an issue and has not released: the stop-failure gate queues a resume request for it.
+CLAIMED_ISSUE = "4"
+UNRELEASED_CLAIMED_RUN = f"MODE: SINGLE_ISSUE\nStatus: IN_PROGRESS\nPhase: FIX\nCURRENT_ISSUE: {CLAIMED_ISSUE}\n"
+# --- a parked fleet leg (issue #104, design D3, D4 and D6; § Testing Strategy's fleet arena)
+#: The fleet arena's run: a claimed leg the keeper started, parked on a CI run, waiting on no person.
+FLEET_ISSUE = "104"
+PARKED_FLEET_LEG = (
+    f"Status: IN_PROGRESS\nAWAITING_USER: none\nCURRENT_ISSUE: {FLEET_ISSUE}\nMODE: SINGLE_ISSUE_FLEET\n"
+    "Phase: PARKED\nPARKED_ON: ci 123\n"
+)
+#: The host roots a fleet row seeds under `tmp_path`: no row reads or writes the real home directory.
+FLEET_HOST_ROOT_DIRNAME = "host-root"
+RECORDLESS_HOST_ROOT_DIRNAME = "host-root-without-record"
+#: The keeper's id in its heartbeat and in the leg's ownership record.
+KEEPER_ID = "keeper-under-test"
+#: A beat far older than FLEET_HEARTBEAT_STALE_SECONDS, in HEARTBEAT_FORMAT.
+STALE_BEAT_AT = "2000-01-01T00:00:00Z"
+#: The stop-failure gate's failure record in the run directory.
+FAILURE_RECORD_NAME = "stop_failure.json"
+#: `supervisor.judge`'s verdict key, and the verdicts these rows expect: `finished` for a released run, `waiting` for a
+#: fresh request of an unreleased one with no model reply and no attempt.
+JUDGED_VERDICT = "verdict"
+FINISHED_VERDICT = "finished"
+WAITING_VERDICT = "waiting"
+#: The pathlib function the unresolvable-root row replaces, and the message its replacement raises.
+HOME_FUNCTION = "home"
+HOME_UNRESOLVABLE = "no home directory under test"
+#: A session other than SID: the scan control row's record at SID's path names it (`OWNERSHIP_OTHER_SESSION`).
+OTHER_SID = "ffff9999-1111-2222-3333-444455556666"
+#: The home directory `Path.home` answers in the scan rows, under `tmp_path`; the host root is its HOST_ROOT_DIRNAME.
+SCAN_HOME_DIRNAME = "home"
+#: The name `supervisor._archive` gives SID's request once `scan` clears it, and the field that says why.
+CLEARED_REQUEST_NAME = f"{SID[:8]}.cleared.json"
+CLEARED_FIELD = "cleared"
 
 
 @pytest.fixture
@@ -225,9 +268,16 @@ def seed_run(arena: Path, body: str) -> Path:
     return run_dir
 
 
-def stop(arena: Path, **extra: object) -> lib.Decision:
+def stop(arena: Path, *, host_root: Path | None = None, **extra: object) -> lib.Decision:
+    """`gate_issue_loop` on a Stop payload; `host_root` is the host root the context is given (#104 design D1)."""
     payload = {"session_id": SID, "cwd": arena.as_posix(), "hook_event_name": "Stop", **extra}
-    ctx = lib.Context(lib.Payload.parse(json.dumps(payload)), environ={}, hooks_dir=HOOKS_DIR, cwd=arena)
+    ctx = lib.Context(
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        environ={},
+        hooks_dir=HOOKS_DIR,
+        cwd=arena,
+        host_root=host_root,
+    )
     return gate_issue_loop.run(ctx)
 
 
@@ -628,7 +678,10 @@ def test_kiro_is_never_told_to_arm_a_cron(arena: Path) -> None:
 # ------------------------------------------------------------------------------------ stop-failure + supervisor
 
 
-def fail(arena: Path, error: str = "authentication_failed", transcript: Path | None = None) -> lib.Decision:
+def failure_context(
+    arena: Path, error: str = "authentication_failed", transcript: Path | None = None, *, host_root: Path | None = None
+) -> lib.Context:
+    """The StopFailure context `fail` runs the gate in; `host_root` is the host root it is given (#104 design D1)."""
     payload = {
         "session_id": SID,
         "cwd": arena.as_posix(),
@@ -639,7 +692,19 @@ def fail(arena: Path, error: str = "authentication_failed", transcript: Path | N
     }
     if transcript is not None:
         payload["transcript_path"] = str(transcript)
-    ctx = lib.Context(lib.Payload.parse(json.dumps(payload)), environ={}, hooks_dir=HOOKS_DIR, cwd=arena)
+    return lib.Context(
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        environ={},
+        hooks_dir=HOOKS_DIR,
+        cwd=arena,
+        host_root=host_root,
+    )
+
+
+def fail(
+    arena: Path, error: str = "authentication_failed", transcript: Path | None = None, *, host_root: Path | None = None
+) -> lib.Decision:
+    ctx = failure_context(arena=arena, error=error, transcript=transcript, host_root=host_root)
     return gate_stop_failure.run(ctx)
 
 
@@ -734,6 +799,277 @@ def test_note_counts_attempts_and_the_message_carries_the_mark(
     assert lib.WATCHDOG_MARK in text and "continue-work.md" in text and "approves nothing" in text
     assert supervisor.main(["note", SID[:8], "cleared"]) == 0
     assert not request_of(arena).exists()
+
+
+# ------------------------------------------------------------- the resume-request directory (#104 D6, D7)
+
+
+def answering_directory(*, directory: Path) -> Callable[[Path], Path]:
+    """A stand-in for `hooklib.resume_requests_dir` that answers `directory` whatever base it is given."""
+
+    def resume_requests_dir(base: Path) -> Path:
+        return directory
+
+    return resume_requests_dir
+
+
+def test_the_supervisor_reads_requests_from_todays_directory(arena: Path) -> None:
+    """UB-11: the supervisor's resume-request directory is still
+    `<project>/.claude/agent-state/issue-work-orchestrator/.resume-requests`."""
+    assert supervisor.requests_dir(project=arena) == arena / TODAYS_REQUESTS_DIR
+
+
+def test_the_stop_failure_gate_writes_requests_in_todays_directory(arena: Path) -> None:
+    """UB-11: with no root record, `Context.state_base` is the arena's `.claude/agent-state`, and the gate writes an
+    unreleased claimed run's request there as `issue-work-orchestrator/.resume-requests/<run id>.json`."""
+    seed_run(arena=arena, body=UNRELEASED_CLAIMED_RUN)
+    assert fail(arena=arena).exit_code == ALLOWED_EXIT
+    today = arena / TODAYS_REQUESTS_DIR
+    written = sorted(path.name for path in today.iterdir()) if today.is_dir() else []
+    assert written == [REQUEST_NAME], f"one request in today's directory {today}; found {written}"
+
+
+def test_the_resume_request_directory_comes_from_hooklib(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.5: with `hooklib.resume_requests_dir` answering a marker directory outside the arena, the stop-failure
+    gate writes an unreleased claimed run's request under the marker and none under today's directory, and
+    `supervisor.requests_dir` answers the marker: both sites take the directory from that one function."""
+    marker = tmp_path / MARKER_REQUESTS_DIRNAME
+    monkeypatch.setattr(target=lib, name=RESUME_REQUESTS_FUNCTION, value=answering_directory(directory=marker))
+    seed_run(arena=arena, body=UNRELEASED_CLAIMED_RUN)
+    assert fail(arena=arena).exit_code == ALLOWED_EXIT
+    under_marker = marker / REQUEST_NAME
+    found = (
+        under_marker.is_file(),
+        (arena / TODAYS_REQUESTS_DIR / REQUEST_NAME).exists(),
+        supervisor.requests_dir(project=arena),
+    )
+    assert found == (True, False, marker), (
+        "(a request under the marker, a request under today's directory, supervisor.requests_dir) "
+        f"should be (True, False, {marker}); found {found}"
+    )
+    request = json.loads(s=under_marker.read_text(encoding="utf-8"))
+    assert (request[lib.RESUME_REQUEST_SESSION_ID], request[REQUEST_ISSUE]) == (SID, CLAIMED_ISSUE), request
+
+
+# ------------------------------------------------------------ a parked fleet leg: stop failure, supervisor (#104 D6)
+
+
+def seed_keeper(*, host_root: Path, project: Path, record: bool, beat_at: str, named_session: str = SID) -> None:
+    """The keeper's files under `host_root` (#104 design D1, D2): its heartbeat as KEEPER_ID stamped `beat_at`, and,
+    when `record`, the ownership record at SID's path naming `named_session`, `project` and KEEPER_ID."""
+    heartbeat = lib.fleet_heartbeat_path(host_root=host_root)
+    heartbeat.parent.mkdir(parents=True, exist_ok=True)
+    beat = {lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID, lib.FLEET_FIELD_BEAT_AT: beat_at}
+    heartbeat.write_text(data=json.dumps(obj=beat), encoding="utf-8")
+    if not record:
+        return
+    path = lib.fleet_record_path(host_root=host_root, session=SID)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    owner = {
+        lib.FLEET_FIELD_SESSION_ID: named_session,
+        lib.FLEET_FIELD_PROJECT: str(project),
+        lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+    }
+    path.write_text(data=json.dumps(obj=owner), encoding="utf-8")
+
+
+def leg_project(*, arena: Path) -> Path:
+    """The leg's project directory as `Context.project_dir` reads it from `fail`'s payload: with no project-dir
+    variable (`environ={}`), the payload's `cwd`, the arena (#104 design D2)."""
+    return failure_context(arena=arena).project_dir
+
+
+def ownership_of(*, host_root: Path, project: Path) -> lib.FleetOwnership:
+    """SID's ownership for `project` under `host_root`, now: what the arena seeds, as the gates read it."""
+    return lib.fleet_ownership(host_root=host_root, session=SID, project_dir=project)
+
+
+def queued_request(*, arena: Path) -> Dict[str, Any]:
+    """The resume request the stop-failure gate queued for SID's run, as JSON."""
+    loaded: Dict[str, Any] = json.loads(s=request_of(arena=arena).read_text(encoding="utf-8"))
+    return loaded
+
+
+def queue_parked_leg_request(*, arena: Path, host_root: Path) -> Dict[str, Any]:
+    """The fleet arena's run, failed while `host_root` holds no keeper, so the stop-failure gate queues its resume
+    request; that request, which carries the session under RESUME_REQUEST_SESSION_ID."""
+    seed_run(arena=arena, body=PARKED_FLEET_LEG)
+    assert fail(arena=arena, host_root=host_root).exit_code == ALLOWED_EXIT
+    request = queued_request(arena=arena)
+    assert request[lib.RESUME_REQUEST_SESSION_ID] == SID, request
+    return request
+
+
+def unresolvable_home() -> Path:
+    """A replacement of `Path.home` raising RuntimeError, as `Path.home` does when no home can be resolved."""
+    raise RuntimeError(HOME_UNRESOLVABLE)
+
+
+def test_an_api_error_on_an_owned_parked_leg_queues_no_resume(arena: Path, tmp_path: Path) -> None:
+    """AC-1.6: a parked fleet leg whose live keeper's record names its session and its project is released, so the
+    stop-failure gate records the failure and queues no resume request: the keeper resumes its own legs."""
+    host = tmp_path / FLEET_HOST_ROOT_DIRNAME
+    run_dir = seed_run(arena=arena, body=PARKED_FLEET_LEG)
+    project = leg_project(arena=arena)
+    seed_keeper(host_root=host, project=project, record=True, beat_at=lib.utc_stamp())
+    ownership = ownership_of(host_root=host, project=project)
+    assert ownership == lib.FleetOwnership(owned=True, reason=lib.OWNERSHIP_OWNED), ownership
+    assert fail(arena=arena, host_root=host).exit_code == ALLOWED_EXIT
+    found = ((run_dir / FAILURE_RECORD_NAME).is_file(), request_of(arena=arena).exists())
+    assert found == (True, False), (
+        f"(the failure recorded, a resume request queued) should be (True, False) for the owned leg; found {found}"
+    )
+
+
+@pytest.mark.parametrize(
+    argnames=("record", "beat_at", "reason"),
+    argvalues=[
+        (False, None, lib.OWNERSHIP_NO_RECORD),
+        (True, STALE_BEAT_AT, lib.OWNERSHIP_STALE),
+    ],
+    ids=["no-record", "stale-heartbeat"],
+)
+def test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume(
+    arena: Path, tmp_path: Path, record: bool, beat_at: str | None, reason: str
+) -> None:
+    """AC-2.1: the owned leg's twin without its record, and with its record under a stale heartbeat, is not released,
+    so the stop-failure gate queues its resume request with the session under RESUME_REQUEST_SESSION_ID. A `beat_at`
+    of None is a beat stamped now."""
+    host = tmp_path / FLEET_HOST_ROOT_DIRNAME
+    run_dir = seed_run(arena=arena, body=PARKED_FLEET_LEG)
+    project = leg_project(arena=arena)
+    seed_keeper(host_root=host, project=project, record=record, beat_at=beat_at or lib.utc_stamp())
+    ownership = ownership_of(host_root=host, project=project)
+    assert ownership == lib.FleetOwnership(owned=False, reason=reason), ownership
+    assert fail(arena=arena, host_root=host).exit_code == ALLOWED_EXIT
+    assert (run_dir / FAILURE_RECORD_NAME).is_file(), "the failure is recorded either way"
+    request = queued_request(arena=arena)
+    assert (request[lib.RESUME_REQUEST_SESSION_ID], request[REQUEST_ISSUE]) == (SID, FLEET_ISSUE), request
+
+
+def test_an_unresolvable_home_leaves_a_parked_leg_unreleased(arena: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.1: given no host root while the home directory cannot be resolved (`Path.home` raising RuntimeError), the
+    context has no host root, so no keeper owns the parked leg and the stop-failure gate queues its resume request."""
+    seed_run(arena=arena, body=PARKED_FLEET_LEG)
+    monkeypatch.setattr(target=Path, name=HOME_FUNCTION, value=staticmethod(unresolvable_home))
+    ctx = failure_context(arena=arena)
+    assert gate_stop_failure.run(ctx=ctx).exit_code == ALLOWED_EXIT
+    found = (ctx.host_root, request_of(arena=arena).is_file())
+    assert found == (None, True), (
+        f"(the context's host root, a resume request queued) should be (None, True); found {found}"
+    )
+
+
+def test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns(arena: Path, tmp_path: Path) -> None:
+    """AC-1.6: once the live keeper's record names the leg's session and project, `judge` given the project directory
+    and the host root by name answers `finished` for the leg's resume request."""
+    host = tmp_path / FLEET_HOST_ROOT_DIRNAME
+    request = queue_parked_leg_request(arena=arena, host_root=host)
+    project = leg_project(arena=arena)
+    seed_keeper(host_root=host, project=project, record=True, beat_at=lib.utc_stamp())
+    judged = supervisor.judge(request=request, now=supervisor._now(), project_dir=project, host_root=host)
+    assert judged[JUDGED_VERDICT] == FINISHED_VERDICT, judged
+
+
+def test_without_the_fleet_arguments_the_supervisor_judges_as_before(arena: Path, tmp_path: Path) -> None:
+    """AC-2.3, UB-1: for the same request beside the same live keeper, `judge` without the new arguments gives its
+    pre-change verdict: the run is not released, and a fresh request with no model reply and no attempt is `waiting`.
+    So does `judge` with them over a host root holding the live heartbeat but no record."""
+    host = tmp_path / FLEET_HOST_ROOT_DIRNAME
+    request = queue_parked_leg_request(arena=arena, host_root=host)
+    project = leg_project(arena=arena)
+    seed_keeper(host_root=host, project=project, record=True, beat_at=lib.utc_stamp())
+    recordless = tmp_path / RECORDLESS_HOST_ROOT_DIRNAME
+    seed_keeper(host_root=recordless, project=project, record=False, beat_at=lib.utc_stamp())
+    now = supervisor._now()
+    verdicts = (
+        supervisor.judge(request=request, now=now)[JUDGED_VERDICT],
+        supervisor.judge(request=request, now=now, project_dir=project, host_root=recordless)[JUDGED_VERDICT],
+    )
+    assert verdicts == (WAITING_VERDICT, WAITING_VERDICT), verdicts
+
+
+def answering_home(*, home: Path) -> Callable[[], Path]:
+    """A stand-in for `Path.home` that answers `home`."""
+
+    def fake_home() -> Path:
+        return home
+
+    return fake_home
+
+
+def seed_scanned_leg(
+    *, arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, named_session: str
+) -> Tuple[Path, Path]:
+    """The fleet arena's resume request queued, then `Path.home` answering a home under `tmp_path` whose host root
+    holds a live heartbeat and the record at SID's path naming `named_session` and the leg's project: the host root
+    `supervisor.scan` derives itself (#104 task 3.10). (the leg's project directory, the host root)."""
+    host = tmp_path / SCAN_HOME_DIRNAME / lib.HOST_ROOT_DIRNAME
+    queue_parked_leg_request(arena=arena, host_root=host)
+    project = leg_project(arena=arena)
+    seed_keeper(host_root=host, project=project, record=True, beat_at=lib.utc_stamp(), named_session=named_session)
+    monkeypatch.setattr(target=Path, name=HOME_FUNCTION, value=staticmethod(answering_home(home=host.parent)))
+    found = lib.host_root_or_none()
+    assert found == host, f"the host root under the replaced home is {host}; host_root_or_none answered {found}"
+    return project, host
+
+
+def scanned_verdicts(*, project: Path, capsys: pytest.CaptureFixture[str]) -> List[object]:
+    """`supervisor.scan` of `project` with JSON output: the verdict of each printed row, in order."""
+    capsys.readouterr()
+    assert supervisor.scan(project=project, as_json=True) == 0
+    rows = json.loads(s=capsys.readouterr().out)
+    return [row[JUDGED_VERDICT] for row in rows]
+
+
+def cleared_reason(*, arena: Path) -> object:
+    """The `cleared` field of SID's archived resume request; None when `scan` archived none."""
+    archived = request_of(arena=arena).with_name(CLEARED_REQUEST_NAME)
+    if not archived.is_file():
+        return None
+    return json.loads(s=archived.read_text(encoding="utf-8"))[CLEARED_FIELD]
+
+
+def test_the_supervisor_scan_finishes_and_archives_a_parked_leg_its_live_keeper_owns(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-1.6: `supervisor.scan`, the production caller of `judge`, judges a parked leg's resume request with the
+    project it scans and the host root under the home directory, so a leg whose live keeper's record names its session
+    and its project is `finished` and its request archived. A scan that calls `judge` without them judges the leg
+    unreleased: `waiting`, the request still queued."""
+    project, host = seed_scanned_leg(arena=arena, tmp_path=tmp_path, monkeypatch=monkeypatch, named_session=SID)
+    ownership = ownership_of(host_root=host, project=project)
+    assert ownership == lib.FleetOwnership(owned=True, reason=lib.OWNERSHIP_OWNED), ownership
+    found = (
+        scanned_verdicts(project=project, capsys=capsys),
+        request_of(arena=arena).exists(),
+        cleared_reason(arena=arena),
+    )
+    assert found == ([FINISHED_VERDICT], False, FINISHED_VERDICT), (
+        "(the scanned verdicts, the request still queued, why the archived request was cleared) should be "
+        f"([{FINISHED_VERDICT!r}], False, {FINISHED_VERDICT!r}) for the owned leg; found {found}"
+    )
+
+
+def test_the_supervisor_scan_keeps_a_parked_leg_whose_record_names_another_session(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.3: the same scan beside the same live keeper, the record at SID's path naming another session: the leg is
+    not released, so its fresh request with no model reply and no attempt is `waiting` and stays queued, unarchived."""
+    project, host = seed_scanned_leg(arena=arena, tmp_path=tmp_path, monkeypatch=monkeypatch, named_session=OTHER_SID)
+    ownership = ownership_of(host_root=host, project=project)
+    assert ownership == lib.FleetOwnership(owned=False, reason=lib.OWNERSHIP_OTHER_SESSION), ownership
+    found = (
+        scanned_verdicts(project=project, capsys=capsys),
+        request_of(arena=arena).exists(),
+        cleared_reason(arena=arena),
+    )
+    assert found == ([WAITING_VERDICT], True, None), (
+        "(the scanned verdicts, the request still queued, why the archived request was cleared) should be "
+        f"([{WAITING_VERDICT!r}], True, None) for a record naming another session; found {found}"
+    )
 
 
 # ------------------------------------------------------------------------------------------------ wait_for

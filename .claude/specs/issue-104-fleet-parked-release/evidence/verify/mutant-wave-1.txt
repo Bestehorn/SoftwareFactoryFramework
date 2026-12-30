@@ -1,0 +1,45 @@
+MUTANT M1 (wave 1, run-id routing): src/hooks/gate_session_register.py run: 'run_id = lib.session_run_id(session=sid)' -> 'run_id = sid.split("-")[0]' (same value today, no [:8] slice, bypasses the run-id function)
+diff --git a/src/hooks/gate_session_register.py b/src/hooks/gate_session_register.py
+index 44d776c..7da58bc 100644
+--- a/src/hooks/gate_session_register.py
++++ b/src/hooks/gate_session_register.py
+@@ -37,7 +37,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — seed, register, ack
+         except OSError:
+             return lib.allow()
+ 
+-    run_id = lib.session_run_id(session=sid)
++    run_id = sid.split("-")[0]
+     state_dir = f"{lib.RUNS_DIRNAME}/{run_id}"
+     run_dir = orch / state_dir
+     stamp = lib.utc_stamp()
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_hook_state_lib.py src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 367 items
+
+src\hooks\tests\test_hook_state_lib.py ................................. [  8%]
+.......................................F................................ [ 28%]
+........................................................................ [ 48%]
+..........................................................               [ 64%]
+src\hooks\tests\test_delivery_gates.py ................................. [ 73%]
+........................................................................ [ 92%]
+...........................                                              [100%]
+
+================================== FAILURES ===================================
+__________ test_session_register_seeds_the_run_id_function_s_answer ___________
+src\hooks\tests\test_hook_state_lib.py:677: in test_session_register_seeds_the_run_id_function_s_answer
+    _assert_seeded_identity(arena=arena, run_id=marked)
+src\hooks\tests\test_hook_state_lib.py:551: in _assert_seeded_identity
+    assert sorted(path.name for path in arena.runs.iterdir()) == [run_id], "the run directory"
+E   AssertionError: the run directory
+E   assert ['deadbeef'] == ['marker42']
+E     
+E     At index 0 diff: 'deadbeef' != 'marker42'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_state_lib.py::test_session_register_seeds_the_run_id_function_s_answer
+================== 1 failed, 366 passed in 86.86s (0:01:26) ===================
+exit=1

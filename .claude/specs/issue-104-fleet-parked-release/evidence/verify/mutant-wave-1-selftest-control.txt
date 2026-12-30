@@ -1,0 +1,51 @@
+HIGHER-ORDER CHECK, control A (wave 1, hooks._selftest_checks): src/hooks/hooklib.py session_run_id 'session[:8]' -> 'session[:7]' (simulated N1); _selftest_checks unchanged. Expected: the full self-test stays green because every site follows the function.
+diff --git a/src/hooks/hooklib.py b/src/hooks/hooklib.py
+index b4dcf9b..05fa223 100644
+--- a/src/hooks/hooklib.py
++++ b/src/hooks/hooklib.py
+@@ -678,7 +678,7 @@ def declared_run_dir(*, state_dir: str) -> str:
+ def session_run_id(session: str) -> str:
+     """The run id of a session: the one place a session id is sliced into a run id (#104 design D7). Today its
+     first eight characters; a shorter id is its own run id."""
+-    return session[:8]
++    return session[:7]
+ 
+ 
+ def agent_state_dir(directory: Path, host: Host = CLAUDE) -> Path:
+diff --git a/src/hooks/tests/test_hook_state_lib.py b/src/hooks/tests/test_hook_state_lib.py
+index 2394cd4..9fa5261 100644
+--- a/src/hooks/tests/test_hook_state_lib.py
++++ b/src/hooks/tests/test_hook_state_lib.py
+@@ -636,6 +636,20 @@ def test_an_unresolvable_home_leaves_no_host_root(
+     assert _bare_context(project=tmp_path, host_root=injected).host_root == injected
+ 
+ 
++@pytest.mark.parametrize("relative_home", ["", ".", "home"], ids=["empty", "dot", "bare-name"])
++def test_a_relative_home_leaves_no_host_root(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative_home: str
++) -> None:
++    """AC-3.1: an empty home variable makes `Path.home` answer a relative path; `default_host_root()` then raises
++    HostRootUnavailableError and `host_root_or_none()` is None, so no fleet file is read relative to the hook's
++    working directory (#104 VERIFY security C1)."""
++    _replace_home(monkeypatch=monkeypatch, home=_home_at(home=Path(relative_home)))
++    with pytest.raises(expected_exception=lib.HostRootUnavailableError):
++        lib.default_host_root()
++    assert lib.host_root_or_none() is None
++    assert _bare_context(project=tmp_path).host_root is None
++
++
+ def test_an_injected_host_root_replaces_the_home_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+     """AC-3.1: `Context(host_root=X).host_root` is X while the home directory resolves elsewhere."""
+     _replace_home(monkeypatch=monkeypatch, home=_home_at(home=tmp_path / HOME_UNDER_TEST))
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\hooks\tests\test_dispatcher.py .                                     [100%]
+
+============================= 1 passed in 43.22s ==============================
+exit=0

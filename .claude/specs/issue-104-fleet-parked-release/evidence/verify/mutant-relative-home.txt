@@ -1,0 +1,48 @@
+MUTANT MH (uncommitted orchestrator hunk, AC-3.1 relative home): src/hooks/hooklib.py default_host_root 'if not home.is_absolute():' -> 'if False and not home.is_absolute():' (a relative home yields a relative host root)
+diff --git a/src/hooks/hooklib.py b/src/hooks/hooklib.py
+index b4dcf9b..c0371ee 100644
+--- a/src/hooks/hooklib.py
++++ b/src/hooks/hooklib.py
+@@ -805 +805,3 @@ def default_host_root() -> Path:
+-    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source."""
++    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source. An
++    empty home answers a relative path, which would put the host root under the hook's working directory, so a
++    home that is not absolute resolves nothing either."""
+@@ -811,0 +814,2 @@ def default_host_root() -> Path:
++    if False and not home.is_absolute():
++        raise HostRootUnavailableError(message=f"the home directory {str(home)!r} is not absolute: no host root")
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_hook_state_lib.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 238 items
+
+src\hooks\tests\test_hook_state_lib.py ................................. [ 13%]
+..................................FFF................................... [ 44%]
+........................................................................ [ 74%]
+.............................................................            [100%]
+
+================================== FAILURES ===================================
+_______________ test_a_relative_home_leaves_no_host_root[empty] _______________
+src\hooks\tests\test_hook_state_lib.py:647: in test_a_relative_home_leaves_no_host_root
+    with pytest.raises(expected_exception=lib.HostRootUnavailableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HostRootUnavailableError
+________________ test_a_relative_home_leaves_no_host_root[dot] ________________
+src\hooks\tests\test_hook_state_lib.py:647: in test_a_relative_home_leaves_no_host_root
+    with pytest.raises(expected_exception=lib.HostRootUnavailableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HostRootUnavailableError
+_____________ test_a_relative_home_leaves_no_host_root[bare-name] _____________
+src\hooks\tests\test_hook_state_lib.py:647: in test_a_relative_home_leaves_no_host_root
+    with pytest.raises(expected_exception=lib.HostRootUnavailableError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HostRootUnavailableError
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_relative_home_leaves_no_host_root[empty]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_relative_home_leaves_no_host_root[dot]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_relative_home_leaves_no_host_root[bare-name]
+======================== 3 failed, 235 passed in 7.39s ========================
+exit=1

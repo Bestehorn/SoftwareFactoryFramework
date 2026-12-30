@@ -142,6 +142,17 @@ SINGLE_ISSUE_MODE_RE = re.compile(r"^SINGLE_ISSUE", re.IGNORECASE)
 # is SINGLE_ISSUE and for NOTHING else — a separate set, not TERMINAL_PHASES, so neither a loop run nor a run that
 # lost its MODE (a resume that did not carry it forward) can release itself by handing one issue off.
 HANDOFF_PHASES = frozenset({"HANDED_OFF", "HANDEDOFF", "HANDED-OFF"})
+#: The mode of a leg the fleet keeper started (#104 design D3): one exact value, never a prefix, so
+#: `SINGLE_ISSUE_574` and `SINGLE_ISSUE_FLEET_2` are not the fleet mode.
+FLEET_MODE = "SINGLE_ISSUE_FLEET"
+#: What a parked fleet leg waits on (#104 design D3), a closed grammar matched against the whole stripped value.
+PARKED_ON_RE = re.compile(r"^(?:(?:ci|trunk)\s+[0-9]+|(?:landing|approval)\s+#[0-9]+|answer|drain)$", re.IGNORECASE)
+#: The releases `release_kind` names (#104 design D4), in `gate_issue_loop.run`'s order, PARKED last.
+RELEASE_IDLE = "IDLE"
+RELEASE_ESCALATION = "ESCALATION"
+RELEASE_TERMINAL = "TERMINAL"
+RELEASE_HANDOFF = "HANDOFF"
+RELEASE_PARKED = "PARKED"
 
 # The in-session watchdog (continuous-work.md): a session-only recurring CronCreate job, which the harness fires
 # only while the session is IDLE. A turn killed by an API error leaves exactly that state behind, and the next
@@ -158,6 +169,8 @@ WATCHDOG_PROMPT = (
 )
 #: Where the stop-failure gate leaves a resume request for the host supervisor (.claude/hooks/supervisor.py).
 RESUME_REQUESTS_DIRNAME = ".resume-requests"
+#: The resume request's session key, the one the stop-failure gate writes (#104 design D7).
+RESUME_REQUEST_SESSION_ID = "session_id"
 #: The delivery modes (.claude/docs/delivery.md) are the `delivery.*` settings, read through the project's settings
 #: accessor: loaded by path from the project under a private name, never entered in `sys.modules` (a hook runs under
 #: `python -I` with only the hooks directory on `sys.path`, so it cannot import from `scripts/`).
@@ -269,7 +282,7 @@ class Payload:
     def session_id(self) -> str:
         """The session id, or "" when the payload carries none OR carries one that is not an identifier.
 
-        The id is interpolated into paths (`runs/<first 8>/`, counter files, the registry key), so it is
+        The id is interpolated into paths (`runs/<session_run_id>/`, counter files, the registry key), so it is
         constrained to letters, digits, `_`, `-` and `.`: measured, `../../../x` as a session id made the
         re-inject gate print a file from outside the run directory. An invalid id reads as NO id."""
         value = self.string("session_id").strip()
@@ -351,6 +364,11 @@ def phase_is_handoff(value: Optional[str]) -> bool:
     return (value or "").strip().upper() in HANDOFF_PHASES
 
 
+def phase_is_parked(value: Optional[str]) -> bool:
+    """True when the Phase is in PARKED_PHASES, whole value, any case (#104 design D3)."""
+    return (value or "").strip().upper() in PARKED_PHASES
+
+
 def mode_is_loop(mode: Optional[str]) -> bool:
     text = (mode or "").strip().replace("-", "_")
     return bool(text) and not is_placeholder(text) and bool(LOOP_MODE_RE.match(text))
@@ -361,14 +379,94 @@ def mode_is_single_issue(mode: Optional[str]) -> bool:
     return bool(text) and not is_placeholder(text) and bool(SINGLE_ISSUE_MODE_RE.match(text))
 
 
-def run_is_released(status: str, phase: str, awaiting: str, mode: str) -> bool:
+def mode_is_fleet(mode: Optional[str]) -> bool:
+    """True when MODE is exactly FLEET_MODE, any case, hyphens read as underscores (#104 design D3)."""
+    return (mode or "").strip().replace("-", "_").upper() == FLEET_MODE
+
+
+def parked_on_is_valid(value: Optional[str]) -> bool:
+    """True when the stripped PARKED_ON value matches PARKED_ON_RE (#104 design D3)."""
+    return PARKED_ON_RE.fullmatch(string=(value or "").strip()) is not None
+
+
+def owned_parked_leg(
+    *,
+    phase: str,
+    mode: str,
+    parked_on: str,
+    session: str,
+    project_dir: Optional[Path],
+    host_root: Optional[Path],
+    now: Optional[float] = None,
+) -> bool:
+    """A parked fleet leg its live keeper owns (#104 design D3): the three field tests, then `fleet_ownership`, which
+    runs only when all three hold."""
+    if not (phase_is_parked(value=phase) and mode_is_fleet(mode=mode) and parked_on_is_valid(value=parked_on)):
+        return False
+    return fleet_ownership(host_root=host_root, session=session, project_dir=project_dir, now=now).owned
+
+
+def release_kind(
+    *,
+    status: str,
+    phase: str,
+    awaiting: str,
+    mode: str,
+    parked_on: str = "",
+    session: str = "",
+    project_dir: Optional[Path] = None,
+    host_root: Optional[Path] = None,
+    now: Optional[float] = None,
+) -> Optional[str]:
+    """The first release that holds, in the order RELEASE_IDLE, RELEASE_ESCALATION, RELEASE_TERMINAL,
+    RELEASE_HANDOFF, RELEASE_PARKED; None when none does (#104 design D4)."""
+    if status_is_idle(status=status):
+        return RELEASE_IDLE
+    if is_substantive_escalation(value=awaiting):
+        return RELEASE_ESCALATION
+    if phase_is_terminal(value=phase) or phase_is_terminal(value=status):
+        return RELEASE_TERMINAL
+    if phase_is_handoff(value=phase) and mode_is_single_issue(mode=mode):
+        return RELEASE_HANDOFF
+    owned = owned_parked_leg(
+        phase=phase,
+        mode=mode,
+        parked_on=parked_on,
+        session=session,
+        project_dir=project_dir,
+        host_root=host_root,
+        now=now,
+    )
+    return RELEASE_PARKED if owned else None
+
+
+def run_is_released(
+    status: str,
+    phase: str,
+    awaiting: str,
+    mode: str,
+    *,
+    parked_on: str = "",
+    session: str = "",
+    project_dir: Optional[Path] = None,
+    host_root: Optional[Path] = None,
+    now: Optional[float] = None,
+) -> bool:
     """The affirmative releases every Stop gate agrees on: idle, terminal, a single-issue hand-off, a real
-    escalation. Anything else, on a run that claimed work, is unfinished work."""
-    if status_is_idle(status) or phase_is_terminal(phase) or phase_is_terminal(status):
-        return True
-    if phase_is_handoff(phase) and mode_is_single_issue(mode):
-        return True
-    return is_substantive_escalation(awaiting)
+    escalation, and a parked fleet leg its live keeper owns — `release_kind` names one (#104 design D4). Without the
+    fleet arguments the parked release never holds. Anything else, on a run that claimed work, is unfinished work."""
+    kind = release_kind(
+        status=status,
+        phase=phase,
+        awaiting=awaiting,
+        mode=mode,
+        parked_on=parked_on,
+        session=session,
+        project_dir=project_dir,
+        host_root=host_root,
+        now=now,
+    )
+    return kind is not None
 
 
 #: The settings accessors loaded so far, by resolved path, for the life of the process: loaded modules only, so a
@@ -577,9 +675,26 @@ def declared_run_dir(*, state_dir: str) -> str:
     return state_dir.rstrip("/")
 
 
+def session_run_id(session: str) -> str:
+    """The run id of a session: the one place a session id is sliced into a run id (#104 design D7). Today its
+    first eight characters; a shorter id is its own run id."""
+    return session[:8]
+
+
+def agent_state_dir(directory: Path, host: Host = CLAUDE) -> Path:
+    """`<directory>/<config dir>/agent-state` of `host` (#104 design D7)."""
+    return directory / host.config_dir / AGENT_STATE_DIRNAME
+
+
+def resume_requests_dir(base: Path) -> Path:
+    """Where the stop-failure gate leaves resume requests under an agent-state directory (#104 design D7)."""
+    return base / ORCHESTRATOR_DIRNAME / RESUME_REQUESTS_DIRNAME
+
+
 def resolve_run_dir(base: Path, session: str) -> Tuple[str, Optional[Path]]:
-    """-> (verdict, run_dir). Rungs, all session-keyed: the registry's declared state_dir; runs/<sid8>/; a
-    runs/*/ recording this SESSION_ID. A registered session that resolves nothing is BROKEN."""
+    """-> (verdict, run_dir). Rungs, all session-keyed: the registry's declared state_dir;
+    runs/<session_run_id>/; a runs/*/ recording this SESSION_ID. A registered session that resolves nothing is
+    BROKEN, at its declared state_dir, else at runs/<session_run_id>."""
     orch = base / ORCHESTRATOR_DIRNAME
     answer, declared = registry_lookup(orch / "registry.json", session)
     registered = answer == "HAS"
@@ -591,13 +706,14 @@ def resolve_run_dir(base: Path, session: str) -> Tuple[str, Optional[Path]]:
     declared = declared_run_dir(state_dir=declared)
     if declared and (orch / declared / RESUME_FILENAME).is_file():
         return OWNED, orch / declared
-    if session and (orch / "runs" / session[:8] / RESUME_FILENAME).is_file():
-        return OWNED, orch / "runs" / session[:8]
+    conventional = orch / RUNS_DIRNAME / session_run_id(session=session)
+    if session and (conventional / RESUME_FILENAME).is_file():
+        return OWNED, conventional
     found = find_run_dir_by_session(base, session)
     if found is not None:
         return OWNED, found
     if registered:
-        return BROKEN, orch / (declared or f"runs/{session[:8]}")
+        return BROKEN, (orch / declared if declared else conventional)
     return UNREGISTERED, None
 
 
@@ -621,6 +737,215 @@ def resolve_owned_state_file(base: Path, session: str, states: StateCache) -> Op
 def owned_workflow_missing(base: Path, session: str) -> bool:
     verdict, run_dir = resolve_run_dir(base, session)
     return verdict == OWNED and run_dir is not None and not (run_dir / STATE_FILENAME).is_file()
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The host root and the fleet paths (#104 design D1, D2): where the fleet keeper writes its heartbeat and each
+# leg's ownership record, and the one check that a parked leg's keeper owns it. Nothing here writes.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The host root `<home>/.sff` and the fleet layout under it (#104 design D1).
+HOST_ROOT_DIRNAME = ".sff"
+FLEET_DIRNAME = "fleet"
+FLEET_HOST_DIRNAME = "host"
+FLEET_LEGS_DIRNAME = "legs"
+FLEET_STOP_DIRNAME = "stop"
+FLEET_HEARTBEAT_FILENAME = "heartbeat.json"
+FLEET_RECORD_SUFFIX = ".json"
+#: The fields of the keeper heartbeat (`keeper_id`, `beat_at`) and of a session's ownership record (`session_id`,
+#: `project`, `keeper_id`) (#104 design D2).
+FLEET_FIELD_KEEPER_ID = "keeper_id"
+FLEET_FIELD_BEAT_AT = "beat_at"
+FLEET_FIELD_SESSION_ID = "session_id"
+FLEET_FIELD_PROJECT = "project"
+#: The keeper's tick deadline (docs/reports/fleet-keeper-design-2026-12-04.md §2, Tick: a 5-minute internal
+#: deadline), defined here for the keeper to import; a heartbeat older than twice it, either way, is no beat.
+FLEET_TICK_DEADLINE_SECONDS = 5 * 60
+FLEET_HEARTBEAT_STALE_SECONDS = 2 * FLEET_TICK_DEADLINE_SECONDS
+#: The reasons of `fleet_ownership`, one per check in order, then the answer when every check holds.
+OWNERSHIP_NO_HOST_ROOT = "no host root"
+OWNERSHIP_NO_PROJECT = "no project"
+OWNERSHIP_NO_SESSION = "no session"
+OWNERSHIP_NO_RECORD = "no record"
+OWNERSHIP_MALFORMED = "malformed record"
+OWNERSHIP_OTHER_SESSION = "other session"
+OWNERSHIP_OTHER_PROJECT = "other project"
+OWNERSHIP_NO_HEARTBEAT = "no heartbeat"
+OWNERSHIP_STALE = "stale heartbeat"
+OWNERSHIP_OTHER_KEEPER = "other keeper"
+OWNERSHIP_OWNED = "owned"
+
+
+class FleetError(Exception):
+    """The base of the fleet errors (#104 design D1)."""
+
+    def __init__(self, message: str, details: Optional[Dict[str, str]] = None) -> None:
+        super().__init__(message)
+        self.details = details
+
+
+class HostRootUnavailableError(FleetError):
+    """The home directory cannot be resolved, so the host root has no location."""
+
+
+class FleetSessionIdError(FleetError):
+    """An empty session id, or one `SESSION_ID_RE` refuses in full, cannot key a fleet path."""
+
+
+class FleetOwnership(NamedTuple):
+    """The answer of `fleet_ownership` (#104 design D2)."""
+
+    owned: bool  # every check holds
+    reason: str  # the reason of the first check that failed, else OWNERSHIP_OWNED
+
+
+def default_host_root() -> Path:
+    """`Path.home() / HOST_ROOT_DIRNAME`; HostRootUnavailableError when the home directory cannot be resolved.
+    `Path.home` raises RuntimeError, or KeyError on POSIX, when it cannot resolve the home directory
+    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source. An
+    empty home answers a relative path, which would put the host root under the hook's working directory, so a
+    home that is not absolute resolves nothing either."""
+    try:
+        home = Path.home()
+    except (RuntimeError, KeyError) as error:
+        raise HostRootUnavailableError(
+            message=f"the home directory cannot be resolved, so there is no host root: {type(error).__name__}"
+        ) from error
+    if not home.is_absolute():
+        raise HostRootUnavailableError(message=f"the home directory {str(home)!r} is not absolute: no host root")
+    return home / HOST_ROOT_DIRNAME
+
+
+def host_root_or_none() -> Optional[Path]:
+    """`default_host_root()`, or None when it raises HostRootUnavailableError."""
+    try:
+        return default_host_root()
+    except HostRootUnavailableError:
+        return None
+
+
+def _fleet_dir(*, host_root: Path) -> Path:
+    """`<host root>/fleet`, the directory every fleet path lies under (#104 design D1)."""
+    return host_root / FLEET_DIRNAME
+
+
+def _fleet_session_key(*, session: str) -> str:
+    """`session` when it can key a fleet path: non-empty and matched IN FULL by `SESSION_ID_RE`, so no separator,
+    traversal or trailing newline reaches a path; FleetSessionIdError otherwise."""
+    if not session or SESSION_ID_RE.fullmatch(string=session) is None:
+        raise FleetSessionIdError(message=f"not a session id, so it keys no fleet path: {session!r}")
+    return session
+
+
+def fleet_heartbeat_path(*, host_root: Path) -> Path:
+    """`<host root>/fleet/host/heartbeat.json`, the keeper heartbeat. Builds the path; never reads it."""
+    return _fleet_dir(host_root=host_root) / FLEET_HOST_DIRNAME / FLEET_HEARTBEAT_FILENAME
+
+
+def fleet_record_path(*, host_root: Path, session: str) -> Path:
+    """`<host root>/fleet/legs/<session>.json`, a session's ownership record, keyed on the whole session id;
+    FleetSessionIdError for an empty id or one `SESSION_ID_RE` refuses in full."""
+    key = _fleet_session_key(session=session)
+    return _fleet_dir(host_root=host_root) / FLEET_LEGS_DIRNAME / f"{key}{FLEET_RECORD_SUFFIX}"
+
+
+def fleet_stop_path(*, host_root: Path, session: str) -> Path:
+    """`<host root>/fleet/stop/<session>`, a session's stop file, keyed and refused as `fleet_record_path`."""
+    return _fleet_dir(host_root=host_root) / FLEET_STOP_DIRNAME / _fleet_session_key(session=session)
+
+
+#: The fields an ownership record and the keeper heartbeat must hold as non-empty strings (#104 design D2).
+FLEET_RECORD_FIELDS = (FLEET_FIELD_SESSION_ID, FLEET_FIELD_PROJECT, FLEET_FIELD_KEEPER_ID)
+FLEET_HEARTBEAT_FIELDS = (FLEET_FIELD_KEEPER_ID, FLEET_FIELD_BEAT_AT)
+
+
+def _not_owned(*, reason: str) -> FleetOwnership:
+    """The answer of `fleet_ownership` when the check of `reason` fails."""
+    return FleetOwnership(owned=False, reason=reason)
+
+
+def _fleet_file_exists(*, path: Path) -> bool:
+    """`path.is_file()`, False when it raises: `Path.is_file` propagates a permission error
+    (docs.python.org/3.9/library/pathlib.html, `Path.is_file`), caught as `_mtime` catches OSError."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
+def _fleet_fields(*, path: Path, names: Tuple[str, ...]) -> Optional[Dict[str, str]]:
+    """The `names` fields of the JSON object in `path`, each a non-empty string; other keys are ignored. None when the
+    file does not parse as an object, or a named field is absent or not a non-empty string. Read and parsed as
+    `_registry_entries` reads a registry."""
+    try:
+        data = json.loads(s=read_text(path=path))
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    fields: Dict[str, str] = {}
+    for name in names:
+        value = data.get(name)
+        if not isinstance(value, str) or not value:
+            return None
+        fields[name] = value
+    return fields
+
+
+def _fleet_project_matches(*, project: str, project_dir: Path) -> bool:
+    """True when the recorded `project` is absolute and resolves, non-strictly, to `project_dir` resolved (#104 design
+    D2 check 7); False when either resolve raises (a NUL character, a symlink loop)."""
+    try:
+        recorded = Path(project)
+        return recorded.is_absolute() and recorded.resolve() == project_dir.resolve()
+    except (OSError, ValueError, RuntimeError):
+        return False
+
+
+def _heartbeat_ownership(*, host_root: Path, keeper_id: str, now: Optional[float]) -> FleetOwnership:
+    """Checks 8 to 10 of `fleet_ownership` (#104 design D2), for a record written by `keeper_id`: the heartbeat parses
+    with a non-empty `keeper_id` and a parseable `beat_at`, the beat lies within FLEET_HEARTBEAT_STALE_SECONDS of
+    `now` (else `time.time()`) either way, and its keeper is the record's. Never raises."""
+    heartbeat_path = fleet_heartbeat_path(host_root=host_root)
+    heartbeat = (
+        _fleet_fields(path=heartbeat_path, names=FLEET_HEARTBEAT_FIELDS)
+        if _fleet_file_exists(path=heartbeat_path)
+        else None
+    )
+    beat = _heartbeat_time(value=heartbeat[FLEET_FIELD_BEAT_AT]) if heartbeat is not None else None
+    if heartbeat is None or beat is None:
+        return _not_owned(reason=OWNERSHIP_NO_HEARTBEAT)
+    clock = time.time() if now is None else now
+    if abs(clock - beat) > FLEET_HEARTBEAT_STALE_SECONDS:
+        return _not_owned(reason=OWNERSHIP_STALE)
+    if heartbeat[FLEET_FIELD_KEEPER_ID] != keeper_id:
+        return _not_owned(reason=OWNERSHIP_OTHER_KEEPER)
+    return FleetOwnership(owned=True, reason=OWNERSHIP_OWNED)
+
+
+def fleet_ownership(
+    *, host_root: Optional[Path], session: str, project_dir: Optional[Path], now: Optional[float] = None
+) -> FleetOwnership:
+    """Whether the live keeper's record names `session` for `project_dir` (#104 design D2): ten checks in order, the
+    first that fails its reason. Never raises: a read, parse, resolve or compare that fails fails its check."""
+    if host_root is None:
+        return _not_owned(reason=OWNERSHIP_NO_HOST_ROOT)
+    if project_dir is None:
+        return _not_owned(reason=OWNERSHIP_NO_PROJECT)
+    try:
+        record_path = fleet_record_path(host_root=host_root, session=session)
+    except FleetSessionIdError:
+        return _not_owned(reason=OWNERSHIP_NO_SESSION)
+    if not _fleet_file_exists(path=record_path):
+        return _not_owned(reason=OWNERSHIP_NO_RECORD)
+    record = _fleet_fields(path=record_path, names=FLEET_RECORD_FIELDS)
+    if record is None:
+        return _not_owned(reason=OWNERSHIP_MALFORMED)
+    if record[FLEET_FIELD_SESSION_ID] != session:
+        return _not_owned(reason=OWNERSHIP_OTHER_SESSION)
+    if not _fleet_project_matches(project=record[FLEET_FIELD_PROJECT], project_dir=project_dir):
+        return _not_owned(reason=OWNERSHIP_OTHER_PROJECT)
+    return _heartbeat_ownership(host_root=host_root, keeper_id=record[FLEET_FIELD_KEEPER_ID], now=now)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1294,7 +1619,9 @@ REGISTRY_HEARTBEAT = "last_heartbeat"
 REGISTRY_STATE_DIR = "state_dir"
 REGISTRY_RUN_ID = "run_id"
 HEARTBEAT_FORMAT = "%Y-%m-%dT%H:%M:%SZ"  # utc_stamp's format, read as UTC
-#: `Phase: PARKED` is #104's value, read here ahead of it.
+#: `Phase: PARKED`, whole value, any case, as `phase_is_parked` reads it (#104 design D3): a run recording it holds
+#: no follow here (`_phase_is_parked`), while a Stop gate releases it only as a parked fleet leg its live keeper owns
+#: (`owned_parked_leg`).
 PARKED_PHASES = frozenset({"PARKED"})
 #: The longest a working run goes without writing is a queued PR's `wait-landed`, which the loop gate's brake
 #: bounds with "Not landed after 3 hours".
@@ -1306,6 +1633,8 @@ STATE_PHASE = "PHASE"
 STATE_AWAITING = "AWAITING_USER"
 STATE_MODE = "MODE"
 STATE_SESSION_ID = "SESSION_ID"
+#: What a parked fleet leg waits on, read only with `Phase: PARKED` (#104 design D3).
+STATE_PARKED_ON = "PARKED_ON"
 
 
 def _mtime(path: Path) -> Optional[float]:
@@ -1317,7 +1646,8 @@ def _mtime(path: Path) -> Optional[float]:
 
 
 def _heartbeat_time(value: object) -> Optional[float]:
-    """A registry `last_heartbeat` as seconds since the epoch, read as UTC; None when absent or unparseable."""
+    """A `HEARTBEAT_FORMAT` stamp — a registry `last_heartbeat`, a fleet heartbeat's `beat_at` — as seconds since
+    the epoch, read as UTC; None when absent or unparseable."""
     if not isinstance(value, str):
         return None
     try:
@@ -1333,7 +1663,7 @@ def _newest_within_window(signs: Iterable[Optional[float]], now: float) -> bool:
 
 
 def _phase_is_parked(fields: Dict[str, str]) -> bool:
-    return fields.get(STATE_PHASE, "").strip().upper() in PARKED_PHASES
+    return phase_is_parked(value=fields.get(STATE_PHASE, ""))
 
 
 def _fields_released(fields: Dict[str, str]) -> bool:
@@ -1378,15 +1708,17 @@ def _registry_entries(registry: Path) -> Dict[str, object]:
 
 def _registered_runs_holding(orch: Path, session: str, now: float) -> List[str]:
     """The run ids of the live, unparked runs of one registry, the entry of `session` and non-object entries
-    skipped. A run's state is in its declared `state_dir`, else `runs/<key[:8]>`; a run without resume_state.md
-    holds nothing. Live: the newest of `last_heartbeat` and both state files' mtimes is within the window."""
+    skipped. A run's state is in its declared `state_dir`, else `runs/<session_run_id>`; a run without
+    resume_state.md holds nothing. Live: the newest of `last_heartbeat` and both state files' mtimes is within the
+    window. A run is reported by its entry's `run_id`, else by `session_run_id` of its key."""
     held: List[str] = []
     for key, entry in _registry_entries(registry=orch / REGISTRY_FILENAME).items():
         if key == session or not isinstance(entry, dict):
             continue
         state_dir = entry.get(REGISTRY_STATE_DIR)
         declared = declared_run_dir(state_dir=state_dir) if isinstance(state_dir, str) else ""
-        run_dir = orch / declared if declared else orch / RUNS_DIRNAME / key[:8]
+        key_run_id = session_run_id(session=key)
+        run_dir = orch / declared if declared else orch / RUNS_DIRNAME / key_run_id
         resume = run_dir / RESUME_FILENAME
         workflow = run_dir / STATE_FILENAME
         if not resume.is_file():
@@ -1394,7 +1726,7 @@ def _registered_runs_holding(orch: Path, session: str, now: float) -> List[str]:
         signs = (_heartbeat_time(value=entry.get(REGISTRY_HEARTBEAT)), _mtime(path=resume), _mtime(path=workflow))
         if _newest_within_window(signs=signs, now=now) and not _run_is_parked(resume=resume, workflow=workflow):
             run_id = entry.get(REGISTRY_RUN_ID)
-            held.append(run_id.strip() if isinstance(run_id, str) and run_id.strip() else key[:8])
+            held.append(run_id.strip() if isinstance(run_id, str) and run_id.strip() else key_run_id)
     return held
 
 
@@ -1506,7 +1838,8 @@ def framework_follow_lines(
 
 
 def counter_path(base: Path, name: str, session: str) -> Path:
-    return base / ORCHESTRATOR_DIRNAME / ".stop-gate-counters" / f"{name}-{session[:8]}.count"
+    """`<name>-<session_run_id>.count` in the orchestrator's stop-gate counter directory."""
+    return base / ORCHESTRATOR_DIRNAME / ".stop-gate-counters" / f"{name}-{session_run_id(session=session)}.count"
 
 
 def counter_read(counter: Path) -> int:
@@ -2155,6 +2488,8 @@ class Context:
         environ: Optional[Dict[str, str]] = None,
         hooks_dir: Optional[Path] = None,
         cwd: Optional[Path] = None,
+        *,
+        host_root: Optional[Path] = None,
     ) -> None:
         self.payload = payload
         self.host = host
@@ -2168,6 +2503,9 @@ class Context:
         self._framework_root: Optional[Path] = None
         self._state_base: Optional[Path] = None
         self._resolved: Dict[str, Tuple[str, Optional[Path]]] = {}
+        #: the injected host root (#104 design D1); without one, `host_root` computes the default once
+        self._host_root: Optional[Path] = host_root
+        self._host_root_known = host_root is not None
 
     @property
     def session_id(self) -> str:
@@ -2222,7 +2560,7 @@ class Context:
             declared = list(self._candidates(with_git=False))[:-1]  # env and payload cwd only
             roots = declared or list(self._candidates(with_git=True))
             root = self._framework_root_of(directory=roots[0])
-            self._state_base = root / self.host.config_dir / AGENT_STATE_DIRNAME
+            self._state_base = agent_state_dir(directory=root, host=self.host)
         return self._state_base
 
     @property
@@ -2246,6 +2584,40 @@ class Context:
 
     def field(self, path: Optional[Path], name: str) -> str:
         return self.states.field(path, name)
+
+    @property
+    def host_root(self) -> Optional[Path]:
+        """The host root this context was given, else `host_root_or_none()`, computed once (#104 design D1)."""
+        if not self._host_root_known:
+            self._host_root = host_root_or_none()
+            self._host_root_known = True
+        return self._host_root
+
+    def release_of(self, state: Path) -> Optional[str]:
+        """`release_kind` of `state`'s Status, Phase, AWAITING_USER, MODE and PARKED_ON, with this session, this
+        project directory and this host root (#104 design D4)."""
+        return release_kind(
+            status=self.field(path=state, name=STATE_STATUS),
+            phase=self.field(path=state, name=STATE_PHASE),
+            awaiting=self.field(path=state, name=STATE_AWAITING),
+            mode=self.field(path=state, name=STATE_MODE),
+            parked_on=self.field(path=state, name=STATE_PARKED_ON),
+            session=self.session_id,
+            project_dir=self.project_dir,
+            host_root=self.host_root,
+        )
+
+    def owned_parked_leg(self, state: Path) -> bool:
+        """`owned_parked_leg` of `state`'s Phase, MODE and PARKED_ON, with the identity `release_of` passes (#104
+        design D4)."""
+        return owned_parked_leg(
+            phase=self.field(path=state, name=STATE_PHASE),
+            mode=self.field(path=state, name=STATE_MODE),
+            parked_on=self.field(path=state, name=STATE_PARKED_ON),
+            session=self.session_id,
+            project_dir=self.project_dir,
+            host_root=self.host_root,
+        )
 
     def log(self, hook: str, decision: str, detail: str) -> None:
         decision_log(self.state_base, hook, decision, detail)

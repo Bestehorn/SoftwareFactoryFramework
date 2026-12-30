@@ -97,7 +97,7 @@ That means every Stop gate has been INERT for this session. Fix it now, then kee
   3. Record these fields WITH THESE VALUES, unless you genuinely are mid-work on a tracked issue:
 
          SESSION_ID: {sid}
-         RUN_ID: {sid[:8]}
+         RUN_ID: {lib.session_run_id(session=sid)}
          MODE: unset
          Status: NOT_STARTED
          Phase: NOT_STARTED
@@ -491,15 +491,17 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             ),
         )
 
-    if lib.status_is_idle(status):
+    # One answer for every release, in `hooklib.release_kind`'s order (#104 design D4, D5); None falls through.
+    kind = ctx.release_of(state=state)
+    if kind == lib.RELEASE_IDLE:
         lib.counter_reset(counter)
         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} Status='{status}' is idle")
         return lib.allow()
-    if lib.is_substantive_escalation(awaiting):
+    if kind == lib.RELEASE_ESCALATION:
         lib.counter_reset(counter)
         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} AWAITING_USER='{awaiting}'")
         return lib.allow()
-    if lib.phase_is_terminal(phase) or lib.phase_is_terminal(status):
+    if kind == lib.RELEASE_TERMINAL:
         # The Phase decides when it is terminal (close-out pairs `Status: COMPLETED` with `Phase: ABANDONED`).
         recorded = (phase if lib.phase_is_terminal(phase) else status).strip().upper()
         if recorded in COMPLETION_VALUES and lib.mode_is_single_issue(mode) and _delivered_by_queue(ctx, issue):
@@ -510,8 +512,20 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         lib.counter_reset(counter)
         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} terminal Phase='{phase}' Status='{status}'")
         return lib.allow()
-    if lib.phase_is_handoff(phase) and lib.mode_is_single_issue(mode):
+    if kind == lib.RELEASE_HANDOFF:
         return checked_release(phase.strip().upper())
+    if kind == lib.RELEASE_PARKED:
+        # A parked fleet leg its live keeper owns: the keeper resumes it, so no wrapper verb is asked (AC-1.1).
+        lib.counter_reset(counter=counter)
+        ctx.log(
+            hook=HOOK,
+            decision="ALLOW",
+            detail=(
+                f"run={sid[:8]} Phase='{phase.strip().upper()}' "
+                f"PARKED_ON='{ctx.field(path=state, name=lib.STATE_PARKED_ON)}': its live keeper owns it"
+            ),
+        )
+        return lib.allow()
 
     # The run must have CLAIMED tracked work: every session is seeded and OWNED, so without this an ordinary
     # session that recorded a Status was told to finish "issue none".

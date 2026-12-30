@@ -12,13 +12,14 @@ gate SCRIPT and asserted its exit code, this port calls that gate's `run(ctx)` d
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 import pytest
 
@@ -100,12 +101,19 @@ class Arena:
     def payload(self) -> str:
         return json.dumps({"session_id": SID, "cwd": self.root.as_posix(), "hook_event_name": "Stop"})
 
-    def ctx(self, payload: Optional[str] = None, environ: Optional[Dict[str, str]] = None) -> lib.Context:
+    def ctx(
+        self,
+        payload: Optional[str] = None,
+        environ: Optional[Dict[str, str]] = None,
+        *,
+        host_root: Optional[Path] = None,
+    ) -> lib.Context:
         return lib.Context(
-            lib.Payload.parse(self.payload() if payload is None else payload),
+            payload=lib.Payload.parse(text=self.payload() if payload is None else payload),
             environ={} if environ is None else environ,
             hooks_dir=HOOKS_DIR,
             cwd=self.root,
+            host_root=host_root,
         )
 
     def loop(self, payload: Optional[str] = None) -> lib.Decision:
@@ -342,6 +350,348 @@ def test_spec_wave_header_1_1_does_not_cover_task_1_10_blocks(arena: Arena) -> N
     (arena.spec_dir() / "tasks.md").write_text("- [x] 1.10 IMPL: tenth\n", encoding="utf-8")
     (green / "wave-1.txt").write_text("# tasks: 1.1\n7 passed in 1.3s\n", encoding="utf-8")
     assert arena.spec().exit_code == 2
+
+
+# =========================================================================================================
+# A PARKED FLEET LEG its live keeper owns (#104 design D4, D5) — both gates, called directly
+# =========================================================================================================
+# The fleet arena of design § Testing Strategy: a registered run whose resume_state.md records a parked fleet leg,
+# its contract acknowledgement, and a host root under `tmp_path` holding a live keeper heartbeat and this session's
+# ownership record for this project. Every row passes that host root to the context, except the unresolvable-root
+# rows, which pass none and make `Path.home` raise, so no row reads or writes the real home directory. Each row first
+# pins, through `hooklib.fleet_ownership`, that its arena is owned or fails for exactly the cause it names.
+
+FLEET_ISSUE = "104"
+FLEET_MODE_VALUE = "SINGLE_ISSUE_FLEET"
+PHASE_PARKED = "PARKED"
+PHASE_QUEUED = "QUEUED"
+PHASE_IMPLEMENT = "IMPLEMENT"
+PARKED_ON_CI = "ci 123"
+#: AC-2.1's field causes: two MODE values that are not the fleet mode, and two PARKED_ON values that are placeholders.
+SINGLE_ISSUE_MODE_VALUE = "SINGLE_ISSUE"
+SINGLE_ISSUE_574_MODE_VALUE = "SINGLE_ISSUE_574"
+PARKED_ON_NONE = "none"
+PARKED_ON_CI_PLACEHOLDER = "ci <run>"
+SPEC_VALUE = ".claude/specs/demo"
+KEEPER_ID = "keeper-7f3a"
+OTHER_KEEPER_ID = "keeper-0c41"
+OTHER_SID = "ffff9999-1111-2222-3333-444455556666"
+HOST_ROOT_DIRNAME = "host-root"
+OTHER_PROJECT_DIRNAME = "other-project"
+NOT_JSON = "{not json"
+#: A minute past the staleness bound, so the beat is stale however long the row takes.
+STALE_AGE_SECONDS = lib.FLEET_HEARTBEAT_STALE_SECONDS + 60
+#: The brake's refusal of an unfinished run (`gate_issue_loop._brake_message`).
+BRAKE_REFUSAL = "records itself as UNFINISHED"
+#: The issue-loop gate's entry for a release it could not verify through the wrapper (`checked_release`,
+#: `checked_landing`): the arena has no wrapper, so any `check-handoff` or `check-landed` attempt logs it.
+NO_VERDICT = "NO_VERDICT"
+#: The decision log (`hooklib.decision_log`): one file per day under the orchestrator state, tab-separated columns.
+DECISION_LOG_DIRNAME = ".hook-decisions"
+DECISION_LOG_GLOB = "*.log"
+DECISION_LOG_SEPARATOR = "\t"
+DECISION_LOG_HOOK_COLUMN = 1
+DECISION_LOG_DECISION_COLUMN = 2
+#: The spec-stop shapes of AC-1.3: the workflow state at IMPLEMENT with no tasks.md, and no workflow state at all.
+SPEC_IMPLEMENT_WITHOUT_TASKS = "implement-without-tasks"
+SPEC_WITHOUT_WORKFLOW_STATE = "without-workflow-state"
+SPEC_SHAPES = (SPEC_IMPLEMENT_WITHOUT_TASKS, SPEC_WITHOUT_WORKFLOW_STATE)
+
+
+def _write_file(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=text, encoding="utf-8")
+
+
+def _stale_beat_at() -> str:
+    """A beat STALE_AGE_SECONDS before now, in `HEARTBEAT_FORMAT`."""
+    beat = dt.datetime.now(tz=dt.timezone.utc) - dt.timedelta(seconds=STALE_AGE_SECONDS)
+    return beat.strftime(lib.HEARTBEAT_FORMAT)
+
+
+def _home_unresolvable() -> Path:
+    """A replacement of `Path.home` raising RuntimeError, as `Path.home` does when no home can be resolved."""
+    raise RuntimeError("no home directory under test")
+
+
+class FleetArena(Arena):
+    """Arena's project tree, plus the fleet arena of design § Testing Strategy: a registered run whose
+    resume_state.md records `Status: IN_PROGRESS`, `AWAITING_USER: none`, `CURRENT_ISSUE: 104`, and the MODE, Phase
+    and PARKED_ON given (`SINGLE_ISSUE_FLEET`, PARKED and `ci 123` by default), its contract acknowledgement, and
+    under `host_root` a live heartbeat of KEEPER_ID and SID's ownership record for the project directory as
+    `Context.project_dir` reads it. The fleet files are seeded through the hooklib path functions."""
+
+    def __init__(self, root: Path, host_root: Path) -> None:
+        super().__init__(root=root)
+        self.host_root = host_root
+        #: the payload's cwd, `environ` being empty: the directory the gates compare the record's `project` with
+        self.project = self.ctx().project_dir
+        self.other_project = root.parent / OTHER_PROJECT_DIRNAME
+        self.other_project.mkdir(parents=True, exist_ok=True)
+        self.record = lib.fleet_record_path(host_root=host_root, session=SID)
+        self.heartbeat = lib.fleet_heartbeat_path(host_root=host_root)
+
+    def seed_leg(self, phase: str = PHASE_PARKED, mode: str = FLEET_MODE_VALUE, parked_on: str = PARKED_ON_CI) -> None:
+        """The registered run at `phase`, in `mode`, parked on `parked_on`, its contract acknowledged."""
+        self.register(state_dir=f"runs/{RUN8}/")
+        _write_file(
+            path=self.orch / "runs" / RUN8 / lib.RESUME_FILENAME,
+            text=(
+                "# Resume state\n"
+                f"SESSION_ID: {SID}\n"
+                f"RUN_ID: {RUN8}\n"
+                "Status: IN_PROGRESS\n"
+                "AWAITING_USER: none\n"
+                f"CURRENT_ISSUE: {FLEET_ISSUE}\n"
+                f"MODE: {mode}\n"
+                f"Phase: {phase}\n"
+                f"PARKED_ON: {parked_on}\n"
+            ),
+        )
+        self.ack(run=RUN8)
+
+    def seed_spec(self, shape: str) -> None:
+        """The spec-stop shape: a workflow state at IMPLEMENT naming a spec directory with no tasks.md, or none."""
+        if shape == SPEC_IMPLEMENT_WITHOUT_TASKS:
+            self.seed_workflow(run=RUN8, phase=PHASE_IMPLEMENT, spec=SPEC_VALUE)
+            self.spec_dir().mkdir(parents=True)
+
+    def record_fields(self, session: str = SID) -> Dict[str, str]:
+        return {
+            lib.FLEET_FIELD_SESSION_ID: session,
+            lib.FLEET_FIELD_PROJECT: str(self.project),
+            lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+        }
+
+    def write_record(self, changes: Optional[Dict[str, str]] = None) -> None:
+        fields = self.record_fields()
+        fields.update(changes or {})
+        _write_file(path=self.record, text=json.dumps(obj=fields))
+
+    def write_record_text(self, text: str) -> None:
+        _write_file(path=self.record, text=text)
+
+    def remove_record(self) -> None:
+        self.record.unlink()
+
+    def move_record_to(self, session: str) -> None:
+        """No record for SID while `session`'s valid record exists (design D2: a foreign session is check 4)."""
+        self.remove_record()
+        _write_file(
+            path=lib.fleet_record_path(host_root=self.host_root, session=session),
+            text=json.dumps(obj=self.record_fields(session=session)),
+        )
+
+    def write_heartbeat(self, changes: Optional[Dict[str, str]] = None) -> None:
+        fields = {lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID, lib.FLEET_FIELD_BEAT_AT: lib.utc_stamp()}
+        fields.update(changes or {})
+        _write_file(path=self.heartbeat, text=json.dumps(obj=fields))
+
+    def remove_heartbeat(self) -> None:
+        self.heartbeat.unlink()
+
+    def seed_host(self) -> None:
+        """A live heartbeat and SID's valid ownership record."""
+        self.write_heartbeat()
+        self.write_record()
+
+    def ownership_reason(self) -> str:
+        """`fleet_ownership`'s reason for this arena's host root, session and project."""
+        return lib.fleet_ownership(host_root=self.host_root, session=SID, project_dir=self.project).reason
+
+    def loop_on_host(self) -> lib.Decision:
+        """The issue-loop gate with this arena's host root injected."""
+        return gate_issue_loop.run(ctx=self.ctx(host_root=self.host_root))
+
+    def spec_on_host(self) -> lib.Decision:
+        """The spec-stop gate with this arena's host root injected."""
+        return gate_spec_stop.run(ctx=self.ctx(host_root=self.host_root))
+
+    def loop_decisions(self) -> List[str]:
+        """The decision column of every decision-log line the issue-loop gate wrote."""
+        decisions: List[str] = []
+        for log in sorted((self.orch / DECISION_LOG_DIRNAME).glob(pattern=DECISION_LOG_GLOB)):
+            for line in log.read_text(encoding="utf-8").splitlines():
+                cells = line.split(sep=DECISION_LOG_SEPARATOR)
+                if (
+                    len(cells) > DECISION_LOG_DECISION_COLUMN
+                    and cells[DECISION_LOG_HOOK_COLUMN] == gate_issue_loop.HOOK
+                ):
+                    decisions.append(cells[DECISION_LOG_DECISION_COLUMN])
+        return decisions
+
+
+#: The not-owned causes of design D2, each keyed by the reason `fleet_ownership` answers for it: one edit of the
+#: fleet arena's host root. `no record` is SID's record absent while another session's valid record exists.
+NOT_OWNED_CAUSES: Dict[str, Callable[[FleetArena], None]] = {
+    lib.OWNERSHIP_MALFORMED: lambda fleet: fleet.write_record_text(text=NOT_JSON),
+    lib.OWNERSHIP_OTHER_SESSION: lambda fleet: fleet.write_record(changes={lib.FLEET_FIELD_SESSION_ID: OTHER_SID}),
+    lib.OWNERSHIP_OTHER_PROJECT: lambda fleet: fleet.write_record(
+        changes={lib.FLEET_FIELD_PROJECT: str(fleet.other_project)}
+    ),
+    lib.OWNERSHIP_NO_HEARTBEAT: lambda fleet: fleet.remove_heartbeat(),
+    lib.OWNERSHIP_STALE: lambda fleet: fleet.write_heartbeat(changes={lib.FLEET_FIELD_BEAT_AT: _stale_beat_at()}),
+    lib.OWNERSHIP_OTHER_KEEPER: lambda fleet: fleet.write_heartbeat(
+        changes={lib.FLEET_FIELD_KEEPER_ID: OTHER_KEEPER_ID}
+    ),
+    lib.OWNERSHIP_NO_RECORD: lambda fleet: fleet.move_record_to(session=OTHER_SID),
+}
+#: AC-2.1's field causes, keyed by row id: the leg's MODE and PARKED_ON, one of them replaced by a MODE that is not the
+#: fleet mode or a PARKED_ON that is a placeholder. The host root stays valid, so `fleet_ownership` answers owned.
+FIELD_CAUSES: Dict[str, Tuple[str, str]] = {
+    "single-issue-mode": (SINGLE_ISSUE_MODE_VALUE, PARKED_ON_CI),
+    "single-issue-574-mode": (SINGLE_ISSUE_574_MODE_VALUE, PARKED_ON_CI),
+    "parked-on-none": (FLEET_MODE_VALUE, PARKED_ON_NONE),
+    "parked-on-ci-placeholder": (FLEET_MODE_VALUE, PARKED_ON_CI_PLACEHOLDER),
+}
+
+
+@pytest.fixture
+def fleet(tmp_path: Path) -> FleetArena:
+    return FleetArena(root=tmp_path / "arena", host_root=tmp_path / HOST_ROOT_DIRNAME)
+
+
+def _seed_not_owned(fleet: FleetArena, cause: str) -> None:
+    """The fleet arena with its host root edited for `cause`, pinned to fail ownership for exactly that reason."""
+    fleet.seed_host()
+    NOT_OWNED_CAUSES[cause](fleet)
+    assert fleet.ownership_reason() == cause, "the arena fails ownership for the cause the row names"
+
+
+def test_loop_fleet_owned_parked_leg_allows(fleet: FleetArena) -> None:
+    """AC-1.1: a parked fleet leg its live keeper owns -> allow, with no stderr and no NO_VERDICT line in the
+    decision log (the PARKED release calls no wrapper verb)"""
+    fleet.seed_leg()
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    decision = fleet.loop_on_host()
+    assert decision.exit_code == 0, decision.stderr
+    assert decision.stderr == ""
+    decisions = fleet.loop_decisions()
+    assert decisions, "the gate logged its decision"
+    assert NO_VERDICT not in decisions, decisions
+
+
+def test_loop_fleet_parked_leg_without_record_blocks(fleet: FleetArena) -> None:
+    """AC-1.1: the owned parked leg's record-less twin -> BLOCK with the brake's refusal"""
+    fleet.seed_leg()
+    fleet.seed_host()
+    fleet.remove_record()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_NO_RECORD
+    decision = fleet.loop_on_host()
+    assert decision.exit_code == 2
+    assert BRAKE_REFUSAL in decision.stderr, decision.stderr
+
+
+@pytest.mark.parametrize(argnames="cause", argvalues=list(NOT_OWNED_CAUSES))
+def test_loop_fleet_not_owned_parked_leg_blocks(fleet: FleetArena, cause: str) -> None:
+    """AC-2.1: a parked fleet leg no live keeper owns, one cause per row -> BLOCK with the brake's refusal"""
+    fleet.seed_leg()
+    _seed_not_owned(fleet=fleet, cause=cause)
+    decision = fleet.loop_on_host()
+    assert decision.exit_code == 2
+    assert BRAKE_REFUSAL in decision.stderr, decision.stderr
+
+
+@pytest.mark.parametrize(argnames=("mode", "parked_on"), argvalues=list(FIELD_CAUSES.values()), ids=list(FIELD_CAUSES))
+def test_loop_fleet_parked_leg_outside_the_fleet_rule_blocks(fleet: FleetArena, mode: str, parked_on: str) -> None:
+    """AC-2.1: a parked leg whose MODE is not the fleet mode or whose PARKED_ON is a placeholder, one cause per row,
+    under a valid record and a live keeper -> BLOCK with the brake's refusal (the owned leg's row is the control)"""
+    fleet.seed_leg(mode=mode, parked_on=parked_on)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's record is valid"
+    decision = fleet.loop_on_host()
+    assert decision.exit_code == 2
+    assert BRAKE_REFUSAL in decision.stderr, decision.stderr
+
+
+def test_loop_fleet_queued_with_valid_record_blocks(fleet: FleetArena) -> None:
+    """UB-4: `Phase: QUEUED` in the fleet mode, under a valid record and a live keeper -> BLOCK (QUEUED stays a
+    non-release)"""
+    fleet.seed_leg(phase=PHASE_QUEUED)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's record is valid"
+    decision = fleet.loop_on_host()
+    assert decision.exit_code == 2
+    assert BRAKE_REFUSAL in decision.stderr, decision.stderr
+
+
+def test_loop_fleet_unresolvable_host_root_blocks(fleet: FleetArena, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.1: no host root given and `Path.home` raising -> the context has no host root, and the parked leg the
+    seeded root would own -> BLOCK with the brake's refusal"""
+    fleet.seed_leg()
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the seeded root would own the leg"
+    monkeypatch.setattr(target=Path, name="home", value=staticmethod(_home_unresolvable))
+    ctx = fleet.ctx()
+    decision = gate_issue_loop.run(ctx=ctx)
+    assert ctx.host_root is None
+    assert decision.exit_code == 2
+    assert BRAKE_REFUSAL in decision.stderr, decision.stderr
+
+
+@pytest.mark.parametrize(argnames="shape", argvalues=SPEC_SHAPES)
+def test_spec_fleet_owned_parked_leg_allows(fleet: FleetArena, shape: str) -> None:
+    """AC-1.3: a parked fleet leg its live keeper owns, at `Phase: IMPLEMENT` with no tasks.md and with no
+    workflow state at all -> allow"""
+    fleet.seed_leg()
+    fleet.seed_spec(shape=shape)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    decision = fleet.spec_on_host()
+    assert decision.exit_code == 0, decision.stderr
+
+
+@pytest.mark.parametrize(argnames="shape", argvalues=SPEC_SHAPES)
+def test_spec_fleet_parked_leg_without_record_blocks(fleet: FleetArena, shape: str) -> None:
+    """AC-1.3: the owned parked leg's record-less twin, in each shape -> BLOCK"""
+    fleet.seed_leg()
+    fleet.seed_spec(shape=shape)
+    fleet.seed_host()
+    fleet.remove_record()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_NO_RECORD
+    assert fleet.spec_on_host().exit_code == 2
+
+
+@pytest.mark.parametrize(argnames="cause", argvalues=list(NOT_OWNED_CAUSES))
+@pytest.mark.parametrize(argnames="shape", argvalues=SPEC_SHAPES)
+def test_spec_fleet_not_owned_parked_leg_blocks(fleet: FleetArena, shape: str, cause: str) -> None:
+    """AC-2.1: a parked fleet leg no live keeper owns, one cause per row, in each shape -> BLOCK"""
+    fleet.seed_leg()
+    fleet.seed_spec(shape=shape)
+    _seed_not_owned(fleet=fleet, cause=cause)
+    assert fleet.spec_on_host().exit_code == 2
+
+
+@pytest.mark.parametrize(argnames=("mode", "parked_on"), argvalues=list(FIELD_CAUSES.values()), ids=list(FIELD_CAUSES))
+@pytest.mark.parametrize(argnames="shape", argvalues=SPEC_SHAPES)
+def test_spec_fleet_parked_leg_outside_the_fleet_rule_blocks(
+    fleet: FleetArena, shape: str, mode: str, parked_on: str
+) -> None:
+    """AC-2.1: a parked leg whose MODE is not the fleet mode or whose PARKED_ON is a placeholder, one cause per row,
+    in each shape, under a valid record and a live keeper -> BLOCK (the owned leg's row is the control)"""
+    fleet.seed_leg(mode=mode, parked_on=parked_on)
+    fleet.seed_spec(shape=shape)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's record is valid"
+    assert fleet.spec_on_host().exit_code == 2
+
+
+@pytest.mark.parametrize(argnames="shape", argvalues=SPEC_SHAPES)
+def test_spec_fleet_unresolvable_host_root_blocks(
+    fleet: FleetArena, shape: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.1: no host root given and `Path.home` raising -> the context has no host root, and the parked leg the
+    seeded root would own, in each shape -> BLOCK"""
+    fleet.seed_leg()
+    fleet.seed_spec(shape=shape)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the seeded root would own the leg"
+    monkeypatch.setattr(target=Path, name="home", value=staticmethod(_home_unresolvable))
+    ctx = fleet.ctx()
+    decision = gate_spec_stop.run(ctx=ctx)
+    assert ctx.host_root is None
+    assert decision.exit_code == 2
 
 
 # =========================================================================================================

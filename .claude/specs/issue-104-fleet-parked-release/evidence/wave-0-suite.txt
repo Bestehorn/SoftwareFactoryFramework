@@ -1,0 +1,85 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npx vitest run --config vitest.config.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts pid 8528 since 2026-12-30T16:47:16Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck:server pid 13664 since 2026-12-30T16:57:45Z; slot 1: npm run typecheck pid 26368 since 2026-12-30T16:38:03Z); waiting for one [run_tests src/hooks/tests]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1467 items
+
+src\hooks\tests\test_bypass_spellings.py ............................... [  2%]
+..................................                                       [  4%]
+src\hooks\tests\test_crlf_hygiene.py ..................                  [  5%]
+src\hooks\tests\test_delivery_gates.py ................................. [  7%]
+........................................................................ [ 12%]
+................F....                                                    [ 14%]
+src\hooks\tests\test_dispatcher.py ................................      [ 16%]
+src\hooks\tests\test_framework_follow.py ............................... [ 18%]
+........................................................................ [ 23%]
+.......                                                                  [ 23%]
+src\hooks\tests\test_framework_follow_e2e.py .....                       [ 24%]
+src\hooks\tests\test_framework_root.py ................................. [ 26%]
+...........                                                              [ 27%]
+src\hooks\tests\test_framework_update_line.py .......................... [ 29%]
+............                                                             [ 29%]
+src\hooks\tests\test_gate_filing.py .................................... [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+...............................                                          [ 44%]
+src\hooks\tests\test_gate_no_env_vars.py ............................... [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+....................................                                     [ 73%]
+src\hooks\tests\test_gate_overblock.py ................................. [ 75%]
+....                                                                     [ 75%]
+src\hooks\tests\test_hook_interpreter.py ......                          [ 76%]
+src\hooks\tests\test_hook_state_lib.py ................................. [ 78%]
+.....................                                                    [ 79%]
+src\hooks\tests\test_no_idle_wait.py ................                    [ 81%]
+src\hooks\tests\test_no_sleep.py ....................................... [ 83%]
+..                                                                       [ 83%]
+src\hooks\tests\test_red_for_right_reason.py ........................    [ 85%]
+src\hooks\tests\test_reinject.py ..................................      [ 87%]
+src\hooks\tests\test_reinject_resume.py ..                               [ 87%]
+src\hooks\tests\test_round3.py ...........                               [ 88%]
+src\hooks\tests\test_scoped_temp.py ..........                           [ 89%]
+src\hooks\tests\test_session_verdict.py ................................ [ 91%]
+.............................................                            [ 94%]
+src\hooks\tests\test_stop_gates.py ...............................       [ 96%]
+src\hooks\tests\test_tdd_gate.py ......................................  [ 99%]
+src\hooks\tests\test_unpinned_fixes.py ..........                        [100%]
+
+================================== FAILURES ===================================
+____________ test_the_resume_request_directory_comes_from_hooklib _____________
+src\hooks\tests\test_delivery_gates.py:795: in test_the_resume_request_directory_comes_from_hooklib
+    assert found == (True, False, marker), (
+E   AssertionError: (a request under the marker, a request under today's directory, supervisor.requests_dir) should be (True, False, D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36931\test_the_resume_request_direct0\marker-resume-requests); found (False, True, WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36931/test_the_resume_request_direct0/arena/.claude/agent-state/issue-work-orchestrator/.resume-requests'))
+E   assert (False, True,...me-requests')) == (True, False,...me-requests'))
+E     
+E     At index 0 diff: False != True
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_resume_request_directory_comes_from_hooklib
+================= 1 failed, 1466 passed in 1038.29s (0:17:18) =================
+exit=1
