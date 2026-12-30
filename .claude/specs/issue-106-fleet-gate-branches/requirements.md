@@ -34,7 +34,7 @@ keeper's stop file for the session exists, refuses every shell and write call ex
 work and park on `drain`. A session that is not a live fleet leg sees no difference. Nothing this change ships writes
 the heartbeat, an ownership record or a stop file; the keeper does (K1 #107, K2 #110, K6 #117). The issue-loop gate
 reads the ownership record of a run in the fleet mode to choose its texts, so #104's UB-9 now holds for runs outside
-the fleet mode (UB-4).
+the fleet mode (UB-4), and #104's UB-1 and AC-2.3 for every session that is not a live fleet leg.
 
 ## Glossary
 
@@ -52,11 +52,11 @@ the fleet mode (UB-4).
   `MultiEdit`, `NotebookEdit`, `fs_write`, `write`. These are the tool sets today's PreToolUse gates declare.
 - **State-file write** — a call of `Write`, `Edit`, `MultiEdit`, `fs_write` or `write` whose target (`file_path`, else
   `path`), resolved against the project directory, is the state file.
-- **Drain command** — a shell-tool command that holds no backslash, backtick or `$(`; whose text, read with shell
-  quoting, holds no unquoted `<`, `>`, `(`, `)` or `#` and no unterminated quote; and each of whose simple commands
-  (separated by unquoted `;`, `&`, `|` or a line break) is `git add …`, `git commit …`, or `git push <remote> <B>` or
-  `git push <remote> HEAD:<B>` with only `-u` or `--set-upstream` as options, where `<B>` is the run's recorded
-  `BRANCH` and is no placeholder; each may carry `-C <dir>` after `git`.
+- **Drain command** — a shell-tool command that holds no backslash, backtick or `$`; whose text, read with shell
+  quoting, holds no unquoted `<`, `>`, `(`, `)`, `#`, `{`, `}`, `*`, `?` or `[` and no unterminated quote; and each of
+  whose simple commands (separated by unquoted `;`, `&`, `|` or a line break) is `git add …`, `git commit …`, or
+  `git push <remote> <B>` or `git push <remote> HEAD:<B>` with only `-u` or `--set-upstream` as options, where `<B>` is
+  the run's recorded `BRANCH` and is no placeholder; each may carry one or more `-C <dir>` after `git`.
 
 ## Requirements
 
@@ -70,12 +70,12 @@ arms no watchdog of its own.
   notice from the leg.
 - **AC-1.2** WHILE the session is a live fleet leg whose run fields hold the fleet mode, no text with which the
   issue-loop gate refuses or allows a stop SHALL contain a desktop instruction.
-- **AC-1.3** WHEN the session-start gate or the issue-loop gate gives a live fleet leg the continuous-work contract,
-  THE contract SHALL tell the leg to park at a wait it does not hold in the session, and SHALL tell it to arm no
-  watchdog.
-- **AC-1.4** WHEN the issue-loop gate refuses a live fleet leg in the fleet mode at `Phase: QUEUED`, or because
-  `check-handoff` refuses its hand-off, THE refusal SHALL tell the leg to park on the PR's landing with
-  `PARKED_ON: landing #<PR>`, naming the PR's number when the run records one.
+- **AC-1.3** WHEN the session-start gate gives a live fleet leg, or the issue-loop gate gives a live fleet leg in the
+  fleet mode, the continuous-work contract, THE contract SHALL tell the leg to park at a wait it does not hold in the
+  session, and SHALL tell it to arm no watchdog.
+- **AC-1.4** WHEN the issue-loop gate's brake refuses a live fleet leg in the fleet mode at `Phase: QUEUED`, or the gate
+  refuses its hand-off because `check-handoff` refuses it, THE refusal SHALL tell the leg to park on the PR's landing
+  with `PARKED_ON: landing #<PR>`, naming the PR's number when the run records one.
 - **AC-1.5** WHEN the issue-loop gate's brake refuses a live fleet leg in the fleet mode, THE refusal SHALL list
   `Phase: PARKED` with a `PARKED_ON:` value among its ways out.
 
@@ -95,14 +95,14 @@ As the fleet keeper, I want a leg I asked to stop to save its work and park, so 
 
 - **AC-3.1** WHILE the session's stop file exists and the session is a live fleet leg, THE fleet stop gate SHALL
   refuse every shell-tool and write-tool call that is neither a state-file write nor a drain command, with a reason
-  that contains `park now`, names the stop file and the state file, and tells the leg to append `Phase: PARKED` and
-  `PARKED_ON: drain` and end the turn with the SESSION verdict.
+  that contains `park now`, names the stop file and, when the gates name one, the state file, and tells the leg to
+  append `Phase: PARKED` and `PARKED_ON: drain` and end the turn with the SESSION verdict.
 - **AC-3.2** WHILE the stop file exists and the session is a live fleet leg, THE gate SHALL allow a state-file write
   and a drain command.
 - **AC-3.3** IF a shell command differs from a drain command by one added simple command, a backslash, a backtick, a
-  `$(`, an unquoted `<`, `>`, `(`, `)` or `#`, an unterminated quote, an option on `git` other than `-C`, a push option
-  other than `-u` or `--set-upstream`, or a push refspec other than `<B>` and `HEAD:<B>`, THEN the gate SHALL refuse it
-  as AC-3.1 says.
+  `$`, an unquoted `<`, `>`, `(`, `)`, `#`, `{`, `}`, `*`, `?` or `[`, an unterminated quote, an option on `git` other
+  than `-C`, a push option other than `-u` or `--set-upstream`, or a push refspec other than `<B>` and `HEAD:<B>`, THEN
+  the gate SHALL refuse it as AC-3.1 says.
 - **AC-3.4** IF the session id is empty, the host root cannot be resolved, the stop file is absent, is not a file or
   cannot be read, or the session is not a live fleet leg, THEN the gate SHALL allow the call with no output.
 
@@ -137,8 +137,8 @@ and a test arena are untouched by the fleet.
 - **UB-2** `hooklib.framework_follow_lines`, `hooklib.framework_follow_verdict` and the printed sanctioned move SHALL
   CONTINUE TO be today's for every session that is not a live fleet leg; their text stays #92's.
 - **UB-3** `gate_claim` SHALL CONTINUE TO decide as today, so claim-check exits 0 for a leg that claims its own issue.
-- **UB-4** No Stop gate SHALL read under the host root for a run whose MODE is not the fleet mode, and
-  `hooklib.owned_parked_leg` SHALL CONTINUE TO consult ownership only when its three field tests hold.
+- **UB-4** No Stop gate (#104's Glossary) SHALL read under the host root for a run whose MODE is not the fleet mode,
+  and `hooklib.owned_parked_leg` SHALL CONTINUE TO consult ownership only when its three field tests hold.
 - **UB-5** Nothing this change ships SHALL write under the host root.
 - **UB-6** `hooks.registration_block()` and `templates/framework-entries/settings.json.template` SHALL CONTINUE TO be
   today's: the new gate judges no tool beyond those today's PreToolUse gates declare.
@@ -151,8 +151,10 @@ and a test arena are untouched by the fleet.
 
 - K6 #117's stop-park-resume scenario in F6 #103's e2e job and X3 #119's stop bound are those issues' checks; this
   change's end-to-end check is the dispatcher-level suite in CI's `verify` job.
-- Read-only and agent tools (Read, Grep, Glob, Task, WebFetch) reach no PreToolUse gate under the derived matcher, so
-  the stop gate does not refuse them; a leg-only registration that routes every tool is K1 #107's fleet settings.
+- Tools outside today's PreToolUse matcher — Read, Grep, Glob, Task, WebFetch, MCP tools, and PowerShell, on by default
+  on Windows for claude.ai and Console accounts — are not refused, which narrows the issue's AC-3; refusing them needs a
+  registration only legs load, which no open issue's criteria hold: a findings-ledger row and a comment on K2 #110,
+  which writes the fleet settings template.
 - Which waits a leg holds in the session and which it parks at (X1 kept the PR CI wait in-session) is G2 #108's
   `/work-issue` Fleet leg section, which the texts name.
 - A release that must reach live legs cannot use the revision notice (AC-1.1); the keeper's drain is that channel
