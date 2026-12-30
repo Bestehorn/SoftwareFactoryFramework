@@ -147,3 +147,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | framework root record | a root ending ::$INDEX_ALLOCATION is a directory to Python, not to Git Bash [ -d ] | #182 security iteration-03, DL-021 | each reader starts the gates or refuses; none fails open | open |
 | 2026-12-29 | run_checks tests workers | tests_argv (CI-aware worker count) has no caller; the tests row runs pytest_argv's --workers auto locally too | #182 verifier-report.md F7 | pre-existing; which is right is a design call | open |
 | 2026-12-29 | memory_compile rule incidents | extract-rule-incidents writes into the target's rule a pointer relative to the root's archive | #182 rework 3; design D7, D8 | follows D7/D8; no failure seen | open |
+| 2026-12-30 | src/hooks/supervisor.py | reads resume requests under the project dir; gate_stop_failure writes them under state_base (#182) | #104 design.md Residuals | kept (UB-11), no measured miss | open |
