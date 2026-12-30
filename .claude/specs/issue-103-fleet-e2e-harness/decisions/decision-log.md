@@ -55,3 +55,11 @@
 **Alternatives considered:** a fourth review iteration for the C items — rejected, none is material and scope is frozen.
 **Evidence:** review/review-latest.md (iteration 03).
 **Artifacts touched:** review/review-latest.md
+
+## DL-008 — 2026-12-30T20:10:00Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** Approve tasks.md after tasks iteration 01 (spec-review and test-architect READY, 0 A, 0 B); their C and D items are applied by restatement without a second iteration.
+**Driver:** review/spec-review/tasks-iteration-01.md and review/test-architect/tasks-iteration-01.md, both `Verdict: READY`, all 33 coverage rows COVERED.
+**Alternatives considered:** a second tasks iteration — rejected, no finding is material.
+**Evidence:** the two lane files named above.
+**Artifacts touched:** tasks.md (by spec-author)
