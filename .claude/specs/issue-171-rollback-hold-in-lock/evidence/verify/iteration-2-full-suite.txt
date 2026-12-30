@@ -1,0 +1,20 @@
+# Iteration 2, step 1: whole-suite verdict for the head under test
+$ git rev-parse HEAD   (worktree .claude/worktrees/issue-171)
+ace7e192516d68e18eac994fc88cd183ba815c2e
+$ git status --porcelain --untracked-files=no
+(empty)
+$ python scripts/github_wrapper.py ci runs --sha ace7e192516d68e18eac994fc88cd183ba815c2e   (from the worktree)
+ERROR: Missing credentials file: credentials\github-pat.txt. Create it and paste your GitHub PAT (one line).
+exit=2
+$ python scripts/github_wrapper.py ci runs --sha ace7e192516d68e18eac994fc88cd183ba815c2e   (from the main checkout, which holds credentials/)
+{
+  "runs": [],
+  "cut": null
+}
+exit=0
+$ git ls-remote --heads origin issue-171-rollback-hold-in-lock
+(no output)
+ls-remote exit=0
+
+Verdict: no CI run exists for ace7e19 and the branch is not on the remote. CI whole-suite verdict: PENDING (push blocked).
+Local full suite not run (dispatch scope: R-1..R-4 only).

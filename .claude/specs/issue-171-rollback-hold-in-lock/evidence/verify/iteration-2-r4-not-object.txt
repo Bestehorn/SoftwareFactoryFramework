@@ -1,0 +1,40 @@
+# Iteration 2, R-4 (AC-4.2): mutant r4-not-object, recorded_release's not-a-JSON-object return stubbed out
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..4e02f67 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -344,7 +344,7 @@ def recorded_release(*, document: bytes) -> Optional[str]:
+         parsed: object = json.loads(s=document.decode(encoding=TEXT_ENCODING))
+     except (ValueError, RecursionError):  # a decode error is a ValueError; nesting past the limit a RecursionError
+         return None
+-    if not isinstance(parsed, dict):
++    if False:
+         return None
+     tag = parsed.get(FIELD_RELEASE_TAG)
+     if isinstance(tag, str) and framework_update_check.is_release_tag(value=tag):
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_verify_history_with_unreadable_previous_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+______________ test_verify_history_with_unreadable_previous_lock ______________
+src\payload\test\test_framework_installer_commands.py:4141: in test_verify_history_with_unreadable_previous_lock
+    assert reached == expected, f"verify over an unreadable HEAD^1 lock exits otherwise or prints a line: {details}"
+E   AssertionError: verify over an unreadable HEAD^1 lock exits otherwise or prints a line: {"HEAD^1's lock does not parse": 'exit 0\n--- stdout\n\n--- reasons\n', "HEAD^1's lock is no JSON object": 'exit 1\n--- stdout\n\n--- reasons\nTraceback (most recent call last):\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_install.py", line 52, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\cli.py", line 189, in main\n    outcome = command.run()\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\commands.py", line 921, in run\n    reports.append(check_history(lock=lock, previous=self.previous_release()))\n                                                     ~~~~~~~~~~~~~~~~~~~~~^^\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\commands.py", line 936, in previous_release\n    return recorded_release(document=document)\n  File "D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_installer\\commands.py", line 349, in recorded_release\n    tag = parsed.get(FIELD_RELEASE_TAG)\n          ^^^^^^^^^^\nAttributeError: \'list\' object has no attribute \'get\'\n'}
+E   assert {"HEAD^1's lo...ect": (1, [])} == {"HEAD^1's lo...ect": (0, [])}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {"HEAD^1's lock is no JSON object": (1, [])} != {"HEAD^1's lock is no JSON object": (0, [])}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_with_unreadable_previous_lock
+====================== 1 failed, 46 deselected in 30.98s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

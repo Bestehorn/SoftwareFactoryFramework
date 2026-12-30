@@ -1,0 +1,167 @@
+########## mutant w5-no-history; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'verify_names_unheld_rollback'
+mutant w5-no-history applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..031775e 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -918,8 +918,6 @@ class VerifyCommand(ReleaseCommand):
+         reports = [check_offline(lock=lock, project=project)]
+         self.emit_lines(lines=reports[-1].lines())
+         if not self.arguments.offline:
+-            reports.append(check_history(lock=lock, previous=self.previous_release()))
+-            self.emit_lines(lines=reports[-1].lines())
+             reports.append(self.release_report(lock=lock, project=project))
+             self.emit_lines(lines=reports[-1].lines())
+         return Outcome.DRIFT if any(report.drift for report in reports) else Outcome.SUCCESS
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k verify_names_unheld_rollback
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_verify_names_unheld_rollback ______________________
+src\payload\test\test_framework_installer_commands.py:3759: in test_verify_names_unheld_rollback
+    assert statuses == expected, f"verify's statuses over a rolled-back release (AC-4.1): {details}"
+E   AssertionError: verify's statuses over a rolled-back release (AC-4.1): {'a hand revert': 'exit 0\n--- stdout\n\n--- reasons\n', "the rollback verb's commit": 'exit 0\n--- stdout\n\n--- reasons\n', 'a hand revert, its framework source missing': "exit 1\n--- stdout\n\n--- reasons\ngit fetch --no-auto-gc --no-tags --quiet <source> refs/tags/v*:refs/tags/v* refs/heads/main:refs/remotes/framework/main exited 128: fatal: 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36648/test_verify_names_unheld_rollb0/no-framework.git' does not appear to be a git repository fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.\n"}
+E   assert {'a hand reve...e missing': 1} == {'a hand reve...e missing': 1}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'a hand revert': 0} != {'a hand revert': 20}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_names_unheld_rollback
+====================== 1 failed, 42 deselected in 33.61s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w5-head-not-parent; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'verify_history_is_isolated'
+mutant w5-head-not-parent applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..679a2db 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -239,7 +239,7 @@ REASON_SEPARATOR = "; "
+ 
+ # --- verify's history read (issue #171, design D7; AC-4.2, AC-4.3) --------------------------------------------------
+ #: The object `VerifyCommand.previous_release` feeds `cat-file --batch`: the lock JSON of `HEAD`'s first parent.
+-PREVIOUS_LOCK_OBJECT = f"{HEAD_REVISION}{FIRST_PARENT}{OBJECT_SEPARATOR}{LOCK_PATH}"
++PREVIOUS_LOCK_OBJECT = f"{HEAD_REVISION}{OBJECT_SEPARATOR}{LOCK_PATH}"
+ 
+ 
+ # --- Outcomes (design D10) ------------------------------------------------------------------------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k verify_history_is_isolated
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_verify_history_is_isolated _______________________
+src\payload\test\test_framework_installer_commands.py:3827: in test_verify_history_is_isolated
+    assert outcome.status == EXIT_DRIFT, f"verify on {BY_HAND} (AC-4.1): {outcome.described()}"
+E   AssertionError: verify on a hand revert (AC-4.1): exit 0
+E     --- stdout
+E     
+E     --- reasons
+E     
+E   assert 0 == 20
+E    +  where 0 = Outcome(status=0, output='', log='').status
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_is_isolated
+====================== 1 failed, 42 deselected in 26.10s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w5-previous-none; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'verify_history_without_parent_or_lock'
+mutant w5-previous-none applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..397af77 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -932,7 +932,7 @@ class VerifyCommand(ReleaseCommand):
+         the check's guarded reading accepts. It fetches nothing and reads neither the bare cache nor the source."""
+         (document,) = ProjectGit(root=self.root).read_objects(names=[PREVIOUS_LOCK_OBJECT])
+         if document is None:
+-            return None
++            return "v2999.01.01"
+         return recorded_release(document=document)
+ 
+     def release_report(self, *, lock: Lock, project: Project) -> VerifyReport:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k verify_history_without_parent_or_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_________________ test_verify_history_without_parent_or_lock __________________
+src\payload\test\test_framework_installer_commands.py:3793: in test_verify_history_without_parent_or_lock
+    assert reached == expected, f"verify with nothing to compare exits otherwise or prints a line (AC-4.2): {details}"
+E   AssertionError: verify with nothing to compare exits otherwise or prints a line (AC-4.2): {'HEAD is a root commit': 'exit 20\n--- stdout\nunheld rollback\tv2999.01.01\n\n--- reasons\n', 'HEAD^1 holds no lock': 'exit 20\n--- stdout\nunheld rollback\tv2999.01.01\n\n--- reasons\n', "HEAD^1's lock records no release tag": 'exit 0\n--- stdout\n\n--- reasons\n'}
+E   assert {'HEAD is a r...tag": (0, [])} == {'HEAD is a r...tag": (0, [])}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'HEAD is a root commit': (20, ['unheld rollback\tv2999.01.01'])} != {'HEAD is a root commit': (0, [])}
+E     {'HEAD^1 holds no lock': (20, ['unheld rollback\tv2999.01.01'])} != {'HEAD^1 holds no lock': (0, [])}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_without_parent_or_lock
+====================== 1 failed, 42 deselected in 32.22s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w5-recorded-guard; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'verify_history_without_parent_or_lock'
+mutant w5-recorded-guard applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..ae792e9 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -347,7 +347,7 @@ def recorded_release(*, document: bytes) -> Optional[str]:
+     if not isinstance(parsed, dict):
+         return None
+     tag = parsed.get(FIELD_RELEASE_TAG)
+-    if isinstance(tag, str) and framework_update_check.is_release_tag(value=tag):
++    if isinstance(tag, str):
+         return tag
+     return None
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k verify_history_without_parent_or_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_________________ test_verify_history_without_parent_or_lock __________________
+src\payload\test\test_framework_installer_commands.py:3793: in test_verify_history_without_parent_or_lock
+    assert reached == expected, f"verify with nothing to compare exits otherwise or prints a line (AC-4.2): {details}"
+E   AssertionError: verify with nothing to compare exits otherwise or prints a line (AC-4.2): {'HEAD is a root commit': 'exit 0\n--- stdout\n\n--- reasons\n', 'HEAD^1 holds no lock': 'exit 0\n--- stdout\n\n--- reasons\n', "HEAD^1's lock records no release tag": "exit 1\n--- stdout\n\n--- reasons\n'v2026.13.01' is not a release tag\n"}
+E   assert {'HEAD is a r...tag": (1, [])} == {'HEAD is a r...tag": (0, [])}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {"HEAD^1's lock records no release tag": (1, [])} != {"HEAD^1's lock records no release tag": (0, [])}
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 'v2026.13.01' is not a release tag
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_without_parent_or_lock
+====================== 1 failed, 42 deselected in 29.64s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

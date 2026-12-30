@@ -1,0 +1,62 @@
+# Iteration 2, R-4 (AC-4.2): mutant r4-unparsed, recorded_release no longer catches ValueError (a lock that does not parse)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..1a42098 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -342,7 +342,7 @@ def recorded_release(*, document: bytes) -> Optional[str]:
+     lock (#171 design D4 step 5) and the lock of `HEAD`'s first parent (D7)."""
+     try:
+         parsed: object = json.loads(s=document.decode(encoding=TEXT_ENCODING))
+-    except (ValueError, RecursionError):  # a decode error is a ValueError; nesting past the limit a RecursionError
++    except (RecursionError,):  # a decode error is a ValueError; nesting past the limit a RecursionError
+         return None
+     if not isinstance(parsed, dict):
+         return None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_verify_history_with_unreadable_previous_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+______________ test_verify_history_with_unreadable_previous_lock ______________
+src\payload\test\test_framework_installer_commands.py:4135: in test_verify_history_with_unreadable_previous_lock
+    history: engine.run(root=root, arguments=online, child=history == HISTORY_NOT_OBJECT)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:486: in run
+    return self.run_in_process(root=root, arguments=arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:504: in run_in_process
+    status: object = self.cli.main(argv=list(arguments))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\cli.py:189: in main
+    outcome = command.run()
+              ^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\commands.py:921: in run
+    reports.append(check_history(lock=lock, previous=self.previous_release()))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\commands.py:936: in previous_release
+    return recorded_release(document=document)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\commands.py:344: in recorded_release
+    parsed: object = json.loads(s=document.decode(encoding=TEXT_ENCODING))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\json\__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\json\decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\json\decoder.py:361: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 2 column 1 (char 31)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_with_unreadable_previous_lock
+====================== 1 failed, 46 deselected in 20.18s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

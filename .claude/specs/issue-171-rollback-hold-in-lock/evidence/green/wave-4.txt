@@ -1,0 +1,20 @@
+# tasks: 4.1, 4.2, 4.3, 4.4
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_cache.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 117 items
+
+src\payload\test\test_framework_installer_commands.py .................. [ 15%]
+.....................                                                    [ 33%]
+src\payload\test\test_framework_installer_git.py ....                    [ 36%]
+src\payload\test\test_framework_installer_cache.py .....                 [ 41%]
+test\test_framework_update_check_texts.py ..................             [ 56%]
+test\test_framework_update_command_texts.py ............................ [ 80%]
+...                                                                      [ 82%]
+test\test_framework_update_issue_texts.py ....................           [100%]
+
+======================= 117 passed in 779.74s (0:12:59) =======================
+exit=0

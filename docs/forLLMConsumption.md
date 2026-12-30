@@ -56,13 +56,17 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   records `update.source_url`, this repository's own origin, and leaves `update.mode` at its default, `ask`.
 - `src/payload/scripts/framework_install.py` — the installer engine (issue #168), backed by the package
   `framework_installer/`: `install [--plan-only]`, `plan --release <tag>`, `apply --release <tag>` (on a
-  `framework-update-*` branch with a clean tree), `verify [--offline]` and `status`. It reads a release only from a bare
-  cache in the git common directory, takes the file set from the release's own `framework_installer/layout.json`, and
-  records the installation in `config/framework-lock.json` plus `config/framework-lock.sha256` (never in
-  `config/toolchain.json`). Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
-  `verify --offline` as the `framework-verify` check of the `lint` group; the `installer-e2e` job of `ci.yml` runs
-  `test/e2e_installer/e2e_installer.py` on Ubuntu and Windows.
-  Design: `.claude/specs/issue-168-installer-engine/design.md`.
+  `framework-update-*` branch with a clean tree), `verify [--offline]`, `status` and, since issue #171,
+  `rollback --merge <commit>` (on such a branch, reverts an update merge and commits). It reads a release only from a
+  bare cache in the git common directory, takes the file set from the release's own `framework_installer/layout.json`,
+  and records the installation in `config/framework-lock.json` plus `config/framework-lock.sha256` (never in
+  `config/toolchain.json`). The lock's `held_releases` holds a rolled-back release: `rollback` writes it, and so does
+  `apply --release <older tag> --rollback` (`plan --rollback` names it); the update check and the update steps' `file`
+  answer `held` `rolled-back` for it, and an update past it ends the hold. Exit statuses: 0, 1 error, 2 usage, 20
+  drift, 21 no lock, 22 refused. Project CI runs `verify --offline` as the `framework-verify` check of the `lint`
+  group; the `installer-e2e` job of `ci.yml` runs `test/e2e_installer/e2e_installer.py` on Ubuntu and Windows.
+  Designs: `.claude/specs/issue-168-installer-engine/design.md` and
+  `.claude/specs/issue-171-rollback-hold-in-lock/design.md`.
 - `src/payload/scripts/install_mode.py` — the install mode (issue #177), shipped as `scripts/install_mode.py`: `get`
   answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
   directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),

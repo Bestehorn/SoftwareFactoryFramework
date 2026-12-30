@@ -1,0 +1,126 @@
+# tasks: 4.1, 4.2
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_cache.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 117 items
+
+src\payload\test\test_framework_installer_commands.py .................. [ 15%]
+...............FFFFFF                                                    [ 33%]
+src\payload\test\test_framework_installer_git.py ....                    [ 36%]
+src\payload\test\test_framework_installer_cache.py .....                 [ 41%]
+test\test_framework_update_check_texts.py ......FF..........             [ 56%]
+test\test_framework_update_command_texts.py ............................ [ 80%]
+...                                                                      [ 82%]
+test\test_framework_update_issue_texts.py ....................           [100%]
+
+================================== FAILURES ===================================
+____________________ test_rollback_commits_revert_and_hold ____________________
+src\payload\test\test_framework_installer_commands.py:3183: in test_rollback_commits_revert_and_hold
+    assert_rollback_verb(engine=engine)
+src\payload\test\test_framework_installer_commands.py:2829: in assert_rollback_verb
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+src\payload\test\test_framework_installer_commands.py:434: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no RollbackCommand (design § Components)
+________________ test_rollback_after_rollback_keeps_both_holds ________________
+src\payload\test\test_framework_installer_commands.py:3237: in test_rollback_after_rollback_keeps_both_holds
+    assert_rollback_verb(engine=engine)
+src\payload\test\test_framework_installer_commands.py:2829: in assert_rollback_verb
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+src\payload\test\test_framework_installer_commands.py:434: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no RollbackCommand (design § Components)
+____________________ test_rollback_refusals_leave_the_tree ____________________
+src\payload\test\test_framework_installer_commands.py:3363: in test_rollback_refusals_leave_the_tree
+    assert_rollback_verb(engine=engine)
+src\payload\test\test_framework_installer_commands.py:2829: in assert_rollback_verb
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+src\payload\test\test_framework_installer_commands.py:434: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no RollbackCommand (design § Components)
+_______________________ test_rollback_conflict_restores _______________________
+src\payload\test\test_framework_installer_commands.py:3403: in test_rollback_conflict_restores
+    assert_rollback_verb(engine=engine)
+src\payload\test\test_framework_installer_commands.py:2829: in assert_rollback_verb
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+src\payload\test\test_framework_installer_commands.py:434: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no RollbackCommand (design § Components)
+_________________ test_rollback_failure_after_revert_restores _________________
+src\payload\test\test_framework_installer_commands.py:3455: in test_rollback_failure_after_revert_restores
+    assert_rollback_verb(engine=engine)
+src\payload\test\test_framework_installer_commands.py:2829: in assert_rollback_verb
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+src\payload\test\test_framework_installer_commands.py:434: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no RollbackCommand (design § Components)
+_________________________ test_rollback_moves_no_tag __________________________
+src\payload\test\test_framework_installer_commands.py:3511: in test_rollback_moves_no_tag
+    assert_rollback_verb(engine=engine)
+src\payload\test\test_framework_installer_commands.py:2829: in assert_rollback_verb
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+src\payload\test\test_framework_installer_commands.py:434: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no RollbackCommand (design § Components)
+_ test_the_call_contract_is_stated[docs/framework-update-check.md (the topic doc)] _
+test\test_framework_update_check_texts.py:502: in test_the_call_contract_is_stated
+    assert not gaps, f"AC-6.2: {contract.where} does not state the call contract of D9:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.2: docs/framework-update-check.md (the topic doc) does not state the call contract of D9:
+E     does not name 'rolled-back'
+E   assert not ["does not name 'rolled-back'"]
+_ test_the_call_contract_is_stated[src/payload/scripts/framework_update_check.py (the module docstring)] _
+test\test_framework_update_check_texts.py:502: in test_the_call_contract_is_stated
+    assert not gaps, f"AC-6.2: {contract.where} does not state the call contract of D9:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.2: src/payload/scripts/framework_update_check.py (the module docstring) does not state the call contract of D9:
+E     does not name 'rolled-back'
+E   assert not ["does not name 'rolled-back'"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_commits_revert_and_hold
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_after_rollback_keeps_both_holds
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_refusals_leave_the_tree
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_conflict_restores
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_failure_after_revert_restores
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_moves_no_tag
+FAILED test/test_framework_update_check_texts.py::test_the_call_contract_is_stated[docs/framework-update-check.md (the topic doc)]
+FAILED test/test_framework_update_check_texts.py::test_the_call_contract_is_stated[src/payload/scripts/framework_update_check.py (the module docstring)]
+================== 8 failed, 109 passed in 991.54s (0:16:31) ==================
+exit=1

@@ -86,6 +86,23 @@ remote is the one `get delivery.remote` prints.
    delete-on-merge removed it, then run `python scripts/framework_update_issue.py status` once and print its line,
    which reads the mode at the trunk.
 
+**Rolling back an applied release.** A rollback is no subcommand. Work in a worktree on a new branch
+`framework-update-<YYYYMMDD>` based on the remote trunk, and there run
+`python scripts/framework_install.py rollback --merge <merge commit>` with the merge commit of the update that
+installed the lock's release, with the Bash timeout 600000 because its commit runs the project's hooks for up to
+ten minutes. It reverts that merge in one local commit that also records the rolled-back tag as held
+in the lock (`held_releases` in `config/framework-lock.json`), and it never pushes. Status 0 prints
+`rolled back <tag> on <branch> at <commit>`; 22 is a refusal, `HEAD` and the working tree left as they were, and 1 a
+failure; for either, quote the reason the script logged. Then push the branch once, open its PR through the wrapper
+and drive it as **The settings PR.** items 2 to 5 drive one. An update merged by squash or by rebase has no merge
+commit to revert: run `framework_install.py plan --release <previous> --rollback`, `<previous>` being the release it
+replaced, then `framework_install.py apply --release <previous> --rollback`, merge each path `plan` names
+`changed since install` as `prompts/update.txt` step 5 merges one, write the markers as step 7 writes them, commit,
+and drive the PR the same way. While a release is held, `framework_update_check.py` answers `held` for
+it and `framework_update_issue.py file` opens no update issue for it; a newer release ends the hold, as does a PR that
+deletes the tag from `held_releases`. A release older than the one that ships the hold reads no hold: after rolling
+back to one, run `skip` on the update issue that `file` opens for the rolled-back tag.
+
 **What this command never does.** It never takes or applies an update: the orchestrator's UPDATE section does, in the
 session that takes the update issue, and `fail` is that run's verb, not offered here. It never asks the operator
 anything, because it is the operator's answer. It leaves the session title alone: the operator answers from any

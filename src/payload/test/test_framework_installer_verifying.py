@@ -1,5 +1,6 @@
 """Tests of the installer engine's verify reports, ``framework_installer.verifying`` (issue #168, ``tasks.md`` task 4.2;
-AC-6.1, AC-6.3, AC-6.4; design § Data flow ``verify --offline`` and ``verify``, D10, D11 and § Correctness Properties).
+AC-6.1, AC-6.3, AC-6.4; design § Data flow ``verify --offline`` and ``verify``, D10, D11 and § Correctness Properties;
+and issue #171, ``tasks.md`` task 3.1, for the history report: AC-4.1, design D7).
 
 Loading: the shared ``framework_installer_fixtures.py`` is loaded by path at import, as
 ``test_framework_installer_lock.py`` loads it. The engine is loaded by ``load_installer(monkeypatch=...)`` in each
@@ -38,6 +39,13 @@ builds this):
   named ``release differs`` when its ``files`` source path is not that file's ``source_path`` or its recorded digest
   is not ``checksums.digest(data=...)`` of that file's ``content``, whether or not ``left_to_merge`` lists it. An
   entry equal to its ``ReleaseFile`` is not named. A lock entry no ``ReleaseFile`` matches is not fixed here.
+* ``check_history(lock=..., previous=...)`` (issue #171, design D7, AC-4.1): the history half of ``verify``. ``lock``
+  is a ``lock.Lock`` and ``previous`` the release tag the previous commit's lock records, or None when there is none
+  (D7 "Nothing to compare": ``VerifyCommand.previous_release`` gives None, and § Data flow ``verify`` passes it to
+  ``check_history``). The report names one entry, the word ``unheld rollback`` (``WORD_UNHELD_ROLLBACK``) with
+  ``previous`` as its path, exactly when ``lock.release_tag`` orders before ``previous`` by ``release_tag_key`` and
+  ``previous`` is not in ``lock.holds``; otherwise, and without ``previous``, it names nothing. ``WORD_UNHELD_ROLLBACK``
+  joins ``DRIFT_WORDS``, so such a report is drift.
 
 Rows:
 
@@ -57,6 +65,15 @@ Rows:
   one entry's source path changed, one entry's digest changed (another release's content), one entry with both changed
   (the Kiro rewrite's un-rewritten blob as its digest) and one listed entry with its digest changed names exactly those
   four ``release differs``; a listed entry equal to its ``ReleaseFile`` is not named.
+* ``test_check_history`` (AC-4.1, D7): ``WORD_UNHELD_ROLLBACK`` is ``unheld rollback`` and ``DRIFT_WORDS`` is the three
+  words above and it. Over the literal ``HISTORY_CASES`` (moved back with no hold, held, holding only other tags or a
+  tag of equal order but other text; the same tag; an equal order; moved forward; a counter ``.9`` before ``.10``,
+  which orders the other way as text) and a Hypothesis property over a lock tag, a previous tag and holds drawn from
+  ``TAG_ORDER``, the report names ``unheld rollback`` and the previous tag exactly when the test's own order puts the
+  lock's tag before it and the holds do not hold it, its ``drift`` is true exactly then, and its ``lines()`` are the
+  word, a TAB and the tag. Each lock carries the fixture's install as its entries, so a report naming a file fails.
+* ``test_check_history_without_previous`` (AC-4.1 with D7 "Nothing to compare"): ``previous`` None names nothing, for
+  every lock tag of ``TAG_ORDER``, with no hold and with every one.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_verifying.py`` (needs git on PATH for
 ``test_release_report``; no network).
@@ -64,13 +81,15 @@ Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_ver
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
+import inspect
 import itertools
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
 import hypothesis
 import pytest
@@ -563,3 +582,179 @@ def test_release_report(tmp_path: Path) -> None:
         f"a lock with the sources of {sorted(SOURCE_EDITS)} and the digests of {sorted(DIGEST_EDITS)} edited: "
         f"{edited_failures}"
     )
+
+
+# --- AC-4.1: the history report (issue #171, design D7) ---------------------------------------------------------------
+NAME_CHECK_HISTORY = "check_history"
+NAME_WORD_UNHELD_ROLLBACK = "WORD_UNHELD_ROLLBACK"
+NAME_DRIFT_WORDS = "DRIFT_WORDS"
+HISTORY_NAMES: Tuple[str, ...] = (NAME_VERIFY_REPORT, NAME_CHECK_HISTORY, NAME_WORD_UNHELD_ROLLBACK, NAME_DRIFT_WORDS)
+#: The keywords `check_history` is called with (D7, `check_history(lock, previous)`).
+HISTORY_PARAMETERS: Tuple[str, ...] = ("lock", "previous")
+#: The `Lock` field of the release tags a lock holds (#171 D1).
+FIELD_HOLDS = "holds"
+UNHELD_ROLLBACK = "unheld rollback"
+#: The engine's drift words once `unheld rollback` joins them (D7).
+HISTORY_DRIFT_WORDS: FrozenSet[str] = DRIFT_WORDS | {UNHELD_ROLLBACK}
+EARLIER_YEAR_TAG = "v1999.12.31"
+EQUAL_TO_NEWER_TAG = "v2000.01.03.0"
+COUNTER_ONE_TAG = "v2000.01.03.1"
+COUNTER_NINE_TAG = "v2000.01.03.9"
+COUNTER_TEN_TAG = "v2000.01.03.10"
+#: Release tags and their order by the test's own reading, `(year, month, day, N)` with N = 0 when absent: a counter
+#: orders as an integer, so `.10` comes after `.9` though it sorts before it as text, and `v2000.01.03.0` orders equal
+#: to `v2000.01.03`.
+TAG_ORDER: Mapping[str, Tuple[int, int, int, int]] = {
+    EARLIER_YEAR_TAG: (1999, 12, 31, 0),
+    fx.OLDER_TAG: (2000, 1, 2, 0),
+    fx.NEWER_TAG: (2000, 1, 3, 0),
+    EQUAL_TO_NEWER_TAG: (2000, 1, 3, 0),
+    COUNTER_ONE_TAG: (2000, 1, 3, 1),
+    COUNTER_NINE_TAG: (2000, 1, 3, 9),
+    COUNTER_TEN_TAG: (2000, 1, 3, 10),
+    fx.SIDE_TAG: (2000, 1, 4, 0),
+    fx.ABSENT_TAG: (2000, 1, 5, 0),
+}
+HISTORY_TAGS: Tuple[str, ...] = tuple(sorted(TAG_ORDER))
+NO_HOLDS: FrozenSet[str] = frozenset()
+#: One case of the history report: the lock's tag, the previous commit's lock's tag (None: no previous), the holds.
+HistoryCase = Tuple[str, Optional[str], FrozenSet[str]]
+#: Each side of AC-4.1's condition, by name.
+HISTORY_CASES: Mapping[str, HistoryCase] = {
+    "moved back with no hold": (fx.OLDER_TAG, fx.NEWER_TAG, NO_HOLDS),
+    "moved back and held": (fx.OLDER_TAG, fx.NEWER_TAG, frozenset({fx.NEWER_TAG})),
+    "moved back, held among other holds": (fx.OLDER_TAG, fx.NEWER_TAG, frozenset({fx.NEWER_TAG, fx.SIDE_TAG})),
+    "moved back holding other tags only": (fx.OLDER_TAG, fx.NEWER_TAG, frozenset({fx.SIDE_TAG, COUNTER_ONE_TAG})),
+    "moved back holding an equal order's other text": (fx.OLDER_TAG, fx.NEWER_TAG, frozenset({EQUAL_TO_NEWER_TAG})),
+    "moved back across a year": (EARLIER_YEAR_TAG, fx.ABSENT_TAG, NO_HOLDS),
+    "the same tag": (fx.NEWER_TAG, fx.NEWER_TAG, NO_HOLDS),
+    "an equal order": (EQUAL_TO_NEWER_TAG, fx.NEWER_TAG, NO_HOLDS),
+    "moved forward": (fx.NEWER_TAG, fx.OLDER_TAG, NO_HOLDS),
+    "a counter .9 before .10": (COUNTER_NINE_TAG, COUNTER_TEN_TAG, NO_HOLDS),
+    "a counter .10 after .9": (COUNTER_TEN_TAG, COUNTER_NINE_TAG, NO_HOLDS),
+}
+HISTORY_TAG_VALUES = st.sampled_from(elements=HISTORY_TAGS)
+HISTORY_CASE_VALUES = st.tuples(HISTORY_TAG_VALUES, HISTORY_TAG_VALUES, st.frozensets(elements=HISTORY_TAG_VALUES))
+
+
+def tag_order_defects() -> List[str]:
+    """Each tag of `TAG_ORDER` whose text does not spell its order: `v`, the date's digits and the counter, which a tag
+    of counter 0 may leave out."""
+    defects: List[str] = []
+    for tag, (year, month, day, counter) in TAG_ORDER.items():
+        date_text = f"v{year:04d}.{month:02d}.{day:02d}"
+        spellings = {f"{date_text}.{counter}"} | ({date_text} if counter == 0 else set())
+        if tag not in spellings:
+            defects.append(tag)
+    return defects
+
+
+def expected_history(*, case: HistoryCase) -> List[Tuple[str, str]]:
+    """AC-4.1 by the test's own reading: `unheld rollback` and the previous tag when the lock's tag orders before it
+    and the lock does not hold it (D7: `previous` is not in `lock.holds`); nothing otherwise, and nothing without a
+    previous tag (D7 "Nothing to compare")."""
+    release_tag, previous, holds = case
+    if previous is None or previous in holds or TAG_ORDER[release_tag] >= TAG_ORDER[previous]:
+        return []
+    return [(UNHELD_ROLLBACK, previous)]
+
+
+def history_lock(*, lock_module: ModuleType, case: HistoryCase) -> Any:
+    """The engine's `Lock` of the case's tag holding the case's holds, with the fixture's install of the older release
+    as its entries, so a history report that names a file is caught."""
+    release_tag, _, holds = case
+    return lock_module.Lock(
+        release_tag=release_tag,
+        groups=LOCK_GROUPS,
+        files={path: fx.INSTALL_SOURCES[path] for path in RECORDED},
+        digests={path: lf_digest(data=content) for path, content in RECORDED.items()},
+        left_to_merge=(fx.AGENT_TARGET,),
+        holds=tuple(sorted(holds)),
+    )
+
+
+def history_interface_failures(*, verifying: ModuleType, lock_module: ModuleType) -> List[str]:
+    """Each keyword the history tests pass that the engine does not take: `check_history`'s `lock` and `previous`
+    (D7) and the `Lock` field `holds` (#171 D1)."""
+    parameters = inspect.signature(obj=verifying.check_history).parameters
+    missing = [name for name in HISTORY_PARAMETERS if name not in parameters]
+    failures = [f"check_history takes no keyword {name} (design D7)" for name in missing]
+    if FIELD_HOLDS not in {field.name for field in dataclasses.fields(lock_module.Lock)}:
+        failures.append(f"Lock has no field {FIELD_HOLDS} (design D1)")
+    return failures
+
+
+def history_failures(*, verifying: ModuleType, lock_module: ModuleType, case: HistoryCase) -> List[str]:
+    """Each way `check_history` of `case` departs from AC-4.1 by the test's own reading: its entries, its `drift`
+    (an `unheld rollback` is drift, D7) and its `lines()`."""
+    release_tag, previous, holds = case
+    report = verifying.check_history(lock=history_lock(lock_module=lock_module, case=case), previous=previous)
+    expected = expected_history(case=case)
+    failures: List[str] = []
+    entries = entries_of(report=report, report_class=verifying.VerifyReport)
+    if entries != expected:
+        failures.append(f"the report names {entries}, not {expected}")
+    expected_drift = any(word in HISTORY_DRIFT_WORDS for word, _ in expected)
+    drift = drift_of(report=report)
+    if drift is not expected_drift:
+        failures.append(f"the report's drift is {drift}, not {expected_drift}")
+    lines = lines_of(report=report)
+    if lines != expected_lines(entries=expected):
+        failures.append(f"the report's lines are {lines!r}, not {expected_lines(entries=expected)!r}")
+    where = f"check_history of a lock of {release_tag} holding {sorted(holds)}, the previous tag {previous}"
+    return [f"{where}: {failure}" for failure in failures]
+
+
+def test_check_history() -> None:
+    """AC-4.1, D7: `check_history` names `unheld rollback` and the previous tag, the tag in the entry's path, exactly
+    when the lock's tag orders before it and the lock does not hold it; `WORD_UNHELD_ROLLBACK` joins `DRIFT_WORDS`."""
+    assert tag_order_defects() == [], f"the test's tag order does not spell its tags: {tag_order_defects()}"
+    sides = {name: bool(expected_history(case=case)) for name, case in HISTORY_CASES.items()}
+    assert set(sides.values()) == {True, False}, f"the literal cases miss a side of AC-4.1: {sides}"
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        verifying = installer.module(name=VERIFYING_MODULE, names=HISTORY_NAMES)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK,))
+        assert verifying.WORD_UNHELD_ROLLBACK == UNHELD_ROLLBACK, (
+            f"WORD_UNHELD_ROLLBACK is {verifying.WORD_UNHELD_ROLLBACK!r}, not {UNHELD_ROLLBACK!r} (AC-4.1)"
+        )
+        drift_words = set(verifying.DRIFT_WORDS)
+        assert drift_words == HISTORY_DRIFT_WORDS, (
+            f"DRIFT_WORDS is {sorted(drift_words)}, not {sorted(HISTORY_DRIFT_WORDS)} (D7: the word joins them)"
+        )
+        interface = history_interface_failures(verifying=verifying, lock_module=lock_module)
+        assert interface == [], f"the history interface: {interface}"
+        literal = {
+            name: history_failures(verifying=verifying, lock_module=lock_module, case=case)
+            for name, case in HISTORY_CASES.items()
+        }
+        broken = {name: failures for name, failures in literal.items() if failures}
+        assert broken == {}, f"check_history over the literal cases: {broken}"
+
+        @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+        @hypothesis.given(case=HISTORY_CASE_VALUES)
+        def the_history_property(case: HistoryCase) -> None:
+            failures = history_failures(verifying=verifying, lock_module=lock_module, case=case)
+            assert failures == [], f"check_history for the case {case}: {failures}"
+
+        the_history_property()
+
+
+def test_check_history_without_previous() -> None:
+    """AC-4.1 with D7 "Nothing to compare": with no previous tag (`VerifyCommand.previous_release` gives None, and
+    § Data flow `verify` passes it on), `check_history` names nothing, whatever the lock's tag and holds."""
+    cases: List[HistoryCase] = [
+        (release_tag, None, holds) for release_tag in HISTORY_TAGS for holds in (NO_HOLDS, frozenset(HISTORY_TAGS))
+    ]
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        verifying = installer.module(name=VERIFYING_MODULE, names=HISTORY_NAMES)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK,))
+        interface = history_interface_failures(verifying=verifying, lock_module=lock_module)
+        assert interface == [], f"the history interface: {interface}"
+        failures = [
+            failure
+            for case in cases
+            for failure in history_failures(verifying=verifying, lock_module=lock_module, case=case)
+        ]
+    assert failures == [], f"check_history without a previous tag: {failures}"

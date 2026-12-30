@@ -1,0 +1,39 @@
+# Iteration 2, R-3 (AC-3.3): mutant r3-revert-raise, ProjectGit.revert_merge's raise for an exit other than 0 and 1 stubbed out
+diff --git a/src/payload/scripts/framework_installer/git.py b/src/payload/scripts/framework_installer/git.py
+index 9793f14..d6547b9 100644
+--- a/src/payload/scripts/framework_installer/git.py
++++ b/src/payload/scripts/framework_installer/git.py
+@@ -403,7 +403,7 @@ class ProjectGit(IsolatedGit):
+         arguments = (*REVERT_MERGE, merge)
+         step = step_name(arguments=arguments)
+         result = self.run(step=step, arguments=arguments)
+-        if result.returncode not in REVERT_ACCEPTED:
++        if False:
+             raise GitCallError(message=failure_message(step=step, result=result))
+ 
+     def unmerged_paths(self) -> List[str]:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_git.py -k test_revert_merge_raises_on_other_exits
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items / 4 deselected / 1 selected
+
+src\payload\test\test_framework_installer_git.py F                       [100%]
+
+================================== FAILURES ===================================
+___________________ test_revert_merge_raises_on_other_exits ___________________
+src\payload\test\test_framework_installer_git.py:555: in test_revert_merge_raises_on_other_exits
+    assert unnamed == {}, f"revert_merge did not raise GitCallError naming the step, exit and error: {unnamed}"
+E   AssertionError: revert_merge did not raise GitCallError naming the step, exit and error: {2: None, 128: None}
+E   assert {2: None, 128: None} == {}
+E     
+E     Left contains 2 more items:
+E     {2: None, 128: None}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_git.py::test_revert_merge_raises_on_other_exits
+======================= 1 failed, 4 deselected in 3.09s =======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

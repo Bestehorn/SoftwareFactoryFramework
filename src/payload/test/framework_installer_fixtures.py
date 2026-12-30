@@ -430,6 +430,14 @@ NEWER_RELEASE = Release(
     executable=EXECUTABLE_SOURCES,
 )
 FIXTURE_RELEASES: Tuple[Release, ...] = (OLDER_RELEASE, NEWER_RELEASE)
+#: A third release, `v2000.01.03.1` (the `.N` form: after the newer release, before `SIDE_TAG`), whose `tool.py` differs
+#: from the newer release's: issue #171's second rollback passes it to `make_framework` after `FIXTURE_RELEASES`, which
+#: does not hold it, nor does `INSTALLED`.
+THIRD_RELEASE = Release(
+    tag="v2000.01.03.1",
+    files=MappingProxyType({**NEWER_RELEASE.files, TOOL_SOURCE: b"TOOL = 'third'\n"}),
+    executable=EXECUTABLE_SOURCES,
+)
 
 #: What each part installs at each release, install path to installed content: the shared rows (`shared`), the
 #: `github` group, and the `claude` and `kiro` trees.

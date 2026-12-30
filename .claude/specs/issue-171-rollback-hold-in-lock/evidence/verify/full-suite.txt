@@ -1,0 +1,12 @@
+# verify step 1: whole-suite verdict
+head: 7326c236e33dd3eb4d4a25833af8710844751e69 (git rev-parse HEAD in the worktree, tree clean)
+remote branch: none (git branch -r --list '*171*' printed nothing; the push is blocked by a corporate push control)
+command: python scripts/github_wrapper.py ci runs --sha 7326c236e33dd3eb4d4a25833af8710844751e69
+output:
+{
+  "runs": [],
+  "cut": null
+}
+exit=0
+CI whole-suite verdict: pending (no push possible)
+Local full suite: not run (dispatcher instruction: host under memory pressure; verify everything else locally).
