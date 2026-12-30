@@ -224,10 +224,10 @@ DISPATCHER_PATH_BACKSLASH = ".claude\\hooks\\hooks.py"
 DISPATCHER_PATHS: Tuple[str, ...] = (DISPATCHER_PATH_SLASH, DISPATCHER_PATH_BACKSLASH)
 OLDER_COMMAND = "python {path} {event}"
 #: A project's own hook commands: none runs the dispatcher, though the first two name a `*hooks.py` file.
-SECRET_HOOKS_COMMAND = "python tools/secret_hooks.py"
-SECRET_HOOKS_POST_COMMAND = "python tools/secret_hooks.py post"
+PROJECT_HOOKS_COMMAND = "python tools/secret_hooks.py"
+PROJECT_HOOKS_POST_COMMAND = "python tools/secret_hooks.py post"
 LINT_HOOK_COMMAND = "npm run lint-hook"
-PROJECT_COMMANDS: Tuple[str, ...] = (SECRET_HOOKS_COMMAND, SECRET_HOOKS_POST_COMMAND, LINT_HOOK_COMMAND)
+PROJECT_COMMANDS: Tuple[str, ...] = (PROJECT_HOOKS_COMMAND, PROJECT_HOOKS_POST_COMMAND, LINT_HOOK_COMMAND)
 PROJECT_TIMEOUT = 10
 
 # --- `CLAUDE.md` sections (design D4 `SectionFormat`; prompts/setup-claude.txt Part 8.1) -----------------------------
@@ -322,8 +322,8 @@ def decoded(*, data: bytes) -> str:
 
 PRE_TOOL_USE_GROUP = framework_group(event=EVENT_PRE_TOOL_USE)
 STOP_GROUP = framework_group(event=EVENT_STOP)
-SECRET_GROUP = project_group(command=SECRET_HOOKS_COMMAND, matcher=WRITE_MATCHER)
-SECRET_POST_GROUP = project_group(command=SECRET_HOOKS_POST_COMMAND)
+SECRET_GROUP = project_group(command=PROJECT_HOOKS_COMMAND, matcher=WRITE_MATCHER)
+SECRET_POST_GROUP = project_group(command=PROJECT_HOOKS_POST_COMMAND)
 
 # --- The target releases' sources (design D3 "The shipped sources") and the identities the lock records ------------
 RULE_RUFF = "Bash(ruff check:*)"
