@@ -1,10 +1,9 @@
 # Requirements — issue #103: the fleet end-to-end harness (plan key F6)
 
-Tier: M. Kind: FEATURE. Scope: the fake client `test/e2e/fake_claude.py` and its default-suite tests, the e2e suite's
+Tier M, a feature. The scope is the fake client `test/e2e/fake_claude.py` and its default-suite tests, the e2e suite's
 `test/e2e/pytest.ini`, `conftest.py` and first scenario, the place and documented command of the deployed-runner
 verifier, a new e2e job and the `report` job of `.github/workflows/ci.yml`, and the layout tests that pin today's shape
-(AC-4.5, AC-5.4).
-Decisions: `decisions/decision-log.md`.
+(AC-4.5, AC-5.4). The decisions are in `decisions/decision-log.md`.
 
 ## User Prompts
 
@@ -20,8 +19,7 @@ The session prompt was `/auto-work`, which picked #103 from the open backlog wit
 Every keeper issue adds its end-to-end scenario to one harness (`.claude/rules/always-test-e2e.md`; design note §5 item
 8; plan §5 F6). This change builds it: a standard-library fake `claude` that takes a fleet leg's arguments, writes
 stream-json, runs the installed project's real registered hooks and follows a per-test script; scenarios that run it in
-X1's installed clone on an `sff-test-*` repository made and deleted per scenario; and a CI job that runs them. The
-first scenario proves that the real SessionStart and Stop hooks run under the fake.
+X1's installed clone on an `sff-test-*` repository made and deleted per scenario; and a CI job that runs them.
 
 ## Glossary
 
@@ -53,14 +51,15 @@ client account.
 
 - **AC-1.1** THE fake SHALL import the standard library only and accept every argument list
   `test/client_contract/session_builder.py` `arguments` builds: `-p <prompt>`, `--output-format stream-json`,
-  `--verbose`, `--settings <file>`, `--max-turns <n>`, one of `--session-id <uuid>` or `--resume <id>`, and
+  `--verbose`, `--settings <file>`, `--max-turns <n>`, one of `--session-id <uuid>` or `--resume <uuid>`, and
   `--include-hook-events` (`HOOK_EVENTS_FLAG`). IF it is given an argument outside that set, THEN it SHALL exit
   non-zero naming the argument, before any hook runs.
 - **AC-1.2** THE fake SHALL write to stdout one JSON object per line, as stream-json events of the documented kinds and
   keys (research "stream-json"): `system`/`init` first, preceded only by SessionStart's `hook_started`, `hook_progress`
-  and `hook_response` events when `--include-hook-events` is given; `assistant` events for scripted messages and tool
-  calls, `user` events for tool results; one `result` event last, except under AC-2.5; the session's id as every
-  event's `session_id`.
+  and `hook_response` events, with or without `--include-hook-events`, which adds the other events' hook events
+  (cli-reference `--include-hook-events`); `assistant` events for scripted messages and tool calls, `user` events for
+  tool results; one `result` event last, except under AC-2.5 and when the fake refuses with exit 2; the session's id as
+  every event's `session_id`.
 - **AC-1.3** WHEN the fake reaches a hook event, THE fake SHALL run every entry the registered hooks and the
   `--settings` file register for it (for PreToolUse, those whose `matcher` matches the tool's name), with its `command`
   and `args` as written, from the installed clone, with `CLAUDE_PROJECT_DIR` naming the clone, the payload on stdin,
@@ -76,8 +75,10 @@ client account.
   execute the tool's input (plan, tiers-and-repository-facts #21); IF a PreToolUse hook exits 2, THEN the stream SHALL
   carry its stderr reason as the call's result.
 - **AC-1.7** WHEN the script ends a turn, THE fake SHALL run the Stop hooks; IF one exits 2, THEN the fake SHALL
-  continue the session instead of ending it (research "Hooks": exit 2 prevents the stop); IF the session reaches
-  `--max-turns`, THEN the fake SHALL write a `result` event with `is_error` true and exit non-zero.
+  continue the session instead of ending it, unless Stop hooks have already continued it `CONTINUATION_CAP` times in a
+  row since the last tool call (the client's cap, code.claude.com/docs/en/hooks "Stop"), when it SHALL end the turn as
+  if no hook blocked; IF the session needs an assistant event beyond `--max-turns` of them, THEN the fake SHALL write a
+  `result` event with `is_error` true and exit non-zero.
 - **AC-1.8** Default-collection tests SHALL check the fake's argument handling (AC-1.1), its stream (AC-1.2) and its
   carrying out of each script action (Requirement 2), with no network call, forge call or credential read.
 
@@ -89,9 +90,9 @@ As a scenario author, I want to say how the fake's session goes, so that each pa
   set, and SHALL carry out the actions AC-2.2 to AC-2.7 name.
 - **AC-2.2** WHEN the script says finish, THE fake SHALL end the turn (AC-1.7) and, once no Stop hook blocks, write a
   `result` event with `is_error` false and exit 0.
-- **AC-2.3** WHEN the script says park on an event E, E a `PARKED_ON` value of design note §3 "A leg parks and
-  resumes", THE fake SHALL append `Phase: PARKED` and `PARKED_ON: E` to the run directory's `resume_state.md`, then end
-  the turn as AC-2.2 does.
+- **AC-2.3** WHEN the script says park on an event E, E a single-line `PARKED_ON` value of design note §3 ("A leg
+  parks and resumes", and `drain` of "Stopping a leg"), THE fake SHALL append `Phase: PARKED` and `PARKED_ON: E` to the
+  run directory's `resume_state.md`, then end the turn as AC-2.2 does.
 - **AC-2.4** WHEN the script says ask a question Q, THE fake SHALL append `AWAITING_USER: Q` to the run directory's
   `resume_state.md` and park on `answer` (AC-2.3), as design note §3 "A worker needs an answer" records a question.
 - **AC-2.5** WHEN the script says hang, THE fake SHALL write no `result` event and SHALL not exit until a signal ends
@@ -129,8 +130,8 @@ AWS check runs only where an AWS profile is.
   passes without checking.
 - **AC-4.5** `test/test_e2e_layout.py` `test_the_e2e_group_collects_one_test_per_entry` SHALL assert AC-4.2's
   collection and AC-4.3's collection of the verifier, and `test_the_e2e_configuration_holds_only_its_python_files`
-  SHALL pin the e2e suite's `pytest.ini` as this change leaves it; each SHALL still fail on a test the default
-  collection gathers or a test its suite should not collect.
+  SHALL pin the e2e suite's `pytest.ini` as this change leaves it; the first SHALL still fail on a missing scenario or
+  on a test its suite should not collect.
 
 ### Requirement 5 — the e2e CI job (issue AC-5)
 
@@ -156,7 +157,9 @@ cannot pass CI.
 
 - **UB-1** THE default collection SHALL CONTINUE TO collect no test under `test/e2e/` and no test of the deployed-runner
   verifier, with no collection error, and to import the e2e suite's `conftest.py` with no network call, credential read
-  or process start (`test/test_e2e_layout.py` `test_the_default_configuration_collects_no_e2e_test`).
+  or process start (the collection: `test/test_e2e_layout.py` `test_the_default_configuration_collects_no_e2e_test`;
+  the import: the conftest's load by path under `test/test_client_contract_layout.py` `offline_guard` and
+  `_no_process_start`).
 - **UB-2** The jobs `verify`, `forge`, `forge-gitlab` and `installer-e2e` of `.github/workflows/ci.yml`, the workflow
   `.github/workflows/client-contract.yml`, and `ci.yml`'s triggers, `permissions:` and `concurrency:` SHALL CONTINUE TO
   be as they are (`test/test_forge_suite_layout.py` `EXPECTED_TRIGGERS`, `test/test_release_workflow.py`,
@@ -164,8 +167,7 @@ cannot pass CI.
 - **UB-3** Every job of `ci.yml` but the `installer-e2e` matrix SHALL CONTINUE TO run on `ubuntu-latest`, the e2e job
   included (`test/cdk/test_boundaries.py` `test_every_ci_job_runs_on_ubuntu_latest`).
 - **UB-4** `test/fleet_support/installed_clone.py` and `test/forge/ephemeral.py` SHALL CONTINUE TO behave as they do for
-  their callers: the e2e suite reuses them as they are, and each scenario's repository is deleted on pass and on fail by
-  `provision`'s teardown (`test/test_installed_clone.py`; the forge suite).
+  their callers; the e2e suite reuses them as they are (`test/test_installed_clone.py`; the forge suite).
 - **UB-5** No file under `src/` and no file of `config/toolchain.json` `files` SHALL change:
   `src/payload/scripts/run_checks.py` `e2e_argv`, `E2E_DIR` and `ON_REQUEST_GROUPS` stay as they are, and the e2e job
   runs the installed `scripts/run_checks.py` (`test/test_toolchain_integrity.py`).
@@ -174,7 +176,7 @@ cannot pass CI.
 ## Out of scope
 
 The keeper itself and its scenarios (K1 #107 onwards add their own); X1's fixture itself (#99, closed, reused as is);
-GitLab scenarios (the GitLab credential is only written, so a later scenario needs no workflow edit); aligning the fake
+GitLab scenarios (the GitLab credential is only written); aligning the fake
 with X1's schema fixtures (plan §5 K2, #110); a fake `kiro-cli` (plan §5 KR3) and a fake `codex` (plan §5 CX3).
 
 ## End-to-end check

@@ -23,3 +23,19 @@
 **Alternatives considered:** none that meets AC-1, AC-2 and AC-5 together.
 **Evidence:** research/codebase-integration.md § Conflicts 2–5; research/claude-headless-cli.md § API errors.
 **Artifacts touched:** requirements.md (dispatched)
+
+## DL-004 — 2026-12-30T18:58:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Accept the design's eight choices as written (script file beside the fake's copy; "Stop gate disabled" as no Stop entry run; one process from the initial conftest's `pytest_cmdline_main`; the verifier renamed in place; hooks run in entry order; the transcript in the client directory; one assistant event per turn; `--resume` UUID only), each reversible.
+**Driver:** spec-review iteration-01 C6 (no entry recorded them); AC-2.1, AC-2.7, AC-4.2, UB-5.
+**Alternatives considered:** as design.md § Design choices lists each refused option.
+**Evidence:** design.md § Design choices; review/best-practice/iteration-01.md (D8 and D10 claims verified in the venv's pytest and xdist sources).
+**Artifacts touched:** none
+
+## DL-005 — 2026-12-30T18:58:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Iteration 01's 10 B findings group into 8 root causes (R1 to R8), all applied by restatement; best-practice B1 removes AC-1.2's flag condition on SessionStart's hook events, a correction of the criterion to the documented client rather than new scope.
+**Driver:** review/review-latest.md; cli-reference `--include-hook-events` ("SessionStart and Setup hook events are always included").
+**Alternatives considered:** keep the flag condition — rejected, the fake would write a stream the client never writes.
+**Evidence:** review/*/iteration-01.md.
+**Artifacts touched:** review/review-latest.md
