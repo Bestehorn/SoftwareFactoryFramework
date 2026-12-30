@@ -12,6 +12,13 @@ agent session runs ``enqueue``, ``dequeue``, ``status``, ``wait-landed``, ``chec
 through the git wrapper's delivery verbs, and ``check-pr`` only as ``python scripts/merge_steward.py check-pr <pr>``.
 ``.claude/docs/delivery.md`` is the agent-facing contract; this docstring is the mechanism.
 
+THE FRAMEWORK ROOT (issue #182). Started in a clone whose git common directory holds a root record,
+``framework-root.json``, naming a usable framework root, the steward reads the framework's files under that root —
+``--config``'s default ``config/framework.json``, the credential files and a relative ``cookie_file`` — and runs git
+in the working directory, the target clone; ``framework_settings.framework_roots`` resolves both once per run, and an
+explicit ``--config`` still wins. A record that names no usable root exits 2, naming the record, before any settings
+file is read. With no record, both are the parent of this file's directory.
+
 WHY IT EXISTS. Measured 2026-10-25 on a project with about 24 merges a day and a 55-minute CI: every merge
 cancelled the trunk run of the merge before it (29 of 34 runs in one day), the deploy that only a green
 trunk tip could start ran about three times a day and queued for 4.7 h, workers re-synced their branches
@@ -132,6 +139,9 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 
 import framework_settings
 
+#: The directory the framework's files are read under — the settings file `CONFIG_PATH` (`--config`'s default), the
+#: credential files and a relative cookie file — and that settings file: the parent of this file's directory, which
+#: `main` rebinds to the framework root of the working directory's clone (issue #182, design D7).
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / framework_settings.PROJECT_FILE
 
@@ -2789,10 +2799,12 @@ def read_reason_file(text: str) -> str:
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="merge_steward.py", description=__doc__.split("\n\n")[0])
+    # None: `main` reads `CONFIG_PATH` once it is rebound to the framework root (issue #182, design D7).
     parser.add_argument(
         "--config",
-        default=str(CONFIG_PATH),
-        help="the project settings file, shaped as config/framework.json (the delivery keys under 'delivery')",
+        default=None,
+        help="the project settings file, shaped as config/framework.json (the delivery keys under 'delivery'); "
+        "default: the framework root's config/framework.json",
     )
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--token-stdin", action="store_true", help="read the API token from the first stdin line")
@@ -2848,7 +2860,19 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(list(argv))
 
 
+def _bind_framework_root(*, framework: Path) -> None:
+    """Rebind `ROOT` and `CONFIG_PATH` to the framework root `framework` (issue #182, design D7), so every framework
+    file the run reads after this is read under it. A caller that patches `ROOT` and calls no `main` is unaffected."""
+    global ROOT, CONFIG_PATH
+    ROOT = framework
+    CONFIG_PATH = framework / framework_settings.PROJECT_FILE
+
+
 def main(argv: Sequence[str]) -> int:  # noqa: C901 — one dispatch per subcommand
+    """One subcommand. After the arguments parse, `framework_settings.framework_roots` resolves the framework root of
+    the working directory's clone once (issue #182, design D3, D7): the framework's files are read under it, git runs
+    in the target, and a root record that names no usable root exits `EXIT_USAGE` before any settings file is read.
+    With no record, both are `ROOT`, as before."""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
@@ -2856,7 +2880,14 @@ def main(argv: Sequence[str]) -> int:  # noqa: C901 — one dispatch per subcomm
             pass
     args = parse_args(argv)
     try:
-        settings = load_settings(Path(args.config))
+        roots = framework_settings.framework_roots(start=Path.cwd(), default=ROOT)
+    except framework_settings.FrameworkRootError as exc:
+        print(f"merge_steward: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    _bind_framework_root(framework=roots.framework)
+    config = CONFIG_PATH if args.config is None else Path(args.config)
+    try:
+        settings = load_settings(path=config)
     except ConfigError as exc:
         print(f"merge_steward: {exc}", file=sys.stderr)
         return EXIT_USAGE
@@ -2867,7 +2898,11 @@ def main(argv: Sequence[str]) -> int:  # noqa: C901 — one dispatch per subcomm
             file=sys.stderr,
         )
         return EXIT_USAGE
-    git = Git(ROOT, str(settings.steward["git_user_name"]), str(settings.steward["git_user_email"]))
+    git = Git(
+        cwd=roots.target,
+        user_name=str(settings.steward["git_user_name"]),
+        user_email=str(settings.steward["git_user_email"]),
+    )
     try:
         if args.command == "deploy-guard":  # git only: no token, no tracker
             return Steward(settings, git, NO_HOST, Report()).deploy_guard(

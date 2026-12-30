@@ -1,11 +1,24 @@
-"""framework_settings.py - the framework's settings: one schema, one resolution and one command line (issue #91).
+"""framework_settings.py - the framework's settings: one schema, one resolution and one command line (issue #91), and
+the scripts' resolver of the framework root (issue #182).
 
 Installed from ``src/payload/scripts/framework_settings.py`` to ``scripts/framework_settings.py``. The hooks load it by
 path and never register it in ``sys.modules``; the git wrappers and the merge steward import it from their own
 directory; agents run its command line from the project root. Standard library only, Python 3.9+. Importing it only
 defines names: no logging configuration, no ``sys.path`` change and no file access.
 
-THE FILES (relative to the project root)
+THE FRAMEWORK ROOT (issue #182). A clone may keep the framework's files in another directory, the framework root, named
+by its root record: framework-root.json in the clone's git common directory, which its linked worktrees share. The
+record holds {"root": "<absolute path>"} as json.dumps writes it, in printable ASCII with no backslash, a line end
+allowed. ``framework_roots`` reads it for the directory a script starts in, finding the common directory from that
+directory's .git as git lays it out (a .git directory, or a .git file's gitdir: line and its commondir file), and
+starts no process. No record, or a directory that is not the top of a checkout: the script's own root, so every path
+and message is as before. A usable root, an existing directory named by an absolute path in the platform's
+``Path.as_posix()`` form no part of which ends in a space or a period: the framework's files under it, the clone's own
+state in the working directory. Any other record, or one that cannot be read: a ``FrameworkRootError`` naming the
+record and, where it holds one, the path. ``main`` resolves the root once, after its arguments parse, and reads every
+file below under the root it returns, each origin named relative to that root.
+
+THE FILES (relative to the project root, or to the framework root a root record names)
   config/framework.json        the project file, COMMITTED: the values this project changes, nested by key path,
                                for example {"delivery": {"merge": "steward", "steward": {"batch_size": 2}}}
   config/framework.local.json  the machine file, gitignored: the machine-scoped keys only (gitlab.token_type)
@@ -26,7 +39,7 @@ old file of the other. The GitLab token comes from credentials/gitlab-pat.txt wh
 new files and the token file from the old files, checks that every value and the token resolve as before, and only
 then deletes the old files.
 
-USAGE (from the project root)
+USAGE (from the project root, or from a checkout whose root record names the framework root)
   python scripts/framework_settings.py schema [--json]          every key: type, default, allowed values, meaning, scope
   python scripts/framework_settings.py get KEY [--trunk]        prints <the value as JSON> (<its origin>)
   python scripts/framework_settings.py list [--json] [--trunk]  every key, its value and its origin
@@ -36,7 +49,8 @@ USAGE (from the project root)
 ``--trunk`` reads the project layer from refs/remotes/<delivery.remote>/<delivery.trunk> with one
 ``git cat-file --batch`` and fetches nothing; the machine file and the token type stay local.
 
-EXIT CODES  0 done; 1 a settings error (every problem on standard error, no traceback); 2 a usage error.
+EXIT CODES  0 done; 1 a settings error, a root record naming no usable framework root included (every problem on
+standard error, no traceback); 2 a usage error.
 """
 
 from __future__ import annotations
@@ -158,6 +172,36 @@ BLOB_TYPE = "blob"
 REF_FORBIDDEN_CHARACTERS: FrozenSet[str] = frozenset(":~^?*[\\")
 REF_FORBIDDEN_SEQUENCES: Tuple[str, ...] = ("..", "@{")
 
+# --- The framework root (issue #182, design D1) ---------------------------------------------------------------------
+#: The root record's name in the git common directory; `hooklib.ROOT_RECORD_FILENAME` is the same name (a test holds
+#: them equal).
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+GITDIR_PREFIX = "gitdir:"
+COMMONDIR_FILE_NAME = "commondir"
+POINTER_DECODE_ERRORS = "replace"
+#: Removed from the record's bytes before the rest is judged: every carriage return and every line feed.
+RECORD_LINE_BREAKS: Tuple[bytes, ...] = (b"\r", b"\n")
+#: The record's printable ASCII: space through tilde (the POSIX locale's `print` class).
+RECORD_FIRST_PRINTABLE = ord(" ")
+RECORD_LAST_PRINTABLE = ord("~")
+RECORD_ENCODING = "ascii"
+RECORD_QUOTE = '"'
+RECORD_BACKSLASH = "\\"
+RECORD_PADDING = " "
+#: The record's parts at its double quotes, the first, third and fifth stripped of spaces: `{`, the member, `:`, the
+#: value, `}`.
+RECORD_FRAME: Tuple[str, str, str, str] = ("{", ROOT_MEMBER, ":", "}")
+RECORD_PART_COUNT = 5
+RECORD_FORM = f'{{"{ROOT_MEMBER}": "<absolute path>"}}'
+WINDOWS_OS_NAME = "nt"
+#: What follows the drive letter of an absolute value on Windows, in `Path.as_posix()`'s form.
+WINDOWS_DRIVE_FORM = ":/"
+PART_SEPARATOR = "/"
+#: A value, a `/` appended, holds one of these exactly when one of its parts ends in a space or a period.
+PART_ENDINGS: Tuple[str, ...] = (" /", "./")
+
 # --- Texts ----------------------------------------------------------------------------------------------------------
 MIGRATE_COMMAND = f"python scripts/{PROGRAM} migrate"
 SCHEMA_COMMAND = f"python scripts/{PROGRAM} schema"
@@ -177,6 +221,8 @@ LINE_WROTE = "wrote"
 LINE_DELETED = "deleted"
 LINE_NOTHING_TO_MIGRATE = "nothing to migrate"
 NO_FILE_JUDGED = "no settings file (every key is at its default)"
+MESSAGE_RECORD_FORM = f"does not hold {RECORD_FORM} in printable ASCII"
+MESSAGE_ROOT_NOT_USABLE = "is not a directory named by an absolute path with no part ending in a space or a period"
 
 # --- The command line -----------------------------------------------------------------------------------------------
 CMD_SCHEMA = "schema"
@@ -212,6 +258,12 @@ class SettingsError(Exception):
 
 class TokenMissingError(SettingsError):
     """No source holds a GitLab token (design D7, rule 3): ``migrate`` reads this one as "no token"."""
+
+
+class FrameworkRootError(SettingsError):
+    """A root record that names no usable framework root, or a record, ``.git`` or ``commondir`` file that cannot be
+    read (issue #182, design D1 and D3). The message names the file and, where the record's grammar matched, the path
+    it holds; a script refuses on it before it reads or writes a framework file."""
 
 
 # --- The schema -----------------------------------------------------------------------------------------------------
@@ -1581,6 +1633,155 @@ def migrate(*, root: Path) -> List[str]:
     return lines + _delete_old_files(files=files)
 
 
+# --- The framework root (issue #182, design D1 and D3) --------------------------------------------------------------
+
+
+class FrameworkRoots:
+    """Where one run reads (issue #182, design D3): ``framework``, the directory the framework's files live in;
+    ``target``, the directory the target clone's own state is read in; ``record``, the root record that named the
+    framework root, None when the directory is not configured. Read-only; equal to another with the same three."""
+
+    __slots__ = ("_framework", "_target", "_record")
+
+    def __init__(self, *, framework: Path, target: Path, record: Optional[Path]) -> None:
+        self._framework = framework
+        self._target = target
+        self._record = record
+
+    @property
+    def framework(self) -> Path:
+        return self._framework
+
+    @property
+    def target(self) -> Path:
+        return self._target
+
+    @property
+    def record(self) -> Optional[Path]:
+        return self._record
+
+    def _fields(self) -> Tuple[Path, Path, Optional[Path]]:
+        return self._framework, self._target, self._record
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, FrameworkRoots):
+            return NotImplemented
+        return self._fields() == other._fields()
+
+    def __hash__(self) -> int:
+        return hash(self._fields())
+
+    def __repr__(self) -> str:
+        return f"FrameworkRoots(framework={self._framework!r}, target={self._target!r}, record={self._record!r})"
+
+
+def _pointer_text(*, path: Path) -> str:
+    """The text of a `.git` or `commondir` file, stripped, decoded as `hooklib.read_text` decodes it."""
+    return path.read_text(encoding=TEXT_ENCODING, errors=POINTER_DECODE_ERRORS).strip()
+
+
+def _git_directory(*, start: Path) -> Optional[Path]:
+    """The git directory of `start`, found as `hooklib._git_dir_noexec` finds it (design D1): `start/.git` when that
+    is a directory, else the path after `gitdir:` in the file `start/.git`, resolved against `start` when relative.
+    None when `start` holds no `.git`, or a `.git` file without that line."""
+    dot = start / GIT_DIR_NAME
+    if dot.is_dir():
+        return dot
+    if not dot.is_file():
+        return None
+    text = _pointer_text(path=dot)
+    if not text.startswith(GITDIR_PREFIX):
+        return None
+    named = Path(text[len(GITDIR_PREFIX) :].strip())
+    return named if named.is_absolute() else start / named
+
+
+def _common_directory(*, start: Path) -> Optional[Path]:
+    """The git common directory of `start`, found as `hooklib._git_common_dir_noexec` finds it (design D1): the path
+    in its git directory's `commondir` file, resolved against the git directory when relative, else the git directory
+    itself. None when `start` is not the top of a checkout or that directory does not exist."""
+    git_directory = _git_directory(start=start)
+    if git_directory is None:
+        return None
+    common = git_directory
+    pointer = git_directory / COMMONDIR_FILE_NAME
+    if pointer.is_file():
+        named = _pointer_text(path=pointer)
+        if named:
+            common = Path(named) if Path(named).is_absolute() else git_directory / named
+    return common if common.is_dir() else None
+
+
+def _record_of(*, start: Path) -> Optional[Path]:
+    """The root record of `start`'s clone; None when `start` is not configured (design D1)."""
+    common = _common_directory(start=start)
+    if common is None:
+        return None
+    record = common / ROOT_RECORD_FILE_NAME
+    return record if record.exists() else None
+
+
+def _record_bytes(*, record: Path) -> bytes:
+    """The record's bytes; a record that is no file, a directory, holds none (design D1: it is not usable)."""
+    return record.read_bytes() if record.is_file() else b""
+
+
+def _record_value(*, record: Path, data: bytes) -> str:
+    """The value `data`, the record's bytes, holds by design D1's grammar: every CR and LF removed, the rest printable
+    ASCII with no backslash that splits at the double quote into `{`, `root`, `:`, the value and `}`, the first, third
+    and fifth compared after stripping spaces only. Any other text raises, naming the record."""
+    text = data
+    for line_break in RECORD_LINE_BREAKS:
+        text = text.replace(line_break, b"")
+    if all(RECORD_FIRST_PRINTABLE <= byte <= RECORD_LAST_PRINTABLE for byte in text):
+        decoded = text.decode(encoding=RECORD_ENCODING)
+        parts = decoded.split(sep=RECORD_QUOTE)
+        if RECORD_BACKSLASH not in decoded and len(parts) == RECORD_PART_COUNT:
+            opening, member, colon, value, closing = parts
+            frame = (opening.strip(RECORD_PADDING), member, colon.strip(RECORD_PADDING), closing.strip(RECORD_PADDING))
+            if frame == RECORD_FRAME:
+                return value
+    raise FrameworkRootError(message=f"{record}: {MESSAGE_RECORD_FORM}")
+
+
+def _is_usable_root(*, value: str) -> bool:
+    """Design D1's usable root: an absolute path in `Path.as_posix()`'s form on this platform (on Windows a drive
+    letter, `:` and `/`), no `/`-separated part of which ends in a space or a period, judged before the path is
+    touched; then an existing directory."""
+    if not Path(value).is_absolute():
+        return False
+    if os.name == WINDOWS_OS_NAME and value[1 : 1 + len(WINDOWS_DRIVE_FORM)] != WINDOWS_DRIVE_FORM:
+        return False
+    if any(ending in value + PART_SEPARATOR for ending in PART_ENDINGS):
+        return False
+    try:
+        return Path(value).is_dir()
+    except OSError:
+        return False
+
+
+def framework_roots(*, start: Path, default: Path) -> FrameworkRoots:
+    """Where a script started in `start` reads (issue #182, design D3); `default` is the root it reads today. Not
+    configured (no root record, or `start` not the top of a checkout): `default` for both and no record, so every path
+    and its text are today's. A usable root: that root, `start` as the target, and the record. Any other record raises
+    a `FrameworkRootError` naming the record and, where its grammar matched, the path it holds; a `.git`, `commondir`
+    or record file that cannot be read raises one naming that file and the reason. Reads files only; starts no
+    process."""
+    try:
+        record = _record_of(start=start)
+        if record is None:
+            return FrameworkRoots(framework=default, target=default, record=None)
+        data = _record_bytes(record=record)
+    except OSError as error:
+        reason = _reason(error=error)
+        unread = start / GIT_DIR_NAME if error.filename is None else error.filename
+        raise FrameworkRootError(message=f"{unread}: cannot be read: {reason}") from None
+    value = _record_value(record=record, data=data)
+    if not _is_usable_root(value=value):
+        raise FrameworkRootError(message=f"{record}: the framework root {value} {MESSAGE_ROOT_NOT_USABLE}")
+    return FrameworkRoots(framework=Path(value), target=start, record=record)
+
+
 # --- The command line -----------------------------------------------------------------------------------------------
 
 
@@ -1717,11 +1918,15 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Run one subcommand from the working directory, the project root: 0 done, 1 a settings error (each problem
-    logged on its own line, no traceback), 2 a usage error (argparse's own exit)."""
+    """Run one subcommand on the framework root of the working directory, which `framework_roots` resolves once after
+    the arguments parse: the root a usable root record names, else the working directory, the project root. 0 done,
+    1 a settings error or a root record that names no usable root (each problem logged on its own line, no traceback),
+    2 a usage error (argparse's own exit)."""
     arguments = _parser().parse_args(args=None if argv is None else list(argv))
+    working = Path.cwd()
     try:
-        return int(arguments.handler(arguments=arguments, root=Path.cwd()))
+        roots = framework_roots(start=working, default=working)
+        return int(arguments.handler(arguments=arguments, root=roots.framework))
     except SettingsError as error:
         for detail in error.details:
             logger.error("%s", detail)

@@ -2,12 +2,17 @@
 """Compile the project's agent memory: keep the findings ledger and the lessons inside their byte caps,
 report budgets, archive aged rows and lessons, move incident narratives out of the always-loaded rules.
 
-Installed from ``src/payload/scripts/memory_compile.py`` to ``scripts/memory_compile.py``. The mechanical
-half of ``/compile-memory``; the judgment half (promote a finding to an issue, turn a lesson into a test)
-stays with the agent running that command.
+Installed from ``src/payload/scripts/memory_compile.py`` to ``scripts/memory_compile.py``, beside
+``framework_settings.py``, which it imports from its own directory. The mechanical half of
+``/compile-memory``; the judgment half (promote a finding to an issue, turn a lesson into a test) stays with
+the agent running that command.
 
 Nothing is deleted. Archived material moves verbatim to ``docs/archive/`` and stays in git; what changes
-is what a session loads. Paths are resolved from this file's location, never from the cwd.
+is what a session loads. Paths are resolved from the root record of the working directory's clone, else from
+this file's location (issue #182). A record naming a usable framework root puts the map, the lessons, the
+ledger and the archive under that root and leaves ``CLAUDE.md``, the rules and the Kiro tree in the working
+directory; without a record every path is under the parent of this file's directory, never the cwd. Either
+way a printed line names a path relative to the root that holds it.
 
 THE CAP DRIVES RETENTION
     Measured on one project: 47 ledger rows written in five days, median row 1,228 bytes, none under 240;
@@ -64,7 +69,9 @@ EXIT CODES
     ``reconcile`` exits 1 when a file still exceeds its cap afterwards (a single row or entry larger than
     the cap, or a preamble that is). ``ledger add`` / ``lesson add`` exit 2 and write nothing when the row
     or entry fails validation (oversize, several lines, a ``|`` in a ledger cell, an unknown status), else
-    they return the reconcile's code. ``search`` exits 1 when nothing matched, like grep.
+    they return the reconcile's code. ``search`` exits 1 when nothing matched, like grep. Every command exits
+    2 and reads or writes nothing when the root record names no usable framework root; the message on
+    standard error names the record and, where it holds one, the path.
 """
 
 from __future__ import annotations
@@ -72,22 +79,51 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import io
+import logging
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Protocol, TypeVar
 
-# This script lives in scripts/; the project root is its parent, whatever the cwd is.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    # Run as `python scripts/memory_compile.py`, the interpreter already put this directory first; loaded by path
+    # (`importlib.util.spec_from_file_location`), it did not. Either way the settings accessor beside the script
+    # imports, as framework_update_check.py imports it.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import framework_settings
+
+LOGGER_NAME = "memory_compile"
+logger = logging.getLogger(name=LOGGER_NAME)
+
+#: Every command's exit when the root record names no usable framework root (issue #182, design D7).
+EXIT_ROOT_REFUSED = 2
+
+# Each file relative to the root that holds it (issue #182, design D7): the target checkout's own instruction
+# corpus, and the framework's memory files.
+CLAUDE_MD_RELATIVE = Path("CLAUDE.md")
+RULES_RELATIVE = Path(".claude") / "rules"
+STEERING_RELATIVE = Path(".kiro") / "steering"
+KIRO_FROZEN_RELATIVE = Path(".kiro") / "FROZEN"
+FOR_LLM_RELATIVE = Path("docs") / "forLLMConsumption.md"
+LESSONS_RELATIVE = Path("docs") / "lessons-learned.md"
+LEDGER_RELATIVE = Path("docs") / "findings-ledger.md"
+ARCHIVE_RELATIVE = Path("docs") / "archive"
+
+# This script lives in scripts/; the project root is its parent, whatever the cwd is. `main` rebinds the paths below
+# from the root record of the working directory's clone (`_bind_roots`); without a record they stay under ROOT.
 ROOT = Path(__file__).resolve().parents[1]
-CLAUDE_MD = ROOT / "CLAUDE.md"
-RULES_DIR = ROOT / ".claude" / "rules"
-STEERING_DIR = ROOT / ".kiro" / "steering"
-KIRO_FROZEN = ROOT / ".kiro" / "FROZEN"
-FOR_LLM = ROOT / "docs" / "forLLMConsumption.md"
-LESSONS = ROOT / "docs" / "lessons-learned.md"
-LEDGER = ROOT / "docs" / "findings-ledger.md"
-ARCHIVE = ROOT / "docs" / "archive"
+CLAUDE_MD = ROOT / CLAUDE_MD_RELATIVE
+RULES_DIR = ROOT / RULES_RELATIVE
+STEERING_DIR = ROOT / STEERING_RELATIVE
+KIRO_FROZEN = ROOT / KIRO_FROZEN_RELATIVE
+FOR_LLM = ROOT / FOR_LLM_RELATIVE
+LESSONS = ROOT / LESSONS_RELATIVE
+LEDGER = ROOT / LEDGER_RELATIVE
+ARCHIVE = ROOT / ARCHIVE_RELATIVE
+#: The roots `_rel` names a path relative to, bound by `main`; empty until then, when every path is named from ROOT.
+NAMING_ROOTS: tuple[Path, ...] = ()
 
 # Keep these equal to the constants in test/test_instruction_corpus_budget.py.
 CORPUS_CAP_BYTES = 100_000
@@ -149,7 +185,35 @@ def _write(*, path: Path, text: str) -> None:
 
 
 def _rel(path: Path) -> str:
-    return path.relative_to(ROOT).as_posix()
+    """``path`` POSIX-style relative to the root that holds it (issue #182, design D7): the deepest of the roots `main`
+    bound that holds it, the framework root or the target checkout, else ROOT, so every line names a path as before."""
+    holders = [root for root in NAMING_ROOTS if root == path or root in path.parents]
+    holder = max(holders, key=lambda root: len(root.parts)) if holders else ROOT
+    return path.relative_to(holder).as_posix()
+
+
+def _bind_roots(*, roots: framework_settings.FrameworkRoots) -> None:
+    """Point the module's paths at ``roots`` (issue #182, design D7): ``CLAUDE.md``, the rules and the Kiro tree under
+    ``roots.target``, the map, the lessons, the ledger and the archive under ``roots.framework``, and `_rel` at both.
+    Without a root record both are ROOT, so every path is today's."""
+    global CLAUDE_MD, RULES_DIR, STEERING_DIR, KIRO_FROZEN, FOR_LLM, LESSONS, LEDGER, ARCHIVE, NAMING_ROOTS
+    CLAUDE_MD = roots.target / CLAUDE_MD_RELATIVE
+    RULES_DIR = roots.target / RULES_RELATIVE
+    STEERING_DIR = roots.target / STEERING_RELATIVE
+    KIRO_FROZEN = roots.target / KIRO_FROZEN_RELATIVE
+    FOR_LLM = roots.framework / FOR_LLM_RELATIVE
+    LESSONS = roots.framework / LESSONS_RELATIVE
+    LEDGER = roots.framework / LEDGER_RELATIVE
+    ARCHIVE = roots.framework / ARCHIVE_RELATIVE
+    NAMING_ROOTS = (roots.framework, roots.target)
+
+
+def _refuse_root(*, error: framework_settings.FrameworkRootError) -> int:
+    """A root record that names no usable framework root (issue #182, AC-3.1): each detail, which names the record and
+    the path it holds, on standard error, as framework_update_check.py logs its refusals; nothing is read or written."""
+    for detail in error.details:
+        logger.error("%s", detail)
+    return EXIT_ROOT_REFUSED
 
 
 def _defang_ci_tokens(text: str) -> tuple[str, int]:
@@ -1129,8 +1193,16 @@ def _ledger_command(*, args: argparse.Namespace, today: dt.date) -> int:
 
 
 def main() -> int:
+    """Run one command. The framework root is resolved once, after the arguments parse (a usage error keeps
+    argparse's exit) and before any file is read: a usable root record rebinds the paths (`_bind_roots`); one that
+    names no usable root exits `EXIT_ROOT_REFUSED` (issue #182, design D3 and D7)."""
     _utf8_streams()
     args = _build_parser().parse_args()
+    try:
+        roots = framework_settings.framework_roots(start=Path.cwd(), default=ROOT)
+    except framework_settings.FrameworkRootError as error:
+        return _refuse_root(error=error)
+    _bind_roots(roots=roots)
     today = dt.date.today()
     if args.command == "report":
         return report(weeks=args.weeks)
@@ -1150,4 +1222,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     sys.exit(main())

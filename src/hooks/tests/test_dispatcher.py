@@ -13,7 +13,13 @@ The no-commit registration (issue #181): `registration --local --no-commit` reco
 file, each naming the hook interpreter and ending with the no-commit marker, and `registration --check` and the
 self-test judge that file wherever `.claude/settings.json` holds no framework entry. A name the issue adds to hooks.py
 is read only after an `assert hasattr(...)` naming it, and a new keyword only after an assertion on the signature, so
-before the implementation lands each new case fails on an assertion, never on an import or attribute error."""
+before the implementation lands each new case fails on an assertion, never on an import or attribute error.
+
+The framework root (issue #182, design D6): a checkout whose git common directory holds a root record naming a usable
+root that holds no dispatcher starts nothing, whatever the checkout holds; a registration written with the previous
+launcher text still counts as the framework's entry, `registration --local` in either form replaces it, `--check`
+names it, and it still starts the project's own dispatcher. `hooks.PREVIOUS_LAUNCHERS` is read only after an
+`assert hasattr(...)` naming it."""
 
 from __future__ import annotations
 
@@ -105,6 +111,23 @@ LABEL_REGISTRATION = "settings.json registers exactly what `hooks.py registratio
 GIT_OPTIONS = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
 GIT_STATUS = ("status", "--porcelain", "--untracked-files=no")
 
+#: The root record (issue #182, design D1): its file name in the git common directory and its one member.
+ROOT_RECORD = "framework-root.json"
+ROOT_MEMBER = "root"
+#: The launcher text every registration written before issue #182 holds, verbatim (design D6, UB-3).
+PREVIOUS_LAUNCHER = (
+    "import os,sys,runpy;"
+    "p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');"
+    "sys.argv=[p]+sys.argv[1:];"
+    "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')"
+)
+#: The `launch` field `--check` reports for a framework entry holding a previous launcher (design D6).
+PREVIOUS_LAUNCH = "launch is 'a previous launcher'; registration prints 'the launcher'"
+#: A stub dispatcher: it writes its own path to standard output, so a launcher spawn shows which dispatcher ran.
+STUB_DISPATCHER = "import sys\nsys.stdout.write(__file__ + '\\n')\n"
+#: The events whose entries the in-process previous-launcher row builds.
+LAUNCHED_EVENTS = ("session-start", "pre-tool-use", "stop")
+
 TEMP_ENV_BLOCK = {name: "/scratch/tmp/os-temp" for name in TEMP_VARIABLES}
 PROJECT_HOOK = {
     FIELD_TYPE: "command",
@@ -157,12 +180,15 @@ OLDER_DISPATCHER_HOOKS = {
 }
 
 
-def _install(target: Path) -> Path:
+def _install(target: Path, stub: bool = False) -> Path:
     """The FRAMEWORK's hooks in a scratch project. A project's own gates (ORDER outside 10..90) stay out, so these
     tests judge the framework alone in a project that has gates of its own (one project measured this file
-    failing on the first project gate it added)."""
+    failing on the first project gate it added). With `stub`, only a stub `hooks.py` that writes its own path."""
     hooks_dir = target / ".claude" / "hooks"
     hooks_dir.mkdir(parents=True)
+    if stub:
+        (hooks_dir / "hooks.py").write_text(data=STUB_DISPATCHER, encoding="utf-8")
+        return hooks_dir
     for src in HOOKS_DIR.glob("*.py"):
         if not hooks._is_project_gate(src):
             shutil.copy(src, hooks_dir / src.name)
@@ -189,8 +215,10 @@ def _spawn_args(args: List[str], payload: str, project: Path) -> subprocess.Comp
     )
 
 
-def _spawn(event: str, payload: str, project: Path) -> subprocess.CompletedProcess:
-    return _spawn_args(args=[*hooks.INTERPRETER_FLAGS, "-c", hooks.LAUNCHER, event], payload=payload, project=project)
+def _spawn(event: str, payload: str, project: Path, launcher: Optional[str] = None) -> subprocess.CompletedProcess:
+    """The registered launch of `event` in `project`: `launcher` is the program text, `hooks.LAUNCHER` when None."""
+    program = hooks.LAUNCHER if launcher is None else launcher
+    return _spawn_args(args=[*hooks.INTERPRETER_FLAGS, "-c", program, event], payload=payload, project=project)
 
 
 def _present_in_order(event: str, expected: list[str]) -> None:
@@ -642,6 +670,7 @@ def test_registration_block_is_the_launcher_in_exec_form() -> None:
     assert matcher is None or "Bash" in matcher.split("|"), f"the shell tool must be matched; matcher was {matcher!r}"
     assert block["hooks"]["PreToolUse"][0]["hooks"][0]["args"][-1] == "pre-tool-use"
     assert "${" not in hooks.LAUNCHER and '"' not in hooks.LAUNCHER
+    assert "\\" not in hooks.LAUNCHER, f"the launcher holds no backslash (design D6): {hooks.LAUNCHER!r}"
 
 
 def test_a_gate_written_after_a_discovery_is_discovered(tmp_path: Path) -> None:
@@ -2007,3 +2036,144 @@ def test_a_no_commit_install_runs_its_gates_from_the_local_file(
         _assert_one_blocking_spawn(settings=settings, main=main, path=path, name=name)
         _assert_the_checks_pass(main=main, path=path, name=name)
     _check_the_linked_worktree(main=main, linked=linked, path=python_only)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The framework root (issue #182, design D6): the launcher under a root record, and registrations written with the
+# previous launcher text (UB-3).
+# ---------------------------------------------------------------------------------------------------------
+
+
+def _write_root_record(target: Path, root: Path) -> Path:
+    """Make `target` a configured checkout: a `.git` directory, its own common directory (design D1), holding the root
+    record that names `root` in D1's `json.dumps` form. -> the record."""
+    record = target / ".git" / ROOT_RECORD
+    record.parent.mkdir(parents=True)
+    record.write_text(data=json.dumps({ROOT_MEMBER: root.as_posix()}), encoding="utf-8")
+    return record
+
+
+def _previous_launcher() -> str:
+    """`hooks.PREVIOUS_LAUNCHERS[0]`, asserted to be the launcher text of every earlier registration, verbatim."""
+    assert hasattr(hooks, "PREVIOUS_LAUNCHERS"), "hooks.PREVIOUS_LAUNCHERS is not defined yet"
+    assert hooks.PREVIOUS_LAUNCHERS[0] == PREVIOUS_LAUNCHER, f"UB-3: {hooks.PREVIOUS_LAUNCHERS!r}"
+    assert hooks.LAUNCHER not in hooks.PREVIOUS_LAUNCHERS, "the launcher is not a previous launcher"
+    return hooks.PREVIOUS_LAUNCHERS[0]
+
+
+def _with_launcher(block: Dict[str, List[Dict[str, Any]]], launcher: str) -> Dict[str, List[Dict[str, Any]]]:
+    """`block`, a `hooks` object, with `hooks.LAUNCHER` in every hook's args replaced by `launcher`: the same entries
+    as a registration written with that text."""
+    written = copy.deepcopy(block)
+    for entries in written.values():
+        for entry in entries:
+            for hook in entry[FIELD_HOOKS]:
+                hook[FIELD_ARGS] = [launcher if arg == hooks.LAUNCHER else arg for arg in hook[FIELD_ARGS]]
+    return written
+
+
+def _launcher_counts(settings: Dict[str, Any], launcher: str) -> Dict[str, int]:
+    """event key -> how many hooks of that event hold `launcher` in their args, for the events that hold any."""
+    counts: Dict[str, int] = {}
+    for key, entries in settings.get(FIELD_HOOKS, {}).items():
+        found = [
+            hook
+            for entry in entries
+            if isinstance(entry, dict) and isinstance(entry.get(FIELD_HOOKS), list)
+            for hook in entry[FIELD_HOOKS]
+            if isinstance(hook, dict) and launcher in hook.get(FIELD_ARGS, [])
+        ]
+        if found:
+            counts[key] = len(found)
+    return counts
+
+
+def test_a_usable_root_without_a_dispatcher_starts_nothing(tmp_path: Path) -> None:
+    """AC-1.1, UB-2: a checkout whose root record names a usable root that holds no `.claude/hooks/hooks.py` exits 0
+    with no output, although the checkout holds a dispatcher of its own (a stub that writes its path)."""
+    root = tmp_path / "root"
+    root.mkdir()
+    target = tmp_path / "target"
+    target_dispatcher = _install(target=target, stub=True) / "hooks.py"
+    record = _write_root_record(target=target, root=root)
+    started = _spawn(event="pre-tool-use", payload=BYPASS_PAYLOAD, project=target)
+    assert (started.returncode, started.stdout, started.stderr) == (0, "", ""), (
+        f"AC-1.1: {record} names {root}, which holds no dispatcher, so none starts (not {target_dispatcher}); "
+        f"exit {started.returncode}\nstdout: {started.stdout!r}\nstderr: {started.stderr!r}"
+    )
+
+
+def test_a_previous_launcher_hook_counts_as_the_framework_entry() -> None:
+    """UB-3, design D6: a hook holding the previous launcher is a launcher hook, a framework and a dispatcher entry,
+    names the event after the launcher, and reports its launch as a previous launcher."""
+    previous = _previous_launcher()
+    for event in LAUNCHED_EVENTS:
+        args = [*hooks.INTERPRETER_FLAGS, "-c", previous, event]
+        hook = {FIELD_TYPE: "command", FIELD_COMMAND: SHARED_NAME, FIELD_ARGS: args, FIELD_TIMEOUT: 60}
+        entry = {FIELD_HOOKS: [hook]}
+        assert hooks._is_launcher_hook(hook=hook), f"UB-3 ({event}): a previous-launcher hook is a launcher hook"
+        assert hooks._is_framework_entry(entry=entry), f"UB-3 ({event}): it is a framework entry"
+        assert hooks._is_dispatcher_entry(entry=entry), f"UB-3 ({event}): it is a dispatcher entry"
+        marked = [*args, MARKER]
+        assert hooks._launch_event(args=marked) == event, f"UB-3 ({event}): the event follows the launcher: {marked}"
+        launch = hooks._launch_fields(entry=entry)["launch"]
+        assert launch == "a previous launcher", f"UB-3 ({event}): launch is {launch!r}"
+
+
+def test_registration_local_replaces_previous_launcher_hooks(tmp_path: Path) -> None:
+    """UB-3: `registration --local` over per-host hooks, and `registration --local --no-commit` over no-commit hooks,
+    written with the previous launcher, each leave one new-launcher entry per event and the project's own items."""
+    previous = _previous_launcher()
+    python3, python = _answers()
+    own = _own_local_settings()
+    per_host = json.loads(hooks.registration_block(interpreter=PER_HOST_NAME))[FIELD_HOOKS]
+    cases = [(python3, False, per_host)]
+    cases += [(answer, True, _full_block(name=answer.name)) for answer in (python3, python)]
+    for answer, full, block in cases:
+        form = NO_COMMIT_REGISTRATION if full else "registration --local"
+        project = _project(path=tmp_path / f"{'no-commit' if full else 'per-host'}-{answer.name}")
+        local = _local_file(project=project)
+        _write_json(path=local, data=_appended(settings=own, block=_with_launcher(block=block, launcher=previous)))
+        code, message = _record(project=project, interpreter=answer, full=full)
+        assert code == 0, f"`{form}` ({answer.name}): exit {code}: {message}"
+        written = json.loads(local.read_text(encoding="utf-8"))
+        where = f"UB-3, `{form}` over previous-launcher hooks ({answer.name})"
+        assert _launcher_counts(settings=written, launcher=previous) == {}, f"{where}: the old hooks stay: {written}"
+        current = _launcher_counts(settings=written, launcher=hooks.LAUNCHER)
+        assert current == {key: 1 for key in block}, f"{where}: one new-launcher hook per event: {current}"
+        assert written == _appended(settings=own, block=block), f"{where}: everything else as it was: {written}"
+
+
+def test_registration_check_names_a_previous_launcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-3: a `.claude/settings.json` holding the shared block written with the previous launcher still registers,
+    and `registration --check` exits 1 naming a previous launcher for every event."""
+    previous = _previous_launcher()
+    project = _project(path=tmp_path / "project")
+    shared = _shared_hooks()
+    _settings(project=project, block={FIELD_HOOKS: _with_launcher(block=shared, launcher=previous)})
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=_answers()[1]))
+    assert hooks._shared_file_registers(project_dir=project), "UB-3: the previous-launcher entries register"
+    code, report = _check_verdict(project=project, capsys=capsys)
+    assert code == 1, f"UB-3: a previous launcher is registration drift; exit {code}:\n{report}"
+    missing = [key for key in shared if f"{key}: {PREVIOUS_LAUNCH}" not in report]
+    assert not missing, f"UB-3: {missing} do not name `{PREVIOUS_LAUNCH}`:\n{report}"
+
+
+def test_a_previous_launcher_starts_the_projects_dispatcher_under_a_record(tmp_path: Path) -> None:
+    """UB-3: a registration written with the previous launcher ignores the root record and starts
+    `<project>/.claude/hooks/hooks.py`, while the record names a usable root that holds a dispatcher too."""
+    previous = _previous_launcher()
+    root = tmp_path / "root"
+    root_dispatcher = _install(target=root, stub=True) / "hooks.py"
+    target = tmp_path / "target"
+    target_dispatcher = _install(target=target, stub=True) / "hooks.py"
+    _write_root_record(target=target, root=root)
+    started = _spawn(event="pre-tool-use", payload=BYPASS_PAYLOAD, project=target, launcher=previous)
+    report = f"exit {started.returncode}\nstdout: {started.stdout!r}\nstderr: {started.stderr!r}"
+    assert started.returncode == 0 and started.stderr == "", f"UB-3: the stub dispatcher ran cleanly; {report}"
+    assert Path(started.stdout.strip()) == target_dispatcher, (
+        f"UB-3: {target_dispatcher} starts, not {root_dispatcher}; {report}"
+    )

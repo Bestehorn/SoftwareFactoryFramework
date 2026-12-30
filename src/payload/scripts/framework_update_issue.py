@@ -2453,12 +2453,16 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """One step from the working directory, the project root: its line on standard output and its exit status. A
-    failure is logged one detail per line, with no traceback, and exits `EXIT_ERROR`; a usage error exits
-    `EXIT_USAGE` (argparse's own exit)."""
+    """One step on the framework root of the working directory, the project root, which
+    `framework_settings.framework_roots` resolves once after the arguments parse: the root a usable root record names
+    (issue #182, design D9), else the working directory. Its line on standard output and its exit status. A failure,
+    or a root record that names no usable root, is logged one detail per line, with no traceback, and exits
+    `EXIT_ERROR`; a usage error exits `EXIT_USAGE` (argparse's own exit)."""
     arguments = _parser().parse_args(args=None if argv is None else list(argv))
+    working = Path.cwd()
     try:
-        outcome = arguments.handler(arguments=arguments, project=Project(root=Path.cwd()))
+        roots = framework_settings.framework_roots(start=working, default=working)
+        outcome = arguments.handler(arguments=arguments, project=Project(root=roots.framework))
     except NotConfiguredError as missing:
         outcome = Outcome(status=EXIT_NOT_CONFIGURED, line=LINE_NOT_CONFIGURED.format(missing=missing.message))
     except NoUpdateIssueError as absent:

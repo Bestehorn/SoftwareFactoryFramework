@@ -5,6 +5,10 @@ in-progress on the tracker. When the command matches `git ... worktree add ... i
 the gate runs the project's wrapper `issue claim-check <N>` (read-only): exit 3 = OPEN and UNCLAIMED -> block;
 anything else -> allow. Fail-open by design: no issue number, no wrapper, no interpreter, or any wrapper error
 allows, so the gate never wedges a session on infrastructure trouble.
+
+The wrapper, the settings that choose it and the venv interpreter that runs it come from the framework root
+(`Context.framework_root`, issue #182 design D5); the wrapper runs with the project directory as its working
+directory, so it reads the project's own `origin`.
 """
 
 from __future__ import annotations
@@ -34,10 +38,11 @@ def run(ctx: lib.Context) -> lib.Decision:
     issue = match.group(1)
 
     project = ctx.project_dir
-    wrapper = lib.project_wrapper(project)  # the queue host's wrapper first (the `delivery.host` setting)
+    root = ctx.framework_root
+    wrapper = lib.project_wrapper(project_dir=root)  # the queue host's wrapper first (the `delivery.host` setting)
     if wrapper is None:
         return lib.allow()
-    interpreter = lib.python_interpreter(project)
+    interpreter = lib.python_interpreter(project_dir=root)
     if not interpreter:
         return lib.allow()
 

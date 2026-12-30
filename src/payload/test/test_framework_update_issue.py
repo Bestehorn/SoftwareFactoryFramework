@@ -59,6 +59,13 @@ each example's own ``pytest.MonkeyPatch.context()``. The ``mode`` rows also give
 ``user.name``, ``user.email`` and ``commit.gpgSign false``, since the settings commit is made in a worktree of that
 clone.
 
+Issue #182 adds the framework-root rows (its AC-2.3, AC-3.1 and AC-4.2; its design D1, D3 and D9): the world's project
+clone is the framework root, and a target beside it, a ``git init`` repository, holds in its git directory the root
+record in the ``json.dumps`` form of that design's D1 (``configured_target``). ``record_projects`` replaces the
+script's ``Project`` with a stand-in that records each ``root`` it is given and builds the real one, and
+``count_framework_roots`` wraps ``framework_settings.framework_roots``, reached through the script's attribute of that
+name, in a counting stand-in; each asserts the name it replaces first.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_issue.py`` (needs git on PATH; no network).
 """
 
@@ -611,6 +618,18 @@ TRUNK_TIP_FILE = "TRUNK_TIP.txt"
 RACER_FILE = "RACER.txt"
 HOLDER_FILE = "HOLDER.txt"
 MOVER_FILE = "MOVER.txt"
+
+# --- Issue #182: the framework root (its design D1, D3, D9) ---------------------------------------------------------
+#: The root record of issue #182's design D1, in a checkout's git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+TARGET_DIR_NAME = "target"
+MISSING_ROOT_DIR_NAME = "missing-root"
+NAME_PROJECT = "Project"
+NAME_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
+KWARG_ROOT = "root"
 
 # --- The forge interface (the seam; module docstring) ---------------------------------------------------------------
 OP_LIST_ISSUES = "list_issues"
@@ -6488,3 +6507,168 @@ def test_body_shows_target_contract_line_computed_from_git(
     assert isinstance(notes, script.CrossedNotes), f"release_notes answered a {type(notes).__name__}"
     assert notes.contract == case.contract
     assert {tag: notes.notes.get(tag) for tag in case.crossed} == {tag: messages[tag] for tag in case.crossed}
+
+
+# --- Issue #182: the framework root's clone (its AC-2.3, AC-3.1, AC-4.2) --------------------------------------------
+
+
+def configured_target(*, world: World, root_value: str) -> Path:
+    """`target` beside the world's repositories, a `git init` repository whose git directory, its common directory,
+    holds the root record of issue #182's design D1 naming `root_value` in the `json.dumps` form of that design's D1,
+    as its D2 has the tests write it."""
+    target = world.base / TARGET_DIR_NAME
+    target.mkdir(parents=True)
+    world.git(cwd=target, args=["init", "-b", TRUNK_BRANCH])
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    write_bytes(path=record, data=json.dumps(obj={ROOT_MEMBER: root_value}).encode(encoding=TEXT_ENCODING))
+    return target
+
+
+def record_projects(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> List[object]:
+    """Replace the script's `Project`, asserted to exist first, until the test ends with a stand-in that appends the
+    `root` each call is given to the list returned and builds the real `Project` from the same arguments."""
+    require(module=script, names=(NAME_PROJECT,))
+    original: Callable[..., Any] = getattr(script, NAME_PROJECT)
+    roots: List[object] = []
+
+    def recording_project(*args: Any, **kwargs: Any) -> Any:
+        roots.append(kwargs.get(KWARG_ROOT))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=script, name=NAME_PROJECT, value=recording_project)
+    return roots
+
+
+def count_framework_roots(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> List[Dict[str, Any]]:
+    """Wrap `framework_settings.framework_roots`, reached through the script's attribute, until the test ends in a
+    counting stand-in that appends each call's keyword arguments to the list returned and delegates to the real
+    function (issue #182, AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails
+    on that assertion and is never patched."""
+    require(module=script, names=(NAME_SETTINGS_MODULE,))
+    settings_module = script.framework_settings
+    assert hasattr(settings_module, NAME_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(settings_module, NAME_FRAMEWORK_ROOTS)
+    calls: List[Dict[str, Any]] = []
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=settings_module, name=NAME_FRAMEWORK_ROOTS, value=counting_framework_roots)
+    return calls
+
+
+def is_directory(*, given: object, directory: Path) -> bool:
+    """Whether `given` is a path naming `directory`."""
+    return isinstance(given, (str, os.PathLike)) and Path(given).resolve() == directory.resolve()
+
+
+def runs_in(*, run: RecordedRun, directory: Path) -> bool:
+    """Whether `run` was given `directory` as its working directory."""
+    return is_directory(given=run.kwargs.get(KWARG_CWD), directory=directory)
+
+
+def file_bytes(*, root: Path) -> Dict[str, bytes]:
+    """Every file under `root` and its bytes, by POSIX path."""
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob(pattern="*"))
+        if path.is_file()
+    }
+
+
+def changed_files(*, before: Mapping[str, bytes], after: Mapping[str, bytes]) -> List[str]:
+    """Every file created, removed or changed between two `file_bytes` maps."""
+    return sorted(key for key in set(before) | set(after) if before.get(key) != after.get(key))
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its `path_texts`."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def test_a_step_from_a_configured_target_acts_on_the_framework_roots_clone(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.3, AC-4.2 (design D3, D9): from a target whose root record names the framework root, the world's
+    project clone, `main` gives `Project` the framework root, so `file` reads the root's `available` record and trunk,
+    records the open update issue it finds in the root's result file, runs every git command in the root and writes
+    nothing in the target; `main` calls `framework_roots` once."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    arrange_found(world=world, forge=harness.forge)
+    target = configured_target(world=world, root_value=world.project.as_posix())
+    before = file_bytes(root=target)
+    projects = record_projects(script=script, monkeypatch=monkeypatch)
+    roots_calls = count_framework_roots(script=script, monkeypatch=monkeypatch)
+    monkeypatch.chdir(path=target)
+    with recording_processes() as processes:
+        outcome = harness.run(argv=FILE_ARGV)
+    assert len(projects) == 1 and is_directory(given=projects[0], directory=world.project), (
+        f"main gave Project the roots {projects}; the framework root is {world.project} and the target {target} "
+        f"(design D9): {outcome.out}{outcome.err}"
+    )
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    found = in_progress_line(tag=TARGET_TAG, number=FOUND_NUMBER, how=HOW_FOUND)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=found)
+    assert world.record() == in_progress_record(tag=TARGET_TAG, number=FOUND_NUMBER, waiting=False)
+    assert harness.forge.writes() == [], harness.forge.operations()
+    elsewhere = [
+        run.argv for run in processes.runs if is_git(argv=run.argv) and not runs_in(run=run, directory=world.project)
+    ]
+    assert elsewhere == [], f"git ran outside the framework root {world.project}: {elsewhere}"
+    changed = changed_files(before=before, after=file_bytes(root=target))
+    assert changed == [], f"the step wrote {changed} in the target {target}"
+
+
+def test_a_step_from_a_target_whose_root_is_missing_exits_1(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes `main` exit 1 before any
+    process starts and before any forge call, print nothing on standard output, write nothing, and log a message that
+    names the record and that directory."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    arrange_found(world=world, forge=harness.forge)
+    missing = tmp_path / MISSING_ROOT_DIR_NAME
+    target = configured_target(world=world, root_value=missing.as_posix())
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    before = file_bytes(root=target)
+    result_before = world.result_bytes()
+    monkeypatch.chdir(path=target)
+    with recording_processes() as processes:
+        outcome = harness.run(argv=FILE_ARGV)
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+    assert names_path(text=outcome.err, path=record), f"the record {record} is not named: {outcome.err}"
+    assert names_path(text=outcome.err, path=missing), f"the directory {missing} is not named: {outcome.err}"
+    assert [run.argv for run in processes.runs] == [], "the refused step started a process"
+    assert harness.forge.calls == [], harness.forge.operations()
+    assert world.result_bytes() == result_before
+    changed = changed_files(before=before, after=file_bytes(root=target))
+    assert changed == [], f"the refused step wrote {changed} in the target {target}"
+    assert not missing.exists()
