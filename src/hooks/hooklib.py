@@ -282,7 +282,7 @@ class Payload:
     def session_id(self) -> str:
         """The session id, or "" when the payload carries none OR carries one that is not an identifier.
 
-        The id is interpolated into paths (`runs/<first 8>/`, counter files, the registry key), so it is
+        The id is interpolated into paths (`runs/<session_run_id>/`, counter files, the registry key), so it is
         constrained to letters, digits, `_`, `-` and `.`: measured, `../../../x` as a session id made the
         re-inject gate print a file from outside the run directory. An invalid id reads as NO id."""
         value = self.string("session_id").strip()
@@ -649,23 +649,25 @@ def declared_run_dir(*, state_dir: str) -> str:
 
 
 def session_run_id(session: str) -> str:
-    """The run id of a session: the one place a session id is sliced into a run id (#104 design D7)."""
-    return ""
+    """The run id of a session: the one place a session id is sliced into a run id (#104 design D7). Today its
+    first eight characters; a shorter id is its own run id."""
+    return session[:8]
 
 
 def agent_state_dir(directory: Path, host: Host = CLAUDE) -> Path:
     """`<directory>/<config dir>/agent-state` of `host` (#104 design D7)."""
-    return Path()
+    return directory / host.config_dir / AGENT_STATE_DIRNAME
 
 
 def resume_requests_dir(base: Path) -> Path:
     """Where the stop-failure gate leaves resume requests under an agent-state directory (#104 design D7)."""
-    return Path()
+    return base / ORCHESTRATOR_DIRNAME / RESUME_REQUESTS_DIRNAME
 
 
 def resolve_run_dir(base: Path, session: str) -> Tuple[str, Optional[Path]]:
-    """-> (verdict, run_dir). Rungs, all session-keyed: the registry's declared state_dir; runs/<sid8>/; a
-    runs/*/ recording this SESSION_ID. A registered session that resolves nothing is BROKEN."""
+    """-> (verdict, run_dir). Rungs, all session-keyed: the registry's declared state_dir;
+    runs/<session_run_id>/; a runs/*/ recording this SESSION_ID. A registered session that resolves nothing is
+    BROKEN, at its declared state_dir, else at runs/<session_run_id>."""
     orch = base / ORCHESTRATOR_DIRNAME
     answer, declared = registry_lookup(orch / "registry.json", session)
     registered = answer == "HAS"
@@ -677,13 +679,14 @@ def resolve_run_dir(base: Path, session: str) -> Tuple[str, Optional[Path]]:
     declared = declared_run_dir(state_dir=declared)
     if declared and (orch / declared / RESUME_FILENAME).is_file():
         return OWNED, orch / declared
-    if session and (orch / "runs" / session[:8] / RESUME_FILENAME).is_file():
-        return OWNED, orch / "runs" / session[:8]
+    conventional = orch / RUNS_DIRNAME / session_run_id(session=session)
+    if session and (conventional / RESUME_FILENAME).is_file():
+        return OWNED, conventional
     found = find_run_dir_by_session(base, session)
     if found is not None:
         return OWNED, found
     if registered:
-        return BROKEN, orch / (declared or f"runs/{session[:8]}")
+        return BROKEN, (orch / declared if declared else conventional)
     return UNREGISTERED, None
 
 
@@ -770,29 +773,54 @@ class FleetOwnership(NamedTuple):
 
 
 def default_host_root() -> Path:
-    """`Path.home() / HOST_ROOT_DIRNAME`; HostRootUnavailableError when the home directory cannot be resolved."""
-    return Path()
+    """`Path.home() / HOST_ROOT_DIRNAME`; HostRootUnavailableError when the home directory cannot be resolved.
+    `Path.home` raises RuntimeError, or KeyError on POSIX, when it cannot resolve the home directory
+    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source."""
+    try:
+        home = Path.home()
+    except (RuntimeError, KeyError) as error:
+        raise HostRootUnavailableError(
+            message=f"the home directory cannot be resolved, so there is no host root: {type(error).__name__}"
+        ) from error
+    return home / HOST_ROOT_DIRNAME
 
 
 def host_root_or_none() -> Optional[Path]:
     """`default_host_root()`, or None when it raises HostRootUnavailableError."""
-    return None
+    try:
+        return default_host_root()
+    except HostRootUnavailableError:
+        return None
+
+
+def _fleet_dir(*, host_root: Path) -> Path:
+    """`<host root>/fleet`, the directory every fleet path lies under (#104 design D1)."""
+    return host_root / FLEET_DIRNAME
+
+
+def _fleet_session_key(*, session: str) -> str:
+    """`session` when it can key a fleet path: non-empty and matched IN FULL by `SESSION_ID_RE`, so no separator,
+    traversal or trailing newline reaches a path; FleetSessionIdError otherwise."""
+    if not session or SESSION_ID_RE.fullmatch(session) is None:
+        raise FleetSessionIdError(message=f"not a session id, so it keys no fleet path: {session!r}")
+    return session
 
 
 def fleet_heartbeat_path(*, host_root: Path) -> Path:
     """`<host root>/fleet/host/heartbeat.json`, the keeper heartbeat. Builds the path; never reads it."""
-    return Path()
+    return _fleet_dir(host_root=host_root) / FLEET_HOST_DIRNAME / FLEET_HEARTBEAT_FILENAME
 
 
 def fleet_record_path(*, host_root: Path, session: str) -> Path:
     """`<host root>/fleet/legs/<session>.json`, a session's ownership record, keyed on the whole session id;
     FleetSessionIdError for an empty id or one `SESSION_ID_RE` refuses in full."""
-    return Path()
+    key = _fleet_session_key(session=session)
+    return _fleet_dir(host_root=host_root) / FLEET_LEGS_DIRNAME / f"{key}{FLEET_RECORD_SUFFIX}"
 
 
 def fleet_stop_path(*, host_root: Path, session: str) -> Path:
     """`<host root>/fleet/stop/<session>`, a session's stop file, keyed and refused as `fleet_record_path`."""
-    return Path()
+    return _fleet_dir(host_root=host_root) / FLEET_STOP_DIRNAME / _fleet_session_key(session=session)
 
 
 def fleet_ownership(
@@ -1560,15 +1588,17 @@ def _registry_entries(registry: Path) -> Dict[str, object]:
 
 def _registered_runs_holding(orch: Path, session: str, now: float) -> List[str]:
     """The run ids of the live, unparked runs of one registry, the entry of `session` and non-object entries
-    skipped. A run's state is in its declared `state_dir`, else `runs/<key[:8]>`; a run without resume_state.md
-    holds nothing. Live: the newest of `last_heartbeat` and both state files' mtimes is within the window."""
+    skipped. A run's state is in its declared `state_dir`, else `runs/<session_run_id>`; a run without
+    resume_state.md holds nothing. Live: the newest of `last_heartbeat` and both state files' mtimes is within the
+    window. A run is reported by its entry's `run_id`, else by `session_run_id` of its key."""
     held: List[str] = []
     for key, entry in _registry_entries(registry=orch / REGISTRY_FILENAME).items():
         if key == session or not isinstance(entry, dict):
             continue
         state_dir = entry.get(REGISTRY_STATE_DIR)
         declared = declared_run_dir(state_dir=state_dir) if isinstance(state_dir, str) else ""
-        run_dir = orch / declared if declared else orch / RUNS_DIRNAME / key[:8]
+        key_run_id = session_run_id(session=key)
+        run_dir = orch / declared if declared else orch / RUNS_DIRNAME / key_run_id
         resume = run_dir / RESUME_FILENAME
         workflow = run_dir / STATE_FILENAME
         if not resume.is_file():
@@ -1576,7 +1606,7 @@ def _registered_runs_holding(orch: Path, session: str, now: float) -> List[str]:
         signs = (_heartbeat_time(value=entry.get(REGISTRY_HEARTBEAT)), _mtime(path=resume), _mtime(path=workflow))
         if _newest_within_window(signs=signs, now=now) and not _run_is_parked(resume=resume, workflow=workflow):
             run_id = entry.get(REGISTRY_RUN_ID)
-            held.append(run_id.strip() if isinstance(run_id, str) and run_id.strip() else key[:8])
+            held.append(run_id.strip() if isinstance(run_id, str) and run_id.strip() else key_run_id)
     return held
 
 
@@ -1688,7 +1718,8 @@ def framework_follow_lines(
 
 
 def counter_path(base: Path, name: str, session: str) -> Path:
-    return base / ORCHESTRATOR_DIRNAME / ".stop-gate-counters" / f"{name}-{session[:8]}.count"
+    """`<name>-<session_run_id>.count` in the orchestrator's stop-gate counter directory."""
+    return base / ORCHESTRATOR_DIRNAME / ".stop-gate-counters" / f"{name}-{session_run_id(session=session)}.count"
 
 
 def counter_read(counter: Path) -> int:
@@ -2352,6 +2383,9 @@ class Context:
         self._framework_root: Optional[Path] = None
         self._state_base: Optional[Path] = None
         self._resolved: Dict[str, Tuple[str, Optional[Path]]] = {}
+        #: the injected host root (#104 design D1); without one, `host_root` computes the default once
+        self._host_root: Optional[Path] = host_root
+        self._host_root_known = host_root is not None
 
     @property
     def session_id(self) -> str:
@@ -2406,7 +2440,7 @@ class Context:
             declared = list(self._candidates(with_git=False))[:-1]  # env and payload cwd only
             roots = declared or list(self._candidates(with_git=True))
             root = self._framework_root_of(directory=roots[0])
-            self._state_base = root / self.host.config_dir / AGENT_STATE_DIRNAME
+            self._state_base = agent_state_dir(directory=root, host=self.host)
         return self._state_base
 
     @property
@@ -2434,7 +2468,10 @@ class Context:
     @property
     def host_root(self) -> Optional[Path]:
         """The host root this context was given, else `host_root_or_none()`, computed once (#104 design D1)."""
-        return None
+        if not self._host_root_known:
+            self._host_root = host_root_or_none()
+            self._host_root_known = True
+        return self._host_root
 
     def release_of(self, state: Path) -> Optional[str]:
         """`release_kind` of `state`'s Status, Phase, AWAITING_USER, MODE and PARKED_ON, with this session, this

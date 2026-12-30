@@ -33,7 +33,7 @@ Every wave:
 
 ## Wave 1 — the host root, the fleet paths and the run-id function (D1, D7)
 
-- [ ] 1.1 TEST: the hooklib-unit rows for `session_run_id`; for the three paths and `FleetSessionIdError`,
+- [x] 1.1 TEST: the hooklib-unit rows for `session_run_id`; for the three paths and `FleetSessionIdError`,
   `default_host_root` with `Path.home` raising `RuntimeError` and then `KeyError`, `host_root_or_none`,
   `Context.host_root` and `Context(host_root=X)`; with `Path.home` replaced by a function returning `tmp_path`,
   `host_root_or_none()` and the `host_root` of a `Context` given none both equal `tmp_path / ".sff"`; Routing, with
@@ -44,21 +44,21 @@ Every wave:
   its value equals `"agent-state"` or `".resume-requests"`, docstrings excluded as `test_framework_follow.py`
   `claude_literals` excludes them; the environment pin. — Files: `src/hooks/tests/test_hook_state_lib.py` —
   Validates: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, UB-5, UB-10
-- [ ] 1.2 TEST: `supervisor.requests_dir` equals today's literal path; with `hooklib.resume_requests_dir` replaced by
+- [x] 1.2 TEST: `supervisor.requests_dir` equals today's literal path; with `hooklib.resume_requests_dir` replaced by
   a function returning a marker directory, `gate_stop_failure.run` on an unreleased claimed run writes its request
   under it and `supervisor.requests_dir(project)` returns it. — Files: `src/hooks/tests/test_delivery_gates.py` —
   Validates: AC-3.5, UB-11
-- [ ] 1.3 IMPL: D1's functions and injection in hooklib (`Context(host_root=...)`, `Context.host_root` computed
+- [x] 1.3 IMPL: D1's functions and injection in hooklib (`Context(host_root=...)`, `Context.host_root` computed
   once); D7's `session_run_id`, `agent_state_dir` (`Context.state_base` built through it) and `resume_requests_dir`;
   D7's `resolve_run_dir`, `counter_path` and `_registered_runs_holding` rows; the `runs/<sid8>` docstrings name
   `session_run_id`. — Files: `src/hooks/hooklib.py` — Validates: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, UB-5,
   UB-11
-- [ ] 1.4 IMPL: D7's `gate_session_register.run` and `gate_issue_loop._broken_message` rows; the `run=` log details
+- [x] 1.4 IMPL: D7's `gate_session_register.run` and `gate_issue_loop._broken_message` rows; the `run=` log details
   and the brake's and the cap's texts keep their own slices. — Files: `src/hooks/gate_session_register.py`,
   `src/hooks/gate_issue_loop.py` — Validates: AC-3.4, UB-5, UB-10
-- [ ] 1.5 IMPL: D7's `hooks._selftest_checks` and `hooks._selftest_session_verdict` rows; `_degraded_stop` keeps its
+- [x] 1.5 IMPL: D7's `hooks._selftest_checks` and `hooks._selftest_session_verdict` rows; `_degraded_stop` keeps its
   own slice. — Files: `src/hooks/hooks.py` — Validates: AC-3.4, AC-3.5, UB-10
-- [ ] 1.6 IMPL: D6's `supervisor.requests_dir` bullet and D7's `gate_stop_failure.run` row. — Files:
+- [x] 1.6 IMPL: D6's `supervisor.requests_dir` bullet and D7's `gate_stop_failure.run` row. — Files:
   `src/hooks/gate_stop_failure.py`, `src/hooks/supervisor.py` — Validates: AC-3.5, UB-11
 
 ## Wave 2 — the ownership check, the PARKED rule and §5 (D2, D3, D4, D8)

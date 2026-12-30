@@ -1,0 +1,55 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1501 items
+
+src\hooks\tests\test_bypass_spellings.py ............................... [  2%]
+..................................                                       [  4%]
+src\hooks\tests\test_crlf_hygiene.py ..................                  [  5%]
+src\hooks\tests\test_delivery_gates.py ................................. [  7%]
+........................................................................ [ 12%]
+.....................                                                    [ 13%]
+src\hooks\tests\test_dispatcher.py ................................      [ 16%]
+src\hooks\tests\test_framework_follow.py ............................... [ 18%]
+........................................................................ [ 22%]
+.......                                                                  [ 23%]
+src\hooks\tests\test_framework_follow_e2e.py .....                       [ 23%]
+src\hooks\tests\test_framework_root.py ................................. [ 25%]
+...........                                                              [ 26%]
+src\hooks\tests\test_framework_update_line.py .......................... [ 28%]
+............                                                             [ 29%]
+src\hooks\tests\test_gate_filing.py .................................... [ 31%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+...............................                                          [ 43%]
+src\hooks\tests\test_gate_no_env_vars.py ............................... [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+....................................                                     [ 71%]
+src\hooks\tests\test_gate_overblock.py ................................. [ 73%]
+....                                                                     [ 74%]
+src\hooks\tests\test_hook_interpreter.py ......                          [ 74%]
+src\hooks\tests\test_hook_state_lib.py ................................. [ 76%]
+.......................................................                  [ 80%]
+src\hooks\tests\test_no_idle_wait.py ................                    [ 81%]
+src\hooks\tests\test_no_sleep.py ....................................... [ 84%]
+..                                                                       [ 84%]
+src\hooks\tests\test_red_for_right_reason.py ........................    [ 85%]
+src\hooks\tests\test_reinject.py ..................................      [ 88%]
+src\hooks\tests\test_reinject_resume.py ..                               [ 88%]
+src\hooks\tests\test_round3.py ...........                               [ 88%]
+src\hooks\tests\test_scoped_temp.py ..........                           [ 89%]
+src\hooks\tests\test_session_verdict.py ................................ [ 91%]
+.............................................                            [ 94%]
+src\hooks\tests\test_stop_gates.py ...............................       [ 96%]
+src\hooks\tests\test_tdd_gate.py ......................................  [ 99%]
+src\hooks\tests\test_unpinned_fixes.py ..........                        [100%]
+
+====================== 1501 passed in 588.82s (0:09:48) =======================
+exit=0

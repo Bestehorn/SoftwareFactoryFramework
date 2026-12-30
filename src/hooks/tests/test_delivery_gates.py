@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Dict, List, NamedTuple, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Sequence, Tuple
 
 import pytest
 
@@ -137,6 +137,18 @@ GIT_IDENTITY = (
     "core.autocrlf=false",
 )
 NO_HOOKS_SUFFIX = "-no-hooks"
+# --- the resume-request directory (issue #104, design D6 and D7)
+#: Today's resume-request directory under a project, spelled out rather than built from hooklib's constants (UB-11).
+TODAYS_REQUESTS_DIR = Path(".claude") / "agent-state" / "issue-work-orchestrator" / ".resume-requests"
+#: The resume request of SID: today's run id, the session id's first eight characters, then `.json` (UB-5).
+REQUEST_NAME = f"{SID[:8]}.json"
+REQUEST_ISSUE = "issue"
+#: The hooklib function the marker replaces (AC-3.5), and the marker directory it answers, outside the arena.
+RESUME_REQUESTS_FUNCTION = "resume_requests_dir"
+MARKER_REQUESTS_DIRNAME = "marker-resume-requests"
+#: A run that claimed an issue and has not released: the stop-failure gate queues a resume request for it.
+CLAIMED_ISSUE = "4"
+UNRELEASED_CLAIMED_RUN = f"MODE: SINGLE_ISSUE\nStatus: IN_PROGRESS\nPhase: FIX\nCURRENT_ISSUE: {CLAIMED_ISSUE}\n"
 
 
 @pytest.fixture
@@ -734,6 +746,58 @@ def test_note_counts_attempts_and_the_message_carries_the_mark(
     assert lib.WATCHDOG_MARK in text and "continue-work.md" in text and "approves nothing" in text
     assert supervisor.main(["note", SID[:8], "cleared"]) == 0
     assert not request_of(arena).exists()
+
+
+# ------------------------------------------------------------- the resume-request directory (#104 D6, D7)
+
+
+def answering_directory(*, directory: Path) -> Callable[[Path], Path]:
+    """A stand-in for `hooklib.resume_requests_dir` that answers `directory` whatever base it is given."""
+
+    def resume_requests_dir(base: Path) -> Path:
+        return directory
+
+    return resume_requests_dir
+
+
+def test_the_supervisor_reads_requests_from_todays_directory(arena: Path) -> None:
+    """UB-11: the supervisor's resume-request directory is still
+    `<project>/.claude/agent-state/issue-work-orchestrator/.resume-requests`."""
+    assert supervisor.requests_dir(project=arena) == arena / TODAYS_REQUESTS_DIR
+
+
+def test_the_stop_failure_gate_writes_requests_in_todays_directory(arena: Path) -> None:
+    """UB-11: with no root record, `Context.state_base` is the arena's `.claude/agent-state`, and the gate writes an
+    unreleased claimed run's request there as `issue-work-orchestrator/.resume-requests/<run id>.json`."""
+    seed_run(arena=arena, body=UNRELEASED_CLAIMED_RUN)
+    assert fail(arena=arena).exit_code == ALLOWED_EXIT
+    today = arena / TODAYS_REQUESTS_DIR
+    written = sorted(path.name for path in today.iterdir()) if today.is_dir() else []
+    assert written == [REQUEST_NAME], f"one request in today's directory {today}; found {written}"
+
+
+def test_the_resume_request_directory_comes_from_hooklib(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.5: with `hooklib.resume_requests_dir` answering a marker directory outside the arena, the stop-failure
+    gate writes an unreleased claimed run's request under the marker and none under today's directory, and
+    `supervisor.requests_dir` answers the marker: both sites take the directory from that one function."""
+    marker = tmp_path / MARKER_REQUESTS_DIRNAME
+    monkeypatch.setattr(target=lib, name=RESUME_REQUESTS_FUNCTION, value=answering_directory(directory=marker))
+    seed_run(arena=arena, body=UNRELEASED_CLAIMED_RUN)
+    assert fail(arena=arena).exit_code == ALLOWED_EXIT
+    under_marker = marker / REQUEST_NAME
+    found = (
+        under_marker.is_file(),
+        (arena / TODAYS_REQUESTS_DIR / REQUEST_NAME).exists(),
+        supervisor.requests_dir(project=arena),
+    )
+    assert found == (True, False, marker), (
+        "(a request under the marker, a request under today's directory, supervisor.requests_dir) "
+        f"should be (True, False, {marker}); found {found}"
+    )
+    request = json.loads(under_marker.read_text(encoding="utf-8"))
+    assert (request[lib.RESUME_REQUEST_SESSION_ID], request[REQUEST_ISSUE]) == (SID, CLAIMED_ISSUE), request
 
 
 # ------------------------------------------------------------------------------------------------ wait_for

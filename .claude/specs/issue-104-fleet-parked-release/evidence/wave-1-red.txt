@@ -1,0 +1,248 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_hook_state_lib.py src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 214 items
+
+src\hooks\tests\test_hook_state_lib.py ................................. [ 15%]
+.....................FFFFFFFFFFFFFFFFFFFFF.FFFFF.FFF...                  [ 41%]
+src\hooks\tests\test_delivery_gates.py ................................. [ 56%]
+........................................................................ [ 90%]
+................F....                                                    [100%]
+
+================================== FAILURES ===================================
+______________ test_session_run_id_is_the_first_eight_characters ______________
+src\hooks\tests\test_hook_state_lib.py:578: in test_session_run_id_is_the_first_eight_characters
+    assert lib.session_run_id(session=SID) == RUN8
+E   AssertionError: assert '' == 'deadbeef'
+E     
+E     - deadbeef
+___________________ test_the_fleet_paths_follow_the_layout ____________________
+src\hooks\tests\test_hook_state_lib.py:587: in test_the_fleet_paths_follow_the_layout
+    assert lib.fleet_heartbeat_path(host_root=host_root) == fleet / FLEET_HOST_LITERAL / HEARTBEAT_LITERAL
+E   AssertionError: assert WindowsPath('.') == ((WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_fleet_paths_follow_th0/host-root/fleet') / 'host') / 'heartbeat.json')
+E    +  where WindowsPath('.') = <function fleet_heartbeat_path at 0x0000028E1AFB4F60>(host_root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_fleet_paths_follow_th0/host-root'))
+E    +    where <function fleet_heartbeat_path at 0x0000028E1AFB4F60> = lib.fleet_heartbeat_path
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[empty-fleet_record_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[empty-fleet_stop_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[traversal-fleet_record_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[traversal-fleet_stop_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[separator-fleet_record_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[separator-fleet_stop_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[trailing-newline-fleet_record_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_ test_a_session_keyed_path_refuses_an_invalid_session_id[trailing-newline-fleet_stop_path] _
+src\hooks\tests\test_hook_state_lib.py:599: in test_a_session_keyed_path_refuses_an_invalid_session_id
+    with pytest.raises(expected_exception=lib.FleetSessionIdError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FleetSessionIdError
+_____________ test_the_host_root_is_sff_under_the_home_directory ______________
+src\hooks\tests\test_hook_state_lib.py:609: in test_the_host_root_is_sff_under_the_home_directory
+    assert lib.default_host_root() == Path.home() / HOST_ROOT_LITERAL
+E   AssertionError: assert WindowsPath('.') == (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_host_root_is_sff_unde0') / '.sff')
+E    +  where WindowsPath('.') = <function default_host_root at 0x0000028E1AFB4CA0>()
+E    +    where <function default_host_root at 0x0000028E1AFB4CA0> = lib.default_host_root
+E    +  and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_host_root_is_sff_unde0') = <function _home_at.<locals>.home_directory at 0x0000028E1B432B90>()
+E    +    where <function _home_at.<locals>.home_directory at 0x0000028E1B432B90> = Path.home
+_________ test_an_unresolvable_home_leaves_no_host_root[RuntimeError] _________
+src\hooks\tests\test_hook_state_lib.py:626: in test_an_unresolvable_home_leaves_no_host_root
+    with pytest.raises(expected_exception=lib.HostRootUnavailableError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HostRootUnavailableError
+___________ test_an_unresolvable_home_leaves_no_host_root[KeyError] ___________
+src\hooks\tests\test_hook_state_lib.py:626: in test_an_unresolvable_home_leaves_no_host_root
+    with pytest.raises(expected_exception=lib.HostRootUnavailableError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HostRootUnavailableError
+___________ test_an_injected_host_root_replaces_the_home_directory ____________
+src\hooks\tests\test_hook_state_lib.py:639: in test_an_injected_host_root_replaces_the_home_directory
+    assert _bare_context(project=tmp_path, host_root=injected).host_root == injected
+E   AssertionError: assert None == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_an_injected_host_root_rep0/host-root')
+E    +  where None = <hooklib.Context object at 0x0000028E1B26B110>.host_root
+E    +    where <hooklib.Context object at 0x0000028E1B26B110> = _bare_context(project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_an_injected_host_root_rep0'), host_root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_an_injected_host_root_rep0/host-root'))
+_______________ test_the_runs_rung_follows_the_run_id_function ________________
+src\hooks\tests\test_hook_state_lib.py:646: in test_the_runs_rung_follows_the_run_id_function
+    assert lib.resolve_run_dir(base=arena.state_root, session=SID) == (lib.OWNED, arena.runs / marked)
+E   AssertionError: assert ('UNREGISTERED', None) == ('OWNED', Win...ns/marker42'))
+E     
+E     At index 0 diff: 'UNREGISTERED' != 'OWNED'
+E     Use -v to get more diff
+____________ test_the_broken_fallback_follows_the_run_id_function _____________
+src\hooks\tests\test_hook_state_lib.py:652: in test_the_broken_fallback_follows_the_run_id_function
+    assert lib.resolve_run_dir(base=arena.state_root, session=SID) == (lib.BROKEN, arena.runs / marked)
+E   AssertionError: assert ('BROKEN', Wi...ns/deadbeef')) == ('BROKEN', Wi...ns/marker42'))
+E     
+E     At index 1 diff: WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_broken_fallback_follo0/.claude/agent-state/issue-work-orchestrator/runs/deadbeef') != WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_broken_fallback_follo0/.claude/agent-state/issue-work-orchestrator/runs/marker42')
+E     Use -v to get more diff
+______________ test_the_counter_file_follows_the_run_id_function ______________
+src\hooks\tests\test_hook_state_lib.py:658: in test_the_counter_file_follows_the_run_id_function
+    assert lib.counter_path(base=arena.state_root, name=COUNTER_NAME, session=SID) == expected
+E   AssertionError: assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_counter_file_follows_0/.claude/agent-state/issue-work-orchestrator/.stop-gate-counters/issue-loop-deadbeef.count') == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_counter_file_follows_0/.claude/agent-state/issue-work-orchestrator/.stop-gate-counters/issue-loop-marker42.count')
+E    +  where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_counter_file_follows_0/.claude/agent-state/issue-work-orchestrator/.stop-gate-counters/issue-loop-deadbeef.count') = <function counter_path at 0x0000028E1AFA1FE0>(base=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_counter_file_follows_0/.claude/agent-state'), name='issue-loop', session='deadbeef-1111-2222-3333-444455556666')
+E    +    where <function counter_path at 0x0000028E1AFA1FE0> = lib.counter_path
+E    +    and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_counter_file_follows_0/.claude/agent-state') = <test_hook_state_lib.Arena object at 0x0000028E1B408670>.state_root
+____ test_a_registered_run_without_a_state_dir_follows_the_run_id_function ____
+src\hooks\tests\test_hook_state_lib.py:666: in test_a_registered_run_without_a_state_dir_follows_the_run_id_function
+    assert lib.live_unparked_runs(project_dir=arena.root, session=SID) == (marked,)
+E   AssertionError: assert () == ('marker42',)
+E     
+E     Right contains one more item: 'marker42'
+E     Use -v to get more diff
+__________ test_session_register_seeds_the_run_id_function_s_answer ___________
+src\hooks\tests\test_hook_state_lib.py:673: in test_session_register_seeds_the_run_id_function_s_answer
+    _assert_seeded_identity(arena=arena, run_id=marked)
+src\hooks\tests\test_hook_state_lib.py:547: in _assert_seeded_identity
+    assert sorted(path.name for path in arena.runs.iterdir()) == [run_id], "the run directory"
+E   AssertionError: the run directory
+E   assert ['deadbeef'] == ['marker42']
+E     
+E     At index 0 diff: 'deadbeef' != 'marker42'
+E     Use -v to get more diff
+__________ test_the_broken_identity_text_follows_the_run_id_function __________
+src\hooks\tests\test_hook_state_lib.py:678: in test_the_broken_identity_text_follows_the_run_id_function
+    assert _broken_run_id_lines(run_dir=arena.runs / marked) == [f"{SEEDED_RUN_ID}: {marked}"]
+E   AssertionError: assert ['RUN_ID: deadbeef'] == ['RUN_ID: marker42']
+E     
+E     At index 0 diff: 'RUN_ID: deadbeef' != 'RUN_ID: marker42'
+E     Use -v to get more diff
+_______ test_the_session_verdict_self_test_follows_the_run_id_function ________
+src\hooks\tests\test_hook_state_lib.py:689: in test_the_session_verdict_self_test_follows_the_run_id_function
+    assert sorted(path.name for path in runs.iterdir()) == [marked]
+E   AssertionError: assert ['selftest'] == ['marker42']
+E     
+E     At index 0 diff: 'selftest' != 'marker42'
+E     Use -v to get more diff
+_ test_no_site_slices_a_session_id_itself[hooklib.py-outside-session_run_id] __
+src\hooks\tests\test_hook_state_lib.py:765: in test_no_site_slices_a_session_id_itself
+    assert found == [], f"{filename} {definition or ''} slices a session id itself: {found}"
+E   AssertionError: hooklib.py  slices a session id itself: ['line 681: session[:8]', 'line 1571: key[:8]', 'line 1691: session[:8]', 'line 1579: key[:8]', 'line 680: session[:8]', 'line 686: session[:8]']
+E   assert ['line 681: s... session[:8]'] == []
+E     
+E     Left contains 6 more items, first extra item: 'line 681: session[:8]'
+E     Use -v to get more diff
+_____ test_no_site_slices_a_session_id_itself[gate_session_register.run] ______
+src\hooks\tests\test_hook_state_lib.py:765: in test_no_site_slices_a_session_id_itself
+    assert found == [], f"{filename} {definition or ''} slices a session id itself: {found}"
+E   AssertionError: gate_session_register.py run slices a session id itself: ['line 40: sid[:8]']
+E   assert ['line 40: sid[:8]'] == []
+E     
+E     Left contains one more item: 'line 40: sid[:8]'
+E     Use -v to get more diff
+__ test_no_site_slices_a_session_id_itself[gate_issue_loop._broken_message] ___
+src\hooks\tests\test_hook_state_lib.py:765: in test_no_site_slices_a_session_id_itself
+    assert found == [], f"{filename} {definition or ''} slices a session id itself: {found}"
+E   AssertionError: gate_issue_loop.py _broken_message slices a session id itself: ['line 100: sid[:8]']
+E   assert ['line 100: sid[:8]'] == []
+E     
+E     Left contains one more item: 'line 100: sid[:8]'
+E     Use -v to get more diff
+_______ test_no_site_slices_a_session_id_itself[hooks._selftest_checks] _______
+src\hooks\tests\test_hook_state_lib.py:765: in test_no_site_slices_a_session_id_itself
+    assert found == [], f"{filename} {definition or ''} slices a session id itself: {found}"
+E   AssertionError: hooks.py _selftest_checks slices a session id itself: ['line 1401: sid[:8]', 'line 1435: sid[:8]']
+E   assert ['line 1401: ...435: sid[:8]'] == []
+E     
+E     Left contains 2 more items, first extra item: 'line 1401: sid[:8]'
+E     Use -v to get more diff
+__ test_no_site_slices_a_session_id_itself[hooks._selftest_session_verdict] ___
+src\hooks\tests\test_hook_state_lib.py:765: in test_no_site_slices_a_session_id_itself
+    assert found == [], f"{filename} {definition or ''} slices a session id itself: {found}"
+E   AssertionError: hooks.py _selftest_session_verdict slices a session id itself: ['line 1512: sid[:8]']
+E   assert ['line 1512: sid[:8]'] == []
+E     
+E     Left contains one more item: 'line 1512: sid[:8]'
+E     Use -v to get more diff
+_ test_no_agent_state_literal_in_the_self_tests_or_the_supervisor[hooks._selftest_checks] _
+src\hooks\tests\test_hook_state_lib.py:775: in test_no_agent_state_literal_in_the_self_tests_or_the_supervisor
+    assert found == [], f"{filename} {definition or ''} spells an agent-state directory itself: {found}"
+E   AssertionError: hooks.py _selftest_checks spells an agent-state directory itself: ["line 1401: 'agent-state'", "line 1434: 'agent-state'", "line 1336: 'agent-state'"]
+E   assert ["line 1401: ...agent-state'"] == []
+E     
+E     Left contains 3 more items, first extra item: "line 1401: 'agent-state'"
+E     Use -v to get more diff
+_ test_no_agent_state_literal_in_the_self_tests_or_the_supervisor[hooks._selftest_session_verdict] _
+src\hooks\tests\test_hook_state_lib.py:775: in test_no_agent_state_literal_in_the_self_tests_or_the_supervisor
+    assert found == [], f"{filename} {definition or ''} spells an agent-state directory itself: {found}"
+E   AssertionError: hooks.py _selftest_session_verdict spells an agent-state directory itself: ["line 1512: 'agent-state'"]
+E   assert ["line 1512: 'agent-state'"] == []
+E     
+E     Left contains one more item: "line 1512: 'agent-state'"
+E     Use -v to get more diff
+_ test_no_agent_state_literal_in_the_self_tests_or_the_supervisor[supervisor.py] _
+src\hooks\tests\test_hook_state_lib.py:775: in test_no_agent_state_literal_in_the_self_tests_or_the_supervisor
+    assert found == [], f"{filename} {definition or ''} spells an agent-state directory itself: {found}"
+E   AssertionError: supervisor.py  spells an agent-state directory itself: ["line 52: 'agent-state'"]
+E   assert ["line 52: 'agent-state'"] == []
+E     
+E     Left contains one more item: "line 52: 'agent-state'"
+E     Use -v to get more diff
+____________ test_the_resume_request_directory_comes_from_hooklib _____________
+src\hooks\tests\test_delivery_gates.py:795: in test_the_resume_request_directory_comes_from_hooklib
+    assert found == (True, False, marker), (
+E   AssertionError: (a request under the marker, a request under today's directory, supervisor.requests_dir) should be (True, False, D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36934\test_the_resume_request_direct0\marker-resume-requests); found (False, True, WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36934/test_the_resume_request_direct0/arena/.claude/agent-state/issue-work-orchestrator/.resume-requests'))
+E   assert (False, True,...me-requests')) == (True, False,...me-requests'))
+E     
+E     At index 0 diff: False != True
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_state_lib.py::test_session_run_id_is_the_first_eight_characters
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_fleet_paths_follow_the_layout
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[empty-fleet_record_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[empty-fleet_stop_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[traversal-fleet_record_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[traversal-fleet_stop_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[separator-fleet_record_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[separator-fleet_stop_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[trailing-newline-fleet_record_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_session_keyed_path_refuses_an_invalid_session_id[trailing-newline-fleet_stop_path]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_host_root_is_sff_under_the_home_directory
+FAILED src\hooks\tests\test_hook_state_lib.py::test_an_unresolvable_home_leaves_no_host_root[RuntimeError]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_an_unresolvable_home_leaves_no_host_root[KeyError]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_an_injected_host_root_replaces_the_home_directory
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_runs_rung_follows_the_run_id_function
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_broken_fallback_follows_the_run_id_function
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_counter_file_follows_the_run_id_function
+FAILED src\hooks\tests\test_hook_state_lib.py::test_a_registered_run_without_a_state_dir_follows_the_run_id_function
+FAILED src\hooks\tests\test_hook_state_lib.py::test_session_register_seeds_the_run_id_function_s_answer
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_broken_identity_text_follows_the_run_id_function
+FAILED src\hooks\tests\test_hook_state_lib.py::test_the_session_verdict_self_test_follows_the_run_id_function
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_site_slices_a_session_id_itself[hooklib.py-outside-session_run_id]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_site_slices_a_session_id_itself[gate_session_register.run]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_site_slices_a_session_id_itself[gate_issue_loop._broken_message]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_site_slices_a_session_id_itself[hooks._selftest_checks]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_site_slices_a_session_id_itself[hooks._selftest_session_verdict]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_agent_state_literal_in_the_self_tests_or_the_supervisor[hooks._selftest_checks]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_agent_state_literal_in_the_self_tests_or_the_supervisor[hooks._selftest_session_verdict]
+FAILED src\hooks\tests\test_hook_state_lib.py::test_no_agent_state_literal_in_the_self_tests_or_the_supervisor[supervisor.py]
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_resume_request_directory_comes_from_hooklib
+================= 30 failed, 184 passed in 133.94s (0:02:13) ==================
+exit=1

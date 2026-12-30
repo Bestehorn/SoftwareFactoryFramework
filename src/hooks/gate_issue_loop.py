@@ -97,7 +97,7 @@ That means every Stop gate has been INERT for this session. Fix it now, then kee
   3. Record these fields WITH THESE VALUES, unless you genuinely are mid-work on a tracked issue:
 
          SESSION_ID: {sid}
-         RUN_ID: {sid[:8]}
+         RUN_ID: {lib.session_run_id(session=sid)}
          MODE: unset
          Status: NOT_STARTED
          Phase: NOT_STARTED

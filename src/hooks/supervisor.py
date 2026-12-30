@@ -49,7 +49,7 @@ def project_dir() -> Path:
 
 
 def requests_dir(project: Path) -> Path:
-    return project / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME / lib.RESUME_REQUESTS_DIRNAME
+    return lib.resume_requests_dir(base=lib.agent_state_dir(directory=project))
 
 
 def _parse(stamp: str) -> Optional[dt.datetime]:

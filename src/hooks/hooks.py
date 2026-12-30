@@ -1289,6 +1289,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
 
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "project"
+        agent_state = lib.agent_state_dir(directory=project)
         hooks_dir = project / ".claude" / "hooks"
         hooks_dir.mkdir(parents=True)
         for src in HERE.glob("*.py"):
@@ -1334,7 +1335,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
         results.append(
             ("SessionStart injects the contract", "Continuous work is in force" in start.stdout, start.stdout[:120])
         )
-        logs = list((project / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME / ".hook-decisions").glob("*.log"))
+        logs = list((agent_state / lib.ORCHESTRATOR_DIRNAME / ".hook-decisions").glob("*.log"))
         results.append(("SessionStart writes a decision-log line", bool(logs), str(logs)))
 
         if "spec-tdd-gate" not in off:
@@ -1399,7 +1400,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
         )
 
         if "issue-loop-gate" not in off:
-            run_dir = project / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME / "runs" / sid[:8]
+            run_dir = agent_state / lib.ORCHESTRATOR_DIRNAME / lib.RUNS_DIRNAME / lib.session_run_id(session=sid)
             # session-register seeded this directory at the SessionStart spawn above; the self-test must not
             # depend on that (the gate may be disabled, or its seeding may be the defect under test).
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -1431,9 +1432,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
                 ),
                 project,
             )
-            request = (
-                project / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME / lib.RESUME_REQUESTS_DIRNAME
-            ) / f"{sid[:8]}.json"
+            request = lib.resume_requests_dir(base=agent_state) / f"{lib.session_run_id(session=sid)}.json"
             results.append(
                 (
                     "StopFailure exits 0 and queues a resume for unfinished work",
@@ -1510,7 +1509,8 @@ def _selftest_session_verdict(results: List[Tuple[str, bool, str]], project: Pat
     """A released single-issue run whose transcript ends WITHOUT the SESSION verdict is refused; the same run
     ending with a valid block is allowed."""
     sid = "selftest-verdict-3333-4444-555566667777"
-    run_dir = project / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME / "runs" / sid[:8]
+    agent_state = lib.agent_state_dir(directory=project)
+    run_dir = agent_state / lib.ORCHESTRATOR_DIRNAME / lib.RUNS_DIRNAME / lib.session_run_id(session=sid)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / lib.RESUME_FILENAME).write_text(
         f"SESSION_ID: {sid}\nMODE: SINGLE_ISSUE\nStatus: COMPLETED\nPhase: DONE\nCURRENT_ISSUE: 999\n"
