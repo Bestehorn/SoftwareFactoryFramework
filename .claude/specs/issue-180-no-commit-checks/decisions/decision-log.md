@@ -111,3 +111,11 @@
 **Driver:** `review/security/iteration-04.md` and `review/test-architect/iteration-04.md` verdicts READY.
 **Evidence:** both lane files (Verdict lines); `review/review-latest.md`.
 **Artifacts touched:** design.md, review/review-latest.md
+
+## DL-015 — 2026-12-30T23:24:22Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** Approve tasks.md at tasks iteration 02 (both lanes READY, A+B = 0) and begin IMPLEMENT; 1.2 is made red-capable by stubbing D4's two constants empty in 0.2, with a new IMPL 1.6 setting them, and D3's read moves to Wave 3 so its rules are tested in the wave that builds them.
+**Driver:** `review/spec-review/tasks-iteration-01.md#B1` (1.2 never red); its C1 (D3 read tested a wave late).
+**Alternatives considered:** keep 1.2 as a guard that passes red — rejected, no capture would show the equality assertion can fail.
+**Evidence:** `review/spec-review/tasks-iteration-02.md` and `review/test-architect/tasks-iteration-02.md` (Verdict lines).
+**Artifacts touched:** tasks.md, review/review-latest.md
