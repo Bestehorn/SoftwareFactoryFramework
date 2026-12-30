@@ -104,7 +104,7 @@ both unchanged (UB-1, UB-2); `test/test_framework_{update_issue,update_command,s
 
 ## Close (the conductor)
 
-- [ ] T9 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
+- [x] T9 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
   one pass; any deviation between the docs and the implementation flagged, and `tmp/` emptied of what the task
   created (`post-activity.md` items 4 and 5); one findings-ledger row per bullet of design § Residuals (a framework
   path the target tracks gets no framework content; the promotion's `config/toolchain.json` entry for

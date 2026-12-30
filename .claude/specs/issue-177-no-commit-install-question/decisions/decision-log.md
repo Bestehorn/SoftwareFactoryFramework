@@ -215,3 +215,11 @@
 **Evidence:** evidence/verifier-report-03.md#X1, evidence/verify/mutant-rework-2.txt N-01 N-02
 **Supersedes:** none
 **Artifacts touched:** test/test_install_mode_texts.py, docs/findings-ledger.md
+
+## DL-025 — 2026-12-30T13:06:59Z — issue-work-orchestrator — phase:MERGE
+
+**Decision:** Merge PR 203 on a green CI run without a fourth check, as the operator answered; trunk (fcbda63, then f6ff05b with PR 207) merged into the branch first, both merges clean.
+**Driver:** the operator's answer to issue 177 comment 8185300405, verbatim "Merge all three" (posted on the issue as comment 8221350138).
+**Alternatives considered:** a fourth check (declined by the operator).
+**Evidence:** evidence/merge-main-green.txt (195 passed after both merges).
+**Artifacts touched:** decisions/decision-log.md, evidence/merge-main-green.txt
