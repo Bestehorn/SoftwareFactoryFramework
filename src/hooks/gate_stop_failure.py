@@ -72,6 +72,9 @@ def run(ctx: lib.Context) -> lib.Decision:
         why = "not resumable" if error in NOT_RESUMABLE else ("no claimed work" if not claimed else "run released")
         ctx.log(HOOK, "RECORDED", f"run={run_dir.name} error={error} ({why})")
         return lib.allow()
+    if ctx.live_fleet_leg():
+        ctx.log(hook=HOOK, decision="RECORDED", detail=f"run={run_dir.name} error={error} ({KEEPER_OWNS})")
+        return lib.allow()
     requests = lib.resume_requests_dir(base=ctx.state_base)
     request_path = requests / f"{run_dir.name}.json"
     request = _load(request_path)

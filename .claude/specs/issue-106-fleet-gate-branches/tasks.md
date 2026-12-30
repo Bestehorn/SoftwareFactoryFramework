@@ -56,12 +56,12 @@ Every wave:
 
 ## Wave 1 — the predicate and the existing gates' fleet branches (D1 to D4, their D6 texts)
 
-- [ ] 1.1 TEST: `src/hooks/tests/test_reinject.py`, with `pinned_clock` and its `dispatch` helper gaining `host_root`:
+- [x] 1.1 TEST: `src/hooks/tests/test_reinject.py`, with `pinned_clock` and its `dispatch` helper gaining `host_root`:
   `test_a_live_leg_is_given_no_desktop_instruction` (with its record-less control), `test_a_live_leg_is_told_to_park`,
   `test_a_live_leg_with_a_stale_framework_is_told_the_keeper_moves_it` and
   `test_session_start_without_a_live_leg_is_today_s`, each as § Testing Strategy writes it. — Files:
   `src/hooks/tests/test_reinject.py` — Validates: AC-1.1, AC-1.3, AC-4.1, AC-5.1, UB-1, UB-2, UB-5
-- [ ] 1.2 TEST: `src/hooks/tests/test_stop_gates.py`, `FleetArena`'s state gaining `BRANCH` and `PR: 1540` and
+- [x] 1.2 TEST: `src/hooks/tests/test_stop_gates.py`, `FleetArena`'s state gaining `BRANCH` and `PR: 1540` and
   `Freshness.run` an optional `host_root`: `test_loop_live_leg_texts_name_no_desktop_instruction`,
   `test_loop_live_leg_message_functions_name_no_desktop_instruction`, `test_loop_live_leg_is_told_to_park`,
   `test_loop_live_leg_stale_framework_names_the_keeper` (real git), `test_loop_without_a_live_leg_is_today_s`,
@@ -69,35 +69,35 @@ Every wave:
   Strategy writes it; the stale-framework test asserts its other texts before reaching `_fleet_freshness_message`.
   — Files: `src/hooks/tests/test_stop_gates.py` — Validates: AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-4.2, AC-5.1, AC-5.2,
   UB-1, UB-4, UB-5
-- [ ] 1.3 TEST: `src/hooks/tests/test_session_verdict.py`:
+- [x] 1.3 TEST: `src/hooks/tests/test_session_verdict.py`:
   `test_a_run_failing_one_field_test_never_reaches_the_ownership_check` restated as § Testing Strategy writes it (the
   recorder keeps each call's caller in its own list, not in `OwnershipCall`; no call from `owned_parked_leg`; none
   at all in the `not-the-fleet-mode` row).
   It passes in the red run and keeps passing once 1.7 lets the fleet-mode rows reach `live_fleet_leg`. — Files:
   `src/hooks/tests/test_session_verdict.py` — Validates: UB-4
-- [ ] 1.4 TEST: `src/hooks/tests/test_fleet_gates.py` (new), importing pytest, the standard library and `src/hooks/`
+- [x] 1.4 TEST: `src/hooks/tests/test_fleet_gates.py` (new), importing pytest, the standard library and `src/hooks/`
   modules only, with its own not-owned causes, decision-log reader and `StoppedLeg` arena (§ Testing Strategy):
   `test_an_api_error_of_a_live_leg_queues_no_resume` (MODE `SINGLE_ISSUE_FLEET` and `SINGLE_ISSUE`),
   `test_an_api_error_without_a_live_leg_queues_today_s_request` (`lib.utc_stamp` pinned) and
   `test_stop_failure_through_the_dispatcher`. — Files: `src/hooks/tests/test_fleet_gates.py` — Validates: AC-2.1,
   AC-5.1, UB-5, UB-8
-- [ ] 1.5 IMPL: D1: `Context.live_fleet_leg`, `fleet_ownership(...).owned` for the context's host root, session and
+- [x] 1.5 IMPL: D1: `Context.live_fleet_leg`, `fleet_ownership(...).owned` for the context's host root, session and
   project directory, computed on the first call and kept in `_live_fleet_leg`; nothing else in hooklib changes.
   — Files: `src/hooks/hooklib.py` — Validates: AC-5.1, UB-2, UB-4
-- [ ] 1.6 IMPL: D2: `run` with `sid` first and `fleet = bool(sid) and ctx.live_fleet_leg()`, and the table's fleet
+- [x] 1.6 IMPL: D2: `run` with `sid` first and `fleet = bool(sid) and ctx.live_fleet_leg()`, and the table's fleet
   column (`FLEET_CONTRACT`, no `revision_notice` call, no watchdog request, `LOG_FLEET` before `framework.log`);
   `framework_report(ctx, fleet: bool = False)`, whose fleet path gives `STALE_HEAD` (with `CONTRACT_LAG` on a contract
   change) and `lib.FLEET_FOLLOW_LINES`, logs `LOG_TRUNK` only and calls neither `is_main_checkout` nor
   `framework_follow_verdict`. — Files: `src/hooks/gate_reinject.py` — Validates: AC-1.1, AC-1.3, AC-4.1, AC-5.1,
   UB-1, UB-2
-- [ ] 1.7 IMPL: D3: the local `fleet_leg()` in `run`, called only by `checked_release`'s hand-off refusal, the
+- [x] 1.7 IMPL: D3: the local `fleet_leg()` in `run`, called only by `checked_release`'s hand-off refusal, the
   contract handshake, the freshness block and the brake; the `fleet` bodies of `_contract_message`,
   `_handoff_message` and `_brake_message`; `_fleet_freshness_message` (D6); the freshness block's fleet path (no
   `framework_follow_verdict` call, the auto-acknowledgement at the cap, else `block_or_stand_down` with the
   `framework=FLEET…` detail and `FRAMEWORK_BLOCK_REASON`). `_landed_message`, `_broken_message` and the other texts
   are not edited. — Files: `src/hooks/gate_issue_loop.py` — Validates: AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-4.2, AC-5.1,
   AC-5.2, UB-1, UB-4
-- [ ] 1.8 IMPL: D4: after today's `NOT_RESUMABLE`, claimed and released test, a `ctx.live_fleet_leg()` that holds logs
+- [x] 1.8 IMPL: D4: after today's `NOT_RESUMABLE`, claimed and released test, a `ctx.live_fleet_leg()` that holds logs
   `RECORDED` with `run=<run> error=<error> (KEEPER_OWNS)` and returns `lib.allow()`, writing no request;
   `stop_failure.json` is written before both tests, as today. — Files: `src/hooks/gate_stop_failure.py` — Validates:
   AC-2.1, AC-5.1, UB-8

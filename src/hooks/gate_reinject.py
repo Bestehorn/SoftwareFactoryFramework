@@ -56,9 +56,11 @@ class FrameworkReport(NamedTuple):
     log: str  # what the gate's decision-log line adds; "" when the checkout is current
 
 
-def framework_report(ctx: lib.Context) -> FrameworkReport:
+def framework_report(ctx: lib.Context, fleet: bool = False) -> FrameworkReport:
     """The lag report of a stale checkout and, in a main checkout only, the verdict's lines after it (design D6).
-    No git call here moves the checkout: the agent runs the printed command (UB-5)."""
+    No git call here moves the checkout: the agent runs the printed command (UB-5). For a live fleet leg (`fleet`,
+    #106 design D2) the lag report is followed by `lib.FLEET_FOLLOW_LINES` and the log is LOG_TRUNK only: neither
+    `is_main_checkout` nor `framework_follow_verdict` is called (AC-4.1)."""
     stale = lib.framework_stale_cached(
         project_dir=ctx.project_dir,
         local_version=ctx.contract_version,
@@ -77,7 +79,9 @@ def framework_report(ctx: lib.Context) -> FrameworkReport:
         head += CONTRACT_LAG.format(local=stale.local_contract, trunk=stale.trunk_contract)
     lines = [head]
     log = LOG_TRUNK.format(key=lib.framework_ack_key(stale=stale))
-    if lib.is_main_checkout(project_dir=ctx.project_dir):
+    if fleet:
+        lines.extend(lib.FLEET_FOLLOW_LINES)
+    elif lib.is_main_checkout(project_dir=ctx.project_dir):
         verdict = lib.framework_follow_verdict(
             project_dir=ctx.project_dir, stale=stale, session=ctx.session_id, framework_root=ctx.framework_root
         )
@@ -217,6 +221,10 @@ FLEET_CONTRACT = CONTRACT.partition(CONTRACT_WAITS_START)[0] + FLEET_CONTRACT_WA
 
 
 def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdict, in order
+    sid = ctx.session_id
+    # A payload with no session id reads nothing under the host root (#106 design D2).
+    fleet = bool(sid) and ctx.live_fleet_leg()
+    fleet_log = LOG_FLEET if fleet else ""
     out: List[str] = []
     rule = f"{ctx.host.rules_dir}/continuous-work.md"
     out.append(f"## Continuous work is in force ({rule})\n")
@@ -237,20 +245,20 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
         )
     else:
         out.append(f"Session start (source: {source}). If work is already in flight below, continue it.\n")
-    out.append(CONTRACT)
+    out.append(FLEET_CONTRACT if fleet else CONTRACT)
 
-    notice = lib.revision_notice(ctx.hooks_dir)
-    if notice:
-        out.append(notice)
+    if not fleet:  # a live fleet leg gets no revision notice: a filtered prose notice can mislead (#106 C7)
+        notice = lib.revision_notice(hooks_dir=ctx.hooks_dir)
+        if notice:
+            out.append(notice)
 
-    framework = framework_report(ctx=ctx)
+    framework = framework_report(ctx=ctx, fleet=fleet)
     if framework.text:
         out.append(framework.text)
     update = update_report(ctx=ctx)
     if update:
         out.append(update)
 
-    sid = ctx.session_id
     out.append("## Your recorded place in the work\n")
     if not sid:
         out.append(
@@ -285,11 +293,17 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             or lib.phase_is_handoff(phase)
             or lib.is_substantive_escalation(ctx.field(state, "AWAITING_USER"))
         )
-        if ctx.host.name == lib.CLAUDE.name and source in ("startup", "resume", "unknown") and not finished:
+        if (
+            not fleet
+            and ctx.host.name == lib.CLAUDE.name
+            and source in ("startup", "resume", "unknown")
+            and not finished
+        ):
             # A session-only cron dies with its process: every new process arms its own watchdog once. Kiro has no
             # session cron (its agentSpawn arrives as source "unknown"), so it is never told to arm one. A FINISHED
             # run (terminal, handed off, or waiting on its operator) has nothing to resume: no watchdog (E1). The
-            # freshly seeded run (Status NOT_STARTED) and work in flight get it — the commands arm it from here.
+            # freshly seeded run (Status NOT_STARTED) and work in flight get it — the commands arm it from here. A
+            # live fleet leg is resumed by its keeper: no watchdog (#106 design D2).
             out.append(
                 "Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with\n"
                 f"cron {lib.WATCHDOG_CRON!r}, recurring true, durable false, and exactly this prompt:\n"
@@ -311,7 +325,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
                 "evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook\n"
                 "reads the LAST occurrence, so an edit at the top is read by nobody.\n"
             )
-        ctx.log(HOOK, "INJECTED", f"run={sid[:8]} source={source}{framework.log}")
+        ctx.log(HOOK, "INJECTED", f"run={sid[:8]} source={source}{fleet_log}{framework.log}")
     elif verdict == lib.BROKEN:
         expected = (run_dir / lib.RESUME_FILENAME) if run_dir is not None else "(unknown)"
         out.append(
@@ -322,7 +336,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             "because the gates key on the registry run id and a hand-chosen name puts your state where nothing\n"
             f"reads it. Include a plain `SESSION_ID: {sid}` line. Then carry on with the work.\n"
         )
-        ctx.log(HOOK, "BROKEN", f"run={sid[:8]} expected={expected}{framework.log}")
+        ctx.log(HOOK, "BROKEN", f"run={sid[:8]} expected={expected}{fleet_log}{framework.log}")
     else:
         out.append(
             "No orchestrator/spec run is registered for this session, so there is no recorded place to restore.\n"
@@ -343,10 +357,10 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             ctx.log(
                 HOOK,
                 "UNREGISTERED_SINGLETON",
-                f"session={sid[:8]} spec_state={singleton}{framework.log}",
+                f"session={sid[:8]} spec_state={singleton}{fleet_log}{framework.log}",
             )
         else:
-            ctx.log(HOOK, "UNREGISTERED", f"session={sid[:8]}{framework.log}")
+            ctx.log(HOOK, "UNREGISTERED", f"session={sid[:8]}{fleet_log}{framework.log}")
 
     dirty = lib._git(["status", "--porcelain"], ctx.project_dir)  # noqa: SLF001 — library helper
     if dirty and dirty.strip():

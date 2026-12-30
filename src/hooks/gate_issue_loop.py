@@ -159,11 +159,14 @@ That means every Stop gate has been INERT for this session. Fix it now, then kee
 
 
 def _contract_message(ctx: lib.Context, run_dir: Path, version: str, fleet: bool = False) -> str:
-    notice = lib.revision_notice(ctx.hooks_dir) or ""
+    """The contract refusal; for a live fleet leg (`fleet`), FLEET_CONTRACT_TEXT and no revision notice, whose
+    desktop instructions a leg does not follow (#106 design D3)."""
+    contract = FLEET_CONTRACT_TEXT if fleet else CONTRACT_TEXT
+    notice = "" if fleet else (lib.revision_notice(ctx.hooks_dir) or "")
     return f"""{HOOK}: REFUSING the stop — this run has not yet ingested the CURRENT continuous-work contract
 ({version}), so it may not be in your context.
 
-{CONTRACT_TEXT}
+{contract}
 {notice}
 ACKNOWLEDGE AND CONTINUE — two steps, then carry on with the work:
 
@@ -217,7 +220,20 @@ def _freshness_message(ctx: lib.Context, run_dir: Path, stale: lib.FrameworkStal
 def _fleet_freshness_message(run_dir: Path, stale: lib.FrameworkStale) -> str:
     """The refusal of a live fleet leg whose main checkout a newer release has passed (#106 design D6): the release,
     `hooklib.FLEET_FOLLOW_LINES` in place of the verdict's lines, and the acknowledgement, keyed on the release."""
-    raise NotImplementedError("gate_issue_loop._fleet_freshness_message: issue #106 design D6, not built yet")
+    key = lib.framework_ack_key(stale=stale)
+    lines = [
+        f"{HOOK}: REFUSING the stop — {lib.REMOTE_REFS_PREFIX}{stale.ref} carries FRAMEWORK REVISION {key}; this "
+        f"checkout runs {stale.local_tag or stale.local_contract}.",
+        "The rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk.",
+        "",
+        *lib.FLEET_FOLLOW_LINES,
+        "",
+        "Create this file so this message does not repeat:",
+        f"    {lib.framework_ack_file(run_dir=run_dir, version=key)}",
+        "",
+        "Then continue the work. Do not end the turn to report having read this.",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def _first_number(value: str) -> str:
@@ -290,16 +306,27 @@ def _landed_message(state: Path, recorded: str, numbers: List[str], said: str, w
 def _handoff_message(
     state: Path, issue: str, pr: str, reasons: str, wrapper: str, recorded: str = "HANDED_OFF", fleet: bool = False
 ) -> str:
+    """The hand-off refusal; for a live fleet leg (`fleet`), its first bullet parks on the landing in place of the
+    foreground landing wait (#106 design D3)."""
+    number = _first_number(pr) or "<PR>"
+    if fleet:
+        landing = FLEET_HANDOFF_LANDING.format(pr=number, state=state)
+    else:
+        landing = (
+            f"  * a PR has not landed: append 'Phase: QUEUED' to {state} and wait for it in the foreground —\n"
+            f"        python {wrapper} wait-landed {number} --timeout-seconds 540"
+            "     (Bash timeout 600000)\n"
+            "    re-issued while it exits 11; exit 10 means it came back: fix it in one pass, push once, "
+            "enqueue again;\n"
+        )
     return (
         f"{HOOK}: REFUSING the stop — Phase {recorded}, but issue {issue} may not be handed off yet. check-handoff "
         "said:\n"
         + "\n".join(f"    {line}" for line in reasons.splitlines())
         + "\n\nA hand-off leaves ONLY the post-deploy check open. So:\n"
-        f"  * a PR has not landed: append 'Phase: QUEUED' to {state} and wait for it in the foreground —\n"
-        f"        python {wrapper} wait-landed {_first_number(pr) or '<PR>'} --timeout-seconds 540"
-        "     (Bash timeout 600000)\n"
-        "    re-issued while it exits 11; exit 10 means it came back: fix it in one pass, push once, enqueue again;\n"
-        "  * an open checklist item is not `(post-deploy)`: finish it and tick it — or, when only the operator can,\n"
+        + landing
+        + "  * an open checklist item is not `(post-deploy)`: finish it and tick it — or, when only the operator "
+        "can,\n"
         "    append an AWAITING_USER line naming it.\n"
         "Then end the turn with the SESSION verdict.\n"
     )
@@ -338,6 +365,8 @@ def _brake_message(
             f"queued PR with `python {wrapper} wait-landed <n> --timeout-seconds 540` (re-issued on 11) and handle",
             "each return (exit 10): fix it in one pass, push once, enqueue again.",
         ]
+    elif (phase or "").strip().upper() in QUEUED_PHASES and fleet:
+        lines += [line.format(phase=phase, pr=_first_number(pr) or "<PR>") for line in FLEET_QUEUED_LINES]
     elif (phase or "").strip().upper() in QUEUED_PHASES:
         lines += [
             f"Phase '{phase}': the PR is in the merge steward's queue, and this session waits until it LANDS.",
@@ -362,6 +391,8 @@ def _brake_message(
         ]
     elif lib.is_placeholder(issue):
         lines += [f"This run claims tracked work as {claim}. Finish it end to end before any turn ends."]
+    elif fleet:
+        lines += [line.format(remain=remain, issue=issue) for line in FLEET_FINISH_LINES]
     else:
         lines += [
             f"WORKABLE_ISSUES_REMAIN is '{remain}', so this is a single-issue run: FINISH issue {issue} end to",
@@ -382,7 +413,10 @@ def _brake_message(
         "  * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a",
         "                    one-word token is rejected; write the reason you would give a person.",
     ]
-    if watchdog is False:
+    if fleet:
+        # A live fleet leg parks at the waits it does not hold, and its keeper, not a watchdog, resumes it.
+        lines.append(FLEET_PARKED_WAY_OUT)
+    elif watchdog is False:
         lines += [
             "",
             "ALSO: this session has no run watchdog armed, so a turn that dies on an API error idles until a person",
@@ -469,6 +503,12 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
     spec = ctx.field(state, "CURRENT_SPEC")
     branch = ctx.field(state, "BRANCH")
 
+    def fleet_leg() -> bool:
+        # A run in the fleet mode that the live keeper owns gets the fleet texts (#106 design D3). Asked only where a
+        # refusal's text is built, so no release reads anything new and a run outside the fleet mode never reads under
+        # the host root (AC-5.2, UB-4).
+        return lib.mode_is_fleet(mode=mode) and ctx.live_fleet_leg()
+
     # PROGRESS RESETS THE COUNT, so a working run never reaches the cap and the cap message is true. Two signals:
     # the recorded state fields changed, or the transcript shows real tool calls since the last stop attempt —
     # a long phase (VERIFY) changes no field for hours, and the cap once stood the gate down on such a run.
@@ -508,12 +548,13 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             f"run={sid[:8]} {recorded} refused: {said.splitlines()[0][:160] if said else ''}",
             "hand-off refused",
             _handoff_message(
-                state,
-                issue,
-                ctx.field(state, "PR"),
-                said,
-                lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
-                recorded,
+                state=state,
+                issue=issue,
+                pr=ctx.field(path=state, name="PR"),
+                reasons=said,
+                wrapper=lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
+                recorded=recorded,
+                fleet=fleet_leg(),
             ),
         )
 
@@ -620,7 +661,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             return block_or_stand_down(
                 f"contract {version} unacked run={sid[:8]}",
                 "contract unacknowledged",
-                _contract_message(ctx, run_dir, version),
+                _contract_message(ctx=ctx, run_dir=run_dir, version=version, fleet=fleet_leg()),
             )
 
     # FRAMEWORK FRESHNESS — a fetched trunk carries a newer framework release than this MAIN checkout. A linked
@@ -644,10 +685,16 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         key = lib.framework_ack_key(stale=stale)
         ack = lib.framework_ack_file(run_dir=run_dir, version=key)
         if not ack.is_file():
-            follow = lib.framework_follow_verdict(
-                project_dir=ctx.project_dir, stale=stale, session=sid, framework_root=ctx.framework_root
+            # A live fleet leg's keeper moves the checkout, so the leg is told so and no follow verdict is computed
+            # (#106 design D3); None stands for that.
+            follow = (
+                None
+                if fleet_leg()
+                else lib.framework_follow_verdict(
+                    project_dir=ctx.project_dir, stale=stale, session=sid, framework_root=ctx.framework_root
+                )
             )
-            if follow.verdict in LOGGED_ONLY_VERDICTS:
+            if follow is not None and follow.verdict in LOGGED_ONLY_VERDICTS:
                 held = f" held_by={','.join(follow.runs)}" if follow.verdict == lib.HOLD else ""
                 ctx.log(
                     hook=HOOK,
@@ -667,6 +714,12 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
                     decision=FRAMEWORK_AUTO_ACK,
                     detail=f"run={sid[:8]} trunk={key} blocks={blocks}; falling through to the brake",
                 )
+            elif follow is None:
+                return block_or_stand_down(
+                    detail=f"framework={FLEET_FRAMEWORK_VERDICT} local={version} trunk={key} run={sid[:8]}",
+                    reason=FRAMEWORK_BLOCK_REASON,
+                    message=_fleet_freshness_message(run_dir=run_dir, stale=stale),
+                )
             else:
                 return block_or_stand_down(
                     detail=f"framework={follow.verdict} local={version} trunk={key} run={sid[:8]}",
@@ -681,17 +734,18 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         f"run={sid[:8]} working phase='{phase}' status='{status}' claim='{claim}' remain='{remain}'",
         "unfinished work",
         _brake_message(
-            sid,
-            state,
-            status,
-            phase,
-            claim,
-            remain,
-            issue,
-            lib.watchdog_armed(ctx.payload.data.get("session_crons")),
-            ctx.field(state, "PR"),
-            lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
-            mode,
+            sid=sid,
+            state=state,
+            status=status,
+            phase=phase,
+            claim=claim,
+            remain=remain,
+            issue=issue,
+            watchdog=lib.watchdog_armed(ctx.payload.data.get("session_crons")),
+            pr=ctx.field(path=state, name="PR"),
+            wrapper=lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
+            mode=mode,
+            fleet=fleet_leg(),
         ),
     )
 

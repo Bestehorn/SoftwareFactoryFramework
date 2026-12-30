@@ -2632,7 +2632,11 @@ class Context:
         """Whether the live keeper's valid record names this session for this project: `fleet_ownership(...).owned`
         for this host root, session and project directory, computed on the first call (#106 design D1). Never
         raises."""
-        raise NotImplementedError("Context.live_fleet_leg: issue #106 design D1, not built yet")
+        if self._live_fleet_leg is None:
+            self._live_fleet_leg = fleet_ownership(
+                host_root=self.host_root, session=self.session_id, project_dir=self.project_dir
+            ).owned
+        return self._live_fleet_leg
 
     def log(self, hook: str, decision: str, detail: str) -> None:
         decision_log(self.state_base, hook, decision, detail)
