@@ -6,10 +6,12 @@ and follows the scenario's script, read from ``scripts/<session id>.json`` besid
 a script (``main(argv=sys.argv[1:])``) and is importable for ``install``, ``write_script`` and its constants, which
 scenarios use when they write a script.
 
-Built so far: the argument list (D1), the client directory and the script hand-over (D2), and the script's validation
-(D3). Each refusal is a ``FakeClientError``, on which ``main`` exits ``EXIT_USAGE`` with the message on standard error,
-before any hook runs. The session loop, the hooks, the stream and the transcript (D3 to D7) are still placeholders:
-after its checks ``main`` writes nothing and returns 0. Standard library only.
+Built so far: the argument list (D1), the client directory and the script hand-over (D2), the script's validation and
+the session loop of ``say``, ``tool`` and ``finish`` with its success and max-turns ends (D3), the registered hooks of
+SessionStart, PreToolUse and Stop (D4), their payloads and the transcript (D5), and the stream (D6). Each refusal is a
+``FakeClientError``, on which ``main`` exits ``EXIT_USAGE`` with the message on standard error, before any hook runs.
+The other endings (D3's ``park``, ``ask``, ``hang`` and ``api_error``, StopFailure, and D7's ``stop_hooks``) are not
+carried out yet: a script holding one of those actions is refused before any hook runs. Standard library only.
 """
 
 from __future__ import annotations
@@ -17,12 +19,16 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
+import re
 import shutil
+import subprocess
 import sys
+import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, NoReturn, Optional, Sequence
+from typing import Any, Callable, Mapping, NoReturn, Optional, Sequence
 
 logger = logging.getLogger(name=__name__)
 
@@ -125,14 +131,57 @@ ENDING_ACTIONS = frozenset({ACTION_FINISH, ACTION_PARK, ACTION_ASK, ACTION_HANG,
 LAST_ONLY_ACTIONS = frozenset({ACTION_HANG, ACTION_API_ERROR})
 #: The fields whose ``str.splitlines()`` has exactly one element, so they cannot add a field line (D3).
 SINGLE_LINE_FIELDS = frozenset({KEY_EVENT, KEY_QUESTION})
+#: The actions the session loop carries out so far (D3); a script holding another is refused before any hook runs.
+CARRIED_OUT_ACTIONS = frozenset({ACTION_SAY, ACTION_TOOL, ACTION_FINISH})
 
-# --- A settings source's keys (D4) ----------------------------------------------------------------------------------
+# --- A settings source's keys (D4); ``type`` is also every stream event's and content block's kind -----------------
 KEY_HOOKS = "hooks"
 KEY_MATCHER = "matcher"
 KEY_TYPE = "type"
 KEY_COMMAND = "command"
 KEY_ARGS = "args"
 KEY_TIMEOUT = "timeout"
+
+# --- The settings sources (D4) ---------------------------------------------------------------------------------------
+CLAUDE_DIRECTORY = ".claude"
+SETTINGS_NAME = "settings.json"
+#: A ``--settings`` value that starts with this, after white space, is inline JSON; any other is a file path.
+INLINE_JSON_START = "{"
+#: How a refusal names an inline ``--settings`` source.
+INLINE_ORIGIN = "the inline --settings JSON"
+#: The only handler type the fake runs (D4).
+HANDLER_TYPE_COMMAND = "command"
+
+# --- Running the hooks (D4) ------------------------------------------------------------------------------------------
+EVENT_SESSION_START = "SessionStart"
+EVENT_PRE_TOOL_USE = "PreToolUse"
+EVENT_STOP = "Stop"
+#: The events whose hook events the stream carries with or without ``--include-hook-events`` (D6 item 1).
+ALWAYS_ANNOUNCED_EVENTS = frozenset({EVENT_SESSION_START})
+#: The matchers that match every tool, beside no matcher at all (D4 "Matching").
+MATCH_EVERY_TOOL = frozenset({"", "*"})
+#: A matcher made only of these characters is a list of exact tool names (D4 "Matching").
+EXACT_NAMES_MATCHER = re.compile(pattern=r"[A-Za-z0-9_\- ,|]+")
+#: The separators of a list of exact tool names (D4 "Matching").
+NAME_SEPARATORS = re.compile(pattern=r"[|,]")
+#: The shell form's flag before its command line: ``sh -c <command>`` (D4).
+SHELL_COMMAND_FLAG = "-c"
+#: The variable each hook's environment names the working directory in (D4); set for the child only.
+PROJECT_DIR_VARIABLE = "CLAUDE_PROJECT_DIR"
+#: A command hook's documented default timeout, in seconds (D4).
+DEFAULT_HOOK_TIMEOUT_SECONDS = 600.0
+#: How long the fake waits for a timed-out hook it killed to close its pipes, in seconds.
+KILL_WAIT_SECONDS = 5.0
+#: A hook's blocking exit (D4's table).
+EXIT_BLOCK = 2
+#: A hook's and the fake's success exit.
+EXIT_SUCCESS = 0
+#: The fake's exit after the max-turns end (D3 step 4).
+EXIT_ERROR = 1
+
+# --- SessionStart's ``source`` (D5) ----------------------------------------------------------------------------------
+SOURCE_STARTUP = "startup"
+SOURCE_RESUME = "resume"
 
 # --- A hook payload's keys (D5) -------------------------------------------------------------------------------------
 KEY_SESSION_ID = "session_id"
@@ -188,10 +237,49 @@ KEY_MODEL_USAGE = "modelUsage"
 KEY_PERMISSION_DENIALS = "permission_denials"
 KEY_ERRORS = "errors"
 
+# --- The stream's values (D6) and the transcript's files (D2, D5) ---------------------------------------------------
+TYPE_SYSTEM = "system"
+TYPE_ASSISTANT = "assistant"
+TYPE_USER = "user"
+TYPE_RESULT = "result"
+SUBTYPE_INIT = "init"
+SUBTYPE_HOOK_STARTED = "hook_started"
+SUBTYPE_HOOK_RESPONSE = "hook_response"
+SUBTYPE_SUCCESS = "success"
+SUBTYPE_ERROR_MAX_TURNS = "error_max_turns"
+BLOCK_TEXT = "text"
+BLOCK_TOOL_USE = "tool_use"
+BLOCK_TOOL_RESULT = "tool_result"
+#: An assistant event's ``message.type``.
+MESSAGE_TYPE = "message"
+ROLE_ASSISTANT = "assistant"
+ROLE_USER = "user"
+STOP_REASON_END_TURN = "end_turn"
+STOP_REASON_TOOL_USE = "tool_use"
+#: The fake's model and version (D6), never ``<synthetic>``, which ``hooklib`` ``_assistant_text_of`` skips (D5).
+MODEL = "fake-claude"
+CLAUDE_CODE_VERSION = "0.0.0-fake"
+#: ``system/init``'s ``permissionMode``, ``output_style`` and ``apiKeySource`` (D6).
+PERMISSION_MODE = "default"
+OUTPUT_STYLE = "default"
+NO_KEY_SOURCE = "none"
+#: The prefixes of a fresh message id and a fresh ``tool_use`` block id.
+MESSAGE_ID_PREFIX = "msg_"
+TOOL_USE_ID_PREFIX = "toolu_"
+#: An assistant message's and a result's ``usage``: these counters, all zero (D6).
+USAGE_KEYS = (KEY_INPUT_TOKENS, KEY_OUTPUT_TOKENS, KEY_CACHE_CREATION_INPUT_TOKENS, KEY_CACHE_READ_INPUT_TOKENS)
+#: ``json.dumps``' separators of a compact line (D6), its default ``ensure_ascii`` kept, so a line is ASCII.
+COMPACT_SEPARATORS = (",", ":")
+LINE_END = "\n"
+MILLISECONDS_PER_SECOND = 1000
+TRANSCRIPTS_DIRECTORY = "transcripts"
+TRANSCRIPT_SUFFIX = ".jsonl"
+
 # --- A refusal's ``details`` keys ------------------------------------------------------------------------------------
 DETAIL_ARGUMENT = "argument"
 DETAIL_PATH = "path"
 DETAIL_STEP = "step"
+DETAIL_SOURCE = "source"
 
 
 class FakeClientError(Exception):
@@ -277,15 +365,154 @@ class HookOutcome:
     stderr: str
 
 
-class HookRunner:
-    """Runs hook entries one after another, in entry order, from the fake's working directory (D4)."""
+@dataclass(frozen=True)
+class SettingsSource:
+    """One settings source (D4): its origin, which a refusal names (a path or the inline ``--settings`` JSON), and its
+    parsed JSON document."""
 
-    def __init__(self, *, cwd: Path) -> None:
+    origin: str
+    document: Any
+
+
+def _line(*, record: Mapping[str, Any]) -> str:
+    """``record`` as one compact JSON line, ASCII through ``json.dumps``' default ``ensure_ascii`` (D6)."""
+    return json.dumps(obj=dict(record), separators=COMPACT_SEPARATORS) + LINE_END
+
+
+def _decoded(*, data: Optional[bytes]) -> str:
+    """A hook's stdout or stderr as text: UTF-8, an undecodable byte replaced (``DECODE_ERRORS``); none is empty."""
+    return "" if data is None else data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS)
+
+
+class EventStream:
+    """The stream (D6): the program's output, one compact JSON object per line on standard output, flushed per line.
+    Every event carries its ``type``, its ``subtype`` when it has one, a fresh ``uuid`` and the session's id."""
+
+    def __init__(self, *, session_id: str) -> None:
+        self.session_id = session_id
+
+    def emit(self, *, event_type: str, fields: Mapping[str, Any], subtype: Optional[str] = None) -> dict[str, Any]:
+        """Writes one event of ``event_type`` (and ``subtype``) holding ``fields`` and returns it."""
+        event: dict[str, Any] = {KEY_TYPE: event_type}
+        if subtype is not None:
+            event[KEY_SUBTYPE] = subtype
+        event[KEY_UUID] = str(uuid.uuid4())
+        event[KEY_SESSION_ID] = self.session_id
+        event.update(fields)
+        sys.stdout.write(_line(record=event))
+        sys.stdout.flush()
+        return event
+
+
+class Transcript:
+    """The session's transcript (D2, D5): JSON Lines at ``transcripts/<session id>.jsonl`` beside the client, which
+    every leg of the session appends to; each record is on disk before the hooks after it run."""
+
+    def __init__(self, *, path: Path) -> None:
+        self.path = path
+
+    def append(self, *, record: Mapping[str, Any]) -> None:
+        """Appends ``record`` as one compact JSON line, the file closed again before the call returns."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.path.open(mode="a", encoding=TEXT_ENCODING, newline=LINE_END) as handle:
+            handle.write(_line(record=record))
+
+
+class HookRunner:
+    """Runs hook entries one after another, in entry order, from the fake's working directory (D4). Before each
+    SessionStart entry, and with ``--include-hook-events`` before each entry of another event, it writes a
+    ``system/hook_started`` event, and a ``system/hook_response`` event after it."""
+
+    def __init__(self, *, cwd: Path, stream: EventStream, include_hook_events: bool) -> None:
         self.cwd = cwd
+        self.stream = stream
+        self.include_hook_events = include_hook_events
 
     def run(self, *, entries: Sequence[HookEntry], payload: Mapping[str, Any]) -> list[HookOutcome]:
-        """Each entry's ``HookOutcome``. Placeholder: runs nothing."""
-        return []
+        """Each entry's ``HookOutcome``, the entries run one after another with ``payload`` as JSON on stdin."""
+        data = json.dumps(obj=dict(payload)).encode(encoding=TEXT_ENCODING)
+        return [self._announced(entry=entry, data=data) for entry in entries]
+
+    def _announced(self, *, entry: HookEntry, data: bytes) -> HookOutcome:
+        """``entry``'s run, between its two hook events where the stream carries them (D4, D6)."""
+        announced = self.include_hook_events or entry.event in ALWAYS_ANNOUNCED_EVENTS
+        hook_id = str(uuid.uuid4())
+        names = {KEY_HOOK_ID: hook_id, KEY_HOOK_NAME: entry.event, KEY_HOOK_EVENT: entry.event}
+        if announced:
+            self.stream.emit(event_type=TYPE_SYSTEM, subtype=SUBTYPE_HOOK_STARTED, fields=names)
+        outcome = self._outcome(entry=entry, data=data)
+        if announced:
+            response: dict[str, Any] = {**names, KEY_STDOUT: outcome.stdout, KEY_STDERR: outcome.stderr}
+            if outcome.exit_code is not None:
+                response[KEY_EXIT_CODE] = outcome.exit_code
+            self.stream.emit(event_type=TYPE_SYSTEM, subtype=SUBTYPE_HOOK_RESPONSE, fields=response)
+        return outcome
+
+    @staticmethod
+    def _argv(*, entry: HookEntry) -> Optional[list[str]]:
+        """The exec form ``[<command on PATH>, *args]`` when ``args`` is present, else the shell form
+        ``[<sh on PATH>, "-c", command]``; ``None`` when the program resolves to nothing (D4)."""
+        if entry.args is not None:
+            program = shutil.which(cmd=entry.command)
+            return None if program is None else [program, *entry.args]
+        shell = shutil.which(cmd=SHELL_PROGRAM)
+        return None if shell is None else [shell, SHELL_COMMAND_FLAG, entry.command]
+
+    def _environment(self) -> dict[str, str]:
+        """A copy of the fake's environment naming the working directory in ``CLAUDE_PROJECT_DIR``, an inherited value
+        included; it is given to the child only (D4)."""
+        environment = dict(os.environ)
+        environment[PROJECT_DIR_VARIABLE] = str(self.cwd)
+        return environment
+
+    def _outcome(self, *, entry: HookEntry, data: bytes) -> HookOutcome:
+        """Runs ``entry`` with ``data`` on stdin within its timeout. A child still running then is killed and gives no
+        exit code; so does a program that resolves to nothing or cannot start (D4)."""
+        argv = self._argv(entry=entry)
+        if argv is None:
+            return HookOutcome(entry=entry, exit_code=None, stdout="", stderr="")
+        try:
+            process = subprocess.Popen(
+                args=argv,
+                cwd=self.cwd,
+                env=self._environment(),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+        except OSError as error:
+            logger.warning(msg=f"the {entry.event} hook {argv[0]!r} could not start: {error}")
+            return HookOutcome(entry=entry, exit_code=None, stdout="", stderr="")
+        timeout = DEFAULT_HOOK_TIMEOUT_SECONDS if entry.timeout is None else entry.timeout
+        try:
+            stdout, stderr = process.communicate(input=data, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return self._killed(entry=entry, process=process)
+        return HookOutcome(
+            entry=entry, exit_code=process.returncode, stdout=_decoded(data=stdout), stderr=_decoded(data=stderr)
+        )
+
+    @staticmethod
+    def _killed(*, entry: HookEntry, process: subprocess.Popen[bytes]) -> HookOutcome:
+        """Kills ``entry``'s timed-out ``process``: no exit code ("a timed-out hook renders no decision", D4), and what
+        it wrote, waited for ``KILL_WAIT_SECONDS`` at most; a child of its own that keeps the pipes open leaves both
+        empty."""
+        process.kill()
+        try:
+            stdout, stderr = process.communicate(timeout=KILL_WAIT_SECONDS)
+        except subprocess.TimeoutExpired:
+            stdout, stderr = None, None
+        return HookOutcome(entry=entry, exit_code=None, stdout=_decoded(data=stdout), stderr=_decoded(data=stderr))
+
+
+def _blocking(*, outcomes: Sequence[HookOutcome]) -> list[HookOutcome]:
+    """The outcomes that exited 2, the blocking exit of PreToolUse and Stop (D4's table)."""
+    return [outcome for outcome in outcomes if outcome.exit_code == EXIT_BLOCK]
+
+
+def _is_undecided_failure(*, outcome: HookOutcome) -> bool:
+    """``outcome`` is another non-zero exit than 2, a timeout or a program that never ran (D4's table)."""
+    return outcome.exit_code not in (EXIT_SUCCESS, EXIT_BLOCK)
 
 
 @dataclass
@@ -490,14 +717,174 @@ def load_script(*, path: Path) -> Script:
 # --- D4: the registered hooks -----------------------------------------------------------------------------------------
 
 
-def hook_entries(*, sources: Sequence[Mapping[str, Any]]) -> list[HookEntry]:
-    """The entries of ``sources``, in order, a repeated handler of an event dropped (D4). Placeholder: none."""
-    return []
+def _input_error(*, origin: str, problem: str) -> FakeInputError:
+    """The refusal of the settings source ``origin``: its message names the source."""
+    return FakeInputError(message=f"the settings source {origin}: {problem}", details={DETAIL_SOURCE: origin})
+
+
+def _parsed_source(*, text: str, origin: str) -> SettingsSource:
+    """The source ``origin`` holding the JSON ``text``; text that is no JSON is ``FakeInputError`` naming it."""
+    try:
+        document = json.loads(s=text)
+    except ValueError as error:
+        raise _input_error(origin=origin, problem=f"is not JSON ({error})") from error
+    return SettingsSource(origin=origin, document=document)
+
+
+def _file_source(*, path: Path) -> SettingsSource:
+    """The source in the file ``path``; a missing or unreadable file is ``FakeInputError`` naming it."""
+    try:
+        text = path.read_text(encoding=TEXT_ENCODING)
+    except (OSError, UnicodeDecodeError) as error:
+        raise _input_error(origin=str(path), problem=f"cannot be read ({error})") from error
+    return _parsed_source(text=text, origin=str(path))
+
+
+def settings_sources(*, cwd: Path, settings: Optional[str]) -> list[SettingsSource]:
+    """D4's sources in order: ``<cwd>/.claude/settings.json`` when it exists, then the ``--settings`` value, inline
+    JSON when it starts with ``{`` after white space and a file path otherwise."""
+    sources = []
+    project = cwd / CLAUDE_DIRECTORY / SETTINGS_NAME
+    if project.exists():
+        sources.append(_file_source(path=project))
+    if settings is None:
+        return sources
+    if settings.lstrip().startswith(INLINE_JSON_START):
+        sources.append(_parsed_source(text=settings, origin=INLINE_ORIGIN))
+    else:
+        sources.append(_file_source(path=Path(settings)))
+    return sources
+
+
+def _is_regex_matcher(*, matcher: Optional[str]) -> bool:
+    """``matcher`` is neither absent, nor one of ``MATCH_EVERY_TOOL``, nor a list of exact names (D4 "Matching")."""
+    if matcher is None or matcher in MATCH_EVERY_TOOL:
+        return False
+    return EXACT_NAMES_MATCHER.fullmatch(string=matcher) is None
 
 
 def matches(*, matcher: Optional[str], tool_name: str) -> bool:
-    """Whether a PreToolUse ``matcher`` matches ``tool_name`` (D4). Placeholder: never."""
-    return False
+    """Whether a PreToolUse ``matcher`` matches ``tool_name`` (D4 "Matching", the hooks reference's table): ``*``, an
+    empty string or no matcher match every tool; a matcher of letters, digits, ``_``, ``-``, spaces, ``,`` and ``|``
+    only is a list of exact names split on ``|`` or ``,``, each stripped of white space; any other matcher is an
+    unanchored regular expression, ``re.search`` standing in for JavaScript's."""
+    if matcher is None or matcher in MATCH_EVERY_TOOL:
+        return True
+    if not _is_regex_matcher(matcher=matcher):
+        return tool_name in [name.strip() for name in NAME_SEPARATORS.split(string=matcher)]
+    return re.search(pattern=matcher, string=tool_name) is not None
+
+
+def _command_of(*, handler: Mapping[str, Any], origin: str, where: str) -> str:
+    """The handler's ``command``: its ``type`` is ``command``, the only type the fake runs, and its ``command`` is
+    non-empty text."""
+    handler_type = handler.get(KEY_TYPE)
+    if handler_type != HANDLER_TYPE_COMMAND:
+        raise _input_error(
+            origin=origin,
+            problem=f"{where}: its `{KEY_TYPE}` is {handler_type!r}; the fake runs `{HANDLER_TYPE_COMMAND}` only",
+        )
+    command = handler.get(KEY_COMMAND)
+    if not isinstance(command, str) or not command:
+        raise _input_error(origin=origin, problem=f"{where}: its `{KEY_COMMAND}` is not a non-empty string")
+    return command
+
+
+def _args_of(*, handler: Mapping[str, Any], origin: str, where: str) -> Optional[tuple[str, ...]]:
+    """The handler's ``args`` as a tuple, ``None`` when it has none (the shell form); anything but a list of strings is
+    ``FakeInputError``."""
+    args = handler.get(KEY_ARGS)
+    if args is None:
+        return None
+    if not isinstance(args, list) or not all(isinstance(arg, str) for arg in args):
+        raise _input_error(origin=origin, problem=f"{where}: its `{KEY_ARGS}` is not a list of strings")
+    return tuple(args)
+
+
+def _timeout_of(*, handler: Mapping[str, Any], origin: str, where: str) -> Optional[float]:
+    """The handler's ``timeout`` in seconds, ``None`` when it has none; anything but a positive number is
+    ``FakeInputError``."""
+    timeout = handler.get(KEY_TIMEOUT)
+    if timeout is None:
+        return None
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
+        raise _input_error(origin=origin, problem=f"{where}: its `{KEY_TIMEOUT}` is not a positive number")
+    return float(timeout)
+
+
+def _check_matcher(*, event: str, matcher: Optional[str], origin: str, where: str) -> None:
+    """A PreToolUse regular-expression ``matcher`` compiles, so matching never fails once hooks have run; the fake
+    evaluates no other event's matcher (D4 "Matching")."""
+    if event != EVENT_PRE_TOOL_USE or matcher is None or not _is_regex_matcher(matcher=matcher):
+        return
+    try:
+        re.compile(pattern=matcher)
+    except re.error as error:
+        raise _input_error(
+            origin=origin, problem=f"{where}: its matcher {matcher!r} is no regular expression"
+        ) from error
+
+
+def _entry(*, event: str, matcher: Optional[str], handler: Any, origin: str, where: str) -> HookEntry:
+    """The ``HookEntry`` of one handler of ``event``'s group with ``matcher``."""
+    if not isinstance(handler, dict):
+        raise _input_error(origin=origin, problem=f"{where} is not a JSON object")
+    return HookEntry(
+        event=event,
+        matcher=matcher,
+        command=_command_of(handler=handler, origin=origin, where=where),
+        args=_args_of(handler=handler, origin=origin, where=where),
+        timeout=_timeout_of(handler=handler, origin=origin, where=where),
+    )
+
+
+def _group_entries(*, event: str, group: Any, origin: str, where: str) -> list[HookEntry]:
+    """The entries of one group of ``event``: an object holding an optional text ``matcher`` and a ``hooks`` list of
+    handlers."""
+    if not isinstance(group, dict):
+        raise _input_error(origin=origin, problem=f"{where} is not a JSON object")
+    matcher = group.get(KEY_MATCHER)
+    if matcher is not None and not isinstance(matcher, str):
+        raise _input_error(origin=origin, problem=f"{where}: its `{KEY_MATCHER}` is not a string")
+    _check_matcher(event=event, matcher=matcher, origin=origin, where=where)
+    handlers = group.get(KEY_HOOKS)
+    if not isinstance(handlers, list):
+        raise _input_error(origin=origin, problem=f"{where}: its `{KEY_HOOKS}` is not a list")
+    return [
+        _entry(event=event, matcher=matcher, handler=handler, origin=origin, where=f"{where}.{KEY_HOOKS}[{position}]")
+        for position, handler in enumerate(handlers)
+    ]
+
+
+def _source_entries(*, source: SettingsSource) -> list[HookEntry]:
+    """The entries of one source, in order: its ``hooks`` member, absent or an object whose every event holds a list of
+    groups."""
+    if not isinstance(source.document, dict):
+        raise _input_error(origin=source.origin, problem="is not a JSON object")
+    events = source.document.get(KEY_HOOKS, {})
+    if not isinstance(events, dict):
+        raise _input_error(origin=source.origin, problem=f"its `{KEY_HOOKS}` member is not a JSON object")
+    entries: list[HookEntry] = []
+    for event, groups in events.items():
+        if not isinstance(groups, list):
+            raise _input_error(origin=source.origin, problem=f"`{KEY_HOOKS}.{event}` is not a list of groups")
+        for index, group in enumerate(groups):
+            where = f"{KEY_HOOKS}.{event}[{index}]"
+            entries += _group_entries(event=event, group=group, origin=source.origin, where=where)
+    return entries
+
+
+def hook_entries(*, sources: Sequence[SettingsSource]) -> list[HookEntry]:
+    """The entries of ``sources`` in order, added across sources, an entry equal to an earlier one of its event (an
+    equal matcher and handler) dropped: "If you define the same handler in more than one settings file, it runs once"
+    (D4 "Merge"). A source that is not a JSON object, whose ``hooks`` member is malformed or that holds a handler whose
+    ``type`` is not ``command`` is ``FakeInputError`` naming it."""
+    entries: list[HookEntry] = []
+    for source in sources:
+        for entry in _source_entries(source=source):
+            if entry not in entries:
+                entries.append(entry)
+    return entries
 
 
 # --- D2: the client directory ----------------------------------------------------------------------------------------
@@ -524,17 +911,271 @@ def write_script(*, client: Path, session_id: str, script: Mapping[str, Any]) ->
     return path
 
 
+def _transcript_path(*, client: Path, session_id: str) -> Path:
+    """D2: ``transcripts/<session_id>.jsonl`` beside the client, an absolute path."""
+    return Path(client).resolve().parent / TRANSCRIPTS_DIRECTORY / f"{session_id}{TRANSCRIPT_SUFFIX}"
+
+
+def _check_carried_out(*, script: Script, path: Path) -> None:
+    """Every step's action is one the session loop carries out so far (``CARRIED_OUT_ACTIONS``); another is
+    ``FakeScriptError`` naming the step, before any hook runs."""
+    for index, step in enumerate(script.steps):
+        if step.action not in CARRIED_OUT_ACTIONS:
+            carried_out = sorted(CARRIED_OUT_ACTIONS)
+            raise _script_error(
+                path=path, index=index, problem=f"the fake does not carry out `{step.action}` yet, only {carried_out}"
+            )
+
+
+# --- D3, D5 and D6: the session loop ----------------------------------------------------------------------------------
+
+
+def _zero_usage() -> dict[str, int]:
+    """An assistant message's and a result's ``usage``: every counter zero (D6)."""
+    return {key: 0 for key in USAGE_KEYS}
+
+
+def _prompt_record(*, prompt: str) -> dict[str, Any]:
+    """The transcript's record of the ``-p`` prompt, a string content ``hooklib`` reads as a turn's start (D5)."""
+    return {KEY_TYPE: TYPE_USER, KEY_MESSAGE: {KEY_ROLE: ROLE_USER, KEY_CONTENT: prompt}}
+
+
+class SessionLeg:
+    """One leg of a fake session (D3 to D6): SessionStart's hooks, ``system/init`` and the prompt's transcript record,
+    then each step in order, each turn ending through the Stop hooks; the session ends with the success or the
+    max-turns end, and ``run`` gives the exit code."""
+
+    def __init__(
+        self, *, arguments: Arguments, script: Script, entries: Sequence[HookEntry], cwd: Path, client: Path
+    ) -> None:
+        self.arguments = arguments
+        self.script = script
+        self.entries = list(entries)
+        self.cwd = cwd
+        self.stream = EventStream(session_id=arguments.session_id)
+        self.transcript = Transcript(path=_transcript_path(client=client, session_id=arguments.session_id))
+        self.runner = HookRunner(cwd=cwd, stream=self.stream, include_hook_events=arguments.include_hook_events)
+        self.session = Session()
+        self.started = time.monotonic()
+        #: The text of the step that last ended the turn, which a re-end repeats (D3 step 3).
+        self.ending_text = ""
+        self.last_stop_reason: Optional[str] = None
+        self.handlers: dict[str, Callable[..., Optional[int]]] = {
+            ACTION_SAY: self._say,
+            ACTION_TOOL: self._tool,
+            ACTION_FINISH: self._finish,
+        }
+
+    def run(self) -> int:
+        """The leg, start to end; its exit code (D3 step 4)."""
+        self._start()
+        for step in self.script.steps:
+            exit_code = self.handlers[step.action](fields=step.fields)
+            if exit_code is not None:
+                return exit_code
+        while True:
+            exit_code = self._end_again()
+            if exit_code is not None:
+                return exit_code
+
+    # --- D3 step 1, D5 and D6 items 1 and 2: the start ---------------------------------------------------------------
+
+    def _start(self) -> None:
+        """SessionStart's hooks, whatever they exit (AC-1.5), then ``system/init`` and the prompt's record."""
+        source = SOURCE_RESUME if self.arguments.resume else SOURCE_STARTUP
+        payload = self._payload(event=EVENT_SESSION_START, fields={KEY_SOURCE: source})
+        for outcome in self.runner.run(entries=self._entries_of(event=EVENT_SESSION_START), payload=payload):
+            if _is_undecided_failure(outcome=outcome):
+                ended = "gave no exit code" if outcome.exit_code is None else f"exited {outcome.exit_code}"
+                logger.warning(msg=f"a {EVENT_SESSION_START} hook {ended}; the session goes on")
+        init = {
+            KEY_API_KEY_SOURCE: NO_KEY_SOURCE,
+            KEY_CLAUDE_CODE_VERSION: CLAUDE_CODE_VERSION,
+            KEY_CWD: str(self.cwd),
+            KEY_TOOLS: [],
+            KEY_MCP_SERVERS: [],
+            KEY_MODEL: MODEL,
+            KEY_PERMISSION_MODE: PERMISSION_MODE,
+            KEY_SLASH_COMMANDS: [],
+            KEY_OUTPUT_STYLE: OUTPUT_STYLE,
+            KEY_SKILLS: [],
+            KEY_PLUGINS: [],
+        }
+        self.stream.emit(event_type=TYPE_SYSTEM, subtype=SUBTYPE_INIT, fields=init)
+        self.transcript.append(record=_prompt_record(prompt=self.arguments.prompt))
+
+    # --- D3 step 2: the steps -----------------------------------------------------------------------------------------
+
+    def _say(self, *, fields: Mapping[str, Any]) -> Optional[int]:
+        """``say``: one assistant text event."""
+        if self._at_turn_limit():
+            return self._end_max_turns()
+        self._assistant_text(text=fields[KEY_TEXT])
+        return None
+
+    def _tool(self, *, fields: Mapping[str, Any]) -> Optional[int]:
+        """``tool``: an assistant ``tool_use`` event, the PreToolUse entries whose matcher matches the tool, then a
+        ``user`` ``tool_result`` event: the blocking entries' stderr with ``is_error`` true when one exited 2, else
+        the step's ``result`` (empty when absent). The input is never executed (AC-1.6). It resets
+        ``continuations``."""
+        self.session.continuations = 0
+        if self._at_turn_limit():
+            return self._end_max_turns()
+        name = fields[KEY_NAME]
+        tool_input = fields[KEY_INPUT]
+        tool_use_id = f"{TOOL_USE_ID_PREFIX}{uuid.uuid4().hex}"
+        block = {KEY_TYPE: BLOCK_TOOL_USE, KEY_ID: tool_use_id, KEY_NAME: name, KEY_INPUT: tool_input}
+        self._assistant(block=block, stop_reason=STOP_REASON_TOOL_USE)
+        entries = [
+            entry
+            for entry in self._entries_of(event=EVENT_PRE_TOOL_USE)
+            if matches(matcher=entry.matcher, tool_name=name)
+        ]
+        payload = self._payload(
+            event=EVENT_PRE_TOOL_USE,
+            fields={KEY_TOOL_NAME: name, KEY_TOOL_INPUT: tool_input, KEY_TOOL_USE_ID: tool_use_id},
+        )
+        blocked = _blocking(outcomes=self.runner.run(entries=entries, payload=payload))
+        reason = LINE_END.join(outcome.stderr for outcome in blocked)
+        content = reason if blocked else fields.get(KEY_RESULT, "")
+        self._tool_result(tool_use_id=tool_use_id, content=content, is_error=bool(blocked))
+        return None
+
+    def _finish(self, *, fields: Mapping[str, Any]) -> Optional[int]:
+        """``finish``: one assistant text event, then the turn ends (D3 step 3)."""
+        self.ending_text = fields[KEY_TEXT]
+        return self._end_again()
+
+    # --- D3 step 3: ending the turn -----------------------------------------------------------------------------------
+
+    def _end_again(self) -> Optional[int]:
+        """An assistant text event of the ending text, then the Stop hooks; also the re-end once no step is left."""
+        if self._at_turn_limit():
+            return self._end_max_turns()
+        self._assistant_text(text=self.ending_text)
+        return self._end_turn()
+
+    def _end_turn(self) -> Optional[int]:
+        """The Stop hooks with ``stop_hook_active`` and the ending text: the success end when no entry exits 2, or when
+        Stop hooks have already continued the turn ``CONTINUATION_CAP`` times in a row; otherwise the session goes on,
+        ``continuations`` one more and ``stop_hook_active`` true (AC-1.7)."""
+        payload = self._payload(
+            event=EVENT_STOP,
+            fields={
+                KEY_STOP_HOOK_ACTIVE: self.session.stop_hook_active,
+                KEY_LAST_ASSISTANT_MESSAGE: self.ending_text,
+                KEY_BACKGROUND_TASKS: [],
+                KEY_SESSION_CRONS: [],
+            },
+        )
+        outcomes = self.runner.run(entries=self._entries_of(event=EVENT_STOP), payload=payload)
+        if not _blocking(outcomes=outcomes) or self.session.continuations >= CONTINUATION_CAP:
+            return self._end_success()
+        self.session.continuations += 1
+        self.session.stop_hook_active = True
+        return None
+
+    # --- D3 step 4: the ends ---------------------------------------------------------------------------------------
+
+    def _end_success(self) -> int:
+        """``result`` of subtype ``success``, ``is_error`` false, the last text as ``result``; exit 0 (AC-2.2)."""
+        self._result(subtype=SUBTYPE_SUCCESS, is_error=False, ending={KEY_RESULT: self.ending_text})
+        return EXIT_SUCCESS
+
+    def _end_max_turns(self) -> int:
+        """``result`` of subtype ``error_max_turns``, ``is_error`` true, ``errors`` naming the limit; exit 1
+        (AC-1.7)."""
+        limit = self.arguments.max_turns
+        errors = [f"the session reached its {MAX_TURNS_FLAG} limit of {limit} assistant turns"]
+        self._result(subtype=SUBTYPE_ERROR_MAX_TURNS, is_error=True, ending={KEY_ERRORS: errors})
+        return EXIT_ERROR
+
+    def _result(self, *, subtype: str, is_error: bool, ending: Mapping[str, Any]) -> None:
+        """The one ``result`` event, last (D6 item 4), holding ``ending``: its ``result`` or its ``errors``."""
+        fields: dict[str, Any] = {
+            KEY_IS_ERROR: is_error,
+            KEY_NUM_TURNS: self.session.turns,
+            KEY_DURATION_MS: int((time.monotonic() - self.started) * MILLISECONDS_PER_SECOND),
+            KEY_DURATION_API_MS: 0,
+            KEY_STOP_REASON: self.last_stop_reason,
+            KEY_TOTAL_COST_USD: 0,
+            KEY_USAGE: _zero_usage(),
+            KEY_MODEL_USAGE: {},
+            KEY_PERMISSION_DENIALS: [],
+        }
+        fields.update(ending)
+        self.stream.emit(event_type=TYPE_RESULT, subtype=subtype, fields=fields)
+
+    # --- The events, the payloads and the counters --------------------------------------------------------------------
+
+    def _at_turn_limit(self) -> bool:
+        """``--max-turns`` is given and ``turns`` has reached it, so no further assistant event may be written."""
+        return self.arguments.max_turns is not None and self.session.turns >= self.arguments.max_turns
+
+    def _assistant(self, *, block: Mapping[str, Any], stop_reason: str) -> None:
+        """One assistant event, a turn, holding ``block`` (D6 item 3), appended to the transcript before the hooks
+        after it run (D5)."""
+        message = {
+            KEY_ID: f"{MESSAGE_ID_PREFIX}{uuid.uuid4().hex}",
+            KEY_TYPE: MESSAGE_TYPE,
+            KEY_ROLE: ROLE_ASSISTANT,
+            KEY_MODEL: MODEL,
+            KEY_CONTENT: [dict(block)],
+            KEY_STOP_REASON: stop_reason,
+            KEY_USAGE: _zero_usage(),
+        }
+        event = self.stream.emit(event_type=TYPE_ASSISTANT, fields={KEY_PARENT_TOOL_USE_ID: None, KEY_MESSAGE: message})
+        self.transcript.append(record=event)
+        self.session.turns += 1
+        self.last_stop_reason = stop_reason
+
+    def _assistant_text(self, *, text: str) -> None:
+        self._assistant(block={KEY_TYPE: BLOCK_TEXT, KEY_TEXT: text}, stop_reason=STOP_REASON_END_TURN)
+
+    def _tool_result(self, *, tool_use_id: str, content: str, is_error: bool) -> None:
+        """One ``user`` event holding the ``tool_result`` block answering ``tool_use_id`` (D6 item 3), appended to the
+        transcript (D5)."""
+        block = {
+            KEY_TYPE: BLOCK_TOOL_RESULT,
+            KEY_TOOL_USE_ID: tool_use_id,
+            KEY_CONTENT: content,
+            KEY_IS_ERROR: is_error,
+        }
+        message = {KEY_ROLE: ROLE_USER, KEY_CONTENT: [block]}
+        event = self.stream.emit(event_type=TYPE_USER, fields={KEY_MESSAGE: message})
+        self.transcript.append(record=event)
+
+    def _payload(self, *, event: str, fields: Mapping[str, Any]) -> dict[str, Any]:
+        """``event``'s payload: D5's common fields, then ``fields``."""
+        payload: dict[str, Any] = {
+            KEY_SESSION_ID: self.arguments.session_id,
+            KEY_TRANSCRIPT_PATH: str(self.transcript.path),
+            KEY_CWD: str(self.cwd),
+            KEY_HOOK_EVENT_NAME: event,
+        }
+        payload.update(fields)
+        return payload
+
+    def _entries_of(self, *, event: str) -> list[HookEntry]:
+        return [entry for entry in self.entries if entry.event == event]
+
+
 def main(*, argv: Sequence[str]) -> int:
-    """Runs one leg of a fake session (D1 to D7). It parses ``argv`` (D1) and reads the script once (D2, D3); a
-    ``FakeClientError`` exits ``EXIT_USAGE``, its message on standard error, before any hook runs. The session itself
-    (D3 to D6) is a placeholder: after the checks the fake writes nothing and returns 0."""
+    """Runs one leg of a fake session (D1 to D6). It parses ``argv`` (D1), reads the script once (D2, D3) and the
+    settings sources (D4); a ``FakeClientError`` exits ``EXIT_USAGE``, its message on standard error, before any hook
+    runs. It then runs the leg in the working directory and returns its exit code (D3 step 4)."""
+    client = Path(__file__).resolve()
     try:
         arguments = parse_arguments(argv=argv)
-        load_script(path=_script_path(client=Path(__file__), session_id=arguments.session_id))
+        script_path = _script_path(client=client, session_id=arguments.session_id)
+        script = load_script(path=script_path)
+        _check_carried_out(script=script, path=script_path)
+        cwd = Path.cwd().resolve()
+        entries = hook_entries(sources=settings_sources(cwd=cwd, settings=arguments.settings))
     except FakeClientError as error:
         logger.error(msg=str(error))
         return EXIT_USAGE
-    return 0
+    return SessionLeg(arguments=arguments, script=script, entries=entries, cwd=cwd, client=client).run()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,28 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_fake_claude.py test/test_e2e_layout.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_instruction_corpus_budget.py test/test_layout.py test/test_framework_install_ci_job.py test/test_release_workflow.py test/test_client_contract_layout.py test/cdk/test_boundaries.py test/test_installed_clone.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-103
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 438 items
+
+test\test_fake_claude.py .........................................       [  9%]
+test\test_e2e_layout.py ..............                                   [ 12%]
+test\test_forge_suite_layout.py ...............                          [ 15%]
+test\test_forge_gitlab_layout.py ............                            [ 18%]
+test\test_instruction_corpus_budget.py .........                         [ 20%]
+test\test_layout.py .................................................... [ 32%]
+....                                                                     [ 33%]
+test\test_framework_install_ci_job.py .                                  [ 33%]
+test\test_release_workflow.py ........                                   [ 35%]
+test\test_client_contract_layout.py .................................... [ 43%]
+........................................                                 [ 52%]
+test\cdk\test_boundaries.py ..........                                   [ 55%]
+test\test_installed_clone.py ....                                        [ 56%]
+test\test_toolchain_integrity.py ....................................... [ 65%]
+........................................................................ [ 81%]
+........................................................................ [ 97%]
+.........                                                                [100%]
+
+======================= 438 passed in 132.45s (0:02:12) =======================
+exit=0

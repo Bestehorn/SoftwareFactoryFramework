@@ -75,11 +75,11 @@ Every wave:
 
 ## Wave 2 — the fake's session; the e2e suite (D3 to D6, D8, D9, D10, D12)
 
-- [ ] 2.1 TEST: `test/test_fake_claude.py`: AC-1.1's four plan shapes, each run to a success result; AC-1.2's rows
+- [x] 2.1 TEST: `test/test_fake_claude.py`: AC-1.1's four plan shapes, each run to a success result; AC-1.2's rows
   but the StopFailure entries; AC-1.3's; AC-1.4's but StopFailure's payload; AC-1.5's, AC-1.6's and AC-1.7's, the cap
   a literal of the test taken from the hooks reference; AC-2.2's. — Files: `test/test_fake_claude.py` — Validates:
   AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-2.2
-- [ ] 2.2 TEST: `test/test_e2e_layout.py`: the module constants and docstrings naming `verify_deployed_runner.py`;
+- [x] 2.2 TEST: `test/test_e2e_layout.py`: the module constants and docstrings naming `verify_deployed_runner.py`;
   `test_the_default_configuration_collects_no_e2e_test` with its assertions kept;
   `test_the_e2e_group_collects_one_test_per_entry` with AC-4.2's and AC-4.3's collection oracles, AC-4.2's also
   requiring that no test the group collects is `test_the_deployed_runner_matches_the_settings`; D12's new tests: the
@@ -90,18 +90,18 @@ Every wave:
   (AC-4.3), the file names (AC-4.1) and UB-6's string constants;
   `test_the_e2e_configuration_holds_only_its_python_files` unchanged. — Files: `test/test_e2e_layout.py` — Validates:
   AC-3.1, AC-3.2, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, UB-1, UB-6
-- [ ] 2.3 TEST: (live) D9's scenario `test_the_fake_client_runs_the_real_session_start_and_stop_hooks` as D9 writes
+- [x] 2.3 TEST: (live) D9's scenario `test_the_fake_client_runs_the_real_session_start_and_stop_hooks` as D9 writes
   it, with the script built from the fake's constants, the output captured as bytes and decoded on the normal and
   the timeout path, and one `assert not problems`. Only CI's `e2e` job runs it; 2.2's rules pass over it in the
   wave's green run. — Files: `test/e2e/e2e_session_hooks.py` — Validates: AC-1.3, AC-1.4, AC-2.2, AC-3.1, AC-3.2
-- [ ] 2.4 IMPL: D3's session loop for `say`, `tool` and `finish`, with the success and max-turns ends; D4 (sources,
+- [x] 2.4 IMPL: D3's session loop for `say`, `tool` and `finish`, with the success and max-turns ends; D4 (sources,
   merge, matching, `HookRunner.run`, the decisions, the hook events), D5 (payloads, transcript) and D6 (the stream),
   for SessionStart, PreToolUse and Stop. — Files: `test/e2e/fake_claude.py` — Validates: AC-1.1, AC-1.2, AC-1.3,
   AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-2.2
-- [ ] 2.5 IMPL: D8's conftest: its docstring, the three by-path loads, `installed_clone(worker_id)`,
+- [x] 2.5 IMPL: D8's conftest: its docstring, the three by-path loads, `installed_clone(worker_id)`,
   `fake_client(installed_clone)`, and `pytest_cmdline_main` marked `tryfirst`. — Files: `test/e2e/conftest.py`
   — Validates: AC-3.1, AC-3.2, AC-4.2, AC-4.4, AC-4.5, UB-1
-- [ ] 2.6 IMPL: D10: `git mv` of the verifier to `test/e2e/verify_deployed_runner.py`, its docstring's collection
+- [x] 2.6 IMPL: D10: `git mv` of the verifier to `test/e2e/verify_deployed_runner.py`, its docstring's collection
   sentence and run line; the `docs/aws-runner.md` "Verify" and `docs/forLLMConsumption.md` bullets, the map under its
   cap. — Files: `test/e2e/e2e_runner_deployed.py` moved to `test/e2e/verify_deployed_runner.py`,
   `docs/aws-runner.md`, `docs/forLLMConsumption.md` — Validates: AC-4.2, AC-4.3, AC-4.4, AC-4.5
