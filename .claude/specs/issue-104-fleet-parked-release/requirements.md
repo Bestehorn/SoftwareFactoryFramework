@@ -35,8 +35,8 @@ derivation through one function, so N1 (#138) changes one body. The keeper and t
 - **Fleet mode** — a `MODE` whose value, trimmed, hyphens read as underscores, in any case, is exactly
   `SINGLE_ISSUE_FLEET`.
 - **Valid PARKED_ON** — a `PARKED_ON` value that, trimmed, is exactly one of `ci <n>`, `landing #<n>`, `trunk <n>`,
-  `approval #<n>`, `answer` or `drain`, the word in any case and `<n>` one or more digits. Any other value is a
-  placeholder PARKED_ON.
+  `approval #<n>`, `answer` or `drain`, the word in any case, `<n>` one or more digits, and the word separated from
+  what follows it by any run of whitespace. Any other value is a placeholder PARKED_ON.
 - **Host root** — the directory `.sff` in the OS user's home directory, or the directory a caller passes to
   `hooklib.Context` or `hooks.dispatch` in its place.
 - **Keeper heartbeat** — the host-root file the keeper rewrites every tick, naming its keeper id and the beat's time.
@@ -70,20 +70,21 @@ resume it when its event arrives.
   no-idle-wait gate SHALL allow the stop.
 - **AC-1.5** WHEN `hooks.dispatch` runs the Stop event for an owned parked fleet leg whose last text is a valid
   SESSION verdict, THE combined decision SHALL be exit 0.
-- **AC-1.6** WHEN `hooklib.run_is_released` is given the session, the project directory and the host root of an owned
-  parked fleet leg, it SHALL return true; `gate_stop_failure` SHALL then write no resume request, and
-  `supervisor.judge`, given the project directory and the host root, SHALL answer `finished`.
+- **AC-1.6** WHEN `hooklib.run_is_released` is given the run fields of an owned parked fleet leg, its PARKED_ON
+  included, with the session, the project directory and the host root, it SHALL return true; `gate_stop_failure`
+  SHALL then write no resume request, and `supervisor.judge`, given the project directory and the host root, SHALL
+  answer `finished`.
 
 ### Requirement 2 — every other PARKED stays unfinished (issue AC-2)
 
 As the operator, I want PARKED to end a turn only for a leg the keeper will resume, so that no other run parks itself
 out of its work.
 
-- **AC-2.1** IF the run fields hold `Phase: PARKED` and the run is not an owned parked fleet leg — MODE is not fleet
-  mode, PARKED_ON is a placeholder, the ownership record is absent or not valid, no keeper is live, or the host root
-  cannot be resolved — THEN every Stop gate SHALL decide as it does for an unreleased run: the issue-loop gate refuses
-  a run that claimed work, the session-verdict gate leaves it to the brake, the spec-stop gate applies its own rules,
-  and the no-idle-wait gate refuses a last text that ends the turn to wait.
+- **AC-2.1** IF the run fields hold `Phase: PARKED`, none of today's releases applies, and the run is not an owned
+  parked fleet leg — MODE is not fleet mode, PARKED_ON is a placeholder, the ownership record is absent or not valid,
+  no keeper is live, or the host root cannot be resolved — THEN every Stop gate SHALL decide as it does for an
+  unreleased run: the issue-loop gate refuses a run that claimed work, the session-verdict gate leaves it to the brake,
+  the spec-stop gate applies its own rules, and the no-idle-wait gate refuses a last text that ends the turn to wait.
 - **AC-2.2** IF MODE is `SINGLE_ISSUE`, `SINGLE_ISSUE_574` or any other value that only starts with `SINGLE_ISSUE`,
   THEN it SHALL NOT be fleet mode.
 - **AC-2.3** IF a run is not an owned parked fleet leg, THEN `run_is_released`, `gate_stop_failure` and
@@ -99,7 +100,8 @@ hooklib, so that the keeper and the gates agree on every path and N1 is a single
   home-directory lookup.
 - **AC-3.2** hooklib SHALL provide, under the host root, the path of a session's ownership record, the path of a
   session's stop file and the path of the keeper heartbeat, the first two keyed on the whole session id; IF the
-  session id is empty or does not match `hooklib.SESSION_ID_RE`, THEN the session-keyed path functions SHALL raise.
+  session id is empty or does not match `hooklib.SESSION_ID_RE` in full, THEN the session-keyed path functions SHALL
+  raise.
 - **AC-3.3** hooklib SHALL provide one run-id function, which returns today's run id of a session id: its first eight
   characters.
 - **AC-3.4** `resolve_run_dir`, `counter_path`, `_registered_runs_holding`, `gate_session_register.run` (the run id
@@ -144,10 +146,10 @@ owned parked fleet leg, IF the stated case holds, THEN the combined decision SHA
   SHALL CONTINUE TO decide exactly as today, as the existing suites show unchanged.
 - **UB-2** `hooklib.run_is_released` called with status, phase, awaiting and mode only SHALL CONTINUE TO return
   today's answer for every input.
-- **UB-3** THE issue-loop gate SHALL CONTINUE TO apply today's releases in today's order with today's checks — idle;
+- **UB-3** THE issue-loop gate SHALL CONTINUE TO apply today's releases in today's order with today's checks (idle;
   substantive escalation; terminal, with `check-handoff` for a single-issue completion under steward or watcher
   delivery and `check-landed` for a loop's completion with `QUEUED_PRS`; HANDED_OFF of a single-issue MODE, with
-  `check-handoff` — and then the no-claim release; the PARKED release applies only where none of them does.
+  `check-handoff`), then the PARKED release, only where none of these four applies, then the no-claim release.
 - **UB-4** `Phase: QUEUED` SHALL CONTINUE TO release nothing, in the fleet mode as in every other.
 - **UB-5** THE run id SHALL CONTINUE TO be the session id's first eight characters, and the run directory
   `runs/<run id>/`, the counter file `<name>-<run id>.count`, the registry entry's `run_id` and `state_dir`, the seeded

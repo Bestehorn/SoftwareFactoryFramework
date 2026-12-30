@@ -47,25 +47,27 @@ Functions, all pure (they build a path; none creates or reads one):
 - `default_host_root() -> Path` — `Path.home() / HOST_ROOT_DIRNAME`. `Path.home()` raises `RuntimeError` on Windows
   and `RuntimeError` or `KeyError` on POSIX when the home cannot be resolved (docs.python.org/3.9/library/pathlib.html,
   `Path.home`); both become `HostRootUnavailableError`.
+- `host_root_or_none() -> Optional[Path]` — `default_host_root()`, or `None` when it raises `HostRootUnavailableError`.
 - `fleet_heartbeat_path(*, host_root: Path) -> Path`.
 - `fleet_record_path(*, host_root: Path, session: str) -> Path` and `fleet_stop_path(*, host_root: Path, session: str)
-  -> Path`, keyed on the whole session id; an empty id, or one `SESSION_ID_RE` refuses, raises `FleetSessionIdError`.
+  -> Path`, keyed on the whole session id; an empty id, or one `SESSION_ID_RE.fullmatch` refuses, raises
+  `FleetSessionIdError`.
 
 Exceptions, grouped (`coding-standards.md` §5, §6): `FleetError(Exception)` taking `details=None`, with
 `HostRootUnavailableError(FleetError)` and `FleetSessionIdError(FleetError)`.
 
 Injection. `Context.__init__` gains `host_root: Optional[Path] = None`; the property `Context.host_root ->
-Optional[Path]` is that value, else `default_host_root()` computed once, else `None` when it raises
-`HostRootUnavailableError`. `hooks.dispatch` gains `host_root: Optional[Path] = None` and passes it to `Context`;
-`kiro_hooks.main` and the command line pass nothing. No code reads an environment variable for the root; `Path.home()`
-is the OS home-directory lookup (`no-environment-vars.md`). Every test passes its own root (`tmp_path`), so no test
-reads or writes the real home.
+Optional[Path]` is that value, else `host_root_or_none()` computed once. `hooks.dispatch` gains `host_root:
+Optional[Path] = None` and passes it to `Context`; `kiro_hooks.main` and the command line pass nothing. No code reads
+an environment variable for the root; `Path.home()` is the OS home-directory lookup (`no-environment-vars.md`). Every
+test passes its own root (`tmp_path`), so no test reads or writes the real home.
 
 ### D2 — The keeper heartbeat and the ownership record
 
 Both are JSON objects, read with `read_text` and `json.loads`; a `ValueError` (its `JSONDecodeError`,
-docs.python.org/3.9/library/json.html) or `RecursionError` reads as no file, as `_registry_entries` does. Keys other
-than these are ignored, so a field K1 adds changes no decision. Field names are constants (`coding-standards.md` §1).
+docs.python.org/3.9/library/json.html) or `RecursionError` fails check 5 for the record and check 8 for the heartbeat,
+caught as `_registry_entries` catches it. Keys other than these are ignored, so a field K1 adds changes no decision.
+Field names are constants (`coding-standards.md` §1).
 
 | File | Field | Constant | Value |
 |---|---|---|---|
@@ -93,7 +95,7 @@ fails is the reason; `now` defaults to `time.time()`:
 |---|---|---|
 | 1 | `host_root` is given | `OWNERSHIP_NO_HOST_ROOT` (`no host root`) |
 | 2 | `project_dir` is given | `OWNERSHIP_NO_PROJECT` (`no project`) |
-| 3 | `session` matches `SESSION_ID_RE` | `OWNERSHIP_NO_SESSION` (`no session`) |
+| 3 | `session` matches `SESSION_ID_RE` in full (`fullmatch`) | `OWNERSHIP_NO_SESSION` (`no session`) |
 | 4 | the session's record is a file | `OWNERSHIP_NO_RECORD` (`no record`) |
 | 5 | it parses as an object whose three fields are non-empty strings | `OWNERSHIP_MALFORMED` (`malformed record`) |
 | 6 | its `session_id` equals `session` exactly | `OWNERSHIP_OTHER_SESSION` (`other session`) |
@@ -103,10 +105,14 @@ fails is the reason; `now` defaults to `time.time()`:
 | 10 | the heartbeat's `keeper_id` equals the record's | `OWNERSHIP_OTHER_KEEPER` (`other keeper`) |
 | — | every check holds | `OWNERSHIP_OWNED` (`owned`) |
 
-Check 7 resolves non-strictly ("resolved as far as possible", docs.python.org/3.9/library/pathlib.html,
-`Path.resolve`); an `OSError` or `RuntimeError` there fails the check. `Path` equality is case-insensitive on Windows
-(same page: `PureWindowsPath('foo') == PureWindowsPath('FOO')`). In the requirements' words: checks 5 to 7 make a record
-forged, checks 8 to 10 stale, and a foreign session is check 4 for this session while another session's record exists.
+`fleet_ownership` never raises: an `OSError`, `ValueError` or `RuntimeError` in any check fails that check with its
+reason. `Path.is_file` propagates permission errors (docs.python.org/3.9/library/pathlib.html, `Path.is_file`), so a
+`PermissionError` under the host root answers `no record` at check 4 and `no heartbeat` at check 8, caught as `_mtime`
+catches `OSError`. Check 7 resolves non-strictly ("resolved as far as possible", same page, `Path.resolve`), and a
+`ValueError` there (a NUL character in `project`) answers `other project`. `Path` equality is case-insensitive on
+Windows (same page: `PureWindowsPath('foo') == PureWindowsPath('FOO')`). In the requirements' words: checks 5 to 7
+make a record forged, checks 8 to 10 stale, and a foreign session is check 4 for this session while another session's
+record exists.
 
 ### D3 — The PARKED rule
 
@@ -117,12 +123,12 @@ forged, checks 8 to 10 stale, and a foreign session is check 4 for this session 
   |answer|drain)$", re.IGNORECASE)` (written without the line break); `parked_on_is_valid(value: Optional[str]) -> bool`
   matches the stripped value. Every `PLACEHOLDERS` word, a `<…>` template and `ci <run>` fail it by construction.
 - `phase_is_parked(value: Optional[str]) -> bool` — the whole value, any case, in the existing `PARKED_PHASES`.
-  `_phase_is_parked(fields)` stays as it is for `live_unparked_runs` (UB-6); the `PARKED_PHASES` comment is restated
-  to name this rule.
+  `_phase_is_parked(fields)` returns `phase_is_parked(value=fields.get(STATE_PHASE, ""))`, the same answer for every
+  input, so `live_unparked_runs` is unchanged (UB-6); the `PARKED_PHASES` comment is restated to name this rule.
 - `owned_parked_leg(*, phase: str, mode: str, parked_on: str, session: str, project_dir: Optional[Path], host_root:
-  Optional[Path], now: Optional[float] = None) -> bool` — `phase_is_parked(phase) and mode_is_fleet(mode) and
-  parked_on_is_valid(parked_on) and fleet_ownership(...).owned`. The ownership check, the only step that reads under the
-  host root, runs only when the three field tests hold (UB-9).
+  Optional[Path], now: Optional[float] = None) -> bool` — `phase_is_parked(value=phase) and mode_is_fleet(mode=mode)
+  and parked_on_is_valid(value=parked_on) and fleet_ownership(...).owned`. The ownership check, the only step that
+  reads under the host root, runs only when the three field tests hold (UB-9).
 
 The fields come from `parse_state` through `StateCache`, so a bold `**MODE:**`, `**Phase:**` or `**PARKED_ON:**` and
 any line inside a fence are no field (UB-8, AC-5.5, AC-5.6).
@@ -140,10 +146,10 @@ def release_kind(*, status: str, phase: str, awaiting: str, mode: str, parked_on
 
 The first that holds is the answer; `None` when none does:
 
-1. `RELEASE_IDLE` — `status_is_idle(status)`;
-2. `RELEASE_ESCALATION` — `is_substantive_escalation(awaiting)`;
-3. `RELEASE_TERMINAL` — `phase_is_terminal(phase) or phase_is_terminal(status)`;
-4. `RELEASE_HANDOFF` — `phase_is_handoff(phase) and mode_is_single_issue(mode)`;
+1. `RELEASE_IDLE` — `status_is_idle(status=status)`;
+2. `RELEASE_ESCALATION` — `is_substantive_escalation(value=awaiting)`;
+3. `RELEASE_TERMINAL` — `phase_is_terminal(value=phase) or phase_is_terminal(value=status)`;
+4. `RELEASE_HANDOFF` — `phase_is_handoff(value=phase) and mode_is_single_issue(mode=mode)`;
 5. `RELEASE_PARKED` — `owned_parked_leg(...)`.
 
 Rungs 1 to 4 are today's predicates in `gate_issue_loop.run`'s order. `run_is_released` is their disjunction today, so
@@ -209,20 +215,23 @@ SESSION verdict is then refused by the session-verdict gate, whose message is th
   ctx.release_of(state=state) is not None`, so an owned parked leg queues no resume request (AC-1.6); `requests`
   becomes `lib.resume_requests_dir(base=ctx.state_base)` (D7). Every other line is unchanged.
 - `supervisor.judge(request, now, *, project_dir: Optional[Path] = None, host_root: Optional[Path] = None)` passes
-  `parked_on=states.field(state, "PARKED_ON")`, `session=str(request.get("session_id") or "")`, `project_dir` and
-  `host_root` to `run_is_released` by name. These are the arguments K4 (#113) calls it with. `scan` passes its
-  `project` and `_host_root()`, a new private helper answering `lib.default_host_root()`, or `None` when it raises
-  `HostRootUnavailableError`. Without the new arguments `judge` answers as today (AC-2.3, UB-1).
+  `parked_on=states.field(path=state, name=lib.STATE_PARKED_ON)`,
+  `session=str(request.get(lib.RESUME_REQUEST_SESSION_ID) or "")`, `project_dir` and `host_root` to `run_is_released`
+  by name. These are the arguments K4 (#113) calls it with. `scan` passes its `project` and `lib.host_root_or_none()`.
+  Without the new arguments `judge` answers as today (AC-2.3, UB-1).
 - `supervisor.requests_dir(project)` returns `lib.resume_requests_dir(base=lib.agent_state_dir(directory=project))`,
   the path it builds by hand today (UB-11).
 
 ### D7 — One run-id function and the agent-state derivations
 
-- `session_run_id(session: str) -> str` returns `session[:8]`, today's run id (AC-3.3, UB-5). It is the one place in
-  the hook runtime where a session id is sliced to name a run; N1 (#138) changes its body only.
+- `session_run_id(session: str) -> str` returns `session[:8]`, today's run id (AC-3.3, UB-5). It is the one place a
+  session id is sliced to derive a run directory, a counter path, a registry entry or the repair text; N1 (#138)
+  changes its body only.
 - `agent_state_dir(directory: Path, host: Host = CLAUDE) -> Path` returns `directory / host.config_dir /
   AGENT_STATE_DIRNAME`; `Context.state_base` builds its answer through it, the same path as today.
 - `resume_requests_dir(base: Path) -> Path` returns `base / ORCHESTRATOR_DIRNAME / RESUME_REQUESTS_DIRNAME`.
+- `RESUME_REQUEST_SESSION_ID = "session_id"`, beside `RESUME_REQUESTS_DIRNAME`: the resume request's session key, the
+  one `gate_stop_failure.run` writes.
 
 | Site | Today | After |
 |---|---|---|
@@ -231,14 +240,14 @@ SESSION verdict is then refused by the session-verdict gate, whose message is th
 | `hooklib._registered_runs_holding` | `key[:8]` for the fallback directory and the reported run id | `session_run_id(session=key)` |
 | `gate_session_register.run` | `run_id = sid[:8]`; `state_dir = f"runs/{run_id}"` | `lib.session_run_id(session=sid)`; `f"{lib.RUNS_DIRNAME}/{run_id}"` |
 | `gate_issue_loop._broken_message` | `RUN_ID: {sid[:8]}` | `RUN_ID: {lib.session_run_id(session=sid)}` |
-| `hooks._selftest_checks` | a hand-built `.claude/agent-state/…/runs/{sid[:8]}` and `.resume-requests/{sid[:8]}.json` | `lib.agent_state_dir(directory=project)`, `lib.RUNS_DIRNAME`, `lib.session_run_id(session=sid)`, `lib.resume_requests_dir(...)` |
+| `hooks._selftest_checks` | a hand-built `.claude/agent-state/…/runs/{sid[:8]}`, `.resume-requests/{sid[:8]}.json` and `.hook-decisions` directory | `lib.agent_state_dir(directory=project)`, `lib.RUNS_DIRNAME`, `lib.session_run_id(session=sid)`, `lib.resume_requests_dir(...)`, and the `.hook-decisions` directory under `lib.agent_state_dir(directory=project)` |
 | `hooks._selftest_session_verdict` | a hand-built run directory with `sid[:8]` | as `_selftest_checks` |
 | `supervisor.requests_dir` | a hand-built `.claude/agent-state/…/.resume-requests` | D6 |
 | `gate_stop_failure.run` | `ctx.state_base / ORCHESTRATOR_DIRNAME / RESUME_REQUESTS_DIRNAME` | `lib.resume_requests_dir(base=ctx.state_base)` |
 
 Out, as the ask says: `hooks._degraded_stop`, library-free by design, the `run={sid[:8]}` and `session={sid[:8]}`
-log details, and the run named in `_brake_message` and `allow_at_cap`, none of which derives a path (UB-10). The docstrings that say `runs/<sid8>` name
-`session_run_id` instead.
+log details, and the run named in `_brake_message` and `allow_at_cap`, none of which derives a path (UB-10). The
+docstrings that say `runs/<sid8>` name `session_run_id` instead.
 
 ### D8 — `run-identity.md` §5
 
@@ -299,57 +308,84 @@ Stop dispatch -> each Stop gate -> Context.release_of / Context.owned_parked_leg
 
 ## Testing Strategy
 
-Every fleet test passes its own host root under `tmp_path`, sets no environment variable and touches no real home.
+Every fleet test passes its own host root under `tmp_path`, sets no environment variable and touches no real home. A
+fleet arena records `Status: IN_PROGRESS`, `AWAITING_USER: none`, `CURRENT_ISSUE: 104`, `MODE: SINGLE_ISSUE_FLEET`,
+`Phase: PARKED` and `PARKED_ON: ci 123` in its run's `resume_state.md`, with a live heartbeat and a valid record
+under its host root. Each positive case is asserted beside the same arena without its record; each negative case
+differs from the arena only in what it names.
 
 - **hooklib units** (`src/hooks/tests/test_hook_state_lib.py`):
   - `session_run_id` returns the first eight characters, a shorter id whole (AC-3.3).
   - The three paths under an injected root equal the D1 layout written as literals; the session-keyed functions raise
-    `FleetSessionIdError` for `""`, `../x` and `a/b`; `default_host_root()` equals `Path.home() / ".sff"`; with
-    `Path.home` replaced by a function raising `RuntimeError` it raises `HostRootUnavailableError` and
-    `Context.host_root` is `None`; `Context(host_root=X).host_root` is `X` (AC-3.1, AC-3.2).
-  - `mode_is_fleet` examples (AC-2.2) and a `parked_on_is_valid` table: the six forms, word case and inner spacing
-    varied; `""`, `none`, `<run>`, `ci <run>`, `ci`, `landing #`, `landing 12`, `waiting for CI` refused (AC-5.4).
-  - `fleet_ownership`: one seeded host root per row of the D2 table, asserting its reason (AC-5.1 to AC-5.3).
+    `FleetSessionIdError` for `""`, `../x`, `a/b` and an id ending in a newline; `default_host_root()` equals
+    `Path.home() / ".sff"`; with `Path.home` replaced by a function raising `RuntimeError`, and again by one raising
+    `KeyError`, it raises `HostRootUnavailableError`, and `host_root_or_none()` and `Context.host_root` are `None`;
+    `Context(host_root=X).host_root` is `X` (AC-3.1, AC-3.2).
+  - `mode_is_fleet`, an exhaustive product as P-UB2: `SINGLE_ISSUE_FLEET` in lower, upper and alternating case × `_`
+    or `-` at each separator × unpadded or padded with whitespace on either or both sides is true; `SINGLE_ISSUE`
+    followed by each of `""`, `_574`, `_FLEET_2`, `FLEET` and `_FLEE` is false (AC-2.2). A `parked_on_is_valid`
+    table: the six forms, word case and inner spacing varied; `""`, `none`, `<run>`, `ci <run>`, `ci`, `landing #`,
+    `landing 12`, `waiting for CI` refused (AC-5.4).
+  - `fleet_ownership`: one seeded host root per row of the D2 table, asserting its reason (AC-5.1 to AC-5.3); the
+    `other project` row includes a `project` holding a NUL character; with `Path.is_file` raising `PermissionError`
+    under the host root the reason is `no record`; check 9 runs with `now` at the beat minus and plus
+    `FLEET_HEARTBEAT_STALE_SECONDS + 1`, both `stale heartbeat`, and at the bound exactly, both `owned` (AC-5.2).
   - `release_kind` precedence: each pair of kinds that can hold together answers the earlier (UB-3).
   - P-UB2 parity (UB-2, AC-2.3): exhaustive over the product of pools that hold every vocabulary class — Status
     `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, empty; Phase `DONE`, `HANDED_OFF`, `QUEUED`, `PARKED`, `FIX`, empty;
     AWAITING_USER `none`, `waiting`, a substantive reason; MODE `SINGLE_ISSUE`, `SINGLE_ISSUE_FLEET`,
     `SINGLE_ISSUE_574`, `ISSUE_LOOP`, `unset`; PARKED_ON `ci 1`, `none`. The oracle is the pre-change formula written
-    out in the test. It runs without the fleet arguments, and again with them and a valid record for every input
-    whose Phase is not PARKED.
+    out in the test. It runs without the fleet arguments, and again with them and a valid record for every input, the
+    oracle then being the pre-change formula, or true for Phase `PARKED`, MODE `SINGLE_ISSUE_FLEET` and PARKED_ON
+    `ci 1`.
   - Routing (AC-3.4): with `hooklib.session_run_id` replaced by a function returning a marker, the `runs/` rung and
     the BROKEN fallback of `resolve_run_dir`, `counter_path`, the fallback directory and reported run id of
     `live_unparked_runs`, `gate_session_register.run` (the run directory, the seeded `RUN_ID` and `STATE_DIR`, the
     registry's `run_id` and `state_dir`), `gate_issue_loop._broken_message`, and `hooks._selftest_session_verdict`
-    driven with a recording `spawn` all carry the marker.
+    driven with a recording `spawn` all carry the marker. The `runs/` rung's state has no `SESSION_ID:` line and no
+    registry entry; each assertion compares whole values (`RUN_ID: <marker>`, `state_dir` `runs/<marker>`).
   - Source pin (AC-3.4, AC-3.5): an `ast` walk finds no slice with upper bound 8 in `hooklib.py` outside
     `session_run_id`, in `gate_session_register.run`, `gate_issue_loop._broken_message`, `hooks._selftest_checks`,
     `hooks._selftest_session_verdict` or `supervisor.py`, and no `"agent-state"` or `".resume-requests"` string
     constant in the two self-tests or `supervisor.py`.
-- **Gates, called directly** with `Context(host_root=...)`:
+  - Environment pin (AC-3.1): an `ast` walk finds no `environ`, `getenv` or `putenv` name or attribute in
+    `default_host_root`, `host_root_or_none` or `Context.host_root`.
+- **Gates, called directly** with `Context(host_root=...)`, which the helpers `Arena.ctx` (`test_stop_gates.py`),
+  `context` (`test_session_verdict.py`), `decide` (`test_no_idle_wait.py`), `fail` and `stop`
+  (`test_delivery_gates.py`) pass on:
   - `test_stop_gates.py` — issue loop: an owned parked leg exits 0 with empty stderr and no `NO_VERDICT` line in its
     decision log (the arena has no wrapper, so any `check-handoff` or `check-landed` attempt would show there)
-    (AC-1.1); each not-owned cause exits 2 with the brake's `UNFINISHED` refusal (AC-2.1). Spec stop: an owned parked leg at `Phase: IMPLEMENT` with no
-    `tasks.md` exits 0 where the same run without its record exits 2 (AC-1.3, AC-2.1).
+    (AC-1.1); each not-owned cause exits 2 with the brake's `UNFINISHED` refusal (AC-2.1). Spec stop: an owned parked
+    leg at `Phase: IMPLEMENT` with no `tasks.md`, and one with no `workflow_state.md`, exit 0 where the same runs
+    without their record exit 2 (AC-1.3); each not-owned cause exits 2 (AC-2.1).
   - `test_session_verdict.py` — an owned parked leg ending in prose exits 2 and with `SESSION_TEMPLATE` exits 0
-    (AC-1.2); a not-owned one exits 0 with `not released` in the log (AC-2.1).
+    (AC-1.2); each not-owned cause exits 0 with `not released` in the log (AC-2.1).
   - `test_no_idle_wait.py` — a waiting text of an owned parked leg exits 0 (AC-1.4); each not-owned cause exits 2
-    (AC-2.1); with `hooklib.fleet_ownership` replaced by a function that fails the test, a waiting text of a run in
-    `SINGLE_ISSUE` with `Phase: PARKED`, and a run in the fleet mode with a placeholder PARKED_ON, still exit 2 (UB-9).
+    (AC-2.1).
+  - In the issue-loop and no-idle-wait suites, the unresolvable-root cause passes no host root, replaces
+    `pathlib.Path.home` with a function raising `RuntimeError`, and asserts `ctx.host_root is None` beside the
+    unreleased decision (AC-2.1).
   - `test_delivery_gates.py` — stop failure: no resume request for an owned parked leg, one for a not-owned one;
     `judge` answers `finished` with the new arguments and its pre-change verdict without them (AC-1.6, AC-2.3);
-    `supervisor.requests_dir` equals today's literal path (UB-11).
+    `supervisor.requests_dir` equals today's literal path (UB-11); with `hooklib.resume_requests_dir` replaced by a
+    function returning a marker directory, `gate_stop_failure.run` on an unreleased claimed run writes its request
+    under it and `supervisor.requests_dir(project)` returns it (AC-3.5).
 - **Dispatcher level, the end-to-end check** (`test_session_verdict.py`): `hooks.dispatch("stop", payload, environ={},
   cwd=arena, hooks_dir=HOOKS_DIR, host_root=host)` runs the real Stop gates in their real order. AC-1.5: exit 0 for an
   owned parked leg whose last text is a SESSION verdict, preceded by a waiting sentence in a second case. AC-5.1 to
   AC-5.6: one parametrised case per listed defect, each exits 2, and each is paired with its control — the same arena
-  with the defect removed exits 0 — so the refusal is the defect's. CI's `verify (tests)` job
-  (`.github/workflows/ci.yml` job `verify`, `python scripts/run_checks.py --group tests`) runs it; no step is a
-  person's. K4's harness scenario is a residual.
+  with the defect removed exits 0 — so the refusal is the defect's; AC-5.1 includes a `project` holding a NUL
+  character. For AC-2.1, the arena with `Path.is_file` raising `PermissionError` under the host root exits 2; neither
+  it nor the NUL case leaves an `ABORTED` line in the decision log. UB-9: with `hooklib.fleet_ownership` replaced by a
+  recorder, runs failing one field test each (`SINGLE_ISSUE`, `PARKED`, `ci 1`; the fleet mode, `FIX`, `ci 1`; the
+  fleet mode, `PARKED`, `none`) leave it empty, and after every dispatcher case the host root holds only the files the
+  test seeded. CI's `verify (tests)` job (`.github/workflows/ci.yml` job `verify`, `python scripts/run_checks.py
+  --group tests`) runs it; no step is a person's. K4's harness scenario is a residual.
 - **Contract text** (`test/test_run_identity_parked.py`, new): §5 of `clients/claude/docs/run-identity.md` names
   `PARKED` with `SINGLE_ISSUE_FLEET`, the six PARKED_ON forms and `QUEUED` as a non-release; `FLEET_MODE`,
   `PARKED_PHASES` and `PARKED_ON_RE` of hooklib, loaded by path as `test/test_framework_root_agreement.py`
-  `load_hooklib` does, agree with them (AC-4.1 to AC-4.3).
+  `load_hooklib` does, agree with them, `PARKED_ON_RE` matching each §5 form with `<run>` and `<PR>` written as `12`
+  and none of the four numbered forms as written (AC-4.1 to AC-4.3).
 - **Existing suites unchanged** (UB-1, UB-3 to UB-8, UB-10): `test_stop_gates.py`, `test_session_verdict.py`,
   `test_no_idle_wait.py`, `test_delivery_gates.py`, `test_hook_state_lib.py`, `test_framework_follow.py`,
   `test_framework_follow_e2e.py` (a PARKED run holds no HOLD), `test_dispatcher.py`, `test_framework_root.py`.
@@ -358,25 +394,25 @@ Every fleet test passes its own host root under `tmp_path`, sets no environment 
 
 | Id | Kind | Oracle |
 |---|---|---|
-| AC-1.1 | example | issue-loop exit 0, empty stderr, no `NO_VERDICT` log line |
-| AC-1.2 | example | session-verdict: prose exit 2, `SESSION_TEMPLATE` exit 0 |
-| AC-1.3 | example | spec-stop exit 0 at IMPLEMENT without `tasks.md`; the unowned twin exits 2 |
+| AC-1.1 | example | issue-loop exit 0, empty stderr, no `NO_VERDICT` log line; the record-less twin exits 2 |
+| AC-1.2 | example | session-verdict: prose exit 2, `SESSION_TEMPLATE` exit 0; the record-less twin's prose exits 0 |
+| AC-1.3 | example | spec-stop exit 0 at IMPLEMENT without `tasks.md`, and without `workflow_state.md`; each unowned twin exits 2 |
 | AC-1.4 | example | no-idle-wait exit 0 for a waiting text |
 | AC-1.5 | example, dispatcher | `hooks.dispatch` exit 0 |
 | AC-1.6 | example | no request file; `judge` verdict `finished` |
-| AC-2.1 | example per cause | each gate's unreleased decision: exit 2, or the session-verdict gate's `not released` log |
-| AC-2.2 | example | `mode_is_fleet` false for `SINGLE_ISSUE`, `SINGLE_ISSUE_574`, `SINGLE_ISSUE_FLEET_2` |
+| AC-2.1 | example per cause | each gate's unreleased decision: exit 2, or the session-verdict gate's `not released` log; `ctx.host_root is None` for the unresolvable root; no `ABORTED` line under `PermissionError` |
+| AC-2.2 | exhaustive product | normalised spellings of `SINGLE_ISSUE_FLEET` true; `SINGLE_ISSUE`, `SINGLE_ISSUE_574`, `SINGLE_ISSUE_FLEET_2` and the other near-misses false |
 | AC-2.3 | exhaustive (P-UB2) | pre-change formula |
-| AC-3.1 | example | injected root used; `default_host_root` and its error |
+| AC-3.1 | example; source pin | injected root used; `default_host_root` and its errors; no `environ`, `getenv` or `putenv` |
 | AC-3.2 | example | layout literals; `FleetSessionIdError` |
 | AC-3.3 | example | first eight characters |
-| AC-3.4 | example, marker; source pin | marker in every path and text; no slice |
-| AC-3.5 | example; source pin | `requests_dir` equals `resume_requests_dir(agent_state_dir(p))`; no string constant |
+| AC-3.4 | example, marker; source pin | marker in every path and text, compared whole; no slice |
+| AC-3.5 | example, marker; source pin | the marker directory holds the stop-failure request and is `requests_dir`'s answer; no string constant |
 | AC-4.1 | text | §5's PARKED row names `SINGLE_ISSUE_FLEET` and the ownership record; `FLEET_MODE`, `PARKED_PHASES` agree |
-| AC-4.2 | text | §5's PARKED_ON row holds the six forms, each matched by `PARKED_ON_RE` |
+| AC-4.2 | text | §5's PARKED_ON row holds the six forms verbatim; each, `<run>` and `<PR>` written as `12`, matches `PARKED_ON_RE`; the four numbered forms as written do not |
 | AC-4.3 | text | §5 keeps `QUEUED` a non-release |
-| AC-5.1 | example, dispatcher and unit | exit 2 per forged case with its exit-0 control; reasons `malformed record`, `other session`, `other project` |
-| AC-5.2 | example, dispatcher and unit | exit 2 per stale case with its control; reasons `no heartbeat`, `stale heartbeat`, `other keeper` |
+| AC-5.1 | example, dispatcher and unit | exit 2 per forged case with its exit-0 control; reasons `malformed record`, `other session`, `other project` (a NUL character included) |
+| AC-5.2 | example, dispatcher and unit | exit 2 per stale case with its control; reasons `no heartbeat`, `stale heartbeat` (past the bound either way, `owned` at it), `other keeper` |
 | AC-5.3 | example, dispatcher and unit | exit 2 with its control; reason `no record` |
 | AC-5.4 | example, dispatcher | exit 2 per placeholder with its control |
 | AC-5.5 | example, dispatcher | exit 2 per bold field with its control |
@@ -387,10 +423,10 @@ Every fleet test passes its own host root under `tmp_path`, sets no environment 
 | UB-4 | example | `Phase: QUEUED` in the fleet mode with a valid record: issue-loop exit 2 |
 | UB-5 | example and existing suites | run directory, counter name, registry entry, seeded lines unchanged |
 | UB-6 | existing suites | `test_framework_follow_e2e.py` PARKED cases |
-| UB-7 | example | `mode_is_single_issue("SINGLE_ISSUE_FLEET")`, `mode_is_work_run(...)` true |
+| UB-7 | example | `mode_is_single_issue("SINGLE_ISSUE_FLEET")`, `mode_is_work_run(...)`, `CLAIMING_MODE_RE.match("SINGLE_ISSUE_FLEET")` true |
 | UB-8 | example, dispatcher | AC-5.5 and AC-5.6 cases |
-| UB-9 | example | ownership function never called for the non-fleet and placeholder cases |
-| UB-10 | source | `_degraded_stop` and the log strings unchanged |
+| UB-9 | example, dispatcher | the ownership recorder stays empty for each single failing field test; the host root holds only the seeded files |
+| UB-10 | source; existing suite | outside the source pin's scope; `test_fail_closed_missing_library_blocks` (`_degraded_stop`) passes unchanged |
 | UB-11 | example | both directories equal today's literal paths |
 
 P-UB2 quantifies over the field vocabulary, which is closed; an exhaustive product over pools holding every class of
@@ -402,14 +438,15 @@ each field is a stronger oracle there than generated strings, so no Hypothesis s
   own tool calls included, can write the record and the heartbeat. The check coordinates cooperating programs; it is
   no access control. It refuses a run outside the fleet mode, an ordinary or desktop session that records PARKED, a
   leftover record of a dead or replaced keeper, a record copied from another session or project, and a partial or
-  malformed file. A run that forges both files releases itself, as any run can today by appending `Phase: DONE`; the
-  change adds no release easier than that one.
-- Input handling. A session id reaches a path only after `SESSION_ID_RE` (`Payload.session_id`, and the path functions
-  raise otherwise), so no separator or leading dot reaches the host root. The record's `project` is resolved and
-  compared, never opened or run. Both files are parsed by `json.loads` only. PARKED_ON is matched whole against a
-  closed grammar.
-- Fail direction. A failure to read, parse, resolve or compare leaves PARKED unreleased, so a fault holds the turn,
-  bounded by each gate's block counter, instead of ending it.
+  malformed file. A run that forges both files releases itself, as any run can today by appending `Status: IDLE` or a
+  substantive `AWAITING_USER:` line, neither of which any gate verifies; the change adds no release easier than those.
+- Input handling. A session id reaches a path only after `SESSION_ID_RE` matches it in full (`Payload.session_id`, and
+  the path functions raise otherwise), so no separator or leading dot reaches the host root. The record's `project`
+  is resolved (a filesystem lookup of that path) and compared, never read or run. Both files are parsed by
+  `json.loads` only. PARKED_ON is matched whole against a closed grammar.
+- Fail direction. `fleet_ownership` never raises; a failure to read, parse, resolve or compare fails its check, so
+  PARKED stays unreleased: the Stop gates hold the turn, bounded by each gate's block counter, `gate_stop_failure`
+  queues the resume request, and `supervisor.judge` judges the request as it judges an unreleased run.
 - No credential, secret, IAM grant or network call is touched; no environment variable is set.
 
 ## Operability
@@ -422,8 +459,12 @@ each field is a stronger oracle there than generated strings, so no Hypothesis s
 - Rollback: revert. The change writes no state and migrates nothing; a rolled-back runtime treats a parked leg as
   unfinished.
 - Compatibility (`design-principles.md` §3): every new parameter is optional (`run_is_released`, `supervisor.judge`,
-  `Context`, `hooks.dispatch`), so every existing caller keeps its answer; nothing breaks. `CONTRACT_VERSION` is
-  unchanged: no text the brake hands out changes.
+  `Context`, `hooks.dispatch`), so every existing caller keeps its answer; nothing breaks.
+- `CONTRACT_VERSION` is not bumped. `src/hooks/MIGRATION.md` §3 bumps it for a release that changes the contract
+  (state fields, gate vocabulary), so that the handshake re-delivers `gate_issue_loop.CONTRACT_TEXT` to every live run.
+  That text lists no release value and does not change, and the new field and release apply only to a fleet leg, which
+  no live run is before K1 #107 starts one. A bump would block every live run's turn-end once to re-deliver the same
+  text, and hold the follow of every machine's checkout while another run there is live and not parked (§3b).
 
 ## Acceptance Criteria Mapping
 
@@ -440,7 +481,7 @@ each field is a stronger oracle there than generated strings, so no Hypothesis s
 | AC-2.3 | D4, D6 | `test_hook_state_lib.py` (P-UB2), `test_delivery_gates.py` |
 | AC-3.1, AC-3.2 | D1 | `test_hook_state_lib.py` |
 | AC-3.3, AC-3.4 | D7 | `test_hook_state_lib.py` (marker, source pin) |
-| AC-3.5 | D6, D7 | `test_hook_state_lib.py` (source pin), `test_delivery_gates.py` |
+| AC-3.5 | D6, D7 | `test_hook_state_lib.py` (source pin), `test_delivery_gates.py` (marker) |
 | AC-4.1 to AC-4.3 | D8 | `test/test_run_identity_parked.py` |
 | AC-5.1 to AC-5.3 | D2 | `test_session_verdict.py` (dispatcher), `test_hook_state_lib.py` |
 | AC-5.4 to AC-5.6 | D3 | `test_session_verdict.py` (dispatcher), `test_hook_state_lib.py` |
@@ -448,8 +489,8 @@ each field is a stronger oracle there than generated strings, so no Hypothesis s
 | UB-2 | D4 | `test_hook_state_lib.py` (P-UB2) |
 | UB-4, UB-7 | D3, D4 | `test_stop_gates.py`, `test_hook_state_lib.py` |
 | UB-8 | D3 | `test_session_verdict.py` (AC-5.5, AC-5.6) |
-| UB-9 | D3, D5 | `test_no_idle_wait.py` |
-| UB-10 | D7 | `test_hook_state_lib.py` (source pin scope) |
+| UB-9 | D3, D5 | `test_session_verdict.py` (dispatcher) |
+| UB-10 | D7 | `test_hook_state_lib.py` (source pin scope), `test_stop_gates.py` |
 | UB-11 | D6, D7 | `test_delivery_gates.py` |
 
 ## Files
@@ -464,16 +505,13 @@ each field is a stronger oracle there than generated strings, so no Hypothesis s
 
 ## Residuals
 
-- R1: K4 #113's harness scenario (a fake leg parks and its real Stop gates release it, in F6 #103's e2e job) and X3
-  #119 are the end-to-end checks with a leg; neither exists yet.
-- R2: the keeper writes the heartbeat every tick and, before each launch and resume, the leg's record under its
-  current keeper id, both through `write_json_atomic` (K1 #107, K2 #110); a restarted keeper's records of its
-  predecessor release nothing until it rewrites them.
-- R3: the stop file's reader and the other gates' fleet modes are G1 #106's; the host lock and the STOP, DRAIN and
-  PAUSE files are K1's, under the same host root.
-- R4: the supervisor reads resume requests under the project directory while `gate_stop_failure` writes them under
-  `Context.state_base`, which follows a configured framework root (#182); kept as today (UB-11), for the findings
-  ledger.
-- R5: the Kiro orchestrator's release paraphrase and `clients/common/docs/delivery.md` §3 do not name PARKED (G2 #108
-  edits `delivery.md`); the brake's refusal text names no PARKED way out (G1's fleet texts).
-- R6: the run named in the brake's and the cap's texts still slices the session id (UB-10); N1 #138 routes it.
+- K4 #113's harness scenario (a fake leg parks and its real Stop gates release it, in F6 #103's e2e job), X3 #119.
+- K1 #107, K2 #110: the keeper writes the heartbeat every tick and each leg's record under its current keeper id
+  through `write_json_atomic`; a restarted keeper's leftover records release nothing until it rewrites them. K1 also
+  owns the host lock and the STOP, DRAIN and PAUSE files; `FleetOwnership.reason` and the record's `keeper_id` in the
+  gates' decision log; and a size bound on the two JSON reads, should the files ever cross a user boundary.
+- G1 #106: the stop file's reader, the other gates' fleet modes, and a PARKED way out in the brake's refusal text.
+- `clients/common/docs/delivery.md` §3 (G2 #108 edits it) and the Kiro orchestrator's release paraphrase omit PARKED.
+- N1 #138: the run the brake's and the cap's texts name still slices the session id (UB-10).
+- The supervisor reads resume requests under the project directory, `gate_stop_failure` writes them under
+  `Context.state_base`, which follows a configured framework root (#182); kept as today (UB-11), a ledger row.

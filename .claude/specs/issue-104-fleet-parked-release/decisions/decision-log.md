@@ -23,3 +23,11 @@
 **Alternatives considered:** one entry per choice, in design.md "Design choices" (C1 to C10), each with its rejected options.
 **Evidence:** design.md "Design choices"; `src/hooks/hooklib.py` `run_is_released`, `mode_is_single_issue`; `src/hooks/gate_issue_loop.py` `run`.
 **Artifacts touched:** requirements.md, design.md (by spec-author)
+
+## DL-004 — 2026-12-30T16:05:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Keep `CONTRACT_VERSION`; the PARKED release ships without a contract bump. All 13 B of iteration 01 were applied, plus security C1 to C3 (the session-id check becomes a full match, stated as "in full" in AC-3.2: a restatement of the existing `SESSION_ID_RE` rule, not new scope). Best-practice C2 and devops C1 go to Residuals for K1 #107, and test-architect C8 to tasks.
+**Driver:** standards C1 and devops C2, iteration 01: MIGRATION.md §3 bumps the version to re-deliver `gate_issue_loop.CONTRACT_TEXT`, which lists no release values and does not change. A bump would block every live run once and hold the framework follow (§3b) for nothing new.
+**Alternatives considered:** bump the version — refused, at a cost to every live run with no new text for them.
+**Evidence:** review/standards/iteration-01.md C1; review/devops/iteration-01.md C2; `src/hooks/gate_issue_loop.py` `CONTRACT_TEXT`; design.md Operability.
+**Artifacts touched:** requirements.md, design.md (by spec-author)
