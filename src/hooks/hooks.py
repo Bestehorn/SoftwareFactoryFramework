@@ -291,7 +291,9 @@ def dispatch(  # noqa: C901 — the per-event policy, in one place
         raise SystemExit(_unknown_event(event=event))
     directory = hooks_dir or HERE
     payload = lib.Payload.parse(payload_text)
-    ctx = lib.Context(payload, host=host or lib.CLAUDE, environ=environ, hooks_dir=directory, cwd=cwd)
+    ctx = lib.Context(
+        payload=payload, host=host or lib.CLAUDE, environ=environ, hooks_dir=directory, cwd=cwd, host_root=host_root
+    )
     off = disabled_gates(directory)
     gates = [g for g in discover_gates(event, directory) if g[0] not in off]
     if event == "session-start" and payload.source not in REINJECT_SOURCES:

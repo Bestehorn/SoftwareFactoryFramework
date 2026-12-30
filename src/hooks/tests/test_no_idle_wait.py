@@ -3,8 +3,10 @@ the Stop payload names; the fixtures write that transcript line by line, as the 
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
+from typing import Callable
 
 import pytest
 
@@ -13,6 +15,30 @@ import hooklib as lib
 
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 SID = "abcd1234-1111-2222-3333-444455556666"
+#: The fleet arena (#104 design § Testing Strategy): its host root under `tmp_path`, the keeper ids, a foreign session.
+HOST_ROOT_DIRNAME = "host-root"
+ELSEWHERE_DIRNAME = "elsewhere"
+KEEPER_ID = "keeper-0001"
+OTHER_KEEPER_ID = "keeper-0002"
+OTHER_SID = "ffff9999-1111-2222-3333-444455556666"
+#: A registry entry's session key, as `gate_session_register` writes it.
+REGISTRY_SESSION_ID = "session_id"
+#: An ownership record that does not parse as JSON (D2 check 5).
+RECORD_NOT_JSON = "{not json"
+#: How far past the staleness bound the stale heartbeat's beat lies.
+STALE_MARGIN_SECONDS = 60
+#: The parked fleet leg's resume_state.md (design § Testing Strategy, the fleet arena).
+PARKED_LEG_STATE = (
+    "# Resume state\n"
+    "SESSION_ID: {session}\n"
+    "RUN_ID: {run_id}\n"
+    "Status: IN_PROGRESS\n"
+    "AWAITING_USER: none\n"
+    "CURRENT_ISSUE: 104\n"
+    "MODE: SINGLE_ISSUE_FLEET\n"
+    "Phase: PARKED\n"
+    "PARKED_ON: ci 123\n"
+)
 
 
 def record(kind: str, text: str, *, model: str = "claude", tool_use: bool = False) -> str:
@@ -27,12 +53,25 @@ def write_transcript(path: Path, *lines: str) -> Path:
     return path
 
 
-def decide(arena: Path, transcript: Path | None, environ: dict | None = None) -> lib.Decision:
+def context(
+    arena: Path, transcript: Path | None, environ: dict | None = None, *, host_root: Path | None = None
+) -> lib.Context:
     payload = {"session_id": SID, "cwd": arena.as_posix(), "hook_event_name": "Stop"}
     if transcript is not None:
         payload["transcript_path"] = str(transcript)
-    ctx = lib.Context(lib.Payload.parse(json.dumps(payload)), environ=environ or {}, hooks_dir=HOOKS_DIR, cwd=arena)
-    return gate_no_idle_wait.run(ctx)
+    return lib.Context(
+        lib.Payload.parse(json.dumps(payload)),
+        environ=environ or {},
+        hooks_dir=HOOKS_DIR,
+        cwd=arena,
+        host_root=host_root,
+    )
+
+
+def decide(
+    arena: Path, transcript: Path | None, environ: dict | None = None, *, host_root: Path | None = None
+) -> lib.Decision:
+    return gate_no_idle_wait.run(ctx=context(arena=arena, transcript=transcript, environ=environ, host_root=host_root))
 
 
 @pytest.fixture
@@ -157,3 +196,168 @@ def test_transcript_tool_calls_since_counts_only_assistant_tool_calls(tmp_path: 
     assert lib.transcript_tool_calls_since(counter, transcript) == 3
     assert lib.transcript_tool_calls_since(counter, transcript) == 0, "nothing appended since the last look"
     assert lib.transcript_tool_calls_since(counter, None) is None
+
+
+# ---------------------------------------------------------------------------------------------------------
+# A parked fleet leg (#104 design D5): on the path that would block, the gate releases a parked fleet leg its
+# live keeper owns, and only that leg.
+# ---------------------------------------------------------------------------------------------------------
+
+
+def _write_file(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=text, encoding="utf-8")
+
+
+def _beat_stamp(seconds_ago: float) -> str:
+    """A `HEARTBEAT_FORMAT` stamp of the UTC time `seconds_ago` before now."""
+    beat = dt.datetime.now(tz=dt.timezone.utc) - dt.timedelta(seconds=seconds_ago)
+    return beat.strftime(lib.HEARTBEAT_FORMAT)  # positional-only in typeshed, as `lib.utc_stamp` calls it
+
+
+def _home_unresolvable() -> Path:
+    """A replacement of `Path.home` raising RuntimeError, as `Path.home` does when no home can be resolved."""
+    raise RuntimeError("no home directory")
+
+
+class FleetLeg:
+    """The fleet arena of design § Testing Strategy in `arena`: a registered run whose `resume_state.md` parks it as a
+    fleet leg on `ci 123`, and under `host_root` a live heartbeat of KEEPER_ID and SID's ownership record for the
+    project directory `Context.project_dir` reads (the payload's cwd, `environ` being empty). Seeded through the
+    hooklib path functions and field constants; each edit changes one thing the record or the heartbeat names."""
+
+    def __init__(self, arena: Path, host_root: Path) -> None:
+        self.arena = arena
+        self.host_root = host_root
+        self.record = lib.fleet_record_path(host_root=host_root, session=SID)
+        self.heartbeat = lib.fleet_heartbeat_path(host_root=host_root)
+        self.register_run()
+        self.write_record()
+        self.write_heartbeat()
+
+    def register_run(self) -> None:
+        """SID's registry entry and its run's `resume_state.md`, so the run resolves as OWNED."""
+        run_id = lib.session_run_id(session=SID)
+        state_dir = f"{lib.RUNS_DIRNAME}/{run_id}"
+        orch = lib.agent_state_dir(directory=self.arena) / lib.ORCHESTRATOR_DIRNAME
+        entry = {SID: {REGISTRY_SESSION_ID: SID, lib.REGISTRY_RUN_ID: run_id, lib.REGISTRY_STATE_DIR: state_dir}}
+        _write_file(path=orch / lib.REGISTRY_FILENAME, text=json.dumps(obj=entry))
+        state = PARKED_LEG_STATE.format(session=SID, run_id=run_id)
+        _write_file(path=orch / state_dir / lib.RESUME_FILENAME, text=state)
+
+    def record_fields(self, session: str = SID) -> dict[str, str]:
+        return {
+            lib.FLEET_FIELD_SESSION_ID: session,
+            lib.FLEET_FIELD_PROJECT: self.arena.as_posix(),
+            lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+        }
+
+    def write_record(self, changes: dict[str, str] | None = None) -> None:
+        record = self.record_fields()
+        record.update(changes or {})
+        _write_file(path=self.record, text=json.dumps(obj=record))
+
+    def write_record_text(self, text: str) -> None:
+        _write_file(path=self.record, text=text)
+
+    def remove_record(self) -> None:
+        self.record.unlink()
+
+    def leave_only_a_foreign_record(self) -> None:
+        """SID's record removed while OTHER_SID's valid record exists at its own path: a foreign session."""
+        self.remove_record()
+        foreign = lib.fleet_record_path(host_root=self.host_root, session=OTHER_SID)
+        _write_file(path=foreign, text=json.dumps(obj=self.record_fields(session=OTHER_SID)))
+
+    def elsewhere(self) -> str:
+        """An absolute project directory that is not the arena."""
+        return (self.arena.parent / ELSEWHERE_DIRNAME).as_posix()
+
+    def write_heartbeat(self, changes: dict[str, str] | None = None) -> None:
+        heartbeat = {lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID, lib.FLEET_FIELD_BEAT_AT: lib.utc_stamp()}
+        heartbeat.update(changes or {})
+        _write_file(path=self.heartbeat, text=json.dumps(obj=heartbeat))
+
+    def remove_heartbeat(self) -> None:
+        self.heartbeat.unlink()
+
+
+def _ownership(ctx: lib.Context) -> lib.FleetOwnership:
+    """`fleet_ownership` of the identity the gate's context carries."""
+    return lib.fleet_ownership(host_root=ctx.host_root, session=ctx.session_id, project_dir=ctx.project_dir)
+
+
+#: Each not-owned cause (design D2's checks 4 to 10 the arena can fail) and the reason `fleet_ownership` gives it.
+NOT_OWNED_CAUSES = [
+    pytest.param(
+        lambda leg: leg.write_record_text(text=RECORD_NOT_JSON), lib.OWNERSHIP_MALFORMED, id="malformed-record"
+    ),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_SESSION_ID: OTHER_SID}),
+        lib.OWNERSHIP_OTHER_SESSION,
+        id="other-session",
+    ),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_PROJECT: leg.elsewhere()}),
+        lib.OWNERSHIP_OTHER_PROJECT,
+        id="other-project",
+    ),
+    pytest.param(lambda leg: leg.remove_heartbeat(), lib.OWNERSHIP_NO_HEARTBEAT, id="no-heartbeat"),
+    pytest.param(
+        lambda leg: leg.write_heartbeat(
+            changes={
+                lib.FLEET_FIELD_BEAT_AT: _beat_stamp(
+                    seconds_ago=lib.FLEET_HEARTBEAT_STALE_SECONDS + STALE_MARGIN_SECONDS
+                )
+            }
+        ),
+        lib.OWNERSHIP_STALE,
+        id="stale-heartbeat",
+    ),
+    pytest.param(
+        lambda leg: leg.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: OTHER_KEEPER_ID}),
+        lib.OWNERSHIP_OTHER_KEEPER,
+        id="other-keeper",
+    ),
+    pytest.param(lambda leg: leg.leave_only_a_foreign_record(), lib.OWNERSHIP_NO_RECORD, id="no-record"),
+]
+
+
+def test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait(arena: Path, tmp_path: Path) -> None:
+    """AC-1.4: a waiting text today's gate refuses is allowed for a parked fleet leg its live keeper owns — the keeper
+    resumes it; the same arena without its record is refused (design § Testing Strategy, the record-less twin)."""
+    leg = FleetLeg(arena=arena, host_root=tmp_path / HOST_ROOT_DIRNAME)
+    transcript = write_transcript(tmp_path / "t.jsonl", record(kind="assistant", text=WAITING))
+    ctx = context(arena=arena, transcript=transcript, host_root=leg.host_root)
+    assert _ownership(ctx=ctx).reason == lib.OWNERSHIP_OWNED, "the arena is a leg its live keeper owns"
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 0, "an owned parked leg's wait is released (design D5)"
+    leg.remove_record()
+    twin = decide(arena=arena, transcript=transcript, host_root=leg.host_root)
+    assert twin.exit_code == 2, "the record-less twin is refused as today"
+
+
+@pytest.mark.parametrize(("edit", "reason"), NOT_OWNED_CAUSES)
+def test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait(
+    arena: Path, tmp_path: Path, edit: Callable[[FleetLeg], None], reason: str
+) -> None:
+    """AC-2.1: the arena with one thing its record or heartbeat names changed is no owned leg, so its waiting text is
+    refused as today; `fleet_ownership` names the cause."""
+    leg = FleetLeg(arena=arena, host_root=tmp_path / HOST_ROOT_DIRNAME)
+    edit(leg)
+    transcript = write_transcript(tmp_path / "t.jsonl", record(kind="assistant", text=WAITING))
+    ctx = context(arena=arena, transcript=transcript, host_root=leg.host_root)
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+    assert _ownership(ctx=ctx).reason == reason
+
+
+def test_a_parked_leg_with_no_resolvable_host_root_is_refused_its_wait(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.1: given no host root, with `Path.home` raising RuntimeError, the context has no host root, so the arena's
+    record under `tmp_path` releases nothing and its waiting text is refused."""
+    FleetLeg(arena=arena, host_root=tmp_path / HOST_ROOT_DIRNAME)
+    monkeypatch.setattr(target=Path, name="home", value=staticmethod(_home_unresolvable))
+    transcript = write_transcript(tmp_path / "t.jsonl", record(kind="assistant", text=WAITING))
+    ctx = context(arena=arena, transcript=transcript)
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2
+    assert ctx.host_root is None

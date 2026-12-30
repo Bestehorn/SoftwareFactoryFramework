@@ -85,43 +85,43 @@ Every wave:
 
 ## Wave 3 — the Stop gates, stop failure and the supervisor (D4's `Context` methods, D1's injection, D5, D6)
 
-- [ ] 3.1 TEST: `Arena.ctx` passes `host_root`. Issue loop: the owned parked leg exits 0 with empty stderr and no
+- [x] 3.1 TEST: `Arena.ctx` passes `host_root`. Issue loop: the owned parked leg exits 0 with empty stderr and no
   `NO_VERDICT` line, its record-less twin exits 2; each not-owned cause exits 2 with the brake's `UNFINISHED`
   refusal; `Phase: QUEUED` in the fleet mode with a valid record exits 2. Spec stop: the owned parked leg at
   `Phase: IMPLEMENT` without `tasks.md`, and one without `workflow_state.md`, exit 0 and their record-less twins
   exit 2; each not-owned cause exits 2. The unresolvable-root cause. Every existing row, with
   `test_fail_closed_missing_library_blocks`, unchanged. — Files: `src/hooks/tests/test_stop_gates.py` — Validates:
   AC-1.1, AC-1.3, AC-2.1, UB-1, UB-3, UB-4, UB-10
-- [ ] 3.2 TEST: `context` passes `host_root`. Direct: the owned parked leg ending in prose exits 2 and with
+- [x] 3.2 TEST: `context` passes `host_root`. Direct: the owned parked leg ending in prose exits 2 and with
   `SESSION_TEMPLATE` exits 0; each not-owned cause exits 0 with `not released` logged; the unresolvable-root cause.
   Dispatcher level, `hooks.dispatch(..., host_root=host)`: AC-1.5 with and without a preceding waiting sentence; one
   case per AC-5.1 to AC-5.6 defect, the NUL `project` included, each with its exit-0 control; the `PermissionError`
   arena exiting 2, it and the NUL case with no `ABORTED` line; the UB-9 recorder; the host root holding only the
   seeded files after every case. Existing rows unchanged. — Files: `src/hooks/tests/test_session_verdict.py` —
   Validates: AC-1.2, AC-1.5, AC-2.1, AC-3.1, AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6, UB-1, UB-8, UB-9
-- [ ] 3.3 TEST: `decide` passes `host_root`. The owned parked leg's waiting text exits 0; each not-owned cause exits
+- [x] 3.3 TEST: `decide` passes `host_root`. The owned parked leg's waiting text exits 0; each not-owned cause exits
   2; the unresolvable-root cause. Existing rows unchanged. — Files: `src/hooks/tests/test_no_idle_wait.py` —
   Validates: AC-1.4, AC-2.1, UB-1
-- [ ] 3.4 TEST: `fail` and `stop` pass `host_root`. No resume request for the owned parked leg, one for a not-owned
+- [x] 3.4 TEST: `fail` and `stop` pass `host_root`. No resume request for the owned parked leg, one for a not-owned
   one; `judge` answers `finished` with the new arguments and its pre-change verdict without them; the
   unresolvable-root cause. Existing rows unchanged. — Files: `src/hooks/tests/test_delivery_gates.py` — Validates:
   AC-1.6, AC-2.1, AC-2.3, UB-1
-- [ ] 3.5 IMPL: D4's `Context.release_of` and `Context.owned_parked_leg`. — Files: `src/hooks/hooklib.py` —
+- [x] 3.5 IMPL: D4's `Context.release_of` and `Context.owned_parked_leg`. — Files: `src/hooks/hooklib.py` —
   Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.6
-- [ ] 3.6 IMPL: D5's `gate_issue_loop.run`: one `ctx.release_of` call and the dispatch on its kind, the four
+- [x] 3.6 IMPL: D5's `gate_issue_loop.run`: one `ctx.release_of` call and the dispatch on its kind, the four
   branches moved unchanged, the PARKED branch calling no wrapper verb. — Files: `src/hooks/gate_issue_loop.py` —
   Validates: AC-1.1, AC-2.1, UB-3, UB-4
-- [ ] 3.7 IMPL: D5's `gate_session_verdict.run` release test through `ctx.release_of`. — Files:
+- [x] 3.7 IMPL: D5's `gate_session_verdict.run` release test through `ctx.release_of`. — Files:
   `src/hooks/gate_session_verdict.py` — Validates: AC-1.2, AC-2.1
-- [ ] 3.8 IMPL: D5's `gate_spec_stop.run` PARKED release, right after the BROKEN check, on the run's own
+- [x] 3.8 IMPL: D5's `gate_spec_stop.run` PARKED release, right after the BROKEN check, on the run's own
   `resume_state.md`. — Files: `src/hooks/gate_spec_stop.py` — Validates: AC-1.3, AC-2.1
-- [ ] 3.9 IMPL: D5's `gate_no_idle_wait.run` PARKED release, on its blocking path only. — Files:
+- [x] 3.9 IMPL: D5's `gate_no_idle_wait.run` PARKED release, on its blocking path only. — Files:
   `src/hooks/gate_no_idle_wait.py` — Validates: AC-1.4, AC-2.1
-- [ ] 3.10 IMPL: D6: `gate_stop_failure.run` released through `ctx.release_of`, its session key written as
+- [x] 3.10 IMPL: D6: `gate_stop_failure.run` released through `ctx.release_of`, its session key written as
   `lib.RESUME_REQUEST_SESSION_ID`; `supervisor.judge` passing the fleet arguments by name, its row read through
   `lib.RESUME_REQUEST_SESSION_ID`; `scan` passing `project` and `lib.host_root_or_none()`. — Files:
   `src/hooks/gate_stop_failure.py`, `src/hooks/supervisor.py` — Validates: AC-1.6, AC-2.3
-- [ ] 3.11 IMPL: D1's injection in `hooks.dispatch`: its `host_root` passed to `Context`. — Files:
+- [x] 3.11 IMPL: D1's injection in `hooks.dispatch`: its `host_root` passed to `Context`. — Files:
   `src/hooks/hooks.py` — Validates: AC-1.5, AC-3.1
 
 ## Final

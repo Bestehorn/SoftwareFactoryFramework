@@ -55,3 +55,11 @@
 **Alternatives considered:** one capture of both files after task 2.1 — rejected, it idles task 2.4 for no extra proof.
 **Evidence:** evidence/wave-2-red-contract.txt ("12 failed, 2 passed"; red-for-right-reason OK).
 **Artifacts touched:** evidence/wave-2-red-contract.txt
+
+## DL-008 — 2026-12-30T18:55:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Take Wave 3's red capture in two parts as DL-007 did: the stop-gate, no-idle-wait and delivery-gate rows first, so tasks 3.5, 3.6, 3.8, 3.9 and 3.10 start; the session-verdict rows (task 3.2) get their own capture before tasks 3.7 and 3.11. Task 3.5's two `Context` methods are written by the orchestrator, being two calls of the Wave 2 functions every gate task needs first.
+**Driver:** the four TEST files are disjoint and only task 3.2's was still being written; 3.6 to 3.10 depend on 3.5.
+**Alternatives considered:** wait for task 3.2 before any Wave 3 implementation — rejected, it idles five tasks for no extra proof.
+**Evidence:** evidence/wave-3-red-gates.txt ("6 failed, 213 passed"; red-for-right-reason OK); test_hook_state_lib.py 235 passed with 3.5 in place.
+**Artifacts touched:** src/hooks/hooklib.py (`Context.release_of`, `Context.owned_parked_leg`), evidence/wave-3-red-gates.txt

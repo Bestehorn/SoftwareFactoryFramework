@@ -2592,12 +2592,28 @@ class Context:
     def release_of(self, state: Path) -> Optional[str]:
         """`release_kind` of `state`'s Status, Phase, AWAITING_USER, MODE and PARKED_ON, with this session, this
         project directory and this host root (#104 design D4)."""
-        return None
+        return release_kind(
+            status=self.field(path=state, name=STATE_STATUS),
+            phase=self.field(path=state, name=STATE_PHASE),
+            awaiting=self.field(path=state, name=STATE_AWAITING),
+            mode=self.field(path=state, name=STATE_MODE),
+            parked_on=self.field(path=state, name=STATE_PARKED_ON),
+            session=self.session_id,
+            project_dir=self.project_dir,
+            host_root=self.host_root,
+        )
 
     def owned_parked_leg(self, state: Path) -> bool:
         """`owned_parked_leg` of `state`'s Phase, MODE and PARKED_ON, with the identity `release_of` passes (#104
         design D4)."""
-        return False
+        return owned_parked_leg(
+            phase=self.field(path=state, name=STATE_PHASE),
+            mode=self.field(path=state, name=STATE_MODE),
+            parked_on=self.field(path=state, name=STATE_PARKED_ON),
+            session=self.session_id,
+            project_dir=self.project_dir,
+            host_root=self.host_root,
+        )
 
     def log(self, hook: str, decision: str, detail: str) -> None:
         decision_log(self.state_base, hook, decision, detail)

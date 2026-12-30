@@ -85,6 +85,10 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the evidence gate: 
                     f"this.\n"
                 ),
             )
+        # A PARKED fleet leg its live keeper owns is released whatever its workflow state records (#104 design D5).
+        # The leg records PARKED in the run's own resume_state.md, not in the workflow state the rules below read.
+        if verdict == lib.OWNED and run_dir is not None and ctx.owned_parked_leg(state=run_dir / lib.RESUME_FILENAME):
+            return allow(detail=f"run={run_dir.name} Phase='PARKED': a parked fleet leg its live keeper owns")
         if lib.owned_workflow_missing(base, sid):
             if at_cap():
                 return allow_at_cap("workflow state unrepaired")

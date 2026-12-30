@@ -101,13 +101,22 @@ def judge(
 ) -> Dict[str, Any]:
     state = Path(str(request.get("state_file") or ""))
     states = lib.StateCache()
-    status, phase = states.field(state, "Status"), states.field(state, "Phase")
-    awaiting, mode = states.field(state, "AWAITING_USER"), states.field(state, "MODE")
+    phase = states.field(path=state, name=lib.STATE_PHASE)
     failed_at = _parse(str(request.get("failed_at") or "")) or now
     attempts = int(request.get("attempts") or 0)
     last = _parse(str(request.get("last_attempt_at") or ""))
     transcript = Path(str(request["transcript_path"])) if request.get("transcript_path") else None
-    if state.is_file() and lib.run_is_released(status, phase, awaiting, mode):
+    released = state.is_file() and lib.run_is_released(
+        status=states.field(path=state, name=lib.STATE_STATUS),
+        phase=phase,
+        awaiting=states.field(path=state, name=lib.STATE_AWAITING),
+        mode=states.field(path=state, name=lib.STATE_MODE),
+        parked_on=states.field(path=state, name=lib.STATE_PARKED_ON),
+        session=str(request.get(lib.RESUME_REQUEST_SESSION_ID) or ""),
+        project_dir=project_dir,
+        host_root=host_root,
+    )
+    if released:
         verdict = "finished"
     elif model_replied_since(transcript, failed_at):
         verdict = "recovered"
@@ -119,7 +128,7 @@ def judge(
         verdict = "due" if now >= anchor + dt.timedelta(minutes=wait) else "waiting"
     return {
         "run_id": request.get("run_id"),
-        "session_id": request.get("session_id"),
+        "session_id": request.get(lib.RESUME_REQUEST_SESSION_ID),
         "issue": request.get("issue"),
         "phase": phase or request.get("phase"),
         "error": request.get("error"),
@@ -148,9 +157,10 @@ def load_requests(project: Path) -> List[Dict[str, Any]]:
 
 def scan(project: Path, as_json: bool) -> int:
     now = _now()
+    host_root = lib.host_root_or_none()
     rows = []
     for request in load_requests(project):
-        row = judge(request, now)
+        row = judge(request=request, now=now, project_dir=project, host_root=host_root)
         if row["verdict"] in ("finished", "recovered"):
             _archive(Path(request["_path"]), row["verdict"])
         rows.append(row)
