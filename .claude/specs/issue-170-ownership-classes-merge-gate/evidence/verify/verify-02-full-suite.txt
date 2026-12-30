@@ -1,0 +1,19 @@
+# verify-02 step 1: the whole-suite verdict for head cfe9bf554a2ceb7ad24d0775e5d8754391ef5d4b (branch issue-170-ownership-classes-merge-gate)
+# tree: git status --porcelain -- src empty; HEAD cfe9bf5 (run from the main checkout, which holds the credential)
+--- git ls-remote --heads origin issue-170-ownership-classes-merge-gate
+(no output)
+ls-remote-exit=0
+--- python scripts/github_wrapper.py ci runs --sha cfe9bf554a2ceb7ad24d0775e5d8754391ef5d4b
+{
+  "runs": [],
+  "cut": null
+}
+sha-exit=0
+--- python scripts/github_wrapper.py ci runs --branch issue-170-ownership-classes-merge-gate
+{
+  "runs": [],
+  "cut": null
+}
+branch-exit=0
+# verdict: NO CI RUN EXISTS for cfe9bf5; the branch is not on the remote (the push is blocked). The launcher bars a
+# local full-suite run, so the whole-suite verdict (UB-10) is owed by CI on the pushed SHA and is not established here.

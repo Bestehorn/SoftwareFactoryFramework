@@ -1,0 +1,101 @@
+# verify-02 S2: structured SettingsEntriesFormat.parse: a container member not an object passes (AC-4.2)
+# applied ALONE to src/payload/scripts/framework_installer/structured.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_structured.py
+# VERDICT: KILLED (4 failed, 36 passed in 5.78s)
+# failing tests: 4
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..4d58e42 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -228,7 +228,7 @@ class SettingsEntriesFormat(EntryFormat[SettingsDocument]):
+         if not isinstance(document, dict):
+             raise EntriesError(message=f"{self.path} is not a JSON object")
+         for member in sorted(CONTAINER_MEMBERS):
+-            if not isinstance(document.get(member, {}), dict):
++            if False:  # mutant S2
+                 raise EntriesError(message=f"{self.path}: {member} is not a JSON object")
+         for event, groups in document.get(FIELD_HOOKS, {}).items():
+             if not isinstance(groups, list):
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_structured.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 40 items
+
+src\payload\test\test_framework_installer_structured.py ................ [ 40%]
+.......F..F....F..F.....                                                 [100%]
+
+================================== FAILURES ===================================
+_____ test_unparsable_copy_raises_entries_error[hooks not a JSON object] ______
+src\payload\test\test_framework_installer_structured.py:1528: in test_unparsable_copy_raises_entries_error
+    engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+src\payload\scripts\framework_installer\structured.py:489: in union
+    copy_document = form.read(data=copy)
+                    ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:170: in read
+    return self.parse(text=text.replace(CRLF, LF))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:233: in parse
+    for event, groups in document.get(FIELD_HOOKS, {}).items():
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+__ test_unparsable_copy_raises_entries_error[permissions not a JSON object] ___
+src\payload\test\test_framework_installer_structured.py:1528: in test_unparsable_copy_raises_entries_error
+    engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:292: in kept_member
+    for name, items in value.items()
+                       ^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+__ test_unparsable_target_source_is_a_release_error[hooks not a JSON object] __
+src\payload\test\test_framework_installer_structured.py:1548: in test_unparsable_target_source_is_a_release_error
+    engine.structured.union(path=source.path, copy=copy, own=own, target=source.data)
+src\payload\scripts\framework_installer\structured.py:490: in union
+    target_document = _target_document(form=form, data=target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:479: in _target_document
+    return form.read(data=data)
+           ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:170: in read
+    return self.parse(text=text.replace(CRLF, LF))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:233: in parse
+    for event, groups in document.get(FIELD_HOOKS, {}).items():
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+_ test_unparsable_target_source_is_a_release_error[permissions not a JSON object] _
+src\payload\test\test_framework_installer_structured.py:1548: in test_unparsable_target_source_is_a_release_error
+    engine.structured.union(path=source.path, copy=copy, own=own, target=source.data)
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:271: in merged
+    target_entries = self.entries(document=target)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:254: in entries
+    found.extend(self.member_entries(member=member, holder=holder))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:260: in member_entries
+    for name, items in holder.items():
+                       ^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[hooks not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[permissions not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[hooks not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[permissions not a JSON object]
+======================== 4 failed, 36 passed in 5.78s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/structured.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (4 failed, 36 passed in 5.78s)

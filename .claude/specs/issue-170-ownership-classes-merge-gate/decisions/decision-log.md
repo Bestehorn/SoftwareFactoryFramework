@@ -298,3 +298,11 @@
 **Alternatives considered:** standards C2, derive `lock.IDENTITY_SHAPES` from `structured.FORMATS` — a refactor of two modules for a C finding that names no wrong behaviour, outside the frozen scope.
 **Evidence:** review/*/verify-01.md; evidence/verify/REPORT-verifier.md; evidence/verify/coverage-unexercised-mutants.txt; docs/findings-ledger.md rows "update paths gate" (case) and "toolchain promotion".
 **Artifacts touched:** release.py `structured_in_trees`, commands.py, gate_framework_paths.py, framework_install.py, prompts/setup-claude.txt, src/hooks/tests/test_gate_framework_paths.py
+
+## DL-038 — 2026-12-30T04:37:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY converges at iteration 2 with a delta of the standards lane and the verifier only; the four lanes READY in iteration 1 with no open A or B are not re-run, and the PROOF_GATE passes pending CI's whole-suite run (UB-10).
+**Driver:** verify-02 standards READY (A+B 0) and verifier VERIFIED (29 mutants each killed alone); the earlier timestamps of DL-036 and DL-037 are later than the clock read at 03:53Z and are wrong by hours, not decisions.
+**Alternatives considered:** re-run the full panel — the delta touches only test files and three texts those lanes found nothing in.
+**Evidence:** review/standards-reviewer/verify-02.md; evidence/verify/REPORT-verifier-02.md; evidence/verify/gap-tests-mutated.txt.
+**Artifacts touched:** review/review-latest.md, evidence/REPORT.md

@@ -1,0 +1,36 @@
+# verify-02: the gap-test files on the restored tree (HEAD), every mutant reverted
+HEAD=cfe9bf554a2ceb7ad24d0775e5d8754391ef5d4b; git status --porcelain -- src: []
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_release.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 203 items
+
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 13%]
+........................................................................ [ 48%]
+...........                                                              [ 54%]
+src\payload\test\test_framework_installer_structured.py ................ [ 62%]
+........................                                                 [ 73%]
+src\payload\test\test_framework_installer_overlays.py ..............     [ 80%]
+src\payload\test\test_framework_installer_lock.py ...................... [ 91%]
+..                                                                       [ 92%]
+src\payload\test\test_framework_installer_layout.py .........            [ 97%]
+src\payload\test\test_framework_installer_release.py ......              [100%]
+
+======================= 203 passed in 84.75s (0:01:24) ========================
+run-exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k project_copy
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 49 items / 48 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py .                  [100%]
+
+====================== 1 passed, 48 deselected in 5.93s =======================
+run-exit=0
+GREEN: exit 0 (203 passed in 84.75s (0:01:24)); exit 0 (1 passed, 48 deselected in 5.93s)

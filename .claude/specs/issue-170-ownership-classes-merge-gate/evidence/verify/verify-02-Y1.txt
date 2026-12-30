@@ -1,0 +1,52 @@
+# verify-02 Y1: layout _structured_item: an item that is not an object is not checked (D3 Reading)
+# applied ALONE to src/payload/scripts/framework_installer/layout.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_layout.py
+# VERDICT: KILLED (1 failed, 8 passed in 2.24s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/layout.py b/src/payload/scripts/framework_installer/layout.py
+index 5ab26e4..cb56c97 100644
+--- a/src/payload/scripts/framework_installer/layout.py
++++ b/src/payload/scripts/framework_installer/layout.py
+@@ -358,7 +358,7 @@ def _structured_item(*, index: int, value: Any) -> StructuredRow:
+     """Item `index` of the `structured` member: an object whose `target` is one of `STRUCTURED_TARGETS` and whose
+     `source` is a non-empty string; anything else raises."""
+     where = f"{LAYOUT_PATH}: {FIELD_STRUCTURED} item {index}"
+-    if not isinstance(value, dict):
++    if False:  # mutant Y1
+         raise ReleaseError(message=f"{where} is not an object")
+     item = StructuredRow(
+         target=_text(row=value, key=FIELD_TARGET, where=where),
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 9 items
+
+src\payload\test\test_framework_installer_layout.py .......F.            [100%]
+
+================================== FAILURES ===================================
+________________ test_structured_item_not_an_object_is_refused ________________
+src\payload\test\test_framework_installer_layout.py:760: in test_structured_item_not_an_object_is_refused
+    assert failed == {}, f"structured items that are not objects were not refused with a ReleaseError (D3): {failed}"
+E   AssertionError: structured items that are not objects were not refused with a ReleaseError (D3): {'item-a-list': ["raised AttributeError: 'list' object has no attribute 'get'"], 'item-a-string': ["raised AttributeError: 'str' object has no attribute 'get'"], 'item-null': ["raised AttributeError: 'NoneType' object has no attribute 'get'"]}
+E   assert {'item-a-list...ibute 'get'"]} == {}
+E     
+E     Left contains 3 more items:
+E     {'item-a-list': ["raised AttributeError: 'list' object has no attribute 'get'"],
+E      'item-a-string': ["raised AttributeError: 'str' object has no attribute "
+E                        "'get'"],
+E      'item-null': ["raised AttributeError: 'NoneType' object has no attribute "
+E                    "'get'"]}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_layout.py::test_structured_item_not_an_object_is_refused
+========================= 1 failed, 8 passed in 2.24s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/layout.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 8 passed in 2.24s)

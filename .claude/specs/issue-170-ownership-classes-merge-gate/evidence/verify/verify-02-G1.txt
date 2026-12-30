@@ -1,0 +1,280 @@
+# verify-02 G1: gate run: a call naming no target is refused (AC-8.5)
+# applied ALONE to src/hooks/gate_framework_paths.py; test run: run_tests.py --workers 1 src/hooks/tests/test_gate_framework_paths.py
+# VERDICT: KILLED (30 failed, 80 passed in 19.29s)
+# failing tests: 30
+--- mutation (git diff of the production file)
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0c69556..19b11fa 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -195,7 +195,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+         return lib.allow()
+     target = _target(ctx=ctx)
+     if target is None:
+-        return lib.allow()
++        return judged_decision(message="mutant G1: no target")
+     try:
+         path = Path(target)
+         resolved = (path if path.is_absolute() else ctx.project_dir / path).resolve()
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 110 items
+
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 24%]
+.......................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF... [ 90%]
+...........                                                              [100%]
+
+================================== FAILURES ===================================
+_____ test_allows_a_call_that_names_no_target[Write-target-field-absent] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Write-target-field-empty] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[Write-target-field-not-a-string] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Write-tool-input-a-list] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_______ test_allows_a_call_that_names_no_target[Write-tool-input-null] ________
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Edit-target-field-absent] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Edit-target-field-empty] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_call_that_names_no_target[Edit-target-field-not-a-string] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_______ test_allows_a_call_that_names_no_target[Edit-tool-input-a-list] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+________ test_allows_a_call_that_names_no_target[Edit-tool-input-null] ________
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_call_that_names_no_target[MultiEdit-target-field-absent] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[MultiEdit-target-field-empty] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_ test_allows_a_call_that_names_no_target[MultiEdit-target-field-not-a-string] _
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[MultiEdit-tool-input-a-list] _____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_____ test_allows_a_call_that_names_no_target[MultiEdit-tool-input-null] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[NotebookEdit-target-field-absent] __
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[NotebookEdit-target-field-empty] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_ test_allows_a_call_that_names_no_target[NotebookEdit-target-field-not-a-string] _
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-a-list] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-null] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[fs_write-target-field-absent] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[fs_write-target-field-empty] _____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_ test_allows_a_call_that_names_no_target[fs_write-target-field-not-a-string] _
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_____ test_allows_a_call_that_names_no_target[fs_write-tool-input-a-list] _____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[fs_write-tool-input-null] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_____ test_allows_a_call_that_names_no_target[write-target-field-absent] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[write-target-field-empty] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[write-target-field-not-a-string] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[write-tool-input-a-list] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_______ test_allows_a_call_that_names_no_target[write-tool-input-null] ________
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-target-field-absent]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-target-field-empty]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-target-field-not-a-string]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-tool-input-a-list]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-tool-input-null]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-target-field-absent]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-target-field-empty]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-target-field-not-a-string]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-tool-input-a-list]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-tool-input-null]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-target-field-absent]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-target-field-empty]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-target-field-not-a-string]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-tool-input-a-list]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-tool-input-null]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-target-field-absent]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-target-field-empty]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-target-field-not-a-string]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-a-list]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-null]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-target-field-absent]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-target-field-empty]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-target-field-not-a-string]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-tool-input-a-list]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-tool-input-null]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-target-field-absent]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-target-field-empty]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-target-field-not-a-string]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-tool-input-a-list]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-tool-input-null]
+======================= 30 failed, 80 passed in 19.29s ========================
+run-exit=1
+--- restore: git checkout -- src/hooks/gate_framework_paths.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (30 failed, 80 passed in 19.29s)

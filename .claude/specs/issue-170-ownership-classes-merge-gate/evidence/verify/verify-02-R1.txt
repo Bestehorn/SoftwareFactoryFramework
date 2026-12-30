@@ -1,0 +1,45 @@
+# verify-02 R1: release check_structured_source: a source that is no file of the release is accepted (D3 Reading)
+# applied ALONE to src/payload/scripts/framework_installer/release.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_release.py
+# VERDICT: KILLED (1 failed, 5 passed in 64.89s (0:01:04))
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/release.py b/src/payload/scripts/framework_installer/release.py
+index c5c9049..8744b43 100644
+--- a/src/payload/scripts/framework_installer/release.py
++++ b/src/payload/scripts/framework_installer/release.py
+@@ -220,6 +220,7 @@ def check_structured_source(*, tag: str, item: StructuredRow, entries: Mapping[s
+     _checked(tag=tag, text=item.source, what=WHAT_SOURCE, context=f", the entries of {item.target!r}")
+     entry = entries.get(item.source)
+     if entry is None:
++        return  # mutant R1
+         raise ReleaseError(
+             message=f"release {tag}: the source {item.source!r} of the structured file {item.target!r} is not a file "
+             "of the release"
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_release.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 6 items
+
+src\payload\test\test_framework_installer_release.py .....F              [100%]
+
+================================== FAILURES ===================================
+________ test_read_target_refuses_a_structured_source_that_is_no_file _________
+src\payload\test\test_framework_installer_release.py:1023: in test_read_target_refuses_a_structured_source_that_is_no_file
+    assert outcomes == [(refusal.variant.case, REFUSED) for refusal in refusals]
+E   assert [('structured...ng its path')] == [('structured...ng its path')]
+E     
+E     At index 0 diff: ('structured-source-absent', "ReleaseError naming not all of ['templates/framework-entries/gitignore.template', '.gitignore', 'is not a file of the release']: release v2001.04.01: the cache holds no blob for 'templates/framework-entries/gitignore.template', which its tree lists") != ('structured-source-absent', 'refused naming its path')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_release.py::test_read_target_refuses_a_structured_source_that_is_no_file
+=================== 1 failed, 5 passed in 64.89s (0:01:04) ====================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/release.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 5 passed in 64.89s (0:01:04))
