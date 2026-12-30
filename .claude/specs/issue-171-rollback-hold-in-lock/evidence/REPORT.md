@@ -6,7 +6,7 @@ passes with no skip and no xfail.
 
 | Criterion | Tests (task) | Red | Green | Verifier | Verdict |
 |---|---|---|---|---|---|
-| AC-1.1 | `lock_holds` rows, `test_decide_holds_the_locked_tag` (1.1); `test_check_answers_held_from_the_working_tree_lock` (2.2); `CONTRACT_PHRASES` `rolled-back` (4.2); F.1 | red/wave-1, wave-2, wave-4 | green/wave-1, wave-2, wave-4, final | not refuted | PASS |
+| AC-1.1 | `lock_holds` rows, `test_decide_holds_the_locked_tag` (1.1); `test_check_answers_held_from_the_working_tree_lock` (2.2); `CONTRACT_PHRASES` `rolled-back` (4.2); F.1; `test_the_hold_from_a_configured_target_is_read_from_the_framework_roots_lock` (after the merge of #182, DL-013) | red/wave-1, wave-2, wave-4 | green/wave-1, wave-2, wave-4, final; regress/ci-52768151356-226b795 | not refuted | PASS |
 | AC-1.2 | `test_check_answers_held_from_the_working_tree_lock`, `test_listing_records_rolled_back` (2.2); F.1 | red/wave-2 | green/wave-2, final | not refuted | PASS |
 | AC-1.3 | `test_hold_read_starts_no_process` (2.2) | red/wave-2 | green/wave-2 | not refuted | PASS |
 | AC-2.1 | `test_file_records_rolled_back_for_trunk_hold` (2.3); F.1 | red/wave-2 | green/wave-2, final | not refuted | PASS |
@@ -45,10 +45,15 @@ passes with no skip and no xfail.
   whole suite, UB-7) and both `installer-e2e` legs included (`regress/ci-52755267353-e738f94.txt`). The push waited on
   the clone's hooks: the system Code Defender hooks refused it until `scripts/setup-hooks.sh` set the local
   `core.hooksPath` to `.githooks`.
-- CI runs for this batch: 1 (target 1), plus the run of the commit that records it.
+- Run 52768151356 on `226b795` (PR #208): `completed`, `success`; all nine jobs succeeded
+  (`regress/ci-52768151356-226b795.txt`). Before that push, origin/main had gained issue 182 (the framework root,
+  f6ff05b) and issues 188 and 177 (cc6d09e). Both were merged into the branch (DL-012, DL-013), and the head adds the
+  test that the hold is read from the framework root's lock.
+- CI runs for this change: 2 (run 52755267353 for the batch, run 52768151356 after integrating main), plus one run
+  for each commit that records a verdict.
 
 ## Diff
 
-`git diff --stat origin/main...e738f94`: 100 files changed, 11585 insertions, 240 deletions. Outside the spec
-directory: 23 files, the installer package (`lock.py`, `commands.py`, `git.py`, `verifying.py`, `cli.py`), the
-update check and the update issue, their tests, both `/framework-update` texts, the docs and `.secrets.baseline`.
+`git diff --stat origin/main...226b795`: 101 files changed, 11662 insertions, 240 deletions. Outside the spec
+directory there are 23 files: the installer package (`lock.py`, `commands.py`, `git.py`, `verifying.py`, `cli.py`),
+the update check and the update issue, their tests, both `/framework-update` texts, the docs and `.secrets.baseline`.

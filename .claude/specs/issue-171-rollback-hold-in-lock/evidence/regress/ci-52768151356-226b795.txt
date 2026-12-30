@@ -1,0 +1,14 @@
+# CI run for PR #208, head 226b795bf156432482dd494fae89d93277065f1d (branch issue-171-rollback-hold-in-lock)
+# after merging origin/main f6ff05b (issue 182) and cc6d09e (issues 188 and 177), plus the framework-root read test
+# python scripts/github_wrapper.py wait-run 52768151356 --timeout-seconds 540
+{"run_id": 52768151356, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52768151356"}
+# python scripts/github_wrapper.py get-jobs 52768151356
+163325735042   completed    success      forge
+163325735288   completed    success      installer-e2e (windows-latest)
+163325735632   completed    success      installer-e2e (ubuntu-latest)
+163325735702   completed    success      verify (types)
+163325735714   completed    success      forge-gitlab
+163325735751   completed    success      verify (security)
+163325735757   completed    success      verify (tests)
+163325735839   completed    success      verify (lint)
+163332049189   completed    success      report
