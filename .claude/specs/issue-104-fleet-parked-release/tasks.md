@@ -11,7 +11,8 @@ Every wave:
 - **Red for the right reason** (test-architect iteration-01 C8). Every name the design adds exists from Wave 0 as a
   stub, so a red run fails on an assertion, never on an import, a missing attribute or an unknown keyword. The stubs
   are Wave 0, not part of a TEST task: `hooklib.py`, `hooks.py` and `supervisor.py` are written again by IMPL tasks
-  of waves 1 to 3, and the files of one wave stay disjoint. Rows that pin today's behaviour pass in a valid red run.
+  of waves 1 to 3, and the files of one wave stay disjoint. Rows that pin today's behaviour or a constant Wave 0 sets
+  pass in a valid red run.
 - **Captures.** Red: `python scripts/run_tests.py <the wave's TEST files>`. Green: `python scripts/run_tests.py
   src/hooks/tests` and the wave's `test/` file, since every gate imports `hooklib`. Wave 0 has a green run only.
 - `selftest` stays the last definition of `hooklib.py`; `mypy src` stays clean. One commit per wave.
@@ -38,7 +39,8 @@ Every wave:
   `host_root_or_none()` and the `host_root` of a `Context` given none both equal `tmp_path / ".sff"`; Routing, with
   the `session_run_id` marker and whole-value assertions (the seeded lines `RUN_ID: <marker>` and
   `STATE_DIR: runs/<marker>`; the registry's `run_id` `<marker>` and `state_dir` `runs/<marker>/`, the trailing slash
-  `gate_session_register._upsert_registry` writes today kept); the source pin, a string constant matching only when
+  `gate_session_register._upsert_registry` writes today kept; design § Testing Strategy's `state_dir` `runs/<marker>`
+  is the seeded line); the source pin, a string constant matching only when
   its value equals `"agent-state"` or `".resume-requests"`, docstrings excluded as `test_framework_follow.py`
   `claude_literals` excludes them; the environment pin. — Files: `src/hooks/tests/test_hook_state_lib.py` —
   Validates: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, UB-5, UB-10

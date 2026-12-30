@@ -1,34 +1,19 @@
-# Review latest — issue #104 — tasks iteration 01 (aggregate)
+# Review latest — issue #104 — tasks iteration 02 (aggregate, delta 33f36c8..c87484f)
 
-The design was approved at design iteration 03 (see git history of this file).
+The design was approved at design iteration 03, and tasks iteration 01 is in this file's git history.
 
 Verdicts:
-- spec-review: READY (0 A, 0 B; 3 C, 1 D)
-- test-architect: NOT-TEST-READY (0 A, 1 B; 4 C, 1 D; coverage 34 OK, 0 GAP)
+- test-architect: TEST-READY (0 A, 0 B; 1 C, 1 D; coverage 34 OK, 0 GAP)
+- spec-review: READY, carried from tasks iteration 01, because the delta restates text in existing tasks
 
-**Combined A+B is 1.**
+**Combined A+B is 0.** T1 is closed: task 1.1 expects the seeded `STATE_DIR: runs/<marker>` and the registry's
+`state_dir` `runs/<marker>/`, as `gate_session_register.run` and `_upsert_registry` write them.
 
-## Surviving B
+## C and D (applied by the conductor)
 
-| Id | Lane | Defect | Fix |
-|---|---|---|---|
-| T1 | test-architect B1 | Task 1.1 expects the registry's `state_dir` to be exactly `runs/<marker>`. `_upsert_registry` writes a trailing slash, so passing that test would mean dropping the slash, which regresses UB-5 | Restate 1.1's expected values: seeded `STATE_DIR: runs/<marker>`, registry `state_dir` `runs/<marker>/`, slash kept |
+- C1: task 1.1 says that the design's Routing `state_dir` `runs/<marker>` is the seeded line. The design stays frozen.
+- D1: the red-run rule also admits rows pinning a constant that Wave 0 sets.
 
-## C and D (applied in the same pass)
+## Tasks approved
 
-- **test-architect:**
-  - C1: the default host root under a replaced `Path.home` that returns a directory.
-  - C2: the staleness bound is twice the tick deadline.
-  - C3: the source pin compares constants by equality.
-  - C4: AC-3.1 in 3.2's Validates.
-  - D1: the Coverage table's IMPL cells.
-- **spec-review:**
-  - C1: the same site as test-architect C3; docstrings are excluded.
-  - C2: the Tick deadline's source is named.
-  - C3: the same as test-architect C4.
-  - D1: 1.3 traces AC-3.5 and UB-11.
-
-## Tasks iteration 02
-
-The test-architect lane re-reviews the delta for T1. Spec-review was READY, and the delta only restates text in existing
-tasks.
+Readiness holds at tasks iteration 02, the last of the 2 allowed for tier M. Implementation begins with Wave 0.
