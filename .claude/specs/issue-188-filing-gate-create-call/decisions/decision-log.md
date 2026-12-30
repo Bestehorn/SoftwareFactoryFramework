@@ -80,3 +80,19 @@
 **Evidence:** evidence/red-rework-3.txt (4 failed, all `not blocked`, 207 passed); evidence/green-rework-3.txt (232 passed); bash prints `[4]` for `echo "[$(( $(echo 3) + 1 ))]"`.
 **Supersedes:** none
 **Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`
+
+## DL-010 — 2026-12-30T13:06:59Z — issue-work-orchestrator — phase:MERGE
+
+**Decision:** Merge PR 198 on a green CI run without a fourth check, as the operator answered; trunk (fcbda63, then f6ff05b with PR 207) merged into the branch first.
+**Driver:** the operator's answer to issue 188 comment 8168967398, verbatim "Merge all three" (posted on the issue as comment 8221351414).
+**Alternatives considered:** a fourth check (declined by the operator).
+**Evidence:** evidence/merge-main-green.txt (296 passed after the second merge).
+**Artifacts touched:** decisions/decision-log.md, evidence/merge-main-green.txt
+
+## DL-011 — 2026-12-30T13:06:59Z — issue-work-orchestrator — phase:MERGE
+
+**Decision:** Resolve the fcbda63 merge conflict in src/payload/test/framework_installer_fixtures.py by keeping trunk's NO_AUTOMATIC_MAINTENANCE in GitFixture.identity and one docstring citing both CI runs.
+**Driver:** both sides fixed the same maintenance.lock snapshot race: this branch's bb91be1 as two literal options, trunk's 6c2c179 as the constant with the same two values.
+**Alternatives considered:** keep both forms (each option passed twice, the constant unused); keep the literals (the constant unused, coding-standards.md rule 1).
+**Evidence:** merge commit 1acee42; code-merge-reviewer run: 279 passed over the 12 fixture test files and test_gate_filing.py, installer E2E 8 passed, lint and types 3 passed.
+**Artifacts touched:** src/payload/test/framework_installer_fixtures.py
