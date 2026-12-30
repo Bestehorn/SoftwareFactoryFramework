@@ -1,0 +1,65 @@
+# mutant W4-C (AC-7.2, AC-7.3): commands.py UpdateCommand.update_plan reads the target without the lock's overlays
+# mutation: `applied = overlaid(files=release.files, overlays=lock.overlays)` -> `... overlays=())`
+# expected: red in test_apply_applies_overlays and test_overlay_that_does_not_apply_leaves_the_path
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..87e7a60 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -769,7 +769,7 @@ class UpdateCommand(ReleaseCommand):
+         self.check_tree(project_git=project_git, tag=tag)
+         cache = self.release_cache(project_git=project_git, tag=tag, source=source)
+         release = read_target(cache=cache, tag=tag, trees=trees, groups=lock.groups)
+-        applied = overlaid(files=release.files, overlays=lock.overlays)
++        applied = overlaid(files=release.files, overlays=())
+         target = tuple(applied.files)
+         states = path_states(project=project, lock=lock, target=target)
+         judged = judged_structured(root=self.root, lock=lock, trees=trees, sources=release.structured)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_applies_overlays src/payload/test/test_framework_installer_commands.py::test_overlay_that_does_not_apply_leaves_the_path
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_commands.py FF                 [100%]
+
+================================== FAILURES ===================================
+_________________________ test_apply_applies_overlays _________________________
+src\payload\test\test_framework_installer_commands.py:3782: in test_apply_applies_overlays
+    assert run.planned.lines() == expected, f"plan does not print {expected} (AC-7.2): {run.planned.described()}"
+E   AssertionError: plan does not print ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py', 'remove\t.claude/hooks/lib/util.py', 'remove\tscripts/github_tool.py'] (AC-7.2): exit 0
+E     --- stdout
+E     replace	.claude/hooks/hooks.py
+E     replace	.kiro/docs/guide.md
+E     replace	scripts/tool.py
+E     remove	.claude/hooks/lib/util.py
+E     
+E     --- reasons
+E     
+E   assert ['replace\t.c.../lib/util.py'] == ['replace\t.c...thub_tool.py']
+E     
+E     Right contains one more item: 'remove\tscripts/github_tool.py'
+E     Use -v to get more diff
+______________ test_overlay_that_does_not_apply_leaves_the_path _______________
+src\payload\test\test_framework_installer_commands.py:3829: in test_overlay_that_does_not_apply_leaves_the_path
+    assert run.planned.lines() == expected, f"plan does not print {expected} (AC-7.3): {run.planned.described()}"
+E   AssertionError: plan does not print ['remove\t.claude/hooks/lib/util.py', 'changed since install\t.claude/hooks/hooks.py', 'changed since install\t.kiro/docs/guide.md', 'changed since install\tscripts/tool.py'] (AC-7.3): exit 0
+E     --- stdout
+E     replace	.claude/hooks/hooks.py
+E     replace	.kiro/docs/guide.md
+E     replace	scripts/tool.py
+E     remove	.claude/hooks/lib/util.py
+E     
+E     --- reasons
+E     
+E   assert ['replace\t.c.../lib/util.py'] == ['remove\t.cl...ipts/tool.py']
+E     
+E     At index 0 diff: 'replace\t.claude/hooks/hooks.py' != 'remove\t.claude/hooks/lib/util.py'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_applies_overlays
+FAILED src/payload/test/test_framework_installer_commands.py::test_overlay_that_does_not_apply_leaves_the_path
+============================= 2 failed in 24.29s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

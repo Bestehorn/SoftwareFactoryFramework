@@ -282,3 +282,19 @@
 **Alternatives considered:** none.
 **Evidence:** `commands.py` `ApplyCommand.merged_writes`, `UpdateCommand.update_plan`, `PlanCommand.summary`; `test/e2e_installer/e2e_ownership_classes.py` `test_apply_and_verify_by_class`; evidence/green/wave-5.txt "972 passed", "14 passed".
 **Artifacts touched:** none
+
+## DL-036 — 2026-12-30T11:20:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** `SectionFormat` compares a CLAUDE.md section without the blank lines that end it (`structured._closed`), so the blank line the union writes before an appended section never makes the section before it differ.
+**Driver:** verify-01 spec-review C1-2 (the choice was undocumented); D4 leaves the comparison of a section's trailing blank lines open.
+**Alternatives considered:** compare sections byte-exact — every union that appends a section would report the section before it as changed.
+**Evidence:** `structured.py` `_closed`, `SectionFormat.value`; review/spec-review-agent/verify-01.md.
+**Artifacts touched:** none
+
+## DL-037 — 2026-12-30T11:25:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** verify-01's findings are fixed in one batch (standards B1, C1, D1; spec-review C1, D1, D2; test-architect C1; verifier F-1..F-6 by gap tests), standards C2 is declined, and security C1 and devops C1 become ledger rows.
+**Driver:** verify-01 standards NOT-READY (B1 the duplicated trees check) and the verifier's REFUTED F-1..F-6 (29 surviving mutants of unexercised lines).
+**Alternatives considered:** standards C2, derive `lock.IDENTITY_SHAPES` from `structured.FORMATS` — a refactor of two modules for a C finding that names no wrong behaviour, outside the frozen scope.
+**Evidence:** review/*/verify-01.md; evidence/verify/REPORT-verifier.md; evidence/verify/coverage-unexercised-mutants.txt; docs/findings-ledger.md rows "update paths gate" (case) and "toolchain promotion".
+**Artifacts touched:** release.py `structured_in_trees`, commands.py, gate_framework_paths.py, framework_install.py, prompts/setup-claude.txt, src/hooks/tests/test_gate_framework_paths.py

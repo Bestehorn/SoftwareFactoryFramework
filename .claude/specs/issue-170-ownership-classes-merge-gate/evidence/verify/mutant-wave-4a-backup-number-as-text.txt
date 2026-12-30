@@ -1,0 +1,54 @@
+# mutant W4-A (AC-6.1/AC-6.2, glossary "Kiro backup: the highest-numbered <path>.bak.<n>"): commands.py newest_backup
+# compares the numbers as text, so .bak.9 outranks .bak.10
+# mutation: `int(name[len(prefix) :])` -> `name[len(prefix) :]`
+# expected: red in test_apply_restores_a_kiro_rewrite and test_tolerant_without_matching_backup_is_managed
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..1ab6c51 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -486,7 +486,7 @@ def newest_backup(*, root: Path, path: str) -> str:
+         reason = error.strerror or str(error) or type(error).__name__
+         raise InstallerError(message=MESSAGE_BACKUPS_UNREAD.format(path=path, reason=reason)) from None
+     numbers = [
+-        int(name[len(prefix) :])
++        name[len(prefix) :]
+         for name in names
+         if name.startswith(prefix) and BACKUP_NUMBER_RE.fullmatch(string=name[len(prefix) :]) is not None
+     ]
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_restores_a_kiro_rewrite src/payload/test/test_framework_installer_commands.py::test_tolerant_without_matching_backup_is_managed
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_commands.py FF                 [100%]
+
+================================== FAILURES ===================================
+_____________________ test_apply_restores_a_kiro_rewrite ______________________
+src\payload\test\test_framework_installer_commands.py:3721: in test_apply_restores_a_kiro_rewrite
+    assert planned == expected, (
+E   AssertionError: plan does not name each restored descriptor replace (AC-6.1): {'restored-bak': 'exit 0\n--- stdout\nreplace\t.claude/hooks/hooks.py\nreplace\t.kiro/agents/added.json\nreplace\t.kiro/agents/agent.json\nreplace\t.kiro/docs/guide.md\nreplace\tscripts/tool.py\nremove\t.claude/hooks/lib/util.py\n\n--- reasons\n', 'restored-numbered': 'exit 0\n--- stdout\nreplace\t.claude/hooks/hooks.py\nreplace\t.kiro/agents/agent.json\nreplace\t.kiro/docs/guide.md\nreplace\tscripts/tool.py\nremove\t.claude/hooks/lib/util.py\nchanged since install\t.kiro/agents/added.json\n\n--- reasons\n'}
+E   assert {'restored-ba.../added.json']} == {'restored-ba...lib/util.py']}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'restored-numbered': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/agents/agent.json', 'replace\t.kiro/docs/gui...d', 'replace\tscripts/tool.py', 'remove\t.claude/hooks/lib/util.py', 'changed since install\t.kiro/agents/added.json']} != {'restored-numbered': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/agents/added.json', 'replace\t.kiro/agents/agent.json', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py', 'remove\t.claude/hooks/lib/util.py']}
+E     Use -v to get more diff
+______________ test_tolerant_without_matching_backup_is_managed _______________
+src\payload\test\test_framework_installer_commands.py:3743: in test_tolerant_without_matching_backup_is_managed
+    assert planned == expected, (
+E   AssertionError: plan does not name each descriptor changed since install (AC-6.2, UB-7): {'unrestored-bak': 'exit 0\n--- stdout\nreplace\t.claude/hooks/hooks.py\nreplace\t.kiro/docs/guide.md\nreplace\tscripts/tool.py\nremove\t.claude/hooks/lib/util.py\nchanged since install\t.kiro/agents/added.json\nchanged since install\t.kiro/agents/agent.json\n\n--- reasons\n', 'unrestored-numbered': 'exit 0\n--- stdout\nreplace\t.claude/hooks/hooks.py\nreplace\t.kiro/agents/added.json\nreplace\t.kiro/docs/guide.md\nreplace\tscripts/tool.py\nremove\t.claude/hooks/lib/util.py\nchanged since install\t.kiro/agents/agent.json\n\n--- reasons\n'}
+E   assert {'unrestored-.../agent.json']} == {'unrestored-.../agent.json']}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'unrestored-numbered': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/agents/added.json', 'replace\t.kiro/docs/g...d', 'replace\tscripts/tool.py', 'remove\t.claude/hooks/lib/util.py', 'changed since install\t.kiro/agents/agent.json']} != {'unrestored-numbered': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py'...ooks/lib/util.py', 'changed since install\t.kiro/agents/added.json', 'changed since install\t.kiro/agents/agent.json']}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_restores_a_kiro_rewrite
+FAILED src/payload/test/test_framework_installer_commands.py::test_tolerant_without_matching_backup_is_managed
+============================= 2 failed in 39.94s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

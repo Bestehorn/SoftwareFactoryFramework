@@ -119,10 +119,16 @@ def row_is_read(*, row: LayoutRow, trees: Collection[str], groups: Collection[st
     return in_tree and (row.group is None or row.group in groups)
 
 
-def structured_is_read(*, item: StructuredRow, trees: Collection[str]) -> bool:
-    """The tree of `item`'s format (issue #170 D3 "Trees", `structured.FORMATS`) is `shared` or one of `trees`."""
-    tree = format_of(path=item.target).tree
+def structured_in_trees(*, path: str, trees: Collection[str]) -> bool:
+    """The tree of the structured path `path`'s format (issue #170 D3 "Trees", `structured.FORMATS`) is `shared` or
+    one of `trees`."""
+    tree = format_of(path=path).tree
     return tree == TREE_SHARED or tree in trees
+
+
+def structured_is_read(*, item: StructuredRow, trees: Collection[str]) -> bool:
+    """`item`'s target is a structured path of `trees` (`structured_in_trees`)."""
+    return structured_in_trees(path=item.target, trees=trees)
 
 
 # --- Step 1: the layout ---------------------------------------------------------------------------------------------

@@ -1,0 +1,47 @@
+# mutant W3-D (UB-6 "verify --offline names no file of the classes merged, structured, seeded and project"):
+# verifying.py OFFLINE_SKIPPED_CLASSES no longer skips seeded
+# mutation: `frozenset({CLASS_MERGED, CLASS_SEEDED, CLASS_PROJECT})` -> `frozenset({CLASS_MERGED, CLASS_PROJECT})`
+# expected: red in test_framework_installer_commands.py::test_verify_skips_merged_structured_seeded_project
+diff --git a/src/payload/scripts/framework_installer/verifying.py b/src/payload/scripts/framework_installer/verifying.py
+index a8b0bce..946a599 100644
+--- a/src/payload/scripts/framework_installer/verifying.py
++++ b/src/payload/scripts/framework_installer/verifying.py
+@@ -57,7 +57,7 @@ LINE_SEPARATOR = "\t"
+ 
+ # --- The classes each check skips (issue #170, D11, UB-6) -----------------------------------------------------------
+ #: The classes of the paths `check_offline` does not check: the project may change them.
+-OFFLINE_SKIPPED_CLASSES: FrozenSet[str] = frozenset({CLASS_MERGED, CLASS_SEEDED, CLASS_PROJECT})
++OFFLINE_SKIPPED_CLASSES: FrozenSet[str] = frozenset({CLASS_MERGED, CLASS_PROJECT})
+ #: The classes of the paths `check_release` does not check: the project's own, whatever the lock records for them.
+ RELEASE_SKIPPED_CLASSES: FrozenSet[str] = frozenset({CLASS_PROJECT})
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_verify_skips_merged_structured_seeded_project
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_____________ test_verify_skips_merged_structured_seeded_project ______________
+src\payload\test\test_framework_installer_commands.py:2840: in test_verify_skips_merged_structured_seeded_project
+    assert failures == {}, f"verify names a merged, structured, seeded or project file (UB-6): {failures}"
+E   AssertionError: verify names a merged, structured, seeded or project file (UB-6): {'verify --offline': 'exit 20\n--- stdout\nmissing\t.claude/rules/added.md\ndiffers\t.claude/rules/house rules.md\n\n--- reasons\n', 'verify': 'exit 20\n--- stdout\nmissing\t.claude/rules/added.md\ndiffers\t.claude/rules/house rules.md\n\n--- reasons\n'}
+E   assert {'verify --of...-- reasons\n'} == {}
+E     
+E     Left contains 2 more items:
+E     {'verify': 'exit 20\n'
+E                '--- stdout\n'
+E                'missing\t.claude/rules/added.md\n'
+E                'differs\t.claude/rules/house rules.md\n'
+E                '\n'...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_skips_merged_structured_seeded_project
+============================= 1 failed in 11.18s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

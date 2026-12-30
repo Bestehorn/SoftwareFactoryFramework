@@ -122,7 +122,7 @@ from framework_installer.git import (
     step_name,
     tag_commit,
 )
-from framework_installer.layout import STRUCTURED_TARGETS, TREE_DIRS, TREE_SHARED
+from framework_installer.layout import STRUCTURED_TARGETS, TREE_DIRS
 from framework_installer.lock import (
     FIELD_FILES,
     FIELD_FRAMEWORK_ENTRIES,
@@ -137,7 +137,13 @@ from framework_installer.ownership import CLASS_PROJECT, CLASS_SEEDED, CLASS_STR
 from framework_installer.paths import checked_path, target_on_disk
 from framework_installer.planning import Category, Plan, make_plan
 from framework_installer.project import BRANCH_PREFIX, STATE_DIFFERS, STATE_SAME, BranchRule, FileWriter, Project
-from framework_installer.release import ReleaseFile, StructuredSource, read_release, read_target
+from framework_installer.release import (
+    ReleaseFile,
+    StructuredSource,
+    read_release,
+    read_target,
+    structured_in_trees,
+)
 from framework_installer.structured import Identity, StructuredOutcome, format_of, structured_outcomes, union
 from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_offline, check_release
 
@@ -522,13 +528,6 @@ def project_copy(*, root: Path, path: str) -> Optional[bytes]:
     except OSError as error:
         reason = error.strerror or str(error) or type(error).__name__
         raise InstallerError(message=MESSAGE_COPY_UNREAD.format(path=path, reason=reason)) from None
-
-
-def structured_in_trees(*, path: str, trees: Collection[str]) -> bool:
-    """The tree of the structured path `path`'s format (D3 "Trees", `structured.FORMATS`) is `shared` or one of the
-    present `trees`."""
-    tree = format_of(path=path).tree
-    return tree == TREE_SHARED or tree in trees
 
 
 def judged_paths(*, lock: Lock, trees: Collection[str], named: Collection[str]) -> List[str]:

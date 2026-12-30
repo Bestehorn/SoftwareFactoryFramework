@@ -1,0 +1,209 @@
+# mutant W1-G (AC-8.3 "that worktree is not on an update branch (a detached HEAD included)"): gate_framework_paths.py
+# run allows a managed path on a detached HEAD
+# mutation: `if branch is not None and branch.startswith(UPDATE_BRANCH_PREFIX):` -> `if branch is None or branch.startswith(...):`
+# expected: red in test_refuses_a_managed_path_off_an_update_branch[*-detached] and test_reftable_head_is_asked_of_git[status-1-...]
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0a74ec1..df5b338 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -208,7 +208,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+         branch = branch_of(root=root)
+     except (FrameworkPathsError, OSError, ValueError, RuntimeError):
+         return lib.allow()  # a read the gate cannot make: fail open (AC-8.5)
+-    if branch is not None and branch.startswith(UPDATE_BRANCH_PREFIX):
++    if branch is None or branch.startswith(UPDATE_BRANCH_PREFIX):
+         return lib.allow()
+     return judged_decision(
+         message=MESSAGE.format(hook=HOOK, path=install_path, lock=LOCK_RELATIVE, prefix=UPDATE_BRANCH_PREFIX)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py -k refuses_a_managed_path or reftable
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 77 items / 24 deselected / 53 selected
+
+src\hooks\tests\test_gate_framework_paths.py .F.F.F.F.F.F.F.F.F.F.F.F.F. [ 50%]
+F.F.F.F.F.F.F.F.F.F.F..F..                                               [100%]
+
+================================== FAILURES ===================================
+__ test_refuses_a_managed_path_off_an_update_branch[Write-managed-detached] ___
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[Write-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[Write-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[Write-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_refuses_a_managed_path_off_an_update_branch[Edit-managed-detached] ___
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Edit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Edit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Edit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: Edit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-managed-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: MultiEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: MultiEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: MultiEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: MultiEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-managed-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: NotebookEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: NotebookEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: NotebookEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: NotebookEdit of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-managed-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: fs_write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: fs_write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: fs_write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: fs_write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_refuses_a_managed_path_off_an_update_branch[write-managed-detached] ___
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[write-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[write-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_refuses_a_managed_path_off_an_update_branch[write-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:406: in test_refuses_a_managed_path_off_an_update_branch
+    assert decision.exit_code == BLOCK, f"{tool.name} of {MANAGED_PATH} ({head}) not refused: {decision.stderr}"
+E   AssertionError: write of .claude/rules/no-guessing.md (detached) not refused: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_reftable_head_is_asked_of_git[status-1-is-a-detached-head] _______
+src\hooks\tests\test_gate_framework_paths.py:698: in test_reftable_head_is_asked_of_git
+    assert decision.exit_code == answer.expected, f"{answer.case_id}: exit {decision.exit_code}: {decision.stderr}"
+E   AssertionError: status-1-is-a-detached-head: exit 0: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +  and   2 = GitAnswer(case_id='status-1-is-a-detached-head', status=1, stdout=b'', raises=False, expected=2).expected
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-1-is-a-detached-head]
+================ 25 failed, 28 passed, 24 deselected in 9.79s =================
+exit=1
+--- restored; git status --porcelain -- src:

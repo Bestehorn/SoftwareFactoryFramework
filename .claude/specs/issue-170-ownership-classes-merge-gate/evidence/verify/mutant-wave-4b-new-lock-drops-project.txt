@@ -1,0 +1,41 @@
+# mutant W4-B (AC-1.2 "A file that the replaced lock records as project SHALL stay project, with its reason"):
+# commands.py UpdatePlan.new_lock gives an owned files path its target class and no reason
+# mutation: `owned = {path for path in released.files if self.lock.class_of(path=path) == CLASS_PROJECT}` -> `owned = set()`
+# expected: red in test_framework_installer_commands.py::test_apply_keeps_project_class_and_reason
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..0483634 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -419,7 +419,7 @@ class UpdatePlan:
+             files=self.target,
+             left_to_merge={*(path for path in changed if path in targets or path in carried), *conflicts},
+         )
+-        owned = {path for path in released.files if self.lock.class_of(path=path) == CLASS_PROJECT}
++        owned: Set[str] = set()
+         classes = {
+             path: CLASS_PROJECT if path in owned else file_class for path, file_class in released.classes.items()
+         }
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_keeps_project_class_and_reason
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+__________________ test_apply_keeps_project_class_and_reason __________________
+src\payload\test\test_framework_installer_commands.py:3543: in test_apply_keeps_project_class_and_reason
+    assert failures == [], f"the lock apply wrote does not keep the project class and reason (AC-1.2): {failures}"
+E   AssertionError: the lock apply wrote does not keep the project class and reason (AC-1.2): ['config/framework-lock.json holds {\'classes\': {\'.claude/hooks/hooks.py\': \'managed\', \'.claude/rules/added.md\': \'seeded\', \'.claude/rules/house rules.md\': \'seeded\', \'.githooks/pre-commit\': \'managed\', \'.kiro/agents/added.json\': \'tolerant\', \'.kiro/agents/agent.json\': \'tolerant\', \'.kiro/docs/guide.md\': \'managed\', \'CLAUDE.md\': \'project\', \'scripts/github_tool.py\': \'managed\', \'scripts/tool.py\': \'managed\'}, \'files\': {\'.claude/hooks/hooks.py\': \'src/hooks/hooks.py\', \'.claude/rules/added.md\': \'clients/claude/rules/added.md\', \'.claude/rules/house rules.md\': \'clients/claude/rules/house rules.md\', \'.githooks/pre-commit\': \'templates/githooks/pre-commit\', \'.kiro/agents/added.json\': \'clients/kiro/agents/added.json\', \'.kiro/agents/agent.json\': \'clients/kiro/agents/agent.json\', \'.kiro/docs/guide.md\': \'clients/common/docs/guide.md\', \'scripts/github_tool.py\': \'src/payload/scripts/github_tool.py\', \'scripts/tool.py\': \'src/payload/scripts/tool.py\'}, \'format\': 1, \'framework_entries\': {\'CLAUDE.md\': [[\'## Always\'], [\'## Fleet conventions (all agents and the main session)\']]}, \'groups\': [\'github\'], \'left_to_merge\': [], \'reasons\': {\'CLAUDE.md\': \'the project words its "house" rules itself\'}, \'release_tag\': \'v2000.01.03.2\'}, not {\'format\': 1, \'release_tag\': \'v2000.01.03.2\', \'groups\': [\'github\'], \'files\': {\'scripts/tool.py\': \'src/payload/scripts/tool.py\', \'.githooks/pre-commit\': \'templates/githooks/pre-commit\', \'scripts/github_tool.py\': \'src/payload/scripts/github_tool.py\', \'.claude/hooks/hooks.py\': \'src/hooks/hooks.py\', \'.claude/rules/house rules.md\': \'clients/claude/rules/house rules.md\', \'.claude/rules/added.md\': \'clients/claude/rules/added.md\', \'.kiro/agents/agent.json\': \'clients/kiro/agents/agent.json\', \'.kiro/agents/added.json\': \'clients/kiro/agents/added.json\', \'.kiro/docs/guide.md\': \'clients/common/docs/guide.md\'}, \'left_to_merge\': [], \'classes\': {\'scripts/tool.py\': \'managed\', \'.githooks/pre-commit\': \'managed\', \'scripts/github_tool.py\': \'managed\', \'.claude/hooks/hooks.py\': \'managed\', \'.claude/rules/house rules.md\': \'seeded\', \'.claude/rules/added.md\': \'seeded\', \'.kiro/agents/agent.json\': \'tolerant\', \'.kiro/agents/added.json\': \'tolerant\', \'.kiro/docs/guide.md\': \'project\', \'CLAUDE.md\': \'project\'}, \'reasons\': {\'.kiro/docs/guide.md\': \'the project words its "house" rules itself\', \'CLAUDE.md\': \'the project words its "house" rules itself\'}, \'framework_entries\': {\'CLAUDE.md\': [[\'## Always\'], [\'## Fleet conventions (all agents and the main session)\']]}}']
+E   assert ["config/fram...ession)']]}}"] == []
+E     
+E     Left contains one more item: "config/framework-lock.json holds {'classes': {'.claude/hooks/hooks.py': 'managed', '.claude/rules/added.md': 'seeded'...lf'}, 'framework_entries': {'CLAUDE.md': [['## Always'], ['## Fleet conventions (all agents and the main session)']]}}"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_keeps_project_class_and_reason
+============================= 1 failed in 22.39s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

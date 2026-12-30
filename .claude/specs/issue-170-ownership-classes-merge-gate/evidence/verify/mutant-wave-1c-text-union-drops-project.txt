@@ -1,0 +1,120 @@
+# mutant W1-C (AC-4.1 "every entry of the project copy that the lock does not record as the framework's own"):
+# src/payload/scripts/framework_installer/structured.py TextEntryFormat.merged drops each copy entry the target does not carry
+# mutation: `... or piece.identity in carried or piece.identity not in own` -> `... or piece.identity in carried`
+# expected: red in test_framework_installer_structured.py (CLAUDE.md and .gitignore cases)
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..b33c850 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -375,7 +375,7 @@ class TextEntryFormat(EntryFormat[TextDocument]):
+     def merged(self, *, copy: TextDocument, own: FrozenSet[Identity], target: TextDocument) -> TextDocument:
+         carried = {piece.identity for piece in target if piece.identity is not None}
+         kept = [
+-            piece for piece in copy if piece.identity is None or piece.identity in carried or piece.identity not in own
++            piece for piece in copy if piece.identity is None or piece.identity in carried
+         ]
+         held = {piece.identity for piece in copy if piece.identity is not None}
+         added: List[Piece] = []
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_structured.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 22 items
+
+src\payload\test\test_framework_installer_structured.py .FF....FF.....FF [ 72%]
+......                                                                   [100%]
+
+================================== FAILURES ===================================
+___________ test_union_holds_unowned_and_target_entries[CLAUDE.md] ____________
+src\payload\test\test_framework_installer_structured.py:1313: in test_union_holds_unowned_and_target_entries
+    the_union_property()
+src\payload\test\test_framework_installer_structured.py:1307: in the_union_property
+    @hypothesis.given(data=st.data())
+           ^^^
+src\payload\test\test_framework_installer_structured.py:1311: in the_union_property
+    assert property_failures(engine=engine, oracle=oracle, case=case) == []
+E   assert ["[]: the uni...lways\\n\\n'"] == []
+E     
+E     Left contains 3 more items, first extra item: "[]: the union holds [], not [(('## Always',), '## Always\\n')]"
+E     Use -v to get more diff
+E   Failing test case: the_union_property(
+E       # The test always failed when commented parts were varied together.
+E       data=data(...),
+E   )
+E   Draw 1: []
+E   Draw 2: True  # or any other generated value
+E   Draw 3: ['## Always']
+E   Draw 4: []  # or any other generated value
+E   Draw 5: None  # or any other generated value
+E   Draw 6: ['## Always\n\n']
+E   Draw 7: ''  # or any other generated value
+E   Draw 8: []
+E   Draw 9: False  # or any other generated value
+E   Explanation:
+E       This is the first line which was always and only run by failing test cases:
+E           D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\payload\test\test_framework_installer_structured.py:1267
+E       (and 2 more with settings.verbosity >= verbose)
+___________ test_union_holds_unowned_and_target_entries[.gitignore] ___________
+src\payload\test\test_framework_installer_structured.py:1313: in test_union_holds_unowned_and_target_entries
+    the_union_property()
+src\payload\test\test_framework_installer_structured.py:1307: in the_union_property
+    @hypothesis.given(data=st.data())
+           ^^^
+src\payload\test\test_framework_installer_structured.py:1311: in the_union_property
+    assert property_failures(engine=engine, oracle=oracle, case=case) == []
+E   assert ["[]: the uni...py 'tmp/\\n'"] == []
+E     
+E     Left contains 3 more items, first extra item: "[]: the union holds [], not [(('tmp/',), 'tmp/')]"
+E     Use -v to get more diff
+E   Failing test case: the_union_property(
+E       # The test always failed when commented parts were varied together.
+E       data=data(...),
+E   )
+E   Draw 1: []
+E   Draw 2: True  # or any other generated value
+E   Draw 3: ['tmp/']
+E   Draw 4: []
+E   Draw 5: 0  # or any other generated value
+E   Draw 6: ['tmp/']
+E   Draw 7: []
+E   Draw 8: False  # or any other generated value
+E   Explanation:
+E       This is the first line which was always and only run by failing test cases:
+E           D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\payload\test\test_framework_installer_structured.py:1117
+E       (and 4 more with settings.verbosity >= verbose)
+______________ test_union_keeps_project_text_in_place[CLAUDE.md] ______________
+src\payload\test\test_framework_installer_structured.py:1343: in test_union_keeps_project_text_in_place
+    assert union == example.union
+E   assert b"# Project E...l finished.\n" == b"# Project E...l finished.\n"
+E     
+E     At index 182 diff: b'F' != b'T'
+E     Use -v to get more diff
+_____________ test_union_keeps_project_text_in_place[.gitignore] ______________
+src\payload\test\test_framework_installer_structured.py:1343: in test_union_keeps_project_text_in_place
+    assert union == example.union
+E   AssertionError: assert b'# Python\n\.../*.template\n' == b'# Python\n_.../*.template\n'
+E     
+E     At index 9 diff: b'\n' != b'_'
+E     Use -v to get more diff
+___________ test_formatting_alone_is_no_change[.gitignore in CR LF] ___________
+src\payload\test\test_framework_installer_structured.py:1392: in test_formatting_alone_is_no_change
+    assert outcome.category is None
+E   AssertionError: assert 'merge' is None
+E    +  where 'merge' = StructuredOutcome(category='merge', content=b'# Python\n\n# Framework\ntmp/\ncredentials/*\n\n# Our build output\n\n!credentials/*.template\n').category
+___________ test_formatting_alone_is_no_change[CLAUDE.md in CR LF] ____________
+src\payload\test\test_framework_installer_structured.py:1392: in test_formatting_alone_is_no_change
+    assert outcome.category is None
+E   assert 'merge' is None
+E    +  where 'merge' = StructuredOutcome(category='merge', content=b"# Project Engineering Standards (Claude Code)\n\nThe project's own pream...-fail.md`).\n\n## Fleet conventions (all agents and the main session)\n- `continuous-work.md`: work until finished.\n").category
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_structured.py::test_union_holds_unowned_and_target_entries[CLAUDE.md]
+FAILED src/payload/test/test_framework_installer_structured.py::test_union_holds_unowned_and_target_entries[.gitignore]
+FAILED src/payload/test/test_framework_installer_structured.py::test_union_keeps_project_text_in_place[CLAUDE.md]
+FAILED src/payload/test/test_framework_installer_structured.py::test_union_keeps_project_text_in_place[.gitignore]
+FAILED src/payload/test/test_framework_installer_structured.py::test_formatting_alone_is_no_change[.gitignore in CR LF]
+FAILED src/payload/test/test_framework_installer_structured.py::test_formatting_alone_is_no_change[CLAUDE.md in CR LF]
+======================== 6 failed, 16 passed in 6.98s =========================
+exit=1
+--- restored; git status --porcelain -- src:

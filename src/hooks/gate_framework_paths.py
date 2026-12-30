@@ -121,7 +121,7 @@ def _reftable_branch(root: Path) -> Optional[str]:
     that is not UTF-8."""
     details = {DETAIL_PATH: str(root)}
     try:
-        status, output = lib._git_bytes(args=list(SYMBOLIC_REF_ARGS), cwd=root)
+        status, output = lib._git_bytes(args=list(SYMBOLIC_REF_ARGS), cwd=root)  # noqa: SLF001 — library helper
     except lib.GitCallError as error:
         raise UnreadableHeadError(message=f"git cannot tell the HEAD of {root}: {error}", details=details) from error
     if status == SYMBOLIC_REF_DETACHED:
@@ -138,7 +138,7 @@ def _reftable_branch(root: Path) -> Optional[str]:
 def branch_of(root: Path) -> Optional[str]:
     """The branch the HEAD of the worktree at `root` names; None for a detached HEAD. A reftable `HEAD` stub is
     asked of git in `root`. Raises UnreadableHeadError for a HEAD this gate cannot read."""
-    git_dir = lib._git_dir_noexec(project_dir=root)
+    git_dir = lib._git_dir_noexec(project_dir=root)  # noqa: SLF001 — library helper
     if git_dir is None:
         raise UnreadableHeadError(message=f"{root} names no git dir", details={DETAIL_PATH: str(root)})
     head_file = git_dir / HEAD_FILENAME

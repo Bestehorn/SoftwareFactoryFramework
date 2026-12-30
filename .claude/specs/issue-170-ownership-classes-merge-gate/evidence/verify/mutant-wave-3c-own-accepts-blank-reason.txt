@@ -1,0 +1,50 @@
+# mutant W3-C (AC-5.4 "an empty <text>"; D9 `own` step 3 "empty or blank"): commands.py OwnCommand.checked_reason
+# refuses only an empty text, so a blank one reaches the lock
+# mutation: `if not reason.strip():` -> `if not reason:`
+# expected: red in test_framework_installer_commands.py::test_own_refusals (the blank text case)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..d487320 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -969,6 +969,6 @@ class OwnCommand(Command):
+     def checked_reason(self, *, path: str) -> str:
+         """`TEXT` when it is not empty or blank; such a text is refused (D9 `own` step 3)."""
+         reason: str = self.arguments.reason
+-        if not reason.strip():
++        if not reason:
+             raise RefusedError(message=MESSAGE_BLANK_REASON.format(path=path))
+         return reason
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_own_refusals src/payload/test/test_framework_installer_commands.py::test_own_records_project_and_reason
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_commands.py F.                 [100%]
+
+================================== FAILURES ===================================
+______________________________ test_own_refusals ______________________________
+src\payload\test\test_framework_installer_commands.py:2961: in test_own_refusals
+    assert failures == {}, f"own's refusals (AC-5.4): {failures}"
+E   AssertionError: own's refusals (AC-5.4): {'a blank text': ['exit 1, not 22', "exit 1\n--- stdout\n\n--- reasons\nreasons holds a blank reason for 'scripts/tool.py'\n"]}
+E   assert {'a blank tex.../tool.py'\n"]} == {}
+E     
+E     Left contains 1 more item:
+E     {'a blank text': ['exit 1, not 22',
+E                       'exit 1\n'
+E                       '--- stdout\n'
+E                       '\n'
+E                       '--- reasons\n'
+E                       "reasons holds a blank reason for 'scripts/tool.py'\n"]}
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:179 own '.claude/settings.json': the lock config/framework-lock.json records it in neither files nor framework_entries, so it is no framework file to own
+ERROR    framework_installer:cli.py:179 the path to own '../outside.md' is refused: it has the component '..'
+ERROR    framework_installer:cli.py:179 own 'scripts/tool.py': the reason is empty or blank; the lock records a reason for each project path
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_own_refusals
+======================== 1 failed, 1 passed in 21.63s =========================
+exit=1
+--- restored; git status --porcelain -- src:

@@ -2755,8 +2755,9 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     replaces it, so a hand edit would not survive. The worktree that CONTAINS the target decides,
     and the refusal names the path and both routes — an overlay recorded in the lock, which `apply`
     applies on an update branch, or `python scripts/framework_install.py own <path> --reason <text>`,
-    which makes the file the project's own. Reads only the file system and fails open on a lock or
-    HEAD it cannot read, so a project without a lock never sees it refuse. The registration's
+    which makes the file the project's own. Reads the file system, asks git only for a reftable
+    HEAD, and fails open on a lock or HEAD it cannot read, so a project without a lock never sees
+    it refuse. The registration's
     PreToolUse matcher therefore also names the write tools (derived — re-paste it).
   - `gate_stop_failure.py` — `stop-failure-recorder` (StopFailure): writes
     `runs/<run-id>/stop_failure.json` (the last 20 failures: error class, details, time) and,

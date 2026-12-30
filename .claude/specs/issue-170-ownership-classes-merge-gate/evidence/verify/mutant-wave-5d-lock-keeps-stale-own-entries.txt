@@ -1,0 +1,47 @@
+# mutant W5-D (AC-4.3 "the lock that apply writes SHALL record ... the target release's framework entries as the
+# framework's own"): commands.py UpdatePlan.carried_entries records the replaced lock's own entries where it has any
+# mutation: `{path: judged.identities for ...}` -> `{path: tuple(self.lock.framework_entries.get(path, judged.identities)) for ...}`
+# expected: red in test_framework_installer_commands.py::test_apply_unions_structured_files (the own entries in the new lock)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..066ed1f 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -389,7 +389,11 @@ class UpdatePlan:
+ 
+     def carried_entries(self) -> Dict[str, Tuple[Identity, ...]]:
+         """The target's identities of each judged structured path the target carries (D10 `framework_entries`)."""
+-        return {path: judged.identities for path, judged in self.judged.items() if judged.source is not None}
++        return {
++            path: tuple(self.lock.framework_entries.get(path, judged.identities))
++            for path, judged in self.judged.items()
++            if judged.source is not None
++        }
+ 
+     def owned_entries(self) -> Dict[str, Tuple[Identity, ...]]:
+         """The unchanged `framework_entries` record of each structured path the replaced lock records `project`."""
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_unions_structured_files
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_____________________ test_apply_unions_structured_files ______________________
+src\payload\test\test_framework_installer_commands.py:4398: in test_apply_unions_structured_files
+    assert failures == dict.fromkeys(failures, []), f"apply does not union the structured files (AC-4.1): {failures}"
+E   AssertionError: apply does not union the structured files (AC-4.1): {'unions': ["config/framework-lock.json holds {'classes': {'.claude/hooks/hooks.py': 'managed', '.claude/hooks/lib/util.py': 'managed', '.claude/rules/added.md': 'seeded', '.claude/rules/house rules.md': 'seeded', '.claude/settings.json': 'structured', '.githooks/pre-commit': 'managed', '.gitignore': 'structured', '.kiro/agents/added.json': 'tolerant', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'managed', 'CLAUDE.md': 'structured', 'scripts/github_tool.py': 'managed', 'scripts/tool.py': 'merged'}, 'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/added.md': 'clients/claude/rules/added.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/added.json': 'clients/kiro/agents/added.json', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'framework_entries': {'.claude/settings.json': [['hooks', 'PreToolUse'], ['permissions', 'allow', 'Bash(git status:*)'], ['permissions', 'deny', 'Bash(git push --force:*)']], '.gitignore': [['__pycache__/'], ['tmp/']], 'CLAUDE.md': [['## Always'], ['## Fleet conventions (all agents and the main session)']]}, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.03.5'}, not {'format': 1, 'release_tag': 'v2000.01.03.5', 'groups': ['github'], 'files': {'scripts/tool.py': 'src/payload/scripts/tool.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.claude/rules/added.md': 'clients/claude/rules/added.md', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/agents/added.json': 'clients/kiro/agents/added.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py'}, 'left_to_merge': [], 'classes': {'scripts/tool.py': 'merged', '.githooks/pre-commit': 'managed', '.claude/hooks/hooks.py': 'managed', '.claude/hooks/lib/util.py': 'managed', '.claude/rules/house rules.md': 'seeded', '.claude/rules/added.md': 'seeded', '.kiro/agents/agent.json': 'tolerant', '.kiro/agents/added.json': 'tolerant', '.kiro/docs/guide.md': 'managed', 'scripts/github_tool.py': 'managed', '.claude/settings.json': 'structured', 'CLAUDE.md': 'structured', '.gitignore': 'structured'}, 'framework_entries': {'.claude/settings.json': [['hooks', 'PreToolUse'], ['hooks', 'Stop'], ['permissions', 'allow', 'Bash(git diff:*)'], ['permissions', 'allow', 'Bash(git status:*)']], 'CLAUDE.md': [['## Always'], ['## Delivery']], '.gitignore': [['__pycache__/'], ['reports/']]}}"], 'dropped': []}
+E   assert {'unions': ["...'dropped': []} == {'unions': [], 'dropped': []}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'unions': ["config/framework-lock.json holds {'classes': {'.claude/hooks/hooks.py': 'managed', '.claude/hooks/lib/uti...sh(git status:*)']], 'CLAUDE.md': [['## Always'], ['## Delivery']], '.gitignore': [['__pycache__/'], ['reports/']]}}"]} != {'unions': []}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_unions_structured_files
+============================= 1 failed in 20.13s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

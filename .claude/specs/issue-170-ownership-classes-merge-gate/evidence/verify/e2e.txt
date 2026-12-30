@@ -1,0 +1,17 @@
+# verifier, last step: the e2e directory on the restored tree (head a8f6016), python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
+a8f6016d4baed5a6b9efbd6e9ebddfd153cb21c7
+git status --porcelain -- src (empty = no mutation):
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 14 items
+
+test\e2e_installer\e2e_installer.py ........                             [ 57%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 14 passed in 172.94s (0:02:52) ========================
+exit=0
+E2E-DONE

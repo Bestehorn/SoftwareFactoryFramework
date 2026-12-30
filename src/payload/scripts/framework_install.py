@@ -17,8 +17,9 @@ USAGE (from the project root)
       on a framework-update-* branch with a clean working tree, writes the plan's files and the lock, and prints
       conflict, a TAB and the path for each merge path it leaves as it was; commits nothing
   python scripts/framework_install.py verify [--offline] [--source SOURCE]
-      checks every framework file the lock records against its digest; without --offline it also checks the lock
-      against its release, read from the bare cache in the clone's git common directory
+      checks each framework file the lock records against its digest, but no merged, seeded or project file; without
+      --offline it also checks the lock against its release, read from the bare cache in the clone's git common
+      directory, every recorded file but the project's own
   python scripts/framework_install.py status
       prints the installed release tag and every install path the lock records
   python scripts/framework_install.py own PATH --reason TEXT
@@ -28,8 +29,8 @@ USAGE (from the project root)
   never prints or logs it.
 
 Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install, plan,
-apply, their no-lock and bad-tag cases included; own, for no lock, a PATH the lock does not record, an empty or blank
-TEXT).
+apply, their no-lock and bad-tag cases included; own, for no lock, a PATH the path rule refuses or the lock does not
+record, an empty or blank TEXT).
 Results go to standard output, reasons to standard error.
 """
 

@@ -1,0 +1,101 @@
+# mutant W1-D (AC-4.1, project settings entries kept): structured.py SettingsEntriesFormat.merged drops every copy
+# entry the target does not carry, whatever `own` holds
+# mutation: `dropped = own - {target ids}` -> `dropped = {copy ids} - {target ids}`
+# expected: red in test_framework_installer_structured.py (settings cases: project hook group, tailored permissions, ...)
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..f0a3fc6 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -269,7 +269,9 @@ class SettingsEntriesFormat(EntryFormat[SettingsDocument]):
+ 
+     def merged(self, *, copy: SettingsDocument, own: FrozenSet[Identity], target: SettingsDocument) -> SettingsDocument:
+         target_entries = self.entries(document=target)
+-        dropped = own - {entry.identity for entry in target_entries}
++        dropped = frozenset({entry.identity for entry in self.entries(document=copy)}) - {
++            entry.identity for entry in target_entries
++        }
+         union = {
+             member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+         }
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_structured.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 22 items
+
+src\payload\test\test_framework_installer_structured.py F.....F..F...... [ 72%]
+.....F                                                                   [100%]
+
+================================== FAILURES ===================================
+_____ test_union_holds_unowned_and_target_entries[.claude/settings.json] ______
+src\payload\test\test_framework_installer_structured.py:1313: in test_union_holds_unowned_and_target_entries
+    the_union_property()
+src\payload\test\test_framework_installer_structured.py:1307: in the_union_property
+    @hypothesis.given(data=st.data())
+           ^^^
+src\payload\test\test_framework_installer_structured.py:1311: in the_union_property
+    assert property_failures(engine=engine, oracle=oracle, case=case) == []
+E   assert ["['hooks', '...n  }\\n}\\n'"] == []
+E     
+E     Left contains 3 more items, first extra item: '[\'hooks\', \'PreToolUse\']: the union holds [], not [((\'hooks\', \'PreToolUse\'), {\'matcher\': \'Bash\', \'hooks\'...]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')", \'pre-tool-use\'], \'timeout\': 30}]})]'
+E     Use -v to get more diff
+E   Failing test case: the_union_property(
+E       data=data(...),
+E   )
+E   Draw 1: []
+E   Draw 2: []
+E   Draw 3: True
+E   Draw 4: []
+E   Draw 5: []
+E   Draw 6: ['PreToolUse']
+E   Draw 7: [(('hooks', 'PreToolUse'),
+E     {'matcher': 'Bash',
+E      'hooks': [{'type': 'command',
+E        'command': 'python',
+E        'args': ['-I',
+E         '-X',
+E         'utf8',
+E         '-c',
+E         "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E         'pre-tool-use'],
+E        'timeout': 30}]})]
+E   Draw 8: False
+E   Draw 9: False
+E   Draw 10: False
+E   Draw 11: False
+E   Draw 12: ['hooks']
+E   Draw 13: 2
+E   Draw 14: False
+E   Draw 15: False
+E   Draw 16: []
+________ test_union_keeps_project_text_in_place[.claude/settings.json] ________
+src\payload\test\test_framework_installer_structured.py:1343: in test_union_keeps_project_text_in_place
+    assert union == example.union
+E   assert b'{\n  "$sche...  ]\n  }\n}\n' == b'{\n  "$sche...  ]\n  }\n}\n'
+E     
+E     At index 231 diff: b'p' != b'n'
+E     Use -v to get more diff
+_______________________ test_project_hook_group_is_kept _______________________
+src\payload\test\test_framework_installer_structured.py:1361: in test_project_hook_group_is_kept
+    assert union == expected
+E   assert b'{\n  "permi...  ]\n  }\n}\n' == b'{\n  "permi...  ]\n  }\n}\n'
+E     
+E     At index 211 diff: b'B' != b'W'
+E     Use -v to get more diff
+_____________________ test_tailored_permissions_are_kept ______________________
+src\payload\test\test_framework_installer_structured.py:1426: in test_tailored_permissions_are_kept
+    assert union == expected
+E   assert b'{\n  "$sche...  ]\n  }\n}\n' == b'{\n  "$sche...  ]\n  }\n}\n'
+E     
+E     At index 171 diff: b'r' != b'n'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_structured.py::test_union_holds_unowned_and_target_entries[.claude/settings.json]
+FAILED src/payload/test/test_framework_installer_structured.py::test_union_keeps_project_text_in_place[.claude/settings.json]
+FAILED src/payload/test/test_framework_installer_structured.py::test_project_hook_group_is_kept
+FAILED src/payload/test/test_framework_installer_structured.py::test_tailored_permissions_are_kept
+======================== 4 failed, 18 passed in 8.76s =========================
+exit=1
+--- restored; git status --porcelain -- src:

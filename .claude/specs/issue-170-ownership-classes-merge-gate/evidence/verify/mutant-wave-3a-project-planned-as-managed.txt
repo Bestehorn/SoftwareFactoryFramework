@@ -1,0 +1,358 @@
+# mutant W3-A (AC-5.2 "no verb SHALL write or delete a project file, and plan SHALL name no project file"):
+# planning.py RULES gives the class project the managed rule
+# mutation: `CLASS_PROJECT: ProjectRule(),` -> `CLASS_PROJECT: ManagedRule(),`
+# expected: red in test_framework_installer_planning.py::test_category_table_per_class (project cases) and
+#           test_framework_installer_commands.py::test_apply_skips_seeded_and_project_files
+diff --git a/src/payload/scripts/framework_installer/planning.py b/src/payload/scripts/framework_installer/planning.py
+index 542c1bb..59457a8 100644
+--- a/src/payload/scripts/framework_installer/planning.py
++++ b/src/payload/scripts/framework_installer/planning.py
+@@ -260,7 +260,7 @@ RULES: Mapping[str, ClassRule] = MappingProxyType(
+         CLASS_MERGED: MergedRule(),
+         CLASS_TOLERANT: TolerantRule(),
+         CLASS_SEEDED: SeededRule(),
+-        CLASS_PROJECT: ProjectRule(),
++        CLASS_PROJECT: ManagedRule(),
+     }
+ )
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_planning.py::test_category_table_per_class src/payload/test/test_framework_installer_commands.py::test_apply_skips_seeded_and_project_files -k project
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 315 items / 265 deselected / 50 selected
+
+src\payload\test\test_framework_installer_planning.py FFFF.F.FFFFFFFFFFF [ 36%]
+FFFFFFFFFFFFFFFFFF.............                                          [ 98%]
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____ test_category_table_per_class[locked-file_project_same_target-absent] ____
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-absent
+E   assert [('remove', '.../classed.md')] == []
+E     
+E     Left contains one more item: ('remove', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-absent_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-absent_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-absent_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-absent_in-backups
+E   assert [('remove', '.../classed.md')] == []
+E     
+E     Left contains one more item: ('remove', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-absent_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-absent_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-equal_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-equal_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-equal_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-equal_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+____ test_category_table_per_class[locked-file_project_same_target-other] _____
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-other
+E   assert [('replace', .../classed.md')] == []
+E     
+E     Left contains one more item: ('replace', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-other_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-other_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-other_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-other_in-backups
+E   assert [('replace', .../classed.md')] == []
+E     
+E     Left contains one more item: ('replace', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_same_target-other_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_same_target-other_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+__ test_category_table_per_class[locked-file_project_differs_target-absent] ___
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-absent
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-absent_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-absent_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-absent_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-absent_in-backups
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-absent_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-absent_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+___ test_category_table_per_class[locked-file_project_differs_target-equal] ___
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-equal
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-equal_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-equal_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-equal_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-equal_in-backups
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-equal_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-equal_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+___ test_category_table_per_class[locked-file_project_differs_target-other] ___
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-other
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-other_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-other_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-other_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-other_in-backups
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_differs_target-other_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_differs_target-other_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+__ test_category_table_per_class[locked-file_project_missing_target-absent] ___
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-absent
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-absent_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-absent_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-absent_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-absent_in-backups
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-absent_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-absent_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+___ test_category_table_per_class[locked-file_project_missing_target-equal] ___
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-equal
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-equal_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-equal_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-equal_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-equal_in-backups
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-equal_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-equal_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+___ test_category_table_per_class[locked-file_project_missing_target-other] ___
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-other
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-other_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-other_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-other_in-backups] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-other_in-backups
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+_ test_category_table_per_class[locked-file_project_missing_target-other_in-backups_in-unapplied] _
+src\payload\test\test_framework_installer_planning.py:989: in test_category_table_per_class
+    assert named == expected_entries(case=case), f"D5 names {expected_word(case=case)!r} for {case.case_id()}"
+E   AssertionError: D5 names 'unnamed (AC-4.6)' for locked-file_project_missing_target-other_in-backups_in-unapplied
+E   assert [('changed si.../classed.md')] == []
+E     
+E     Left contains one more item: ('changed since install', '.claude/rules/classed.md')
+E     Use -v to get more diff
+__________________ test_apply_skips_seeded_and_project_files __________________
+src\payload\test\test_framework_installer_commands.py:3137: in test_apply_skips_seeded_and_project_files
+    assert run.planned.lines() == expected, (
+E   AssertionError: plan does not print ['replace\t.claude/hooks/hooks.py', 'replace\tscripts/tool.py'] (AC-5.1, AC-5.2): exit 0
+E     --- stdout
+E     replace	.claude/hooks/hooks.py
+E     replace	scripts/tool.py
+E     remove	.claude/hooks/lib/util.py
+E     changed since install	.kiro/docs/guide.md
+E     
+E     --- reasons
+E     
+E   assert ['replace\t.c...ocs/guide.md'] == ['replace\t.c...ipts/tool.py']
+E     
+E     Left contains 2 more items, first extra item: 'remove\t.claude/hooks/lib/util.py'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-absent]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-absent_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-absent_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-absent_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-equal_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-equal_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-other]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-other_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-other_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_same_target-other_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-absent]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-absent_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-absent_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-absent_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-equal]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-equal_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-equal_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-equal_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-other]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-other_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-other_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_differs_target-other_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-absent]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-absent_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-absent_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-absent_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-equal]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-equal_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-equal_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-equal_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-other]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-other_in-unapplied]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-other_in-backups]
+FAILED src/payload/test/test_framework_installer_planning.py::test_category_table_per_class[locked-file_project_missing_target-other_in-backups_in-unapplied]
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_skips_seeded_and_project_files
+=============== 35 failed, 15 passed, 265 deselected in 18.00s ================
+exit=1
+--- restored; git status --porcelain -- src:

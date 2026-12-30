@@ -1,0 +1,43 @@
+# mutant W5-C (AC-4.1 "apply SHALL remove an entry ... when the lock records it as the framework's own and the target
+# release does not carry it"): commands.py ApplyCommand.merged_writes unions with no own entries
+# mutation: `own=update.lock.framework_entries.get(path, ()),` -> `own=(),`
+# expected: red in test_framework_installer_commands.py::test_apply_unions_structured_files (the dropped-entry case)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..491e95e 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -873,7 +873,7 @@ class ApplyCommand(UpdateCommand):
+                 data=union(
+                     path=path,
+                     copy=update.judged[path].copy,
+-                    own=update.lock.framework_entries.get(path, ()),
++                    own=(),
+                     target=update.judged[path].source,
+                 ),
+                 executable=False,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_unions_structured_files
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_____________________ test_apply_unions_structured_files ______________________
+src\payload\test\test_framework_installer_commands.py:4398: in test_apply_unions_structured_files
+    assert failures == dict.fromkeys(failures, []), f"apply does not union the structured files (AC-4.1): {failures}"
+E   AssertionError: apply does not union the structured files (AC-4.1): {'unions': ['the merge path .claude/settings.json holds b\'{\\n  "permissions": {\\n    "allow": [\\n      "Bash(git status:*)",\\n      "Bash(npm test:*)",\\n      "Bash(git diff:*)"\\n    ],\\n    "deny": [\\n      "Bash(git push --force:*)"\\n    ],\\n    "defaultMode": "acceptEdits"\\n  },\\n  "hooks": {\\n    "PreToolUse": [\\n      {\\n        "matcher": "Bash",\\n        "hooks": [\\n          {\\n            "type": "command",\\n            "command": "python .claude/hooks/hooks.py"\\n          }\\n        ]\\n      }\\n    ],\\n    "Stop": [\\n      {\\n        "hooks": [\\n          {\\n            "type": "command",\\n            "command": "python .claude/hooks/hooks.py stop"\\n          }\\n        ]\\n      }\\n    ]\\n  },\\n  "env": {\\n    "PROJECT_NAME": "fixture"\\n  }\\n}\\n\', not b\'{\\n  "permissions": {\\n    "allow": [\\n      "Bash(git status:*)",\\n      "Bash(npm test:*)",\\n      "Bash(git diff:*)"\\n    ],\\n    "deny": [],\\n    "defaultMode": "acceptEdits"\\n  },\\n  "hooks": {\\n    "PreToolUse": [\\n      {\\n        "matcher": "Bash",\\n        "hooks": [\\n          {\\n            "type": "command",\\n            "command": "python .claude/hooks/hooks.py"\\n          }\\n        ]\\n      }\\n    ],\\n    "Stop": [\\n      {\\n        "hooks": [\\n          {\\n            "type": "command",\\n            "command": "python .claude/hooks/hooks.py stop"\\n          }\\n        ]\\n      }\\n    ]\\n  },\\n  "env": {\\n    "PROJECT_NAME": "fixture"\\n  }\\n}\\n\'', 'the merge path CLAUDE.md holds b"# The project\\n\\nA preamble the project wrote.\\n\\n## Always\\n- Run the affected tests.\\n\\n## This project\\n- The project\'s own section.\\n\\n## Fleet conventions (all agents and the main session)\\n- Work until the work is finished.\\n\\n## Delivery\\n- Push once.\\n", not b"# The project\\n\\nA preamble the project wrote.\\n\\n## Always\\n- Run the affected tests.\\n\\n## This project\\n- The project\'s own section.\\n\\n## Delivery\\n- Push once.\\n"', "the merge path .gitignore holds b'# Python\\n__pycache__/\\ntmp/\\nlocal/\\n\\nreports/\\n', not b'# Python\\n__pycache__/\\nlocal/\\n\\nreports/\\n'"], 'dropped': ['the merge path .claude/settings.json holds b\'{\\n  "permissions": {\\n    "allow": [\\n      "Bash(git status:*)",\\n      "Bash(npm test:*)"\\n    ],\\n    "deny": [\\n      "Bash(git push --force:*)"\\n    ],\\n    "defaultMode": "acceptEdits"\\n  },\\n  "hooks": {\\n    "PreToolUse": [\\n      {\\n        "matcher": "Bash",\\n        "hooks": [\\n          {\\n            "type": "command",\\n            "command": "python .claude/hooks/hooks.py"\\n          }\\n        ]\\n      }\\n    ]\\n  },\\n  "env": {\\n    "PROJECT_NAME": "fixture"\\n  }\\n}\\n\', not b\'{\\n  "permissions": {\\n    "allow": [\\n      "Bash(npm test:*)"\\n    ],\\n    "deny": [],\\n    "defaultMode": "acceptEdits"\\n  },\\n  "hooks": {\\n    "PreToolUse": []\\n  },\\n  "env": {\\n    "PROJECT_NAME": "fixture"\\n  }\\n}\\n\'', 'the merge path CLAUDE.md holds b"# The project\\n\\nA preamble the project wrote.\\n\\n## Always\\n- Run the affected tests.\\n\\n## This project\\n- The project\'s own section.\\n\\n## Fleet conventions (all agents and the main session)\\n- Work until the work is finished.\\n", not b"# The project\\n\\nA preamble the project wrote.\\n\\n## This project\\n- The project\'s own section.\\n\\n"', "the merge path .gitignore holds b'# Python\\n__pycache__/\\ntmp/\\nlocal/\\n', not b'# Python\\nlocal/\\n'"]}
+E   assert {'unions': ['...nlocal/\\n'"]} == {'unions': [], 'dropped': []}
+E     
+E     Differing items:
+E     {'dropped': ['the merge path .claude/settings.json holds b\'{\\n  "permissions": {\\n    "allow": [\\n      "Bash(git ...\n\\n"', "the merge path .gitignore holds b'# Python\\n__pycache__/\\ntmp/\\nlocal/\\n', not b'# Python\\nlocal/\\n'"]} != {'dropped': []}
+E     {'unions': ['the merge path .claude/settings.json holds b\'{\\n  "permissions": {\\n    "allow": [\\n      "Bash(git s...'# Python\\n__pycache__/\\ntmp/\\nlocal/\\n\\nreports/\\n', not b'# Python\\n__pycache__/\\nlocal/\\n\\nreports/\\n'"]} != {'unions': []}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_unions_structured_files
+============================= 1 failed in 24.03s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

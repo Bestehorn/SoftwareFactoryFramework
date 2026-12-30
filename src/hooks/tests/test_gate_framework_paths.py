@@ -112,6 +112,8 @@ TARGET_BYTES = b"installed content\n"
 OWN_ROUTE = "own {path} --reason"
 OWN_COMMAND = "python scripts/framework_install.py own {path} --reason"
 UPDATE_BRANCH_PREFIX = "framework-update-"
+OVERLAY_ROUTE = "an overlay"
+APPLY_ROUTE = "`apply` applies it"
 JUDGED_MESSAGE = "framework-paths: the message judged_decision is given (set by the test)"
 
 # --- git --------------------------------------------------------------------------------------------------------------
@@ -427,6 +429,8 @@ def test_message_names_the_path_and_both_routes(
         OWN_COMMAND.format(path=install_path),
         UPDATE_BRANCH_PREFIX,
         LOCK_MODULE,
+        OVERLAY_ROUTE,
+        APPLY_ROUTE,
     )
     missing = [fragment for fragment in fragments if fragment not in decision.stderr]
     assert missing == [], f"the message names none of {missing}:\n{decision.stderr}"
