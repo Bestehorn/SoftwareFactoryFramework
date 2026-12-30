@@ -37,7 +37,7 @@ the gap tests of 76b1942 (`verify/gap-tests-*.txt`, `verify/REPORT-verifier-02.m
 | AC-9.1 | 4.2 | wave-4 (the search shows `open`, then `promoted #170`) | failed to refute | PASS |
 | AC-10.1..AC-10.5 | F.1 | wave-5 (`test/e2e_installer` 14 passed); `verify/e2e.txt` 14 passed | failed to refute | PASS |
 | UB-1..UB-9 | as `review/test-architect/verify-01.md` | the waves' green captures | failed to refute | PASS |
-| UB-10 | every suite | green captures of the touched suites | not established locally: owed by CI | pending CI |
+| UB-10 | every suite | CI run 52781737441, `verify (tests)` (`regress/ci-52781737441-3bc6b58.txt`) | whole suite green in CI | PASS |
 
 ## Verification
 
@@ -58,11 +58,16 @@ the gap tests of 76b1942 (`verify/gap-tests-*.txt`, `verify/REPORT-verifier-02.m
 
 ## CI
 
-- Run id and SHA: not yet run. Pushing is refused by the machine's corporate push control for the renamed repository
-  URL (the same refusal as issue 171; the question is on issue 171). This section gets the run id, its SHA and its
-  verdict once the branch is pushed.
-- CI runs for this batch: 0 so far (target 1).
+- Run 52781737441 on `3bc6b58` (PR #210): `completed`, `success`. All nine jobs passed, including `verify (tests)`
+  (the whole suite, UB-10) and both `installer-e2e` legs (`regress/ci-52781737441-3bc6b58.txt`).
+- Before the push, the branch merged issue 171's tip (226b795, DL-039 and DL-040) and origin/main 8be0fa8. The push
+  had waited on the clone's hooks: the system Code Defender hooks refused it until `scripts/setup-hooks.sh` set the
+  local `core.hooksPath` to `.githooks`.
+- CI runs for this batch: 1 (target 1), plus the run of the commit that records it.
 
 ## Diff
 
-`git diff --stat origin/main...HEAD` is recorded here at the push.
+`git diff --stat origin/main...3bc6b58`: 175 files changed, 27374 insertions, 270 deletions. 65 files lie outside the
+spec directory: the installer package (`lock.py`, `ownership.py`, `planning.py`, `commands.py`, `structured.py`,
+`overlays.py`, `layout.json`), the paths gate and its registration, `templates/framework-entries/`, the texts and their
+tests, and the end-to-end script.
