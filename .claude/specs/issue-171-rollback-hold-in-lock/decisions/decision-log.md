@@ -95,3 +95,11 @@
 **Alternatives considered:** Either side of the hunk wholesale (drops #171's AC-1.1 to AC-1.3 and AC-5.1 rows, or #182's AC-2.1, AC-2.3 and AC-3.1 rows); re-pointing `working_tree_holds` and `trunk_holds` at the root by hand (#182's `main` already gives both the root through `run_check(root=roots.framework)` and `Project(root=roots.framework)`).
 **Evidence:** `framework_update_check.working_tree_holds(root=clone.root)` beside `installed_tag(root=clone.root)`; `framework_update_issue.trunk_holds` through `Project.git`; affected tests "467 passed" and "235 passed"; a discarded probe from a configured target answered `held <tag>: rolled-back` from the root's lock and `available` with the lock in the target only ("2 passed").
 **Artifacts touched:** `src/payload/test/test_framework_update_check.py`
+
+## DL-013 — 2026-12-30T14:15:15Z — code-merge-reviewer — phase:PR
+
+**Decision:** `origin/main` (`cc6d09e`: #188, #177) is merged with `--no-ff` as `f2ae569`; the one hunk in `docs/forLLMConsumption.md` keeps #171's rewritten installer-engine bullet and then #177's new `install_mode.py` bullet; DL-012's probe becomes the committed test `test_the_hold_from_a_configured_target_is_read_from_the_framework_roots_lock` (`5eceb40`).
+**Driver:** PR #208 is pushed, so a merge, not a rebase; #177's side of the hunk carries the installer bullet unchanged from the merge base, so only #171 edited it and only #177 added the new bullet; the coordinator asked for the probe as a test.
+**Alternatives considered:** Either side wholesale (drops #171's rollback and `held_releases` text, or #177's install-mode entry).
+**Evidence:** `git diff HEAD` and `git diff MERGE_HEAD` of the map each show only the other side's change; the map is 22,431 bytes; with `main` mutated to `run_check(root=working)` the new test failed both cases ("2 failed"); `test_framework_update_check.py` "249 passed"; installer commands, git, lock, verifying "67 passed".
+**Artifacts touched:** `docs/forLLMConsumption.md`, `src/payload/test/test_framework_update_check.py`
