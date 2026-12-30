@@ -3347,3 +3347,48 @@ def test_the_check_from_a_target_whose_root_is_missing_exits_1(
     assert processes.started() == [], f"the refused check started {processes.started()}"
     assert changed_paths(before=before, after=snapshot(root=base)) == []
     assert not missing.exists()
+
+
+# --- Issue #171 AC-1.1 under issue #182 design D9: the hold from a configured target ---------------------------------
+#: (whether the framework root's lock holds the newest tag, else the target's lock alone does; the exit status, the
+#: line and the result record `main` answers from the configured target).
+ROOT_LOCK_CASES = (
+    pytest.param(True, EXIT_HELD, LINE_ROLLED_BACK_NEWER, ROLLED_BACK_NEWER, id="the-framework-roots-lock-holds-it"),
+    pytest.param(False, EXIT_AVAILABLE, LINE_AVAILABLE_NEWER, VALID_RECORD, id="only-the-targets-lock-holds-it"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("in_framework_root", "expected_code", "line", "expected_record"), argvalues=ROOT_LOCK_CASES
+)
+def test_the_hold_from_a_configured_target_is_read_from_the_framework_roots_lock(
+    in_framework_root: bool,
+    expected_code: int,
+    line: str,
+    expected_record: Dict[str, object],
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #171 AC-1.1 under issue #182 design D9: `main` started in a target whose root record names a framework
+    root reads the hold from the framework root's installer lock. A lock there holding the newest tag answers
+    `held <tag>: rolled-back (listed)`, exits 11 and records it in the root's shared git directory; a lock holding it
+    in the target alone is not read, and the call answers `available` as it does with no lock."""
+    check = load_check(names=(NAME_MAIN, NAME_WORKING_TREE_HOLDS))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.project(name=FRAMEWORK_ROOT_DIR_NAME)
+    target = repos.project(name=TARGET_DIR_NAME)
+    write_root_record(target=target, value=framework.as_posix())
+    holder = framework if in_framework_root else target
+    write_bytes(path=holder / LOCK_RELATIVE, data=lock_holding(member=[NEWER_TAG]))
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes:
+        code = call_main(check=check, root=target, argv=[], monkeypatch=monkeypatch)
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    assert code == expected_code, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=line.format(source=SOURCE_LISTED))
+    assert len(processes.listings()) == 1, processes.started()
+    assert read_json(path=repos.common(project=framework) / RESULT_FILENAME) == expected_record
+    target_result = repos.common(project=target) / RESULT_FILENAME
+    assert not target_result.exists(), f"the check wrote {target_result} in the target (#182 AC-2.3)"
