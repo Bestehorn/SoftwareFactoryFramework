@@ -47,3 +47,11 @@
 **Alternatives considered:** approve with B6 as a residual — rejected, a criterion whose oracle passes a wrong fake is untested.
 **Evidence:** review/review-latest.md; docs/findings-ledger.md rows of 2026-11-22, #168 and #173.
 **Artifacts touched:** review/review-latest.md
+
+## DL-007 — 2026-12-30T19:40:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Approve the design after iteration 03 (every lane READY, 0 A, 0 B); its five non-gating C/D items are applied by restatement in the same author pass that writes tasks.md.
+**Driver:** review/test-architect/iteration-03.md and review/best-practice/iteration-03.md READY; the other three lanes READY in iteration 02.
+**Alternatives considered:** a fourth review iteration for the C items — rejected, none is material and scope is frozen.
+**Evidence:** review/review-latest.md (iteration 03).
+**Artifacts touched:** review/review-latest.md
