@@ -23,6 +23,15 @@ UB-2 oracle, and its order is the schema order of design D2. Issue #100 adds its
 (its design D1, AC-1.2, UB-6), and issue #102 its ``batches_in_flight``, an integer of project scope at 2, after it
 (its design D1, AC-1.1, UB-6); a row that resolves every key first asserts each is in ``SCHEMA``.
 
+Issue #182 adds the framework-root rows (its AC-2.1, AC-3.1, AC-4.2 and UB-1; its design D1, D3, D7 and D8): a target
+initialised as its own git repository whose git directory holds the root record in the ``json.dumps`` form of that
+design's D1 (``write_root_record``), run in-process by ``run_main``, whose ``roots_calls`` wraps ``framework_roots``
+in a counting stand-in only after asserting that the accessor has it (``count_framework_roots``). The unreadable-record
+row (its AC-3.1, design D3) refuses ``Path.read_bytes`` of the record with a ``PermissionError``
+(``refusing_record_reads``): a record that is a directory reads as holding nothing (its design D1), so only a refused
+read reaches the resolver's ``OSError`` path. The ``.git``-file row (its UB-1, design D1) writes a ``.git`` file with no
+``gitdir:`` line into a directory that git never initialised.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
 
@@ -31,6 +40,7 @@ from __future__ import annotations
 import ast
 import builtins
 import contextlib
+import errno
 import importlib.util
 import itertools
 import json
@@ -286,6 +296,26 @@ GET_MERGE_DEVELOP_LINE = f'"{MODE_STEWARD}" ({DEVELOP_ORIGIN_PROJECT})'
 LINE_WROTE_PROJECT = f"wrote {PROJECT_FILE}"
 LINE_DELETED_DELIVERY = f"deleted {DELIVERY_FILE}"
 NO_OUTPUT = ""
+
+# --- The framework root (issue #182) --------------------------------------------------------------------------------
+#: The root record of issue #182's design D1, in a checkout's git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+TARGET_NAME = "target"
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
+#: `get delivery.merge` from a configured target: the root's value, its origin relative to the root (design D8).
+GET_MERGE_ROOT_LINE = f'"{MODE_STEWARD}" ({PROJECT_FILE})'
+#: The `strerror` of the `PermissionError` the stand-in for `Path.read_bytes` raises for the root record: the reason
+#: design D3's message carries.
+UNREADABLE_RECORD_REASON = "the root record is refused by the test's read stand-in"
+#: A directory whose `.git` is a file, and the contents of such a file that hold no `gitdir:` line (design D1): empty,
+#: other text, and the word without its colon. Such a directory has no git directory, so it is not configured.
+GIT_FILE_DIRECTORY_NAME = "git-file-without-gitdir"
+GIT_FILES_WITHOUT_GITDIR: Tuple[bytes, ...] = (b"", b"not a pointer to a git directory\n", b"gitdir ../other/.git\n")
+GIT_FILE_CASE_IDS: Tuple[str, ...] = ("empty", "other-text", "gitdir-without-colon")
 
 # --- The schema document ------------------------------------------------------------------------------------------
 FIELD_KEY = "key"
@@ -580,9 +610,36 @@ def run_cli(*, root: Path, args: Sequence[str]) -> subprocess.CompletedProcess[s
     )
 
 
-def run_main(*, accessor: ModuleType, root: Path, argv: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> object:
-    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code."""
+def count_framework_roots(
+    *, accessor: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]
+) -> None:
+    """Wrap `accessor.framework_roots` for the rest of the test in a counting stand-in that appends each call's keyword
+    arguments to `calls` and delegates to the real function (issue #182, AC-4.2). The accessor is asserted to have it
+    first, so an accessor without the resolver fails on that assertion and is never patched."""
+    assert hasattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=ATTRIBUTE_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def run_main(
+    *,
+    accessor: ModuleType,
+    root: Path,
+    argv: Sequence[str],
+    monkeypatch: pytest.MonkeyPatch,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
+) -> object:
+    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code. Given
+    `roots_calls`, `framework_roots` is first wrapped in the counting stand-in of `count_framework_roots`, which
+    appends each call to that list."""
     monkeypatch.chdir(root)
+    if roots_calls is not None:
+        count_framework_roots(accessor=accessor, monkeypatch=monkeypatch, calls=roots_calls)
     try:
         return accessor.main(argv=list(argv))
     except SystemExit as exit_request:
@@ -689,6 +746,31 @@ def push_branch(*, work: Path, branch: str, files: Mapping[str, bytes], message:
     git(cwd=work, args=["commit", "-q", "-m", message])
     git(cwd=work, args=["push", "-q", REMOTE_ORIGIN, branch])
     git(cwd=work, args=["fetch", "-q", REMOTE_ORIGIN])
+
+
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in `target`'s git directory, which `git init` made its common
+    directory, holding `value` in the `json.dumps` form of that design's D1, as its D2 has the tests write it: the
+    record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    write_bytes(path=record, data=json.dumps(obj={ROOT_MEMBER: value}).encode(TEXT_ENCODING))
+    return record
+
+
+def configured_target(*, base: Path, root_value: str) -> Tuple[Path, Path]:
+    """`base/target`, its own git repository whose root record names `root_value`: the target and the record."""
+    target = init_repository(path=base / TARGET_NAME, ignored=())
+    return target, write_root_record(target=target, value=root_value)
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its `path_texts`."""
+    return any(form in text for form in path_texts(path=path))
 
 
 # --- Seams ----------------------------------------------------------------------------------------------------------
@@ -2222,3 +2304,170 @@ def test_no_token_names_the_token_file(tmp_path: Path) -> None:
     with pytest.raises(accessor.SettingsError) as caught:
         accessor.gitlab_token(root=root)
     assert TOKEN_FILE in str(caught.value), str(caught.value)
+
+
+# --- Issue #182: the framework root ---------------------------------------------------------------------------------
+
+
+def test_get_from_a_configured_target_reads_the_framework_roots_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 AC-2.1, AC-4.2 (design D3, D7, D8): from a target whose root record names a usable framework root,
+    `get` reads the root's `config/framework.json`, names its origin relative to the root, writes nothing in the
+    target, and `main` calls `framework_roots` once."""
+    accessor = load_accessor()
+    framework = tmp_path / FRAMEWORK_ROOT_NAME
+    write_json(path=framework / PROJECT_FILE, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    target, _ = configured_target(base=tmp_path, root_value=framework.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out.splitlines()
+    assert printed == [GET_MERGE_ROOT_LINE], f"get from the configured target printed {printed}, not the root's value"
+    assert code == EXIT_OK
+    assert snapshot(root=target) == before
+    roots_calls: List[Dict[str, Any]] = []
+    code = run_main(
+        accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch, roots_calls=roots_calls
+    )
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_MERGE_ROOT_LINE]
+
+
+def test_get_from_a_target_whose_root_is_missing_is_a_settings_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes `get` exit 1, print no value,
+    write nothing, and log a message that names the record and that directory."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    missing = tmp_path / MISSING_ROOT_NAME
+    target, record = configured_target(base=tmp_path, root_value=missing.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out
+    assert code == EXIT_SETTINGS_ERROR, f"get from a target whose root is missing exited {code} printing {printed!r}"
+    assert printed == NO_OUTPUT
+    assert names_path(text=caplog.text, path=record), f"the record {record} is not named: {caplog.text}"
+    assert names_path(text=caplog.text, path=missing), f"the directory {missing} is not named: {caplog.text}"
+    assert snapshot(root=target) == before
+    assert not missing.exists()
+
+
+def test_get_from_a_checkout_without_a_root_record_names_todays_origins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 UB-1 (design D3, D8): a checkout whose git directory holds no root record reads its own
+    `config/framework.json`, and `get` names each origin as today."""
+    accessor = load_accessor()
+    target = init_repository(path=tmp_path / TARGET_NAME, ignored=())
+    write_json(path=target / PROJECT_FILE, document=nested(pairs={KEY_BATCH_SIZE: BATCH_SIZE_VALUE}))
+    assert not (target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME).exists()
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_BATCH_SIZE], monkeypatch=monkeypatch)
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_BATCH_SIZE_LINE]
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_MERGE_DEFAULT_LINE]
+
+
+@pytest.mark.parametrize(argnames="pointer", argvalues=GIT_FILES_WITHOUT_GITDIR, ids=GIT_FILE_CASE_IDS)
+def test_a_git_file_without_a_gitdir_line_is_not_configured(
+    pointer: bytes,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 UB-1 (design D1, D3): a directory whose `.git` is a file without a `gitdir:` line has no git
+    directory, so it is not configured: `framework_roots` raises nothing and answers the default for both roots and no
+    record, and `get` there reads the directory's own `config/framework.json` and names its origin as today."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    start = tmp_path / GIT_FILE_DIRECTORY_NAME
+    write_bytes(path=start / GIT_DIR_NAME, data=pointer)
+    write_json(path=start / PROJECT_FILE, document=nested(pairs={KEY_BATCH_SIZE: BATCH_SIZE_VALUE}))
+    try:
+        roots = accessor.framework_roots(start=start, default=start)
+    except accessor.SettingsError as error:
+        raise AssertionError(
+            f"a .git file holding {pointer!r} made framework_roots raise {type(error).__name__}: {error}"
+        ) from error
+    expected = accessor.FrameworkRoots(framework=start, target=start, record=None)
+    assert roots == expected, f"a .git file holding {pointer!r} resolved to {roots!r}, not {expected!r}"
+    before = snapshot(root=start)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=start, argv=[CMD_GET, KEY_BATCH_SIZE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out.splitlines()
+    assert code == EXIT_OK, f"get beside a .git file holding {pointer!r} exited {code}: {printed} {caplog.text}"
+    assert printed == [GET_BATCH_SIZE_LINE]
+    assert snapshot(root=start) == before
+    assert (start / GIT_DIR_NAME).read_bytes() == pointer
+
+
+def refusing_record_reads(*, monkeypatch: pytest.MonkeyPatch, record: Path) -> List[Path]:
+    """Replace `Path.read_bytes` for the rest of the test with a stand-in that raises a `PermissionError` naming the
+    path it was given, with `UNREADABLE_RECORD_REASON` as its `strerror`, for `record`, and delegates every other read
+    to the real one: the list of the reads it refused, appended to as they happen."""
+    refused: List[Path] = []
+    original_read_bytes: Callable[..., bytes] = Path.read_bytes
+    refused_target = record.resolve()
+
+    def refusing_read_bytes(self: Path) -> bytes:
+        if self.resolve() == refused_target:
+            refused.append(self)
+            raise PermissionError(errno.EACCES, UNREADABLE_RECORD_REASON, str(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(target=Path, name=ATTRIBUTE_READ_BYTES, value=refusing_read_bytes)
+    return refused
+
+
+def test_an_unreadable_root_record_is_a_framework_root_error_naming_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3): a root record that exists but whose read raises an `OSError` makes
+    `framework_roots` raise a `FrameworkRootError`, never the `OSError` itself, whose message and details name the
+    record and the `OSError`'s text; `get` from that target exits 1, prints no value, writes nothing, and logs that
+    message. The record names a usable root, so the refused read is the only thing wrong."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    framework = tmp_path / FRAMEWORK_ROOT_NAME
+    write_json(path=framework / PROJECT_FILE, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    target, record = configured_target(base=tmp_path, root_value=framework.as_posix())
+    readable = accessor.framework_roots(start=target, default=target)
+    assert readable.framework == framework, f"the readable record resolved to {readable}, not {framework}"
+    before_target = snapshot(root=target)
+    before_framework = snapshot(root=framework)
+    refused = refusing_record_reads(monkeypatch=monkeypatch, record=record)
+    with pytest.raises((accessor.FrameworkRootError, OSError)) as caught:
+        accessor.framework_roots(start=target, default=target)
+    raised: Any = caught.value
+    assert refused, f"framework_roots never read the record {record}"
+    assert isinstance(raised, accessor.FrameworkRootError), (
+        f"an unreadable root record raised {type(raised).__name__} ({raised}), not FrameworkRootError"
+    )
+    assert not isinstance(raised, OSError), f"the refusal is an OSError passing through: {type(raised).__mro__}"
+    message = str(raised)
+    assert names_path(text=message, path=record), f"the record {record} is not named: {message}"
+    assert UNREADABLE_RECORD_REASON in message, f"the OSError's text is not named: {message}"
+    assert any(names_path(text=detail, path=record) for detail in raised.details), f"details: {raised.details}"
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out
+    assert code == EXIT_SETTINGS_ERROR, f"get from a target whose record cannot be read exited {code}: {printed!r}"
+    assert printed == NO_OUTPUT
+    assert names_path(text=caplog.text, path=record), f"the record {record} is not logged: {caplog.text}"
+    assert UNREADABLE_RECORD_REASON in caplog.text, f"the OSError's text is not logged: {caplog.text}"
+    assert TRACEBACK_MARK not in caplog.text
+    assert snapshot(root=target) == before_target
+    assert snapshot(root=framework) == before_framework

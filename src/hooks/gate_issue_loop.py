@@ -9,6 +9,10 @@ state file never existed (inert for 189 sessions); the gate condition was WORKAB
 /work-issue sets to `no`; `stop_hook_active` let it block once per chain; silence on allow hid inertness;
 the brake armed on one magic Status token; a seeded ordinary session was told to finish "issue none"; the cap
 was a duty cycle and the handshake could spend it.
+
+The delivery settings, the wrapper and its interpreter, the contract, the release marker and the live runs are read
+under `Context.framework_root`; every git call and the wrapper's working directory are the project directory (issue
+#182, design D5).
 """
 
 from __future__ import annotations
@@ -143,7 +147,7 @@ def _freshness_message(ctx: lib.Context, run_dir: Path, stale: lib.FrameworkStal
             stale=stale,
             verdict=verdict,
             host=ctx.host,
-            wrapper=lib.wrapper_text(project_dir=ctx.project_dir),
+            wrapper=lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
         ),
         "",
     ]
@@ -171,10 +175,12 @@ def _first_number(value: str) -> str:
 
 def _wrapper_verdict(ctx: lib.Context, verb: str, calls: List[List[str]]) -> Tuple[Optional[bool], str]:
     """Run `<wrapper> <verb> <args>` once per call: (True, "") when every call exits 0, (False, what they printed)
-    when one exits 4, (None, detail) when there is no verdict — no wrapper, an error, a timeout."""
+    when one exits 4, (None, detail) when there is no verdict — no wrapper, an error, a timeout. The wrapper and its
+    interpreter come from the framework root; the wrapper runs in the project directory (issue #182, design D5)."""
     project = ctx.project_dir
-    wrapper = lib.project_wrapper(project)
-    interpreter = lib.python_interpreter(project)
+    root = ctx.framework_root
+    wrapper = lib.project_wrapper(project_dir=root)
+    interpreter = lib.python_interpreter(project_dir=root)
     if wrapper is None or not interpreter:
         return None, f"no git wrapper under scripts/ to run {verb}"
     refused: List[str] = []
@@ -446,7 +452,12 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             f"run={sid[:8]} {recorded} refused: {said.splitlines()[0][:160] if said else ''}",
             "hand-off refused",
             _handoff_message(
-                state, issue, ctx.field(state, "PR"), said, lib.wrapper_text(project_dir=ctx.project_dir), recorded
+                state,
+                issue,
+                ctx.field(state, "PR"),
+                said,
+                lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
+                recorded,
             ),
         )
 
@@ -471,7 +482,13 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         return block_or_stand_down(
             f"run={sid[:8]} {recorded} refused: queued PRs {numbers} not all landed",
             "queued PRs not landed",
-            _landed_message(state, recorded, numbers, said, lib.wrapper_text(project_dir=ctx.project_dir)),
+            _landed_message(
+                state,
+                recorded,
+                numbers,
+                said,
+                lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
+            ),
         )
 
     if lib.status_is_idle(status):
@@ -548,6 +565,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             local_version=version,
             host=ctx.host,
             cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME,
+            marker_dir=ctx.framework_root,
         )
         if lib.is_main_checkout(project_dir=ctx.project_dir)
         else None
@@ -556,7 +574,9 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         key = lib.framework_ack_key(stale=stale)
         ack = lib.framework_ack_file(run_dir=run_dir, version=key)
         if not ack.is_file():
-            follow = lib.framework_follow_verdict(project_dir=ctx.project_dir, stale=stale, session=sid)
+            follow = lib.framework_follow_verdict(
+                project_dir=ctx.project_dir, stale=stale, session=sid, framework_root=ctx.framework_root
+            )
             if follow.verdict in LOGGED_ONLY_VERDICTS:
                 held = f" held_by={','.join(follow.runs)}" if follow.verdict == lib.HOLD else ""
                 ctx.log(
@@ -600,7 +620,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             issue,
             lib.watchdog_armed(ctx.payload.data.get("session_crons")),
             ctx.field(state, "PR"),
-            lib.wrapper_text(project_dir=ctx.project_dir),
+            lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
             mode,
         ),
     )
@@ -611,7 +631,7 @@ def _delivered_by_queue(ctx: lib.Context, issue: str) -> bool:
     "done" single-issue run must have landed its PR and left only (post-deploy) items open."""
     if lib.is_placeholder(issue) or not re.search(r"\d", issue or ""):
         return False
-    settings = lib.delivery_settings(project_dir=ctx.project_dir)
+    settings = lib.delivery_settings(project_dir=ctx.framework_root)
     return settings.get("merge") == "steward" or settings.get("verification") == "watcher"
 
 

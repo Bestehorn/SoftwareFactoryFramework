@@ -12,6 +12,9 @@ Conventions of the port:
   * The clock is pinned to the suite's authoring date for the "notice delivered while valid" case, so the test
     checks the MECHANISM (a notice inside its Valid-until window is delivered) and does not become a time bomb
     when the real notice legitimately retires on 2026-11-15.
+  * Section 8 (issue #182, design D5) extends the arena into a target clone whose root record names a framework
+    root: both are real repositories, because the suite's temporary directory can lie inside a repository whose
+    status a stray git call would read.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import pytest
 
@@ -428,3 +431,198 @@ def test_case7_truncated_library_exits_0_without_a_crash(arena: Path, tmp_path: 
         f"truncated library -> expected exit 0, got {completed.returncode}\n{completed.stderr}"
     )
     assert "Traceback" not in completed.stderr, f"uncaught exception on startup:\n{completed.stderr}"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# 8. A framework root (issue #182, design D5): the session starts in a target clone whose root record names a
+#    framework root. The update check's record, the marker and the contract come from the root; the trunk refs,
+#    the follow command and `git status --porcelain` from the target.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The root record in the target clone's git common directory, and its one member: `json.dumps({"root": <path>})`.
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+ROOT_DIRNAME = "root"
+FRAMEWORK_ROOT_FUNCTION = "framework_root"
+STARTUP = "startup"
+# --- the update check's result record (`framework_update_check.RESULT_FILENAME`, issue #90 design D3)
+UPDATE_RESULT_NAME = "framework-update.json"
+FIELD_STATE = "state"
+FIELD_TAG = "tag"
+FIELD_INSTALLED = "installed"
+STATE_AVAILABLE = "available"
+JSON_INDENT = 2
+# --- the framework files: the marker `<sha> <YYYY-MM-DD> <release tag>` and CONTRACT_VERSION
+CLAUDE_MARKER = Path(".claude") / "FRAMEWORK_COMMIT"
+CLAUDE_CONTRACT = Path(".claude") / "hooks" / "CONTRACT_VERSION"
+MARKER_SHA = "0123456789abcdef0123456789abcdef01234567"  # pragma: allowlist secret
+MARKER_DATE = "2026-01-05"
+INSTALLED_TAG = "v2026.01.05"  # the root's marker
+AVAILABLE_TAG = "v2026.01.06"  # the root's update record
+TRUNK_TAG = "v2026.01.07"  # the marker on the target's fetched trunk
+ROOT_CONTRACT = "C-2"
+TRUNK_CONTRACT = "C-9"
+LINE_END = "\n"
+# --- git: hooks off, a fixed user and no signing, as `UpdateProject.identity` gives them
+GIT = "git"
+GIT_TIMEOUT_SECONDS = 60
+GIT_REQUIRED = "git must be on PATH: the rooted arena and its framework root are git repositories"
+GIT_IDENTITY = (
+    "-c",
+    "user.name=test",
+    "-c",
+    "user.email=test@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "tag.gpgsign=false",
+    "-c",
+    "core.autocrlf=false",
+)
+NO_HOOKS_SUFFIX = "-no-hooks"
+TRUNK = "main"
+ROOT_BRANCH = "framework"
+TRUNK_FULL_REF = "refs/remotes/origin/main"
+#: Each repository's own config, so the gate's `git status --porcelain` lists an untracked directory as one entry and
+#: no global ignore list hides a file, whatever the host's global config says.
+UNTRACKED_CONFIG = ("status.showUntrackedFiles", "normal")
+EXCLUDES_KEY = "core.excludesFile"
+EMPTY_EXCLUDES_NAME = "empty-excludes"
+TARGET_FILE = Path("README.md")
+TARGET_TEXT = "the target's own code\n"
+WORK_FILES = ("work-1.txt", "work-2.txt")
+WORK_TEXT = "uncommitted work\n"
+#: The target's `git status --porcelain`: the arena's untracked `.claude/` tree is one entry, each work file one more.
+#: The root's is one entry, its untracked `.claude/`.
+TARGET_CHANGES = 1 + len(WORK_FILES)
+# --- what session start prints, as this module's own literals
+UPDATE_LINE = (
+    "FRAMEWORK UPDATE: release v2026.01.06 is available; this checkout runs v2026.01.05. "
+    "Information only: nothing to do in this session."
+)
+STALE_LINE = (
+    "FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.01.07; this checkout runs v2026.01.05; "
+    "CONTRACT_VERSION C-2 -> C-9"
+)
+FOLLOW_COMMAND = 'git -C "{target}" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main'
+DIRTY_NOTE = "Note: the working tree has {count} uncommitted change(s)"
+
+
+class RootedArena(NamedTuple):
+    """The arena as a target clone whose root record names a framework root beside it (issue #182, design D1)."""
+
+    target: Path  # the arena: a main checkout on `main`, behind a fetched trunk that carries a framework release
+    root: Path  # the framework root: a repository of its own with the marker, the contract and the update record
+
+
+def git(*, repository: Path, args: Sequence[str]) -> str:
+    """One git call in `repository`, with GIT_IDENTITY and an empty hooks directory beside it; an assertion names the
+    call and its output when it does not exit 0."""
+    no_hooks = repository.parent / f"{repository.name}{NO_HOOKS_SUFFIX}"
+    no_hooks.mkdir(exist_ok=True)
+    completed = subprocess.run(
+        args=[GIT, "-C", str(repository), *GIT_IDENTITY, "-c", f"core.hooksPath={no_hooks.as_posix()}", *args],
+        capture_output=True,
+        text=True,
+        timeout=GIT_TIMEOUT_SECONDS,
+        check=False,
+    )
+    assert completed.returncode == 0, (
+        f"git {' '.join(args)} in {repository} exited {completed.returncode}: {completed.stdout}{completed.stderr}"
+    )
+    return completed.stdout
+
+
+def write_file(*, path: Path, text: str) -> None:
+    """Write `text` byte for byte, creating the parent directories."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data=text.encode(encoding="utf-8"))
+
+
+def marker_text(*, tag: str) -> str:
+    return f"{MARKER_SHA} {MARKER_DATE} {tag}{LINE_END}"
+
+
+def init_repository(*, repository: Path, branch: str, excludes: Path) -> None:
+    """`git init` on `branch`, with UNTRACKED_CONFIG and an empty excludes file in the repository's own config."""
+    git(repository=repository, args=("init", "-q", "-b", branch))
+    git(repository=repository, args=("config", *UNTRACKED_CONFIG))
+    git(repository=repository, args=("config", EXCLUDES_KEY, excludes.as_posix()))
+
+
+def commit_files(*, repository: Path, files: Dict[Path, str], message: str) -> str:
+    """Write and commit exactly `files` (nothing else of the working tree is staged); the new HEAD."""
+    for relative, text in files.items():
+        write_file(path=repository / relative, text=text)
+    git(repository=repository, args=("add", "--", *(relative.as_posix() for relative in files)))
+    git(repository=repository, args=("commit", "-q", "-m", message))
+    return git(repository=repository, args=("rev-parse", "HEAD")).strip()
+
+
+@pytest.fixture
+def rooted_arena(arena: Path, tmp_path: Path) -> RootedArena:
+    """The arena made a target clone: one commit of its own code on `main`, and a fetched `origin/main` one commit
+    ahead that carries a framework release (TRUNK_TAG, TRUNK_CONTRACT), with the working tree at the first commit
+    and two uncommitted files. Its root record names a framework root beside it, with the arena's orchestrator tree,
+    the marker INSTALLED_TAG, the contract ROOT_CONTRACT and, in its git directory, an update record naming
+    AVAILABLE_TAG. The target holds no marker, no contract and no update record of its own."""
+    assert shutil.which(cmd=GIT) is not None, GIT_REQUIRED
+    excludes = tmp_path / EMPTY_EXCLUDES_NAME
+    excludes.write_text("", encoding="utf-8")
+    init_repository(repository=arena, branch=TRUNK, excludes=excludes)
+    base = commit_files(repository=arena, files={TARGET_FILE: TARGET_TEXT}, message="the target's own code")
+    release = {CLAUDE_CONTRACT: TRUNK_CONTRACT + LINE_END, CLAUDE_MARKER: marker_text(tag=TRUNK_TAG)}
+    commit_files(repository=arena, files=release, message="a framework release on the target's trunk")
+    git(repository=arena, args=("update-ref", TRUNK_FULL_REF, "HEAD"))
+    git(repository=arena, args=("reset", "-q", "--hard", base))
+    for name in WORK_FILES:
+        write_file(path=arena / name, text=WORK_TEXT)
+    root = tmp_path / ROOT_DIRNAME
+    root.mkdir()
+    reset(arena=root)
+    init_repository(repository=root, branch=ROOT_BRANCH, excludes=excludes)
+    write_file(path=root / CLAUDE_CONTRACT, text=ROOT_CONTRACT + LINE_END)
+    write_file(path=root / CLAUDE_MARKER, text=marker_text(tag=INSTALLED_TAG))
+    update = {FIELD_STATE: STATE_AVAILABLE, FIELD_TAG: AVAILABLE_TAG, FIELD_INSTALLED: INSTALLED_TAG}
+    write_file(path=root / ".git" / UPDATE_RESULT_NAME, text=json.dumps(obj=update, indent=JSON_INDENT) + LINE_END)
+    write_file(path=arena / ".git" / ROOT_RECORD_NAME, text=json.dumps(obj={ROOT_MEMBER: root.as_posix()}) + LINE_END)
+    return RootedArena(target=arena, root=root)
+
+
+def assert_configured(*, rooted: RootedArena) -> None:
+    """The layout is in force: `hooklib.framework_root` of the target is the root its record names (design D4)."""
+    assert hasattr(lib, FRAMEWORK_ROOT_FUNCTION), "hooklib defines framework_root (issue #182, design D4)"
+    found = lib.framework_root(project_dir=rooted.target)
+    assert found == rooted.root, f"the target's root record names {rooted.root}; framework_root found {found}"
+
+
+def rooted_session_start(*, rooted: RootedArena) -> str:
+    """The re-inject gate's output for a session that starts in the target."""
+    return run_gate(arena=rooted.target, payload_text=payload(arena=rooted.target, source=STARTUP))
+
+
+def test_rooted_session_start_reads_the_update_record_and_marker_under_the_root(rooted_arena: RootedArena) -> None:
+    """(extra) AC-1.4, design D5 and D9: the FRAMEWORK UPDATE line comes from the result record in the root's git
+    directory, compared with the root's marker; the target holds neither."""
+    assert_configured(rooted=rooted_arena)
+    out = rooted_session_start(rooted=rooted_arena)
+    check(label="the update line from the root's record and marker", needle=UPDATE_LINE, wanted=True, out=out)
+
+
+def test_rooted_session_start_judges_the_roots_contract_by_the_targets_trunk(rooted_arena: RootedArena) -> None:
+    """(extra) AC-1.4, AC-1.5: the lag report compares the root's marker and CONTRACT_VERSION with the copies on the
+    target's fetched trunk, which the gate reads with git in the target."""
+    assert_configured(rooted=rooted_arena)
+    out = rooted_session_start(rooted=rooted_arena)
+    check(label="the root's marker and contract against the target's trunk", needle=STALE_LINE, wanted=True, out=out)
+
+
+def test_rooted_session_start_runs_git_in_the_target(rooted_arena: RootedArena) -> None:
+    """(extra) AC-1.5: the follow command names the target, and the uncommitted-change note counts the target's
+    `git status --porcelain`, not the root's."""
+    assert_configured(rooted=rooted_arena)
+    out = rooted_session_start(rooted=rooted_arena)
+    follow = FOLLOW_COMMAND.format(target=rooted_arena.target.as_posix())
+    check(label="the follow command runs in the target", needle=follow, wanted=True, out=out)
+    dirty = DIRTY_NOTE.format(count=TARGET_CHANGES)
+    check(label="the target's uncommitted changes", needle=dirty, wanted=True, out=out)

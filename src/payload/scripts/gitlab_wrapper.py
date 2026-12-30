@@ -184,6 +184,10 @@ refused, naming the file, never echoed. For one release an old config/gitlab.jso
 config/framework.json does not exist it answers the project-scoped gitlab.* keys, and while credentials/gitlab-pat.txt
 holds no token its token_type answers below the machine file's and its `token`, taken as held, is the token, but only
 while git ignores config/gitlab.json. `python scripts/framework_settings.py migrate` moves it to the new files.
+The framework root (issue #182): when the working directory's clone holds a root record (framework-root.json in its git
+common directory, read by the accessor's `framework_roots`), these files and scripts/merge_steward.py are the framework
+root's, named in full; the steward still runs in the working directory. A record that names no usable root exits 1,
+naming the record.
 
 This wrapper is the project's mandated entry point for all GitLab API operations (the use-git-wrapper-scripts rule,
 in .claude/rules/ or .kiro/steering/). Direct use of `glab`, `gh`, raw curl, or requests against the GitLab API is
@@ -209,7 +213,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 # The import bootstrap (design.md D3): `python scripts/gitlab_wrapper.py` puts this directory first on sys.path, a test
 # loading the file with importlib.util.spec_from_file_location does not; either way gitlab_api imports absolutely, and
-# so does the settings accessor beside it, scripts/framework_settings.py (issue #91 design D1, D9).
+# so does the settings accessor beside it, scripts/framework_settings.py (issue #91 design D1, D9): every verb reads it
+# through `framework_roots`, once per run (issue #182 design D3, D7), then reads its settings and token.
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -235,6 +240,10 @@ from gitlab_api.transport import (  # noqa: E402
 )
 
 PLACEHOLDER_MARKER = "PASTE_"
+# The directory the framework's files are read under (issue #182, design D7, D8): `Path()`, the working directory,
+# until `_run` binds the framework root `framework_settings.framework_roots` resolves (`_bind_framework_root`), so with
+# no root record every path and every message is as before. The settings, the token and `STEWARD_SCRIPT` lie under it.
+FRAMEWORK_ROOT = Path()
 # The settings `_load_config` refuses when unset, empty or a `PASTE_` placeholder, in the order it checks them; the
 # token, which is no setting, is checked after them (issue #91 design D9).
 REQUIRED_SETTINGS = (framework_settings.KEY_GITLAB_HOSTNAME, framework_settings.KEY_GITLAB_PROJECT_ID)
@@ -273,12 +282,37 @@ logger = logging.getLogger("gitlab_wrapper")
 # --- The settings and the token -------------------------------------------------------------------------------------
 
 
-def _read_settings() -> framework_settings.Settings:
-    """The `gitlab.*` settings of the project in the working directory, read through the settings accessor (issue #91
-    design D3, D7). The accessor's `SettingsError`, which names the file and the key and never the token, is raised
-    as a `GitLabAPIError` with its message."""
+def _bind_framework_root() -> None:
+    """Resolve the working directory's framework root once (issue #182, design D3, D7) and read the framework's files
+    under it from then on: `FRAMEWORK_ROOT` and `STEWARD_SCRIPT` are rebound, as `merge_steward.configure_references`
+    rebinds its pattern, and the settings, the token and the delivery settings follow `FRAMEWORK_ROOT`
+    (`_settings_root`). The steward's working directory stays the working directory. Not configured, the root is
+    `Path()` and every path is as before (design D8). A root record that names no usable root raises `GitLabAPIError`
+    with the accessor's message, which names the record and the path it holds."""
+    global FRAMEWORK_ROOT, STEWARD_SCRIPT
     try:
-        return framework_settings.read_settings(root=Path.cwd(), namespaces=(framework_settings.NAMESPACE_GITLAB,))
+        roots = framework_settings.framework_roots(start=Path.cwd(), default=Path())
+    except framework_settings.SettingsError as error:
+        raise GitLabAPIError(message=str(error)) from None
+    FRAMEWORK_ROOT = roots.framework
+    STEWARD_SCRIPT = FRAMEWORK_ROOT / STEWARD_RELATIVE
+
+
+def _settings_root() -> Path:
+    """The root the settings accessor reads the settings and the token under: `FRAMEWORK_ROOT` anchored at the working
+    directory, so the working directory itself until `_run` binds a framework root, which is absolute."""
+    return Path.cwd() / FRAMEWORK_ROOT
+
+
+def _read_settings() -> framework_settings.Settings:
+    """The `gitlab.*` settings of the project, read through the settings accessor (issue #91 design D3, D7) under the
+    framework root (`_settings_root`): the working directory unless a root record names another. The accessor's
+    `SettingsError`, which names the file and the key and never the token, is raised as a `GitLabAPIError` with its
+    message."""
+    try:
+        return framework_settings.read_settings(
+            root=_settings_root(), namespaces=(framework_settings.NAMESPACE_GITLAB,)
+        )
     except framework_settings.SettingsError as error:
         raise GitLabAPIError(message=str(error)) from None
 
@@ -306,9 +340,10 @@ def _shown_path(*, path: Path) -> str:
 def _load_token() -> Tuple[str, Path]:
     """The GitLab token and the file it came from, `framework_settings.gitlab_token` (issue #91 design D7): the token
     file, credentials/gitlab-pat.txt, when it holds a token, else for one release the `token` of a config/gitlab.json
-    that git ignores. A refusal is a `GitLabAPIError` that names the file, never the token."""
+    that git ignores, both under the framework root (`_settings_root`). A refusal is a `GitLabAPIError` that names the
+    file, never the token."""
     try:
-        return framework_settings.gitlab_token(root=Path.cwd())
+        return framework_settings.gitlab_token(root=_settings_root())
     except framework_settings.SettingsError as error:
         raise GitLabAPIError(message=str(error)) from None
 
@@ -412,7 +447,8 @@ def _refuse_unless_ephemeral(*, project_id: Any) -> None:
 
 # The delivery verbs (`enqueue-pr`, `dequeue-pr`, `queue-status`) — a REFERENCE IMPLEMENTATION, wired as-is in
 # main(); test/test_wrapper_delivery.py (src/payload/test/test_wrapper_delivery.py) pins it.
-STEWARD_SCRIPT = Path("scripts") / "merge_steward.py"
+STEWARD_RELATIVE = Path("scripts") / "merge_steward.py"
+STEWARD_SCRIPT = FRAMEWORK_ROOT / STEWARD_RELATIVE
 HOST_GITHUB = "github"  # the queue's host while `delivery.host` is unset
 DELIVERY_VERBS = {
     "enqueue-pr": "enqueue",
@@ -432,10 +468,11 @@ def steward_delegate(verb: str, args: list[str], token: str, host: str) -> int:
     never in argv, a URL, an environment variable or a second credential file. The queue lives on ONE host, the
     setting `delivery.host` (unset: github), read through scripts/framework_settings.py: on any other — a host kept
     as a read-only archive or mirror — every delivery verb refuses, because no PR lands there. A settings error is
-    logged, naming the verb, and returns `EXIT_API_ERROR`; the steward is not run."""
+    logged, naming the verb, and returns `EXIT_API_ERROR`; the steward is not run. The settings and `STEWARD_SCRIPT`
+    are the framework root's (`_bind_framework_root`); the steward runs in the working directory, the target."""
     try:
         settings = framework_settings.read_settings(
-            root=Path.cwd(), namespaces=(framework_settings.NAMESPACE_DELIVERY,)
+            root=_settings_root(), namespaces=(framework_settings.NAMESPACE_DELIVERY,)
         )
     except framework_settings.SettingsError as exc:
         logger.error("%s: %s", verb, exc)
@@ -502,10 +539,13 @@ def _run(*, argv: List[str]) -> int:
     """A delivery verb goes to the merge steward with the rest of argv unparsed; anything else is parsed before the
     config is read, so a usage error exits 2 whatever the config, then served by its command module's handler.
 
+    Each path resolves the framework root once (`_bind_framework_root`, issue #182) right before the config is read,
+    so the settings and the token are the framework root's, and a root record that names no usable root raises first.
     Right after the config is read, `_refuse_unless_ephemeral` judges its `project_id`: before `steward_delegate` and
     before `Transport.from_config`, so a project the test marker refuses is sent nothing and reaches no steward. A
     config `_load_config` refuses raises before it."""
     if argv and argv[0] in DELIVERY_VERBS:
+        _bind_framework_root()
         config = _load_config()
         _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
         return steward_delegate(verb=argv[0], args=argv[1:], token=str(config[FIELD_TOKEN]), host=DELIVERY_HOST)
@@ -514,6 +554,7 @@ def _run(*, argv: List[str]) -> int:
     handler = getattr(args, HANDLER, None)
     if not callable(handler):
         parser.error(message=f"'{getattr(args, COMMAND_DEST)}' needs one of its subcommands (see --help)")
+    _bind_framework_root()
     config = _load_config()
     _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
     result = handler(

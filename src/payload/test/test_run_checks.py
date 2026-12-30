@@ -31,6 +31,19 @@ output names the drifted path; a ``left to merge`` report with exit 0 passes it;
 a note naming the lock, whether or not the engine is there; and a lock without the engine fails it, never a SKIP
 (AC-8.2).
 
+Also proven (issue #182, a configurable framework root; its design D3, D7 and D8): run in-process through ``isolate``
+from a checkout whose root record names a usable framework root, ``main`` names the framework's files by the root's
+absolute ``/`` paths, in ``--list`` and in every command it starts: ``scripts/run_tests.py`` (the pytest row and the
+e2e check), ``reports/`` (``junit.xml``, the bandit report and the per-group JSON reports), the hook tests, the
+installer lock and the engine (AC-2.1); the lint and bandit paths, the e2e tests, ``pyproject.toml``,
+``.secrets.baseline``, the tracked files and every command's working directory stay the checkout's (AC-2.2); and
+``main`` calls ``framework_settings.framework_roots`` once, a counting stand-in that ``isolate`` installs only after
+asserting that run_checks has the accessor and the accessor the function (AC-4.2). A record naming a missing directory
+exits 2 before any check starts, its message naming the record and that directory (AC-3.1). A checkout without a
+record lists today's relative text, ``-o reports/bandit.txt`` included (UB-1). The checkout is a ``.git`` directory as
+that design's D1 reads it, and the record is written in D1's ``json.dumps`` form; no git runs. ``isolate`` restores
+every module global when a test ends, so a ``main`` that rebinds one leaks into no other test.
+
 The child-process tests run ``run_check`` for ``security/bandit`` in a fresh interpreter whose stdio encoding is
 set with ``PYTHONIOENCODING`` for that one subprocess, inside a scratch project under ``tmp_path`` that has no
 ``pyproject.toml`` — so bandit's B101 is not skipped. The in-process tests call the loaded module directly.
@@ -40,11 +53,15 @@ Run: ``python scripts/run_tests.py test/test_run_checks.py`` (needs bandit, the 
 
 from __future__ import annotations
 
+import copy
 import importlib.util
+import json
+import logging
 import os
+import shlex
 import subprocess
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from types import ModuleType
@@ -306,14 +323,64 @@ def refuse_subprocess(*popenargs: object, **kwargs: object) -> None:
     raise AssertionError(f"run_check started a real process: {popenargs} {kwargs}")
 
 
-def isolate(monkeypatch: pytest.MonkeyPatch, project: Path, files: Sequence[str], recorder: CallRecorder) -> None:
+#: Module globals whose names start with this are the interpreter's, never run_checks' own state.
+DUNDER_PREFIX = "__"
+#: The module globals keep_module_globals copies for the test's duration, so a `main` that fills one in place leaves
+#: the original untouched.
+MUTABLE_GLOBAL_TYPES = (dict, list, set)
+#: The settings accessor run_checks imports from its own directory (issue #182, design D3), and its resolver.
+FRAMEWORK_SETTINGS_ATTRIBUTE = "framework_settings"
+FRAMEWORK_ROOTS_ATTRIBUTE = "framework_roots"
+MISSING_FRAMEWORK_SETTINGS = "run_checks does not import framework_settings (issue #182, design D3)"
+MISSING_FRAMEWORK_ROOTS = "run_checks.framework_settings has no framework_roots (issue #182, design D3)"
+
+
+def keep_module_globals(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Restore every global of run_checks when the test ends, each dict, list and set a copy until then: a `main` that
+    rebinds or fills a module global from the framework root it resolved (issue #182, design D7) leaks into no other
+    test of this module, which loads run_checks once."""
+    for name, value in list(vars(run_checks).items()):
+        if not name.startswith(DUNDER_PREFIX):
+            kept = copy.copy(value) if isinstance(value, MUTABLE_GLOBAL_TYPES) else value
+            monkeypatch.setattr(target=run_checks, name=name, value=kept)
+
+
+def count_framework_roots(monkeypatch: pytest.MonkeyPatch, calls: list[dict[str, object]]) -> None:
+    """Wrap `run_checks.framework_settings.framework_roots` for the rest of the test in a counting stand-in that
+    appends each call's keyword arguments to `calls` and delegates to the real function (issue #182, AC-4.2). Both
+    names are asserted first, so a run_checks without the accessor, or an accessor without the resolver, fails on that
+    assertion and nothing is patched."""
+    assert hasattr(run_checks, FRAMEWORK_SETTINGS_ATTRIBUTE), MISSING_FRAMEWORK_SETTINGS
+    accessor = getattr(run_checks, FRAMEWORK_SETTINGS_ATTRIBUTE)
+    assert hasattr(accessor, FRAMEWORK_ROOTS_ATTRIBUTE), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., object] = getattr(accessor, FRAMEWORK_ROOTS_ATTRIBUTE)
+
+    def counting_framework_roots(*args: object, **kwargs: object) -> object:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=FRAMEWORK_ROOTS_ATTRIBUTE, value=counting_framework_roots)
+
+
+def isolate(
+    monkeypatch: pytest.MonkeyPatch,
+    project: Path,
+    files: Sequence[str],
+    recorder: CallRecorder,
+    roots_calls: list[dict[str, object]] | None = None,
+) -> None:
     """Run checks in `project` with no real process: every tool importable, `files` as the tracked files, `recorder`
-    as subprocess.call, and any subprocess.run a test failure."""
+    as subprocess.call, and any subprocess.run a test failure. Every module global is restored when the test ends
+    (keep_module_globals); given `roots_calls`, `framework_settings.framework_roots` is wrapped in the counting
+    stand-in of count_framework_roots, which appends each call to that list (issue #182)."""
+    keep_module_globals(monkeypatch=monkeypatch)
     monkeypatch.chdir(project)
     monkeypatch.setattr(target=run_checks, name="importable", value=lambda module: True)
     monkeypatch.setattr(target=run_checks, name="tracked_files", value=lambda: list(files))
     monkeypatch.setattr(target=run_checks.subprocess, name="run", value=refuse_subprocess)
     monkeypatch.setattr(target=run_checks.subprocess, name="call", value=recorder)
+    if roots_calls is not None:
+        count_framework_roots(monkeypatch=monkeypatch, calls=roots_calls)
 
 
 def command_line_length(argv: Sequence[str]) -> int:
@@ -797,3 +864,294 @@ def test_framework_verify_outcomes(case: VerifyCase, tmp_path: Path) -> None:
     assert any(case.shown in line for line in reported), (
         f"no output line of {check} beside run_check's own carries {case.shown!r}:\n{run.output}"
     )
+
+
+# --- Issue #182: the framework root (design D3, D7 and D8) ----------------------------------------------------------
+
+#: The root record of issue #182's design D1 in a checkout's git common directory, and its one member. A checkout's
+#: `.git` directory is its git common directory, as `git init` makes one.
+GIT_DIR_NAME = ".git"
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+TARGET_NAME = "target"
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+#: How run_checks refuses a root record that names no usable framework root (design D7).
+ROOT_REFUSAL_EXIT = 2
+#: The framework's files run_checks names (design D7, AC-2.1), relative to the root that holds them.
+RUN_TESTS_PATH = RUN_TESTS_SCRIPT.as_posix()
+HOOK_TESTS_PATH = ".claude/hooks/tests"
+JUNIT_REPORT_PATH = "reports/junit.xml"
+BANDIT_REPORT_PATH = "reports/bandit.txt"
+REPORTS_DIR_NAME = "reports"
+#: The JSON report `main` writes per group into its reports directory.
+GROUP_REPORT_NAME = "checks-{group}.json"
+#: The checkout's own paths (design D7, AC-2.2): its source directory, its e2e tests, and the lint and bandit paths
+#: make_checkout gives it, in the order of run_checks' LINT_PATHS and BANDIT_PATHS.
+SOURCE_DIR = "src"
+E2E_TESTS_PATH = "test/e2e"
+TARGET_LINT_PATHS = ("src", "test", "scripts")
+TARGET_BANDIT_PATHS = ("src", "scripts")
+#: A lint path only the framework root holds: no check may name it, since the lint paths are the checkout's.
+ROOT_ONLY_LINT_DIR = "cdk"
+BANDIT_CONFIG_TEXT = "[tool.bandit]\n"
+EMPTY_FILE_TEXT = ""
+#: The inventory's checks by name, and the groups a full run names, in the order `main` starts their checks.
+CHECK_RUFF_CHECK = "ruff-check"
+CHECK_RUFF_FORMAT = "ruff-format"
+CHECK_MYPY = "mypy"
+CHECK_BANDIT = "bandit"
+CHECK_PYTEST = "pytest"
+CHECK_HOOK_SUITE = "hook-suite"
+CHECK_E2E = "e2e"
+TYPES_GROUP = "types"
+TESTS_GROUP = "tests"
+E2E_GROUP = "e2e"
+RUN_GROUPS = (LINT_GROUP, TYPES_GROUP, SECURITY_GROUP, TESTS_GROUP, E2E_GROUP)
+GROUP_FLAG = "--group"
+#: How `main --list` prints a check: this indent, its name, this separator, then its command as `shlex.join` joins it.
+LIST_INDENT = "  "
+LIST_SEPARATOR = ": "
+#: The keyword with which subprocess.call would be given a working directory of its own.
+CWD_KEYWORD = "cwd"
+
+
+@dataclass
+class DirectoryRecorder(CallRecorder):
+    """A CallRecorder that also records the directory each invocation starts in: its `cwd` argument when it is given
+    one, else this process's working directory, which the child inherits."""
+
+    directories: list[Path] = field(default_factory=list)
+
+    def __call__(self, args: Sequence[str], **kwargs: object) -> int:
+        given = kwargs.get(CWD_KEYWORD)
+        self.directories.append(Path.cwd() if given is None else Path(str(given)))
+        return super().__call__(args=args, **kwargs)
+
+
+def write_text_file(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=text, encoding=UTF8)
+
+
+def make_framework_files(base: Path) -> None:
+    """The framework's files run_checks names, under `base`: scripts/run_tests.py, the installer engine and its lock,
+    and the hook tests directory."""
+    for relative in (RUN_TESTS_PATH, ENGINE_SCRIPT, LOCK_FILE.as_posix()):
+        write_text_file(path=base / relative, text=EMPTY_FILE_TEXT)
+    (base / HOOK_TESTS_PATH).mkdir(parents=True, exist_ok=True)
+
+
+def make_checkout(base: Path) -> Path:
+    """`base/target`, the top of a checkout as design D1 reads one: a `.git` directory, its git common directory. It
+    holds its own paths (src/, test/e2e/, pyproject.toml) and, as a checkout with the framework installed in it does,
+    the framework's files, so a configured run that names one of those relative names the checkout's copy."""
+    target = base / TARGET_NAME
+    (target / GIT_DIR_NAME).mkdir(parents=True)
+    (target / SOURCE_DIR).mkdir()
+    (target / E2E_TESTS_PATH).mkdir(parents=True)
+    write_text_file(path=target / PYPROJECT, text=BANDIT_CONFIG_TEXT)
+    make_framework_files(base=target)
+    return target
+
+
+def make_framework_root(base: Path) -> Path:
+    """`base/framework-root`: the framework's files, and a lint directory the checkout lacks (ROOT_ONLY_LINT_DIR)."""
+    root = base / FRAMEWORK_ROOT_NAME
+    make_framework_files(base=root)
+    (root / ROOT_ONLY_LINT_DIR).mkdir()
+    return root
+
+
+def write_root_record(target: Path, value: str) -> Path:
+    """The root record in `target`'s git directory, holding `value` in the `json.dumps` form of design D1, as its D2
+    has the tests write it: the record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    record.write_bytes(data=json.dumps(obj={ROOT_MEMBER: value}).encode(encoding=UTF8))
+    return record
+
+
+def framework_file(framework: str | None, relative: str) -> str:
+    """A framework file as run_checks names it: `relative`, today's text, when the checkout is not configured
+    (`framework` None), else the file under the root `framework` in its absolute `/` form (design D7)."""
+    return relative if framework is None else f"{framework}/{relative}"
+
+
+def expected_commands(framework: str | None) -> dict[str, tuple[str, ...]]:
+    """Every check's argv in the layout of make_checkout and make_framework_root, by check name, in the order a run of
+    RUN_GROUPS starts them: the framework's files by framework_file, the checkout's own paths relative to the working
+    directory, and SHORT_FILE_LIST as the tracked files."""
+    python = run_checks.PY
+    run_tests = framework_file(framework=framework, relative=RUN_TESTS_PATH)
+    engine = framework_file(framework=framework, relative=ENGINE_SCRIPT)
+    bandit_report = framework_file(framework=framework, relative=BANDIT_REPORT_PATH)
+    junit_report = framework_file(framework=framework, relative=JUNIT_REPORT_PATH)
+    hook_tests = framework_file(framework=framework, relative=HOOK_TESTS_PATH)
+    bandit_head = (python, MODULE_FLAG, "bandit", "-c", PYPROJECT, "-r", *TARGET_BANDIT_PATHS)
+    return {
+        CHECK_RUFF_CHECK: (python, MODULE_FLAG, "ruff", "check", *TARGET_LINT_PATHS),
+        CHECK_RUFF_FORMAT: (python, MODULE_FLAG, "ruff", "format", "--check", *TARGET_LINT_PATHS),
+        FRAMEWORK_VERIFY: (python, engine, *VERIFY_OFFLINE_ARGS),
+        CHECK_MYPY: (python, MODULE_FLAG, "mypy", SOURCE_DIR, "--ignore-missing-imports"),
+        CHECK_BANDIT: (*bandit_head, "-x", "src/_version.py", "-f", "txt", "-o", bandit_report),
+        DETECT_SECRETS: (*detect_secrets_head(), *SHORT_FILE_LIST),
+        CHECK_PYTEST: (python, run_tests, "--workers", "auto", "--coverage", "--junit", junit_report),
+        CHECK_HOOK_SUITE: (python, MODULE_FLAG, "pytest", hook_tests, "-q", "-o", "addopts=", "-p", "no:cacheprovider"),
+        CHECK_E2E: (python, run_tests, E2E_TESTS_PATH, "-o", "addopts="),
+    }
+
+
+def listing(output: str) -> dict[str, tuple[str, ...]]:
+    """`main --list`'s check lines as argv, by check name: each `  <name>: <command>` line, its command split as a
+    POSIX shell splits it, which inverts the `shlex.join` that run_checks' `listed` prints."""
+    commands: dict[str, tuple[str, ...]] = {}
+    for line in output.splitlines():
+        if line.startswith(LIST_INDENT):
+            name, _, command = line[len(LIST_INDENT) :].partition(LIST_SEPARATOR)
+            commands[name] = tuple(shlex.split(s=command))
+    return commands
+
+
+def mismatches(found: dict[str, tuple[str, ...]], expected: dict[str, tuple[str, ...]]) -> dict[str, object]:
+    """Every check whose argv in `found` is not the one `expected` holds, by name: (found, expected)."""
+    names = sorted(set(found) | set(expected))
+    return {name: (found.get(name), expected.get(name)) for name in names if found.get(name) != expected.get(name)}
+
+
+def run_checks_main(argv: Sequence[str]) -> object:
+    """`run_checks.main(argv=argv)` in the working directory: its return value, or the code of a SystemExit it
+    raised."""
+    try:
+        return run_checks.main(argv=list(argv))
+    except SystemExit as exit_request:
+        return exit_request.code
+
+
+def path_texts(path: Path) -> set[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its path_texts."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def test_configured_list_names_the_framework_files_under_the_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 AC-2.1, AC-2.2, AC-4.2 (design D3, D7): from a checkout whose root record names a usable framework
+    root, `--list` names scripts/run_tests.py, the junit and bandit reports, the hook tests and the engine by the
+    root's absolute `/` paths, and the lint and bandit paths, the e2e tests, pyproject.toml, the baseline and the
+    tracked files as the checkout's, relative. Isolated again with the counting stand-in, `main` calls
+    `framework_settings.framework_roots` once."""
+    target = make_checkout(base=tmp_path)
+    framework = make_framework_root(base=tmp_path).as_posix()
+    write_root_record(target=target, value=framework)
+    expected = expected_commands(framework=framework)
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=CallRecorder())
+    capsys.readouterr()
+    code = run_checks_main(argv=[LIST_FLAG])
+    listed = listing(output=capsys.readouterr().out)
+    assert listed == expected, (
+        f"--list from a checkout whose root record names {framework} does not name the framework's files under that "
+        f"root and the checkout's own paths relative; (listed, expected) by check: "
+        f"{mismatches(found=listed, expected=expected)}"
+    )
+    assert code == 0, f"`run_checks {LIST_FLAG}` from a configured checkout exited {code}"
+    roots_calls: list[dict[str, object]] = []
+    isolate(
+        monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=CallRecorder(), roots_calls=roots_calls
+    )
+    code = run_checks_main(argv=[LIST_FLAG])
+    assert len(roots_calls) == 1, (
+        f"main called framework_settings.framework_roots {len(roots_calls)} times in one run: {roots_calls}"
+    )
+    assert code == 0, f"`run_checks {LIST_FLAG}` with the counting stand-in exited {code}"
+    assert listing(output=capsys.readouterr().out) == expected, "the counting stand-in changed the listing"
+
+
+def test_configured_run_starts_every_check_on_the_framework_files_under_the_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 AC-2.1, AC-2.2 (design D7): a run of every group from a configured checkout starts each check once,
+    in inventory order, with the framework's files under the root and the checkout's own paths relative, each command
+    in the checkout; the per-group JSON reports land in the root's reports/, and the checkout gets no reports/."""
+    target = make_checkout(base=tmp_path)
+    root = make_framework_root(base=tmp_path)
+    write_root_record(target=target, value=root.as_posix())
+    expected = expected_commands(framework=root.as_posix())
+    recorder = DirectoryRecorder()
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=recorder)
+    argv = [part for group in RUN_GROUPS for part in (GROUP_FLAG, group)]
+    code = run_checks_main(argv=argv)
+    output = capsys.readouterr().out
+    started = dict(zip(expected, recorder.calls))
+    assert recorder.calls == list(expected.values()), (
+        f"a run of {' '.join(argv)} from a checkout whose root record names {root.as_posix()} started "
+        f"{len(recorder.calls)} command(s), not the framework's files under that root and the checkout's own paths "
+        f"relative; (started, expected) by check: {mismatches(found=started, expected=expected)}\n{output}"
+    )
+    assert code == 0, f"every command exited 0, yet the run exited {code}:\n{output}"
+    directories = {directory.resolve() for directory in recorder.directories}
+    assert directories == {target.resolve()}, f"the commands started in {directories}, not in the checkout {target}"
+    reports = root / REPORTS_DIR_NAME
+    names = [GROUP_REPORT_NAME.format(group=group) for group in RUN_GROUPS]
+    absent = [name for name in names if not (reports / name).is_file()]
+    assert absent == [], f"the run wrote none of {absent} under {reports}:\n{output}"
+    assert not (target / REPORTS_DIR_NAME).exists(), f"the run wrote {target / REPORTS_DIR_NAME}:\n{output}"
+
+
+def test_a_root_record_naming_a_missing_directory_refuses_before_any_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes a run exit 2 before any check
+    starts or any report is written, with a message that names the record and that directory."""
+    caplog.set_level(level=logging.DEBUG)
+    target = make_checkout(base=tmp_path)
+    missing = tmp_path / MISSING_ROOT_NAME
+    record = write_root_record(target=target, value=missing.as_posix())
+    recorder = CallRecorder()
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=recorder)
+    capsys.readouterr()
+    code = run_checks_main(argv=[])
+    streams = capsys.readouterr()
+    assert code == ROOT_REFUSAL_EXIT, (
+        f"a run from a checkout whose root record names the missing {missing.as_posix()} exited {code}, not "
+        f"{ROOT_REFUSAL_EXIT}, after starting {len(recorder.calls)} command(s):\n{streams.out}{streams.err}"
+    )
+    assert recorder.calls == [], f"the refused run started {recorder.calls}"
+    status = [line for line in streams.out.splitlines() if line.startswith(STATUS_LINE_PREFIX)]
+    assert status == [], f"the refused run reported checks: {status}"
+    message = streams.err + caplog.text
+    assert names_path(text=message, path=record), f"the refusal does not name the record {record}: {message!r}"
+    assert names_path(text=message, path=missing), f"the refusal does not name the directory {missing}: {message!r}"
+    assert not (target / REPORTS_DIR_NAME).exists(), f"the refused run wrote {target / REPORTS_DIR_NAME}"
+    assert not missing.exists(), f"the refused run created {missing}"
+
+
+def test_a_checkout_without_a_root_record_lists_todays_relative_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 UB-1 (design D7, D8): from a checkout whose git directory holds no root record, `--list` names every
+    path as today, relative to the working directory, `-o reports/bandit.txt` among them."""
+    target = make_checkout(base=tmp_path)
+    assert not (target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME).exists(), "the checkout holds a root record"
+    expected = expected_commands(framework=None)
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=CallRecorder())
+    capsys.readouterr()
+    code = run_checks_main(argv=[LIST_FLAG])
+    output = capsys.readouterr().out
+    listed = listing(output=output)
+    assert listed == expected, (
+        f"--list from a checkout without a root record does not name every path as today; (listed, expected) by "
+        f"check: {mismatches(found=listed, expected=expected)}"
+    )
+    bandit_lines = [line for line in output.splitlines() if line.startswith(BANDIT_LIST_PREFIX)]
+    assert len(bandit_lines) == 1 and REPORT_ARGS in bandit_lines[0], (
+        f"{REPORT_ARGS!r} is not in the one bandit line of the listing: {bandit_lines}"
+    )
+    assert code == 0, f"`run_checks {LIST_FLAG}` from a checkout without a root record exited {code}"

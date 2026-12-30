@@ -1,7 +1,8 @@
 """Third-round feedback from the projects, pinned: the session id is an identifier or nothing; the state base is
 the declared project even when its state tree does not exist yet; a capture's summary line decides, not its
-prose; task ids keep their letters; the degraded Stop refusal is capped; several gates' stdout merge into one
-JSON object; a project's post-tool-use gate runs; the launcher runs the interpreter isolated."""
+prose; task ids keep their letters; the degraded Stop refusal is capped and counts under the framework root it runs
+from; several gates' stdout merge into one JSON object; a project's post-tool-use gate runs; the launcher runs the
+interpreter isolated."""
 
 from __future__ import annotations
 
@@ -11,14 +12,25 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Optional
 
 import hooklib as lib
 import hooks
 
 HOOKS_DIR = Path(__file__).resolve().parent.parent
+#: The root record in a clone's git common directory, and its one member (design D1).
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+#: The Stop payload's fields.
+FIELD_SESSION_ID = "session_id"
+FIELD_CWD = "cwd"
+FIELD_HOOK_EVENT = "hook_event_name"
 
 
-def _install(target: Path, truncate_library: bool = False) -> Path:
+def _install(target: Path, truncate_library: bool = False, served_clone: Optional[Path] = None) -> Path:
+    """Copy the dispatcher and its library into `target/.claude/hooks`. With `served_clone`, `target` is a framework
+    root: the clone's git common directory (its `.git` directory) receives a root record naming `target`, written in
+    D1's `json.dumps` form, and the clone receives no other file."""
     hooks_dir = target / ".claude" / "hooks"
     hooks_dir.mkdir(parents=True)
     for src in HOOKS_DIR.glob("*.py"):
@@ -26,6 +38,11 @@ def _install(target: Path, truncate_library: bool = False) -> Path:
     if truncate_library:
         text = (hooks_dir / "hooklib.py").read_text(encoding="utf-8")
         (hooks_dir / "hooklib.py").write_text(text[: text.index("def selftest")], encoding="utf-8")
+    if served_clone is not None:
+        git_dir = served_clone / ".git"
+        git_dir.mkdir(parents=True, exist_ok=True)
+        record = json.dumps({ROOT_MEMBER: target.as_posix()})
+        (git_dir / ROOT_RECORD_NAME).write_text(record + "\n", encoding="utf-8")
     return hooks_dir
 
 
@@ -34,6 +51,24 @@ def _spawn(event: str, payload: str, project: Path) -> subprocess.CompletedProce
     env.pop("PYTHONPATH", None)
     return subprocess.run(
         [sys.executable, *hooks.INTERPRETER_FLAGS, "-c", hooks.LAUNCHER, event],
+        input=payload,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=str(project),
+        env=env,
+        timeout=60,
+        check=False,
+    )
+
+
+def _spawn_dispatcher(event: str, payload: str, hooks_dir: Path, project: Path) -> subprocess.CompletedProcess:
+    """The dispatcher in `hooks_dir` run as the launcher starts it — `-I -X utf8`, the event as its argument — for the
+    session `CLAUDE_PROJECT_DIR` names, from that project's directory."""
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project))
+    env.pop("PYTHONPATH", None)
+    return subprocess.run(
+        [sys.executable, *hooks.INTERPRETER_FLAGS, str(hooks_dir / "hooks.py"), event],
         input=payload,
         capture_output=True,
         text=True,
@@ -139,6 +174,31 @@ def test_degraded_stop_is_capped(tmp_path: Path) -> None:
     assert codes[-1] == 0
     last = _spawn("stop", payload, project)
     assert "standing down" in last.stderr and "NOT" in last.stderr
+
+
+def test_degraded_stop_counts_under_the_framework_root(tmp_path: Path) -> None:
+    """AC-1.2, AC-4.1: a degraded dispatcher under a framework root keeps its Stop counter in the root's agent state,
+    the directory above the `.claude/hooks` it runs from, and the target clone the session serves receives none."""
+    target = tmp_path / "target"
+    root = tmp_path / "root"
+    hooks_dir = _install(root, truncate_library=True, served_clone=target)
+    session = "cafe0003-1111"
+    payload = json.dumps({FIELD_SESSION_ID: session, FIELD_CWD: target.as_posix(), FIELD_HOOK_EVENT: "Stop"})
+    root_counter = lib.counter_path(base=root / ".claude" / lib.AGENT_STATE_DIRNAME, name="degraded", session=session)
+
+    direct = _spawn_dispatcher("stop", payload, hooks_dir, target)
+    found = sorted(path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob("*.count"))
+    assert direct.returncode == 2, direct.stderr
+    assert "refusal 1 of" in direct.stderr, direct.stderr
+    assert root_counter.is_file(), f"no counter under the root's agent state; counters found: {found}"
+    assert not list(target.rglob("*.count")), f"a counter in the target clone: {found}"
+
+    launched = _spawn("stop", payload, target)
+    found = sorted(path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob("*.count"))
+    assert launched.returncode == 2, launched.stderr
+    assert "refusal 2 of" in launched.stderr, f"the launcher's run did not read the root's counter: {found}"
+    assert not list(target.rglob("*.count")), f"a counter in the target clone: {found}"
+    assert not (target / ".claude" / lib.AGENT_STATE_DIRNAME).exists(), f"agent state in the target clone: {found}"
 
 
 def test_degraded_session_start_still_delivers_the_contract(tmp_path: Path) -> None:

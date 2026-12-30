@@ -7,22 +7,28 @@
 * HANDED_OFF releases a SINGLE-issue run and never a loop run (the issue-loop brake);
 * the run watchdog: the brake names it when the Stop payload shows none armed; the re-inject arms it;
 * stop-failure-recorder + supervisor.py: an API-error turn end is recorded and judged for a resume;
-* wait_for.py: the sanctioned bounded wait for something local.
+* wait_for.py: the sanctioned bounded wait for something local;
+* a framework root (issue #182, design D5): where the target clone's root record names a framework root, the gates
+  load the accessor and read the settings, the wrapper and its interpreter under that root, and run git and the
+  wrapper in the target. The rooted arena is a real checkout and the root its own repository, because the suite's
+  temporary directory can lie inside a repository whose branch a stray git call would read.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Dict, List
+from typing import Dict, List, NamedTuple, Sequence, Tuple
 
 import pytest
 
+import gate_claim
 import gate_issue_loop
 import gate_merge_steward
 import gate_reinject
@@ -35,8 +41,9 @@ import wait_for
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 SID = "feed1234-1111-2222-3333-444455556666"
 
-# The settings accessor the hooks load by path from `<project_dir>/scripts/`. Its source is this repository's
-# product file, else (the suite installed as `.claude/hooks/tests/`) the project's installed copy.
+# The settings accessor the hooks load by path from `<framework root>/scripts/`: the project directory's own when no
+# root record names another (issue #182, design D5). Its source is this repository's product file, else (the suite
+# installed as `.claude/hooks/tests/`) the installed copy beside it; `install_accessor` copies it into either directory.
 ACCESSOR_NAME = "framework_settings.py"
 ACCESSOR_SOURCES = (
     HOOKS_DIR.parent / "payload" / "scripts" / ACCESSOR_NAME,
@@ -67,6 +74,69 @@ TODAYS_DELIVERY_DEFAULTS = {MERGE: DIRECT, VERIFICATION: "session", TRUNK: MAIN,
 SYNTAX_ERROR_TAIL = "\n\ndef read_settings(*, root:\n"
 IMPORT_ERROR_TAIL = '\n\nraise RuntimeError("the settings accessor fails at import")\n'
 READ_SETTINGS_RAISES_TAIL = '\n\ndef read_settings(**kwargs):\n    raise RuntimeError("read_settings fails")\n'
+
+# --- a framework root (issue #182, design D1 and D5) ------------------------------------------------------------------
+#: The root record in the target clone's git common directory, and its one member: `json.dumps({"root": <path>})`.
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+ROOT_DIRNAME = "root"
+#: The framework root's directory inside the target, for the one row that names a wrapper under the project.
+INNER_ROOT_DIRNAME = "framework"
+#: The root repository's branch: not the trunk, so a bare push judged in the root would not find `main`.
+ROOT_BRANCH = "framework"
+FRAMEWORK_ROOT_FUNCTION = "framework_root"
+FRAMEWORK_ROOT_KEYWORD = "framework_root"
+SCRIPTS_DIRNAME = "scripts"
+GITHUB = "github"
+GITHUB_WRAPPER = "github_wrapper.py"
+GITLAB_WRAPPER = "gitlab_wrapper.py"
+#: `wrapper_text`'s answers for a wrapper under the project directory: today's text, relative with `/` separators.
+TARGET_GITLAB_WRAPPER_TEXT = "scripts/gitlab_wrapper.py"
+INNER_GITHUB_WRAPPER_TEXT = "framework/scripts/github_wrapper.py"
+#: The venv interpreters `python_interpreter` looks for, and what a decoy holds instead of an interpreter.
+VENV_INTERPRETERS = (Path("venv") / "Scripts" / "python.exe", Path("venv") / "bin" / "python")
+NOT_AN_INTERPRETER = "this file is not an interpreter\n"
+# --- the recording wrapper stub: each call is one JSON line in the calls file, outside the root and the target
+CALLS_NAME = "wrapper-calls.jsonl"
+CALL_WRAPPER = "wrapper"
+CALL_ARGV = "argv"
+CALL_CWD = "cwd"
+ROOT_LABEL = "root"
+TARGET_LABEL = "target"
+WRAPPER_STUB = (
+    "import json\n"
+    "import os\n"
+    "import sys\n"
+    "from pathlib import Path\n"
+    "\n"
+    "call = {{{wrapper_field!r}: {label!r}, {argv_field!r}: sys.argv[1:], {cwd_field!r}: os.getcwd()}}\n"
+    "with Path({calls!r}).open(mode='a', encoding='utf-8') as handle:\n"
+    "    handle.write(json.dumps(call) + '\\n')\n"
+    "sys.exit({code})\n"
+)
+# --- the claim gate's call and the exits
+WORKTREE_COMMAND = "git worktree add ../x -b issue-7-x"
+CLAIM_CHECK_ARGV = ["issue", "claim-check", "7"]
+UNCLAIMED_EXIT = 3  # the wrapper's `issue claim-check` for an open issue nobody has claimed
+ALLOWED_EXIT = 0
+BLOCKED_EXIT = 2
+# --- git: hooks off, a fixed user and no signing, as `UpdateProject.identity` gives them
+GIT = "git"
+GIT_TIMEOUT_SECONDS = 60
+GIT_REQUIRED = "git must be on PATH: the rooted arena is a git checkout"
+GIT_IDENTITY = (
+    "-c",
+    "user.name=test",
+    "-c",
+    "user.email=test@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "tag.gpgsign=false",
+    "-c",
+    "core.autocrlf=false",
+)
+NO_HOOKS_SUFFIX = "-no-hooks"
 
 
 @pytest.fixture
@@ -303,6 +373,193 @@ def test_the_built_in_defaults_equal_the_schema() -> None:
     schema = {key.name: key.default for key in accessor.SCHEMA}
     assert lib.DELIVERY_DEFAULTS == TODAYS_DELIVERY_DEFAULTS
     assert {name: schema.get(KEY_PREFIX + name) for name in TODAYS_DELIVERY_DEFAULTS} == TODAYS_DELIVERY_DEFAULTS
+
+
+# ------------------------------------------------------------------------------------ a framework root (#182)
+
+
+class RootedArena(NamedTuple):
+    """The arena as a target clone whose root record names a framework root beside it (issue #182, design D1)."""
+
+    target: Path  # the arena: the session's project directory, a main checkout on `main` with one commit
+    root: Path  # the framework root: a repository of its own on ROOT_BRANCH, with no commit
+    calls: Path  # where every recording wrapper stub appends its call, outside the root and the target
+
+
+def git(*, repository: Path, args: Sequence[str]) -> str:
+    """One git call in `repository`, with GIT_IDENTITY and an empty hooks directory beside it; an assertion names the
+    call and its output when it does not exit 0."""
+    no_hooks = repository.parent / f"{repository.name}{NO_HOOKS_SUFFIX}"
+    no_hooks.mkdir(exist_ok=True)
+    completed = subprocess.run(
+        args=[GIT, "-C", str(repository), *GIT_IDENTITY, "-c", f"core.hooksPath={no_hooks.as_posix()}", *args],
+        capture_output=True,
+        text=True,
+        timeout=GIT_TIMEOUT_SECONDS,
+        check=False,
+    )
+    assert completed.returncode == 0, (
+        f"git {' '.join(args)} in {repository} exited {completed.returncode}: {completed.stdout}{completed.stderr}"
+    )
+    return completed.stdout
+
+
+@pytest.fixture
+def rooted(arena: Path, tmp_path: Path) -> RootedArena:
+    """The arena, made a main checkout on `main` with one empty commit, and a framework root beside it that its root
+    record names. Neither holds an accessor, a settings file or a wrapper: each row installs what it judges."""
+    assert shutil.which(cmd=GIT) is not None, GIT_REQUIRED
+    git(repository=arena, args=("init", "-q", "-b", MAIN))
+    git(repository=arena, args=("commit", "-q", "--allow-empty", "-m", "target"))
+    root = tmp_path / ROOT_DIRNAME
+    (root / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME).mkdir(parents=True)
+    git(repository=root, args=("init", "-q", "-b", ROOT_BRANCH))
+    record = arena / ".git" / ROOT_RECORD_NAME
+    record.write_text(json.dumps(obj={ROOT_MEMBER: root.as_posix()}) + "\n", encoding="utf-8")
+    return RootedArena(target=arena, root=root, calls=tmp_path / CALLS_NAME)
+
+
+def assert_configured(rooted: RootedArena) -> None:
+    """The layout is in force: `hooklib.framework_root` of the target is the root its record names (design D4)."""
+    assert hasattr(lib, FRAMEWORK_ROOT_FUNCTION), "hooklib defines framework_root (issue #182, design D4)"
+    found = lib.framework_root(project_dir=rooted.target)
+    assert found == rooted.root, f"the target's root record names {rooted.root}; framework_root found {found}"
+
+
+def install_wrapper(*, directory: Path, name: str, label: str, calls: Path, code: int) -> Path:
+    """A recording wrapper stub at `<directory>/scripts/<name>`: it appends `label`, its arguments and its working
+    directory to `calls` as one JSON line, then exits `code`. The installed path."""
+    path = directory / SCRIPTS_DIRNAME / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stub = WRAPPER_STUB.format(
+        wrapper_field=CALL_WRAPPER,
+        label=label,
+        argv_field=CALL_ARGV,
+        cwd_field=CALL_CWD,
+        calls=calls.as_posix(),
+        code=code,
+    )
+    path.write_text(stub, encoding="utf-8")
+    return path
+
+
+def install_decoy_interpreters(*, directory: Path) -> None:
+    """A file at each venv interpreter path of `directory` that no process can start."""
+    for relative in VENV_INTERPRETERS:
+        path = directory / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(NOT_AN_INTERPRETER, encoding="utf-8")
+
+
+def recorded_calls(*, calls: Path) -> List[Tuple[object, object, Path]]:
+    """Each recorded call as (label, arguments, resolved working directory), in order; [] when none was recorded."""
+    if not calls.is_file():
+        return []
+    found: List[Tuple[object, object, Path]] = []
+    for line in calls.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            call = json.loads(s=line)
+            found.append((call[CALL_WRAPPER], call[CALL_ARGV], Path(str(call[CALL_CWD])).resolve()))
+    return found
+
+
+def claim(*, arena: Path, command: str) -> lib.Decision:
+    """`gate_claim` on a Bash command, the session's project directory `arena`, as `bash` runs the steward gate."""
+    payload = {"session_id": SID, "cwd": arena.as_posix(), "tool_name": "Bash", "tool_input": {"command": command}}
+    text = json.dumps(obj=payload)
+    ctx = lib.Context(payload=lib.Payload.parse(text=text), environ={}, hooks_dir=HOOKS_DIR, cwd=arena)
+    return gate_claim.run(ctx=ctx)
+
+
+def test_the_claim_gate_runs_the_wrapper_under_the_root_in_the_target(rooted: RootedArena) -> None:
+    """AC-1.3, AC-1.5: the claim gate takes the wrapper the root's settings name from the root's `scripts/`, runs it
+    with the running interpreter (the root has no venv) and the target as its working directory. The target holds a
+    recording wrapper of each name and a venv whose interpreters cannot start: neither may be used."""
+    assert_configured(rooted=rooted)
+    install_accessor(arena=rooted.root)
+    write_delivery(arena=rooted.root, source=FRAMEWORK_FORM, delivery={HOST: GITHUB})
+    root_wrapper = install_wrapper(
+        directory=rooted.root, name=GITHUB_WRAPPER, label=ROOT_LABEL, calls=rooted.calls, code=UNCLAIMED_EXIT
+    )
+    for name in (GITLAB_WRAPPER, GITHUB_WRAPPER):
+        install_wrapper(directory=rooted.target, name=name, label=TARGET_LABEL, calls=rooted.calls, code=UNCLAIMED_EXIT)
+    install_decoy_interpreters(directory=rooted.target)
+    decision = claim(arena=rooted.target, command=WORKTREE_COMMAND)
+    calls = recorded_calls(calls=rooted.calls)
+    assert calls == [(ROOT_LABEL, CLAIM_CHECK_ARGV, rooted.target.resolve())], (
+        f"one claim-check by the root's wrapper in the target; recorded {calls}, the gate said {decision.stderr!r}"
+    )
+    assert decision.exit_code == BLOCKED_EXIT, decision.stderr
+    assert root_wrapper.as_posix() in decision.stderr.replace("\\", "/"), decision.stderr
+
+
+def test_the_steward_gate_reads_the_settings_under_the_root(rooted: RootedArena, source: str) -> None:
+    """AC-1.3: the steward gate loads the root's accessor with the root as its root. The root names the steward; the
+    target's own settings file, of the same form, names direct merge and is not read."""
+    assert_configured(rooted=rooted)
+    steward_project(arena=rooted.root, source=source)
+    write_delivery(arena=rooted.target, source=source, delivery={MERGE: DIRECT, VERIFICATION: WATCHER, TRUNK: MAIN})
+    decision = bash(arena=rooted.target, command="git push origin main")
+    assert decision.exit_code == BLOCKED_EXIT, f"the root's settings name the steward; the gate said {decision!r}"
+    assert "enqueue-pr" in decision.stderr
+
+
+def test_the_steward_gate_reads_the_branch_in_the_target(rooted: RootedArena) -> None:
+    """AC-1.5: a bare `git push` is judged by the current branch of the target, where the gate runs git; the root's
+    repository is on another branch."""
+    assert_configured(rooted=rooted)
+    steward_project(arena=rooted.root, source=FRAMEWORK_FORM)
+    decision = bash(arena=rooted.target, command="git push")
+    assert decision.exit_code == BLOCKED_EXIT, f"the target is on {MAIN}; the gate said {decision!r}"
+    assert f"(the current branch is {MAIN})" in decision.stderr
+
+
+def test_wrapper_text_names_the_wrapper_under_the_root(rooted: RootedArena) -> None:
+    """AC-1.3 (design D5): `wrapper_text(framework_root=...)` names the wrapper under the root, relative to the project
+    directory when the root is under it (today's text), else by its absolute `/` path; with no root, today's text."""
+    parameters = inspect.signature(obj=lib.wrapper_text).parameters
+    assert FRAMEWORK_ROOT_KEYWORD in parameters, f"wrapper_text takes framework_root (design D5): {list(parameters)}"
+    install_accessor(arena=rooted.root)
+    write_delivery(arena=rooted.root, source=FRAMEWORK_FORM, delivery={HOST: GITHUB})
+    root_wrapper = install_wrapper(
+        directory=rooted.root, name=GITHUB_WRAPPER, label=ROOT_LABEL, calls=rooted.calls, code=UNCLAIMED_EXIT
+    )
+    install_wrapper(
+        directory=rooted.target, name=GITLAB_WRAPPER, label=TARGET_LABEL, calls=rooted.calls, code=UNCLAIMED_EXIT
+    )
+    inner = rooted.target / INNER_ROOT_DIRNAME
+    install_wrapper(directory=inner, name=GITHUB_WRAPPER, label=ROOT_LABEL, calls=rooted.calls, code=UNCLAIMED_EXIT)
+    named = {
+        "a root beside the target": lib.wrapper_text(project_dir=rooted.target, framework_root=rooted.root),
+        "the target as its own root": lib.wrapper_text(project_dir=rooted.target, framework_root=rooted.target),
+        "no root given": lib.wrapper_text(project_dir=rooted.target),
+        "a root inside the target": lib.wrapper_text(project_dir=rooted.target, framework_root=inner),
+    }
+    assert named == {
+        "a root beside the target": root_wrapper.as_posix(),
+        "the target as its own root": TARGET_GITLAB_WRAPPER_TEXT,
+        "no root given": TARGET_GITLAB_WRAPPER_TEXT,
+        "a root inside the target": INNER_GITHUB_WRAPPER_TEXT,
+    }
+
+
+def test_without_an_accessor_under_the_root_the_gate_takes_the_defaults(rooted: RootedArena, source: str) -> None:
+    """UB-2: the root holds a steward settings file but no accessor, so the gate reads the defaults and allows; the
+    accessor the target holds is not the one the hooks load."""
+    assert_configured(rooted=rooted)
+    write_delivery(arena=rooted.root, source=source, delivery={MERGE: STEWARD, VERIFICATION: WATCHER, TRUNK: MAIN})
+    install_accessor(arena=rooted.target)
+    decision = bash(arena=rooted.target, command="git push origin main")
+    assert decision.exit_code == ALLOWED_EXIT, f"no accessor under the root reads as direct merge; {decision!r}"
+
+
+def test_without_a_wrapper_under_the_root_the_claim_gate_allows_silently(rooted: RootedArena) -> None:
+    """UB-2: the root's settings name a host, but the root holds no wrapper: the claim gate allows and says nothing."""
+    assert_configured(rooted=rooted)
+    install_accessor(arena=rooted.root)
+    write_delivery(arena=rooted.root, source=FRAMEWORK_FORM, delivery={HOST: GITHUB})
+    decision = claim(arena=rooted.target, command=WORKTREE_COMMAND)
+    assert (decision.exit_code, decision.stderr) == (ALLOWED_EXIT, ""), f"no wrapper reads as allow; {decision!r}"
 
 
 # ------------------------------------------------------------------------------------------------ hand-off

@@ -1491,7 +1491,14 @@ exports, so the registration carries no path; and it checks that the file EXISTS
 running it — `python <missing file>` exits 2, which the harness reads as a BLOCK, and a
 session resumed in a worktree checked out from a branch that predates the install had
 every Bash and Write call refused until the worktree was deleted. With the launcher a
-missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127).
+missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127). A root record in
+the clone's git common directory sends the launch to the framework root's dispatcher: when
+the git common directory of `CLAUDE_PROJECT_DIR` holds `framework-root.json` naming a
+usable framework root, `{"root": "<absolute path>"}`, the launcher starts
+`<framework root>/.claude/hooks/hooks.py` in place of the project's own, exiting 0 when that
+file is absent; a record that is present and not usable makes it exit 1 with one line on
+standard error naming the record, a non-blocking error, and no dispatcher starts. With no
+record the launch is the project's own `.claude/hooks/hooks.py`, as before.
 
 The block `registration` prints names `python` and is shared by every machine. So on every
 machine, after installing, run `python .claude/hooks/hooks.py registration --local` and then
