@@ -42,7 +42,8 @@ where a missing tool is installed from. The committed install's command lines do
   under the project root (DL-003).
 - **Framework file** — a Python file that is a hidden path or lies below one.
 - **Target's source** — the files under a check's paths (`LINT_PATHS` for ruff, `BANDIT_PATHS` for bandit, `src` for
-  mypy, the tracked files for the secret scan) that are neither a hidden path nor below one.
+  mypy, the tracked files not named `.secrets.baseline` for the secret scan) that are neither a hidden path nor below
+  one.
 - **Configures a tool** — the project root holds a file the tool reads its configuration from (design D3, DL-001).
 - **The framework's profile** — what the framework's own CI judges its shipped files by: the ruff settings of
   `src/hooks/ruff.toml`, the bandit skips of the framework's own `[tool.bandit]`, and the hook suite's `pytest.ini`
@@ -110,9 +111,9 @@ the target never chose cannot fail its suite.
 
 - **AC-6.1** WHEN either script starts, THE script SHALL take the install mode from `install_mode.read_mode` once,
   before it lists, summarizes or starts any command.
-- **AC-6.2** IF the mode record is malformed, the exclude file or a target configuration file cannot be read, or
-  `scripts/install_mode.py` exists beside the script and fails to import, THEN THE script SHALL start no command and
-  SHALL exit non-zero with the reason on standard error.
+- **AC-6.2** IF the mode record is malformed, the exclude file or, for `run_checks.py`, a target configuration file
+  cannot be read, or `scripts/install_mode.py` exists beside the script and fails to import, THEN THE script SHALL
+  start no command and SHALL exit non-zero with the reason on standard error.
 - **AC-6.3** WHERE `scripts/install_mode.py` is absent beside the script, or git names no clone for the working
   directory, THE script SHALL run as the committed install, in the second case with one line on standard error naming
   why the mode was not read (DL-008).
@@ -123,8 +124,9 @@ the target never chose cannot fail its suite.
   running interpreter's `-m pip install` command for the package that provides it, and SHALL name neither the target's
   `.[dev]` extra nor its dependency manifest.
 - **AC-7.2** THE rows of Rule 8 of `prompts/setup-claude.txt` for Part 4 and for Part 11 checklist items 4 and 5 SHALL
-  take the untracked-only branch: the check tools installed into `venv/` by name with `pyproject.toml` untouched, and
-  items 4 and 5 run with their seeded failures in framework files; no row SHALL name #180 as a skipped step (DL-007).
+  take the untracked-only branch: the check tools installed into `venv/` by name with `pyproject.toml` untouched, item
+  4 run with its seeded failures in framework files and item 5 without its `addopts` bullet; no row SHALL name #180 as
+  a skipped step (DL-007).
 
 ## Unchanged behaviour
 
@@ -140,11 +142,12 @@ the target never chose cannot fail its suite.
 
 E2E: `src/payload/test/test_run_checks_no_commit_e2e.py`, collected by the default suite and so run by the `tests` leg
 of CI's `verify` job (`python scripts/run_checks.py --group tests`). A temporary git repository whose tracked
-`pyproject.toml` carries its own ruff and pytest profile receives the scripts as a hidden install (the copies, Rule 8's
-exclude entries, the mode record), and both scripts run as child processes. It asserts AC-1.1, AC-1.2, AC-2.1, AC-2.2,
-AC-2.3, AC-3.1, AC-4.1, AC-4.2, AC-5.1 and UB-2: the target's profile decides the target's findings and the framework's
-profile the framework files', `pyproject.toml` is byte-identical, and `git status --porcelain --untracked-files=all`
-prints nothing. No session and no human step (DL-009).
+`pyproject.toml` carries its own ruff and pytest profile and whose `.secrets.baseline` records one of its secrets
+receives the scripts as a hidden install (the copies, Rule 8's exclude entries, the mode record), and both scripts run
+as child processes. It asserts AC-1.1, AC-1.2, AC-2.1, AC-2.2, AC-2.3, AC-3.1, AC-4.1, AC-4.2, AC-5.1 and UB-2: the
+target's profile decides the target's findings and the framework's profile the framework files', `pyproject.toml` and
+`.secrets.baseline` are byte-identical, and `git status --porcelain --untracked-files=all` prints nothing. No session
+and no human step (DL-009).
 
 ## Out of scope
 
@@ -155,10 +158,14 @@ prints nothing. No session and no human step (DL-009).
 
 ## Residuals
 
-- The target's source outside `LINT_PATHS`, `BANDIT_PATHS` and `src` is not judged, and a configuration the scripts do
-  not look for (a ruff file below the root, a bandit file the target passes with its own `-c`, mypy's `files`) leaves
-  that tool's target half off: a findings-ledger row.
-- A target that lints with ruff and formats with another tool is judged by ruff's formatter: a findings-ledger row.
-- A target without its own `.secrets.baseline` gets no secret scan; one needs a baseline kept outside the tree: for
-  #179, else a findings-ledger row.
-- The framework's own test files under `test/` run in no check of the no-commit mode: a findings-ledger row.
+Each is a findings-ledger row unless it names an issue.
+
+- Not judged: the target's source outside `LINT_PATHS`, `BANDIT_PATHS`, `src`; a configuration not looked for (a ruff
+  file below the root, a bandit file passed with the target's own `-c`, mypy's `files`); the framework's `test/` files.
+- Judged otherwise: by ruff's formatter where the target formats with another tool; by the committed lines, a fixing
+  `ruff check` among them, where git fails in a no-commit clone.
+- Secret scan: none without a `.secrets.baseline` (#179); a root record shares one copy; exit 3 asks to `git add` it.
+- Hidden paths: D2 keeps `..`, symbolic links, `,` and trailing spaces; bandit's `-x` also drops a target file whose
+  path contains a hidden path; a hidden name of `LINT_PATHS` is still linted by the target half.
+- Reporting: a note reads `[PASS]`; a batched `bandit-framework` relays its last report only; a target with no test of
+  its own fails `tests/pytest` (exit 5); the E2E child runs `-n auto` (ledger row "run_checks tests workers").

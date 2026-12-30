@@ -71,3 +71,28 @@
 **Alternatives considered:** `test/e2e_installer/` and `installer-e2e` — the issue names the `tests` group.
 **Evidence:** `pyproject.toml` `testpaths`; `.github/workflows/ci.yml` job `verify`; `suite_semaphore.py` `default_lock_dir`
 **Artifacts touched:** requirements.md, design.md
+
+## DL-010 — 2026-12-30T21:41:58Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The no-commit secret scan runs against a copy under `reports/`, its file list leaves out every file named `.secrets.baseline`, and the hook's exit 3 on the copy is a pass.
+**Driver:** spec-review A1, A2; best-practice A1, B1; security B1 (the copy's path disables `is_baseline_file`; a rewritten copy exits 3 on every run).
+**Alternatives considered:** scan the tracked baseline — the hook rewrites it; keep exit 3 a failure — it recurs on every run with no finding, since the copy is refreshed.
+**Evidence:** detect-secrets `filters/common.py` `is_baseline_file`, `settings.py` `configure_settings_from_baseline`, `pre_commit_hook.py` `main`, `should_update_baseline`
+**Supersedes:** DL-005
+**Artifacts touched:** requirements.md, design.md
+
+## DL-011 — 2026-12-30T21:41:58Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** No-commit `run_tests.py` adds no coverage option and passes `--ignore=` per hidden path; the Part 4 install names `pytest-cov` where the target's `addopts` carries `--cov`.
+**Driver:** Issue #180 AC-4; best-practice C1 (DL-006's pytest-cov claim is wrong), C2 (a target's `--cov` without the plugin exits 4).
+**Alternatives considered:** a gate from the target's `fail_under` — pytest-cov applies it whenever the target's own options start coverage; no `--ignore` — hidden framework tests would run.
+**Evidence:** pytest-cov `pytest_cov/plugin.py` (`cov_config.fail_under`); pytest `src/_pytest/main.py` `pytest_ignore_collect`
+**Supersedes:** DL-006
+**Artifacts touched:** design.md
+
+## DL-012 — 2026-12-30T21:41:58Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design iteration 01's nine root causes are closed by restatement: baseline file list, exit 3 a pass, mypy `--exclude=` of H(`src`), `.bandit` `exclude` first in `-x`, `--no-fix --no-fix-only`, `lint.ignore` before `lint.select`, plain-text profile test, reused `child_environment()`, exact test oracles.
+**Driver:** spec-review A1, A2, B1; best-practice A1, A2, A3, B1; security B1; devops B1; standards B1, B2; test-architect B1, B2, B3.
+**Evidence:** review/<lane>/iteration-01.md for the six lanes; ruff `check --help` (`--fix-only` implies `--fix`); mypy `modulefinder.py` `matches_exclude`; bandit `cli/main.py` `_log_option_source`; `test/test_mypy_baseline.py` `split_tables`
+**Artifacts touched:** requirements.md, design.md
