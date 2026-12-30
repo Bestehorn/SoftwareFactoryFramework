@@ -76,9 +76,9 @@ client account.
   carry its stderr reason as the call's result.
 - **AC-1.7** WHEN the script ends a turn, THE fake SHALL run the Stop hooks; IF one exits 2, THEN the fake SHALL
   continue the session instead of ending it, unless Stop hooks have already continued it `CONTINUATION_CAP` times in a
-  row since the last tool call, `CONTINUATION_CAP` being the client's cap ("after stop hooks have continued the turn
-  eight times in a row", code.claude.com/docs/en/hooks "Stop"), when it SHALL end the turn as if no hook blocked; IF
-  the session needs an assistant event beyond `--max-turns` of them, THEN the fake SHALL write a `result` event with
+  row since the last tool call, `CONTINUATION_CAP` being the client's default cap ("after stop hooks have continued the
+  turn eight times in a row", code.claude.com/docs/en/hooks "Stop"), when it SHALL end the turn as if no hook blocked;
+  IF the session needs an assistant event beyond `--max-turns` of them, THEN the fake SHALL write a `result` event with
   `is_error` true and exit non-zero.
 - **AC-1.8** Default-collection tests SHALL check the fake's argument handling (AC-1.1), its stream (AC-1.2) and its
   carrying out of each script action (Requirement 2), with no network call, forge call or credential read.

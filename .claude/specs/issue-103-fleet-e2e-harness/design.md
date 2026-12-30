@@ -43,10 +43,11 @@ arguments. `FakeClientError` takes `details=None`; its subclasses are `FakeArgum
 `FakeScriptError` (the script) and `FakeInputError` (a settings source, the run's state file); `main` exits
 `EXIT_USAGE` (2) on every `FakeClientError`, its message on standard error. Hook stdin, stdout and stderr, the
 transcript and `resume_state.md` are read and written as UTF-8, a hook's stdout and stderr decoded with
-`errors="replace"` (`session_builder.DECODE_ERRORS`). The stream is the program's output, written with
-`sys.stdout.write`, one `json.dumps` line per event with its default `ensure_ascii`, so the stream is ASCII under any
-code page, flushed per line. Diagnostics go through `logging` to standard error. The file runs as a script
-(`main(argv=sys.argv[1:])`) and is also importable for `install`, `write_script` and its constants.
+`errors="replace"` (a constant of the fake's own, with the value of `session_builder.DECODE_ERRORS`). The stream is
+the program's output, written with `sys.stdout.write`, one `json.dumps` line per event with its default
+`ensure_ascii`, so the stream is ASCII under any code page, flushed per line. Diagnostics go through `logging` to
+standard error. The file runs as a script (`main(argv=sys.argv[1:])`) and is also importable for `install`,
+`write_script` and its constants.
 
 ### D1 — The argument list (AC-1.1)
 
@@ -115,10 +116,11 @@ step), and keeps `stop_hook_active`.
    the session ends with the max-turns end (step 4). A `tool` step resets `continuations`.
 3. Ending the turn (`finish`, `park`, `ask` and a re-end): with Stop hooks off, the success end. Otherwise the Stop hooks
    run with `stop_hook_active` and with the step's text as `last_assistant_message`. If no entry exits 2, the success
-   end. If one does and `continuations` already equals `CONTINUATION_CAP`, the client's cap (AC-1.7), the success end:
-   the client "overrides the next block and ends the turn" (hooks reference "Stop"). Otherwise `continuations` grows by
-   one, `stop_hook_active` becomes true, and the session goes on with the next step. When no step is left, the fake
-   ends the turn again: one more assistant text event with the same text (a turn), then step 3 again.
+   end. If one does and `continuations` already equals `CONTINUATION_CAP`, the client's default cap (AC-1.7), the
+   success end: the client "overrides the next block and ends the turn" (hooks reference "Stop"). Otherwise
+   `continuations` grows by one, `stop_hook_active` becomes true, and the session goes on with the next step. When no
+   step is left, the fake ends the turn again: one more assistant text event with the same text (a turn), then step 3
+   again.
 4. The ends:
    - success: `result` with subtype `success`, `is_error` false and the last text as `result`; exit 0 (AC-2.2);
    - max turns: subtype `error_max_turns`, `is_error` true and `errors` naming the limit; exit 1 (AC-1.7);
@@ -274,14 +276,17 @@ a distributed run fails every scenario, naming the one-process command.
    `DONE`, which matches no `gate_no_idle_wait.py` `WAIT_RE` phrase.
 3. The scenario starts the fake with `subprocess.run`: `[sys.executable, "-I", fake_client, "-p", PROMPT,
    "--output-format", "stream-json", "--verbose", "--max-turns", MAX_TURNS, "--session-id", S,
-   "--include-hook-events"]`, with the clone as working directory, empty stdin, output captured and
-   `SESSION_TIMEOUT_SECONDS` as bound. The environment is inherited, and the scenario sets no `CLAUDE_PROJECT_DIR`.
+   "--include-hook-events"]`, with the clone as working directory, empty stdin, output captured as bytes (no
+   `text=True`) and `SESSION_TIMEOUT_SECONDS` as bound. The environment is inherited, and the scenario sets no
+   `CLAUDE_PROJECT_DIR`.
 4. It collects every problem, then ends with one `assert not problems`. The message names each problem, the fake's
    stream and stderr, and the decision-log lines read. The problems it checks for:
    - the fake ended within the bound (a `subprocess.TimeoutExpired` is caught and recorded as a problem with the output
-     it carries, decoded as UTF-8 with `errors="replace"`: its `stdout` and `stderr` are bytes or `None` whatever
-     `text=True` says, docs.python.org subprocess `TimeoutExpired`), its exit code is 0 and the last stream event is a
-     `result` with `is_error` false;
+     it carries), its exit code is 0 and the last stream event is a `result` with `is_error` false. Stdout and stderr,
+     a `TimeoutExpired`'s included, are decoded as UTF-8 with `errors="replace"`, `None` read as empty: without
+     `text=True` they are bytes or `None` on every platform, while on Windows `subprocess.run` refills a
+     `TimeoutExpired`'s output from `communicate()` after the kill, which is text under `text=True` (CPython
+     `Lib/subprocess.py` `run`);
    - `run_dir/resume_state.md` holds the line `SESSION_ID: <S>`, which `gate_session_register.py` seeds;
    - `decision_lines(name="session-register", decision="SEEDED")` holds a line whose detail is
      `run=<S[:8]> source=startup`, so SessionStart ran with this session's payload;
@@ -434,12 +439,12 @@ The end-to-end check is D9's scenario, run by `python scripts/run_checks.py --gr
 | Id | Kind | Oracle |
 |---|---|---|
 | AC-1.1 | property, example | Property: for generated plans (any prompt text, a leading `-` included, positive turn limit, UUID, resume, hook events), `parse_arguments` on `session_builder.arguments(...)[1:]` gives back the plan's values. Example: the four plan shapes each run the fake to a success result. Each of `--bare`, `-h`, `--help`, `--permission-mode default`, `--dangerously-skip-permissions`, a missing `--verbose` and a non-canonical id gives exit 2, stderr naming it, no record file and no stdout line. AST: every import's top-level module is in `sys.stdlib_module_names`. |
-| AC-1.2 | example | Every stdout line is a JSON object of a kind D6 names, holding every key D6 lists for its kind, hook events included. With and without the flag, each SessionStart entry's `hook_started` and `hook_response` come before the first `system/init`, and no other event does; without the flag, no other hook event appears; with it, each PreToolUse and Stop entry that ran has both too. Each `say` and `finish` step is one `assistant` text event with its text; each `tool` step is one `assistant` `tool_use` event, then one `user` `tool_result` event. `result` is last, and every event's `session_id` is S. |
+| AC-1.2 | example | Every stdout line is a JSON object of a kind D6 names, holding every key D6 lists for its kind, hook events included. With and without the flag, each SessionStart entry's `hook_started` and `hook_response` come before the first `system/init`, and no other event does; without the flag, no other hook event appears; with it, each PreToolUse, Stop and StopFailure entry that ran has both too. Each `say` and `finish` step is one `assistant` text event with its text; each `tool` step is one `assistant` `tool_use` event, then one `user` `tool_result` event. `result` is last, and every event's `session_id` is S. |
 | AC-1.3 | example | Each entry ran once, with the payload on stdin, the project as working directory and `CLAUDE_PROJECT_DIR` naming the project, also when the fake's environment holds another value. A handler that both settings.json and `--settings` hold (as a file and as inline JSON) ran once, and two distinct handlers both ran. A PreToolUse entry whose matcher names another tool did not run. A shell-form entry ran. A Stop entry that outlives its `timeout` and would exit 2 does not block. |
 | AC-1.4 | example | Each payload holds the four common keys and its event's keys with D5's values; `source` is `startup` or `resume`; `tool_use_id` equals the stream's block id; `stop_hook_active` is false, then true after a block. At Stop, `hooklib.transcript_last_assistant_text(transcript_path)` is the step's text and `transcript_current_turn(...).prompt` is the `-p` prompt. After a tool step, `transcript_tool_calls_since`, its `<counter>.offset` seeded at 0, counts it. |
 | AC-1.5 | example | A SessionStart recorder that exits 2: its `hook_response` comes before `system/init`, and the result is success. |
 | AC-1.6 | example | A blocked call's `tool_result` content is the recorder's stderr, with `is_error` true. A tool input that would create a marker file leaves none. |
-| AC-1.7 | example | The Stop always blocks unless stated. A Stop that blocks once: a second Stop record, the next step's event, then success. One `finish` under `--max-turns 1`: `error_max_turns`, `is_error` true, exit 1; with a Stop that allows: success, exit 0. One `finish` with no limit: `CONTINUATION_CAP` + 1 Stop records, then success; the steps `finish`, `tool`, `finish`: `CONTINUATION_CAP` + 2 (the count resets on the tool call); `finish`, `say`, `finish`: `CONTINUATION_CAP` + 1. The expected counts take the cap from the hooks reference ("eight times in a row", AC-1.7) as a literal of the test, and the fake's `CONTINUATION_CAP` equals it. |
+| AC-1.7 | example | The Stop always blocks unless stated. A Stop that blocks once: a second Stop record, the next step's event, then success. One `finish` under `--max-turns 1`: one assistant event, then `error_max_turns`, `is_error` true, exit 1; with a Stop that allows: success, exit 0. One `finish` with no limit: `CONTINUATION_CAP` + 1 Stop records, then success; the steps `finish`, `tool`, `finish`: `CONTINUATION_CAP` + 2 (the count resets on the tool call); `finish`, `say`, `finish`: `CONTINUATION_CAP` + 1. The expected counts take the cap from the hooks reference ("eight times in a row", AC-1.7) as a literal of the test, and the fake's `CONTINUATION_CAP` equals it. |
 | AC-1.8 | example, AST | Every test of the file runs inside `offline_guard`. The fake imports none of `socket`, `ssl`, `http`, `urllib`, `ftplib`, `smtplib` and `xmlrpc`, and holds no non-docstring string constant naming `credentials` (L's `string_constants`). |
 | AC-2.1 | example | The argument set has no script option (AC-1.1). With no `scripts/<S>.json`: exit 2 naming the path, and no record. With an unknown action: exit 2 naming the step. |
 | AC-2.2 | example | `finish`: success, `is_error` false, exit 0. |
@@ -519,7 +524,8 @@ The end-to-end check is D9's scenario, run by `python scripts/run_checks.py --gr
 - The residuals of `requirements.md` stand.
 - Not modelled: matchers of events other than PreToolUse, the `shell` field, the PowerShell fallback, plugin path
   placeholders, a hook's JSON decision output, parallel hook runs, Stop's missing-script rule, the user and local
-  settings sources, and the client's positional prompt (D1). A regex matcher runs on Python's `re`. The fake sends
+  settings sources, the client's positional prompt (D1), and the `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` override of the
+  Stop cap (hooks reference "Stop"). A regex matcher runs on Python's `re`. The fake sends
   empty `background_tasks` and `session_crons`; the element shapes of the hooks reference's Stop example are not
   modelled. A `say` step is a turn of its own, where the client's text before a tool call shares that call's turn
   (agent-loop "Turns and messages").
