@@ -24,7 +24,7 @@ Every wave:
 
 ## Wave 0 — stubs
 
-- [ ] 0.1 STUB: every name the design adds that a test calls, with a placeholder body. In `test/e2e/fake_claude.py`,
+- [x] 0.1 STUB: every name the design adds that a test calls, with a placeholder body. In `test/e2e/fake_claude.py`,
   which imports the standard library only, the `KEY_*` and `ACTION_*` constants, `CONTINUATION_CAP`, `EXIT_USAGE`,
   `SHELL_PROGRAM` and the fake's own decode-errors constant, with their design values; `FakeClientError` taking
   `details=None`, and its three subclasses; `Arguments` (frozen), `HookEntry` and `HookOutcome` as dataclasses with the
