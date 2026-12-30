@@ -31,3 +31,11 @@
 **Alternatives considered:** bump the version — refused, at a cost to every live run with no new text for them.
 **Evidence:** review/standards/iteration-01.md C1; review/devops/iteration-01.md C2; `src/hooks/gate_issue_loop.py` `CONTRACT_TEXT`; design.md Operability.
 **Artifacts touched:** requirements.md, design.md (by spec-author)
+
+## DL-005 — 2026-12-30T16:04:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Iteration 03 is a test-architect delta only. The five lanes that were READY with no B in iteration 02 keep their verdicts, because the e0e25e6 delta is test-plan and wording text. The UB-9 positive control is worded "leaves a call recorded", not "one call": every Stop gate checks ownership against the one shared context. Correction: DL-004's timestamp is wrong. It was committed in 3a1c830 at 15:50:31Z.
+**Driver:** review/review-latest.md (iteration 02): A+B = 1, test-architect R14 only.
+**Alternatives considered:** run the full panel again. Rejected, because no design choice changed.
+**Evidence:** review/<lane>/iteration-02.md verdicts; `src/hooks/hooks.py` `dispatch` (early stop only for pre-tool-use); `git log` 3a1c830.
+**Artifacts touched:** design.md (by spec-author), review/review-latest.md
