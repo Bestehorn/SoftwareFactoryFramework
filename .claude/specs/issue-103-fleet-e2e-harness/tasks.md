@@ -37,14 +37,14 @@ Every wave:
 
 ## Wave 1 — the fake's argument list and script; the `e2e` job (D1, D2, D3's validation, D10's `ci.yml` header and `docs/forge-suite.md`, D11, D12)
 
-- [ ] 1.1 TEST: `test/test_fake_claude.py` (new): the by-path loads of § Testing Strategy (the fake, then
+- [x] 1.1 TEST: `test/test_fake_claude.py` (new): the by-path loads of § Testing Strategy (the fake, then
   `stream_reader.py` and `session_builder.py` in that order, then `hooklib.py`); L (`test/test_forge_suite_layout.py`)
   inside the AC-1.8 body for `string_constants`, as `test/test_framework_install_ci_job.py` `_layout` does; the
   `tmp_path` project with its exec-form `recorder.py`; every test inside `offline_guard` of
   `test/test_client_contract_layout.py`, loaded by path, and the Hypothesis property holding `offline_guard()` in its
   body, as `test/test_payload_shapes.py` does. Rows: AC-1.1's property, refusals and import AST; AC-1.8's; AC-2.1's.
   — Files: `test/test_fake_claude.py` — Validates: AC-1.1, AC-1.8, AC-2.1
-- [ ] 1.2 TEST: the workflow rows. L: `JOB_E2E_GROUP`, `E2E_GROUP_COMMAND` and `secret_step_problems` (D12), `JOB_E2E`
+- [x] 1.2 TEST: the workflow rows. L: `JOB_E2E_GROUP`, `E2E_GROUP_COMMAND` and `secret_step_problems` (D12), `JOB_E2E`
   kept as `installer-e2e`; `test_the_report_judges_the_forge_job` requiring `sorted(needs)` to equal `verify`,
   `forge`, `forge-gitlab`, `installer-e2e` and `e2e`; `test_the_secret_reaches_one_step` through
   `secret_step_problems` over `forge` and `e2e`, its `forge` checks kept.
@@ -54,16 +54,16 @@ Every wave:
   UB-6's secret and command rows, L loaded by path in each body as `test/test_framework_install_ci_job.py` `_layout`
   does. — Files: `test/test_forge_suite_layout.py`, `test/test_forge_gitlab_layout.py`, `test/test_e2e_layout.py`
   — Validates: AC-5.1, AC-5.2, AC-5.3, AC-5.4, UB-6
-- [ ] 1.3 IMPL: D1 (`parse_arguments`, `Arguments`, the parser without help or abbreviations whose `error` raises
+- [x] 1.3 IMPL: D1 (`parse_arguments`, `Arguments`, the parser without help or abbreviations whose `error` raises
   `FakeArgumentError`); D2 (`install`, `write_script`, the script read once at start); D3's validation (`Script`,
   `Step`, the ending and single-line rules); the `FakeClientError` family and `main`'s `EXIT_USAGE` exit on it, every
   refusal before any hook runs. — Files: `test/e2e/fake_claude.py` — Validates: AC-1.1, AC-1.8, AC-2.1
-- [ ] 1.4 IMPL: D11: the `e2e` job after `installer-e2e`, as written there; `report`'s `needs`, its `if:` comment and
+- [x] 1.4 IMPL: D11: the `e2e` job after `installer-e2e`, as written there; `report`'s `needs`, its `if:` comment and
   its two verdict lines before `cat verdict.txt`. D10's `ci.yml` header line and its `docs/forge-suite.md` bullet,
   each credential section still holding a sentence `says_only_local_machines_need_it` accepts
   (`test_the_setup_note_names_the_credential`, `test_the_setup_note_names_the_gitlab_credential`). — Files:
   `.github/workflows/ci.yml`, `docs/forge-suite.md` — Validates: AC-5.1, AC-5.2, AC-5.3, AC-5.4, UB-2, UB-3, UB-6
-- [ ] 1.5 TEST (guard, no red run): the unchanged-behaviour guards, no file written, green in every run from this
+- [x] 1.5 TEST (guard, no red run): the unchanged-behaviour guards, no file written, green in every run from this
   wave on: `test/test_framework_install_ci_job.py`, `test/test_release_workflow.py`,
   `test/test_client_contract_layout.py` and L's `test_the_forge_job_runs_beside_verify` (UB-2);
   `test/cdk/test_boundaries.py` (UB-3); `test/test_installed_clone.py` (UB-4, AC-3.2's raising body);

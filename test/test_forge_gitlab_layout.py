@@ -29,6 +29,11 @@ docstring of ``forge_request_forms.py``, split with ``sentences_of``, for each r
 named in a sentence that gives D6's reason for it, a record no other string constant of the suite names (AC-8.5,
 AC-8.6).
 
+Issue #103 (design.md D12; AC-5.4): ``test_the_gitlab_secret_reaches_one_step`` keeps its ``forge-gitlab`` checks and
+applies L's ``secret_step_problems`` to ``SFF_GITLAB_TEST_TOKEN``, its writer and the jobs ``forge-gitlab`` and
+``e2e`` (``gitlab_secret_problems``), a function of the workflow text that also runs on an altered copy, L's
+``with_secret_on_step`` handing the secret to the ``e2e`` job's group step too, and must give a problem there.
+
 Run: ``python scripts/run_tests.py test/test_forge_gitlab_layout.py``.
 """
 
@@ -272,6 +277,28 @@ def assert_fails_unless_gitlab_forge_succeeded(*, script: str, layout: ModuleTyp
     assert layout.STATUS_EXIT.match(string=lines[-1]), f'the verdict ends with `{lines[-1]}`, not with `exit "$status"`'
 
 
+def gitlab_secret_jobs(*, layout: ModuleType) -> tuple[str, ...]:
+    """D12: the jobs whose step running ``GITLAB_CREDENTIAL_COMMAND`` takes the GitLab secret, and no other step does
+    (AC-5.4)."""
+    return (JOB_FORGE_GITLAB, layout.JOB_E2E_GROUP)
+
+
+def gitlab_secret_problems(*, text: str, layout: ModuleType) -> list[str]:
+    """L's ``secret_step_problems`` for ``SFF_GITLAB_TEST_TOKEN``, its writer ``GITLAB_CREDENTIAL_COMMAND`` and the
+    jobs ``forge-gitlab`` and ``e2e``, on the workflow ``text``."""
+    return list(
+        layout.secret_step_problems(
+            text=text,
+            workflow=layout.WorkflowReader(text=text).read(),
+            reference=GITLAB_SECRET_REFERENCE,
+            expression=GITLAB_SECRET_EXPRESSION,
+            secret=GITLAB_SECRET_NAME,
+            command=GITLAB_CREDENTIAL_COMMAND,
+            jobs=gitlab_secret_jobs(layout=layout),
+        )
+    )
+
+
 def read_gitlab_forge_modules(*, layout: ModuleType) -> list[Any]:
     """Every ``.py`` file under ``test/forge_gitlab/``, parsed into L's ``ForgeModule``, its ``name`` its path from the
     repository root; ``ephemeral.py`` at the top of the suite is its support module."""
@@ -471,12 +498,12 @@ def test_the_gitlab_forge_job_runs_beside_verify() -> None:
 
 
 def test_the_gitlab_secret_reaches_one_step() -> None:
+    """AC-5.4: the ``forge-gitlab`` job's checks, then L's ``secret_step_problems`` over ``forge-gitlab`` and
+    ``e2e``."""
     layout = _layout()
-    references = GITLAB_SECRET_REFERENCE.findall(string=layout.WORKFLOW.read_text(encoding=layout.SOURCE_ENCODING))
-    assert len(references) == 1, (
-        f"{layout.WORKFLOW_NAME} references the secret {GITLAB_SECRET_NAME} {len(references)} times, not once"
-    )
-    gitlab = layout.job_named(workflow=layout.read_workflow(), name=JOB_FORGE_GITLAB)
+    text = layout.WORKFLOW.read_text(encoding=layout.SOURCE_ENCODING)
+    workflow = layout.WorkflowReader(text=text).read()
+    gitlab = layout.job_named(workflow=workflow, name=JOB_FORGE_GITLAB)
     steps = layout.steps_of(job=gitlab, name=JOB_FORGE_GITLAB)
     credential_steps = [step for step in steps if layout.run_of(step=step) == GITLAB_CREDENTIAL_COMMAND]
     assert len(credential_steps) == 1, (
@@ -505,6 +532,27 @@ def test_the_gitlab_secret_reaches_one_step() -> None:
     ]
     assert checks == [GITLAB_FORGE_COMMAND], (
         f"the check commands of `{JOB_FORGE_GITLAB}` are {checks}, expected [{GITLAB_FORGE_COMMAND}]"
+    )
+    for name in gitlab_secret_jobs(layout=layout):
+        layout.job_named(workflow=workflow, name=name)
+    problems = gitlab_secret_problems(text=text, layout=layout)
+    assert not problems, (
+        f"{GITLAB_SECRET_NAME} reaches more than the steps that write a credential with it:\n" + "\n".join(problems)
+    )
+
+
+def test_the_gitlab_secret_check_fails_on_a_step_that_writes_no_credential() -> None:
+    """AC-5.4, the altered copy: with the GitLab secret handed to the ``e2e`` job's group step too, the check gives a
+    problem."""
+    layout = _layout()
+    altered = layout.with_secret_on_step(
+        text=layout.WORKFLOW.read_text(encoding=layout.SOURCE_ENCODING),
+        command=layout.E2E_GROUP_COMMAND,
+        secret=GITLAB_SECRET_NAME,
+    )
+    assert gitlab_secret_problems(text=altered, layout=layout), (
+        f"the GitLab secret's check finds nothing on a copy of {layout.WORKFLOW_NAME} whose step running "
+        f"`{layout.E2E_GROUP_COMMAND}` also takes {GITLAB_SECRET_NAME}:\n{altered}"
     )
 
 
