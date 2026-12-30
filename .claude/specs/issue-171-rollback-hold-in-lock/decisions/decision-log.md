@@ -87,3 +87,11 @@
 **Alternatives considered:** An inline `pragma: allowlist secret` (edits a capture, which then no longer is the run's output); excluding `evidence/` in the baseline's `should_exclude_file` (stops scanning every future capture, where a real token could land).
 **Evidence:** `detect_secrets scan --baseline .secrets.baseline` added exactly those six entries; `detect_secrets.pre_commit_hook --baseline .secrets.baseline` over the two files then exited 0; `detect_secrets/util/path.py` `convert_local_os_path` turns the baseline's `\` paths into `/` on Linux, so CI matches them.
 **Artifacts touched:** `.secrets.baseline`
+
+## DL-012 — 2026-12-30T13:48:32Z — code-merge-reviewer — phase:PR
+
+**Decision:** `origin/main` (`f6ff05b`, #182's framework root) is merged with `--no-ff` as `4545e7e`; the one conflict hunk, both sides' sections appended after `test_the_public_helpers_answer_as_their_private_forms` in `test_framework_update_check.py`, keeps #171's hold section and then #182's framework-root section, and #182 asks no change of #171's lock reads.
+**Driver:** PR #208 is pushed, so a merge, not a rebase; #182 design D9 puts the update scripts' installed tag, settings, git and trunk read under the framework root, and D11 leaves `framework_installer` at its working directory (#174, #185).
+**Alternatives considered:** Either side of the hunk wholesale (drops #171's AC-1.1 to AC-1.3 and AC-5.1 rows, or #182's AC-2.1, AC-2.3 and AC-3.1 rows); re-pointing `working_tree_holds` and `trunk_holds` at the root by hand (#182's `main` already gives both the root through `run_check(root=roots.framework)` and `Project(root=roots.framework)`).
+**Evidence:** `framework_update_check.working_tree_holds(root=clone.root)` beside `installed_tag(root=clone.root)`; `framework_update_issue.trunk_holds` through `Project.git`; affected tests "467 passed" and "235 passed"; a discarded probe from a configured target answered `held <tag>: rolled-back` from the root's lock and `available` with the lock in the target only ("2 passed").
+**Artifacts touched:** `src/payload/test/test_framework_update_check.py`
