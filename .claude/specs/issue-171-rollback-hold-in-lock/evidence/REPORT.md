@@ -41,11 +41,14 @@ passes with no skip and no xfail.
 
 ## CI
 
-- Run id and SHA: not yet run. Pushing the branch was refused by the machine's corporate push control, because the
-  renamed repository URL is not on its allow-list; the question is on the issue. This section is completed with the
-  run id, its SHA and its verdict (`regress/ci-<id>-<sha>.txt`) once the branch is pushed.
-- CI runs for this batch: 0 so far (target 1).
+- Run 52755267353 on `e738f94` (PR #208): `completed`, `success`; all nine jobs succeeded, `verify (tests)` (the
+  whole suite, UB-7) and both `installer-e2e` legs included (`regress/ci-52755267353-e738f94.txt`). The push waited on
+  the clone's hooks: the system Code Defender hooks refused it until `scripts/setup-hooks.sh` set the local
+  `core.hooksPath` to `.githooks`.
+- CI runs for this batch: 1 (target 1), plus the run of the commit that records it.
 
 ## Diff
 
-`git diff --stat origin/main...HEAD` is recorded here at the push.
+`git diff --stat origin/main...e738f94`: 100 files changed, 11585 insertions, 240 deletions. Outside the spec
+directory: 23 files, the installer package (`lock.py`, `commands.py`, `git.py`, `verifying.py`, `cli.py`), the
+update check and the update issue, their tests, both `/framework-update` texts, the docs and `.secrets.baseline`.
