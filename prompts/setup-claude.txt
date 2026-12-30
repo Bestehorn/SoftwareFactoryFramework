@@ -242,25 +242,51 @@ not an approval-system workaround — see the steering note in Part 4.)
 
 ### Rule 6: Detect the situation first, then act
 
-Before doing anything, run a short discovery and STATE which situation applies:
+Before doing anything, run a short discovery and STATE which situation applies. Only Rule 7's
+pin and export come first: the install-state line runs the mode script from that export, which
+lies outside the target.
 
 ```
 - Is this a git repo? (git rev-parse --is-inside-work-tree)
 - Does .kiro/ exist? (Kiro project → coexistence mode, Rule 0)
-- Does .claude/ already exist? (partial prior setup → Rule 1 merge)
+- Does .claude/ already exist? (Rule 1 merge)
+- Install state? (python <staging>/src/payload/scripts/install_mode.py get, run from the target root:
+  committed, no-commit or not-installed)
 - Is there a pyproject.toml / requirements*.txt / setup.py / Pipfile?
 - Does src/ , test/ , cdk/ exist?
 - What is the git host? (.git/config remote origin → GitHub / GitLab / none)
 - Host OS? (affects venv activation path and templates)
 ```
 
-Record this as "Situation" at the top of the final report.
+The install state decides the install mode:
+
+- `committed` or `no-commit`: ask nothing and apply that mode.
+- `not-installed`: ask the question below, in the five-line shape of `continuous-work.md`, in
+  one message with Rule 7's question when that is asked too; write nothing in the target's
+  working tree or git directory until it is answered; then run
+  `python <staging>/src/payload/scripts/install_mode.py set --mode <answer>` from the target
+  root before any other write. Rule 7's question stays open as today.
+- Where the first discovery line finds no git repository, `get` is not run: the committed
+  install is taken, unasked, and no record is written. Any other non-zero exit of `get` stops
+  setup before any write, its standard error quoted in the report.
+
+```
+How should the framework be installed in this repository?
+- committed (Recommended): its files are committed here and shared with everyone who clones the repository.
+- no-commit: its files stay in this clone only, hidden by the clone's exclude file; nothing is committed.
+```
+
+Record this as "Situation" at the top of the final report; it names the install mode.
 
 ### Rule 7: Install from the newest release
 
 Pin the framework as `prompts/update.txt` step 1 does: its newest release, the highest
 `vYYYY.MM.DD[.N]` tag the framework's `origin` lists, exported once into a staging directory
-(in an update, the release step 1 pinned). Read this prompt and every framework file it
+(in an update, the release step 1 pinned). The staging directory, `<staging>` below, is a new
+directory created for this setup that only the operator can write, outside the target's working
+tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where
+`tempfile.gettempdir()` lies inside it, as it does under an installed target's scoped temp
+(docs.python.org/3/library/tempfile.html). Read this prompt and every framework file it
 installs from that export, never from the framework's working tree. Part 11 records the
 release in the marker.
 
@@ -277,7 +303,67 @@ How should this project take framework updates?
 
 The question is not asked when `config/framework.json` already sets `update.mode`. When it
 is still unanswered by Part 5.3, which records the answer, the default `ask` stands and the
-report says so.
+report says so. When Rule 6 asks the install-mode question, both questions go in one message.
+
+### Rule 8: The no-commit mode
+
+In the no-commit mode only, this rule governs every Part the way Rule 1 does; no Part's own
+text changes for it. Every `install_mode.py` command below and in Part 11 runs as
+`python <staging>/src/payload/scripts/install_mode.py <command>` from the target root, as in
+Rule 6. Each diverging step in the table takes exactly one of three branches:
+
+- **untracked only**: the file is written only where the target does not track its path, its
+  entry written with `install_mode.py exclude` before the file.
+- **shipped command**: a command the framework ships performs the step without a commit.
+- **skipped: #N**: the step does not run, and the report names it with the issue that will
+  provide it.
+
+Every path is excluded before the Part that creates it writes it, by `install_mode.py exclude`
+with entries anchored by a leading `/`:
+
+- a directory setup creates whole, where it is `.claude/` or a directory below it, `venv/`,
+  `tmp/` or `credentials/`, takes one entry (`/.claude`, `/.claude/hooks`, `/venv`);
+- every other file setup creates takes its own entry (`/scripts/run_tests.py`,
+  `/config/framework.json`, `/.mcp.json`), so a directory the target may use itself (`scripts/`,
+  `test/`, `docs/`, `config/`, `src/`) is never hidden whole;
+- Part 1 creates no empty directory: a directory appears when a later Part writes a file into it;
+- of Part 3's entries and the Kiro standard's it adds to, only the lines that match what setup
+  or a tool it installs writes go to the exclude file as written (such as `__pycache__/`,
+  `*.py[cod]`, `venv/`, the tool caches, `/reports/`, the `.claude/` lines, `credentials/*`),
+  with Part 13.1's `.claude/worktrees/`; the `!` lines and the build-output and root-directory
+  lines (`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out.
+
+The kept lines also cover what the tools generate, such as the `scripts/__pycache__/` the
+script's own import writes. Part 11 item 16 catches a path setup created without an entry.
+
+| Diverging step | No-commit branch |
+|---|---|
+| Rule 1: a merge into a file the target tracks | untracked only: a tracked path is not written, and a file the target's `.gitignore` re-includes is deleted at Part 11 item 16; "Files preserved / merged" lists both |
+| Part 0.1: `.mcp.json` | untracked only |
+| Parts 0.2, 5.1: permissions in `.claude/settings.json` | untracked only: merged into `.claude/settings.local.json` |
+| Part 2.2 items 1, 2, 4, 5: `.pre-commit-config.yaml`, `.githooks/` with its index mode, line-ending rule and commit, `.secrets.baseline`, `scripts/setup-hooks.sh` | skipped: #179 |
+| Part 2.2 item 3: the check scripts | untracked only |
+| Part 2.3: `core.hooksPath` | skipped: #179 |
+| Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` |
+| Part 4: `pyproject.toml` | skipped: #180 |
+| Part 5.3: the copies (`scripts/install_mode.py` and `scripts/framework_settings.py` among them), the credential stubs, `set update.mode`, `record-source` into `config/framework.json` | untracked only |
+| Part 5.3: `framework_update_issue.py labels` | skipped: #183 |
+| Part 5.4: the reaper and its test | untracked only |
+| Parts 6.2, 12.2: the `hooks` block of `.claude/settings.json` | shipped command: `python .claude/hooks/hooks.py registration --local --no-commit` (#181), then `selftest` |
+| Part 7: the CI jobs | skipped: #172 |
+| Part 7.1: the steward, its workflows, the labels, the bootstrap pull requests | skipped: #172 |
+| Part 8.1: `CLAUDE.md` | untracked only: the root instructions composed into a file under `<staging>` (Rule 1 merging an existing `CLAUDE.local.md`), written with `install_mode.py instructions --from <file>` |
+| Parts 8.2, 8.3, 12.1, 13.1: the `.claude/` files and the `.gitattributes` line | untracked only |
+| Part 9: the docs, the `.gitattributes` union lines, the compile's `--apply` steps | untracked only |
+| Part 10: `.vscode/settings.json` | untracked only |
+| Part 11: the marker | untracked only: `install_mode.py marker --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` |
+| Part 11 checklist items 6, 7 | untracked only: `CLAUDE.local.md` and `.claude/settings.local.json` are checked in place of `CLAUDE.md` and `.claude/settings.json` |
+| Part 11 checklist items 3, 4, 5, 5b, 14 and item 5a's pre-push sentence | skipped: #179 (3, 5a), #180 (4, 5), #172 (5b, 14) |
+
+The no-commit mode also lacks capabilities that are no step of this prompt, and the report
+names each as not yet available: the per-issue worktree's install (#178), the leak guard
+(#176), the update of this install (#183), and the work session's tracker writes and merge
+(#172).
 
 ---
 
@@ -762,10 +848,13 @@ the template as reference; do not overwrite the existing implementation.
 ### Part 5.3 — Git repository wrapper scripts
 
 Identical to the Kiro standard. Copy `src/payload/scripts/framework_settings.py` to
-`scripts/framework_settings.py` whether or not a wrapper is installed: it is the settings
-accessor through which the hooks, the wrappers and the steward read `config/framework.json`
-(tracked) and `config/framework.local.json` (gitignored), and
-`python scripts/framework_settings.py schema` lists every key with its default and meaning.
+`scripts/framework_settings.py` whether or not a wrapper is installed, and
+`src/payload/scripts/install_mode.py` to `scripts/install_mode.py` beside it: the first is the
+settings accessor through which the hooks, the wrappers and the steward read
+`config/framework.json` (tracked) and `config/framework.local.json` (gitignored), and
+`python scripts/framework_settings.py schema` lists every key with its default and meaning;
+the second reads the install-mode record (Rule 6) and makes the no-commit install's local
+writes (Rule 8).
 Detect the host from `.git/config` remote
 origin. For GitHub, copy `src/payload/scripts/github_wrapper.py` to
 `scripts/github_wrapper.py` and `src/payload/scripts/github_api/` to
@@ -2306,7 +2395,8 @@ this prompt (leave any existing one alone).
 
 On a fresh install, write the marker first, as `prompts/update.txt` step 7 does (an update
 writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
-`<pinned framework sha> <YYYY-MM-DD> <release tag>`, naming the release Rule 7 pinned.
+`<pinned framework sha> <YYYY-MM-DD> <release tag>`, naming the release Rule 7 pinned. In the
+no-commit mode the marker is written with `install_mode.py marker` (Rule 8).
 
 ### Verification checklist
 1. MCP servers — every server in `.mcp.json` connects (`/mcp` or
@@ -2484,6 +2574,13 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
     `python scripts/framework_settings.py get update.source_url` prints a URL holding no user
     information; `python scripts/framework_update_check.py` exits 0, 10, 11 or 12, or 13 when
     the answer was `off`.
+16. No-commit mode (Rule 8) — `git status --porcelain --untracked-files=all` prints nothing
+    (it lists one line per untracked file, whatever the clone's `status.showUntrackedFiles`).
+    A path it lists that setup created and that has no entry is excluded with
+    `install_mode.py exclude` and the check run again; a file setup created that it still lists
+    once its entry is present is re-included by a `!` line of the target's `.gitignore`, which
+    git reads before the exclude file, so setup deletes that file and "Files preserved / merged"
+    lists its path, as Rule 8's Rule 1 row lists a tracked path.
 
 ### Report
 
@@ -2496,6 +2593,8 @@ Generate a report with these sections:
 - Host OS: [Windows / macOS / Linux]
 - Git host: [GitHub / GitLab / none]
 - Coexistence: [Kiro present — preserved / no Kiro]
+- Install mode: [committed / no-commit] ([asked / recorded / not a git repository])
+- Skipped in the no-commit mode: [each skipped step of Rule 8 and each capability it names, with its issue / none]
 
 ## MCP servers
 | Server | Status | Action |
@@ -3867,6 +3966,8 @@ expected outcome, not a sign that something was missed.
   `scripts/ci_outage_mode.py` (the shared CI-outage marker the pre-push hook reads),
   `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and
   the steward read through, Part 5.3),
+  `scripts/install_mode.py` (the install-mode record's reader and the no-commit path's local
+  writes, Rules 6 and 8),
   `scripts/framework_update_check.py` (the daily update check, Part 5.3),
   `scripts/framework_update_issue.py` (the update steps: one update issue per framework
   release, Part 5.3),

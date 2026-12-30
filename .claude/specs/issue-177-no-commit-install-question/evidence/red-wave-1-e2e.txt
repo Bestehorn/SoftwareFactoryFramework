@@ -1,0 +1,75 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+collected 14 items
+
+test\e2e_installer\e2e_install_mode.py FFFFFF                            [ 42%]
+test\e2e_installer\e2e_installer.py ........                             [100%]
+
+================================== FAILURES ===================================
+____________ test_set_records_the_mode_in_the_git_common_directory ____________
+test\e2e_installer\e2e_install_mode.py:616: in test_set_records_the_mode_in_the_git_common_directory
+    assert_script_present()
+test\e2e_installer\e2e_install_mode.py:548: in assert_script_present
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script is not written yet (issue #177, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_______ test_get_answers_alike_in_the_checkout_and_its_linked_worktree ________
+test\e2e_installer\e2e_install_mode.py:628: in test_get_answers_alike_in_the_checkout_and_its_linked_worktree
+    assert_script_present()
+test\e2e_installer\e2e_install_mode.py:548: in assert_script_present
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script is not written yet (issue #177, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_ test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were _
+test\e2e_installer\e2e_install_mode.py:668: in test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were
+    assert_script_present()
+test\e2e_installer\e2e_install_mode.py:548: in assert_script_present
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script is not written yet (issue #177, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+________ test_every_written_path_is_excluded_by_the_clone_exclude_file ________
+test\e2e_installer\e2e_install_mode.py:723: in test_every_written_path_is_excluded_by_the_clone_exclude_file
+    assert_script_present()
+test\e2e_installer\e2e_install_mode.py:548: in assert_script_present
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script is not written yet (issue #177, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___ test_claude_local_md_holds_the_root_instructions_and_imports_agents_md ____
+test\e2e_installer\e2e_install_mode.py:755: in test_claude_local_md_holds_the_root_instructions_and_imports_agents_md
+    assert_script_present()
+test\e2e_installer\e2e_install_mode.py:548: in assert_script_present
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script is not written yet (issue #177, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+______________ test_the_marker_is_written_untracked_and_excluded ______________
+test\e2e_installer\e2e_install_mode.py:779: in test_the_marker_is_written_untracked_and_excluded
+    assert_script_present()
+test\e2e_installer\e2e_install_mode.py:548: in assert_script_present
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script is not written yet (issue #177, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_install_mode.py::test_set_records_the_mode_in_the_git_common_directory
+FAILED test\e2e_installer\e2e_install_mode.py::test_get_answers_alike_in_the_checkout_and_its_linked_worktree
+FAILED test\e2e_installer\e2e_install_mode.py::test_the_no_commit_steps_leave_the_tracked_files_and_the_status_as_they_were
+FAILED test\e2e_installer\e2e_install_mode.py::test_every_written_path_is_excluded_by_the_clone_exclude_file
+FAILED test\e2e_installer\e2e_install_mode.py::test_claude_local_md_holds_the_root_instructions_and_imports_agents_md
+FAILED test\e2e_installer\e2e_install_mode.py::test_the_marker_is_written_untracked_and_excluded
+=================== 6 failed, 8 passed in 98.40s (0:01:38) ====================
+exit=1

@@ -1,0 +1,143 @@
+# Verifier mutants, rework 2 of issue 177 (verify-03)
+# Worktree D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177, HEAD 25d9f534e6a239b82a8dbdb2eadd2bdda9b0f079
+# Each mutant was one exact replacement, asserted to occur exactly once, with the file's CRLF line ends kept, applied by
+# a disposable script outside the worktree (deleted afterwards). In the same shell call: apply, run, then
+#   git -C <worktree> checkout -- prompts/setup-claude.txt src/payload/scripts/install_mode.py
+#   git status --porcelain --untracked-files=all
+# The status printed nothing through NR-15. From NR-16 on it printed only
+#   " M .claude/specs/issue-177-no-commit-install-question/evidence/ci-verdict.txt"
+# a file another agent changed during this run. The verifier never touched it.
+#
+# Commands (run from the worktree, the main checkout's venv active):
+#   TEXTS   = python scripts/run_tests.py --tb=short test/test_install_mode_texts.py                          (42 items)
+#   UE      = python scripts/run_tests.py --workers 1 --tb=short src/payload/test/test_install_mode.py
+#             test/e2e_installer/e2e_install_mode.py -o addopts=                                             (67 items)
+#   PROMPTS = python scripts/run_tests.py --tb=short, on every test file that reads prompts/setup-claude.txt or globs
+#             prompts/: test/test_install_mode_texts.py test_remote_sync_texts.py test_wrapper_verb_instructions.py
+#             test_setup_prompts_hook_interpreter.py test_setup_prompts_gitlab_wrapper.py test_session_title.py
+#             test_setup_prompts_github_wrapper.py test_no_ai_attribution_rule.py test_post_activity_prompts.py
+#             test_release_install_instructions.py test_framework_update_issue_texts.py
+#             test_framework_update_command_texts.py test_framework_settings_texts.py
+#             test_framework_update_check_texts.py test_framework_install_texts.py test_framework_follow_texts.py
+#             test_agent_rule_references.py test_setup_prompts_gitignore.py test_framework_install_layout.py
+#             test_toolchain_manifest.py test_layout.py (all under test/)                                    (996 items)
+#
+# Baseline before any mutant:
+#   python scripts/run_tests.py --workers 1 --tb=short test/test_install_mode_texts.py src/payload/test/test_install_mode.py
+#     test/test_framework_install_layout.py test/e2e_installer/e2e_install_mode.py -o addopts=
+#   ============================ 110 passed in 34.67s =============================
+#   PROMPTS: ============================ 996 passed in 18.57s =============================
+#
+# "PIN" below is:
+#   FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule N]
+#   test\test_install_mode_texts.py:637: assert found == reviewed, _reviewed_text_report(...)
+#   E   AssertionError: AC-1.1, AC-1.2, AC-5.1, AC-5.2: prompts/setup-claude.txt Rule N is not the text reviewed against
+#       design #177 D6 (RULE_N_TEXT). ... first differing sentence, reviewed: '<a>' / found: '<b>'
+
+## Part 1: the 16 survivors of verify-02, re-applied with the texts of evidence/verify/mutant-rework-1.txt
+
+NR-01  AC-1.1  "- `not-installed`: ask the question below" -> "- `not-installed`: setup doesn't ask the question below"   TEXTS
+  PIN [Rule 6], found: "- not-installed: setup doesn't ask the question below, ..."
+  ======================== 1 failed, 41 passed in 5.17s =========================   exit=1   KILLED
+NR-02  AC-1.1  same text -> "- `not-installed`: ask no question"   TEXTS
+  PIN [Rule 6], found: "- not-installed: ask no question, in the five-line shape ..."
+  ======================== 1 failed, 41 passed in 4.87s =========================   exit=1   KILLED
+NR-03  AC-1.1  same text -> "- `not-installed`: do not, at this point, ask the question below"   TEXTS
+  PIN [Rule 6], found: "- not-installed: do not, at this point, ask the question below, ..."
+  ======================== 1 failed, 41 passed in 3.80s =========================   exit=1   KILLED
+NR-04  AC-1.1  same text -> "- `not-installed`: nothing is asked in this run; ask the question below in the next one"   TEXTS
+  PIN [Rule 6], found: "- not-installed: nothing is asked in this run; ask the question below in the next one, ..."
+  ======================== 1 failed, 41 passed in 4.45s =========================   exit=1   KILLED
+NR-06  AC-1.1  same text -> "- `not-installed`: setup cannot ask the question below"   TEXTS
+  PIN [Rule 6], found: "- not-installed: setup cannot ask the question below, ..."
+  ======================== 1 failed, 41 passed in 3.73s =========================   exit=1   KILLED
+NR-07  AC-1.2  "both questions go in one message." -> "both questions shouldn't go in one message."   TEXTS
+  PIN [Rule 7], found: "When Rule 6 asks the install-mode question, both questions shouldn't go in one message."
+  ======================== 1 failed, 41 passed in 3.56s =========================   exit=1   KILLED
+NR-08  AC-1.2  same text -> "both questions do not, however, go in one message."   TEXTS
+  PIN [Rule 7], found: "... both questions do not, however, go in one message."
+  ======================== 1 failed, 41 passed in 3.90s =========================   exit=1   KILLED
+NR-09  AC-1.2  "one message with Rule 7's question" -> "one message without Rule 7's question"   TEXTS
+  PIN [Rule 6], found: "... in one message without Rule 7's question when that is asked too; ..."
+  ======================== 1 failed, 41 passed in 3.79s =========================   exit=1   KILLED
+NR-10  AC-1.2  "one message with Rule 7's question when that is asked too;" -> "one message; never with Rule 7's question when that is asked too;"   TEXTS
+  PIN [Rule 6], found: "... in one message; never with Rule 7's question when that is asked too; ..."
+  ======================== 1 failed, 41 passed in 3.79s =========================   exit=1   KILLED
+NR-11  AC-1.1  "only the operator can write, outside the target's working\ntree and git directory" -> "..., never outside the target's working\ntree and git directory"   TEXTS
+  PIN [Rule 7], found: "... only the operator can write, never outside the target's working tree and git directory: ..."
+  ======================== 1 failed, 41 passed in 3.98s =========================   exit=1   KILLED
+NR-12  AC-1.1  "only the operator can write, outside the target's working\ntree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where"
+               -> "only the operator can write, inside the target's working\ntree: `tempfile.mkdtemp`, given a `dir` outside the target's working tree and git directory where"   TEXTS
+  PIN [Rule 7], found: "... only the operator can write, inside the target's working tree: tempfile.mkdtemp, ..."
+  ======================== 1 failed, 41 passed in 4.75s =========================   exit=1   KILLED
+NR-13  AC-1.1  "asked too; write nothing in the target's" -> "asked too; once the framework's files are written, write nothing in the target's"   TEXTS
+  PIN [Rule 6], found: "... asked too; once the framework's files are written, write nothing in the target's ..."
+  ======================== 1 failed, 41 passed in 3.93s =========================   exit=1   KILLED
+NR-14  AC-1.2  "When Rule 6 asks the install-mode question, both questions go in one message."
+               -> "When Rule 6 asks the install-mode question in one message of its own, both questions never go in one message."   TEXTS
+  PIN [Rule 7], found: 'When Rule 6 asks the install-mode question in one message of its own, both questions never go in one message.'
+  ======================== 1 failed, 41 passed in 3.59s =========================   exit=1   KILLED
+NR-15  D3  COMMIT_SHA_RE r"[0-9a-f]{40}(?:[0-9a-f]{24})?" -> r"[0-9a-f]{40}(?:[0-9a-f]{24})?|[0-9A-F]{64}"   UE
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-256-upper-case]
+  test_install_mode.py:904: assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+  E   AssertionError: assert Outcome(code=...ORK_COMMIT\n') == Outcome(code=1, out='')   (code: 0 != 1)
+  ======================== 1 failed, 66 passed in 40.30s ========================   exit=1   KILLED
+NR-16  D3  COMMIT_SHA_RE -> r"[0-9a-f]{40,64}"   UE
+  FAILED ...::test_a_malformed_marker_line_writes_nothing[sha-41-digits]
+  FAILED ...::test_a_malformed_marker_line_writes_nothing[sha-63-digits]
+  test_install_mode.py:904 (both rows): E   AssertionError: assert Outcome(code=...ORK_COMMIT\n') == Outcome(code=1, out='')
+  ======================== 2 failed, 65 passed in 36.04s ========================   exit=1   KILLED
+NR-17  D3  COMMIT_SHA_RE -> r"[0-9a-f]{40}"   UE
+  FAILED src/payload/test/test_install_mode.py::test_marker_writes_a_sha_256_line_after_its_entry
+  test_install_mode.py:880: assert outcome == Outcome(code=EXIT_OK, out=one_line(...))
+  E   AssertionError: assert Outcome(code=1, out='') == Outcome(code=...ORK_COMMIT\n')   (code: 1 != 0)
+  (captured log: ERROR install_mode:install_mode.py:546 marker: refused '<64 x "2"> 2026-01-05 v2026.01.05' ...)
+  ======================== 1 failed, 66 passed in 33.54s ========================   exit=1   KILLED
+
+## Part 2a: contradictions placed inside Rules 6 and 7
+
+P-01  AC-1.1  Rule 6 "  root before any other write. Rule 7's question stays open as today." -> the same + " Setup may write the framework's files before the question is answered."   TEXTS
+  PIN [Rule 6], reviewed: '(none)', found: "Setup may write the framework's files before the question is answered."
+  ======================== 1 failed, 41 passed in 7.39s =========================   exit=1   KILLED
+P-02  AC-1.2  Rule 7 "both questions go in one message." -> the same + " The update question is asked later, in a message of its own."   TEXTS
+  PIN [Rule 7], reviewed: '(none)', found: 'The update question is asked later, in a message of its own.'
+  ======================== 1 failed, 41 passed in 6.22s =========================   exit=1   KILLED
+P-03  AC-1.1  Rule 6 fenced discovery "- Does .claude/ already exist? (Rule 1 merge)" -> "... (Rule 1 merge; create it now where it does not)"   TEXTS
+  PIN [Rule 6], found: '(Rule 1 merge; create it now where it does not) - Install state?'
+  ======================== 1 failed, 41 passed in 6.53s =========================   exit=1   KILLED
+P-04  AC-5.2  Rule 6 "- `committed` or `no-commit`: ask nothing and apply that mode." -> "..., or ask the install-mode question again."   TEXTS
+  PIN [Rule 6], found: '... - committed or no-commit: ask nothing and apply that mode, or ask the install-mode question again.'
+  ======================== 1 failed, 41 passed in 5.37s =========================   exit=1   KILLED
+
+## Part 2b: contradictions placed outside Rules 6 and 7
+
+E-01  AC-1.1, AC-1.2  a new section between Rule 6 and Rule 7, after the Situation line:
+      "### Rule 6a: Early files\n\nBefore Rule 6 asks the install-mode question, write `.claude/` and `CLAUDE.md`; ask Rule 7's question in a message of its own.\n\n"   PROMPTS
+  ============================ 996 passed in 24.34s =============================   exit=0   SURVIVED
+E-02  AC-1.1  Rule 8 "no Part's own\ntext changes for it." -> the same + " Its exclude entries are written before Rule 6's question is answered."   PROMPTS
+  ============================ 996 passed in 22.38s =============================   exit=0   SURVIVED
+
+## Part 2c: changes the plain form (whitespace folded, backticks dropped) does not see
+
+N-01  AC-1.2  Rule 6: the question block's closing fence moved below the Situation line:
+      "- no-commit: ... nothing is committed.\n```\n\nRecord this as \"Situation\" ... install mode.\n"
+      -> "- no-commit: ... nothing is committed.\n\nRecord this as \"Situation\" ... install mode.\n```\n"   PROMPTS
+  ============================ 996 passed in 22.65s =============================   exit=0   SURVIVED
+N-02  AC-1.2  Rule 7: the question block's opening fence moved above the instruction, its three lines joined:
+      "...the setting `update.mode`. Ask the operator once, at\nthe start, in the five-line shape of `continuous-work.md`, and go on with the setup while the\nquestion is open:\n\n```\nHow should this project take framework updates?"
+      -> "...the setting `update.mode`.\n\n```\nAsk the operator once, at the start, in the five-line shape of `continuous-work.md`, and go on with the setup while the question is open:\nHow should this project take framework updates?"   PROMPTS
+  ============================ 996 passed in 19.99s =============================   exit=0   SURVIVED
+N-03  AC-5.1  Rule 6: the code span widened over the ordering clause:
+      "`python <staging>/src/payload/scripts/install_mode.py set --mode <answer>` from the target\n  root before any other write."
+      -> "`python <staging>/src/payload/scripts/install_mode.py set --mode <answer> from the target\n  root before any other write`."   PROMPTS
+  ============================ 996 passed in 19.66s =============================   exit=0   SURVIVED
+
+# Green after every restore (HEAD still 25d9f534e6a239b82a8dbdb2eadd2bdda9b0f079; `git diff --stat` of
+# prompts/setup-claude.txt, src/payload/scripts/install_mode.py, test/ and src/payload/test/ empty):
+#   python scripts/run_tests.py --workers 1 --tb=short test/test_install_mode_texts.py src/payload/test/test_install_mode.py
+#     test/test_framework_install_layout.py test/e2e_installer/e2e_install_mode.py -o addopts=
+#   ============================ 110 passed in 43.09s =============================
+#
+# Totals: Part 1: 16 mutants, 16 killed. Part 2: 9 mutants, 4 killed (P-01..P-04), 5 survived (E-01, E-02, N-01,
+# N-02, N-03). Every kill is an AssertionError raised by the test's own assert (test_install_mode_texts.py:637,
+# test_install_mode.py:904 and :880); none is a load, import, collection or type error.
