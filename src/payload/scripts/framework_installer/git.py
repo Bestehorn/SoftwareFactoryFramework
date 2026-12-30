@@ -19,7 +19,9 @@ status but 0 raises ``GitCallError``, and so does an answer ``COMMIT_ID_RE`` doe
 
 ``ProjectGit`` asks the project for its top level, its git common directory (a relative answer read against the root,
 the rule of ``framework_update_check.common_git_dir``), its branch (None on a detached HEAD) and its
-``status --porcelain`` with the file-system monitor and the optional locks off. For the rollback verb (issue #171,
+``status --porcelain`` with the file-system monitor and the optional locks off; its ``merge_file`` runs
+``merge-file -p -q`` over three files in a fresh temporary directory, never in the project (issue #170, design D6
+"The call"). For the rollback verb (issue #171,
 design D4 steps 7 to 9) it also writes: ``revert_merge`` is ``revert --no-commit --no-rerere-autoupdate -m 1 <merge>``,
 exits 0 and 1 accepted (``REVERT_ACCEPTED``); ``unmerged_paths`` the paths ``diff --name-only --diff-filter=U -z``
 lists, decoded with ``surrogateescape``; ``add`` is one ``add -- <paths>``; ``commit`` is ``commit --quiet -m
@@ -83,6 +85,15 @@ REV_PARSE_COMMON_DIR: Tuple[str, ...] = ("rev-parse", "--git-common-dir")
 SYMBOLIC_REF_HEAD: Tuple[str, ...] = ("symbolic-ref", "--quiet", "--short", "HEAD")
 STATUS_PORCELAIN: Tuple[str, ...] = ("status", "--porcelain", "--untracked-files=normal")
 CAT_FILE_BATCH: Tuple[str, ...] = ("cat-file", "--batch")
+#: Design D6 "The call": `-p` sends the merged result to standard output and `-q` prints no conflict warning
+#: (git-scm.com git-merge-file, OPTIONS); the three file operands follow, with no `-L` label and no `--object-id`
+#: (D6 "No labels").
+MERGE_FILE_ARGUMENTS: Tuple[str, ...] = ("merge-file", "-p", "-q")
+#: The operand files in the call's own temporary directory, in the order git takes them: current, base, other.
+MERGE_OPERAND_NAMES: Tuple[str, ...] = ("current", "base", "other")
+#: git-merge-file EXIT STATUS: "negative on error, and the number of conflicts otherwise (truncated to 127 ...). If
+#: the merge was clean, the exit value is 0" (design D6 "The call").
+MERGE_CONFLICT_STATUSES = range(1, 128)  # range takes its bounds positionally
 GIT_TIMEOUT_SECONDS = framework_settings.GIT_TIMEOUT_SECONDS
 GIT_SUCCESS = 0
 #: `symbolic-ref --quiet`'s exit status for a HEAD that is not a symbolic ref, a detached HEAD (git-scm.com
@@ -100,6 +111,7 @@ STEP_COMMON_DIR = step_name(arguments=REV_PARSE_COMMON_DIR)
 STEP_BRANCH = step_name(arguments=SYMBOLIC_REF_HEAD)
 STEP_STATUS = step_name(arguments=STATUS_PORCELAIN)
 STEP_CAT_FILE = step_name(arguments=CAT_FILE_BATCH)
+STEP_MERGE_FILE = step_name(arguments=MERGE_FILE_ARGUMENTS)
 
 # --- The shared reads (issue #171, design D4 steps 4 and 5) ---------------------------------------------------------
 REV_PARSE_VERIFY: Tuple[str, ...] = ("rev-parse", "--verify", "--quiet")
@@ -396,6 +408,26 @@ class ProjectGit(IsolatedGit):
         and the optional locks are off (design § Security Considerations, "Project-side calls")."""
         output = self.check(step=STEP_STATUS, arguments=STATUS_PORCELAIN, options=STATUS_OPTIONS)
         return output.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS)
+
+    def merge_file(self, *, current: bytes, base: bytes, other: bytes) -> Optional[bytes]:
+        """`current` with every change that leads from `base` to `other` (design D6 "The call"): one isolated
+        `merge-file -p -q <current> <base> <other>` over the three contents written to files in a fresh temporary
+        directory. Exit status 0 gives its standard output; 1 to 127, a conflict, gives None; any other status, or
+        operand files that cannot be written, raises `GitCallError` naming the step."""
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                operands = [Path(directory) / name for name in MERGE_OPERAND_NAMES]
+                for operand, content in zip(operands, (current, base, other)):  # zip takes its iterables positionally
+                    operand.write_bytes(data=content)
+                arguments = (*MERGE_FILE_ARGUMENTS, *(str(operand) for operand in operands))
+                result = self.run(step=STEP_MERGE_FILE, arguments=arguments)
+        except OSError as error:
+            raise GitCallError(message=f"{STEP_MERGE_FILE} could not run: {_reason(error=error)}") from None
+        if result.returncode == GIT_SUCCESS:
+            return result.output
+        if result.returncode in MERGE_CONFLICT_STATUSES:
+            return None
+        raise GitCallError(message=failure_message(step=STEP_MERGE_FILE, result=result))
 
     def revert_merge(self, *, merge: str) -> None:
         """`revert --no-commit --no-rerere-autoupdate -m 1 <merge>`, the commit `merge` given in full: a clean revert

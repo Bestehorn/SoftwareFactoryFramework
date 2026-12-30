@@ -136,6 +136,9 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | release.yml, ci.yml | actions/checkout@v4 and setup-python@v5 are Node 20 majors; Node 24 ones exist | #173 design.md D9, DL-018 | moving edits ci.yml (UB-5); both keep today's pins | open |
 | 2026-12-29 | framework_release.py publish | the already-released check reads repos/list-releases, which lagged a create by ~2 s | #173 verifier-report-02.md | one publish per tag at a time; no duplicate seen | open |
 | 2026-12-29 | github wrapper search limit | recurred: reset reached by runner clock, 403 held, retries 0 s | trunk run 52575990501 forge_issue_search | reset wait floored 2/4/8 s | enforced src/payload/test/test_github_api_transport.py |
+| 2026-12-30 | update paths gate | the framework-paths gate refuses a framework-file write off a framework-update-* branch | #170 src/hooks/gate_framework_paths.py | the open 2026-12-26 row's work, done in #170 | promoted #170 |
+| 2026-12-30 | toolchain promotion | promoting #170 must mark templates/framework-entries/* not_installed in config/toolchain.json | #170 requirements.md Residuals | manifest raises ManifestUnmappedSourceError until then | open |
+| 2026-12-30 | update paths gate | the gate matches lock paths by exact case; a case-variant path on a case-insensitive volume passes | #170 verify-01 security V1-C1 | accidental-edit guard only | open |
 | 2026-12-29 | update check read_record | _is_release_tag unguarded: over-long tag counter raises ValueError | #171 spec DL-007 | own result file; never observed | open |
 | 2026-12-29 | installer source scrub | missing file: source path form unscrubbed in fetch error | git.py FrameworkSource.of | outside #171; #171 DL-009 | open |
 | 2026-12-29 | installer rollback restore | HEAD read after the commit and an interrupt during it skip the restore | commands.RollbackCommand.run, revert_and_commit | outside D5's restore steps; #171 verify spec C1, security C2 | open |

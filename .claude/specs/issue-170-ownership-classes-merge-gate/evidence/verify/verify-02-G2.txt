@@ -1,0 +1,62 @@
+# verify-02 G2: gate branch_of: a .git naming no git dir reads as a detached HEAD (AC-8.5 fail open)
+# applied ALONE to src/hooks/gate_framework_paths.py; test run: run_tests.py --workers 1 src/hooks/tests/test_gate_framework_paths.py
+# VERDICT: KILLED (2 failed, 108 passed in 18.46s)
+# failing tests: 2
+--- mutation (git diff of the production file)
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0c69556..e4d8cb6 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -140,7 +140,7 @@ def branch_of(root: Path) -> Optional[str]:
+     asked of git in `root`. Raises UnreadableHeadError for a HEAD this gate cannot read."""
+     git_dir = lib._git_dir_noexec(project_dir=root)  # noqa: SLF001 — library helper
+     if git_dir is None:
+-        raise UnreadableHeadError(message=f"{root} names no git dir", details={DETAIL_PATH: str(root)})
++        return None  # mutant G2
+     head_file = git_dir / HEAD_FILENAME
+     try:
+         head = head_file.read_bytes().decode(encoding=TEXT_ENCODING).strip()
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 110 items
+
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 24%]
+.....................................................................FF. [ 90%]
+...........                                                              [100%]
+
+================================== FAILURES ===================================
+___ test_allows_a_worktree_whose_git_file_names_no_git_dir[empty-git-file] ____
+src\hooks\tests\test_gate_framework_paths.py:612: in test_allows_a_worktree_whose_git_file_names_no_git_dir
+    assert decision.exit_code == ALLOW, f".git file {dot_git!r}: Write of {MANAGED_PATH} refused: {decision.stderr}"
+E   AssertionError: .git file b'': Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED � `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED � `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+_ test_allows_a_worktree_whose_git_file_names_no_git_dir[git-file-without-a-gitdir-line] _
+src\hooks\tests\test_gate_framework_paths.py:612: in test_allows_a_worktree_whose_git_file_names_no_git_dir
+    assert decision.exit_code == ALLOW, f".git file {dot_git!r}: Write of {MANAGED_PATH} refused: {decision.stderr}"
+E   AssertionError: .git file b'worktree: no gitdir line\n': Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED � `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED � `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_worktree_whose_git_file_names_no_git_dir[empty-git-file]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_a_worktree_whose_git_file_names_no_git_dir[git-file-without-a-gitdir-line]
+======================= 2 failed, 108 passed in 18.46s ========================
+run-exit=1
+--- restore: git checkout -- src/hooks/gate_framework_paths.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (2 failed, 108 passed in 18.46s)

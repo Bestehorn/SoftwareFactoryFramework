@@ -1,0 +1,87 @@
+# mutant W1-F (AC-8.5 "targets an install path the lock ... records with another class": allow): gate_framework_paths.py
+# run judges every path the lock records, whatever its class
+# mutation: `if lock_class(...) != CLASS_MANAGED:` -> `if lock_class(...) is None:`
+# expected: red in test_allows_every_other_call (class-merged/structured/seeded/project/tolerant)
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0a74ec1..2c2bf8d 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -203,7 +203,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+         if root is None:
+             return lib.allow()
+         install_path = resolved.relative_to(root).as_posix()
+-        if lock_class(root=root, install_path=install_path) != CLASS_MANAGED:
++        if lock_class(root=root, install_path=install_path) is None:
+             return lib.allow()
+         branch = branch_of(root=root)
+     except (FrameworkPathsError, OSError, ValueError, RuntimeError):
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py -k allows_every_other_call
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 77 items / 61 deselected / 16 selected
+
+src\hooks\tests\test_gate_framework_paths.py .......FFFFF....            [100%]
+
+================================== FAILURES ===================================
+_________________ test_allows_every_other_call[class-merged] __________________
+src\hooks\tests\test_gate_framework_paths.py:524: in test_allows_every_other_call
+    assert decision.exit_code == ALLOW, f"{case.case_id}: Write of {case.target} refused: {decision.stderr}"
+E   AssertionError: class-merged: Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+_______________ test_allows_every_other_call[class-structured] ________________
+src\hooks\tests\test_gate_framework_paths.py:524: in test_allows_every_other_call
+    assert decision.exit_code == ALLOW, f"{case.case_id}: Write of {case.target} refused: {decision.stderr}"
+E   AssertionError: class-structured: Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+_________________ test_allows_every_other_call[class-seeded] __________________
+src\hooks\tests\test_gate_framework_paths.py:524: in test_allows_every_other_call
+    assert decision.exit_code == ALLOW, f"{case.case_id}: Write of {case.target} refused: {decision.stderr}"
+E   AssertionError: class-seeded: Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+_________________ test_allows_every_other_call[class-project] _________________
+src\hooks\tests\test_gate_framework_paths.py:524: in test_allows_every_other_call
+    assert decision.exit_code == ALLOW, f"{case.case_id}: Write of {case.target} refused: {decision.stderr}"
+E   AssertionError: class-project: Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+________________ test_allows_every_other_call[class-tolerant] _________________
+src\hooks\tests\test_gate_framework_paths.py:524: in test_allows_every_other_call
+    assert decision.exit_code == ALLOW, f"{case.case_id}: Write of {case.target} refused: {decision.stderr}"
+E   AssertionError: class-tolerant: Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-merged]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-structured]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-seeded]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-project]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-tolerant]
+================= 5 failed, 11 passed, 61 deselected in 4.66s =================
+exit=1
+--- restored; git status --porcelain -- src:

@@ -35,6 +35,12 @@ class ReleaseError(InstallerError):
     § Security Considerations, "Links in a release")."""
 
 
+class EntriesError(InstallerError):
+    """A structured file's project copy that its entry format cannot parse: text that is not UTF-8, a
+    ``.claude/settings.json`` that is not a JSON object, or an entry the union cannot place (issue #170 design D4).
+    ``plan`` names such a path ``changed since install``."""
+
+
 class GitCallError(InstallerError):
     """A git process that could not start, did not finish within its bound, exited with a status its step does not
     expect, or printed an answer the engine cannot read: the message names the step, git's exit status and git's

@@ -1,0 +1,50 @@
+# verify-02 L6: lock _entry_problems: a framework_entries key of no structured path gives no problem (D1 Rules)
+# applied ALONE to src/payload/scripts/framework_installer/lock.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_lock.py
+# VERDICT: KILLED (1 failed, 23 passed in 4.55s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index b5a8000..4c1011b 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -308,9 +308,7 @@ def _entry_problems(*, lock: Lock) -> List[str]:
+             )
+         shape = IDENTITY_SHAPES.get(path)
+         if shape is None:
+-            problems.append(
+-                f"{FIELD_FRAMEWORK_ENTRIES} names {path!r}, which is none of {', '.join(STRUCTURED_TARGETS)}"
+-            )
++            pass  # mutant L6
+             continue
+         problems.extend(
+             f"{FIELD_FRAMEWORK_ENTRIES} of {path!r}: {list(identity)!r} is not an identity of its format"
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+src\payload\test\test_framework_installer_lock.py .....................F [ 91%]
+..                                                                       [100%]
+
+================================== FAILURES ===================================
+__ test_read_lock_refuses_each_rule[L6-framework-entries-key-not-structured] __
+src\payload\test\test_framework_installer_lock.py:1713: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L6-framework-entries-key-not-structured lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L6-framework-entries-key-not-structured]
+======================== 1 failed, 23 passed in 4.55s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/lock.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 23 passed in 4.55s)

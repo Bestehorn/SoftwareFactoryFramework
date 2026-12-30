@@ -16,6 +16,9 @@ What the tests read of ``framework_installer.git`` (design § Components names t
   (what ``status --porcelain --untracked-files=normal`` printed, ``""`` for a clean tree).
 * ``CacheGit(*, root, cache)``: ``read_blobs(*, tag, paths)``, the contents of ``refs/tags/<tag>:<path>`` for each path,
   by position, None for a path the tag does not hold.
+* ``ProjectGit.merge_file(*, current, base, other)`` (issue #170, design D6 "The call"): the standard output of ``git
+  merge-file -p -q <current> <base> <other>`` over the three contents (``bytes``) for exit status 0, None for 1 to 127
+  (a conflict), and ``errors.GitCallError`` naming the step for any other status.
 
 What ``test_redirecting_variables_ignored`` reads of ``framework_installer.cli`` (``tasks.md`` task 5.3): ``main(*,
 argv)``, run in-process from the project root, returning the exit status (design D10: 0 for success). Its argv is
@@ -45,6 +48,16 @@ Rows:
   ``.git/`` included with nothing set aside, is unchanged. Every git process starts with § Git calls' prefix, runs in
   the project root with the child mapping of ``listing_env()``, holds neither variable and never names the project's
   ``origin``.
+* ``test_merge_file_clean_and_conflict`` (issue #170 task 1.4; AC-3.2, AC-3.3, UB-8; design D6 "The call" and "No
+  labels"): in a real git project, a clean merge of literal contents gives the literal merged bytes and a conflicting
+  one gives None. Each ``merge-file`` process starts with § Git calls' prefix and is an isolated call (the child
+  mapping of ``listing_env()``, the project root, no shell, standard input closed). Its arguments are ``-p -q`` and
+  three absolute file operands in one directory, with no ``-L`` label and no ``--object-id``; the operands hold
+  current, base and other in that order, each call's directory is its own and gone after it, and the project is
+  unchanged.
+* ``test_merge_file_error_raises`` (issue #170 task 1.4; UB-8; design D6 "The call"): a ``subprocess.run`` stand-in
+  ends the one ``merge-file`` call with a status outside 0 to 127 (negative, 128, 255), and ``merge_file`` raises
+  ``GitCallError`` naming the step.
 * ``test_revert_merge_raises_on_other_exits`` (issue #171 AC-3.3, design D4 step 7): with ``subprocess.run`` replaced by
   a stand-in that answers the one ``revert`` call with a given exit and runs no git for it, ``ProjectGit.revert_merge``
   returns for exits 0 and 1 and raises ``errors.GitCallError`` for 2 and 128, its message naming the revert's step with
@@ -55,12 +68,15 @@ Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_git
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import inspect
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -504,6 +520,171 @@ def test_a_fixture_repository_starts_no_automatic_maintenance(tmp_path: Path) ->
     assert seen == NO_AUTOMATIC_MAINTENANCE_VALUES, (
         f"a fixture's git sees {seen}, not {NO_AUTOMATIC_MAINTENANCE_VALUES}"
     )
+
+
+# --- Issue #170: the three-way merge (design D6 "The call", "No labels") --------------------------------------------
+METHOD_MERGE_FILE = "merge_file"
+#: D6 "The call": `ProjectGit.merge_file(current, base, other)`, each passed by name.
+MERGE_FILE_PARAMETERS = ("current", "base", "other")
+MERGE_FILE_COMMAND = "merge-file"
+#: D6 "The call": `-p` sends the result to standard output and `-q` prints no conflict warning (git-scm.com
+#: git-merge-file, OPTIONS); the three file operands follow them.
+MERGE_FILE_OPTIONS: Tuple[str, ...] = ("-p", "-q")
+MERGE_FILE_OPERANDS = 3
+#: D6 "No labels, no `--object-id`".
+LABEL_OPTION = "-L"
+OBJECT_ID_OPTION = "--object-id"
+MERGE_BASE = b"one\ntwo\nthree\nfour\nfive\n"
+#: The project changed the first line and the release the last: no two changes touch, so the merge is clean.
+MERGE_CURRENT = b"ONE\ntwo\nthree\nfour\nfive\n"
+MERGE_OTHER = b"one\ntwo\nthree\nfour\nFIVE\n"
+#: `<current>` with "all changes that lead from `<base>` to `<other>`" (git-scm.com git-merge-file, DESCRIPTION).
+MERGED = b"ONE\ntwo\nthree\nfour\nFIVE\n"
+#: Both sides changed the third line, each its own way: one conflict, exit status 1 (git-scm.com git-merge-file, EXIT
+#: STATUS).
+CONFLICT_CURRENT = b"one\ntwo\nthree (project)\nfour\nfive\n"
+CONFLICT_OTHER = b"one\ntwo\nthree (release)\nfour\nfive\n"
+#: What each `merge-file` process of `test_merge_file_clean_and_conflict` must find in its operands, in its order.
+MERGE_OPERAND_CONTENTS: Tuple[Tuple[bytes, bytes, bytes], ...] = (
+    (MERGE_CURRENT, MERGE_BASE, MERGE_OTHER),
+    (CONFLICT_CURRENT, MERGE_BASE, CONFLICT_OTHER),
+)
+#: D6: an exit status that is neither 0 (clean) nor 1 to 127 (the number of conflicts, truncated to 127) is an error;
+#: git's "negative on error" reaches the engine as a negative or a large status.
+ERROR_STATUSES = (-1, 128, 255)
+
+
+def require_parameters(*, method: Any, names: Sequence[str]) -> None:
+    """Each of `names` is a parameter of `method`, so a call that passes it by name reaches it."""
+    parameters = inspect.signature(obj=method).parameters
+    missing = [name for name in names if name not in parameters]
+    assert missing == [], f"{method.__qualname__} takes no parameter {missing} (design D6 'The call')"
+
+
+@dataclass(frozen=True)
+class MergeOperands:
+    """The file operands of one `git merge-file` process as it started, and each one's bytes then (None for an operand
+    that was not a file)."""
+
+    paths: Tuple[str, ...]
+    contents: Tuple[Optional[bytes], ...]
+
+
+def file_operands(*, call: Any) -> Tuple[str, ...]:
+    """The arguments of one git call (`fx.GitCall`) that are not options: a `merge-file` call's file operands."""
+    return tuple(argument for argument in call.arguments if not argument.startswith(fx.OPTION_PREFIX))
+
+
+@contextlib.contextmanager
+def reading_merge_operands() -> Iterator[List[MergeOperands]]:
+    """Record the file operands of every `git merge-file` process one block starts, with their bytes as it starts (the
+    engine removes them after the call); each start is delegated to the `subprocess.Popen` in place."""
+    seen: List[MergeOperands] = []
+    delegate = subprocess.Popen
+
+    def reading_popen(*args: Any, **kwargs: Any) -> Any:
+        call = fx.git_call_of(argv=fx.argv_of(args=args, kwargs=kwargs))
+        if call is not None and call.command == MERGE_FILE_COMMAND:
+            paths = file_operands(call=call)
+            contents = tuple(Path(path).read_bytes() if Path(path).is_file() else None for path in paths)
+            seen.append(MergeOperands(paths=paths, contents=contents))
+        return delegate(*args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=subprocess, name=fx.ATTRIBUTE_POPEN, value=reading_popen)
+        yield seen
+
+
+def merge_argument_failures(*, calls: Sequence[Any]) -> List[str]:
+    """Each way a recorded `merge-file` process breaks D6: `-p -q`, then three absolute file operands in one directory,
+    and never a `-L` label or `--object-id`."""
+    failures: List[str] = []
+    for call in calls:
+        arguments = call.git.arguments
+        operands = arguments[len(MERGE_FILE_OPTIONS) :]
+        if arguments[: len(MERGE_FILE_OPTIONS)] != MERGE_FILE_OPTIONS:
+            failures.append(f"{call.argv}: merge-file's arguments do not start with {' '.join(MERGE_FILE_OPTIONS)}")
+        if len(operands) != MERGE_FILE_OPERANDS or not all(Path(operand).is_absolute() for operand in operands):
+            failures.append(f"{call.argv}: merge-file does not take three absolute file operands after its options")
+        if LABEL_OPTION in arguments or any(argument.startswith(OBJECT_ID_OPTION) for argument in arguments):
+            failures.append(f"{call.argv} names a {LABEL_OPTION} label or {OBJECT_ID_OPTION} (design D6 'No labels')")
+        if len({Path(operand).parent for operand in operands}) != 1:
+            failures.append(f"{call.argv}: its file operands are not in one directory (design D6 'The call')")
+    return failures
+
+
+def test_merge_file_clean_and_conflict(tmp_path: Path) -> None:
+    """AC-3.2, AC-3.3, UB-8, design D6 "The call" and "No labels": `ProjectGit.merge_file` gives a clean merge's literal
+    bytes and None for a conflict, each through one isolated `git merge-file -p -q <current> <base> <other>` over files
+    in a fresh temporary directory, never in the project."""
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    before = fx.snapshot(root=project.root)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_PROJECT_GIT,))
+        check = installer.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        require_methods(owner=git.ProjectGit, names=(METHOD_MERGE_FILE,))
+        require_parameters(method=git.ProjectGit.merge_file, names=MERGE_FILE_PARAMETERS)
+        expected_env = check.listing_env()
+        project_git = git.ProjectGit(root=project.root)
+        with fx.recording_processes() as record, reading_merge_operands() as operands:
+            clean = project_git.merge_file(current=MERGE_CURRENT, base=MERGE_BASE, other=MERGE_OTHER)
+            conflict = project_git.merge_file(current=CONFLICT_CURRENT, base=MERGE_BASE, other=CONFLICT_OTHER)
+    calls = record.git_commands(command=MERGE_FILE_COMMAND)
+    argvs = [call.argv for call in record.git_processes()]
+    assert clean == MERGED, f"the clean merge gave {clean!r}, not {MERGED!r} (AC-3.2): {argvs}"
+    assert conflict is None, f"the conflicting merge gave {conflict!r}, not None (AC-3.3): {argvs}"
+    assert len(calls) == len(MERGE_OPERAND_CONTENTS), f"not one git merge-file process per merge_file call: {argvs}"
+    prefix = fx.ISOLATION_PREFIX
+    unprefixed = [call.argv for call in calls if tuple(call.argv[1 : 1 + len(prefix)]) != prefix]
+    assert unprefixed == [], f"these merge-file calls do not start with git {' '.join(prefix)} (UB-8): {unprefixed}"
+    assert fx.isolation_failures(record=record, root=project.root, env=expected_env) == []
+    assert merge_argument_failures(calls=calls) == []
+    given = tuple(operand.contents for operand in operands)
+    assert given == MERGE_OPERAND_CONTENTS, f"the operands held {given!r}, not current, base and other in order (D6)"
+    directories = [Path(operand.paths[0]).parent for operand in operands]
+    assert len(set(directories)) == len(directories), f"two merge_file calls shared one directory: {directories}"
+    left = [str(directory) for directory in directories if directory.exists()]
+    assert left == [], f"merge_file left its temporary directories behind: {left}"
+    assert fx.snapshot(root=project.root) == before, "merge_file changed the project"
+
+
+class ExitingRun:
+    """A `subprocess.run` stand-in that starts no process: it records each call's argv and ends it with `status`."""
+
+    def __init__(self, *, status: int) -> None:
+        self.status = status
+        self.argvs: List[List[str]] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        argv = fx.argv_of(args=args, kwargs=kwargs)
+        self.argvs.append(argv)
+        return subprocess.CompletedProcess(args=argv, returncode=self.status)
+
+    def commands(self) -> List[str]:
+        """The git subcommand of each recorded call, "" for a call that does not start git."""
+        calls = [fx.git_call_of(argv=argv) for argv in self.argvs]
+        return [call.command if call is not None else "" for call in calls]
+
+
+@pytest.mark.parametrize(argnames="status", argvalues=ERROR_STATUSES)
+def test_merge_file_error_raises(tmp_path: Path, status: int) -> None:
+    """UB-8, design D6 "The call": a `merge-file` exit status outside 0 (clean) and 1 to 127 (conflicts) is an error,
+    so `merge_file` raises `GitCallError` naming the step, rather than giving a result or None."""
+    stand_in = ExitingRun(status=status)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_PROJECT_GIT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_GIT_CALL_ERROR,))
+        require_methods(owner=git.ProjectGit, names=(METHOD_MERGE_FILE,))
+        require_parameters(method=git.ProjectGit.merge_file, names=MERGE_FILE_PARAMETERS)
+        project_git = git.ProjectGit(root=tmp_path)
+        patch.setattr(target=subprocess, name=fx.ATTRIBUTE_RUN, value=stand_in)
+        with pytest.raises(expected_exception=errors.GitCallError) as raised:
+            project_git.merge_file(current=CONFLICT_CURRENT, base=MERGE_BASE, other=CONFLICT_OTHER)
+    assert stand_in.commands() == [MERGE_FILE_COMMAND], f"merge_file ran {stand_in.argvs}, not one git merge-file"
+    message = raised.value.message
+    assert MERGE_FILE_COMMAND in message, f"the GitCallError {message!r} of status {status} does not name the step"
 
 
 # --- #171 AC-3.3: a revert that exits otherwise than 0 or 1 ---------------------------------------------------------

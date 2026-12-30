@@ -1,0 +1,41 @@
+# mutant W5-A (AC-3.3 "or the base does not match the path's recorded digest"): commands.py merged_content merges over
+# any base the lock's release holds
+# mutation: `if base is None or digest(data=base.content) != recorded:` -> `if base is None:`
+# expected: red in test_framework_installer_commands.py::test_apply_conflict_when_base_is_not_recorded
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..21b9563 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -595,7 +595,7 @@ def merged_content(
+     `ProjectGit.merge_file`. None is a conflict, which leaves the path as it was: a base the lock's release lacks or
+     whose digest is not the recorded one `recorded` (D6 "A base that is not the recorded one is a conflict"), a copy
+     that is gone, and a merge with a conflict (AC-3.3)."""
+-    if base is None or digest(data=base.content) != recorded:
++    if base is None:
+         return None
+     current = project_copy(root=root, path=path)
+     if current is None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_conflict_when_base_is_not_recorded
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+________________ test_apply_conflict_when_base_is_not_recorded ________________
+src\payload\test\test_framework_installer_commands.py:4349: in test_apply_conflict_when_base_is_not_recorded
+    assert failures == [], f"apply merges over a base that is not the recorded one (AC-3.3, D6): {failures}"
+E   AssertionError: apply merges over a base that is not the recorded one (AC-3.3, D6): ["apply does not exit 0 printing ['conflict\\tscripts/tool.py']: exit 0\n--- stdout\n\n--- reasons\n", 'the conflict path scripts/tool.py went from b\'"""The merged file of the merging releases."""\\n\\nFIRST = \\\'as the project words it\\\'\\n\\nMIDDLE = \\\'as the release words it\\\'\\n\\nLAST = \\\'as the release words it\\\'\\n\' to b\'"""The merged file of the merging releases."""\\n\\nFIRST = \\\'as the project words it\\\'\\n\\nMIDDLE = \\\'as the release words it\\\'\\n\\nLAST = \\\'as the later release words it\\\'\\n\'', 'config/framework-lock.json holds {\'classes\': {\'.claude/hooks/hooks.py\': \'managed\', \'.claude/hooks/lib/util.py\': \'managed\', \'.claude/rules/added.md\': \'seeded\', \'.claude/rules/house rules.md\': \'seeded\', \'.githooks/pre-commit\': \'managed\', \'.kiro/agents/added.json\': \'tolerant\', \'.kiro/agents/agent.json\': \'tolerant\', \'.kiro/docs/guide.md\': \'managed\', \'scripts/github_tool.py\': \'managed\', \'scripts/tool.py\': \'merged\'}, \'files\': {\'.claude/hooks/hooks.py\': \'src/hooks/hooks.py\', \'.claude/hooks/lib/util.py\': \'src/hooks/lib/util.py\', \'.claude/rules/added.md\': \'clients/claude/rules/added.md\', \'.claude/rules/house rules.md\': \'clients/claude/rules/house rules.md\', \'.githooks/pre-commit\': \'templates/githooks/pre-commit\', \'.kiro/agents/added.json\': \'clients/kiro/agents/added.json\', \'.kiro/agents/agent.json\': \'clients/kiro/agents/agent.json\', \'.kiro/docs/guide.md\': \'clients/common/docs/guide.md\', \'scripts/github_tool.py\': \'src/payload/scripts/github_tool.py\', \'scripts/tool.py\': \'src/payload/scripts/tool.py\'}, \'format\': 1, \'groups\': [\'github\'], \'left_to_merge\': [], \'overlays\': [{\'kind\': \'replace\', \'path\': \'scripts/tool.py\', \'replacement\': "MIDDLE = \'as the overlay words it\'", \'text\': "MIDDLE = \'as the release words it\'"}], \'release_tag\': \'v2000.01.03.4\'}, not {\'format\': 1, \'release_tag\': \'v2000.01.03.4\', \'groups\': [\'github\'], \'files\': {\'scripts/tool.py\': \'src/payload/scripts/tool.py\', \'.githooks/pre-commit\': \'templates/githooks/pre-commit\', \'scripts/github_tool.py\': \'src/payload/scripts/github_tool.py\', \'.claude/hooks/hooks.py\': \'src/hooks/hooks.py\', \'.claude/hooks/lib/util.py\': \'src/hooks/lib/util.py\', \'.claude/rules/house rules.md\': \'clients/claude/rules/house rules.md\', \'.claude/rules/added.md\': \'clients/claude/rules/added.md\', \'.kiro/agents/agent.json\': \'clients/kiro/agents/agent.json\', \'.kiro/agents/added.json\': \'clients/kiro/agents/added.json\', \'.kiro/docs/guide.md\': \'clients/common/docs/guide.md\'}, \'left_to_merge\': [\'scripts/tool.py\'], \'classes\': {\'scripts/tool.py\': \'merged\', \'.githooks/pre-commit\': \'managed\', \'scripts/github_tool.py\': \'managed\', \'.claude/hooks/hooks.py\': \'managed\', \'.claude/hooks/lib/util.py\': \'managed\', \'.claude/rules/house rules.md\': \'seeded\', \'.claude/rules/added.md\': \'seeded\', \'.kiro/agents/agent.json\': \'tolerant\', \'.kiro/agents/added.json\': \'tolerant\', \'.kiro/docs/guide.md\': \'managed\'}, \'overlays\': [{\'path\': \'scripts/tool.py\', \'kind\': \'replace\', \'text\': "MIDDLE = \'as the release words it\'", \'replacement\': "MIDDLE = \'as the overlay words it\'"}]}']
+E   assert ['apply does ...rds it\'"}]}'] == []
+E     
+E     Left contains 3 more items, first extra item: "apply does not exit 0 printing ['conflict\\tscripts/tool.py']: exit 0\n--- stdout\n\n--- reasons\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_conflict_when_base_is_not_recorded
+============================= 1 failed in 17.09s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

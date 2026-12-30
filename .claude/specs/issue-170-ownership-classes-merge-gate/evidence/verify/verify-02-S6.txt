@@ -1,0 +1,120 @@
+# verify-02 S6: structured _hook_launches: a hook group that is not an object is not checked (D4)
+# applied ALONE to src/payload/scripts/framework_installer/structured.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_structured.py
+# VERDICT: KILLED (3 failed, 37 passed in 5.80s)
+# failing tests: 3
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..0130e14 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -190,7 +190,7 @@ SettingsDocument = Dict[str, Any]
+ def _hook_launches(*, group: Any) -> List[Tuple[List[Any], str]]:
+     """(args, the command and args joined) of every hook object of a hook group, as `hooks._hook_launches` reads them;
+     none for a group that is not an object or whose `hooks` is not a list."""
+-    if not isinstance(group, dict) or not isinstance(group.get(FIELD_HOOKS), list):
++    if False:  # mutant S6
+         return []
+     launches: List[Tuple[List[Any], str]] = []
+     for hook in group[FIELD_HOOKS]:
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_structured.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 40 items
+
+src\payload\test\test_framework_installer_structured.py ................ [ 40%]
+....................FFF.                                                 [100%]
+
+================================== FAILURES ===================================
+_ test_shapeless_hook_group_is_a_project_entry[a group that is not an object] _
+src\payload\test\test_framework_installer_structured.py:1567: in test_shapeless_hook_group_is_a_project_entry
+    union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_structured.py:1355: in union_of
+    result = engine.structured.union(path=path, copy=copy, own=tuple(own), target=target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:289: in kept_member
+    name: [item for item in items if self.identity(container=(member, name), item=item) not in dropped]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:246: in identity
+    if runs_dispatcher(group=item):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:209: in runs_dispatcher
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:196: in _hook_launches
+    for hook in group[FIELD_HOOKS]:
+                ^^^^^^^^^^^^^^^^^^
+E   TypeError: string indices must be integers, not 'str'
+__ test_shapeless_hook_group_is_a_project_entry[a group whose hooks is null] __
+src\payload\test\test_framework_installer_structured.py:1567: in test_shapeless_hook_group_is_a_project_entry
+    union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_structured.py:1355: in union_of
+    result = engine.structured.union(path=path, copy=copy, own=tuple(own), target=target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:289: in kept_member
+    name: [item for item in items if self.identity(container=(member, name), item=item) not in dropped]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:246: in identity
+    if runs_dispatcher(group=item):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:209: in runs_dispatcher
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:196: in _hook_launches
+    for hook in group[FIELD_HOOKS]:
+                ^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not iterable
+_____ test_shapeless_hook_group_is_a_project_entry[a group with no hooks] _____
+src\payload\test\test_framework_installer_structured.py:1567: in test_shapeless_hook_group_is_a_project_entry
+    union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_structured.py:1355: in union_of
+    result = engine.structured.union(path=path, copy=copy, own=tuple(own), target=target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:289: in kept_member
+    name: [item for item in items if self.identity(container=(member, name), item=item) not in dropped]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:246: in identity
+    if runs_dispatcher(group=item):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:209: in runs_dispatcher
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:196: in _hook_launches
+    for hook in group[FIELD_HOOKS]:
+                ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'hooks'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_structured.py::test_shapeless_hook_group_is_a_project_entry[a group that is not an object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_shapeless_hook_group_is_a_project_entry[a group whose hooks is null]
+FAILED src/payload/test/test_framework_installer_structured.py::test_shapeless_hook_group_is_a_project_entry[a group with no hooks]
+======================== 3 failed, 37 passed in 5.80s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/structured.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (3 failed, 37 passed in 5.80s)

@@ -1,0 +1,265 @@
+# tasks: 2.1, 2.2, 2.3, 2.4
+# also: the 1.5 test-data fix (DL-031), pinned green by test/test_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_framework_entries.py test/test_gate_framework_paths_contract.py test/test_release_install_instructions.py test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py test/test_framework_follow_texts.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py test/test_layout.py test/test_framework_settings_texts.py src/hooks/tests/test_gate_framework_paths.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 771 items
+
+src\payload\test\test_framework_installer_cache.py .....                 [  0%]
+src\payload\test\test_framework_installer_checksums.py ..                [  0%]
+src\payload\test\test_framework_installer_commands.py .................. [  3%]
+...........                                                              [  4%]
+src\payload\test\test_framework_installer_git.py ........                [  5%]
+src\payload\test\test_framework_installer_layout.py .......              [  6%]
+src\payload\test\test_framework_installer_lock.py ....FFFFFFFFFFF        [  8%]
+src\payload\test\test_framework_installer_overlays.py ......             [  9%]
+src\payload\test\test_framework_installer_paths.py ..                    [  9%]
+src\payload\test\test_framework_installer_planning.py ..                 [  9%]
+src\payload\test\test_framework_installer_project.py .......             [ 10%]
+src\payload\test\test_framework_installer_release.py ....F               [ 11%]
+src\payload\test\test_framework_installer_structured.py ................ [ 13%]
+......                                                                   [ 14%]
+src\payload\test\test_framework_installer_verifying.py ...               [ 14%]
+test\test_framework_entries.py .FFFF                                     [ 15%]
+test\test_gate_framework_paths_contract.py .F                            [ 15%]
+test\test_release_install_instructions.py .............................. [ 19%]
+..............................................                           [ 25%]
+test\test_setup_prompts_hook_interpreter.py ...........                  [ 26%]
+test\test_wrapper_verb_instructions.py ................................. [ 31%]
+........................................................................ [ 40%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+............................................                             [ 64%]
+test\test_framework_follow_texts.py .....................                [ 67%]
+test\test_agent_rule_references.py ..................................... [ 72%]
+.............................................                            [ 78%]
+test\test_kiro_hook_commands.py ....                                     [ 78%]
+test\test_layout.py .................................................... [ 85%]
+....                                                                     [ 85%]
+test\test_framework_settings_texts.py ...............................    [ 90%]
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 93%]
+..................................................                       [100%]
+
+================================== FAILURES ===================================
+_____________________ test_lock_round_trips_class_records _____________________
+src\payload\test\test_framework_installer_lock.py:1363: in test_lock_round_trips_class_records
+    lock_module = load_class_records(installer=installer, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_READ_LOCK))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+_________ test_read_lock_refuses_unknown_class_or_kind[unknown-class] _________
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+_________ test_read_lock_refuses_unknown_class_or_kind[unknown-kind] __________
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+______ test_read_lock_refuses_unknown_class_or_kind[missing-kind-member] ______
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+_________ test_read_lock_refuses_unknown_class_or_kind[extra-member] __________
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+__ test_read_lock_refuses_unknown_class_or_kind[carriage-return-in-overlay] ___
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+____ test_read_lock_refuses_unknown_class_or_kind[project-without-reason] _____
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+____ test_read_lock_refuses_unknown_class_or_kind[reason-for-non-project] _____
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+___ test_read_lock_refuses_unknown_class_or_kind[class-for-unrecorded-path] ___
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+____ test_read_lock_refuses_unknown_class_or_kind[structured-on-files-key] ____
+src\payload\test\test_framework_installer_lock.py:1405: in test_read_lock_refuses_unknown_class_or_kind
+    lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1145: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_CLASSES (design § Components)
+________________ test_lock_without_class_records_renders_today ________________
+src\payload\test\test_framework_installer_lock.py:1473: in test_lock_without_class_records_renders_today
+    assert problems == [], f"framework_installer.lock.Lock is not D1's: {problems}"
+E   AssertionError: framework_installer.lock.Lock is not D1's: ['Lock has no field classes (design D1, task 2.5)', 'Lock has no field reasons (design D1, task 2.5)', 'Lock has no field overlays (design D1, task 2.5)', 'Lock has no field framework_entries (design D1, task 2.5)', 'Lock has no class_of (design D1, task 2.5)']
+E   assert ['Lock has no...1, task 2.5)'] == []
+E     
+E     Left contains 5 more items, first extra item: 'Lock has no field classes (design D1, task 2.5)'
+E     Use -v to get more diff
+__________________ test_read_target_reads_structured_sources __________________
+src\payload\test\test_framework_installer_release.py:901: in test_read_target_reads_structured_sources
+    release_module = installer.module(name=RELEASE_MODULE, names=TARGET_NAMES)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:314: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:302: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.release defines no read_target (design § Components)
+__________________ test_settings_hooks_are_the_registration ___________________
+test\test_framework_entries.py:273: in test_settings_hooks_are_the_registration
+    settings = _settings_source()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_entries.py:205: in _settings_source
+    settings = json.loads(s=_read_source(path=SETTINGS_TEMPLATE))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_entries.py:199: in _read_source
+    assert path.is_file(), f"{_relative(path=path)} {SOURCE_MISSING}"
+E   AssertionError: templates/framework-entries/settings.json.template does not exist: the release carries no such source of framework entries yet (issue #170, D3)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/templates/framework-entries/settings.json.template').is_file
+____________ test_settings_permissions_are_the_untailored_baseline ____________
+test\test_framework_entries.py:291: in test_settings_permissions_are_the_untailored_baseline
+    settings = _settings_source()
+               ^^^^^^^^^^^^^^^^^^
+test\test_framework_entries.py:205: in _settings_source
+    settings = json.loads(s=_read_source(path=SETTINGS_TEMPLATE))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_entries.py:199: in _read_source
+    assert path.is_file(), f"{_relative(path=path)} {SOURCE_MISSING}"
+E   AssertionError: templates/framework-entries/settings.json.template does not exist: the release carries no such source of framework entries yet (issue #170, D3)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/templates/framework-entries/settings.json.template').is_file
+_________________ test_claude_md_sections_are_setup_sections __________________
+test\test_framework_entries.py:320: in test_claude_md_sections_are_setup_sections
+    preamble, sections = _sections(text=_read_source(path=CLAUDE_MD_TEMPLATE))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_entries.py:199: in _read_source
+    assert path.is_file(), f"{_relative(path=path)} {SOURCE_MISSING}"
+E   AssertionError: templates/framework-entries/CLAUDE.md.template does not exist: the release carries no such source of framework entries yet (issue #170, D3)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/templates/framework-entries/CLAUDE.md.template').is_file
+____________________ test_gitignore_lines_are_setup_lines _____________________
+test\test_framework_entries.py:335: in test_gitignore_lines_are_setup_lines
+    lines = _entry_lines(text=_read_source(path=GITIGNORE_TEMPLATE))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_entries.py:199: in _read_source
+    assert path.is_file(), f"{_relative(path=path)} {SOURCE_MISSING}"
+E   AssertionError: templates/framework-entries/gitignore.template does not exist: the release carries no such source of framework entries yet (issue #170, D3)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/templates/framework-entries/gitignore.template').is_file
+______________ test_gate_names_the_lock_fields_the_engine_writes ______________
+test\test_gate_framework_paths_contract.py:456: in test_gate_names_the_lock_fields_the_engine_writes
+    assert not absent, (
+E   AssertionError: the engine defines no framework_installer.lock.FIELD_CLASSES, so src/hooks/gate_framework_paths.py's lock names cannot be compared to it (design D12 "The lock", and D1 for the lock's members)
+E   assert not ['framework_installer.lock.FIELD_CLASSES']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_round_trips_class_records
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[unknown-class]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[unknown-kind]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[missing-kind-member]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[extra-member]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[carriage-return-in-overlay]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[project-without-reason]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[reason-for-non-project]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[class-for-unrecorded-path]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[structured-on-files-key]
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_without_class_records_renders_today
+FAILED src/payload/test/test_framework_installer_release.py::test_read_target_reads_structured_sources
+FAILED test/test_framework_entries.py::test_settings_hooks_are_the_registration
+FAILED test/test_framework_entries.py::test_settings_permissions_are_the_untailored_baseline
+FAILED test/test_framework_entries.py::test_claude_md_sections_are_setup_sections
+FAILED test/test_framework_entries.py::test_gitignore_lines_are_setup_lines
+FAILED test/test_gate_framework_paths_contract.py::test_gate_names_the_lock_fields_the_engine_writes
+================= 17 failed, 754 passed in 755.77s (0:12:35) ==================
+exit=1

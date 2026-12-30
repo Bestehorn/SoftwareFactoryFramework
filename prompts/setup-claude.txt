@@ -1452,7 +1452,7 @@ could only request:
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|executeBash|execute_bash|execute_cmd|shell",
+        "matcher": "Bash|Edit|MultiEdit|NotebookEdit|Write|executeBash|execute_bash|execute_cmd|fs_write|mcp__ccd_session_mgmt__archive_session|shell|write",
         "hooks": [
           {
             "type": "command",
@@ -2854,6 +2854,17 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     `mcp__ccd_session_mgmt__archive_session`): refuses archiving in a turn that has not printed a
     `SESSION: CAN CLOSE` block, so a session that archives itself always shows its verdict first. The
     registration's PreToolUse matcher therefore also names that tool (derived — re-paste it).
+  - `gate_framework_paths.py` — `framework-paths` (PreToolUse on `Write`, `Edit`, `MultiEdit` and
+    `NotebookEdit`, ORDER 50): refuses an edit of a framework-managed file outside a
+    `framework-update-*` branch, a detached HEAD included. A managed file is one
+    `config/framework-lock.json` records with the class `managed` or with no class: the next update
+    replaces it, so a hand edit would not survive. The worktree that CONTAINS the target decides,
+    and the refusal names the path and both routes — an overlay recorded in the lock, which `apply`
+    applies on an update branch, or `python scripts/framework_install.py own <path> --reason <text>`,
+    which makes the file the project's own. Reads the file system, asks git only for a reftable
+    HEAD, and fails open on a lock or HEAD it cannot read, so a project without a lock never sees
+    it refuse. The registration's PreToolUse matcher therefore also names the write tools (derived
+    — re-paste it).
   - `gate_stop_failure.py` — `stop-failure-recorder` (StopFailure): writes
     `runs/<run-id>/stop_failure.json` (the last 20 failures: error class, details, time) and,
     for claimed, unreleased work with a resumable error class, a
@@ -3068,7 +3079,7 @@ copy the printed block, never a retyped one):
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|executeBash|execute_bash|execute_cmd|shell",
+        "matcher": "Bash|Edit|MultiEdit|NotebookEdit|Write|executeBash|execute_bash|execute_cmd|fs_write|mcp__ccd_session_mgmt__archive_session|shell|write",
         "hooks": [
           { "type": "command", "command": "python",
             "args": ["-I", "-X", "utf8", "-c", "<LAUNCHER>", "pre-tool-use"],

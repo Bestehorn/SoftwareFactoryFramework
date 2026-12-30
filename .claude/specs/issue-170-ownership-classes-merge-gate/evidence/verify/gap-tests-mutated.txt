@@ -1,0 +1,718 @@
+# verify-02: the same gap-test files with every mutant of coverage-unexercised-mutants.txt applied at once (tmp/mutants-170.patch); each new test must fail
+applied=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_release.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 203 items
+
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 13%]
+.......................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF. [ 48%]
+.........F.                                                              [ 54%]
+src\payload\test\test_framework_installer_structured.py ................ [ 62%]
+...FFFFF..FFFFFFFFFFFFF.                                                 [ 73%]
+src\payload\test\test_framework_installer_overlays.py ......FFFFFFFF     [ 80%]
+src\payload\test\test_framework_installer_lock.py ...............FFFFFFF [ 91%]
+FF                                                                       [ 92%]
+src\payload\test\test_framework_installer_layout.py .......FF            [ 97%]
+src\payload\test\test_framework_installer_release.py .....F              [100%]
+
+================================== FAILURES ===================================
+_____ test_allows_a_call_that_names_no_target[Write-target-field-absent] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Write-target-field-empty] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[Write-target-field-not-a-string] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Write-tool-input-a-list] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_______ test_allows_a_call_that_names_no_target[Write-tool-input-null] ________
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Write naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Edit-target-field-absent] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[Edit-target-field-empty] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_call_that_names_no_target[Edit-target-field-not-a-string] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_______ test_allows_a_call_that_names_no_target[Edit-tool-input-a-list] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+________ test_allows_a_call_that_names_no_target[Edit-tool-input-null] ________
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: Edit naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_call_that_names_no_target[MultiEdit-target-field-absent] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[MultiEdit-target-field-empty] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_ test_allows_a_call_that_names_no_target[MultiEdit-target-field-not-a-string] _
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[MultiEdit-tool-input-a-list] _____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_____ test_allows_a_call_that_names_no_target[MultiEdit-tool-input-null] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: MultiEdit naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[NotebookEdit-target-field-absent] __
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[NotebookEdit-target-field-empty] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_ test_allows_a_call_that_names_no_target[NotebookEdit-target-field-not-a-string] _
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-a-list] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-null] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: NotebookEdit naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[fs_write-target-field-absent] ____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+____ test_allows_a_call_that_names_no_target[fs_write-target-field-empty] _____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_ test_allows_a_call_that_names_no_target[fs_write-target-field-not-a-string] _
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_____ test_allows_a_call_that_names_no_target[fs_write-tool-input-a-list] _____
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[fs_write-tool-input-null] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: fs_write naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_____ test_allows_a_call_that_names_no_target[write-target-field-absent] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (target-field-absent) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[write-target-field-empty] ______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (target-field-empty) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+__ test_allows_a_call_that_names_no_target[write-target-field-not-a-string] ___
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (target-field-not-a-string) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+______ test_allows_a_call_that_names_no_target[write-tool-input-a-list] _______
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (tool-input-a-list) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+_______ test_allows_a_call_that_names_no_target[write-tool-input-null] ________
+src\hooks\tests\test_gate_framework_paths.py:585: in test_allows_a_call_that_names_no_target
+    assert decision.exit_code == ALLOW, f"{tool.name} naming no target ({kind}) refused: {decision.stderr}"
+E   AssertionError: write naming no target (tool-input-null) refused: mutant G1: no target
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='mutant G1: no target\n').exit_code
+___ test_allows_a_worktree_whose_git_file_names_no_git_dir[empty-git-file] ____
+src\hooks\tests\test_gate_framework_paths.py:612: in test_allows_a_worktree_whose_git_file_names_no_git_dir
+    assert decision.exit_code == ALLOW, f".git file {dot_git!r}: Write of {MANAGED_PATH} refused: {decision.stderr}"
+E   AssertionError: .git file b'': Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+_ test_allows_a_worktree_whose_git_file_names_no_git_dir[git-file-without-a-gitdir-line] _
+src\hooks\tests\test_gate_framework_paths.py:612: in test_allows_a_worktree_whose_git_file_names_no_git_dir
+    assert decision.exit_code == ALLOW, f".git file {dot_git!r}: Write of {MANAGED_PATH} refused: {decision.stderr}"
+E   AssertionError: .git file b'worktree: no gitdir line\n': Write of .claude/rules/no-guessing.md refused: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+_____________ test_reftable_head_named_not_in_utf_8_is_unreadable _____________
+src\hooks\tests\test_gate_framework_paths.py:815: in test_reftable_head_named_not_in_utf_8_is_unreadable
+    assert decision.exit_code == NON_UTF8_ANSWER.expected, f"exit {decision.exit_code}: {decision.stderr}"
+E   AssertionError: exit 2: framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED — `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+E    +  and   0 = GitAnswer(case_id='status-0-names-a-branch-not-in-utf-8', status=0, stdout=b'refs/heads/main-\xff\n', raises=False, expected=0).expected
+_______ test_unparsable_copy_raises_entries_error[.gitignore not UTF-8] _______
+src\payload\test\test_framework_installer_structured.py:1527: in test_unparsable_copy_raises_entries_error
+    with pytest.raises(engine.errors.EntriesError, match=re.escape(copy.refusal)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE EntriesError
+_______ test_unparsable_copy_raises_entries_error[CLAUDE.md not UTF-8] ________
+src\payload\test\test_framework_installer_structured.py:1527: in test_unparsable_copy_raises_entries_error
+    with pytest.raises(engine.errors.EntriesError, match=re.escape(copy.refusal)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE EntriesError
+___ test_unparsable_copy_raises_entries_error[a target list held as a rule] ___
+src\payload\test\test_framework_installer_structured.py:1528: in test_unparsable_copy_raises_entries_error
+    engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:279: in merged
+    self.append(document=union, entry=entry)
+src\payload\scripts\framework_installer\structured.py:308: in append
+    holder[name].append(entry.value)
+    ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'append'
+___ test_unparsable_copy_raises_entries_error[an event's groups not a list] ___
+src\payload\test\test_framework_installer_structured.py:1527: in test_unparsable_copy_raises_entries_error
+    with pytest.raises(engine.errors.EntriesError, match=re.escape(copy.refusal)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE EntriesError
+_____ test_unparsable_copy_raises_entries_error[hooks not a JSON object] ______
+src\payload\test\test_framework_installer_structured.py:1528: in test_unparsable_copy_raises_entries_error
+    engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+src\payload\scripts\framework_installer\structured.py:489: in union
+    copy_document = form.read(data=copy)
+                    ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:170: in read
+    return self.parse(text=text.replace(CRLF, LF))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:233: in parse
+    for event, groups in document.get(FIELD_HOOKS, {}).items():
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+__ test_unparsable_copy_raises_entries_error[permissions not a JSON object] ___
+src\payload\test\test_framework_installer_structured.py:1528: in test_unparsable_copy_raises_entries_error
+    engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:292: in kept_member
+    for name, items in value.items()
+                       ^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+________ test_unparsable_copy_raises_entries_error[settings not UTF-8] ________
+src\payload\test\test_framework_installer_structured.py:1527: in test_unparsable_copy_raises_entries_error
+    with pytest.raises(engine.errors.EntriesError, match=re.escape(copy.refusal)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE EntriesError
+___ test_unparsable_target_source_is_a_release_error[.gitignore not UTF-8] ____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+____ test_unparsable_target_source_is_a_release_error[CLAUDE.md not UTF-8] ____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_ test_unparsable_target_source_is_a_release_error[an event's groups not a list] _
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+__ test_unparsable_target_source_is_a_release_error[hooks not a JSON object] __
+src\payload\test\test_framework_installer_structured.py:1548: in test_unparsable_target_source_is_a_release_error
+    engine.structured.union(path=source.path, copy=copy, own=own, target=source.data)
+src\payload\scripts\framework_installer\structured.py:490: in union
+    target_document = _target_document(form=form, data=target)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:479: in _target_document
+    return form.read(data=data)
+           ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:170: in read
+    return self.parse(text=text.replace(CRLF, LF))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:233: in parse
+    for event, groups in document.get(FIELD_HOOKS, {}).items():
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+_________ test_unparsable_target_source_is_a_release_error[not JSON] __________
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_____ test_unparsable_target_source_is_a_release_error[not a JSON object] _____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_ test_unparsable_target_source_is_a_release_error[permissions not a JSON object] _
+src\payload\test\test_framework_installer_structured.py:1548: in test_unparsable_target_source_is_a_release_error
+    engine.structured.union(path=source.path, copy=copy, own=own, target=source.data)
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:271: in merged
+    target_entries = self.entries(document=target)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:254: in entries
+    found.extend(self.member_entries(member=member, holder=holder))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:260: in member_entries
+    for name, items in holder.items():
+                       ^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+____ test_unparsable_target_source_is_a_release_error[settings not UTF-8] _____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_ test_shapeless_hook_group_is_a_project_entry[a group that is not an object] _
+src\payload\test\test_framework_installer_structured.py:1567: in test_shapeless_hook_group_is_a_project_entry
+    union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_structured.py:1355: in union_of
+    result = engine.structured.union(path=path, copy=copy, own=tuple(own), target=target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:289: in kept_member
+    name: [item for item in items if self.identity(container=(member, name), item=item) not in dropped]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:246: in identity
+    if runs_dispatcher(group=item):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:209: in runs_dispatcher
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:196: in _hook_launches
+    for hook in group[FIELD_HOOKS]:
+                ^^^^^^^^^^^^^^^^^^
+E   TypeError: string indices must be integers, not 'str'
+__ test_shapeless_hook_group_is_a_project_entry[a group whose hooks is null] __
+src\payload\test\test_framework_installer_structured.py:1567: in test_shapeless_hook_group_is_a_project_entry
+    union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_structured.py:1355: in union_of
+    result = engine.structured.union(path=path, copy=copy, own=tuple(own), target=target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:289: in kept_member
+    name: [item for item in items if self.identity(container=(member, name), item=item) not in dropped]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:246: in identity
+    if runs_dispatcher(group=item):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:209: in runs_dispatcher
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:196: in _hook_launches
+    for hook in group[FIELD_HOOKS]:
+                ^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not iterable
+_____ test_shapeless_hook_group_is_a_project_entry[a group with no hooks] _____
+src\payload\test\test_framework_installer_structured.py:1567: in test_shapeless_hook_group_is_a_project_entry
+    union = union_of(engine=engine, path=SETTINGS_PATH, copy=example.copy, own=example.own, target=example.target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_structured.py:1355: in union_of
+    result = engine.structured.union(path=path, copy=copy, own=tuple(own), target=target)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:274: in merged
+    member: self.kept_member(member=member, value=value, dropped=dropped) for member, value in copy.items()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:289: in kept_member
+    name: [item for item in items if self.identity(container=(member, name), item=item) not in dropped]
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:246: in identity
+    if runs_dispatcher(group=item):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:209: in runs_dispatcher
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(group=group)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:196: in _hook_launches
+    for hook in group[FIELD_HOOKS]:
+                ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'hooks'
+________ test_overlay_shape_is_refused[O1-a-path-that-is-not-a-string] ________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O1-a-path-that-is-not-a-string', path=7, kind='exclude', members=(), problem='the overlay path 7 is not a string'), not one line ending in 'the overlay path 7 is not a string' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+________ test_overlay_shape_is_refused[O2-a-path-checked-path-refuses] ________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O2-a-path-checked-path-refuses', path='scripts/../tool.py', kind='exclude', members=(), problem="the overlay path 'scripts/../tool.py' is refused: it has the component '..'"), not one line ending in "the overlay path 'scripts/../tool.py' is refused: it has the component '..'" (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_______ test_overlay_shape_is_refused[O3-a-member-that-is-not-a-string] _______
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O3-a-member-that-is-not-a-string', path='scripts/tool.py', kind='replace', members=(('text', 'alpha'), ('replacement', None)), problem='replacement is not a string'), not one line ending in 'replacement is not a string' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+______ test_overlay_shape_is_refused[O4-a-member-that-is-not-utf-8-text] ______
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O4-a-member-that-is-not-utf-8-text', path='scripts/tool.py', kind='replace', members=(('text', 'alpha'), ('replacement', 'beta\ud800')), problem='replacement is not utf-8 text'), not one line ending in 'replacement is not utf-8 text' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_______________ test_overlay_shape_is_refused[O5-an-empty-text] _______________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O5-an-empty-text', path='scripts/tool.py', kind='replace', members=(('text', ''), ('replacement', 'beta')), problem='text is empty'), not one line ending in 'text is empty' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_______________ test_overlay_shape_is_refused[O5-an-empty-line] _______________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O5-an-empty-line', path='.claude/agents/reviewer.md', kind='front-matter', members=(('line', ''),), problem='line is empty'), not one line ending in 'line is empty' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+____________ test_overlay_shape_is_refused[O6-a-line-of-two-lines] ____________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O6-a-line-of-two-lines', path='.claude/agents/reviewer.md', kind='front-matter', members=(('line', 'model: opus\nname: reviewer'),), problem='line is more than one line'), not one line ending in 'line is more than one line' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_____ test_overlay_shape_is_refused[O7-a-name-that-is-no-parameter-name] ______
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O7-a-name-that-is-no-parameter-name', path='scripts/tool.py', kind='parameter', members=(('name', 'team-name'), ('value', 'platform')), problem="name 'team-name' is not a parameter name ([A-Za-z_][A-Za-z0-9_]*)"), not one line ending in "name 'team-name' is not a parameter name ([A-Za-z_][A-Za-z0-9_]*)" (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_________ test_read_lock_refuses_each_rule[L1-classes-not-an-object] __________
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L1-classes-not-an-object lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+_________ test_read_lock_refuses_each_rule[L1-reasons-value-not-text] _________
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L1-reasons-value-not-text lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+______ test_read_lock_refuses_each_rule[L2-overlays-item-not-an-object] _______
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L2-overlays-item-not-an-object lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+____ test_read_lock_refuses_each_rule[L3-framework-entries-not-an-object] _____
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L3-framework-entries-not-an-object lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+______________ test_read_lock_refuses_each_rule[L4-blank-reason] ______________
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L4-blank-reason lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+___ test_read_lock_refuses_each_rule[L5-framework-entries-key-is-files-key] ___
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L5-framework-entries-key-is-files-key lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+__ test_read_lock_refuses_each_rule[L6-framework-entries-key-not-structured] __
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L6-framework-entries-key-not-structured lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+____ test_read_lock_refuses_each_rule[L7-section-identity-of-two-strings] _____
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L7-section-identity-of-two-strings lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+__ test_read_lock_refuses_each_rule[L8-framework-entries-key-class-tolerant] __
+src\payload\test\test_framework_installer_lock.py:1716: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L8-framework-entries-key-class-tolerant lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+________________ test_structured_item_not_an_object_is_refused ________________
+src\payload\test\test_framework_installer_layout.py:760: in test_structured_item_not_an_object_is_refused
+    assert failed == {}, f"structured items that are not objects were not refused with a ReleaseError (D3): {failed}"
+E   AssertionError: structured items that are not objects were not refused with a ReleaseError (D3): {'item-a-list': ["raised AttributeError: 'list' object has no attribute 'get'"], 'item-a-string': ["raised AttributeError: 'str' object has no attribute 'get'"], 'item-null': ["raised AttributeError: 'NoneType' object has no attribute 'get'"]}
+E   assert {'item-a-list...ibute 'get'"]} == {}
+E     
+E     Left contains 3 more items:
+E     {'item-a-list': ["raised AttributeError: 'list' object has no attribute 'get'"],
+E      'item-a-string': ["raised AttributeError: 'str' object has no attribute "
+E                        "'get'"],
+E      'item-null': ["raised AttributeError: 'NoneType' object has no attribute "
+E                    "'get'"]}
+E     Use -v to get more diff
+_____________ test_prefix_row_onto_a_structured_target_is_refused _____________
+src\payload\test\test_framework_installer_layout.py:788: in test_prefix_row_onto_a_structured_target_is_refused
+    assert refused == [], f"a prefix row onto a structured target was not refused with a ReleaseError (D3): {refused}"
+E   AssertionError: a prefix row onto a structured target was not refused with a ReleaseError (D3): ['accepted']
+E   assert ['accepted'] == []
+E     
+E     Left contains one more item: 'accepted'
+E     Use -v to get more diff
+________ test_read_target_refuses_a_structured_source_that_is_no_file _________
+src\payload\test\test_framework_installer_release.py:1023: in test_read_target_refuses_a_structured_source_that_is_no_file
+    assert outcomes == [(refusal.variant.case, REFUSED) for refusal in refusals]
+E   assert [('structured...nor missing')] == [('structured...ng its path')]
+E     
+E     At index 0 diff: ('structured-source-absent', "ReleaseError naming not all of ['templates/framework-entries/gitignore.template', '.gitignore', 'is not a file of the release']: release v2001.04.01: the cache holds no blob for 'templates/framework-entries/gitignore.template', which its tree lists") != ('structured-source-absent', 'refused naming its path')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-target-field-absent]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-target-field-empty]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-target-field-not-a-string]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-tool-input-a-list]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Write-tool-input-null]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-target-field-absent]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-target-field-empty]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-target-field-not-a-string]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-tool-input-a-list]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[Edit-tool-input-null]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-target-field-absent]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-target-field-empty]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-target-field-not-a-string]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-tool-input-a-list]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[MultiEdit-tool-input-null]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-target-field-absent]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-target-field-empty]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-target-field-not-a-string]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-a-list]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[NotebookEdit-tool-input-null]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-target-field-absent]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-target-field-empty]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-target-field-not-a-string]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-tool-input-a-list]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[fs_write-tool-input-null]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-target-field-absent]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-target-field-empty]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-target-field-not-a-string]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-tool-input-a-list]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_call_that_names_no_target[write-tool-input-null]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_worktree_whose_git_file_names_no_git_dir[empty-git-file]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_allows_a_worktree_whose_git_file_names_no_git_dir[git-file-without-a-gitdir-line]
+FAILED src/hooks/tests/test_gate_framework_paths.py::test_reftable_head_named_not_in_utf_8_is_unreadable
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[.gitignore not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[CLAUDE.md not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[a target list held as a rule]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[an event's groups not a list]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[hooks not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[permissions not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[settings not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[.gitignore not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[CLAUDE.md not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[an event's groups not a list]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[hooks not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[not JSON]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[permissions not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[settings not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_shapeless_hook_group_is_a_project_entry[a group that is not an object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_shapeless_hook_group_is_a_project_entry[a group whose hooks is null]
+FAILED src/payload/test/test_framework_installer_structured.py::test_shapeless_hook_group_is_a_project_entry[a group with no hooks]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O1-a-path-that-is-not-a-string]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O2-a-path-checked-path-refuses]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O3-a-member-that-is-not-a-string]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O4-a-member-that-is-not-utf-8-text]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O5-an-empty-text]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O5-an-empty-line]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O6-a-line-of-two-lines]
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O7-a-name-that-is-no-parameter-name]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L1-classes-not-an-object]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L1-reasons-value-not-text]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L2-overlays-item-not-an-object]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L3-framework-entries-not-an-object]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L4-blank-reason]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L5-framework-entries-key-is-files-key]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L6-framework-entries-key-not-structured]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L7-section-identity-of-two-strings]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L8-framework-entries-key-class-tolerant]
+FAILED src/payload/test/test_framework_installer_layout.py::test_structured_item_not_an_object_is_refused
+FAILED src/payload/test/test_framework_installer_layout.py::test_prefix_row_onto_a_structured_target_is_refused
+FAILED src/payload/test/test_framework_installer_release.py::test_read_target_refuses_a_structured_source_that_is_no_file
+================== 71 failed, 132 passed in 99.71s (0:01:39) ==================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k project_copy
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 49 items / 48 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+___________ test_project_copy_of_a_missing_structured_file_is_none ____________
+src\payload\test\test_framework_installer_commands.py:4471: in test_project_copy_of_a_missing_structured_file_is_none
+    assert read == expected, f"project_copy read {read}, not {expected} (AC-4.2: a missing copy is None)"
+E   AssertionError: project_copy read {'no-copy': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}, 'copies': {'.claude/settings.json': b'{\n  "permissions": {\n    "allow": [\n      "Bash(git status:*)",\n      "Bash(npm test:*)"\n    ],\n    "deny": [\n      "Bash(git push --force:*)"\n    ],\n    "defaultMode": "acceptEdits"\n  },\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Bash",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "python .claude/hooks/hooks.py"\n          }\n        ]\n      }\n    ]\n  },\n  "env": {\n    "PROJECT_NAME": "fixture"\n  }\n}\n', 'CLAUDE.md': b"# The project\n\nA preamble the project wrote.\n\n## Always\n- Run the affected tests.\n\n## This project\n- The project's own section.\n\n## Fleet conventions (all agents and the main session)\n- Work until the work is finished.\n", '.gitignore': b'# Python\n__pycache__/\ntmp/\nlocal/\n'}, 'empty-copies': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}}, not {'no-copy': {'.claude/settings.json': None, 'CLAUDE.md': None, '.gitignore': None}, 'copies': {'.claude/settings.json': b'{\n  "permissions": {\n    "allow": [\n      "Bash(git status:*)",\n      "Bash(npm test:*)"\n    ],\n    "deny": [\n      "Bash(git push --force:*)"\n    ],\n    "defaultMode": "acceptEdits"\n  },\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Bash",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "python .claude/hooks/hooks.py"\n          }\n        ]\n      }\n    ]\n  },\n  "env": {\n    "PROJECT_NAME": "fixture"\n  }\n}\n', 'CLAUDE.md': b"# The project\n\nA preamble the project wrote.\n\n## Always\n- Run the affected tests.\n\n## This project\n- The project's own section.\n\n## Fleet conventions (all agents and the main session)\n- Work until the work is finished.\n", '.gitignore': b'# Python\n__pycache__/\ntmp/\nlocal/\n'}, 'empty-copies': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}} (AC-4.2: a missing copy is None)
+E   assert {'no-copy': {...ignore': b''}} == {'no-copy': {...ignore': b''}}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'no-copy': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}} != {'no-copy': {'.claude/settings.json': None, 'CLAUDE.md': None, '.gitignore': None}}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_project_copy_of_a_missing_structured_file_is_none
+====================== 1 failed, 48 deselected in 7.91s =======================
+exit=1
+restored=1
+--- git status of src after restore (only the uncommitted gap tests expected):
+ M src/hooks/tests/test_gate_framework_paths.py
+ M src/payload/test/test_framework_installer_commands.py
+ M src/payload/test/test_framework_installer_layout.py
+ M src/payload/test/test_framework_installer_lock.py
+ M src/payload/test/test_framework_installer_overlays.py
+ M src/payload/test/test_framework_installer_release.py
+ M src/payload/test/test_framework_installer_structured.py
+done=1

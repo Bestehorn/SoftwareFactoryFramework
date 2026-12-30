@@ -1,0 +1,926 @@
+# tasks: 1.5, 1.7
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1356 items
+
+src\hooks\tests\test_bypass_spellings.py ............................... [  2%]
+..................................                                       [  4%]
+src\hooks\tests\test_crlf_hygiene.py ..................                  [  6%]
+src\hooks\tests\test_delivery_gates.py ................................. [  8%]
+........................................................................ [ 13%]
+..........                                                               [ 14%]
+src\hooks\tests\test_dispatcher.py FF.........................           [ 16%]
+src\hooks\tests\test_framework_follow.py ............................... [ 18%]
+........................................................................ [ 24%]
+.....                                                                    [ 24%]
+src\hooks\tests\test_framework_follow_e2e.py .....                       [ 24%]
+src\hooks\tests\test_framework_update_line.py .......................... [ 26%]
+............                                                             [ 27%]
+src\hooks\tests\test_gate_filing.py .................................... [ 30%]
+.....................................................                    [ 34%]
+src\hooks\tests\test_gate_framework_paths.py FFFFFFFFFFFFFFFFFFFFFFFFFFF [ 36%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                       [ 39%]
+src\hooks\tests\test_gate_no_env_vars.py ............................... [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+....................................                                     [ 71%]
+src\hooks\tests\test_gate_overblock.py ................................. [ 73%]
+....                                                                     [ 74%]
+src\hooks\tests\test_hook_interpreter.py ......                          [ 74%]
+src\hooks\tests\test_hook_state_lib.py ................................. [ 77%]
+.....................                                                    [ 78%]
+src\hooks\tests\test_no_idle_wait.py ................                    [ 79%]
+src\hooks\tests\test_no_sleep.py ....................................... [ 82%]
+..                                                                       [ 82%]
+src\hooks\tests\test_red_for_right_reason.py ........................    [ 84%]
+src\hooks\tests\test_reinject.py ...............................         [ 86%]
+src\hooks\tests\test_reinject_resume.py ..                               [ 87%]
+src\hooks\tests\test_round3.py ..........                                [ 87%]
+src\hooks\tests\test_scoped_temp.py ..........                           [ 88%]
+src\hooks\tests\test_session_verdict.py ................................ [ 90%]
+.............................................                            [ 94%]
+src\hooks\tests\test_stop_gates.py ...............................       [ 96%]
+src\hooks\tests\test_tdd_gate.py ......................................  [ 99%]
+src\hooks\tests\test_unpinned_fixes.py ..........                        [100%]
+
+================================== FAILURES ===================================
+________________ test_framework_gates_are_discovered_in_order _________________
+src\hooks\tests\test_dispatcher.py:527: in test_framework_gates_are_discovered_in_order
+    _present_in_order(
+src\hooks\tests\test_dispatcher.py:201: in _present_in_order
+    assert not missing, f"{event}: framework gates missing from discovery: {missing}; discovered {names}"
+E   AssertionError: pre-tool-use: framework gates missing from discovery: ['framework-paths']; discovered ['no-env-vars', 'no-foreground-sleep', 'spec-tdd-gate', 'claim-before-worktree', 'merge-steward', 'issue-filing-gate', 'archive-after-verdict']
+E   assert not ['framework-paths']
+__________ test_registration_matcher_is_the_union_of_the_gates_tools __________
+src\hooks\tests\test_dispatcher.py:550: in test_registration_matcher_is_the_union_of_the_gates_tools
+    assert framework is not None and set(framework.split("|")) == {
+E   AssertionError: the shell tools of both hosts, which the same gates serve, the desktop app's archive tool, and the write tools of both hosts, which the framework-paths gate judges
+E   assert ('Bash|executeBash|execute_bash|execute_cmd|mcp__ccd_session_mgmt__archive_session|shell' is not None and {'Bash', 'exe...ion', 'shell'} == {'Bash', 'Edi...uteBash', ...}
+E     
+E     Extra items in the right set:
+E     'MultiEdit'
+E     'fs_write'
+E     'NotebookEdit'
+E     'Edit'
+E     'write'
+E     'Write'
+E     Use -v to get more diff)
+___ test_refuses_a_managed_path_off_an_update_branch[Write-managed-on-main] ___
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+__ test_refuses_a_managed_path_off_an_update_branch[Write-managed-detached] ___
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Write-no-classes-member-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Write-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Write-path-without-class-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Write-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Write-classes-not-an-object-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Write-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+___ test_refuses_a_managed_path_off_an_update_branch[Edit-managed-on-main] ____
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+___ test_refuses_a_managed_path_off_an_update_branch[Edit-managed-detached] ___
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-no-classes-member-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-path-without-class-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-classes-not-an-object-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[Edit-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-managed-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-managed-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-no-classes-member-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-path-without-class-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-classes-not-an-object-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[MultiEdit-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-managed-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-managed-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-no-classes-member-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-path-without-class-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-classes-not-an-object-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-managed-on-main] __
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-managed-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-no-classes-member-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-path-without-class-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-classes-not-an-object-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[fs_write-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+___ test_refuses_a_managed_path_off_an_update_branch[write-managed-on-main] ___
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+__ test_refuses_a_managed_path_off_an_update_branch[write-managed-detached] ___
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[write-no-classes-member-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[write-no-classes-member-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[write-path-without-class-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[write-path-without-class-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[write-classes-not-an-object-on-main] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_refuses_a_managed_path_off_an_update_branch[write-classes-not-an-object-detached] _
+src\hooks\tests\test_gate_framework_paths.py:398: in test_refuses_a_managed_path_off_an_update_branch
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN, NAME_TOOLS))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+__ test_message_names_the_path_and_both_routes[.claude/rules/no-guessing.md] __
+src\hooks\tests\test_gate_framework_paths.py:415: in test_message_names_the_path_and_both_routes
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_message_names_the_path_and_both_routes[.kiro/steering/no-guessing.md] __
+src\hooks\tests\test_gate_framework_paths.py:415: in test_message_names_the_path_and_both_routes
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+__________________ test_allows_every_other_call[no-worktree] __________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+____________________ test_allows_every_other_call[no-lock] ____________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_________________ test_allows_every_other_call[invalid-json] __________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+________________ test_allows_every_other_call[lock-not-utf-8] _________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+________________ test_allows_every_other_call[non-object-lock] ________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+______________ test_allows_every_other_call[files-not-an-object] ______________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+________________ test_allows_every_other_call[unrecorded-path] ________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_________________ test_allows_every_other_call[class-merged] __________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_______________ test_allows_every_other_call[class-structured] ________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_________________ test_allows_every_other_call[class-seeded] __________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_________________ test_allows_every_other_call[class-project] _________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+________________ test_allows_every_other_call[class-tolerant] _________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_________________ test_allows_every_other_call[update-branch] _________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_______________ test_allows_every_other_call[project-gate-file] _______________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_____________ test_allows_every_other_call[project-hooks-config] ______________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+________________ test_allows_every_other_call[unreadable-head] ________________
+src\hooks\tests\test_gate_framework_paths.py:511: in test_allows_every_other_call
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_judges_by_the_containing_worktree[project-in-main-target-in-linked-refused] _
+src\hooks\tests\test_gate_framework_paths.py:608: in test_judges_by_the_containing_worktree
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_judges_by_the_containing_worktree[project-in-linked-target-in-main-refused] _
+src\hooks\tests\test_gate_framework_paths.py:608: in test_judges_by_the_containing_worktree
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_judges_by_the_containing_worktree[project-in-main-target-in-linked-allowed] _
+src\hooks\tests\test_gate_framework_paths.py:608: in test_judges_by_the_containing_worktree
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_judges_by_the_containing_worktree[project-in-linked-target-in-main-allowed] _
+src\hooks\tests\test_gate_framework_paths.py:608: in test_judges_by_the_containing_worktree
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_ test_judges_by_the_containing_worktree[relative-target-joined-to-the-project-dir] _
+src\hooks\tests\test_gate_framework_paths.py:608: in test_judges_by_the_containing_worktree
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+___________ test_reftable_head_is_asked_of_git[status-0-names-main] ___________
+src\hooks\tests\test_gate_framework_paths.py:686: in test_reftable_head_is_asked_of_git
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_____ test_reftable_head_is_asked_of_git[status-0-names-an-update-branch] _____
+src\hooks\tests\test_gate_framework_paths.py:686: in test_reftable_head_is_asked_of_git
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_______ test_reftable_head_is_asked_of_git[status-1-is-a-detached-head] _______
+src\hooks\tests\test_gate_framework_paths.py:686: in test_reftable_head_is_asked_of_git
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+________ test_reftable_head_is_asked_of_git[status-128-is-unreadable] _________
+src\hooks\tests\test_gate_framework_paths.py:686: in test_reftable_head_is_asked_of_git
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+______ test_reftable_head_is_asked_of_git[git-call-error-is-unreadable] _______
+src\hooks\tests\test_gate_framework_paths.py:686: in test_reftable_head_is_asked_of_git
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+_________________________ test_judged_decision_blocks _________________________
+src\hooks\tests\test_gate_framework_paths.py:704: in test_judged_decision_blocks
+    gate = load_gate(monkeypatch=monkeypatch, names=(NAME_JUDGED_DECISION,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_framework_paths.py:351: in load_gate
+    assert GATE_FILE.is_file(), MISSING_GATE
+E   AssertionError: the gate gate_framework_paths.py does not exist in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks (issue #170 design D12)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-170/src/hooks/gate_framework_paths.py').is_file
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_framework_gates_are_discovered_in_order
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_matcher_is_the_union_of_the_gates_tools
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-managed-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-no-classes-member-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-path-without-class-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-classes-not-an-object-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Write-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-managed-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-no-classes-member-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-path-without-class-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-classes-not-an-object-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[Edit-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-managed-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-no-classes-member-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-path-without-class-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-classes-not-an-object-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[MultiEdit-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-managed-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-no-classes-member-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-path-without-class-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-classes-not-an-object-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[NotebookEdit-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-managed-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-no-classes-member-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-path-without-class-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-classes-not-an-object-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[fs_write-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-managed-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-managed-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-no-classes-member-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-no-classes-member-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-path-without-class-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-path-without-class-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-classes-not-an-object-on-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_refuses_a_managed_path_off_an_update_branch[write-classes-not-an-object-detached]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_message_names_the_path_and_both_routes[.claude/rules/no-guessing.md]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_message_names_the_path_and_both_routes[.kiro/steering/no-guessing.md]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[no-worktree]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[no-lock]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[invalid-json]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[lock-not-utf-8]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[non-object-lock]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[files-not-an-object]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[unrecorded-path]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-merged]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-structured]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-seeded]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-project]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[class-tolerant]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[update-branch]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[project-gate-file]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[project-hooks-config]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_allows_every_other_call[unreadable-head]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[project-in-main-target-in-linked-refused]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[project-in-linked-target-in-main-refused]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[project-in-main-target-in-linked-allowed]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[project-in-linked-target-in-main-allowed]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[relative-target-joined-to-the-project-dir]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-0-names-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-0-names-an-update-branch]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-1-is-a-detached-head]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-128-is-unreadable]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[git-call-error-is-unreadable]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judged_decision_blocks
+================= 79 failed, 1277 passed in 761.99s (0:12:41) =================
+exit=1

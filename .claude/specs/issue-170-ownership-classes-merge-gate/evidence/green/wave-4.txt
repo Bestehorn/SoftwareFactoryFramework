@@ -1,0 +1,71 @@
+# tasks: 4.1, 4.2, 4.3, 4.4
+# 4.2/4.4 is the memory_compile search at the end: the row with subject 'update paths gate' and status 'promoted #170'
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 8 items
+
+test\e2e_installer\e2e_installer.py .......F                             [100%]
+
+================================== FAILURES ===================================
+_________________ test_repositories_in_tmp_checkout_unchanged _________________
+test\e2e_installer\e2e_installer.py:1786: in test_repositories_in_tmp_checkout_unchanged
+    assert failures == {}, report(failures=failures)
+E   AssertionError: the run: this checkout's .claude, .kiro and config changed: before '?? .claude/specs/issue-170-ownership-classes-merge-gate/evidence/green/wave-4.txt\n?? .claude/specs/issue-170-ownership-classes-merge-gate/evidence/red/wave-4.txt\n', after ' M .claude/specs/issue-170-ownership-classes-merge-gate/decisions/decision-log.md\n?? .claude/specs/issue-170-ownership-classes-merge-gate/evidence/green/wave-4.txt\n?? .claude/specs/issue-170-ownership-classes-merge-gate/evidence/red/wave-4.txt\n'
+E   assert {'the run': [...e-4.txt\\n'"]} == {}
+E     
+E     Left contains 1 more item:
+E     {'the run': ["this checkout's .claude, .kiro and config changed: before '?? "
+E                  '.claude/specs/issue-170-ownership-classes-merge-gate/evidence/green/wave-4.txt\\n?? '
+E                  ".claude/specs/issue-170-ownership-classes-merge-gate/evidence/red/wave-4.txt\\n', "
+E                  "after ' M "
+E                  '.claude/specs/issue-170-ownership-classes-merge-gate/decisions/decision-log.md\\n?? '...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_installer.py::test_repositories_in_tmp_checkout_unchanged
+=================== 1 failed, 7 passed in 83.54s (0:01:23) ====================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_instruction_corpus_budget.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 507 items
+
+src\payload\test\test_framework_installer_cache.py .....                 [  0%]
+src\payload\test\test_framework_installer_checksums.py ..                [  1%]
+src\payload\test\test_framework_installer_commands.py .................. [  4%]
+........................                                                 [  9%]
+src\payload\test\test_framework_installer_git.py .........               [ 11%]
+src\payload\test\test_framework_installer_layout.py .......              [ 12%]
+src\payload\test\test_framework_installer_lock.py ...............        [ 15%]
+src\payload\test\test_framework_installer_overlays.py ......             [ 16%]
+src\payload\test\test_framework_installer_paths.py ..                    [ 17%]
+src\payload\test\test_framework_installer_planning.py .................. [ 20%]
+........................................................................ [ 35%]
+........................................................................ [ 49%]
+........................................................................ [ 63%]
+........................................................................ [ 77%]
+...........                                                              [ 79%]
+src\payload\test\test_framework_installer_project.py .......             [ 81%]
+src\payload\test\test_framework_installer_release.py .....               [ 82%]
+src\payload\test\test_framework_installer_structured.py ................ [ 85%]
+......                                                                   [ 86%]
+src\payload\test\test_framework_installer_verifying.py ...               [ 87%]
+test\test_instruction_corpus_budget.py .........                         [ 88%]
+test\test_layout.py .................................................... [ 99%]
+....                                                                     [100%]
+
+======================= 507 passed in 764.15s (0:12:44) =======================
+exit=0
+--- python scripts/memory_compile.py search update paths gate
+docs/findings-ledger.md: | 2026-12-26 | update paths gate | no gate keeps issue work out of framework files off a framework-update-* branch | #95 operator answer 2026-12-26 | deferred to installer work: needs a framework-file list | open |
+docs/findings-ledger.md: | 2026-12-30 | update paths gate | the framework-paths gate refuses a framework-file write off a framework-update-* branch | #170 src/hooks/gate_framework_paths.py | the open 2026-12-26 row's work, done in #170 | promoted #170 |
+2 hit(s) in 1 file(s)
+search-exit=0
+done=1

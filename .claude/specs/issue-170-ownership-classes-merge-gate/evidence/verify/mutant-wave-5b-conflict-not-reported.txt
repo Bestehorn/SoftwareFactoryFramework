@@ -1,0 +1,41 @@
+# mutant W5-B (AC-3.3 "print conflict, a TAB and the path; record the path as left to the update run's merge"):
+# commands.py ApplyCommand.merged_writes forgets a conflicted merged path
+# mutation: `conflicts.append(path)` -> `pass`
+# expected: red in test_framework_installer_commands.py::test_apply_leaves_a_conflict
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..73b6f92 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -864,7 +864,7 @@ class ApplyCommand(UpdateCommand):
+                     target=targets[path],
+                 )
+                 if data is None:
+-                    conflicts.append(path)
++                    pass
+                 else:
+                     merged.append(PendingWrite(path=path, data=data, executable=targets[path].executable))
+         unions = [
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_apply_leaves_a_conflict
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+________________________ test_apply_leaves_a_conflict _________________________
+src\payload\test\test_framework_installer_commands.py:4316: in test_apply_leaves_a_conflict
+    assert failures == [], f"apply does not leave the conflict to the merge (AC-3.3, D6): {failures}"
+E   AssertionError: apply does not leave the conflict to the merge (AC-3.3, D6): ["apply does not exit 0 printing ['conflict\\tscripts/tool.py']: exit 0\n--- stdout\n\n--- reasons\n", "config/framework-lock.json holds {'classes': {'.claude/hooks/hooks.py': 'managed', '.claude/hooks/lib/util.py': 'managed', '.claude/rules/added.md': 'seeded', '.claude/rules/house rules.md': 'seeded', '.githooks/pre-commit': 'managed', '.kiro/agents/added.json': 'tolerant', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'managed', 'scripts/github_tool.py': 'managed', 'scripts/tool.py': 'merged'}, 'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/added.md': 'clients/claude/rules/added.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/added.json': 'clients/kiro/agents/added.json', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'left_to_merge': [], 'release_tag': 'v2000.01.03.4'}, not {'format': 1, 'release_tag': 'v2000.01.03.4', 'groups': ['github'], 'files': {'scripts/tool.py': 'src/payload/scripts/tool.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.claude/rules/added.md': 'clients/claude/rules/added.md', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/agents/added.json': 'clients/kiro/agents/added.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md'}, 'left_to_merge': ['scripts/tool.py'], 'classes': {'scripts/tool.py': 'merged', '.githooks/pre-commit': 'managed', 'scripts/github_tool.py': 'managed', '.claude/hooks/hooks.py': 'managed', '.claude/hooks/lib/util.py': 'managed', '.claude/rules/house rules.md': 'seeded', '.claude/rules/added.md': 'seeded', '.kiro/agents/agent.json': 'tolerant', '.kiro/agents/added.json': 'tolerant', '.kiro/docs/guide.md': 'managed'}}"]
+E   assert ['apply does ... 'managed'}}"] == []
+E     
+E     Left contains 2 more items, first extra item: "apply does not exit 0 printing ['conflict\\tscripts/tool.py']: exit 0\n--- stdout\n\n--- reasons\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_leaves_a_conflict
+============================= 1 failed in 14.01s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

@@ -28,6 +28,11 @@ and names it ``release differs`` when its source path is not that file's ``sourc
 is a mismatch with the release. A release file the lock does not record is not named, since AC-6.4 checks the lock's
 entries.
 
+Each check passes over the lock entries whose class (``Lock.class_of``) it skips (issue #170, D11, UB-6):
+``check_offline`` skips a ``merged``, ``seeded`` or ``project`` path, and ``check_release`` a ``project`` path. A
+structured file is never a ``files`` key, so neither check names it. A lock that records no class gives each path
+``managed``, which neither check skips, so such a lock is checked as before.
+
 ``check_history`` is the history half of ``verify`` (#171 D7). ``previous`` is the release tag the lock of the previous
 commit (``HEAD^1``) records, as ``VerifyCommand.previous_release`` reads it, or None when there is none to compare. It
 names ``unheld rollback`` with ``previous`` as the entry's path exactly when the lock's ``release_tag`` orders before
@@ -47,6 +52,7 @@ from typing import Collection, Dict, FrozenSet, List, NamedTuple, Optional, Tupl
 
 from framework_installer import checksums
 from framework_installer.lock import Lock, release_key
+from framework_installer.ownership import CLASS_MERGED, CLASS_PROJECT, CLASS_SEEDED
 from framework_installer.project import STATE_DIFFERS, STATE_MISSING, STATE_SAME, Project
 from framework_installer.release import ReleaseFile
 
@@ -61,6 +67,12 @@ WORD_UNHELD_ROLLBACK = "unheld rollback"
 DRIFT_WORDS: FrozenSet[str] = frozenset({WORD_MISSING, WORD_DIFFERS, WORD_RELEASE_DIFFERS, WORD_UNHELD_ROLLBACK})
 #: What separates a line's word from its path, as in `plan`'s lines.
 LINE_SEPARATOR = "\t"
+
+# --- The classes each check skips (issue #170, D11, UB-6) -----------------------------------------------------------
+#: The classes of the paths `check_offline` does not check: the project may change them.
+OFFLINE_SKIPPED_CLASSES: FrozenSet[str] = frozenset({CLASS_MERGED, CLASS_SEEDED, CLASS_PROJECT})
+#: The classes of the paths `check_release` does not check: the project's own, whatever the lock records for them.
+RELEASE_SKIPPED_CLASSES: FrozenSet[str] = frozenset({CLASS_PROJECT})
 
 
 # --- The report -----------------------------------------------------------------------------------------------------
@@ -89,6 +101,14 @@ class VerifyReport:
         return [f"{entry.word}{LINE_SEPARATOR}{entry.path}" for entry in self.entries]
 
 
+# --- The paths a check checks (issue #170, D11) ---------------------------------------------------------------------
+
+
+def checked_paths(*, lock: Lock, skipped: FrozenSet[str]) -> List[str]:
+    """The install paths of `lock.files`, sorted, but each whose `lock.class_of` is one of `skipped` (D11)."""
+    return [path for path in sorted(lock.files) if lock.class_of(path=path) not in skipped]
+
+
 # --- verify --offline (AC-6.1, AC-6.3) ------------------------------------------------------------------------------
 
 
@@ -99,11 +119,12 @@ def offline_word(*, state: str, listed: bool) -> str:
 
 
 def check_offline(*, lock: Lock, project: Project) -> VerifyReport:
-    """The report of `verify --offline`: each install path of `lock.files` whose `project.state_of` is not `same`,
-    named `left to merge` when `lock.left_to_merge` lists it and by its state, `missing` or `differs`, otherwise."""
+    """The report of `verify --offline`: each install path of `lock.files` whose class is not `merged`, `seeded` or
+    `project` (D11) and whose `project.state_of` is not `same`, named `left to merge` when `lock.left_to_merge` lists
+    it and by its state, `missing` or `differs`, otherwise."""
     listed: Collection[str] = frozenset(lock.left_to_merge)
     entries: List[ReportEntry] = []
-    for path in sorted(lock.files):
+    for path in checked_paths(lock=lock, skipped=OFFLINE_SKIPPED_CLASSES):
         state = project.state_of(path=path, digest=lock.digests[path])
         if state != STATE_SAME:
             entries.append(ReportEntry(word=offline_word(state=state, listed=path in listed), path=path))
@@ -121,11 +142,12 @@ def entry_matches(*, lock: Lock, path: str, release_file: ReleaseFile) -> bool:
 
 
 def check_release(*, lock: Lock, release_files: Collection[ReleaseFile]) -> VerifyReport:
-    """The release half of `verify`: each lock entry whose install path no `ReleaseFile` of `release_files` has, or
-    whose source path or recorded digest is not its `ReleaseFile`'s, named `release differs`, listed or not."""
+    """The release half of `verify`: each lock entry not of the class `project` (D11) whose install path no
+    `ReleaseFile` of `release_files` has, or whose source path or recorded digest is not its `ReleaseFile`'s, named
+    `release differs`, listed or not."""
     by_install_path: Dict[str, ReleaseFile] = {file.install_path: file for file in release_files}
     entries: List[ReportEntry] = []
-    for path in sorted(lock.files):
+    for path in checked_paths(lock=lock, skipped=RELEASE_SKIPPED_CLASSES):
         release_file = by_install_path.get(path)
         if release_file is None or not entry_matches(lock=lock, path=path, release_file=release_file):
             entries.append(ReportEntry(word=WORD_RELEASE_DIFFERS, path=path))

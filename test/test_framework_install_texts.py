@@ -9,6 +9,11 @@ record (AC-9.3), step 5 keeps its merge rules (UB-3), and both orchestrators' ``
 (AC-9.4). The project's pre-merge pipeline runs ``verify --offline`` as a check of the ``lint`` group, so the PART 7
 pipelines, whose lint job runs that group, need no change (AC-8.1, design D13).
 
+Issue #170 (AC-3.5, UB-7, design D14) adds the ``merge`` category to step 4's sentence, and to step 5, after the paths
+``apply`` copies, the paths it merges and the ``conflict`` paths it leaves, which are merged as a ``changed since
+install`` path is; the Kiro agent descriptors stay verbatim, and every #168 phrase stays. No added line opens with a
+number and a full stop, so each line of ``## Task`` that does opens the next step.
+
 A row is one site, the part of the file the criterion names, and one phrase it must name, or two phrases it must name
 in order. A site is found by its cuts, each from opening words that occur once in the text cut so far to the first
 line that ends it: the steps of ``prompts/update.txt`` are numbered items of its ``## Task``, and ``## UPDATE`` item 4
@@ -48,6 +53,9 @@ H2_END_RE = re.compile(pattern=r"^#{1,2} ", flags=re.MULTILINE)
 H3_END_RE = re.compile(pattern=r"^#{2,3} ", flags=re.MULTILINE)
 # A step or item ends at the next line opening a numbered item or a heading (design D14: no added line opens so).
 ITEM_END_RE = re.compile(pattern=r"^(?:\d+[a-z]?\. |#)", flags=re.MULTILINE)
+# The number of each line that opens a numbered item; the steps of ``## Task`` count up from the first.
+ITEM_NUMBER_RE = re.compile(pattern=r"^(\d+[a-z]?)\. ", flags=re.MULTILINE)
+FIRST_STEP = 1
 # A job of a YAML block ends at the next line that is not indented; a matrix ends at the job's steps.
 YAML_TOP_LEVEL_END_RE = re.compile(pattern=r"^\S", flags=re.MULTILINE)
 YAML_STEPS_END_RE = re.compile(pattern=r"^[ \t]*steps:", flags=re.MULTILINE)
@@ -77,6 +85,8 @@ AC_9_2 = "AC-9.2"
 AC_9_3 = "AC-9.3"
 AC_9_4 = "AC-9.4"
 UB_3 = "UB-3"
+AC_3_5_ISSUE_170 = "#170 AC-3.5"
+UB_7_ISSUE_170 = "#170 UB-7"
 
 # The engine's two calls as the update run makes them, for the tag step 1 pinned.
 PLAN_COMMAND = "`python scripts/framework_install.py plan --release <tag> --source <framework>`"
@@ -88,14 +98,15 @@ STEP_2_NO_DELTA = (
     " than a `changed since install` path that the lock lists as left to the update run's merge, and that the"
     " inventory of the assets the lock does not record finds none."
 )
-# AC-9.1, D14 step 4: the plan's lines are the delta table's rows for the paths the lock records.
+# AC-9.1, D14 step 4: the plan's lines are the delta table's rows for the paths the lock records; #170 D14 names the
+# `merge` category among them.
 STEP_4_NOT_BY_HAND = (
     "On a project with a lock (`config/framework-lock.json`), the paths the lock records are not inventoried by hand."
 )
 STEP_4_RUN_PLAN = f"Run {PLAN_COMMAND} for the tag step 1 pinned."
 STEP_4_TABLE_ROWS = (
-    "Each line it prints is a category (`replace`, `add`, `remove` or `changed since install`) and a path, and those"
-    " lines are the table's rows for those paths."
+    "Each line it prints is a category (`replace`, `add`, `remove`, `merge` or `changed since install`) and a path,"
+    " and those lines are the table's rows for those paths."
 )
 STEP_4_PLAN_STOPS = "A refusal or error of `plan` stops the update with the reason it printed."
 # AC-9.1, D14 step 5: `apply` in the worktree, after the step's first sentence, in place of copying by hand.
@@ -104,6 +115,16 @@ STEP_5_NEXT_WRITE = f"On a project with a lock, the next write is {APPLY_COMMAND
 STEP_5_APPLY_WRITES = (
     "It writes every path the plan names `replace` or `add`, deletes every path it names `remove` and writes the lock,"
     " so none of those paths is copied by hand."
+)
+# #170 AC-3.5, #170 D14 step 5: after the paths copied by hand, `apply` writes each path it merges, names each one it
+# leaves as `conflict`, and the update run merges only the conflict paths, as it merges a changed since install path.
+STEP_5_MERGE_WRITTEN = (
+    "It also writes each path the plan names `merge` that it merges without a conflict, and prints `conflict`, a TAB"
+    " and the path for each one it leaves as it was."
+)
+STEP_5_CONFLICT_MERGED = (
+    "In this step a path `apply` merged is not merged by hand; each path it prints as `conflict` is merged as a"
+    " `changed since install` path is."
 )
 # AC-9.1, D14 step 7: `apply` wrote the lock, which is committed no later than the marker.
 STEP_7_LOCK_WRITTEN = (
@@ -370,6 +391,30 @@ MERGE_RULE_ROWS: tuple[Row, ...] = (
     NamedRow(criterion=UB_3, section=UPDATE_STEP_5, phrase=STEP_5_STEERING_THREE_WAY),
 )
 
+# #170 AC-3.5: step 5 names apply's merged writes and conflict paths after the paths apply copies, then the merge of
+# each conflict path as a changed since install path.
+MERGE_CATEGORY_ROWS: tuple[Row, ...] = (
+    NamedRow(criterion=AC_3_5_ISSUE_170, section=UPDATE_STEP_5, phrase=STEP_5_MERGE_WRITTEN),
+    NamedRow(criterion=AC_3_5_ISSUE_170, section=UPDATE_STEP_5, phrase=STEP_5_CONFLICT_MERGED),
+    OrderedRow(
+        criterion=AC_3_5_ISSUE_170,
+        section=UPDATE_STEP_5,
+        first=STEP_5_APPLY_WRITES,
+        second=STEP_5_MERGE_WRITTEN,
+    ),
+    OrderedRow(
+        criterion=AC_3_5_ISSUE_170,
+        section=UPDATE_STEP_5,
+        first=STEP_5_MERGE_WRITTEN,
+        second=STEP_5_CONFLICT_MERGED,
+    ),
+)
+
+# #170 UB-7: the engine merges no Kiro agent descriptor, and step 5 still takes each one verbatim from the export.
+DESCRIPTOR_ROWS: tuple[Row, ...] = (
+    NamedRow(criterion=UB_7_ISSUE_170, section=UPDATE_STEP_5, phrase=STEP_5_VERBATIM_DESCRIPTORS),
+)
+
 # AC-8.1: setup-kiro's GitLab lint job and GitHub matrix run the lint group; setup-claude PART 7 takes them from there.
 LINT_GROUP_ROWS: tuple[Row, ...] = (
     NamedRow(criterion=AC_8_1, section=KIRO_LINT_JOB_SECTION, phrase=KIRO_LINT_SCRIPT),
@@ -413,3 +458,23 @@ def test_step_5_merge_rules_kept(row: Row) -> None:
 @pytest.mark.parametrize("row", LINT_GROUP_ROWS, ids=_row_ids(rows=LINT_GROUP_ROWS))
 def test_part_7_runs_the_lint_group(row: Row) -> None:
     row.check()
+
+
+@pytest.mark.parametrize("row", MERGE_CATEGORY_ROWS, ids=_row_ids(rows=MERGE_CATEGORY_ROWS))
+def test_step_5_writes_merged_paths_and_merges_conflicts(row: Row) -> None:
+    row.check()
+
+
+@pytest.mark.parametrize("row", DESCRIPTOR_ROWS, ids=_row_ids(rows=DESCRIPTOR_ROWS))
+def test_step_5_takes_descriptors_verbatim(row: Row) -> None:
+    row.check()
+
+
+def test_task_steps_open_in_sequence() -> None:
+    """Each line of ``## Task`` that opens with a number and a full stop opens the next step (#170 D14: no added line
+    opens so, and ``ITEM_END_RE`` still ends each step where the next one opens)."""
+    where = f"{UPDATE_PROMPT} ({TASK})"
+    task = Cut(start=TASK, end=H2_END_RE).apply(text=_read(path=ROOT / UPDATE_PROMPT), where=where)
+    numbers = ITEM_NUMBER_RE.findall(string=task)
+    expected = [str(number) for number in range(FIRST_STEP, FIRST_STEP + len(numbers))]
+    assert numbers == expected, f"{where}: the numbered lines open {numbers}, not the steps {expected} in sequence"

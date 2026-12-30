@@ -1,0 +1,41 @@
+# mutant W1-E (AC-3.2 current/base/other roles): git.py ProjectGit.merge_file hands git the base as <current> and the
+# project copy as <base>
+# mutation: `zip(operands, (current, base, other))` -> `zip(operands, (base, current, other))`
+# expected: red in test_framework_installer_git.py merge_file tests (literal merged bytes)
+diff --git a/src/payload/scripts/framework_installer/git.py b/src/payload/scripts/framework_installer/git.py
+index b166726..086ed4f 100644
+--- a/src/payload/scripts/framework_installer/git.py
++++ b/src/payload/scripts/framework_installer/git.py
+@@ -327,7 +327,7 @@ class ProjectGit(IsolatedGit):
+         try:
+             with tempfile.TemporaryDirectory() as directory:
+                 operands = [Path(directory) / name for name in MERGE_OPERAND_NAMES]
+-                for operand, content in zip(operands, (current, base, other)):  # zip takes its iterables positionally
++                for operand, content in zip(operands, (base, current, other)):  # zip takes its iterables positionally
+                     operand.write_bytes(data=content)
+                 arguments = (*MERGE_FILE_ARGUMENTS, *(str(operand) for operand in operands))
+                 result = self.run(step=STEP_MERGE_FILE, arguments=arguments)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_git.py -k merge_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 9 items / 5 deselected / 4 selected
+
+src\payload\test\test_framework_installer_git.py F...                    [100%]
+
+================================== FAILURES ===================================
+_____________________ test_merge_file_clean_and_conflict ______________________
+src\payload\test\test_framework_installer_git.py:617: in test_merge_file_clean_and_conflict
+    assert clean == MERGED, f"the clean merge gave {clean!r}, not {MERGED!r} (AC-3.2): {argvs}"
+E   AssertionError: the clean merge gave b'one\ntwo\nthree\nfour\nFIVE\n', not b'ONE\ntwo\nthree\nfour\nFIVE\n' (AC-3.2): [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'merge-file', '-p', '-q', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\tmp_v7oyj61\\current', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\tmp_v7oyj61\\base', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\tmp_v7oyj61\\other'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'merge-file', '-p', '-q', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\tmpwsu19pd8\\current', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\tmpwsu19pd8\\base', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\tmpwsu19pd8\\other']]
+E   assert b'one\ntwo\nt...nfour\nFIVE\n' == b'ONE\ntwo\nt...nfour\nFIVE\n'
+E     
+E     At index 0 diff: b'o' != b'O'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_git.py::test_merge_file_clean_and_conflict
+============ 1 failed, 3 passed, 5 deselected in 105.45s (0:01:45) ============
+exit=1
+--- restored; git status --porcelain -- src:

@@ -1,0 +1,17 @@
+# Claude Code (machine/personal, not shared)
+.claude/settings.local.json
+.claude/agent-state/
+
+# Check/test reports written by scripts/run_checks.py and scripts/run_tests.py
+# (per-group JSON + junit.xml). CI uploads them as artifacts; never committed.
+# Leading slash: the root reports/ only, so docs/reports/ stays tracked.
+/reports/
+
+# Sensitive config
+config/aws_accounts.json
+config/framework.local.json
+
+# Git host credentials (allow templates and README)
+credentials/*
+!credentials/*.template
+!credentials/README.md

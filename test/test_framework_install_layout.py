@@ -19,10 +19,15 @@ against an oracle taken from the repository or from the design, never from engin
    and every tracked file a ``shared`` row maps installs where ``toolchain_manifest.install_path(source=...)`` puts it;
 5. every row resolves against ``git ls-files`` of this checkout: an exact ``source`` is a tracked file, a prefix maps at
    least one tracked file, each ``exclude`` name is a tracked file under its prefix, and no two rows install tracked
-   files at one path.
+   files at one path;
+6. (issue #170 task 3.2, AC-1.4, design D2) the one row that gives a ``class`` member is ``clients/kiro/agents/`` to
+   ``.kiro/agents/``, and it gives ``tolerant`` (``D2_ROW_CLASSES``, read from the file's JSON), and the engine reads
+   each row's ``file_class`` as that class, ``managed`` for every other row;
+7. (issue #170 task 3.2, design D3) the ``structured`` member names exactly D3's three install paths, each from D3's
+   source under ``templates/framework-entries/`` (``D3_STRUCTURED``), and each source is a tracked file.
 
-A row is compared field for field (``RowFacts``: source, target, tree, group, exclude, rewrite, executable). Every
-difference of every point is collected and reported in one assertion.
+A row is compared field for field (``RowFacts``: source, target, tree, group, exclude, rewrite, executable); its class
+is point 6's. Every difference of every point is collected and reported in one assertion.
 
 Loading: as ``test_github_api_call_properties.py`` loads its fixtures, the shared
 ``src/payload/test/framework_installer_fixtures.py`` is loaded by path at import. The engine is loaded by
@@ -36,13 +41,15 @@ Run: ``python scripts/run_tests.py test/test_framework_install_layout.py`` (need
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
+import json
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from types import ModuleType
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from types import MappingProxyType, ModuleType
+from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 import pytest
 
@@ -133,6 +140,42 @@ GIT_LS_FILES = "git ls-files"
 NUL = "\0"
 TEXT_ENCODING = "utf-8"
 LINE_FEED = "\n"
+
+# --- The classes and the structured member (issue #170, design D2, D3) ----------------------------------------------
+NAME_LAYOUT = "Layout"
+FIELD_ROWS = fx.FIELD_ROWS
+FIELD_SOURCE = fx.FIELD_SOURCE
+FIELD_TARGET = fx.FIELD_TARGET
+FIELD_CLASS = "class"
+FIELD_STRUCTURED = "structured"
+ATTRIBUTE_FILE_CLASS = "file_class"
+ATTRIBUTE_STRUCTURED = "structured"
+#: The dataclass fields this change adds (D2, D3), each the name of the class that holds it.
+ISSUE_170_FIELDS: Tuple[Tuple[str, str], ...] = (
+    (NAME_LAYOUT_ROW, ATTRIBUTE_FILE_CLASS),
+    (NAME_LAYOUT, ATTRIBUTE_STRUCTURED),
+)
+CLASS_MANAGED = "managed"
+CLASS_TOLERANT = "tolerant"
+KIRO_AGENTS_SOURCE = "clients/kiro/agents/"
+KIRO_AGENTS_TARGET = ".kiro/agents/"
+#: D2, AC-1.4: the one shipped row that gives a class, as `(source, target)`, and the class it gives. A row that gives
+#: none reads as `managed`.
+D2_ROW_CLASSES: Mapping[Tuple[str, str], str] = MappingProxyType(
+    {(KIRO_AGENTS_SOURCE, KIRO_AGENTS_TARGET): CLASS_TOLERANT}
+)
+#: D3 "The shipped sources", built from prefixes as `test/test_layout.py` asks of a test's paths (DL-028).
+TEMPLATES_PREFIX = "templates/"
+ENTRIES_PREFIX = f"{TEMPLATES_PREFIX}framework-entries/"
+SETTINGS_TARGET = ".claude/settings.json"
+CLAUDE_MD_TARGET = "CLAUDE.md"
+GITIGNORE_TARGET = ".gitignore"
+#: D3: each structured install path and the release path of its framework entries, in the order D3 names them.
+D3_STRUCTURED: Tuple[Tuple[str, str], ...] = (
+    (SETTINGS_TARGET, f"{ENTRIES_PREFIX}settings.json.template"),
+    (CLAUDE_MD_TARGET, f"{ENTRIES_PREFIX}CLAUDE.md.template"),
+    (GITIGNORE_TARGET, f"{ENTRIES_PREFIX}gitignore.template"),
+)
 
 
 # --- The rows the layout must hold ----------------------------------------------------------------------------------
@@ -411,18 +454,81 @@ def tracked_problems(*, layout: Any, tracked: Sequence[str]) -> List[str]:
     return problems
 
 
+# --- Point 6: the row classes (issue #170, design D2) ---------------------------------------------------------------
+
+
+def assert_issue_170_fields(*, layout_module: ModuleType) -> None:
+    """The engine's `LayoutRow` has `file_class` and its `Layout` has `structured` (D2, D3), so points 6 and 7 read
+    them."""
+    for class_name, field_name in ISSUE_170_FIELDS:
+        holder = getattr(layout_module, class_name, None)
+        assert holder is not None, f"the engine's {LAYOUT_MODULE} module defines no {class_name}"
+        names = {field.name for field in dataclasses.fields(class_or_instance=holder)}
+        assert field_name in names, f"the engine's {LAYOUT_MODULE}.{class_name} has no field {field_name}"
+
+
+def class_problems(*, layout: Any, document: Mapping[str, Any]) -> List[str]:
+    """AC-1.4, D2: the rows of the file that give a `class` member are exactly `D2_ROW_CLASSES`, and the engine reads
+    each row's `file_class` as the class D2 gives it, `managed` for a row that gives none."""
+    given = {
+        (item[FIELD_SOURCE], item[FIELD_TARGET]): item[FIELD_CLASS]
+        for item in document[FIELD_ROWS]
+        if FIELD_CLASS in item
+    }
+    problems: List[str] = []
+    if given != dict(D2_ROW_CLASSES):
+        problems.append(
+            f"the rows that give a {FIELD_CLASS} are {sorted(given.items())}; "
+            f"D2 gives one: {sorted(D2_ROW_CLASSES.items())}"
+        )
+    for row in layout.rows:
+        key = (row.source, row.target)
+        expected = D2_ROW_CLASSES[key] if key in D2_ROW_CLASSES else CLASS_MANAGED
+        if row.file_class != expected:
+            problems.append(
+                f"the {row.tree} row {row.source} -> {row.target} reads as {FIELD_CLASS} {row.file_class!r}; "
+                f"D2 gives it {expected!r}"
+            )
+    return problems
+
+
+# --- Point 7: the structured member (issue #170, design D3) ---------------------------------------------------------
+
+
+def structured_problems(*, layout: Any, tracked: Sequence[str]) -> List[str]:
+    """D3: the `structured` member names exactly D3's three install paths, each from D3's source, and each source is a
+    tracked file (`git ls-files`)."""
+    actual = sorted((item.target, item.source) for item in layout.structured)
+    expected = sorted(D3_STRUCTURED)
+    problems: List[str] = []
+    if actual != expected:
+        problems.append(f"the {FIELD_STRUCTURED} member names {actual}; D3 names {expected}")
+    known = frozenset(tracked)
+    problems.extend(
+        f"the {FIELD_STRUCTURED} item {item.target}: its source {item.source} is not a tracked file ({GIT_LS_FILES})"
+        for item in layout.structured
+        if item.source not in known
+    )
+    return problems
+
+
 # --- The test -------------------------------------------------------------------------------------------------------
 
 
 def test_layout_matches_setup_prompts() -> None:
     """AC-1.1, D6: the shipped `layout.json` installs the Claude layout, the Kiro layout and the shared files the setup
-    prompts install, with setup-kiro's rewrite, and every row resolves against the current product tree."""
+    prompts install, with setup-kiro's rewrite, and every row resolves against the current product tree. Issue #170
+    AC-1.4, D2, D3: the Kiro agents row alone gives a class, `tolerant`, and the `structured` member names D3's three
+    install paths from tracked sources."""
     with pytest.MonkeyPatch.context() as patch:
         assert LAYOUT_FILE.is_file(), LAYOUT_MISSING
         installer = fx.load_installer(monkeypatch=patch)
         layout_module = installer.module(name=LAYOUT_MODULE, names=LAYOUT_NAMES)
         errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR,))
-        layout = parse_shipped(layout_module=layout_module, errors=errors, content=LAYOUT_FILE.read_bytes())
+        content = LAYOUT_FILE.read_bytes()
+        layout = parse_shipped(layout_module=layout_module, errors=errors, content=content)
+        document = json.loads(s=content)
+        assert_issue_170_fields(layout_module=layout_module)
         toolchain = load_toolchain_manifest(monkeypatch=patch)
         fx.assert_git_on_path()
         tracked = tracked_files()
@@ -445,5 +551,7 @@ def test_layout_matches_setup_prompts() -> None:
             ),
             *install_path_problems(layout=layout, toolchain=toolchain, tracked=tracked),
             *tracked_problems(layout=layout, tracked=tracked),
+            *class_problems(layout=layout, document=document),
+            *structured_problems(layout=layout, tracked=tracked),
         ]
     assert not problems, f"the shipped {fx.LAYOUT_PATH} does not match the setup prompts:\n" + LINE_FEED.join(problems)

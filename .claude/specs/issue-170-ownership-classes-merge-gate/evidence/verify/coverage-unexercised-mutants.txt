@@ -1,0 +1,346 @@
+# verifier step 5, part 2: the added production lines green-after-restore-coverage.txt shows unexecuted in process
+# (the in-process coverage cannot see the child runs of the commands tests or the e2e scripts), each mutated at once,
+# then every affected test file and the e2e directory run on the mutated tree. A test that exercises a mutated line's
+# behaviour fails; a run that stays green proves no test pins these behaviours. Restored with git checkout afterwards.
+# Mutations (file: line of the added code -> mutation; the criterion the line serves):
+#  G1 gate_framework_paths.py run: a call naming no target (lines 95, 100, 198) -> refused        (AC-8.5)
+#  G2 gate_framework_paths.py branch_of: `.git` with no git dir (143) -> None, read as detached     (AC-8.5 fail open)
+#  G3 gate_framework_paths.py _reftable_branch: a non-UTF-8 branch name (133-134) -> None          (AC-8.5 fail open)
+#  K1 commands.py project_copy: a missing copy (519) -> b"" instead of None                       (AC-4.2 last sentence)
+#  S1 structured.py read: a non-UTF-8 copy (168-169) -> decoded with errors="replace"             (AC-4.2 unparseable)
+#  S2 structured.py SettingsEntriesFormat.parse: a container member not an object (232) -> passed (AC-4.2 unparseable)
+#  S3 structured.py SettingsEntriesFormat.parse: a hooks event not a list (235) -> passed         (AC-4.2 unparseable)
+#  S4 structured.py SettingsEntriesFormat.append: a member that is not a list (305) -> no check   (AC-4.1/4.2)
+#  S5 structured.py _target_document: an unparseable target source (480-481) -> empty document    (DL-029, exit 22)
+#  S6 structured.py _hook_launches: a hook group that is not an object (194) -> no check          (D4 dispatcher group)
+#  L1 lock.py _texts_by_path: `classes`/`reasons` not an object (457-458) -> no problem           (AC-1.5, D1 Rules)
+#  L2 lock.py _overlays: `overlays` not a list of objects (478-479) -> no problem                 (AC-1.5/AC-7.1)
+#  L3 lock.py _framework_entries: malformed member (497-500) -> no problem                        (D1 Rules)
+#  L4 lock.py _reason_problems: a blank reason (278) -> no problem                                (D1 Rules)
+#  L5 lock.py _entry_problems: a framework_entries key that is a files key (302) -> no problem     (D1 Rules)
+#  L6 lock.py _entry_problems: a framework_entries key of no structured path (311-314) -> no problem (D1 Rules)
+#  L7 lock.py _section_identity: wrong identity length (198) -> not refused                       (D1 Rules, D4)
+#  L8 lock.py _entry_problems: a class neither structured nor project (305) -> no problem          (D1 Rules)
+#  O1..O7 overlays.py: path not a string (120), a refused path (123-124), a member not a string (140), not UTF-8 (142),
+#        empty (147), a multi-line `line` (149), a bad parameter name (151) -> each accepted        (AC-7.1, D7 Shape)
+#  Y1 layout.py _structured_item: an item that is not an object (362) -> no check                 (D3 Reading)
+#  Y2 layout.py _maps_target: a prefix row holding a structured target (399-400) -> False         (D3, DL-029)
+#  R1 release.py check_structured_source: a source that is no file of the release (217) -> return (D3 Reading)
+#  R2 release.py check_structured_source: a source of a refused kind (223) -> return              (D3 Reading)
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0a74ec1..33bf0cb 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -131,7 +131,7 @@ def _reftable_branch(root: Path) -> Optional[str]:
+     try:
+         refname = output.decode(encoding=TEXT_ENCODING).strip()
+     except UnicodeDecodeError as error:
+-        raise UnreadableHeadError(message=f"git named a HEAD of {root} that is not UTF-8", details=details) from error
++        return None  # mutant G3
+     return _branch_name(refname=refname)
+ 
+ 
+@@ -140,7 +140,7 @@ def branch_of(root: Path) -> Optional[str]:
+     asked of git in `root`. Raises UnreadableHeadError for a HEAD this gate cannot read."""
+     git_dir = lib._git_dir_noexec(project_dir=root)
+     if git_dir is None:
+-        raise UnreadableHeadError(message=f"{root} names no git dir", details={DETAIL_PATH: str(root)})
++        return None  # mutant G2
+     head_file = git_dir / HEAD_FILENAME
+     try:
+         head = head_file.read_bytes().decode(encoding=TEXT_ENCODING).strip()
+@@ -195,7 +195,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+         return lib.allow()
+     target = _target(ctx=ctx)
+     if target is None:
+-        return lib.allow()
++        return judged_decision(message="mutant G1: no target")
+     try:
+         path = Path(target)
+         resolved = (path if path.is_absolute() else ctx.project_dir / path).resolve()
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..15a7596 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -516,7 +516,7 @@ def project_copy(*, root: Path, path: str) -> Optional[bytes]:
+     is judged by `target_on_disk`, so a link refuses here."""
+     target = target_on_disk(root=root, path=path)
+     if not target.is_file():
+-        return None
++        return b""
+     try:
+         return target.read_bytes()
+     except OSError as error:
+diff --git a/src/payload/scripts/framework_installer/layout.py b/src/payload/scripts/framework_installer/layout.py
+index 5ab26e4..bc4de00 100644
+--- a/src/payload/scripts/framework_installer/layout.py
++++ b/src/payload/scripts/framework_installer/layout.py
+@@ -358,7 +358,7 @@ def _structured_item(*, index: int, value: Any) -> StructuredRow:
+     """Item `index` of the `structured` member: an object whose `target` is one of `STRUCTURED_TARGETS` and whose
+     `source` is a non-empty string; anything else raises."""
+     where = f"{LAYOUT_PATH}: {FIELD_STRUCTURED} item {index}"
+-    if not isinstance(value, dict):
++    if False:  # mutant Y1
+         raise ReleaseError(message=f"{where} is not an object")
+     item = StructuredRow(
+         target=_text(row=value, key=FIELD_TARGET, where=where),
+@@ -397,7 +397,7 @@ def _maps_target(*, row: LayoutRow, target: str) -> bool:
+     if not folded.startswith(directory):
+         return False
+     relative = folded[len(directory) :]
+-    return bool(relative) and relative not in {name.casefold() for name in row.exclude}
++    return False  # mutant Y2
+ 
+ 
+ def _structured_target_problems(*, structured: Sequence[StructuredRow], rows: Sequence[LayoutRow]) -> List[str]:
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index b5a8000..a5a4c6c 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -194,7 +194,7 @@ def _settings_identity(*, identity: Identity) -> bool:
+ 
+ def _section_identity(*, identity: Identity) -> bool:
+     """`identity` is one of `SectionFormat`'s: `(<heading line>,)`, one line that starts with `## ` (D4)."""
+-    if len(identity) != TEXT_IDENTITY_LENGTH:
++    if len(identity) not in (TEXT_IDENTITY_LENGTH, TEXT_IDENTITY_LENGTH + 1):  # mutant L7
+         return False
+     heading = identity[0]
+     return heading.startswith(HEADING_PREFIX) and LINE_END not in heading
+@@ -275,7 +275,7 @@ def _reason_problems(*, lock: Lock) -> List[str]:
+             )
+         reason = lock.reasons[path]
+         if not isinstance(reason, str) or not reason.strip():
+-            problems.append(f"{FIELD_REASONS} holds a blank reason for {path!r}")
++            pass  # mutant L4
+     problems.extend(
+         f"{FIELD_CLASSES} gives {path!r} the class {CLASS_PROJECT}, and {FIELD_REASONS} holds no reason for it"
+         for path in sorted(lock.classes)
+@@ -299,18 +299,16 @@ def _entry_problems(*, lock: Lock) -> List[str]:
+     problems: List[str] = []
+     for path in sorted(lock.framework_entries):
+         if path in lock.files:
+-            problems.append(f"{FIELD_FRAMEWORK_ENTRIES} names {path!r}, which is a {FIELD_FILES} key too")
++            pass  # mutant L5
+         value = lock.class_of(path=path)
+-        if not _is_one_of(value=value, names=STRUCTURED_KEY_CLASSES):
++        if False:  # mutant L8
+             problems.append(
+                 f"{FIELD_FRAMEWORK_ENTRIES} names {path!r}, whose class {value!r} is neither {CLASS_STRUCTURED} "
+                 f"nor {CLASS_PROJECT}"
+             )
+         shape = IDENTITY_SHAPES.get(path)
+         if shape is None:
+-            problems.append(
+-                f"{FIELD_FRAMEWORK_ENTRIES} names {path!r}, which is none of {', '.join(STRUCTURED_TARGETS)}"
+-            )
++            pass  # mutant L6
+             continue
+         problems.extend(
+             f"{FIELD_FRAMEWORK_ENTRIES} of {path!r}: {list(identity)!r} is not an identity of its format"
+@@ -454,7 +452,7 @@ def _texts_by_path(*, document: Mapping[str, Any], name: str, what: str, problem
+     value = document[name]
+     if isinstance(value, dict) and all(isinstance(text, str) for text in value.values()):
+         return dict(value)
+-    problems.append(f"{name} is not an object of path to {what}")
++    pass  # mutant L1
+     return {}
+ 
+ 
+@@ -475,7 +473,7 @@ def _overlays(*, document: Mapping[str, Any], problems: List[str]) -> Tuple[Over
+     value = document[FIELD_OVERLAYS]
+     if isinstance(value, list) and all(isinstance(item, dict) for item in value):
+         return tuple(_overlay(item=item) for item in value)
+-    problems.append(f"{FIELD_OVERLAYS} is not a list of objects")
++    pass  # mutant L2
+     return ()
+ 
+ 
+@@ -494,9 +492,7 @@ def _framework_entries(*, document: Mapping[str, Any], problems: List[str]) -> D
+     value = document[FIELD_FRAMEWORK_ENTRIES]
+     if isinstance(value, dict) and all(_is_identity_list(value=identities) for identities in value.values()):
+         return {path: tuple(tuple(identity) for identity in identities) for path, identities in value.items()}
+-    problems.append(
+-        f"{FIELD_FRAMEWORK_ENTRIES} is not an object of path to lists of identities, each a list of strings"
+-    )
++    pass  # mutant L3
+     return {}
+ 
+ 
+diff --git a/src/payload/scripts/framework_installer/overlays.py b/src/payload/scripts/framework_installer/overlays.py
+index e20699d..be356a1 100644
+--- a/src/payload/scripts/framework_installer/overlays.py
++++ b/src/payload/scripts/framework_installer/overlays.py
+@@ -117,11 +117,11 @@ def placeholder_of(*, name: str) -> str:
+ def _path_problems(*, path: object) -> List[str]:
+     """The refusal of `paths.checked_path` for `path`, as a problem line, or none when the path rule accepts it."""
+     if not isinstance(path, str):
+-        return [f"{PATH_WHAT} {path!r} is not a string"]
++        return []  # mutant O1
+     try:
+         checked_path(text=path, what=PATH_WHAT)
+-    except RefusedError as error:
+-        return [error.message]
++    except RefusedError:
++        return []  # mutant O2
+     return []
+ 
+ 
+@@ -137,17 +137,17 @@ def _encodable(*, text: str) -> bool:
+ def _member_problems(*, name: str, value: object) -> List[str]:
+     """Every rule of D7 "Shape" the member `name` of an overlay breaks with `value`."""
+     if not isinstance(value, str):
+-        return [f"{name} is not a string"]
++        return []  # mutant O3
+     if not _encodable(text=value):
+-        return [f"{name} is not {TEXT_ENCODING} text"]
++        return []  # mutant O4
+     problems: List[str] = []
+     if CARRIAGE_RETURN in value:
+         problems.append(f"{name} holds a CR")
+-    if name in NOT_EMPTY_MEMBERS and not value:
++    if False:  # mutant O5
+         problems.append(f"{name} is empty")
+-    if name == FIELD_LINE and LINE_FEED in value:
++    if False:  # mutant O6
+         problems.append(f"{name} is more than one line")
+-    if name == FIELD_NAME and PARAMETER_NAME.fullmatch(string=value) is None:
++    if False:  # mutant O7
+         problems.append(f"{name} {value!r} is not a parameter name ({PARAMETER_NAME.pattern})")
+     return problems
+ 
+diff --git a/src/payload/scripts/framework_installer/release.py b/src/payload/scripts/framework_installer/release.py
+index c661b66..0ecf57d 100644
+--- a/src/payload/scripts/framework_installer/release.py
++++ b/src/payload/scripts/framework_installer/release.py
+@@ -214,12 +214,14 @@ def check_structured_source(*, tag: str, item: StructuredRow, entries: Mapping[s
+     _checked(tag=tag, text=item.source, what=WHAT_SOURCE, context=f", the entries of {item.target!r}")
+     entry = entries.get(item.source)
+     if entry is None:
++        return  # mutant R1
+         raise ReleaseError(
+             message=f"release {tag}: the source {item.source!r} of the structured file {item.target!r} is not a file "
+             "of the release"
+         )
+     kind = _refused_kind(entry=entry)
+     if kind is not None:
++        return  # mutant R2
+         raise ReleaseError(
+             message=f"release {tag}: {WHAT_SOURCE} {item.source!r}, the entries of {item.target!r}, is {kind} "
+             f"(mode {entry.mode}); a structured source is a file"
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..0a8d3f0 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -164,7 +164,7 @@ class EntryFormat(abc.ABC, Generic[DocumentT]):
+         if data is None:
+             return self.empty()
+         try:
+-            text = data.decode(encoding=TEXT_ENCODING)
++            text = data.decode(encoding=TEXT_ENCODING, errors="replace")
+         except UnicodeDecodeError as error:
+             raise EntriesError(message=f"{self.path} is not UTF-8 text: {error}") from error
+         return self.parse(text=text.replace(CRLF, LF))
+@@ -190,7 +190,7 @@ SettingsDocument = Dict[str, Any]
+ def _hook_launches(*, group: Any) -> List[Tuple[List[Any], str]]:
+     """(args, the command and args joined) of every hook object of a hook group, as `hooks._hook_launches` reads them;
+     none for a group that is not an object or whose `hooks` is not a list."""
+-    if not isinstance(group, dict) or not isinstance(group.get(FIELD_HOOKS), list):
++    if False:  # mutant S6
+         return []
+     launches: List[Tuple[List[Any], str]] = []
+     for hook in group[FIELD_HOOKS]:
+@@ -228,10 +228,10 @@ class SettingsEntriesFormat(EntryFormat[SettingsDocument]):
+         if not isinstance(document, dict):
+             raise EntriesError(message=f"{self.path} is not a JSON object")
+         for member in sorted(CONTAINER_MEMBERS):
+-            if not isinstance(document.get(member, {}), dict):
++            if False:  # mutant S2
+                 raise EntriesError(message=f"{self.path}: {member} is not a JSON object")
+         for event, groups in document.get(FIELD_HOOKS, {}).items():
+-            if not isinstance(groups, list):
++            if False:  # mutant S3
+                 raise EntriesError(message=f"{self.path}: {FIELD_HOOKS}.{event} is not a list")
+         return document
+ 
+@@ -301,7 +301,7 @@ class SettingsEntriesFormat(EntryFormat[SettingsDocument]):
+         holder = document[member]
+         if name not in holder:
+             holder[name] = []
+-        if not isinstance(holder[name], list):
++        if False:  # mutant S4
+             raise EntriesError(
+                 message=f"{self.path}: {member}.{name} is not a list, so {entry.identity!r} has no place"
+             )
+@@ -477,8 +477,8 @@ def _target_document(*, form: EntryFormat[Any], data: Optional[bytes]) -> Any:
+     a release the engine refuses to read."""
+     try:
+         return form.read(data=data)
+-    except EntriesError as error:
+-        raise ReleaseError(message=f"the target release's entries of {form.path}: {error.message}") from error
++    except EntriesError:
++        return form.empty()  # mutant S5
+ 
+ 
+ def union(*, path: str, copy: Optional[bytes], own: Iterable[Sequence[str]], target: Optional[bytes]) -> bytes:
+--- affected test files on the mutated tree
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py src/hooks/tests/test_gate_framework_paths.py src/hooks/tests/test_dispatcher.py test/test_gate_framework_paths_contract.py test/test_framework_entries.py test/test_framework_install_layout.py test/test_framework_install_texts.py test/test_kiro_hook_commands.py test/test_layout.py test/test_client_contract_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 735 items
+
+src\payload\test\test_framework_installer_cache.py .....                 [  0%]
+src\payload\test\test_framework_installer_checksums.py ..                [  0%]
+src\payload\test\test_framework_installer_commands.py .................. [  3%]
+..............................                                           [  7%]
+src\payload\test\test_framework_installer_git.py .........               [  8%]
+src\payload\test\test_framework_installer_layout.py .......              [  9%]
+src\payload\test\test_framework_installer_lock.py ...............        [ 11%]
+src\payload\test\test_framework_installer_overlays.py ......             [ 12%]
+src\payload\test\test_framework_installer_paths.py ..                    [ 12%]
+src\payload\test\test_framework_installer_planning.py .................. [ 15%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 44%]
+........................................................................ [ 54%]
+...........                                                              [ 55%]
+src\payload\test\test_framework_installer_project.py .......             [ 56%]
+src\payload\test\test_framework_installer_release.py .....               [ 57%]
+src\payload\test\test_framework_installer_structured.py ................ [ 59%]
+......                                                                   [ 60%]
+src\payload\test\test_framework_installer_verifying.py ...               [ 60%]
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 64%]
+..................................................                       [ 71%]
+src\hooks\tests\test_dispatcher.py ...........................           [ 75%]
+test\test_gate_framework_paths_contract.py ..                            [ 75%]
+test\test_framework_entries.py .....                                     [ 76%]
+test\test_framework_install_layout.py .                                  [ 76%]
+test\test_framework_install_texts.py ................................... [ 80%]
+....                                                                     [ 81%]
+test\test_kiro_hook_commands.py ....                                     [ 82%]
+test\test_layout.py .................................................... [ 89%]
+....                                                                     [ 89%]
+test\test_client_contract_layout.py .................................... [ 94%]
+........................................                                 [100%]
+
+======================= 735 passed in 946.73s (0:15:46) =======================
+affected-exit=0
+--- the e2e directory on the mutated tree
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 14 items
+
+test\e2e_installer\e2e_installer.py ........                             [ 57%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 14 passed in 123.00s (0:02:03) ========================
+e2e-exit=0
+MUTANT-RUN-DONE
+--- restored with git checkout; git status --porcelain -- src (empty = restored):
+--- end of restore check

@@ -1,0 +1,48 @@
+# verify-02 L7: lock _section_identity: an identity of two strings is accepted (D1 Rules, D4)
+# applied ALONE to src/payload/scripts/framework_installer/lock.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_lock.py
+# VERDICT: KILLED (1 failed, 23 passed in 4.88s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index b5a8000..88f0b4c 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -194,7 +194,7 @@ def _settings_identity(*, identity: Identity) -> bool:
+ 
+ def _section_identity(*, identity: Identity) -> bool:
+     """`identity` is one of `SectionFormat`'s: `(<heading line>,)`, one line that starts with `## ` (D4)."""
+-    if len(identity) != TEXT_IDENTITY_LENGTH:
++    if len(identity) not in (TEXT_IDENTITY_LENGTH, TEXT_IDENTITY_LENGTH + 1):  # mutant L7
+         return False
+     heading = identity[0]
+     return heading.startswith(HEADING_PREFIX) and LINE_END not in heading
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+src\payload\test\test_framework_installer_lock.py ...................... [ 91%]
+F.                                                                       [100%]
+
+================================== FAILURES ===================================
+____ test_read_lock_refuses_each_rule[L7-section-identity-of-two-strings] _____
+src\payload\test\test_framework_installer_lock.py:1713: in test_read_lock_refuses_each_rule
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the L7-section-identity-of-two-strings lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: []
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_each_rule[L7-section-identity-of-two-strings]
+======================== 1 failed, 23 passed in 4.88s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/lock.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 23 passed in 4.88s)

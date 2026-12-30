@@ -1,0 +1,52 @@
+# mutant W2-A (AC-1.5): lock.py _class_problems accepts a class that is none of CLASSES (any string)
+# mutation: `if not _is_one_of(value=value, names=CLASSES):` -> `if not isinstance(value, str):`
+# expected: red in test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind (the unknown-class case)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index b5a8000..40041d1 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -252,7 +252,7 @@ def _class_problems(*, lock: Lock) -> List[str]:
+     problems: List[str] = []
+     for path in sorted(lock.classes):
+         value = lock.classes[path]
+-        if not _is_one_of(value=value, names=CLASSES):
++        if not isinstance(value, str):
+             problems.append(f"{FIELD_CLASSES} gives {path!r} the class {value!r}, which is none of {CLASS_LIST}")
+         if path not in recorded:
+             problems.append(f"{FIELD_CLASSES} names {path!r}, which {RECORDED_WHAT}")
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py -k refuses_unknown_class_or_kind or round_trips_class_records
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 15 items / 5 deselected / 10 selected
+
+src\payload\test\test_framework_installer_lock.py .F........             [100%]
+
+================================== FAILURES ===================================
+_________ test_read_lock_refuses_unknown_class_or_kind[unknown-class] _________
+src\payload\test\test_framework_installer_lock.py:1444: in test_read_lock_refuses_unknown_class_or_kind
+    every_drawn_value_is_refused()
+src\payload\test\test_framework_installer_lock.py:1434: in every_drawn_value_is_refused
+    @hypothesis.given(value=case.values)
+       ^^^
+src\payload\test\test_framework_installer_lock.py:1439: in every_drawn_value_is_refused
+    assert kind == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the unknown-class lock with '' gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: 
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+E   Failing test case: every_drawn_value_is_refused(
+E       value='',  # or any other generated value
+E   )
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:179 git rev-parse --show-toplevel exited 128: fatal: not a git repository (or any of the parent directories): .git
+ERROR    framework_installer:cli.py:179 git rev-parse --show-toplevel exited 128: fatal: not a git repository (or any of the parent directories): .git
+ERROR    framework_installer:cli.py:179 git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_unknown_class_or_kind[unknown-class]
+================== 1 failed, 9 passed, 5 deselected in 6.18s ==================
+exit=1
+--- restored; git status --porcelain -- src:

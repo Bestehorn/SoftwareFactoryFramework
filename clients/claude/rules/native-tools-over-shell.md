@@ -1,11 +1,12 @@
 # Native Tools Over Shell — a Bash call is the expensive tool (ALL agents, always loaded)
 
 Governs HOW you touch files and wait for things. The model's work runs on the inference
-side; what the local machine pays for is process creation, and a shell call is the one tool
-that creates processes.
+side; what the local machine pays for is process creation, and a shell call is the tool
+that creates the most processes.
 
 Why: a Bash call spawns a login shell of about 21 processes plus the hook dispatcher before
-the command runs; the Read, Grep, Glob, Write and Edit tools spawn nothing and fire no hook.
+the command runs; the Read, Grep and Glob tools spawn nothing and fire no hook, and Write and
+Edit start only the PreToolUse dispatcher, no shell.
 (The 2026-10-01 measurement behind this rule is recorded in the setup prompt's 2026-10-03
 changelog entry, not here.)
 

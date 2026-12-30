@@ -1,0 +1,49 @@
+# verify-02 K1: commands.project_copy: a missing copy gives b"" instead of None (AC-4.2)
+# applied ALONE to src/payload/scripts/framework_installer/commands.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_commands.py -k project_copy
+# VERDICT: KILLED (1 failed, 48 deselected in 5.96s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index 95ee9fb..27b5c0a 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -522,7 +522,7 @@ def project_copy(*, root: Path, path: str) -> Optional[bytes]:
+     is judged by `target_on_disk`, so a link refuses here."""
+     target = target_on_disk(root=root, path=path)
+     if not target.is_file():
+-        return None
++        return b""  # mutant K1
+     try:
+         return target.read_bytes()
+     except OSError as error:
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k project_copy
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 49 items / 48 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+___________ test_project_copy_of_a_missing_structured_file_is_none ____________
+src\payload\test\test_framework_installer_commands.py:4471: in test_project_copy_of_a_missing_structured_file_is_none
+    assert read == expected, f"project_copy read {read}, not {expected} (AC-4.2: a missing copy is None)"
+E   AssertionError: project_copy read {'no-copy': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}, 'copies': {'.claude/settings.json': b'{\n  "permissions": {\n    "allow": [\n      "Bash(git status:*)",\n      "Bash(npm test:*)"\n    ],\n    "deny": [\n      "Bash(git push --force:*)"\n    ],\n    "defaultMode": "acceptEdits"\n  },\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Bash",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "python .claude/hooks/hooks.py"\n          }\n        ]\n      }\n    ]\n  },\n  "env": {\n    "PROJECT_NAME": "fixture"\n  }\n}\n', 'CLAUDE.md': b"# The project\n\nA preamble the project wrote.\n\n## Always\n- Run the affected tests.\n\n## This project\n- The project's own section.\n\n## Fleet conventions (all agents and the main session)\n- Work until the work is finished.\n", '.gitignore': b'# Python\n__pycache__/\ntmp/\nlocal/\n'}, 'empty-copies': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}}, not {'no-copy': {'.claude/settings.json': None, 'CLAUDE.md': None, '.gitignore': None}, 'copies': {'.claude/settings.json': b'{\n  "permissions": {\n    "allow": [\n      "Bash(git status:*)",\n      "Bash(npm test:*)"\n    ],\n    "deny": [\n      "Bash(git push --force:*)"\n    ],\n    "defaultMode": "acceptEdits"\n  },\n  "hooks": {\n    "PreToolUse": [\n      {\n        "matcher": "Bash",\n        "hooks": [\n          {\n            "type": "command",\n            "command": "python .claude/hooks/hooks.py"\n          }\n        ]\n      }\n    ]\n  },\n  "env": {\n    "PROJECT_NAME": "fixture"\n  }\n}\n', 'CLAUDE.md': b"# The project\n\nA preamble the project wrote.\n\n## Always\n- Run the affected tests.\n\n## This project\n- The project's own section.\n\n## Fleet conventions (all agents and the main session)\n- Work until the work is finished.\n", '.gitignore': b'# Python\n__pycache__/\ntmp/\nlocal/\n'}, 'empty-copies': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}} (AC-4.2: a missing copy is None)
+E   assert {'no-copy': {...ignore': b''}} == {'no-copy': {...ignore': b''}}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'no-copy': {'.claude/settings.json': b'', 'CLAUDE.md': b'', '.gitignore': b''}} != {'no-copy': {'.claude/settings.json': None, 'CLAUDE.md': None, '.gitignore': None}}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_project_copy_of_a_missing_structured_file_is_none
+====================== 1 failed, 48 deselected in 5.96s =======================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/commands.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 48 deselected in 5.96s)
