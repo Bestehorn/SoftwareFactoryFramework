@@ -96,3 +96,11 @@
 **Driver:** spec-review A1, A2, B1; best-practice A1, A2, A3, B1; security B1; devops B1; standards B1, B2; test-architect B1, B2, B3.
 **Evidence:** review/<lane>/iteration-01.md for the six lanes; ruff `check --help` (`--fix-only` implies `--fix`); mypy `modulefinder.py` `matches_exclude`; bandit `cli/main.py` `_log_option_source`; `test/test_mypy_baseline.py` `split_tables`
 **Artifacts touched:** requirements.md, design.md
+
+## DL-013 — 2026-12-30T22:14:13Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Downgrade best-practice iteration-02 B1 (mypy follows a target's import into a hidden framework module) to a residual: AC-2.3 is restated as "no check is run on a framework file", and D4 states that mypy may still report on a framework module the target's own code imports.
+**Driver:** best-practice iteration-02 B1 vs spec-review iteration-02 C1; `--follow-imports=silent` would override a target's own `follow_imports` setting and silence its followed modules, which AC-2.1 rules out; the scope is frozen (`proportionality.md`).
+**Alternatives considered:** add `--follow-imports=silent` when a hidden path sits under `src` — changes the target's configuration (AC-2.1).
+**Evidence:** review/best-practice/iteration-02.md#B1 (7 errors in an imported excluded `aws_config.py`); review/spec-review/iteration-02.md#C1
+**Artifacts touched:** requirements.md, design.md

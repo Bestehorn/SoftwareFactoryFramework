@@ -75,7 +75,7 @@ scripts report is one the target cares about.
 - **AC-2.2** WHILE in the no-commit mode, WHERE the target does not configure one of these tools, THE check of that
   tool SHALL judge none of the target's source and SHALL pass with a note naming the configuration it looked for
   (DL-001).
-- **AC-2.3** WHILE in the no-commit mode, no check that judges the target's source SHALL judge a framework file.
+- **AC-2.3** WHILE in the no-commit mode, no check that judges the target's source SHALL be run on a framework file.
 
 ### Requirement 3 — the framework's files by the framework's profile (issue AC-3)
 
@@ -163,9 +163,9 @@ Each is a findings-ledger row unless it names an issue.
 - Not judged: the target's source outside `LINT_PATHS`, `BANDIT_PATHS`, `src`; a configuration not looked for (a ruff
   file below the root, a bandit file passed with the target's own `-c`, mypy's `files`); the framework's `test/` files.
 - Judged otherwise: by ruff's formatter where the target formats with another tool; by the committed lines, a fixing
-  `ruff check` among them, where git fails in a no-commit clone.
+  `ruff check` among them, where git fails in a no-commit clone; by mypy, a hidden module the target imports (DL-013).
 - Secret scan: none without a `.secrets.baseline` (#179); a root record shares one copy; exit 3 asks to `git add` it.
-- Hidden paths: D2 keeps `..`, symbolic links, `,` and trailing spaces; bandit's `-x` also drops a target file whose
-  path contains a hidden path; a hidden name of `LINT_PATHS` is still linted by the target half.
+- Hidden paths: D2 keeps `..`, symbolic links, `,` and trailing spaces; bandit's `-x` drops a target file whose path
+  holds a hidden path; the target half lints a hidden name of `LINT_PATHS`; no secret scan reads a hidden tracked file.
 - Reporting: a note reads `[PASS]`; a batched `bandit-framework` relays its last report only; a target with no test of
   its own fails `tests/pytest` (exit 5); the E2E child runs `-n auto` (ledger row "run_checks tests workers").
