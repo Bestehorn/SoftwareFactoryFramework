@@ -64,6 +64,10 @@ REPOSITORY_CONFIG = (
     ("user.name", "t"),
     ("user.email", "t@t"),
     ("commit.gpgsign", "false"),
+    # No detached `git maintenance run --auto` after a commit, whose lock file can vanish while a case copies the
+    # template (CI run 52786686214, `test_gate_framework_paths`).
+    ("maintenance.auto", "false"),
+    ("gc.auto", "0"),
 )
 TRUNK = "main"
 ORIGIN = "origin"

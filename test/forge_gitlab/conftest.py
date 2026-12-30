@@ -5,8 +5,10 @@ own project (D1 "One project per run"), then holds ``provision`` of ``test/forge
 session: the test token and the clone, the leftover sweep, the private project ``bestehorn-sff-test/sff-test-<run id>``
 with its seed, under a ``tempfile.mkdtemp`` workspace (not pytest's ``tmp_path_factory``, whose directories outlive the
 session), with the wrapper and git runners bound to ``<workspace>/clone`` and the git runner given the gitlab.com
-credential helper ``CLONE_GIT_HELPER`` (D10), since the reused runner's default helper is the github.com one. After
-the session it deletes the project and removes the workspace; a failure of either ends the session in an error (D9).
+credential helper ``CLONE_GIT_HELPER`` (D10), since the reused runner's default helper is the github.com one. Before
+the first test it reads the new project until GitLab serves it reads in a row (``wait_until_served``: GitLab answered
+early requests naming a fresh project with a 404 in run 52791989382). After the session it deletes the project and
+removes the workspace; a failure of either ends the session in an error (D9).
 
 ``ephemeral.py`` is loaded by path once per process and registered as ``sys.modules["forge_gitlab_ephemeral"]`` before
 it runs, so its dataclasses resolve their module, and a GitLab forge module reads the support symbols there inside its
@@ -73,7 +75,8 @@ def ephemeral_project(worker_id: str) -> Iterator[Any]:
     ``worker_id`` is xdist's fixture: any value but ``master`` raises ``ForgeSetupError`` before anything is created
     (D1). The workspace is a fresh ``tempfile.mkdtemp`` directory; ``provision`` creates ``<workspace>/clone``, to which
     both runners are bound, the git runner with ``CLONE_GIT_HELPER`` (D10), and removes the workspace in its
-    ``finally``.
+    ``finally``. Inside the ``with``, ``wait_until_served`` reads the project until GitLab serves it, so a wait that
+    gives up still has the project deleted.
     """
     EPHEMERAL.refuse_distributed_run(worker_id=worker_id)
     workspace = Path(tempfile.mkdtemp(prefix=WORKSPACE_PREFIX))
@@ -84,4 +87,5 @@ def ephemeral_project(worker_id: str) -> Iterator[Any]:
         wrapper=EPHEMERAL.SubprocessWrapperRunner(directory=clone),
         git=EPHEMERAL.SubprocessGitRunner(clone=clone, helper=EPHEMERAL.CLONE_GIT_HELPER),
     ) as project:
+        EPHEMERAL.wait_until_served(wrapper=project.wrapper, full_path=project.full_path)
         yield project

@@ -120,7 +120,21 @@ JUDGED_MESSAGE = "framework-paths: the message judged_decision is given (set by 
 GIT = "git"
 GIT_TIMEOUT_SECONDS = 60
 GIT_REQUIRED = "git must be on PATH: every case runs on a real temporary git repository"
-GIT_OPTIONS = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false")
+#: What `git config --get` prints for the two settings with which a fixture's git starts no automatic maintenance: a
+#: `git commit` otherwise starts a detached `git maintenance run --auto`, whose `.git/objects/maintenance.lock` vanished
+#: while `templates` copied the checkout (CI run 52786686214: `shutil.Error`, 107 errors at setup).
+NO_AUTOMATIC_MAINTENANCE = {"maintenance.auto": "false", "gc.auto": "0"}
+GIT_OPTIONS = (
+    "-c",
+    "user.name=t",
+    "-c",
+    "user.email=t@t",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "core.autocrlf=false",
+    *(part for name, value in NO_AUTOMATIC_MAINTENANCE.items() for part in ("-c", f"{name}={value}")),
+)
 HOOKS_PATH_KEY = "core.hooksPath"
 OUTPUT_ENCODING = "utf-8"
 DECODE_ERRORS = "replace"
@@ -323,6 +337,15 @@ def copy_checkout(templates: Templates, head: str, root: Path) -> Path:
     """A copy of the template checkout of `head` at `root`; -> root."""
     shutil.copytree(src=str(templates.heads[head]), dst=str(root))
     return root
+
+
+def test_a_template_checkout_starts_no_automatic_maintenance(templates: Templates) -> None:
+    """Every git call of a template checkout sees `maintenance.auto` false and `gc.auto` 0, so its `git commit` starts
+    no detached maintenance whose lock file can vanish while `templates` or `copy_checkout` copies it."""
+    for head, root in templates.heads.items():
+        repository = Repository(root=root, no_hooks=templates.no_hooks)
+        seen = {name: repository.git(args=("config", "--get", name)).strip() for name in NO_AUTOMATIC_MAINTENANCE}
+        assert seen == NO_AUTOMATIC_MAINTENANCE, f"the {head} template's git sees {seen}"
 
 
 def add_linked_worktree(templates: Templates, main: Path, branch: str) -> Path:
