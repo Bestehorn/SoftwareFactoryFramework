@@ -47,3 +47,75 @@
 **Alternatives considered:** a silent repair (the operator could not see what changed); one E2E path only (leaves the gate's repair unproven).
 **Evidence:** requirements.md AC-1.4, AC-2.1, AC-2.2, AC-5.2; `src/hooks/gate_scoped_temp.py` (prints CONFIGURED after its write).
 **Artifacts touched:** requirements.md
+
+## DL-007 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The two hooks are one byte-identical Python program that takes its stage from its own file name.
+**Driver:** AC-3.1 and UB-5 (one copy of the framework-root grammar the agreement test compares).
+**Alternatives considered:** two programs, each with its own copy of the grammar.
+**Evidence:** design.md, the hook program section.
+**Artifacts touched:** design.md
+
+## DL-008 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The setup step is one standard-library-only file, `src/payload/scripts/setup_hooks.py`, with its own install-mode reader (a test holds it equal to `install_mode`'s) and a pluggable git runner.
+**Driver:** AC-3.2, DL-003; prompt-driven and Kiro installs copy neither `install_mode.py` nor `framework_installer/`.
+**Alternatives considered:** importing `install_mode` and the installer package.
+**Evidence:** design.md, the setup step section; `prompts/setup-kiro.txt` Part 2.2.
+**Artifacts touched:** design.md
+
+## DL-009 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** `install` and `apply` call the setup step in process, after their last write and inside `naming_written`, and print nothing more on success.
+**Driver:** AC-1.1, AC-1.2; the installer's git-isolation tests and its written-files error naming stay valid.
+**Alternatives considered:** a child process, or printing the step's lines (a machine's system value would enter the E2E's expected output).
+**Evidence:** `framework_installer/commands.py` `InstallCommand`, `ApplyCommand`.
+**Artifacts touched:** design.md
+
+## DL-010 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The session-start gate `src/hooks/gate_git_hooks.py` runs `<framework root>/scripts/setup_hooks.py --session-start` as a child with `-I -X utf8`; exit 0 or 1 when it judged, 3 when it did not.
+**Driver:** AC-2.1 to AC-2.3: one implementation of the judgement and the repair.
+**Alternatives considered:** judging inside the hook runtime, or loading the script into the dispatcher.
+**Evidence:** design.md, the gate section; `src/hooks/gate_scoped_temp.py` precedent.
+**Artifacts touched:** design.md
+
+## DL-011 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The setup step is copied by Part 2.2 item 3 (untracked in no-commit), and item 5 is deleted; the Rule 8 row becomes items 1, 2, 4.
+**Driver:** UB-10: in no-commit the gate must find the script to stay silent.
+**Alternatives considered:** keeping it in item 5 (skipped in no-commit).
+**Evidence:** `prompts/setup-claude.txt` Rule 8; `test/test_install_mode_texts.py`.
+**Artifacts touched:** design.md
+
+## DL-012 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The `scripts/toolchain_manifest.py` LAYOUT row for `templates/setup-hooks.sh.template` stays until the promotion run.
+**Driver:** `test/test_toolchain_manifest.py` `test_regenerating_the_committed_manifest_reproduces_it` rebuilds from the committed release tag, which still holds the template.
+**Alternatives considered:** removing the row now (the regeneration test fails).
+**Evidence:** `scripts/toolchain_manifest.py` `LAYOUT`.
+**Artifacts touched:** design.md
+
+## DL-013 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The effective value is read with `git config --type=path -z --show-scope --get-all core.hooksPath`, and a test pins that output layout against real git.
+**Driver:** the git-config precedence rules; the `-z --show-scope` layout is not documented in prose.
+**Alternatives considered:** one read per scope (misses included files).
+**Evidence:** git-scm git-config, FILES and `--show-scope`.
+**Artifacts touched:** design.md
+
+## DL-014 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** In the E2E the foreign value comes from a `GIT_CONFIG_GLOBAL` file passed only to the test's child processes, and the venv tools are recording launchers installed offline (`pip --no-index`).
+**Driver:** AC-5.1 to AC-5.3; the Python hooks start tools without a shell, so stub scripts are not executable on Windows.
+**Alternatives considered:** writing the runner's system config.
+**Evidence:** git-scm git, ENVIRONMENT; docs.python.org ensurepip.
+**Artifacts touched:** design.md
+
+## DL-015 — 2026-12-30T14:56:48Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The interpreter name is the constant `GIT_HOOK_INTERPRETER` in `gate_git_hooks.py`; a test pins both templates' first line to it.
+**Driver:** AC-3.4 (defined once; the gate judges the same name).
+**Alternatives considered:** putting it in `hooklib`.
+**Evidence:** design.md, the interpreter section; issue 209 comment 8223423651 (Q001).
+**Artifacts touched:** design.md
