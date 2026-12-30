@@ -10,11 +10,12 @@ its token is read and how the CI step writes it (D8); the teardown guard and the
 reads the test group, creates and seeds the project, and afterwards deletes it and removes the workspace (D3 "The
 clone", D9); and the two helpers the merge-request tests share (D10): ``push_branch``, which pushes a fresh branch with
 one new file from the clone, and ``wait_until_checked``, which reads a merge request until GitLab has decided its
-mergeability (D6 "Mergeability"). ``SubprocessWrapperRunner`` is the suite's one way out to the product wrapper, with
-the test marker and the bytes of its answer kept (D10), and its ``run_together`` starts several product-wrapper
-processes at once for the claim race tests (``issue-101-exclusive-claims`` D9 "Concurrency"); the teardown, the sweep
-and ``provision`` take a ``WrapperRunner``, and ``provision`` a ``GitRunner`` too, so a test gives them doubles; so do
-``push_branch`` and ``wait_until_checked``.
+mergeability (D6 "Mergeability"); and ``wait_until_served``, with which the session fixture reads the new project until
+GitLab serves it reads in a row (run 52791989382). ``SubprocessWrapperRunner`` is the suite's one way out to the
+product wrapper, with the test marker and the bytes of its answer kept (D10), and its ``run_together`` starts several
+product-wrapper processes at once for the claim race tests (``issue-101-exclusive-claims`` D9 "Concurrency"); the
+teardown, the sweep and ``provision`` take a ``WrapperRunner``, and ``provision`` a ``GitRunner`` too, so a test gives
+them doubles; so do ``push_branch``, ``wait_until_checked`` and ``wait_until_served``.
 
 What issue #10 settled is reused, not copied (design.md Overview): ``test/forge/ephemeral.py`` is loaded by path under
 its own ``sys.modules`` key ``forge_ephemeral``, with the reuse rule of ``test/forge/conftest.py`` ``_load_ephemeral``,
@@ -269,6 +270,18 @@ FIELD_DETAILED_MERGE_STATUS = "detailed_merge_status"
 UNDECIDED_MERGE_STATUSES = ("unchecked", "checking", "preparing", "approvals_syncing")
 CHECK_PAUSE_SECONDS = 2.0
 CHECK_DEADLINE_SECONDS = 180.0
+
+# The session fixture's wait for its new project, ``wait_until_served``: GitLab answered three of the first ten requests
+# naming a project created seconds before with ``404 Project Not Found`` while it served the requests around them (run
+# 52791989382: ``ci runs --sha``, ``ci runs --created-from`` and a claimer's issue read), so the fixture reads the
+# project record, ``call tenant-scale#retrieve-a-project`` with no ``id`` (the clone's configured full path, as every
+# test's request names the project), until ``SERVED_READS_IN_A_ROW`` reads in a row exit 0. A read answering 404 starts
+# the count again; the reads are ``SERVED_PAUSE_SECONDS`` apart, and a count not reached ``SERVED_DEADLINE_SECONDS``
+# after the first read began, measured with ``time.monotonic``, is a setup failure.
+PROJECT_RECORD = "tenant-scale#retrieve-a-project"
+SERVED_READS_IN_A_ROW = 10
+SERVED_PAUSE_SECONDS = 1.0
+SERVED_DEADLINE_SECONDS = 180.0
 
 #: D3, D10: the global git options that make one git command authenticate to gitlab.com as ``GIT_USERNAME`` with the
 #: token of the clone's ``CLONE_GIT_TOKEN_FILE``, called as ``CLONE_GIT_HELPER(clone=<clone>)``: #10's
@@ -1071,3 +1084,60 @@ def wait_until_checked(*, wrapper: WrapperRunner, iid: int) -> Mapping[str, Any]
             )
         logger.debug("Merge request !%s has the %s %r; reading it again", iid, FIELD_DETAILED_MERGE_STATUS, status)
         time.sleep(CHECK_PAUSE_SECONDS)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The session fixture's wait for its new project to be served (run 52791989382)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _not_served(*, invocation: Invocation) -> bool:
+    """Whether a read of the project record failed with GitLab's 404: the wrapper's ``WRAPPER_API_FAILURE`` exit, its
+    standard error naming the answer ``NOT_FOUND_ANSWER`` matches."""
+    if invocation.returncode != WRAPPER_API_FAILURE:
+        return False
+    return NOT_FOUND_ANSWER.search(string=invocation.stderr) is not None
+
+
+def wait_until_served(*, wrapper: WrapperRunner, full_path: str) -> None:
+    """Reads this run's project record, ``call tenant-scale#retrieve-a-project`` with no ``id`` (the clone's
+    configured ``project_id``, ``full_path``), until ``SERVED_READS_IN_A_ROW`` reads in a row exit 0.
+
+    GitLab can answer a request naming a project created seconds before with ``404 Project Not Found`` while it serves
+    others of the same seconds (run 52791989382), so a read failing with a 404 (``_not_served``) starts the count
+    again. The reads are ``SERVED_PAUSE_SECONDS`` apart (``time.sleep``), and a count still short
+    ``SERVED_DEADLINE_SECONDS`` after the first read began (``time.monotonic``) raises ``ForgeCommandError`` naming the
+    deadline and the last 404. A read failing otherwise raises ``ForgeCommandError`` at once (``_failure``).
+    """
+    arguments = [CALL_SUBCOMMAND, PROJECT_RECORD]
+    deadline = time.monotonic() + SERVED_DEADLINE_SECONDS
+    served = 0
+    not_found = 0
+    refusal = ""
+    while True:
+        invocation = wrapper.run(arguments=arguments)
+        if invocation.returncode == WRAPPER_EXIT_OK:
+            served += 1
+            if served == SERVED_READS_IN_A_ROW:
+                logger.info(
+                    "GitLab served this run's project %s: %d reads in a row, after %d reads it answered with a 404",
+                    full_path,
+                    served,
+                    not_found,
+                )
+                return
+        elif _not_served(invocation=invocation):
+            served = 0
+            not_found += 1
+            refusal = invocation.stderr.strip()
+        else:
+            raise _failure(action=f"Reading this run's project {full_path}", invocation=invocation)
+        if time.monotonic() >= deadline:
+            raise ForgeCommandError(
+                message=(
+                    f"GitLab served {served} reads in a row of this run's project {full_path}, not "
+                    f"{SERVED_READS_IN_A_ROW}, {SERVED_DEADLINE_SECONDS:g} seconds after the first read; {not_found} "
+                    f"reads answered with a 404, the last: {refusal or 'none'}"
+                )
+            )
+        time.sleep(SERVED_PAUSE_SECONDS)
