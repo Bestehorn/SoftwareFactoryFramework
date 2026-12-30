@@ -313,8 +313,8 @@ Stop dispatch -> each Stop gate -> Context.release_of / Context.owned_parked_leg
 Every fleet test passes its own host root under `tmp_path`, sets no environment variable and touches no real home. A
 fleet arena records `Status: IN_PROGRESS`, `AWAITING_USER: none`, `CURRENT_ISSUE: 104`, `MODE: SINGLE_ISSUE_FLEET`,
 `Phase: PARKED` and `PARKED_ON: ci 123` in its run's `resume_state.md` and its contract acknowledgement in the run
-directory, with a live heartbeat and a valid record under its host root. Each positive case is asserted beside the same arena without its record; each negative case
-differs from the arena only in what it names.
+directory, with a live heartbeat and a valid record under its host root. Each positive case is asserted beside the same
+arena without its record; each negative case differs from the arena only in what it names.
 
 - **hooklib units** (`src/hooks/tests/test_hook_state_lib.py`):
   - `session_run_id` returns the first eight characters, a shorter id whole (AC-3.3).
@@ -330,10 +330,10 @@ differs from the arena only in what it names.
     `landing 12`, `waiting for CI` refused (AC-5.4).
   - `fleet_ownership`: one seeded host root per row of the D2 table, asserting its reason (AC-5.1 to AC-5.3); the
     `no session` row includes an id ending in a newline; the `other project` row includes an absolute `project`
-    holding a NUL character; with `Path.is_file` raising `PermissionError` under the host root the reason is `no
-    record`, and with it raising only for the heartbeat's path, `no heartbeat`; check 9 runs with `now` at the beat
-    minus and plus `FLEET_HEARTBEAT_STALE_SECONDS + 1`, both `stale heartbeat`, and at the bound exactly, both `owned`
-    (AC-5.2).
+    holding a NUL character and, with `pathlib.Path.resolve` replaced by a function raising `ValueError`, the reason
+    is `other project`; with `Path.is_file` raising `PermissionError` under the host root the reason is `no record`,
+    and with it raising only for the heartbeat's path, `no heartbeat`; check 9 runs with `now` at the beat minus and
+    plus `FLEET_HEARTBEAT_STALE_SECONDS + 1`, both `stale heartbeat`, and at the bound exactly, both `owned` (AC-5.2).
   - `release_kind` precedence: each pair of kinds that can hold together answers the earlier (UB-3).
   - P-UB2 parity (UB-2, AC-2.3): exhaustive over the product of pools that hold every vocabulary class — Status
     `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED`, empty; Phase `DONE`, `HANDED_OFF`, `QUEUED`, `PARKED`, `FIX`, empty;
@@ -383,14 +383,14 @@ differs from the arena only in what it names.
   neither it nor the NUL case leaves an `ABORTED` line in the decision log. UB-9: with `hooklib.fleet_ownership`
   replaced by a recorder, the fleet arena leaves a call recorded, while runs failing one field test each
   (`SINGLE_ISSUE`, `PARKED`, `ci 1`; the fleet mode, `FIX`, `ci 1`; the fleet mode, `PARKED`, `none`) leave it empty,
-  and after every dispatcher case the host root holds only the files the test seeded. CI's `verify (tests)` job (`.github/workflows/ci.yml` job `verify`, `python scripts/run_checks.py
-  --group tests`) runs it; no step is a person's. K4's harness scenario is a residual.
+  and after every dispatcher case the host root holds only the files the test seeded. CI's `verify (tests)` job
+  (`.github/workflows/ci.yml` job `verify`, `python scripts/run_checks.py --group tests`) runs it; no step is a
+  person's. K4's harness scenario is a residual.
 - **Contract text** (`test/test_run_identity_parked.py`, new): §5 of `clients/claude/docs/run-identity.md` names
-  `PARKED` with `SINGLE_ISSUE_FLEET`, the six PARKED_ON forms and that any other value releases nothing, and
-  `QUEUED` as a non-release; `FLEET_MODE`,
-  `PARKED_PHASES` and `PARKED_ON_RE` of hooklib, loaded by path as `test/test_framework_root_agreement.py`
-  `load_hooklib` does, agree with them, `PARKED_ON_RE` matching each §5 form with `<run>` and `<PR>` written as `12`
-  and none of the four numbered forms as written (AC-4.1 to AC-4.3).
+  `PARKED` with `SINGLE_ISSUE_FLEET`, the six PARKED_ON forms and that any other value releases nothing, and `QUEUED` as
+  a non-release; `FLEET_MODE`, `PARKED_PHASES` and `PARKED_ON_RE` of hooklib, loaded by path as
+  `test/test_framework_root_agreement.py` `load_hooklib` does, agree with them, `PARKED_ON_RE` matching each §5 form
+  with `<run>` and `<PR>` written as `12` and none of the four numbered forms as written (AC-4.1 to AC-4.3).
 - **Existing suites unchanged** (UB-1, UB-3 to UB-8, UB-10): `test_stop_gates.py`, `test_session_verdict.py`,
   `test_no_idle_wait.py`, `test_delivery_gates.py`, `test_hook_state_lib.py`, `test_framework_follow.py`,
   `test_framework_follow_e2e.py` (a PARKED run holds no HOLD), `test_dispatcher.py`, `test_framework_root.py`.
