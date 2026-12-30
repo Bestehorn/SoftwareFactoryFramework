@@ -37,6 +37,8 @@ NO_RELEASE_TAG = "no release tag"
 #: What a stale session start adds to its decision-log line; the verdict only in a main checkout (DL-008).
 LOG_VERDICT = " framework={verdict}"
 LOG_TRUNK = " trunk={key}"
+#: What a live fleet leg's session start adds to its decision-log line, before the framework's (#106 design D2).
+LOG_FLEET = " fleet=leg"
 
 #: The information line of the framework update check's record (issue #90, design D7, AC-5.1, AC-5.2), each followed
 #: by UPDATE_INFORMATION (AC-5.3).
@@ -197,6 +199,21 @@ the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wa
 post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
 (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
 """
+
+#: Where CONTRACT's wait paragraph starts: a live fleet leg's contract replaces it from here on (#106 design D2).
+CONTRACT_WAITS_START = "Independent work runs in PARALLEL"
+#: A live fleet leg's wait paragraph (#106 design D6): it parks at the waits its steps do not hold in the session.
+FLEET_CONTRACT_WAITS = """\
+Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). This session is a fleet
+leg: the fleet keeper started it and resumes it. A wait that the Fleet leg steps of `/work-issue` hold in this session
+runs AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds 540`, re-issued
+while it exits 11), never with sleep. At every other wait the leg PARKS: append `Phase: PARKED` and the `PARKED_ON:`
+value naming what it waits on (.claude/docs/run-identity.md §5), then end the turn with the SESSION verdict
+(`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it). Arm no run watchdog: the keeper
+resumes the leg.
+"""
+#: A live fleet leg's contract: CONTRACT up to its wait paragraph, then the fleet paragraph (#106 design D2).
+FLEET_CONTRACT = CONTRACT.partition(CONTRACT_WAITS_START)[0] + FLEET_CONTRACT_WAITS
 
 
 def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdict, in order

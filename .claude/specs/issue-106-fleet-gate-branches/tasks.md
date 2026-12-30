@@ -23,11 +23,11 @@ Every wave:
 
 ## Wave 0 — stubs
 
-- [ ] 0.1 STUB: in `src/hooks/hooklib.py`, `FLEET_FOLLOW_LINES` beside `FOLLOW_MOVE` with its D6 value;
+- [x] 0.1 STUB: in `src/hooks/hooklib.py`, `FLEET_FOLLOW_LINES` beside `FOLLOW_MOVE` with its D6 value;
   `self._live_fleet_leg: Optional[bool] = None` in `Context.__init__`; `Context.live_fleet_leg(self) -> bool` after
   `Context.owned_parked_leg`, raising `NotImplementedError`. — Files: `src/hooks/hooklib.py` — Validates: UB-2, UB-4
   (0.6 stays green)
-- [ ] 0.2 STUB: `src/hooks/gate_fleet_stop.py` (new), in the form of `gate_no_sleep.py`: its docstring,
+- [x] 0.2 STUB: `src/hooks/gate_fleet_stop.py` (new), in the form of `gate_no_sleep.py`: its docstring,
   `import hooklib as lib`, every D5 constant (`HOOK`, `EVENT`, `ORDER`, the tool sets, the payload, grammar and
   decision-log names) and D6's `PARK_NOW` and `STOP_*` texts with their design values; `FleetStopError(lib.FleetError)`
   and `NotDrainCommandError(FleetStopError)`; `stop_requested`, `is_state_write`, `simple_commands`,
@@ -35,16 +35,16 @@ Every wave:
   `is_drain_command` returning `False` (2.2 fails on its assertion); `run(ctx)` returning `lib.allow()`, since a
   raising gate puts a skip note on every shell and write call (UB-7). — Files: `src/hooks/gate_fleet_stop.py`
   — Validates: UB-6, UB-7
-- [ ] 0.3 STUB: in `src/hooks/gate_reinject.py`, `CONTRACT_WAITS_START`, `FLEET_CONTRACT_WAITS`, `FLEET_CONTRACT` and
+- [x] 0.3 STUB: in `src/hooks/gate_reinject.py`, `CONTRACT_WAITS_START`, `FLEET_CONTRACT_WAITS`, `FLEET_CONTRACT` and
   `LOG_FLEET` with their D2 and D6 values; `CONTRACT` untouched. — Files: `src/hooks/gate_reinject.py` — Validates:
   UB-1
-- [ ] 0.4 STUB: in `src/hooks/gate_issue_loop.py`, `CONTRACT_WAITS_START`, `CONTRACT_END_START`,
+- [x] 0.4 STUB: in `src/hooks/gate_issue_loop.py`, `CONTRACT_WAITS_START`, `CONTRACT_END_START`,
   `FLEET_CONTRACT_WAITS_TEXT`, `FLEET_CONTRACT_TEXT`, `FLEET_QUEUED_LINES`, `FLEET_FINISH_LINES`,
   `FLEET_PARKED_WAY_OUT`, `FLEET_HANDOFF_LANDING` and `FLEET_FRAMEWORK_VERDICT` with their D3 and D6 values; the
   keyword `fleet: bool = False` on `_contract_message`, `_handoff_message` and `_brake_message`, ignored, so each
   returns today's text; `_fleet_freshness_message(run_dir, stale)` raising `NotImplementedError`. — Files:
   `src/hooks/gate_issue_loop.py` — Validates: UB-1
-- [ ] 0.5 STUB: in `src/hooks/gate_stop_failure.py`, `KEEPER_OWNS` with its D4 value. — Files:
+- [x] 0.5 STUB: in `src/hooks/gate_stop_failure.py`, `KEEPER_OWNS` with its D4 value. — Files:
   `src/hooks/gate_stop_failure.py` — Validates: UB-8
 - [ ] 0.6 TEST (guard, no red run, no file written): the existing suites § Testing Strategy lists as unchanged
   (`src/hooks/tests/` and `test/test_framework_entries.py`), green with their existing tests untouched in every run

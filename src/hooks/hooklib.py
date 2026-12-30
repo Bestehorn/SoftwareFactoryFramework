@@ -1553,6 +1553,13 @@ MERGE_BASE_NOT_ANCESTOR = 1
 STATUS_PATH_OFFSET = 3
 #: The fast-forward the hooks print (design D5); git 2.27 or later, the first with `merge --no-autostash`.
 FOLLOW_MOVE = "merge --ff-only --no-overwrite-ignore --no-autostash"
+#: What session start and the issue-loop gate print for a stale framework in a live fleet leg, in place of the
+#: verdict's lines: the keeper, not the leg, moves the checkout (issue #106, design D1 and D6).
+FLEET_FOLLOW_LINES: Tuple[str, ...] = (
+    "This session is a fleet leg: the fleet keeper, not this leg, fast-forwards the checkout. The keeper drains the",
+    "fleet and moves the checkout once no leg is active, so move nothing yourself: carry on to your next wait and park",
+    "there; the keeper resumes this leg.",
+)
 REVISION_NOTICE_FILENAME = "REVISION_NOTICE.md"
 
 
@@ -2506,6 +2513,8 @@ class Context:
         #: the injected host root (#104 design D1); without one, `host_root` computes the default once
         self._host_root: Optional[Path] = host_root
         self._host_root_known = host_root is not None
+        #: whether this session is a live fleet leg, computed on the first `live_fleet_leg` call (#106 design D1)
+        self._live_fleet_leg: Optional[bool] = None
 
     @property
     def session_id(self) -> str:
@@ -2618,6 +2627,12 @@ class Context:
             project_dir=self.project_dir,
             host_root=self.host_root,
         )
+
+    def live_fleet_leg(self) -> bool:
+        """Whether the live keeper's valid record names this session for this project: `fleet_ownership(...).owned`
+        for this host root, session and project directory, computed on the first call (#106 design D1). Never
+        raises."""
+        raise NotImplementedError("Context.live_fleet_leg: issue #106 design D1, not built yet")
 
     def log(self, hook: str, decision: str, detail: str) -> None:
         decision_log(self.state_base, hook, decision, detail)

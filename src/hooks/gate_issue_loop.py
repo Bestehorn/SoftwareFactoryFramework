@@ -41,6 +41,8 @@ COMPLETION_VALUES = frozenset({"DONE", "COMPLETE", "COMPLETED", "FINISHED", "CLO
 FRAMEWORK_DECISION = "FRAMEWORK_{verdict}"
 FRAMEWORK_AUTO_ACK = "FRAMEWORK_AUTO_ACK"
 FRAMEWORK_BLOCK_REASON = "framework stale"
+#: The verdict word of a live fleet leg's freshness refusal in the decision log only (#106 design D3).
+FLEET_FRAMEWORK_VERDICT = "FLEET"
 #: The verdicts on which the loop gate only logs and falls through to the brake: HOLD has nothing to do yet, and
 #: UNCHECKED cannot tell (DL-011). Neither writes an acknowledgement, so the run is told once the verdict clears.
 LOGGED_ONLY_VERDICTS = frozenset({lib.HOLD, lib.UNCHECKED})
@@ -78,6 +80,51 @@ CONTRACT_TEXT = """THE CONTRACT, in force from now on for this run:
     then its table, and nothing after it.
 """
 
+#: Where CONTRACT_TEXT's wait bullet starts and where its last bullet starts: a live fleet leg's contract replaces
+#: the text between them (#106 design D3).
+CONTRACT_WAITS_START = "  * Independent work runs in PARALLEL"
+CONTRACT_END_START = "  * A run that is done for now ENDS"
+#: A live fleet leg's wait bullet (#106 design D6): it parks at the waits its steps do not hold in the session.
+FLEET_CONTRACT_WAITS_TEXT = """\
+  * Independent work runs in PARALLEL — review lanes, research bursts and the tasks of a wave go out in one
+    message. This run is a fleet leg the fleet keeper started and resumes. A wait that the Fleet leg steps of
+    `/work-issue` hold in this session runs AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded
+    wait (`--timeout-seconds 540`, re-issued while it exits 11), never with sleep. At every other wait the leg PARKS:
+    it appends `Phase: PARKED` and the `PARKED_ON:` value naming what it waits on (.claude/docs/run-identity.md §5)
+    and ends the turn with the SESSION verdict. It arms no run watchdog; the keeper resumes it.
+"""
+#: A live fleet leg's contract: CONTRACT_TEXT up to its wait bullet, the fleet bullet, then CONTRACT_TEXT from its
+#: last bullet on (#106 design D3).
+FLEET_CONTRACT_TEXT = (
+    CONTRACT_TEXT.partition(CONTRACT_WAITS_START)[0]
+    + FLEET_CONTRACT_WAITS_TEXT
+    + "".join(CONTRACT_TEXT.partition(CONTRACT_WAITS_START)[2].partition(CONTRACT_END_START)[1:])
+)
+#: The brake's QUEUED wording for a live fleet leg outside a loop run (#106 design D3, D6): `{phase}`, `{pr}`.
+FLEET_QUEUED_LINES: Tuple[str, ...] = (
+    "Phase '{phase}': the PR is in the merge steward's queue, and a fleet leg does not hold that wait. Park on its",
+    "landing: append 'Phase: PARKED' and 'PARKED_ON: landing #{pr}', then end the turn with the SESSION verdict. The",
+    "keeper resumes this leg when the PR lands or comes back.",
+)
+#: The brake's single-issue wording for a live fleet leg (#106 design D3, D6): `{remain}`, `{issue}`.
+FLEET_FINISH_LINES: Tuple[str, ...] = (
+    "WORKABLE_ISSUES_REMAIN is '{remain}', so this is a single-issue run: FINISH issue {issue} end to",
+    "end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the",
+    "trunk, enqueue, park on its landing, then hand off the deploy check), parking at each wait on the way.",
+    "That field selects this wording only; it does not and cannot release this gate.",
+)
+#: The way out the brake adds after `proven pause` for a live fleet leg (#106 design D3, D6).
+FLEET_PARKED_WAY_OUT = (
+    "  * parked       -> 'Phase: PARKED' with a 'PARKED_ON:' value (.claude/docs/run-identity.md §5); released\n"
+    "                    while the fleet keeper owns this leg, and the keeper resumes it"
+)
+#: The hand-off refusal's first bullet for a live fleet leg (#106 design D3, D6): `{pr}`, `{state}`.
+FLEET_HANDOFF_LANDING = (
+    "  * a PR has not landed: park on its landing — append 'Phase: PARKED' and 'PARKED_ON: landing #{pr}' to\n"
+    "        {state}\n"
+    "    and end the turn; the keeper resumes this leg when the PR lands or comes back;\n"
+)
+
 
 def _broken_message(sid: str, run_dir: Path) -> str:
     return f"""{HOOK}: REFUSING the stop — this session's run state is MISSING, so no gate can judge your work.
@@ -111,7 +158,7 @@ That means every Stop gate has been INERT for this session. Fix it now, then kee
 """
 
 
-def _contract_message(ctx: lib.Context, run_dir: Path, version: str) -> str:
+def _contract_message(ctx: lib.Context, run_dir: Path, version: str, fleet: bool = False) -> str:
     notice = lib.revision_notice(ctx.hooks_dir) or ""
     return f"""{HOOK}: REFUSING the stop — this run has not yet ingested the CURRENT continuous-work contract
 ({version}), so it may not be in your context.
@@ -165,6 +212,12 @@ def _freshness_message(ctx: lib.Context, run_dir: Path, stale: lib.FrameworkStal
         "Do not end the turn to report having read this.",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _fleet_freshness_message(run_dir: Path, stale: lib.FrameworkStale) -> str:
+    """The refusal of a live fleet leg whose main checkout a newer release has passed (#106 design D6): the release,
+    `hooklib.FLEET_FOLLOW_LINES` in place of the verdict's lines, and the acknowledgement, keyed on the release."""
+    raise NotImplementedError("gate_issue_loop._fleet_freshness_message: issue #106 design D6, not built yet")
 
 
 def _first_number(value: str) -> str:
@@ -234,7 +287,9 @@ def _landed_message(state: Path, recorded: str, numbers: List[str], said: str, w
     )
 
 
-def _handoff_message(state: Path, issue: str, pr: str, reasons: str, wrapper: str, recorded: str = "HANDED_OFF") -> str:
+def _handoff_message(
+    state: Path, issue: str, pr: str, reasons: str, wrapper: str, recorded: str = "HANDED_OFF", fleet: bool = False
+) -> str:
     return (
         f"{HOOK}: REFUSING the stop — Phase {recorded}, but issue {issue} may not be handed off yet. check-handoff "
         "said:\n"
@@ -262,6 +317,7 @@ def _brake_message(
     pr: str = "",
     wrapper: str = "scripts/<wrapper>.py",
     mode: str = "",
+    fleet: bool = False,
 ) -> str:
     lines = [
         f"{HOOK} (the ISSUE-LOOP brake): REFUSING the stop — run {sid[:8]} records itself as UNFINISHED.",
