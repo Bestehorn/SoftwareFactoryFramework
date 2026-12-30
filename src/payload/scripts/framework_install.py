@@ -10,20 +10,26 @@ USAGE (from the project root)
       tree (.claude/, .kiro/), the chosen groups' files, one marker per present tree and the lock
       (config/framework-lock.json with config/framework-lock.sha256); --plan-only prints each path it would write
   python scripts/framework_install.py plan --release TAG [--source SOURCE]
-      prints each path an update of this project to TAG replaces, adds, removes or leaves to the merge: the category,
-      a TAB and the path; writes nothing outside the bare cache
+      prints each path an update of this project to TAG replaces, adds, removes, merges or leaves to the update run:
+      the category (replace, add, remove, merge, changed since install, in that order), a TAB and the path; writes
+      nothing outside the bare cache
   python scripts/framework_install.py apply --release TAG [--source SOURCE]
-      on a framework-update-* branch with a clean working tree, writes the plan's files and the lock; commits nothing
+      on a framework-update-* branch with a clean working tree, writes the plan's files and the lock, and prints
+      conflict, a TAB and the path for each merge path it leaves as it was; commits nothing
   python scripts/framework_install.py verify [--offline] [--source SOURCE]
       checks every framework file the lock records against its digest; without --offline it also checks the lock
       against its release, read from the bare cache in the clone's git common directory
   python scripts/framework_install.py status
       prints the installed release tag and every install path the lock records
+  python scripts/framework_install.py own PATH --reason TEXT
+      records the file PATH the lock records as the project's own, the class project with the reason TEXT, rewriting
+      config/framework-lock.json alone; prints nothing, starts no process and commits nothing
   SOURCE is the framework repository, a URL or a directory; without --source it is update.source_url. The engine
   never prints or logs it.
 
 Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install, plan,
-apply, their no-lock and bad-tag cases included).
+apply, their no-lock and bad-tag cases included; own, for no lock, a PATH the lock does not record, an empty or blank
+TEXT).
 Results go to standard output, reasons to standard error.
 """
 

@@ -1,6 +1,6 @@
 """The installer engine's verbs (issue #168, design § Components, § Data flow, D2, D8, D10, D11 and D12; issue #170,
-design D7, D8, D9, D10 and D11): ``Command`` and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``,
-``VerifyCommand``, ``StatusCommand`` and ``OwnCommand``.
+design D4, D6, D7, D8, D9, D10 and D11): ``Command`` and its kinds ``InstallCommand``, ``PlanCommand``,
+``ApplyCommand``, ``VerifyCommand``, ``StatusCommand`` and ``OwnCommand``.
 
 A ``Command`` is one verb run from the project root, the current directory (§ Data flow, "The root"). ``run`` prints
 the verb's result lines through ``sys.stdout.write``, looked up at each write, and returns an ``Outcome``, ``SUCCESS``
@@ -38,22 +38,36 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   each locked path its state against its recorded digest and each target path the lock does not record its state
   against the target's; for each path the lock records ``tolerant`` whose state is ``differs`` it reads the newest
   Kiro backup beside it, the highest-numbered ``<path>.bak.<n>``, else ``<path>.bak``, through ``Project.state_of``
-  against the recorded digest, and the path is restored when that state is ``same`` (D8, AC-6.1). It prints
-  ``planning.make_plan``'s entries for those states, the restored paths and the ``unapplied`` ones, one line each: the
-  category, a TAB and the path. It writes nothing outside the bare cache (AC-4.7), and no backup at all.
+  against the recorded digest, and the path is restored when that state is ``same`` (D8, AC-6.1). It judges the
+  structured paths of the present trees that the target's ``structured`` member names or the lock records in
+  ``framework_entries``, but none the lock records ``project`` (D4 "Paths judged"), each by
+  ``structured.structured_outcomes`` of the project's copy, the lock's own entries and the target's source. It prints
+  ``planning.make_plan``'s entries for those states, the restored paths, the ``unapplied`` ones and the structured
+  outcomes, one line each: the category, a TAB and the path. It writes nothing outside the bare cache (AC-4.7), and no
+  backup at all.
 * ``apply`` (§ Data flow ``apply``; AC-5.1 to AC-5.5): ``plan``'s steps, with D2's branch (``project.BranchRule``; a
   detached HEAD is refused) and an empty ``status --porcelain --untracked-files=normal`` checked after the top level
-  and before the cache, so a refusal writes nothing. Every path it would delete or write is judged by
+  and before the cache, so a refusal writes nothing. Before its first write it computes each ``merge`` path's result
+  (issue #170 D6 "Order"): a merged file's three-way merge through ``git.ProjectGit.merge_file`` of the project copy
+  (CR LF read as LF), the base and the target's content, the base the lock's release read only then
+  (``CacheGit.ensure_release``, ``release.read_target``, ``overlays.overlaid`` with the lock's overlays), a base whose
+  digest is not the recorded one and a merge with a conflict each a conflict (D6 "The base", "A conflict"); and a
+  structured file's ``structured.union`` (D4). Every path it would delete or write is judged by
   ``paths.target_on_disk`` before the first change; then it deletes the ``remove`` paths, writes the ``replace`` and
-  ``add`` paths with the target's overlaid content, leaves each ``changed since install`` path as it is, and writes
-  ``lock.render_lock``'s files for the target, the checksum file first and the lock JSON last: the target's files and
-  digests, the lock's groups, and ``left_to_merge`` the target paths the plan names ``changed since install`` (AC-5.2);
-  each file's target class, but ``project`` with its reason where the replaced lock records it, so the record of a
-  ``project`` path the target does not install is dropped (issue #170 D9 "Project", D10, AC-1.2); and the lock's
-  ``overlays`` unchanged. The plan names a ``seeded`` path only ``add`` and a ``project`` path never (D5), so ``apply``
-  writes a seeded file only where none is and never writes or deletes a project file (AC-5.1, AC-5.2).
-  It writes no marker, commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its
-  first write is a ``WriteError`` naming the paths written (AC-5.5). It prints nothing.
+  ``add`` paths with the target's overlaid content, the clean merges with the target's executable flag and the
+  structured unions, leaves each ``changed since install`` path and each conflict path as it is, and writes
+  ``lock.render_lock``'s files for the target, the checksum file first and the lock JSON last (D10): the target's files
+  and digests, the lock's groups, and ``left_to_merge`` the target paths and the recorded structured paths the plan
+  names ``changed since install`` and the conflict paths (AC-5.2, AC-3.3); each file's target class, but ``project``
+  with its reason where the replaced lock records it, so the record of a ``project`` path the target does not install
+  is dropped (issue #170 D9 "Project", D10, AC-1.2); each judged structured path the target carries ``structured``,
+  with the target's identities, sorted, as its ``framework_entries`` record (AC-4.3), and each structured path the
+  replaced lock records ``project`` kept with its class, its reason and its record; and the lock's ``overlays``
+  unchanged. The plan names a ``seeded`` path only ``add`` and a ``project`` path never (D5), so ``apply`` writes a
+  seeded file only where none is and never writes or deletes a project file (AC-5.1, AC-5.2). It writes no marker,
+  commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its first write is a
+  ``WriteError`` naming the paths written (AC-5.5). It then prints ``conflict``, a TAB and the path for each conflict
+  path, sorted, and nothing else; a conflict is an outcome, not an error (D6 "A conflict").
 * ``verify`` (§ Data flow ``verify --offline``, ``verify``): ``lock.read_lock``, then ``verifying.check_offline``'s
   report; without ``--offline`` the release report of ``verifying.check_release`` against the lock's release for the
   present trees and the lock's groups follows it, the two printed one after the other and never merged, since a path
@@ -90,7 +104,7 @@ from typing import ClassVar, Collection, Dict, FrozenSet, Iterator, List, Mappin
 import framework_settings
 import framework_update_check
 
-from framework_installer.checksums import digest
+from framework_installer.checksums import digest, normalised
 from framework_installer.errors import (
     GitCallError,
     InstallerError,
@@ -108,7 +122,7 @@ from framework_installer.git import (
     step_name,
     tag_commit,
 )
-from framework_installer.layout import TREE_DIRS
+from framework_installer.layout import STRUCTURED_TARGETS, TREE_DIRS, TREE_SHARED
 from framework_installer.lock import (
     FIELD_FILES,
     FIELD_FRAMEWORK_ENTRIES,
@@ -119,17 +133,20 @@ from framework_installer.lock import (
     render_lock,
 )
 from framework_installer.overlays import overlaid
-from framework_installer.ownership import CLASS_PROJECT, CLASS_SEEDED, CLASS_TOLERANT
+from framework_installer.ownership import CLASS_PROJECT, CLASS_SEEDED, CLASS_STRUCTURED, CLASS_TOLERANT
 from framework_installer.paths import checked_path, target_on_disk
 from framework_installer.planning import Category, Plan, make_plan
 from framework_installer.project import BRANCH_PREFIX, STATE_DIFFERS, STATE_SAME, BranchRule, FileWriter, Project
-from framework_installer.release import ReleaseFile, read_release, read_target
+from framework_installer.release import ReleaseFile, StructuredSource, read_release, read_target
+from framework_installer.structured import Identity, StructuredOutcome, format_of, structured_outcomes, union
 from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_offline, check_release
 
 # --- The lines (design § Data flow; § Operability, "Logs") ----------------------------------------------------------
 LINE_END = "\n"
 WORD_WRITE = "write"
 WORD_OVERWRITE = "overwrite"
+#: What `apply` prints before a TAB and each merged path it leaves as it was (issue #170 D6 "A conflict").
+WORD_CONFLICT = "conflict"
 
 # --- The markers (requirements Glossary "Marker"; UB-2; `prompts/update.txt` `## Task` step 7) -----------------------
 MARKER_LINE = "{commit} {date} {tag}" + LINE_END
@@ -329,18 +346,38 @@ BACKUP_NUMBER_SEPARATOR = "."
 #: The `<n>` of a numbered backup as Kiro writes it: ASCII digits without a leading zero.
 BACKUP_NUMBER_RE = re.compile(pattern=r"[1-9][0-9]*", flags=re.ASCII)
 MESSAGE_BACKUPS_UNREAD = "the Kiro backups beside {path!r} cannot be listed: {reason}"
+MESSAGE_COPY_UNREAD = "the project's copy {path!r} cannot be read: {reason}"
+
+
+@dataclass(frozen=True)
+class JudgedPath:
+    """One structured path an update judges (issue #170 D4 "Paths judged"): the project's `copy` (None: no file), the
+    target's `source` of its framework entries (None: the target's `structured` member does not name it), its D4
+    `outcome`, and `identities`, the target's entry identities, each once and sorted (D10, DL-032; none without a
+    `source`)."""
+
+    copy: Optional[bytes]
+    source: Optional[bytes]
+    outcome: StructuredOutcome
+    identities: Tuple[Identity, ...]
 
 
 @dataclass(frozen=True)
 class UpdatePlan:
     """An update to the release `tag` of the project whose lock is `lock`: the target's framework files `target`
-    (`release.read_target` for the present trees and the lock's groups, with the lock's overlays applied by
-    `overlays.overlaid`, issue #170 D7) and `make_plan`'s `plan` from the lock to them."""
+    (`release.read_target` for the present `trees` and the lock's groups, with the lock's overlays applied by
+    `overlays.overlaid`, issue #170 D7), each `judged` structured path (D4), and `make_plan`'s `plan` from the lock to
+    them; `cache` and `framework_source` are the release cache and the framework source the target was read through,
+    from which `apply` reads the lock's release for a merge's base (D6 "The base")."""
 
     tag: str
     lock: Lock
     target: Tuple[ReleaseFile, ...]
     plan: Plan
+    trees: Tuple[str, ...]
+    judged: Mapping[str, JudgedPath]
+    cache: CacheGit
+    framework_source: str
 
     def paths(self, *, categories: Collection[Category]) -> List[str]:
         """The paths the plan names with one of `categories`, in print order."""
@@ -350,44 +387,80 @@ class UpdatePlan:
         """What `plan` prints: one line per path the plan names, the category, a TAB and the path, in print order."""
         return [f"{entry.category.value}{LINE_SEPARATOR}{entry.path}" for entry in self.plan.entries]
 
-    def new_lock(self) -> Lock:
+    def carried_entries(self) -> Dict[str, Tuple[Identity, ...]]:
+        """The target's identities of each judged structured path the target carries (D10 `framework_entries`)."""
+        return {path: judged.identities for path, judged in self.judged.items() if judged.source is not None}
+
+    def owned_entries(self) -> Dict[str, Tuple[Identity, ...]]:
+        """The unchanged `framework_entries` record of each structured path the replaced lock records `project`."""
+        return {
+            path: tuple(identities)
+            for path, identities in self.lock.framework_entries.items()
+            if self.lock.class_of(path=path) == CLASS_PROJECT
+        }
+
+    def new_lock(self, *, conflicts: Collection[str] = ()) -> Lock:
         """The lock `apply` writes (issue #170 D10 `apply`): every target file with its target digest and its target
         class, but the class `project` and its reason for each path the replaced lock records `project` (AC-1.2), so
-        the record of a `project` path the target does not install is dropped (D9 "Project"); the lock's groups and
-        its `overlays`, unchanged; and the target paths the plan names `changed since install` left to the merge
-        (AC-5.2), a changed path the target drops not recorded."""
+        the record of a `project` path the target does not install is dropped (D9 "Project"); each judged structured
+        path the target carries `structured`, with the target's identities as its `framework_entries` record (AC-4.3),
+        and each structured path the replaced lock records `project` kept with its class, its reason and its record; a
+        judged path the target does not carry gets no record. The lock's groups and its `overlays` are unchanged, and
+        `left_to_merge` holds the target paths and the recorded structured paths the plan names `changed since
+        install` (AC-5.2, AC-4.2), a changed path the target drops not recorded, and the merged paths `conflicts`
+        (D6 "A conflict", AC-3.3)."""
         targets = {file.install_path for file in self.target}
+        carried = self.carried_entries()
+        owned_entries = self.owned_entries()
         changed = self.paths(categories=(Category.CHANGED_SINCE_INSTALL,))
         released = release_lock(
             tag=self.tag,
             groups=self.lock.groups,
             files=self.target,
-            left_to_merge=[path for path in changed if path in targets],
+            left_to_merge={*(path for path in changed if path in targets or path in carried), *conflicts},
         )
         owned = {path for path in released.files if self.lock.class_of(path=path) == CLASS_PROJECT}
+        classes = {
+            path: CLASS_PROJECT if path in owned else file_class for path, file_class in released.classes.items()
+        }
+        classes.update({path: CLASS_STRUCTURED for path in carried})
+        classes.update({path: CLASS_PROJECT for path in owned_entries})
+        entries = {**carried, **owned_entries}
         # dataclasses.replace takes the object positionally only
         return dataclasses.replace(
             released,
-            classes={
-                path: CLASS_PROJECT if path in owned else file_class for path, file_class in released.classes.items()
-            },
-            reasons={path: self.lock.reasons[path] for path in sorted(owned)},
+            classes=classes,
+            reasons={path: self.lock.reasons[path] for path in sorted({*owned, *owned_entries})},
             overlays=tuple(self.lock.overlays),
+            framework_entries={path: entries[path] for path in sorted(entries)},
         )
 
-    def writes(self) -> List[PendingWrite]:
-        """What `apply` writes, in write order: each `replace` and `add` path with the target's overlaid content, then
-        the checksum file and the lock JSON last (§ Data flow ``apply`` steps 2 and 3); no marker and no `merge` path.
-        The plan names a `seeded` path only `add` and a `project` path never (D5 "Precedence", `planning.SeededRule`,
-        `planning.ProjectRule`), so a seeded path is written only when it is named `add`, and a project path is never
-        written (AC-5.1, AC-5.2)."""
+    def writes(self, *, merged: Sequence[PendingWrite] = (), conflicts: Collection[str] = ()) -> List[PendingWrite]:
+        """What `apply` writes, in write order (§ Data flow ``apply`` step 4): each `replace` and `add` path with the
+        target's overlaid content, then `merged`, the clean merges and the structured unions
+        `ApplyCommand.merged_writes` computed, then the checksum file and the lock JSON last, the lock leaving the
+        merged paths `conflicts` to the merge; no marker. The plan names a `seeded` path only `add` and a `project` path
+        never (D5 "Precedence", `planning.SeededRule`, `planning.ProjectRule`), so a seeded path is written only when
+        it is named `add`, and a project path is never written (AC-5.1, AC-5.2)."""
         files = {file.install_path: file for file in self.target}
         writes = [
             PendingWrite(path=path, data=files[path].content, executable=files[path].executable)
             for path in self.paths(categories=WRITTEN_CATEGORIES)
         ]
-        writes.extend(lock_writes(lock=self.new_lock()))
+        writes.extend(merged)
+        writes.extend(lock_writes(lock=self.new_lock(conflicts=conflicts)))
         return checked_writes(tag=self.tag, writes=writes)
+
+
+@dataclass(frozen=True)
+class MergedWrites:
+    """What `apply` computes before its first write (issue #170 D6 "Order"): `merged`, the clean three-way merge of
+    each merged file the plan names `merge`, and `structured`, the union of each structured file it names `merge`, each
+    a write in print order; and `conflicts`, the merged paths it leaves as they are, sorted (D6 "A conflict")."""
+
+    merged: Tuple[PendingWrite, ...]
+    structured: Tuple[PendingWrite, ...]
+    conflicts: Tuple[str, ...]
 
 
 def path_states(*, project: Project, lock: Lock, target: Sequence[ReleaseFile]) -> Dict[str, str]:
@@ -433,6 +506,101 @@ def restored_paths(*, project: Project, lock: Lock, states: Mapping[str, str]) -
         and states[path] == STATE_DIFFERS
         and project.state_of(path=newest_backup(root=project.root, path=path), digest=lock.digests[path]) == STATE_SAME
     )
+
+
+# --- The structured files and the merge (issue #170 design D4, D6) --------------------------------------------------
+
+
+def project_copy(*, root: Path, path: str) -> Optional[bytes]:
+    """The bytes of the project's file at the install path `path` below `root`, None when no file is there; the target
+    is judged by `target_on_disk`, so a link refuses here."""
+    target = target_on_disk(root=root, path=path)
+    if not target.is_file():
+        return None
+    try:
+        return target.read_bytes()
+    except OSError as error:
+        reason = error.strerror or str(error) or type(error).__name__
+        raise InstallerError(message=MESSAGE_COPY_UNREAD.format(path=path, reason=reason)) from None
+
+
+def structured_in_trees(*, path: str, trees: Collection[str]) -> bool:
+    """The tree of the structured path `path`'s format (D3 "Trees", `structured.FORMATS`) is `shared` or one of the
+    present `trees`."""
+    tree = format_of(path=path).tree
+    return tree == TREE_SHARED or tree in trees
+
+
+def judged_paths(*, lock: Lock, trees: Collection[str], named: Collection[str]) -> List[str]:
+    """D4 "Paths judged", in D3's order: the structured paths of the present `trees` that the target's `structured`
+    member names (`named`, read for those trees by `read_target`) or that `lock` records in `framework_entries`, but
+    none `lock` records `project` (AC-5.2)."""
+    recorded = {path for path in lock.framework_entries if structured_in_trees(path=path, trees=trees)}
+    candidates = {*named, *recorded}
+    return [path for path in STRUCTURED_TARGETS if path in candidates and lock.class_of(path=path) != CLASS_PROJECT]
+
+
+def target_identities(*, path: str, content: bytes) -> Tuple[Identity, ...]:
+    """The identity of each entry of the target's source `content` of the structured path `path`, each once and
+    sorted, as the lock records them (D10 `framework_entries`, DL-032)."""
+    form = format_of(path=path)
+    return tuple(sorted({entry.identity for entry in form.entries(document=form.read(data=content))}))
+
+
+def judged_structured(
+    *, root: Path, lock: Lock, trees: Collection[str], sources: Sequence[StructuredSource]
+) -> Dict[str, JudgedPath]:
+    """Each judged structured path (`judged_paths`) with the project's copy below `root`, the target's source of
+    `sources`, its outcome by `structured.structured_outcomes` of the copy, the identities `lock` records as the
+    framework's and the target's source (D4), and the target's identities. A target's source its format cannot parse
+    is refused as a `ReleaseError` by `structured_outcomes`, before its identities are read."""
+    named = {source.target: source.content for source in sources}
+    paths = judged_paths(lock=lock, trees=trees, named=named)
+    copies = {path: project_copy(root=root, path=path) for path in paths}
+    own = {path: lock.framework_entries[path] for path in paths if path in lock.framework_entries}
+    targets = {path: named[path] for path in paths if path in named}
+    outcomes = structured_outcomes(copies=copies, own=own, targets=targets)
+    return {
+        path: JudgedPath(
+            copy=copies[path],
+            source=targets.get(path),
+            outcome=outcomes[path],
+            identities=target_identities(path=path, content=targets[path]) if path in targets else (),
+        )
+        for path in paths
+    }
+
+
+def merge_bases(*, update: UpdatePlan) -> Dict[str, ReleaseFile]:
+    """D6 "The base": the lock's release in the update's cache (`CacheGit.ensure_release`), read through `read_target`
+    for the present trees and the lock's groups, its files with the lock's overlays applied by `overlaid`, by install
+    path. A release the source no longer has raises as any release read does, before any write."""
+    lock = update.lock
+    update.cache.ensure_release(tag=lock.release_tag, source=update.framework_source)
+    release = read_target(cache=update.cache, tag=lock.release_tag, trees=update.trees, groups=lock.groups)
+    return {file.install_path: file for file in overlaid(files=release.files, overlays=lock.overlays).files}
+
+
+def merged_content(
+    *,
+    root: Path,
+    project_git: ProjectGit,
+    path: str,
+    recorded: str,
+    base: Optional[ReleaseFile],
+    target: ReleaseFile,
+) -> Optional[bytes]:
+    """The clean three-way merge of the merged file at the install path `path` (D6 "Inputs"): the project's copy below
+    `root`, each CR LF read as LF, with every change from the base `base` to the target's `target`, through
+    `ProjectGit.merge_file`. None is a conflict, which leaves the path as it was: a base the lock's release lacks or
+    whose digest is not the recorded one `recorded` (D6 "A base that is not the recorded one is a conflict"), a copy
+    that is gone, and a merge with a conflict (AC-3.3)."""
+    if base is None or digest(data=base.content) != recorded:
+        return None
+    current = project_copy(root=root, path=path)
+    if current is None:
+        return None
+    return project_git.merge_file(current=normalised(data=current), base=base.content, other=target.content)
 
 
 def apply_changes(*, root: Path, deletes: Sequence[str], writes: Sequence[PendingWrite]) -> None:
@@ -589,7 +757,8 @@ class UpdateCommand(ReleaseCommand):
         the tag's form, the lock, the tag order and the present trees with no git process (D8 "Order"), then the
         source, the top level, `check_tree`'s project-side checks and the cache. The target is read through
         `read_target` and overlaid with the lock's overlays (issue #170 D7, § Data flow ``plan`` steps 1 and 2); the
-        states, the restored tolerant paths (D8) and the paths whose overlay does not apply go to `make_plan` (D5)."""
+        states, the restored tolerant paths (D8), the paths whose overlay does not apply and the judged structured
+        paths' `structured_outcomes` (D4) go to `make_plan` (D5)."""
         tag = self.checked_tag(tag=self.arguments.release)
         lock = read_lock(root=self.root)
         self.check_order(tag=tag, lock=lock)
@@ -603,14 +772,25 @@ class UpdateCommand(ReleaseCommand):
         applied = overlaid(files=release.files, overlays=lock.overlays)
         target = tuple(applied.files)
         states = path_states(project=project, lock=lock, target=target)
+        judged = judged_structured(root=self.root, lock=lock, trees=trees, sources=release.structured)
         plan = make_plan(
             lock=lock,
             states=states,
             target=target,
             backups=restored_paths(project=project, lock=lock, states=states),
             unapplied=applied.unapplied,
+            structured={path: path_judged.outcome for path, path_judged in judged.items()},
         )
-        return UpdatePlan(tag=tag, lock=lock, target=target, plan=plan)
+        return UpdatePlan(
+            tag=tag,
+            lock=lock,
+            target=target,
+            plan=plan,
+            trees=trees,
+            judged=judged,
+            cache=cache,
+            framework_source=source,
+        )
 
     def check_order(self, *, tag: str, lock: Lock) -> None:
         """Refuse a `tag` that orders before the lock's release tag by `release_tag_key`, naming both; an equal tag is
@@ -632,7 +812,11 @@ class PlanCommand(UpdateCommand):
     """`plan --release TAG [--source SOURCE]` (§ Data flow ``plan``; AC-4.1 to AC-4.8)."""
 
     verb = "plan"
-    summary = "print each path an update of this project to a release replaces, adds, removes or leaves to the merge"
+    summary = (
+        "print each path an update of this project to a release replaces, adds, removes, merges or leaves to the "
+        "update run: its category (replace, add, remove, merge, changed since install, in that order), a TAB and the "
+        "path"
+    )
 
     def run(self) -> Outcome:
         self.emit_lines(lines=self.update_plan().lines())
@@ -646,10 +830,58 @@ class ApplyCommand(UpdateCommand):
     summary = "in a clean update worktree, write the plan's files and the lock of a release, and commit nothing"
 
     def run(self) -> Outcome:
+        """§ Data flow ``apply``: the plan, every merge and union computed (`merged_writes`), the `remove` paths
+        deleted and the writes made in their order, then a `conflict` line for each merged path left as it was; a
+        conflict is an outcome, not an error (issue #170 D6 "A conflict")."""
         update = self.update_plan()
-        writes = update.writes()
+        merges = self.merged_writes(update=update)
+        writes = update.writes(merged=(*merges.merged, *merges.structured), conflicts=merges.conflicts)
         apply_changes(root=self.root, deletes=update.paths(categories=(Category.REMOVE,)), writes=writes)
+        self.emit_lines(lines=[f"{WORD_CONFLICT}{LINE_SEPARATOR}{path}" for path in merges.conflicts])
         return Outcome.SUCCESS
+
+    def merged_writes(self, *, update: UpdatePlan) -> MergedWrites:
+        """Every result of the paths `update`'s plan names `merge`, computed before the first write (issue #170 D6
+        "Order"): a merged file's three-way merge (`merged_content`), its base read from the lock's release only when
+        the plan names a merged file `merge` (`merge_bases`), written with the target's executable flag, or a
+        conflict; and a judged structured file's `structured.union` of its copy, the lock's own entries and the
+        target's source (D4 "The union")."""
+        named = update.paths(categories=(Category.MERGE,))
+        files = [path for path in named if path not in update.judged]
+        merged: List[PendingWrite] = []
+        conflicts: List[str] = []
+        if files:
+            bases = merge_bases(update=update)
+            project_git = ProjectGit(root=self.root)
+            targets = {file.install_path: file for file in update.target}
+            for path in files:
+                data = merged_content(
+                    root=self.root,
+                    project_git=project_git,
+                    path=path,
+                    recorded=update.lock.digests[path],
+                    base=bases.get(path),
+                    target=targets[path],
+                )
+                if data is None:
+                    conflicts.append(path)
+                else:
+                    merged.append(PendingWrite(path=path, data=data, executable=targets[path].executable))
+        unions = [
+            PendingWrite(
+                path=path,
+                data=union(
+                    path=path,
+                    copy=update.judged[path].copy,
+                    own=update.lock.framework_entries.get(path, ()),
+                    target=update.judged[path].source,
+                ),
+                executable=False,
+            )
+            for path in named
+            if path in update.judged
+        ]
+        return MergedWrites(merged=tuple(merged), structured=tuple(unions), conflicts=tuple(sorted(conflicts)))
 
     def check_tree(self, *, project_git: ProjectGit, tag: str) -> None:
         """Refuse a branch D2 does not accept for `tag`, a detached HEAD among them, and then a working tree whose

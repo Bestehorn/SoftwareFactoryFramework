@@ -31,6 +31,15 @@ its ``structured`` member names D3's three targets, each with a source of ``CLAS
 no ``structured`` member. ``CLASSED_LATER_INSTALLED`` is what it installs for every part, and
 ``CLASSED_LATER_FILE_CLASSES`` the class of each install path it maps.
 
+The merge (issue #170, design D4, D6, D10): ``MERGING_RELEASE`` (``MERGING_TAG``) and its successor
+``MERGING_LATER_RELEASE`` (``MERGING_LATER_TAG``) give their rows the classed release's classes, so ``tool.py`` is
+``merged``, and have no ``structured`` member; ``tool.py`` holds ``MERGING_TOOL``, three lines apart, and the successor
+changes only its last line (``MERGING_TOOL_LATER``). ``MERGING_INSTALLED`` and ``MERGING_LATER_INSTALLED`` are what
+each installs for every part, and ``MERGING_FILE_CLASSES`` the class of each install path. The classed release's
+structured successor ``STRUCTURED_LATER_RELEASE`` (``STRUCTURED_LATER_TAG``) is the classed release with other bytes in
+its three structured sources (``STRUCTURED_LATER_STRUCTURED``): it keeps some of the classed release's framework
+entries, drops others and adds new ones.
+
 The project: ``make_project(tmp_path=..., trees=...)`` is a ``git init`` project whose ``origin`` is a path that does
 not exist. It holds a committed ``.gitignore`` of ``__pycache__/`` and one committed project file in each present tree,
 so a linked worktree of it has the tree too.
@@ -710,6 +719,137 @@ def classed_later_files() -> Dict[str, bytes]:
 #: `CLASSED_LATER_FILE_CLASSES`.
 CLASSED_LATER_RELEASE = Release(
     tag=CLASSED_LATER_TAG, files=MappingProxyType(classed_later_files()), executable=EXECUTABLE_SOURCES
+)
+
+# --- The merging releases (issue #170, design D6) -------------------------------------------------------------------
+#: After `CLASSED_LATER_TAG` and before `SIDE_TAG`, the older first: an update from the one to the other merges.
+MERGING_TAG = "v2000.01.03.3"
+MERGING_LATER_TAG = "v2000.01.03.4"
+#: The merged file `tool.py` as the merging release installs it: three lines a merge can change apart, each two lines
+#: from the next.
+MERGING_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the release words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the release words it'\n"
+)
+#: The merging release's successor changes the last of those lines only.
+MERGING_TOOL_LATER = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the release words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the later release words it'\n"
+)
+
+
+def merging_layout() -> Dict[str, Any]:
+    """A fresh copy of the merging releases' `layout.json` document: `fixture_layout()` with the rows of
+    `CLASSED_ROW_CLASSES` given their classes, so `tool.py` is `merged` (design D2), and no `structured` member, so an
+    update between them judges no structured path (design D4 "Paths judged")."""
+    return give_row_classes(layout=fixture_layout(), classes=CLASSED_ROW_CLASSES)
+
+
+def merging_files(*, tool: bytes) -> Dict[str, bytes]:
+    """A merging release's tree: the newer release's files under `merging_layout()`, with `tool` as `tool.py`."""
+    files = dict(NEWER_RELEASE.files)
+    files.update({LAYOUT_PATH: layout_bytes(layout=merging_layout()), TOOL_SOURCE: tool})
+    return files
+
+
+def merging_installed(*, tool: bytes) -> Dict[str, bytes]:
+    """What a merging release installs for the three trees and the `github` group, install path to installed content:
+    `INSTALLED[NEWER_TAG]`'s files, with `tool` at `tool.py`."""
+    files = installed_files(tag=NEWER_TAG, parts=(TREE_SHARED, GROUP_GITHUB, TREE_CLAUDE, TREE_KIRO))
+    files[TOOL_TARGET] = tool
+    return files
+
+
+#: The merging release and its successor: each installs `merging_installed`'s files, each with its class of
+#: `MERGING_FILE_CLASSES`; between them only the merged file changes, in its last line.
+MERGING_RELEASE = Release(
+    tag=MERGING_TAG, files=MappingProxyType(merging_files(tool=MERGING_TOOL)), executable=EXECUTABLE_SOURCES
+)
+MERGING_LATER_RELEASE = Release(
+    tag=MERGING_LATER_TAG, files=MappingProxyType(merging_files(tool=MERGING_TOOL_LATER)), executable=EXECUTABLE_SOURCES
+)
+MERGING_INSTALLED: Mapping[str, bytes] = MappingProxyType(merging_installed(tool=MERGING_TOOL))
+MERGING_LATER_INSTALLED: Mapping[str, bytes] = MappingProxyType(merging_installed(tool=MERGING_TOOL_LATER))
+#: The class of each install path the merging releases map: their rows are the classed release's, so their classes are.
+MERGING_FILE_CLASSES: Mapping[str, str] = CLASSED_FILE_CLASSES
+
+# --- The classed release's structured successor (issue #170, design D3, D4, D10) ------------------------------------
+#: After `MERGING_LATER_TAG` and before `SIDE_TAG`: an update of a project that installed the classed release may plan
+#: it, as it may plan `CLASSED_LATER_TAG`.
+STRUCTURED_LATER_TAG = "v2000.01.03.5"
+#: The structured successor's framework entries of each structured file, LF only: of the classed release's entries
+#: (`CLASSED_STRUCTURED`) it keeps the `Bash(git status:*)` rule, the `PreToolUse` dispatcher group, the `## Always`
+#: section and the `__pycache__/` line, drops the deny rule, the `## Fleet conventions ...` section and the `tmp/` line,
+#: and adds the `Bash(git diff:*)` rule, a `Stop` dispatcher group, a `## Delivery` section and a `reports/` line.
+STRUCTURED_LATER_SETTINGS = (
+    b"{\n"
+    b'  "permissions": {\n'
+    b'    "allow": [\n'
+    b'      "Bash(git status:*)",\n'
+    b'      "Bash(git diff:*)"\n'
+    b"    ]\n"
+    b"  },\n"
+    b'  "hooks": {\n'
+    b'    "PreToolUse": [\n'
+    b"      {\n"
+    b'        "matcher": "Bash",\n'
+    b'        "hooks": [\n'
+    b"          {\n"
+    b'            "type": "command",\n'
+    b'            "command": "python .claude/hooks/hooks.py"\n'
+    b"          }\n"
+    b"        ]\n"
+    b"      }\n"
+    b"    ],\n"
+    b'    "Stop": [\n'
+    b"      {\n"
+    b'        "hooks": [\n'
+    b"          {\n"
+    b'            "type": "command",\n'
+    b'            "command": "python .claude/hooks/hooks.py stop"\n'
+    b"          }\n"
+    b"        ]\n"
+    b"      }\n"
+    b"    ]\n"
+    b"  }\n"
+    b"}\n"
+)
+STRUCTURED_LATER_CLAUDE_MD = b"## Always\n- Run the affected tests.\n\n## Delivery\n- Push once.\n"
+STRUCTURED_LATER_GITIGNORE = b"__pycache__/\nreports/\n"
+#: Each structured target of the structured successor, in D3's order, with the classed release's source path and the
+#: successor's bytes of it.
+STRUCTURED_LATER_STRUCTURED: Mapping[str, Tuple[str, bytes]] = MappingProxyType(
+    {
+        SETTINGS_TARGET: (SETTINGS_ENTRIES_SOURCE, STRUCTURED_LATER_SETTINGS),
+        CLAUDE_MD_TARGET: (CLAUDE_MD_ENTRIES_SOURCE, STRUCTURED_LATER_CLAUDE_MD),
+        GITIGNORE: (GITIGNORE_ENTRIES_SOURCE, STRUCTURED_LATER_GITIGNORE),
+    }
+)
+
+
+def structured_later_files() -> Dict[str, bytes]:
+    """The structured successor's tree: the classed release's, its three structured sources holding the bytes of
+    `STRUCTURED_LATER_STRUCTURED`; its `layout.json` is the classed release's."""
+    files = classed_release_files()
+    files.update({source: content for source, content in STRUCTURED_LATER_STRUCTURED.values()})
+    return files
+
+
+#: The classed release's structured successor: it installs what the classed release installs (`INSTALLED[NEWER_TAG]`,
+#: each file with its class of `CLASSED_FILE_CLASSES`), and its `structured` member names D3's three targets, whose
+#: framework entries differ from the classed release's.
+STRUCTURED_LATER_RELEASE = Release(
+    tag=STRUCTURED_LATER_TAG, files=MappingProxyType(structured_later_files()), executable=EXECUTABLE_SOURCES
 )
 
 

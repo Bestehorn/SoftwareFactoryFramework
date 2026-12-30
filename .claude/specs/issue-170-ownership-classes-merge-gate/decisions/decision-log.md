@@ -274,3 +274,11 @@
 **Alternatives considered:** Moving the backup helpers into `Project` (a file outside wave 4's tasks; no behaviour differs).
 **Evidence:** `commands.py` `newest_backup`, `restored_paths`, `OwnCommand`; `planning.py` `rule_of`; `test_framework_installer_commands.py` `test_tolerant_without_matching_backup_is_managed`, `test_own_refusals`.
 **Artifacts touched:** none
+
+## DL-035 — 2026-12-30T08:40:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Wave 5's open choices are accepted as built: a merged path is a conflict when no base exists, when the base's digest is not the recorded one, when the project copy is gone, or when `merge-file` conflicts; the judged structured paths are those the target names or the lock records in `framework_entries`, minus `project`; conflict lines print sorted; the F.1 oracles are stricter than D15 (exact `.gitignore` lines and order, the exact set of changed paths), and `PlanCommand.summary` names `merge`.
+**Driver:** the reports of tasks 5.3, 5.5 and F.1, each naming a case D4, D6 or D15 leaves open or a summary text 5.3's category made false.
+**Alternatives considered:** none.
+**Evidence:** `commands.py` `ApplyCommand.merged_writes`, `UpdateCommand.update_plan`, `PlanCommand.summary`; `test/e2e_installer/e2e_ownership_classes.py` `test_apply_and_verify_by_class`; evidence/green/wave-5.txt "972 passed", "14 passed".
+**Artifacts touched:** none

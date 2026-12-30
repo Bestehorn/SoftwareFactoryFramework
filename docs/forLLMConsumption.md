@@ -46,15 +46,29 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   update run: it applies the release in its own session and hands a run it cannot finish to the operator with `fail`.
   Installed here since v2026.12.26 (the accessor, the check and the steps under `scripts/`): `config/framework.json`
   records `update.source_url`, this repository's own origin, and leaves `update.mode` at its default, `ask`.
-- `src/payload/scripts/framework_install.py` — the installer engine (issue #168), backed by the package
-  `framework_installer/`: `install [--plan-only]`, `plan --release <tag>`, `apply --release <tag>` (on a
-  `framework-update-*` branch with a clean tree), `verify [--offline]` and `status`. It reads a release only from a bare
-  cache in the git common directory, takes the file set from the release's own `framework_installer/layout.json`, and
-  records the installation in `config/framework-lock.json` plus `config/framework-lock.sha256` (never in
-  `config/toolchain.json`). Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
+- `src/payload/scripts/framework_install.py` — the installer engine (issues #168, #170), backed by the package
+  `framework_installer/`: `install [--plan-only]`, `plan --release <tag>` (categories `replace`, `add`, `remove`,
+  `merge`, `changed since install`), `apply --release <tag>` (on a `framework-update-*` branch with a clean tree),
+  `verify [--offline]`, `status`, and `own PATH --reason TEXT` (records PATH as `project` with the reason; only
+  `config/framework-lock.json` changes). It reads a release only from a bare cache in the git common directory, takes
+  the file set from the release's own `framework_installer/layout.json`, and records the installation in
+  `config/framework-lock.json` plus `config/framework-lock.sha256` (never in `config/toolchain.json`). The lock gives
+  each path an ownership class (`ownership.py`; a layout row's `class`, default `managed`): `managed` is `replace`,
+  `add` or `remove` by its recorded digest, an edited copy `changed since install`; an edited `merged` file is `merge`,
+  three-way merged by `apply` with `git merge-file`, a conflict left as it was and printed `conflict`; `tolerant` (the
+  Kiro agents) is replaced over a Kiro rewrite when its newest Kiro backup matches the recorded digest; `seeded` is
+  written only where no file is; `structured` (`.claude/settings.json`, `CLAUDE.md`, `.gitignore`: the layout's
+  `structured` member) gets the union of the project's entries and the release's, the framework's identities in the
+  lock's `framework_entries`; `project` is never written, deleted or named by `plan`. The lock also records the
+  project's overlays (`replace`, `front-matter`, `parameter`, `exclude`; added by editing the lock, as `lock.py`'s
+  docstring describes), applied in the lock's order to each release read; one that does not apply makes its path
+  `changed since install`. Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
   `verify --offline` as the `framework-verify` check of the `lint` group; the `installer-e2e` job of `ci.yml` runs
-  `test/e2e_installer/e2e_installer.py` on Ubuntu and Windows.
-  Design: `.claude/specs/issue-168-installer-engine/design.md`.
+  `test/e2e_installer/e2e_installer.py` and `e2e_ownership_classes.py` on Ubuntu and Windows. The shipped gate
+  `src/hooks/gate_framework_paths.py` (`framework-paths`, on `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and Kiro's
+  `fs_write`) refuses a write to a `managed` file of the target worktree's lock off a `framework-update-*` branch,
+  naming both routes (an overlay, or `own`); a worktree without a lock, this repository's among them, is unaffected.
+  Design: `.claude/specs/issue-168-installer-engine/design.md`, `.claude/specs/issue-170-ownership-classes-merge-gate/`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

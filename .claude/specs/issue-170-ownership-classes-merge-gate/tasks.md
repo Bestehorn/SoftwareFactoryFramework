@@ -248,7 +248,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   test/test_gitlab_graphql_contract.py
 ```
 
-- [ ] 5.1 TEST: `test_apply_merges_a_merged_file` (with the merged file whose recorded digest includes a `replace`
+- [x] 5.1 TEST: `test_apply_merges_a_merged_file` (with the merged file whose recorded digest includes a `replace`
   overlay); `test_apply_leaves_a_conflict`; `test_apply_conflict_when_base_is_not_recorded`;
   `test_apply_unions_structured_files`; `test_apply_leaves_a_customised_structured_file`;
   `test_apply_keeps_project_class_and_reason` gains the owned `CLAUDE.md`, also when the target's `structured` member
@@ -256,10 +256,10 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   releases with a merged row and a
   `structured` member over the three targets. — Files: src/payload/test/test_framework_installer_commands.py,
   src/payload/test/framework_installer_fixtures.py — Validates: AC-1.2, AC-3.2, AC-3.3, AC-4.1, AC-4.2, AC-4.3, UB-8
-- [ ] 5.2 TEST: `STEP_4_TABLE_ROWS` gains `merge`; the new rows `STEP_5_MERGE_WRITTEN` and `STEP_5_CONFLICT_MERGED`;
+- [x] 5.2 TEST: `STEP_4_TABLE_ROWS` gains `merge`; the new rows `STEP_5_MERGE_WRITTEN` and `STEP_5_CONFLICT_MERGED`;
   every other pinned phrase, `STEP_5_VERBATIM_DESCRIPTORS` among them, stays (D14). — Files:
   test/test_framework_install_texts.py — Validates: AC-3.5, UB-7
-- [ ] 5.3 IMPL: `commands.py`: `update_plan` passes the `structured_outcomes` of D4's judged paths to `make_plan`;
+- [x] 5.3 IMPL: `commands.py`: `update_plan` passes the `structured_outcomes` of D4's judged paths to `make_plan`;
   `ApplyCommand.merged_writes` reads the lock's release only when a merged path is named `merge`
   (`cache.ensure_release`, `read_target`, `overlaid`), takes a base whose digest is not the recorded one as a conflict,
   merges through `ProjectGit.merge_file`, and computes each structured union, all before the first write (D6);
@@ -268,19 +268,19 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   structured path's record kept) and the structured and conflict paths in `left_to_merge` (D10). — Files:
   src/payload/scripts/framework_installer/commands.py — Green: 5.1 — Validates: AC-1.2, AC-3.2, AC-3.3, AC-4.1, AC-4.2,
   AC-4.3, UB-8
-- [ ] 5.4 IMPL: `prompts/update.txt` `## Task` step 4's sentence names `merge`, and step 5 gains D14's text after "so
+- [x] 5.4 IMPL: `prompts/update.txt` `## Task` step 4's sentence names `merge`, and step 5 gains D14's text after "so
   none of those paths is copied by hand."; no added line opens with a digit and a full stop. — Files:
   prompts/update.txt — Green: 5.2 — Validates: AC-3.5, UB-7
-- [ ] 5.5 IMPL: the USAGE docstring names `own PATH --reason TEXT`, the `merge` category, `apply`'s `conflict` line,
+- [x] 5.5 IMPL: the USAGE docstring names `own PATH --reason TEXT`, the `merge` category, `apply`'s `conflict` line,
   and `own` under the refused status 22. — Files: src/payload/scripts/framework_install.py — Green: 3.3, 5.1 (the
   behaviour stated) — Validates: AC-3.1, AC-3.3, AC-5.3, AC-5.4
-- [ ] 5.6 IMPL: the map's installer entry names the classes, overlays recorded in the lock, `own`, the
+- [x] 5.6 IMPL: the map's installer entry names the classes, overlays recorded in the lock, `own`, the
   `framework-paths` gate, and `e2e_ownership_classes.py` in the `installer-e2e` job; the map stays under its cap. —
   Files: docs/forLLMConsumption.md — Green: 1.5, 3.3, 5.1 (the behaviour stated) — Validates: AC-5.3, AC-8.1
 
 ## Final
 
-- [ ] F.1 E2E: `test/e2e_installer/e2e_ownership_classes.py` (design D15: the framework, the project, steps 1 to 6 and
+- [x] F.1 E2E: `test/e2e_installer/e2e_ownership_classes.py` (design D15: the framework, the project, steps 1 to 6 and
   the oracles), collected by `test/e2e_installer/pytest.ini` beside the unchanged `e2e_installer.py`, loading that
   module and the fixtures by path; run by the `installer-e2e` job of `.github/workflows/ci.yml` on its Ubuntu and
   Windows runners, the workflow unchanged; locally `python scripts/run_tests.py --workers 1 test/e2e_installer -o

@@ -184,6 +184,8 @@ JSON in D7's "Recording" shape (``record_overlays``), and Kiro's backups as comm
 
 * ``test_apply_keeps_project_class_and_reason`` (AC-1.2, D9 "Project"): a ``files`` path recorded ``project`` that the
   target installs keeps its class and reason in the lock ``apply`` writes; the record of one the target drops is gone.
+  A structured ``CLAUDE.md`` recorded ``project`` keeps its class, its reason and its ``framework_entries`` record,
+  whether the target's ``structured`` member names it or not (task 5.1).
 * ``test_project_gates_and_hooks_config_survive`` (UB-2): a project's own gate and its ``hooks.config.json`` are byte
   for byte as they were after ``install``, ``plan`` and ``apply``.
 * ``test_apply_restores_a_kiro_rewrite`` (AC-6.1): a rewritten descriptor whose newest backup matches its recorded
@@ -194,6 +196,28 @@ JSON in D7's "Recording" shape (``record_overlays``), and Kiro's backups as comm
   the overlaid literal bytes and keeps the overlays; ``verify`` with the source then exits 0 and names no path.
 * ``test_overlay_that_does_not_apply_leaves_the_path`` (AC-7.3): each of D7's three overlays that do not apply makes
   its path ``changed since install``, left byte for byte; a present seeded file stays unnamed.
+
+Issue #170 task 5.1 (design D4, D6, D10): ``classed_update`` takes the installed and the target tag, the structured
+paths to record (``record_structured``) and the files whose recorded digest an earlier ``apply`` changed
+(``edit_entry``). The merge rows update from ``fx.MERGING_RELEASE`` to its successor, whose merged ``tool.py``
+differs in its last line; the union rows update from ``fx.CLASSED_RELEASE`` to its structured successor
+``fx.STRUCTURED_LATER_RELEASE`` or to ``fx.CLASSED_LATER_RELEASE``, whose layout names no structured file. Each file's
+bytes after ``apply`` are the module's literals, and ``apply`` prints ``conflict``, a TAB and the path for each conflict
+and nothing else:
+
+* ``test_apply_merges_a_merged_file`` (AC-3.2): the literal clean merge; and for a merged file whose recorded digest
+  includes a ``replace`` overlay, changed on both sides, both changes and the replacement.
+* ``test_apply_leaves_a_conflict`` (AC-3.3): the file byte for byte, its ``conflict`` line, the path in
+  ``left_to_merge``.
+* ``test_apply_conflict_when_base_is_not_recorded`` (AC-3.3, D6): the same, for an overlay recorded for a merged file
+  the project had already changed.
+* ``test_apply_unions_structured_files`` (AC-4.1 to AC-4.3): the literal union of each of D3's three files, the
+  target's identities in ``framework_entries``, an entry removed only when own and dropped; a structured path the
+  target no longer carries loses its own entries and leaves no record.
+* ``test_apply_leaves_a_customised_structured_file`` (AC-4.2): a tailored ``## Always`` section and settings that are
+  not JSON are ``changed since install``, byte for byte, in ``left_to_merge``, with the target's identities recorded.
+* ``test_merge_git_calls_are_isolated`` (UB-8): a merging ``apply`` starts ``git merge-file``, every git process
+  isolated, nothing committed, pushed or fetched from the project's remote.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
@@ -1705,10 +1729,11 @@ def apply_failures(
     after: Mapping[str, Optional[bytes]],
     plan: Mapping[str, Sequence[str]],
     target: Mapping[str, bytes],
+    lock_files: Sequence[str] = LOCK_FILES,
 ) -> List[str]:
     """Each way `after` departs from AC-5.1 for `plan`, what `plan` printed for `before`: a `replace` or `add` file
     without the target's bytes, a `remove` path still there, a `changed since install` path not as it was, and a
-    change to any path but those and the two lock files."""
+    change to any path but those and `lock_files`, the two lock files unless the caller judges their bytes itself."""
     old = files_only(snapshot=before)
     new = files_only(snapshot=after)
     failures = [
@@ -1723,7 +1748,7 @@ def apply_failures(
         if new.get(path) != old.get(path)
     )
     changed = sorted(path for path in {*old, *new} if old.get(path) != new.get(path))
-    expected = sorted({*plan[REPLACE], *plan[ADD], *plan[REMOVE], *LOCK_FILES})
+    expected = sorted({*plan[REPLACE], *plan[ADD], *plan[REMOVE], *lock_files})
     if changed != expected:
         failures.append(f"apply changed {changed}, not the planned paths and the lock files {expected}")
     return failures
@@ -2952,6 +2977,50 @@ class ClassedUpdate:
     worktree: Path
 
 
+#: No structured path recorded in the lock, and no recorded digest changed, before an update (`classed_update`).
+NO_RECORDS: Mapping[str, Any] = MappingProxyType({})
+
+
+def prepared_update(
+    *,
+    engine: Engine,
+    tmp_path: Path,
+    framework: Any,
+    name: str,
+    owned: Sequence[str],
+    edits: Sequence[Edit],
+    overlays: Sequence[Mapping[str, str]] = (),
+    recorded: Mapping[str, Sequence[Tuple[str, ...]]] = NO_RECORDS,
+    rerecorded: Mapping[str, bytes] = NO_RECORDS,
+    installed_tag: str = fx.CLASSED_TAG,
+    target_tag: str = fx.CLASSED_LATER_TAG,
+) -> Tuple[Any, Path]:
+    """A dual project `name` with the release `installed_tag` installed in process with the `github` group and
+    committed; each path of `recorded` recorded in its lock as a structured file with its identities
+    (`record_structured`), each of `owned` recorded `project`, `overlays` recorded (`record_overlays`), each file of
+    `rerecorded` and its recorded digest changed to its bytes (`edit_entry`: the state an earlier `apply` of the lock's
+    release leaves), and `edits` made, all committed; then a new worktree on `framework-update-<target_tag>`. The
+    project and the worktree's root."""
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name)
+    installed = engine.run(
+        root=project.root, arguments=install_arguments(tag=installed_tag, source=framework.url, groups=GITHUB_GROUP)
+    )
+    assert installed.status == EXIT_SUCCESS, f"install in {name}: {installed.described()}"
+    project.commit_all(message=INSTALL_COMMIT)
+    for path, identities in recorded.items():
+        record_structured(root=project.root, path=path, identities=identities)
+    for path in owned:
+        record_project(root=project.root, path=path, reason=OWN_REASON)
+    if overlays:
+        record_overlays(root=project.root, overlays=overlays)
+    for path, data in rerecorded.items():
+        edit_entry(root=project.root, path=path, data=data)
+    make_edits(root=project.root, edits=edits)
+    project.commit_all(message=EDIT_COMMIT)
+    branch = f"{BRANCH_PREFIX}{target_tag}"
+    return project, add_worktree(project=project, tmp_path=tmp_path, name=f"{name}-update", branch=branch)
+
+
 def classed_update(
     *,
     engine: Engine,
@@ -2961,27 +3030,29 @@ def classed_update(
     owned: Sequence[str],
     edits: Sequence[Edit],
     overlays: Sequence[Mapping[str, str]] = (),
+    recorded: Mapping[str, Sequence[Tuple[str, ...]]] = NO_RECORDS,
+    rerecorded: Mapping[str, bytes] = NO_RECORDS,
+    installed_tag: str = fx.CLASSED_TAG,
+    target_tag: str = fx.CLASSED_LATER_TAG,
 ) -> ClassedUpdate:
-    """A dual project `name` with the classed release installed in process with the `github` group and committed;
-    each of `owned` recorded `project` in its lock, `overlays` recorded in its lock (`record_overlays`) and `edits`
-    made, all committed; then `plan` and `apply` of the later classed release in a new worktree on
-    `framework-update-<its tag>`."""
-    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name)
-    installed = engine.run(
-        root=project.root, arguments=install_arguments(tag=fx.CLASSED_TAG, source=framework.url, groups=GITHUB_GROUP)
+    """`prepared_update`'s project, by default with the classed release installed; then `plan` and `apply` of the
+    release `target_tag`, by default the later classed release, in its new worktree on `framework-update-<tag>`."""
+    _, worktree = prepared_update(
+        engine=engine,
+        tmp_path=tmp_path,
+        framework=framework,
+        name=name,
+        owned=owned,
+        edits=edits,
+        overlays=overlays,
+        recorded=recorded,
+        rerecorded=rerecorded,
+        installed_tag=installed_tag,
+        target_tag=target_tag,
     )
-    assert installed.status == EXIT_SUCCESS, f"install in {name}: {installed.described()}"
-    project.commit_all(message=INSTALL_COMMIT)
-    for path in owned:
-        record_project(root=project.root, path=path, reason=OWN_REASON)
-    if overlays:
-        record_overlays(root=project.root, overlays=overlays)
-    make_edits(root=project.root, edits=edits)
-    project.commit_all(message=EDIT_COMMIT)
-    worktree = add_worktree(project=project, tmp_path=tmp_path, name=f"{name}-update", branch=CLASSED_UPDATE_BRANCH)
     before = fx.snapshot(root=worktree)
-    planned = engine.run(root=worktree, arguments=plan_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
-    applied = engine.run(root=worktree, arguments=apply_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
+    planned = engine.run(root=worktree, arguments=plan_arguments(tag=target_tag, source=framework.url))
+    applied = engine.run(root=worktree, arguments=apply_arguments(tag=target_tag, source=framework.url))
     return ClassedUpdate(
         planned=planned, applied=applied, before=before, after=fx.snapshot(root=worktree), worktree=worktree
     )
@@ -3100,6 +3171,46 @@ DROPPED_OWNED: Tuple[str, ...] = (fx.UTIL_TARGET,)
 KEPT_OWNED_EDITS: Tuple[Edit, ...] = (Edit(path=fx.GUIDE_TARGET, data=fx.GUIDE_NEWER_KIRO + LOCAL_EDIT),)
 #: What `plan` prints for that state: `LATER_PLAN` without the two project paths (AC-5.2).
 KEPT_OWNED_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType({REPLACE: (fx.HOOKS_TARGET, fx.TOOL_TARGET)})
+#: Design D3's structured install paths, in its order.
+STRUCTURED_PATHS: Tuple[str, ...] = (fx.SETTINGS_TARGET, fx.CLAUDE_MD_TARGET, fx.GITIGNORE)
+#: The structured path recorded `project` (issue #170 task 5.1): it keeps its class, its reason and its
+#: `framework_entries` record unchanged, whether the target's `structured` member names it or not (AC-1.2, D10).
+OWNED_STRUCTURED: Tuple[str, ...] = (fx.CLAUDE_MD_TARGET,)
+#: The project's own `CLAUDE.md`, which `apply` leaves as it is (AC-5.2).
+OWNED_CLAUDE_MD = b"# The project's own instructions\n\n## Always\n- The project words this section itself.\n"
+#: The framework entries of `fx.CLASSED_STRUCTURED` as design D4 identifies them, sorted (DL-032): the record the
+#: first `apply` of the classed release writes (D10), which a test writes into the lock with `record_structured`.
+CLASSED_IDENTITIES: Mapping[str, Tuple[Tuple[str, ...], ...]] = MappingProxyType(
+    {
+        fx.SETTINGS_TARGET: (
+            ("hooks", "PreToolUse"),
+            ("permissions", "allow", "Bash(git status:*)"),
+            ("permissions", "deny", "Bash(git push --force:*)"),
+        ),
+        fx.CLAUDE_MD_TARGET: (("## Always",), ("## Fleet conventions (all agents and the main session)",)),
+        fx.GITIGNORE: GITIGNORE_IDENTITIES,
+    }
+)
+#: The framework entries of `fx.STRUCTURED_LATER_STRUCTURED`, identified and sorted the same way: the record the lock
+#: `apply` of the structured successor writes for each structured path it judges (AC-4.3).
+STRUCTURED_LATER_IDENTITIES: Mapping[str, Tuple[Tuple[str, ...], ...]] = MappingProxyType(
+    {
+        fx.SETTINGS_TARGET: (
+            ("hooks", "PreToolUse"),
+            ("hooks", "Stop"),
+            ("permissions", "allow", "Bash(git diff:*)"),
+            ("permissions", "allow", "Bash(git status:*)"),
+        ),
+        fx.CLAUDE_MD_TARGET: (("## Always",), ("## Delivery",)),
+        fx.GITIGNORE: (("__pycache__/",), ("reports/",)),
+    }
+)
+#: The project's `.claude/settings.json` and `.gitignore` equal to the structured successor's entries, so the union
+#: of each is the copy and `plan` names neither (D4 "`merge` or nothing").
+UNNAMED_STRUCTURED_EDITS: Tuple[Edit, ...] = (
+    Edit(path=fx.SETTINGS_TARGET, data=fx.STRUCTURED_LATER_SETTINGS),
+    Edit(path=fx.GITIGNORE, data=fx.STRUCTURED_LATER_GITIGNORE),
+)
 
 # --- UB-2: a project's own gate and its hooks configuration ---------------------------------------------------------
 PROJECT_GATE_PATH = f"{fx.CLAUDE_HOOKS_TARGET}gate_local.py"
@@ -3327,27 +3438,36 @@ def later_lock_failures(
     left_to_merge: Sequence[str] = (),
     reasons: Optional[Mapping[str, str]] = None,
     overlays: Sequence[Mapping[str, str]] = (),
+    framework_entries: Optional[Mapping[str, Sequence[Tuple[str, ...]]]] = None,
+    tag: str = fx.CLASSED_LATER_TAG,
 ) -> List[str]:
-    """Each way the lock files in `after` are not those `apply` of the later classed release writes (design D10) for
-    the target's overlaid files `files`: one checksum line per file with the digest of its content, and the lock JSON,
-    in its bytes as D1 renders them, holding #168's members for `files`, the `github` group and `left_to_merge`, each
-    file's class of `classes`, `reasons` when given, and `overlays`, the replaced lock's list, when it is not empty."""
+    """Each way the lock files in `after` are not those `apply` of the release `tag`, by default the later classed
+    release, writes (design D10) for the target's overlaid files `files`: one checksum line per file with the digest
+    of its content, and the lock JSON, in its bytes as D1 renders them, holding #168's members for `files`, the
+    `github` group and `left_to_merge`, the class of `classes` for each file and each structured path of
+    `framework_entries`, `reasons` when given, `overlays`, the replaced lock's list, when it is not empty, and
+    `framework_entries` (path to identities, in the order the lock lists them) when given (issue #170 D1, D10)."""
+    entries = dict(framework_entries or {})
     failures: List[str] = []
     expected_checksums = checksum_file(digests=file_digests(files=files))
     if after.get(CHECKSUM_PATH) != expected_checksums:
         failures.append(f"{CHECKSUM_PATH} holds {after.get(CHECKSUM_PATH)!r}, not {expected_checksums!r}")
     expected: Dict[str, Any] = {
         FIELD_FORMAT: LOCK_FORMAT,
-        FIELD_RELEASE_TAG: fx.CLASSED_LATER_TAG,
+        FIELD_RELEASE_TAG: tag,
         FIELD_GROUPS: sorted(GITHUB_GROUP),
         FIELD_FILES: {path: fx.INSTALL_SOURCES[path] for path in files},
         FIELD_LEFT_TO_MERGE: sorted(left_to_merge),
-        FIELD_CLASSES: {path: classes[path] for path in files},
+        FIELD_CLASSES: {path: classes[path] for path in (*files, *entries)},
     }
     if reasons:
         expected[FIELD_REASONS] = dict(reasons)
     if overlays:
         expected[FIELD_OVERLAYS] = [dict(overlay) for overlay in overlays]
+    if entries:
+        expected[FIELD_FRAMEWORK_ENTRIES] = {
+            path: [list(identity) for identity in identities] for path, identities in entries.items()
+        }
     failures.extend(lock_json_failures(data=after.get(LOCK_PATH), expected=expected))
     return failures
 
@@ -3363,13 +3483,26 @@ def planned_outcomes(*, runs: Mapping[str, ClassedUpdate]) -> Dict[str, str]:
 def test_apply_keeps_project_class_and_reason(tmp_path: Path) -> None:
     """Issue #170 AC-1.2, D9 "Project", D10 `apply`: a `files` path the replaced lock records `project`, which the
     project edited and the target changes, keeps the class `project` and its reason in the lock `apply` writes, with
-    the target's digest; the record of a `project` path the target drops is not kept. `plan` names neither path,
-    `apply` exits 0 and leaves both files as they were."""
+    the target's digest; the record of a `project` path the target drops is not kept. A structured `CLAUDE.md` the
+    replaced lock records `project` keeps its class, its reason and its `framework_entries` record unchanged, both when
+    the target's `structured` member does not name it (the later classed release) and when it does (the structured
+    successor). `plan` names none of these paths, `apply` exits 0 and leaves each file as it was."""
     owned = (*KEPT_OWNED, *DROPPED_OWNED)
     installed = {path: path in fx.CLASSED_LATER_INSTALLED for path in owned}
     expected_installed = {**dict.fromkeys(KEPT_OWNED, True), **dict.fromkeys(DROPPED_OWNED, False)}
     assert installed == expected_installed, f"which owned paths the later release installs: {installed}"
-    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    named = {
+        "the later classed release": fx.FIELD_STRUCTURED in fx.classed_later_layout(),
+        "the structured successor": all(path in fx.STRUCTURED_LATER_STRUCTURED for path in OWNED_STRUCTURED),
+    }
+    assert named == {"the later classed release": False, "the structured successor": True}, (
+        f"which targets name the owned structured path in their structured member: {named}"
+    )
+    owned_entries = {path: CLASSED_IDENTITIES[path] for path in OWNED_STRUCTURED}
+    owned_claude_md = Edit(path=fx.CLAUDE_MD_TARGET, data=OWNED_CLAUDE_MD)
+    framework = fx.make_framework(
+        tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE, fx.STRUCTURED_LATER_RELEASE)
+    )
     with pytest.MonkeyPatch.context() as patch:
         engine = load_update_engine(patch=patch)
         run = classed_update(
@@ -3377,23 +3510,60 @@ def test_apply_keeps_project_class_and_reason(tmp_path: Path) -> None:
             tmp_path=tmp_path,
             framework=framework,
             name="kept-project",
-            owned=owned,
-            edits=KEPT_OWNED_EDITS,
+            owned=(*owned, *OWNED_STRUCTURED),
+            edits=(*KEPT_OWNED_EDITS, owned_claude_md),
+            recorded=owned_entries,
+        )
+        named_run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="kept-structured",
+            owned=OWNED_STRUCTURED,
+            edits=(owned_claude_md, *UNNAMED_STRUCTURED_EDITS),
+            recorded=owned_entries,
+            target_tag=fx.STRUCTURED_LATER_TAG,
         )
     expected = classed_plan_lines(plan=KEPT_OWNED_PLAN)
     assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
     assert run.planned.lines() == expected, f"plan does not print {expected} (AC-5.2): {run.planned.described()}"
     assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
-    kept = {path: run.after.get(path) for path in owned}
-    assert kept == {path: run.before.get(path) for path in owned}, "apply wrote or deleted a project file (AC-5.2)"
-    classes = {**fx.CLASSED_LATER_FILE_CLASSES, **dict.fromkeys(KEPT_OWNED, fx.CLASS_PROJECT)}
+    left = (*owned, *OWNED_STRUCTURED)
+    kept = {path: run.after.get(path) for path in left}
+    assert kept == {path: run.before.get(path) for path in left}, "apply wrote or deleted a project file (AC-5.2)"
+    kept_owned = (*KEPT_OWNED, *OWNED_STRUCTURED)
+    classes = {**fx.CLASSED_LATER_FILE_CLASSES, **dict.fromkeys(kept_owned, fx.CLASS_PROJECT)}
     failures = later_lock_failures(
         after=run.after,
         files=fx.CLASSED_LATER_INSTALLED,
         classes=classes,
-        reasons=dict.fromkeys(KEPT_OWNED, OWN_REASON),
+        reasons=dict.fromkeys(kept_owned, OWN_REASON),
+        framework_entries=owned_entries,
     )
     assert failures == [], f"the lock apply wrote does not keep the project class and reason (AC-1.2): {failures}"
+    assert named_run.planned.status == EXIT_SUCCESS, f"plan: {named_run.planned.described()}"
+    assert named_run.planned.lines() == [], f"plan names a path (AC-5.2, D4): {named_run.planned.described()}"
+    assert named_run.applied.status == EXIT_SUCCESS, f"apply: {named_run.applied.described()}"
+    held = {path: named_run.after.get(path) for path in STRUCTURED_PATHS}
+    assert held == {path: named_run.before.get(path) for path in STRUCTURED_PATHS}, f"apply wrote {held} (AC-5.2)"
+    judged = [path for path in STRUCTURED_PATHS if path not in OWNED_STRUCTURED]
+    named_classes = {
+        **fx.CLASSED_FILE_CLASSES,
+        **dict.fromkeys(judged, fx.CLASS_STRUCTURED),
+        **dict.fromkeys(OWNED_STRUCTURED, fx.CLASS_PROJECT),
+    }
+    named_failures = later_lock_failures(
+        after=named_run.after,
+        files=expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP),
+        classes=named_classes,
+        reasons=dict.fromkeys(OWNED_STRUCTURED, OWN_REASON),
+        framework_entries={**{path: STRUCTURED_LATER_IDENTITIES[path] for path in judged}, **owned_entries},
+        tag=fx.STRUCTURED_LATER_TAG,
+    )
+    assert named_failures == [], (
+        f"the lock apply wrote does not keep the owned structured path's records when the target names it (AC-1.2, "
+        f"D10): {named_failures}"
+    )
 
 
 # --- UB-2: a project's own gates and hooks configuration ------------------------------------------------------------
@@ -3674,3 +3844,641 @@ def test_overlay_that_does_not_apply_leaves_the_path(tmp_path: Path) -> None:
         )
     )
     assert failures == [], f"apply departs from the plan or its lock (AC-7.3, D10): {failures}"
+
+
+# ====================================================================================================================
+# Issue #170 task 5.1: the three-way merge and the structured union (design D4, D6, D10)
+# ====================================================================================================================
+
+# --- What `apply` prints and runs for a merge (design D6 "The call", "A conflict"; § Data flow `apply` step 5) ------
+CONFLICT = "conflict"
+MERGE_FILE_COMMAND = "merge-file"
+
+# --- The merged file (design D6 "Inputs"; the releases are `fx.MERGING_RELEASE` and its successor) ------------------
+MERGING_RELEASES: Tuple[Any, ...] = (fx.MERGING_RELEASE, fx.MERGING_LATER_RELEASE)
+#: `fx.MERGING_TOOL` as the project words its first line: the current copy of a clean merge.
+PROJECT_FIRST_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the project words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the release words it'\n"
+)
+#: The clean merge of that copy, its base `fx.MERGING_TOOL` and the successor's `fx.MERGING_TOOL_LATER`: the project's
+#: first line and the successor's last line (AC-3.2).
+MERGED_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the project words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the later release words it'\n"
+)
+#: `fx.MERGING_TOOL` as the project words its last line, which the successor changes too: a conflict (AC-3.3).
+PROJECT_LAST_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the release words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the project words it'\n"
+)
+#: A `replace` overlay of the merged file's middle line, which neither the project nor the successor changes.
+MIDDLE_TEXT = "MIDDLE = 'as the release words it'"
+MIDDLE_REPLACEMENT = "MIDDLE = 'as the overlay words it'"
+MIDDLE_OVERLAY = replace_overlay(path=fx.TOOL_TARGET, text=MIDDLE_TEXT, replacement=MIDDLE_REPLACEMENT)
+#: `fx.MERGING_TOOL` with that overlay: the lock release's installed content with the recorded overlay, the base of the
+#: merge (D6 "Inputs", AC-3.2).
+OVERLAID_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the release words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the overlay words it'\n"
+    b"\n"
+    b"LAST = 'as the release words it'\n"
+)
+#: The overlaid base as the project words its first line.
+OVERLAID_PROJECT_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the project words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the overlay words it'\n"
+    b"\n"
+    b"LAST = 'as the release words it'\n"
+)
+#: `fx.MERGING_TOOL_LATER` with the overlay: the target's installed content (D7 "Application").
+OVERLAID_TOOL_LATER = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the release words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the overlay words it'\n"
+    b"\n"
+    b"LAST = 'as the later release words it'\n"
+)
+#: The clean merge of those three: the project's first line, the overlay's middle line and the successor's last line.
+MERGED_OVERLAID_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the project words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the overlay words it'\n"
+    b"\n"
+    b"LAST = 'as the later release words it'\n"
+)
+#: What `plan` prints for a changed merged file the successor changes too, whatever the merge gives (D5 row "merged":
+#: `plan` decides `merge` from digests alone, D6 "A conflict").
+MERGING_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType({MERGE: (fx.TOOL_TARGET,)})
+
+# --- The structured union (design D4 "The union", AC-4.1, AC-4.3) ---------------------------------------------------
+#: The classed release, its later successor, whose layout has no `structured` member, and its structured successor.
+STRUCTURED_RELEASES: Tuple[Any, ...] = (fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE, fx.STRUCTURED_LATER_RELEASE)
+#: The project's `.claude/settings.json`: of the classed release's entries, the `Bash(git status:*)` rule, the deny
+#: rule and the `PreToolUse` dispatcher group as that release ships them, beside the project's own `Bash(npm test:*)`
+#: rule, its `permissions.defaultMode` and its `env`.
+COPY_SETTINGS = (
+    b"{\n"
+    b'  "permissions": {\n'
+    b'    "allow": [\n'
+    b'      "Bash(git status:*)",\n'
+    b'      "Bash(npm test:*)"\n'
+    b"    ],\n"
+    b'    "deny": [\n'
+    b'      "Bash(git push --force:*)"\n'
+    b"    ],\n"
+    b'    "defaultMode": "acceptEdits"\n'
+    b"  },\n"
+    b'  "hooks": {\n'
+    b'    "PreToolUse": [\n'
+    b"      {\n"
+    b'        "matcher": "Bash",\n'
+    b'        "hooks": [\n'
+    b"          {\n"
+    b'            "type": "command",\n'
+    b'            "command": "python .claude/hooks/hooks.py"\n'
+    b"          }\n"
+    b"        ]\n"
+    b"      }\n"
+    b"    ]\n"
+    b"  },\n"
+    b'  "env": {\n'
+    b'    "PROJECT_NAME": "fixture"\n'
+    b"  }\n"
+    b"}\n"
+)
+#: The project's `CLAUDE.md`: its preamble, the classed release's two sections as it ships them, and between them the
+#: project's own section.
+COPY_CLAUDE_MD = (
+    b"# The project\n"
+    b"\n"
+    b"A preamble the project wrote.\n"
+    b"\n"
+    b"## Always\n"
+    b"- Run the affected tests.\n"
+    b"\n"
+    b"## This project\n"
+    b"- The project's own section.\n"
+    b"\n"
+    b"## Fleet conventions (all agents and the main session)\n"
+    b"- Work until the work is finished.\n"
+)
+#: The project's `.gitignore`: a comment, the classed release's two lines and the project's own `local/`.
+COPY_GITIGNORE = b"# Python\n__pycache__/\ntmp/\nlocal/\n"
+#: The project's edits that write those three copies.
+COPY_EDITS: Tuple[Edit, ...] = (
+    Edit(path=fx.SETTINGS_TARGET, data=COPY_SETTINGS),
+    Edit(path=fx.CLAUDE_MD_TARGET, data=COPY_CLAUDE_MD),
+    Edit(path=fx.GITIGNORE, data=COPY_GITIGNORE),
+)
+#: The union of each copy, the classed release's identities (`CLASSED_IDENTITIES`, the lock's own entries) and the
+#: structured successor's entries (D4 "The union"): every own entry the successor drops is gone (the deny rule, the
+#: `## Fleet conventions ...` section, `tmp/`), every project entry and project text is kept in its place, every own
+#: entry the successor carries stays, and each of the successor's entries the copy lacks is appended in the
+#: successor's order (`Bash(git diff:*)` at the end of `allow`, `Stop` a new event at the end of `hooks`; `## Delivery`
+#: after the copy's last section, which ends in a blank line; `reports/` after one blank line). Settings are
+#: `json.dumps(indent=2, ensure_ascii=False)` and LF, keys in their order; the text files keep the copy's bytes.
+UNION_SETTINGS = (
+    b"{\n"
+    b'  "permissions": {\n'
+    b'    "allow": [\n'
+    b'      "Bash(git status:*)",\n'
+    b'      "Bash(npm test:*)",\n'
+    b'      "Bash(git diff:*)"\n'
+    b"    ],\n"
+    b'    "deny": [],\n'
+    b'    "defaultMode": "acceptEdits"\n'
+    b"  },\n"
+    b'  "hooks": {\n'
+    b'    "PreToolUse": [\n'
+    b"      {\n"
+    b'        "matcher": "Bash",\n'
+    b'        "hooks": [\n'
+    b"          {\n"
+    b'            "type": "command",\n'
+    b'            "command": "python .claude/hooks/hooks.py"\n'
+    b"          }\n"
+    b"        ]\n"
+    b"      }\n"
+    b"    ],\n"
+    b'    "Stop": [\n'
+    b"      {\n"
+    b'        "hooks": [\n'
+    b"          {\n"
+    b'            "type": "command",\n'
+    b'            "command": "python .claude/hooks/hooks.py stop"\n'
+    b"          }\n"
+    b"        ]\n"
+    b"      }\n"
+    b"    ]\n"
+    b"  },\n"
+    b'  "env": {\n'
+    b'    "PROJECT_NAME": "fixture"\n'
+    b"  }\n"
+    b"}\n"
+)
+UNION_CLAUDE_MD = (
+    b"# The project\n"
+    b"\n"
+    b"A preamble the project wrote.\n"
+    b"\n"
+    b"## Always\n"
+    b"- Run the affected tests.\n"
+    b"\n"
+    b"## This project\n"
+    b"- The project's own section.\n"
+    b"\n"
+    b"## Delivery\n"
+    b"- Push once.\n"
+)
+UNION_GITIGNORE = b"# Python\n__pycache__/\nlocal/\n\nreports/\n"
+UNION_FILES: Mapping[str, bytes] = MappingProxyType(
+    {fx.SETTINGS_TARGET: UNION_SETTINGS, fx.CLAUDE_MD_TARGET: UNION_CLAUDE_MD, fx.GITIGNORE: UNION_GITIGNORE}
+)
+#: The union of each copy and the same own entries with no target entries, as for the later classed release, whose
+#: layout names no structured file (D4 "Paths judged": a path only the lock records): every own entry is gone, and
+#: every project entry and project text is kept in its place.
+DROPPED_SETTINGS = (
+    b"{\n"
+    b'  "permissions": {\n'
+    b'    "allow": [\n'
+    b'      "Bash(npm test:*)"\n'
+    b"    ],\n"
+    b'    "deny": [],\n'
+    b'    "defaultMode": "acceptEdits"\n'
+    b"  },\n"
+    b'  "hooks": {\n'
+    b'    "PreToolUse": []\n'
+    b"  },\n"
+    b'  "env": {\n'
+    b'    "PROJECT_NAME": "fixture"\n'
+    b"  }\n"
+    b"}\n"
+)
+DROPPED_CLAUDE_MD = (
+    b"# The project\n\nA preamble the project wrote.\n\n## This project\n- The project's own section.\n\n"
+)
+DROPPED_GITIGNORE = b"# Python\nlocal/\n"
+DROPPED_FILES: Mapping[str, bytes] = MappingProxyType(
+    {fx.SETTINGS_TARGET: DROPPED_SETTINGS, fx.CLAUDE_MD_TARGET: DROPPED_CLAUDE_MD, fx.GITIGNORE: DROPPED_GITIGNORE}
+)
+
+# --- A customised structured file (design D4 "A customised framework entry", AC-4.2) --------------------------------
+#: A `CLAUDE.md` whose `## Always` section the project tailored: it holds the identity of the structured successor's
+#: `## Always` section otherwise than as that entry.
+TAILORED_CLAUDE_MD = b"# The project\n\n## Always\n- Run the affected tests.\n- Run the project's own checks too.\n"
+#: A `.claude/settings.json` its format cannot parse.
+UNPARSABLE_SETTINGS = b'{"permissions": {\n'
+#: The two customised copies, and a `.gitignore` equal to the successor's entries, which `plan` leaves unnamed.
+CUSTOMISED_EDITS: Tuple[Edit, ...] = (
+    Edit(path=fx.SETTINGS_TARGET, data=UNPARSABLE_SETTINGS),
+    Edit(path=fx.CLAUDE_MD_TARGET, data=TAILORED_CLAUDE_MD),
+    Edit(path=fx.GITIGNORE, data=fx.STRUCTURED_LATER_GITIGNORE),
+)
+CUSTOMISED_PATHS: Tuple[str, ...] = (fx.SETTINGS_TARGET, fx.CLAUDE_MD_TARGET)
+
+
+# --- Judging a merge and a union ------------------------------------------------------------------------------------
+
+
+def conflict_lines(*, paths: Sequence[str]) -> List[str]:
+    """What `apply` prints for the conflict paths `paths`: `conflict`, a TAB and the path, one line each, sorted
+    (design D6 "A conflict")."""
+    return [f"{CONFLICT}{PLAN_SEPARATOR}{path}" for path in sorted(paths)]
+
+
+def verb_failures(*, run: ClassedUpdate, plan: Mapping[str, Sequence[str]], conflicts: Sequence[str] = ()) -> List[str]:
+    """Each way `run`'s verbs depart from their literal outcome: `plan` exits 0 and prints `plan` in D5's print order;
+    `apply` exits 0, a conflict being an outcome and not an error, and prints the line of each of `conflicts` and
+    nothing else (design D6 "A conflict", § Data flow `apply` step 5)."""
+    failures: List[str] = []
+    expected = classed_plan_lines(plan=plan)
+    if run.planned.status != EXIT_SUCCESS or run.planned.lines() != expected:
+        failures.append(f"plan does not print {expected}: {run.planned.described()}")
+    printed = conflict_lines(paths=conflicts)
+    if run.applied.status != EXIT_SUCCESS or run.applied.lines() != printed:
+        failures.append(f"apply does not exit {EXIT_SUCCESS} printing {printed}: {run.applied.described()}")
+    return failures
+
+
+def merge_apply_failures(
+    *, run: ClassedUpdate, target: Mapping[str, bytes], merged: Mapping[str, bytes], conflicts: Sequence[str] = ()
+) -> List[str]:
+    """Each way `run`'s `apply` departs from the plan it printed (§ Data flow `apply` step 4; D4, D6): the `merge`
+    paths are those of `merged` and `conflicts`; each path of `merged` holds its bytes (AC-3.2, AC-4.1); each of
+    `conflicts` is byte for byte as it was (AC-3.3); and every other path but the lock files is as `apply_failures`
+    judges it for the target's files `target`, so nothing else changed. The lock files are left to the row's lock
+    check, which judges their bytes: a checksum file keeps one line per `files` key and none for a structured file
+    (design D1 "The checksum file is unchanged"), so a target whose files are those installed leaves it as it was."""
+    plan = printed_plan(outcome=run.planned)
+    named = sorted(plan.get(MERGE, ()))
+    expected = sorted({*merged, *conflicts})
+    failures = [] if named == expected else [f"plan names {named} {MERGE}, not {expected}"]
+    failures.extend(
+        f"the {MERGE} path {path} holds {run.after.get(path)!r}, not {data!r}"
+        for path, data in merged.items()
+        if run.after.get(path) != data
+    )
+    failures.extend(
+        f"the conflict path {path} went from {run.before.get(path)!r} to {run.after.get(path)!r}"
+        for path in conflicts
+        if run.after.get(path) != run.before.get(path)
+    )
+    rest = {category: paths for category, paths in plan.items() if category != MERGE}
+    masked = {*expected, *LOCK_FILES}
+    before = {path: data for path, data in run.before.items() if path not in masked}
+    after = {path: data for path, data in run.after.items() if path not in masked}
+    failures.extend(apply_failures(before=before, after=after, plan=rest, target=target, lock_files=()))
+    return failures
+
+
+def merging_update(
+    *,
+    engine: Engine,
+    tmp_path: Path,
+    framework: Any,
+    name: str,
+    edits: Sequence[Edit],
+    overlays: Sequence[Mapping[str, str]] = (),
+    rerecorded: Mapping[str, bytes] = NO_RECORDS,
+) -> ClassedUpdate:
+    """`classed_update` from the merging release to its successor, no path recorded `project`."""
+    return classed_update(
+        engine=engine,
+        tmp_path=tmp_path,
+        framework=framework,
+        name=name,
+        owned=(),
+        edits=edits,
+        overlays=overlays,
+        rerecorded=rerecorded,
+        installed_tag=fx.MERGING_TAG,
+        target_tag=fx.MERGING_LATER_TAG,
+    )
+
+
+def overlaid_merging_files() -> Dict[str, bytes]:
+    """The merging successor's installed content with `MIDDLE_OVERLAY`: its overlaid `tool.py` (D7 "Application")."""
+    files = dict(fx.MERGING_LATER_INSTALLED)
+    files[fx.TOOL_TARGET] = OVERLAID_TOOL_LATER
+    return files
+
+
+def merging_lock_failures(
+    *,
+    run: ClassedUpdate,
+    files: Mapping[str, bytes],
+    left_to_merge: Sequence[str] = (),
+    overlays: Sequence[Mapping[str, str]] = (),
+) -> List[str]:
+    """`later_lock_failures` of the lock `run`'s `apply` of the merging successor wrote, for its overlaid files
+    `files`, each with its class of `fx.MERGING_FILE_CLASSES` (design D10)."""
+    return later_lock_failures(
+        after=run.after,
+        files=files,
+        classes=fx.MERGING_FILE_CLASSES,
+        left_to_merge=left_to_merge,
+        overlays=overlays,
+        tag=fx.MERGING_LATER_TAG,
+    )
+
+
+def merging_fixture_failures() -> List[str]:
+    """Each way the fixture departs from what the merge rows assume: `tool.py` `merged`, installed as
+    `fx.MERGING_TOOL` and then as `fx.MERGING_TOOL_LATER`, and `MIDDLE_TEXT` in both, so `MIDDLE_OVERLAY` applies to
+    both (D7 "Application")."""
+    failures: List[str] = []
+    if fx.MERGING_FILE_CLASSES.get(fx.TOOL_TARGET) != fx.CLASS_MERGED:
+        failures.append(f"{fx.TOOL_TARGET} is {fx.MERGING_FILE_CLASSES.get(fx.TOOL_TARGET)!r}, not merged")
+    installed = (fx.MERGING_INSTALLED.get(fx.TOOL_TARGET), fx.MERGING_LATER_INSTALLED.get(fx.TOOL_TARGET))
+    if installed != (fx.MERGING_TOOL, fx.MERGING_TOOL_LATER):
+        failures.append(f"the merging releases install {installed} at {fx.TOOL_TARGET}")
+    middle = MIDDLE_TEXT.encode(encoding=TEXT_ENCODING)
+    if middle not in fx.MERGING_TOOL or middle not in fx.MERGING_TOOL_LATER:
+        failures.append(f"{MIDDLE_TEXT!r} is not in both releases' {fx.TOOL_TARGET}")
+    return failures
+
+
+def structured_lock_failures(
+    *,
+    run: ClassedUpdate,
+    left_to_merge: Sequence[str] = (),
+) -> List[str]:
+    """`later_lock_failures` of the lock `run`'s `apply` of the structured successor wrote (design D10): its files,
+    the classed release's, each with its class of `fx.CLASSED_FILE_CLASSES`; each of D3's three paths `structured`,
+    with the successor's identities as its `framework_entries` record (AC-4.3); and `left_to_merge`."""
+    return later_lock_failures(
+        after=run.after,
+        files=expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP),
+        classes={**fx.CLASSED_FILE_CLASSES, **dict.fromkeys(STRUCTURED_PATHS, fx.CLASS_STRUCTURED)},
+        left_to_merge=left_to_merge,
+        framework_entries=STRUCTURED_LATER_IDENTITIES,
+        tag=fx.STRUCTURED_LATER_TAG,
+    )
+
+
+# --- AC-3.2, D6: apply merges a merged file -------------------------------------------------------------------------
+
+
+def test_apply_merges_a_merged_file(tmp_path: Path) -> None:
+    """Issue #170 AC-3.2, D6, D10: a merged file the project changed in its first line, which the target changes in
+    its last, is `merge`; `apply` writes the literal three-way merge of the project copy, the lock release's installed
+    content and the target's, prints nothing, and writes a lock of the target's digests that leaves nothing to the
+    merge. A merged file whose recorded digest includes a `replace` overlay (the state an earlier `apply` with that
+    overlay leaves), changed on both sides, holds both changes and the replacement, and the lock keeps the overlay."""
+    assert merging_fixture_failures() == [], merging_fixture_failures()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=MERGING_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        runs = {
+            "merged": merging_update(
+                engine=engine,
+                tmp_path=tmp_path,
+                framework=framework,
+                name="merged",
+                edits=(Edit(path=fx.TOOL_TARGET, data=PROJECT_FIRST_TOOL),),
+            ),
+            "merged-overlay": merging_update(
+                engine=engine,
+                tmp_path=tmp_path,
+                framework=framework,
+                name="merged-overlay",
+                edits=(Edit(path=fx.TOOL_TARGET, data=OVERLAID_PROJECT_TOOL),),
+                overlays=(MIDDLE_OVERLAY,),
+                rerecorded={fx.TOOL_TARGET: OVERLAID_TOOL},
+            ),
+        }
+    targets = {"merged": dict(fx.MERGING_LATER_INSTALLED), "merged-overlay": overlaid_merging_files()}
+    merged = {"merged": MERGED_TOOL, "merged-overlay": MERGED_OVERLAID_TOOL}
+    overlays: Dict[str, Tuple[Mapping[str, str], ...]] = {"merged": (), "merged-overlay": (MIDDLE_OVERLAY,)}
+    failures = {
+        name: [
+            *verb_failures(run=run, plan=MERGING_PLAN),
+            *merge_apply_failures(run=run, target=targets[name], merged={fx.TOOL_TARGET: merged[name]}),
+            *merging_lock_failures(run=run, files=targets[name], overlays=overlays[name]),
+        ]
+        for name, run in runs.items()
+    }
+    assert failures == dict.fromkeys(runs, []), f"apply does not merge the merged file (AC-3.2, D6): {failures}"
+
+
+# --- AC-3.3, D6: a conflict is left as it was -----------------------------------------------------------------------
+
+
+def test_apply_leaves_a_conflict(tmp_path: Path) -> None:
+    """Issue #170 AC-3.3, D6 "A conflict", D10: a merged file the project changed in the line the target changes too
+    is `merge`; its three-way merge has a conflict, so `apply` exits 0, leaves the file byte for byte as it was, prints
+    `conflict`, a TAB and the path and nothing else, and writes a lock of the target's digests that lists the path in
+    `left_to_merge`."""
+    assert merging_fixture_failures() == [], merging_fixture_failures()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=MERGING_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = merging_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="conflict",
+            edits=(Edit(path=fx.TOOL_TARGET, data=PROJECT_LAST_TOOL),),
+        )
+    assert run.before.get(fx.TOOL_TARGET) == PROJECT_LAST_TOOL, f"the update worktree's {fx.TOOL_TARGET} is not edited"
+    conflicts = (fx.TOOL_TARGET,)
+    failures = [
+        *verb_failures(run=run, plan=MERGING_PLAN, conflicts=conflicts),
+        *merge_apply_failures(run=run, target=fx.MERGING_LATER_INSTALLED, merged={}, conflicts=conflicts),
+        *merging_lock_failures(run=run, files=fx.MERGING_LATER_INSTALLED, left_to_merge=conflicts),
+    ]
+    assert failures == [], f"apply does not leave the conflict to the merge (AC-3.3, D6): {failures}"
+
+
+def test_apply_conflict_when_base_is_not_recorded(tmp_path: Path) -> None:
+    """Issue #170 AC-3.3, D6 "A base that is not the recorded one is a conflict": a `replace` overlay recorded for a
+    merged file the project had already changed, so its recorded digest is the release's content without the overlay;
+    the overlay applies to the target, so `plan` names the file `merge`, but the overlaid base's digest is not the
+    recorded one. `apply` exits 0, leaves the file byte for byte, prints its `conflict` line and nothing else, and
+    writes a lock of the target's overlaid digests that lists the path in `left_to_merge` and keeps the overlay."""
+    assert merging_fixture_failures() == [], merging_fixture_failures()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=MERGING_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = merging_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="unrecorded-base",
+            edits=(Edit(path=fx.TOOL_TARGET, data=PROJECT_FIRST_TOOL),),
+            overlays=(MIDDLE_OVERLAY,),
+        )
+    recorded = CHECKSUM_LINE.format(digest=sha256_hex(data=fx.MERGING_TOOL), path=fx.TOOL_TARGET)
+    checksums = run.before.get(CHECKSUM_PATH) or b""
+    assert recorded.encode(encoding=TEXT_ENCODING) in checksums, (
+        f"the recorded digest of {fx.TOOL_TARGET} is not the release's without the overlay: {checksums!r}"
+    )
+    conflicts = (fx.TOOL_TARGET,)
+    target = overlaid_merging_files()
+    failures = [
+        *verb_failures(run=run, plan=MERGING_PLAN, conflicts=conflicts),
+        *merge_apply_failures(run=run, target=target, merged={}, conflicts=conflicts),
+        *merging_lock_failures(run=run, files=target, left_to_merge=conflicts, overlays=(MIDDLE_OVERLAY,)),
+    ]
+    assert failures == [], f"apply merges over a base that is not the recorded one (AC-3.3, D6): {failures}"
+
+
+# --- AC-4.1, AC-4.2, AC-4.3, D4, D10: apply unions the structured files ---------------------------------------------
+
+
+def test_apply_unions_structured_files(tmp_path: Path) -> None:
+    """Issue #170 AC-4.1, AC-4.2, AC-4.3, D4 "The union", "Paths judged", D10: with the lock recording the classed
+    release's entries of D3's three files as the framework's own, `plan` names each changed copy `merge` and `apply`
+    writes the literal union of each, prints nothing and records each `structured` with the structured successor's
+    identities in `framework_entries`; an entry is removed only when the lock records it as own and the target drops
+    it, and every project entry and project text stays in its place. Updated to the later classed release, whose
+    layout names no structured file, each copy loses every own entry, and the lock keeps no record of the three."""
+    unnamed = fx.FIELD_STRUCTURED not in fx.classed_later_layout()
+    assert unnamed, "the later classed release's layout names structured files"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=STRUCTURED_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        runs = {
+            target_tag: classed_update(
+                engine=engine,
+                tmp_path=tmp_path,
+                framework=framework,
+                name=name,
+                owned=(),
+                edits=COPY_EDITS,
+                recorded=CLASSED_IDENTITIES,
+                target_tag=target_tag,
+            )
+            for name, target_tag in (("unions", fx.STRUCTURED_LATER_TAG), ("dropped", fx.CLASSED_LATER_TAG))
+        }
+    union = runs[fx.STRUCTURED_LATER_TAG]
+    dropped = runs[fx.CLASSED_LATER_TAG]
+    failures = {
+        "unions": [
+            *verb_failures(run=union, plan={MERGE: STRUCTURED_PATHS}),
+            *merge_apply_failures(
+                run=union, target=expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP), merged=UNION_FILES
+            ),
+            *structured_lock_failures(run=union),
+        ],
+        "dropped": [
+            *verb_failures(run=dropped, plan=plan_with(plan=LATER_PLAN, category=MERGE, paths=STRUCTURED_PATHS)),
+            *merge_apply_failures(run=dropped, target=fx.CLASSED_LATER_INSTALLED, merged=DROPPED_FILES),
+            *later_lock_failures(
+                after=dropped.after, files=fx.CLASSED_LATER_INSTALLED, classes=fx.CLASSED_LATER_FILE_CLASSES
+            ),
+        ],
+    }
+    assert failures == dict.fromkeys(failures, []), f"apply does not union the structured files (AC-4.1): {failures}"
+
+
+# --- AC-4.2, D4: apply leaves a customised structured file ----------------------------------------------------------
+
+
+def test_apply_leaves_a_customised_structured_file(tmp_path: Path) -> None:
+    """Issue #170 AC-4.2, D4 "A customised framework entry", D10: a `CLAUDE.md` whose `## Always` section the project
+    tailored and a `.claude/settings.json` that is not JSON are each `changed since install`; `apply` exits 0, prints
+    nothing, leaves both byte for byte, and writes a lock that lists both in `left_to_merge`, with each of D3's three
+    paths `structured` and the target's identities in `framework_entries` (AC-4.3)."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.STRUCTURED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="customised",
+            owned=(),
+            edits=CUSTOMISED_EDITS,
+            target_tag=fx.STRUCTURED_LATER_TAG,
+        )
+    kept = {path: run.after.get(path) for path in STRUCTURED_PATHS}
+    assert kept == {path: run.before.get(path) for path in STRUCTURED_PATHS}, f"apply wrote {kept} (AC-4.2)"
+    failures = [
+        *verb_failures(run=run, plan={CHANGED_SINCE_INSTALL: CUSTOMISED_PATHS}),
+        *merge_apply_failures(
+            run=run, target=expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP), merged={}
+        ),
+        *structured_lock_failures(run=run, left_to_merge=CUSTOMISED_PATHS),
+    ]
+    assert failures == [], f"apply does not leave the customised structured files to the merge (AC-4.2): {failures}"
+
+
+# --- UB-8: the merge's git calls are isolated -----------------------------------------------------------------------
+
+
+def test_merge_git_calls_are_isolated(tmp_path: Path) -> None:
+    """Issue #170 UB-8, D6 "The call": an `apply` that merges a merged file starts `git merge-file`, and every git
+    process it starts is an isolated call (§ Git calls' prefix, the child mapping of `listing_env()`, the root as its
+    directory, no shell, standard input closed but for `cat-file --batch`); none commits, pushes or reaches a remote,
+    none names the project's `origin`, nothing under `credentials/` is opened, and HEAD, every ref and the index stay
+    as they were."""
+    assert merging_fixture_failures() == [], merging_fixture_failures()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=MERGING_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        project, worktree = prepared_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="merge-isolated",
+            owned=(),
+            edits=(Edit(path=fx.TOOL_TARGET, data=PROJECT_FIRST_TOOL),),
+            installed_tag=fx.MERGING_TAG,
+            target_tag=fx.MERGING_LATER_TAG,
+        )
+        ignore_credentials(project=project)
+        fx.write_bytes(path=worktree / CREDENTIALS_FILE, data=FAKE_TOKEN)
+        unclean = project.git(args=ENGINE_STATUS, cwd=worktree)
+        before = repository_state(project=project, worktree=worktree)
+        for variable in ASKPASS_VARIABLES:
+            patch.setenv(name=variable, value=ASKPASS_PROGRAM)
+        patch.setenv(name=TERMINAL_PROMPT_VARIABLE, value=TERMINAL_PROMPT_ON)
+        expected_env = check.listing_env()
+        patch.chdir(path=worktree)
+        with fx.recording_opens() as opened, fx.recording_processes() as record:
+            outcome = engine.run(
+                root=worktree, arguments=apply_arguments(tag=fx.MERGING_LATER_TAG, source=framework.url)
+            )
+        processes = [call.argv for call in record.git_processes()]
+        merges = [call.argv for call in record.git_commands(command=MERGE_FILE_COMMAND)]
+        isolation = fx.isolation_failures(record=record, root=worktree, env=expected_env)
+        remote = [call.argv for call in record.git_processes() if call.git and call.git.command in REMOTE_COMMANDS]
+        origins = origin_uses(record=record, origin=project.origin)
+        credentials = opened.with_part(name=CREDENTIALS_DIR)
+    after = repository_state(project=project, worktree=worktree)
+    assert unclean == "", f"the update worktree is not clean before apply: {unclean!r}"
+    assert outcome.status == EXIT_SUCCESS, f"apply: {outcome.described()}"
+    assert merges, f"apply started no git {MERGE_FILE_COMMAND} for the merged file (D6, UB-8): {processes}"
+    assert isolation == [], f"git calls of a merging apply that are not isolated (UB-8): {isolation}"
+    assert remote == [], f"a merging apply committed, pushed or reached a remote (UB-8): {remote}"
+    assert origins == [], f"git calls of a merging apply that name the project's remote (UB-8): {origins}"
+    assert credentials == [], f"a merging apply opened paths under credentials/ (UB-8): {credentials}"
+    assert after == before, f"a merging apply changed the repository (UB-8): before {before}, after {after}"
