@@ -1,0 +1,25 @@
+# Decision Log
+
+## DL-001 — 2026-12-30T14:57:56Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M, as filed. The artefacts are requirements, design and tasks, the full panel reviews them, and the cap is 4 design iterations.
+**Driver:** The ask spans several components (hooklib's release predicate and paths, four Stop gates, the supervisor, the register gate, the dispatcher and the run-identity contract), and how ownership is proven is a design choice. It adds no subsystem, so it is not L.
+**Alternatives considered:** S — refused, because the ask names a design choice and a new interface (host paths and a run-id function).
+**Evidence:** issue #104 body, "Tier:" line and "Ask"; `.claude/rules/proportionality.md` tier table.
+**Artifacts touched:** prompt.md, qa_log.md, prompts.md
+
+## DL-002 — 2026-12-30T15:06:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Keep the full H1 scope (work item 1, "Apply X1's verdicts"). §6.1 is proven, so H1 does not shrink to the vocabulary and the ownership contract. The record's file, fields and staleness bound, the host root name and fleet-mode detection are design choices this spec settles, not questions for the operator.
+**Driver:** #99's §6.1 `turn-continues` was proven (CI run 52563430475), and #99's DL-017 says "H1 #104 … keep their bodies". The design report names the record and the heartbeat but leaves their shape open. Each choice is reversible and internal to the hook runtime.
+**Alternatives considered:** asking the operator about the record's shape and the root name — not asked, because they are implementation details that the design report (§8 need 1, `~/.sff/`) and the tick cadence (design §2) settle.
+**Evidence:** `.claude/specs/issue-99-client-contract-suite/evidence/ci-verdict.txt`; `.claude/specs/issue-99-client-contract-suite/decisions/decision-log.md` DL-017; `docs/reports/fleet-keeper-design-2026-12-04.md` §2 Keeper, §3, §8.
+**Artifacts touched:** none
+
+## DL-003 — 2026-12-30T15:35:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Adopt design choices C1 to C10 as written. In short: host root `~/.sff`, injectable through `Context` and `dispatch`; whole-session-id files under `fleet/`; JSON records; keeper-id match plus a beat within twice the tick deadline; `session_run_id`; a `release_kind` enum behind the boolean `run_is_released`; exact fleet mode; a closed PARKED_ON set.
+**Driver:** Issue #104 AC-1 to AC-5, design report §3, §5.4 and §8 need 1, and the research facts (the record and the bound are undefined in the design and the plan; `gate_issue_loop` must keep its `check-handoff` and `check-landed` checks).
+**Alternatives considered:** one entry per choice, in design.md "Design choices" (C1 to C10), each with its rejected options.
+**Evidence:** design.md "Design choices"; `src/hooks/hooklib.py` `run_is_released`, `mode_is_single_issue`; `src/hooks/gate_issue_loop.py` `run`.
+**Artifacts touched:** requirements.md, design.md (by spec-author)
