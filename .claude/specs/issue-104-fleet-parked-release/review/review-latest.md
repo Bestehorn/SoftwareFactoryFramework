@@ -1,41 +1,37 @@
-# Review latest — issue #104 — design iteration 01 (aggregate)
+# Review latest — issue #104 — design iteration 02 (aggregate, delta 4b7dc21..3a1c830)
 
 The six lanes returned these verdicts:
-- spec-review: NOT-READY (2 B)
-- test-architect: NOT-TEST-READY (9 B, 10 GAP)
-- standards: NOT-READY (2 B)
-- best-practice: NOT-READY (1 B)
-- security: NOT-READY (1 B)
-- devops: NOT-READY (1 B)
+- spec-review: READY (0 B)
+- test-architect: NOT-TEST-READY (1 B; coverage 33 OK, 1 GAP)
+- standards: READY (0 B)
+- best-practice: READY (0 B)
+- security: READY (0 B)
+- devops: READY (0 B)
 
-That is 16 B in total, which collapse to **13 distinct B after deduplication. No A. Combined A+B is 13.** No finding was rejected or downgraded by the materiality gate, because every B names an acceptance criterion or a failure class and carries an edit that restates or removes text.
+**No A, one B. Combined A+B is 1.** All thirteen iteration-01 B (R1 to R13) are closed at their fix sites. The
+materiality gate keeps the one B: it names an acceptance criterion, AC-4.2, whose second clause has no failing test,
+and its edit restates the test plan without adding scope.
 
-## Surviving B (each fixed by restating, never by adding scope)
+## Surviving B
 
-| Id | Lanes | Defect | Fix |
+| Id | Lane | Defect | Fix |
 |---|---|---|---|
-| R1 | spec-review B1 | AC-2.1 lacks "none of today's releases applies", so a non-owned PARKED leg with a substantive AWAITING_USER would be refused, contradicting UB-1 | Add the qualifier to AC-2.1 |
-| R2 | spec-review B2, test-architect B9 | AC-4.2's oracle expects the template forms (`ci <run>`) to match `PARKED_ON_RE` | Each §5 form, with `<run>` and `<PR>` written as a number, matches; the four template forms as written do not |
-| R3 | security B1, devops B1, best-practice B1 | `fleet_ownership` can raise: `Path.is_file` propagates `PermissionError` on 3.9, and `Path.resolve` raises `ValueError` on a NUL in `project`. The dispatcher turns that into an uncounted ABORTED, so the "fault holds the turn, bounded" claim is false | D2: `fleet_ownership` never raises; an `OSError`, `ValueError` or `RuntimeError` in any check fails that check. Restate the Fail-direction bullet. Unit and dispatcher rows: `is_file` raising `PermissionError`, and a NUL in `project` |
-| R4 | standards B1 | The new `phase_is_parked` repeats `_phase_is_parked`'s test | `_phase_is_parked` delegates to `phase_is_parked`; UB-6 is unchanged |
-| R5 | standards B2 | D6 uses literals and positional calls (`states.field(state, "PARKED_ON")`, `request.get("session_id")`) | Named parameters with `STATE_PARKED_ON` and a hooklib constant for the request's session field |
-| R6 | test-architect B1 | The fleet fixture does not exclude today's releases (an empty Status is idle), so AC-1.1 and AC-1.2 pass without the change | State the arena's full field set (`Status: IN_PROGRESS`, `AWAITING_USER: none`, …), each positive case paired with its record-less twin |
-| R7 | test-architect B2 | The unresolvable-root cause has no gate test that avoids the real home | Replace `Path.home` with one raising `RuntimeError`, pass no host root, and assert `host_root is None` beside the unreleased decision |
-| R8 | test-architect B3 | Fleet-mode normalisation is tested on its negative side only | Exhaustive standard-library product: case × `_`/`-` × outer whitespace is true; the listed near-misses are false |
-| R9 | test-architect B4 | The staleness bound is tested in one direction | `now` at beat ± (bound + 1) is stale, and at beat ± bound it is owned |
-| R10 | test-architect B5 | The `runs/` rung marker case can pass through the SESSION_ID rung | That rung's state file has no `SESSION_ID:` and no registry entry; whole-value marker assertions |
-| R11 | test-architect B6 | Nothing shows `gate_stop_failure` takes the request directory from hooklib | A marker replacement of `resume_requests_dir`, observed in both `gate_stop_failure.run` and `supervisor.requests_dir` |
-| R12 | test-architect B7 | AC-3.1's no-environment-variable clause has no test | An `ast` pin: no `environ`, `getenv` or `putenv` in the host-root functions |
-| R13 | test-architect B8 | UB-9 covers one gate and no write | A dispatcher recorder case for each single failing field test, and the host-root file set unchanged after every dispatcher case |
+| R14 | test-architect B1 | AC-4.2's second clause ("any other value releases nothing") has no assertion; a §5 that drops it passes every planned test | Append "; the row says any other value releases nothing" to the AC-4.2 row, and write "the six PARKED_ON forms and that any other value releases nothing" in the Contract text bullet |
 
 ## C and D (applied in the same pass, no round of their own)
 
-- **spec-review:** C1 (UB-3 order wording), C2 (D2 prose against the table), C3 (AC-1.6 names PARKED_ON), C4 (P-UB2 includes PARKED inputs), C5 (the `.hook-decisions` path in D7), D1, D2.
-- **test-architect:** C1 through C9.
-- **standards:** C1 (MIGRATION.md §3, stating why `CONTRACT_VERSION` is not bumped), C2 (one `host_root_or_none`), D1 (named arguments in the listings).
-- **best-practice:** C1 (`KeyError` case for `Path.home`), C2 (the JSON size limit, a residual for K1).
-- **devops:** C1 (the refusal reason is not logged; restate it or record it as a residual for K1), C2 (the `CONTRACT_VERSION` reason, the same as standards C1).
+- **spec-review:** C1 (the off-home technique in all four gate suites), C2 (an absolute `project` holding a NUL; the
+  `ValueError` remark qualified by interpreter), D1 (`session_run_id` serves the sites of AC-3.4).
+- **test-architect:** C1 (the same as spec-review C1), C2 (`is_file` raising for the heartbeat path only, so check 8
+  answers), C3 (a positive control for the UB-9 recorder), C4 (the fleet arena's contract acknowledgement), C5 (the
+  environment pin asserts the walk finds each function).
+- **standards:** C3 (`phase_is_parked` trims outer whitespace), C4 (`RESUME_REQUEST_SESSION_ID` at the write in
+  `gate_stop_failure.run` and the read in `supervisor.judge`).
+- **security:** C1 (a newline-ended id in the `no session` row), C2 (the same as test-architect C2).
+- **best-practice:** D1 (the NUL wording "where `resolve` raises it", the same site as spec-review C2).
+- **devops:** none.
 
-## Coverage (test-architect)
+## Iteration 03
 
-24 OK and 10 GAP: AC-1.1, AC-1.2, AC-2.1, AC-2.2, AC-3.1, AC-3.4, AC-3.5, AC-4.2, AC-5.2 and UB-9. Each closes with R6 to R13 and R2.
+The delta is test-plan and wording text only. The five lanes that are READY with no B carry their verdicts; the
+test-architect lane re-reviews the delta for R14.
