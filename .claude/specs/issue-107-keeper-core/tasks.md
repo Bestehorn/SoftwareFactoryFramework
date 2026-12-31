@@ -14,7 +14,9 @@ Every wave:
   § Files does not name. The one workflow edited, `.github/workflows/client-contract.yml` (D16), is a project file
   that `config/toolchain.json` does not list (DL-032).
 - **Layered.** A module imports only modules of earlier waves or of its own task; a task that owns a chain
-  (`adapter.py` before `legs.py` and `runtime.py`) owns every file of it (DL-031).
+  (`adapter.py` before `legs.py` and `runtime.py`) owns every file of it (DL-031). No file of waves 1 and 2 names the
+  path `src/payload/scripts/fleet.py`, which 3.3 creates (`test/test_layout.py`
+  `test_every_framework_path_named_in_a_live_file_exists` reads untracked files too).
 - **Red on an assertion.** `…keeper.py` loads `…fixtures.py` by path at import, as `test_framework_installer_lock.py`
   `_load_fixtures` does; the fixtures import only the standard library, pytest and Hypothesis at module level. Each
   row loads the package with `fx.load_package(monkeypatch=...)` in its own body (a Hypothesis row inside its
@@ -23,9 +25,10 @@ Every wave:
   or `supervisor` module loaded from elsewhere, restoring every `sys.modules` entry, an absent one included.
   `Package.module(name=..., names=...)` asserts the file and each name (`framework_installer_fixtures.import_checked`).
   A double of a keeper base class (`FakeForge`) is built from the loaded module inside the test.
-- **No skip, no xfail.** Hypothesis only where design § Testing Strategy names it. Every host root is `tmp_path`; a
-  row that runs `keep` or `tick` start-up, and every real-process row, runs with its working directory under
-  `tmp_path`, a real process bounded by a timeout. No file this change adds under `src/` names `fleet_support`,
+- **No skip, no xfail.** Hypothesis only where design § Testing Strategy or § Correctness Properties names it. Every
+  host root is `tmp_path`; a row that runs `keep` or `tick` start-up, and every real-process row, runs with its
+  working directory under `tmp_path`, a real process bounded by a timeout. Every in-process row that reaches
+  start-up step 7 replaces start-up's `signal` with the recording double through `monkeypatch`. No file this change adds under `src/` names `fleet_support`,
   `client_contract` or `forge_ephemeral` in a string other than a docstring
   (`test_client_contract_layout.py` `test_shipped_code_imports_nothing_from_the_test_tree`, in every wave).
 - A row marked `(pins)` is an existing row that runs unchanged, green in both runs. Each IMPL task writes the module
@@ -34,14 +37,14 @@ Every wave:
   new files, the same commands green (`evidence/green/wave-N.txt`), each through `scripts/run_tests.py`; `…keeper.py`
   runs with `--workers 1` from wave 2, where its first real-process rows land. One commit per wave.
 
-## Wave 1 — the package root, the hooks loader, discovery, the pure deciders, host paths, the trigger
+## Wave 1 — the package root, the hooks loader, discovery, the pure deciders, host paths
 
 ```
 python scripts/run_tests.py src/payload/test/test_fleet_keeper.py test/test_client_contract_layout.py \
   test/test_layout.py
 ```
 
-Red: every new row of 1.1 fails on `load_package`'s assertion; 1.2's row on the workflow's `paths`.
+Red: every new row of 1.1 fails on `load_package`'s assertion.
 
 - [ ] 1.1 TEST: `…fixtures.py` (new): `load_package`, `Package`; `hooks_copy(*, root, directories)`, a copy root
   whose `.claude/hooks` and `.kiro/hooks-bin` hold the named files copied from `src/hooks/`, or a `hooklib.py` that
@@ -64,26 +67,20 @@ Red: every new row of 1.1 fails on `load_package`'s assertion; 1.2's row on the 
   the path string; creating the directories calls a `Path.mkdir` double once per missing level, from the host root
   down, each with `mode=0o700`; `project_state_dir` is D10 step 1's). — Files:
   src/payload/test/fleet_keeper_fixtures.py, src/payload/test/test_fleet_keeper.py — Validates: AC-1.3, AC-2.1,
-  AC-2.3, AC-3.1, AC-3.3, AC-5.2, AC-5.3, AC-5.5, UB-5 — Pair: 1.3 to 1.6
-- [ ] 1.2 TEST: `test/test_client_contract_layout.py`: `SUITE_PATHS` gains `src/payload/scripts/fleet.py` and
-  `src/payload/scripts/fleet_keeper/**` (P-5.8); the docstring of
-  `test_the_workflow_runs_on_suite_pull_requests_and_weekly_only` names the keeper; every other row (pins, P-UB-6).
-  — Files: test/test_client_contract_layout.py — Validates: AC-5.8, UB-6 — Pair: 1.7
-- [ ] 1.3 IMPL: `__init__.py`; `errors.py` (§ Components: `KeeperError(message, details=None)` and its subclasses);
+  AC-2.3, AC-3.1, AC-3.3, AC-5.2, AC-5.3, AC-5.5, UB-5 — Pair: 1.2 to 1.5
+- [ ] 1.2 IMPL: `__init__.py`; `errors.py` (§ Components: `KeeperError(message, details=None)` and its subclasses);
   `installed_hooks.py` (D3: `HOOKS_CANDIDATES`, the product-layout candidate, `REQUIRED_HOOKLIB_NAMES`,
   `InstalledHooks`, `load`). — Files: fleet_keeper/__init__.py, fleet_keeper/errors.py,
   fleet_keeper/installed_hooks.py — Validates: AC-5.2 — Pair: 1.1
-- [ ] 1.4 IMPL: `discovery.py` (D2: `discover(*, package, check)`, `Discovered`, `DiscoveryFailure`, the private
+- [ ] 1.3 IMPL: `discovery.py` (D2: `discover(*, package, check)`, `Discovered`, `DiscoveryFailure`, the private
   prefix, `importlib.invalidate_caches`, the `duplicate` reason). — Files: fleet_keeper/discovery.py — Validates:
   AC-5.3 — Pair: 1.1
-- [ ] 1.5 IMPL: `schedule.py` (D7: `TICK_INTERVAL_SECONDS`, `FORGE_PASS_INTERVAL_SECONDS`, `TickDecision`, the pure
+- [ ] 1.4 IMPL: `schedule.py` (D7: `TICK_INTERVAL_SECONDS`, `FORGE_PASS_INTERVAL_SECONDS`, `TickDecision`, the pure
   `next_tick`); `safe_mode.py` (D9: `SafeMode`, `record`). — Files: fleet_keeper/schedule.py, fleet_keeper/safe_mode.py
   — Validates: AC-2.1, AC-2.3, AC-3.1, AC-3.3 — Pair: 1.1
-- [ ] 1.6 IMPL: `paths.py` (D4: `HostPaths` and its table, the directory creation, `project_state_dir`);
+- [ ] 1.5 IMPL: `paths.py` (D4: `HostPaths` and its table, the directory creation, `project_state_dir`);
   `interpreter.py` (D11: `TEST_MARKER_OPTION`, `marker_options`). — Files: fleet_keeper/paths.py,
   fleet_keeper/interpreter.py — Validates: AC-1.3, AC-5.5, UB-5 — Pair: 1.1
-- [ ] 1.7 IMPL: `on.pull_request.paths` gains the two paths in `SUITE_PATHS`' order; nothing else changes (D16). —
-  Files: .github/workflows/client-contract.yml — Validates: AC-5.8, UB-6 — Pair: 1.2
 
 ## Wave 2 — config, registry, host lock, release, adapters and legs, the runtime interface, the forge, liveness
 
@@ -135,8 +132,7 @@ Red: the new rows fail on `Package.module`'s assertion; wave 1's rows stay green
   src/payload/test/test_fleet_keeper.py — Validates: AC-1.1 to AC-1.5, AC-2.2, AC-2.7, AC-3.4, AC-4.2, AC-4.4,
   AC-5.3 to AC-5.6 — Pair: 2.2 to 2.7
 - [ ] 2.2 IMPL: `config.py` (D4 Config: `KeeperConfig`, `load_config`, `DEFAULT_ENTER_AFTER_FAILING_TICKS`,
-  `DEFAULT_LEAVE_AFTER_HEALTHY_TICKS`); `registry.py` (D4 Registry: `Project`, `register`, `projects`, the skipped
-  records). — Files: fleet_keeper/config.py, fleet_keeper/registry.py — Validates: AC-1.3, AC-3.4, AC-4.4 — Pair: 2.1
+  `DEFAULT_LEAVE_AFTER_HEALTHY_TICKS`). — Files: fleet_keeper/config.py — Validates: AC-3.4 — Pair: 2.1
 - [ ] 2.3 IMPL: `host_lock.py` (D5: `HostLock` over `suite_semaphore.try_lock` and `unlock`, the owner-only open,
   `HostLockBusyError`). — Files: fleet_keeper/host_lock.py — Validates: AC-1.1, AC-1.2 — Pair: 2.1
 - [ ] 2.4 IMPL: `release.py` (D6: `Copy`, `copy_of`, `highest`, `delegate` with its signal handling). — Files:
@@ -146,19 +142,23 @@ Red: the new rows fail on `Package.module`'s assertion; wave 1's rows stay green
   fleet_keeper/adapters/__init__.py, fleet_keeper/adapters/posix.py, fleet_keeper/adapters/null.py,
   fleet_keeper/legs.py, fleet_keeper/runtime.py, fleet_keeper/runtimes/__init__.py — Validates: AC-2.2, AC-5.3,
   AC-5.4, AC-5.6 — Pair: 2.1
-- [ ] 2.6 IMPL: `forge.py`, `forges/github.py` (D11, D2's forge check). — Files: fleet_keeper/forge.py,
-  fleet_keeper/forges/__init__.py, fleet_keeper/forges/github.py — Validates: AC-4.2, AC-5.3, AC-5.5 — Pair: 2.1
+- [ ] 2.6 IMPL: `registry.py` (D4 Registry: `Project`, `register`, `projects`, the skipped records); `forge.py`,
+  `forges/github.py` (D11, D2's forge check). — Files: fleet_keeper/registry.py, fleet_keeper/forge.py,
+  fleet_keeper/forges/__init__.py, fleet_keeper/forges/github.py — Validates: AC-1.3, AC-4.2, AC-4.4, AC-5.3, AC-5.5
+  — Pair: 2.1
 - [ ] 2.7 IMPL: `snapshot.py` (D14 `liveness`; D15 `write_status`, `read_status`). — Files: fleet_keeper/snapshot.py
   — Validates: AC-2.7 — Pair: 2.1
 
-## Wave 3 — the stage contract, the issue cache, the command line and `status`
+## Wave 3 — the stage contract, the issue cache, the command line and `status`, the client-contract trigger
 
 ```
 python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py
 python scripts/run_tests.py test/test_client_contract_layout.py test/test_layout.py
 ```
 
-Red: the new rows fail on `Package.module`'s assertion, and the real-process row on `fleet.py`'s `is_file()`.
+Red: the new rows fail on `Package.module`'s assertion, and the real-process row on `fleet.py`'s `is_file()`; 3.2's
+row on the workflow's `paths`, and `test/test_layout.py` `test_every_framework_path_named_in_a_live_file_exists` on
+`src/payload/scripts/fleet.py`.
 
 - [ ] 3.1 TEST: `…fixtures.py` gains `write_run(*, base, run_id, fields)`, a `runs/<id>/resume_state.md` of plain
   `Name: value` lines; `tree_bytes(*, root)`, every file under `root` with its bytes; `copy_root(*, root)`,
@@ -178,16 +178,21 @@ Red: the new rows fail on `Package.module`'s assertion, and the real-process row
   `test_fleet_py_refuses_incomplete_hooks` (P-5.2, real process: `fleet.py status` in a `copy_root` whose one hooks
   directory lacks `supervisor.py` exits `EXIT_FAILED`, its standard error naming every candidate). — Files:
   src/payload/test/fleet_keeper_fixtures.py, src/payload/test/test_fleet_keeper.py — Validates: AC-2.5, AC-2.7,
-  AC-3.2, AC-4.1 to AC-4.3, AC-5.2, AC-5.3 — Pair: 3.2 to 3.4
-- [ ] 3.2 IMPL: `stage.py` (D9: `STAGE_CLASSES`, the conditions, `runnable`; D7 `TickContext`; D2
-  `check_stage_module`). — Files: fleet_keeper/stage.py — Validates: AC-2.5, AC-3.2, AC-5.3 — Pair: 3.1
-- [ ] 3.3 IMPL: `state.py` (D10: `CACHE_FORMAT`, `STATE_CURRENT_ISSUE`, `IssueCache`, `FleetRun`, `load_cache`,
-  `write_cache`, `append_event`, `fleet_runs`). — Files: fleet_keeper/state.py — Validates: AC-4.1, AC-4.2, AC-4.3
-  — Pair: 3.1
-- [ ] 3.4 IMPL: `cli.py` (D14: the parser from discovered commands with the hidden `--delegated`, `CommandContext`,
-  the exit codes, `check_command_module`, `main`; D4's host root); `commands/status.py` (D14 `status.py`); `fleet.py`
-  (D1). — Files: fleet_keeper/cli.py, fleet_keeper/commands/__init__.py, fleet_keeper/commands/status.py, fleet.py —
-  Validates: AC-2.7, AC-5.2, AC-5.3 — Pair: 3.1
+  AC-3.2, AC-4.1 to AC-4.3, AC-5.2, AC-5.3 — Pair: 3.3
+- [ ] 3.2 TEST: `test/test_client_contract_layout.py`: `SUITE_PATHS` gains `src/payload/scripts/fleet.py` and
+  `src/payload/scripts/fleet_keeper/**` (P-5.8); the docstring of
+  `test_the_workflow_runs_on_suite_pull_requests_and_weekly_only` names the keeper; every other row (pins, P-UB-6).
+  — Files: test/test_client_contract_layout.py — Validates: AC-5.8, UB-6 — Pair: 3.4
+- [ ] 3.3 IMPL: `stage.py` (D9: `STAGE_CLASSES`, the conditions, `runnable`; D7 `TickContext` and the entry of its
+  `projects`: the D4 `Project`, D10's `cache` and D15's `projects` fields, which 4.3 fills and 4.2 writes to the
+  snapshot; D2 `check_stage_module`); `state.py` (D10: `CACHE_FORMAT`, `STATE_CURRENT_ISSUE`, `IssueCache`,
+  `FleetRun`, `load_cache`, `write_cache`, `append_event`, `fleet_runs`); `cli.py` (D14: the parser from discovered
+  commands with the hidden `--delegated`, `CommandContext`, the exit codes, `check_command_module`, `main`; D4's host
+  root); `commands/status.py` (D14 `status.py`); `fleet.py` (D1). — Files: fleet_keeper/stage.py,
+  fleet_keeper/state.py, fleet_keeper/cli.py, fleet_keeper/commands/__init__.py, fleet_keeper/commands/status.py,
+  fleet.py — Validates: AC-2.5, AC-2.7, AC-3.2, AC-4.1 to AC-4.3, AC-5.2, AC-5.3 — Pair: 3.1
+- [ ] 3.4 IMPL: `on.pull_request.paths` gains the two paths in `SUITE_PATHS`' order; nothing else changes (D16). —
+  Files: .github/workflows/client-contract.yml — Validates: AC-5.8, UB-6 — Pair: 3.2
 
 ## Wave 4 — the tick loop and the project-state stage
 
@@ -211,19 +216,22 @@ Red: the new rows fail on `Package.module`'s assertion for `loop` or `stages.pro
   stages, the second `not-started`, `run()` answers 0); `test_stop_handlers_register` (P-2.8: a fake `signal` module
   with and without SIGBREAK); `test_safe_mode_runs_only_observe` (P-3.2);
   `test_a_skipped_stage_module_fails_every_tick` (P-5.3: a stages `Discovered` holding a failure);
-  `test_each_cause_rebuilds_once` (P-4.1, one case per cause); `test_a_rebuild_changes_no_claim` (P-4.2);
+  `test_each_cause_rebuilds_once` (P-4.1, one case per cause); `test_a_rebuild_caches_the_runs_and_the_answer`
+  (P-4.3's stage part: the project holds one `write_run` in fleet `MODE` and one not, and the rebuilt `issues.json`
+  holds in `runs` exactly the first's `SESSION_ID`, `CURRENT_ISSUE`, `PHASE`, `PARKED_ON`, and in `issues` exactly
+  the four fields of `FakeForge`'s answer); `test_a_rebuild_changes_no_claim` (P-4.2);
   `test_unserved_projects_leave_the_tick_healthy` (P-4.4: a project without `.git` and one without a wrapper shown
   `unavailable` and `unsupported`, the tick `healthy`). — Files: src/payload/test/fleet_keeper_fixtures.py,
-  src/payload/test/test_fleet_keeper.py — Validates: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1, AC-4.2,
-  AC-4.4, AC-5.3 — Pair: 4.2, 4.3
+  src/payload/test/test_fleet_keeper.py — Validates: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1 to AC-4.4,
+  AC-5.3 — Pair: 4.2, 4.3
 - [ ] 4.2 IMPL: `loop.py` (D7: `Keeper`, `run`, `run_one`, `TickOutcome`, `Clock`, `SystemClock`,
   `WAIT_SLICE_SECONDS`, the tick-start steps and the heartbeat; D8: the tick thread, the deadline join, `abandoned`
   and `skipped` ticks; D9's failing-tick rule over `SafeMode`; D12 `leg_exited`; D14 step 7's
-  `install_stop_handlers`; D15's snapshot after each tick). — Files: fleet_keeper/loop.py — Validates: AC-2.1 to
-  AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-5.3 — Pair: 4.1
+  `install_stop_handlers`; D15's snapshot after each tick, its `projects` from 3.3's entries). — Files:
+  fleet_keeper/loop.py — Validates: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-5.3 — Pair: 4.1
 - [ ] 4.3 IMPL: `stages/project_state.py` (D10 steps 1 to 6, the one `StageError` naming each failed project, D15's
-  project states). — Files: fleet_keeper/stages/__init__.py, fleet_keeper/stages/project_state.py — Validates:
-  AC-4.1 to AC-4.4 — Pair: 4.1
+  project states, all written into 3.3's `projects` entries). — Files: fleet_keeper/stages/__init__.py,
+  fleet_keeper/stages/project_state.py — Validates: AC-4.1 to AC-4.4 — Pair: 4.1
 
 ## Wave 5 — start-up, `keep` and `tick`, the import rule, the end-to-end check, the map
 
@@ -242,7 +250,7 @@ set; the scenario as 5.2 says.
   `plain_directory`. `…keeper.py` gains:
   `test_a_busy_lock_refuses_keep_and_tick` (P-1.1, real process under `holding_lock`);
   `test_keep_holds_the_lock_and_stops_cleanly` (P-1.2, P-2.8: `keep` in process with `loop.SystemClock` replaced by
-  `FakeClock` and start-up's `signal` by a recording double through `monkeypatch`; a scripted action records
+  `FakeClock` through `monkeypatch`; a scripted action records
   `lock_attempt`, False, then calls the recorded SIGTERM handler; exit 0, no heartbeat, `mode: stopped`,
   `lock_attempt` True);
   `test_tick_registers_only_a_main_checkout` (P-1.3);
@@ -254,8 +262,10 @@ set; the scenario as 5.2 says.
   `test_keeper_imports_and_calls_only_what_it_may` (P-5.1: the scanned set first asserted to be design § Files'
   keeper modules; `sys.stdlib_module_names` asserted present; the credentials rule through
   `test/test_e2e_layout.py` `credential_string_lines`, loaded by path);
-  `test_a_keeper_run_writes_only_fleet_state` (P-UB-5: after `tick` in a `main_checkout`, every new file of
-  `tree_bytes` lies under `<host root>/fleet/` or the project's fleet state directory). — Files:
+  `test_a_keeper_run_writes_only_fleet_state` (P-UB-5: after `tick` in a `main_checkout` whose
+  `scripts/github_wrapper.py` is a stub that prints `[]`, so the project is served and its `issues.json` and
+  `events.jsonl` exist afterwards, asserted, every new file of `tree_bytes` lies under `<host root>/fleet/` or the
+  project's fleet state directory). — Files:
   src/payload/test/fleet_keeper_fixtures.py, src/payload/test/test_fleet_keeper.py — Validates: AC-1.1 to AC-1.5,
   AC-2.8, AC-2.9, AC-3.4, AC-5.1, UB-5 — Pair: 5.3
 - [ ] 5.2 TEST: `test/e2e/e2e_keeper.py` (new): `test_the_keeper_starts_ticks_reports_and_stops(installed_clone)`,
@@ -267,9 +277,10 @@ set; the scenario as 5.2 says.
 - [ ] 5.3 IMPL: `commands/_start.py` (D14 steps 1 to 9: D4's host root and directories, `load_config` before any
   lock, `register` in a main checkout, D6's delegation unless `--delegated`, discovery and `select_adapter`,
   `HostLock` with D5's log line and `EXIT_BUSY`, `Keeper`, the `running` snapshot, `install_stop_handlers`, the stop
-  path); `commands/keep.py`, `commands/tick.py`. — Files: fleet_keeper/commands/_start.py,
-  fleet_keeper/commands/keep.py, fleet_keeper/commands/tick.py — Validates: AC-1.1 to AC-1.5, AC-2.8, AC-2.9,
-  AC-3.4, AC-5.7, UB-5 — Pair: 5.1, 5.2
+  path); `commands/keep.py`, `commands/tick.py`. A file of an earlier wave that 5.1's P-5.1 scan refuses is fixed
+  under 5.3, which owns it for wave 5. — Files: fleet_keeper/commands/_start.py, fleet_keeper/commands/keep.py,
+  fleet_keeper/commands/tick.py — Validates: AC-1.1 to AC-1.5, AC-2.8, AC-2.9, AC-3.4, AC-5.1, AC-5.7, UB-5 — Pair:
+  5.1, 5.2
 - [ ] 5.4 IMPL: one pointer to `src/payload/scripts/fleet.py` and `fleet_keeper/` (`keep`, `tick`, `status`; not
   installed until S1 #125), naming `…keeper.py` and `e2e_keeper.py` in the `e2e` job, the map under its cap. —
   Files: docs/forLLMConsumption.md — Validates: AC-5.7 (the check it names) — Pair: 5.1, 5.2 (the behaviour stated)
@@ -288,9 +299,10 @@ E2E: `test/e2e/e2e_keeper.py` (5.2), run by the `e2e` job of `.github/workflows/
   - One push and the PR (`python scripts/github_wrapper.py create-pr`); the PR's `ci` run awaited with
     `python scripts/github_wrapper.py wait-run <id> --timeout-seconds 540` in the foreground (Bash timeout 600000),
     re-issued on exit 11; `get-run` and `get-jobs` show `success` on the head SHA for every job: each `verify` leg,
-    `forge`, `forge-gitlab`, both `installer-e2e` runners, `e2e` (reporting
-    `test_the_keeper_starts_ticks_reports_and_stops` passed, none skipped: the end-to-end evidence) and `report`;
-    the `client-contract` run its new paths start on the same SHA (AC-5.8) awaited and green the same way. A red run
+    `forge`, `forge-gitlab`, both `installer-e2e` runners, `e2e`, whose log from `get-logs <id>` reports
+    `test_the_keeper_starts_ticks_reports_and_stops` passed, none skipped (the end-to-end evidence), and `report`;
+    the `client-contract` run of the head SHA, found with `list-runs --workflow client-contract.yml` and confirmed
+    with `get-run` (AC-5.8's oracle is 3.2's row), awaited and green the same way. A red run
     is read whole and every cause fixed before one more push; `evidence/REPORT.md` names each run.
   - The requirements' and design's § Residuals as one note on #107 through
     `python scripts/github_wrapper.py comment-issue 107 --body-file <file>`, the body written with the Write tool
@@ -303,32 +315,32 @@ E2E: `test/e2e/e2e_keeper.py` (5.2), run by the `e2e` job of `.github/workflows/
 | Id | TEST | IMPL |
 |---|---|---|
 | AC-1.1, AC-1.2 | 2.1, 5.1 | 2.3, 5.3 |
-| AC-1.3 | 1.1, 2.1, 5.1 | 1.6, 2.2, 5.3 |
+| AC-1.3 | 1.1, 2.1, 5.1 | 1.5, 2.6, 5.3 |
 | AC-1.4, AC-1.5 | 2.1, 5.1 | 2.4, 5.3 |
-| AC-2.1, AC-3.1 | 1.1, 4.1 | 1.5, 4.2 |
+| AC-2.1, AC-3.1 | 1.1, 4.1 | 1.4, 4.2 |
 | AC-2.2 | 2.1, 4.1 | 2.5, 4.2 |
-| AC-2.3 | 1.1, 4.1 | 1.5, 4.2 |
+| AC-2.3 | 1.1, 4.1 | 1.4, 4.2 |
 | AC-2.4, AC-2.6 | 4.1 | 4.2 |
-| AC-2.5, AC-3.2 | 3.1, 4.1 | 3.2, 4.2 |
-| AC-2.7 | 2.1, 3.1 | 2.7, 3.4 |
+| AC-2.5, AC-3.2 | 3.1, 4.1 | 3.3, 4.2 |
+| AC-2.7 | 2.1, 3.1 | 2.7, 3.3 |
 | AC-2.8 | 4.1, 5.1 | 4.2, 5.3 |
 | AC-2.9 | 5.1 | 5.3 |
-| AC-3.3 | 1.1 | 1.5 |
+| AC-3.3 | 1.1 | 1.4 |
 | AC-3.4 | 2.1, 5.1 | 2.2, 5.3 |
 | AC-4.1 | 3.1, 4.1 | 3.3, 4.3 |
 | AC-4.2 | 2.1, 3.1, 4.1 | 2.6, 3.3, 4.3 |
-| AC-4.3 | 3.1 | 3.3 |
-| AC-4.4 | 2.1, 4.1 | 2.2, 4.3 |
-| AC-5.1 | 5.1 | 1.3 to 5.3 (every keeper module) |
-| AC-5.2 | 1.1, 3.1 | 1.3, 3.4 |
-| AC-5.3 | 1.1, 2.1, 3.1, 4.1 | 1.4, 2.5, 2.6, 3.2, 3.4, 4.2 |
+| AC-4.3 | 3.1, 4.1 | 3.3, 4.3 |
+| AC-4.4 | 2.1, 4.1 | 2.6, 4.3 |
+| AC-5.1 | 5.1 | 5.3; the scan covers every keeper module of 1.2 to 5.3 |
+| AC-5.2 | 1.1, 3.1 | 1.2, 3.3 |
+| AC-5.3 | 1.1, 2.1, 3.1, 4.1 | 1.3, 2.5, 2.6, 3.3, 4.2 |
 | AC-5.4, AC-5.6 | 2.1 | 2.5 |
-| AC-5.5 | 1.1, 2.1 | 1.6, 2.6 |
+| AC-5.5 | 1.1, 2.1 | 1.5, 2.6 |
 | AC-5.7 | 5.2; F.1 | 5.3, 5.4 |
-| AC-5.8 | 1.2; F.1 | 1.7 |
+| AC-5.8 | 3.2; F.1 | 3.4 |
 | UB-1, UB-2, UB-3 | F.1 (diff; their suites in CI) | none: no task edits those files |
 | UB-4 | 5.2 (`test/test_e2e_layout.py` green); F.1 | none: no task edits those files |
-| UB-5 | 1.1, 5.1 | 1.6, 5.3 |
-| UB-6 | 1.2 (pins) | 1.7 |
+| UB-5 | 1.1, 5.1 | 1.5, 5.3 |
+| UB-6 | 3.2 (pins) | 3.4 |
 
 GAP: 0.

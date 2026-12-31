@@ -274,3 +274,48 @@
 **Evidence:** `config/toolchain.json` `files` holds no workflow key and `not_installed` calls `ci.yml` "the project's own"; `.claude/rules/project-specific.md` rule 1.
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-033 — 2026-12-31T05:19:49Z — spec-author — phase:TASKS
+
+**Decision:** The client-contract trigger pair moves from wave 1 (1.2, 1.7) to wave 3 (3.2 TEST, 3.4 IMPL), the wave whose 3.3 creates `fleet.py`, and no file of waves 1 and 2 names that path.
+**Driver:** review/spec-review/tasks-iteration-01.md#A1; AC-5.8.
+**Alternatives considered:** wave 4 or 5 — also green, but the trigger would land after the wave that creates the path it names, and wave 3's red run loses `test_layout.py`'s failure on that path.
+**Evidence:** `test/test_layout.py` `tracked` (`--others --exclude-standard`), `HISTORICAL`, `FRAMEWORK_PATH`, `resolves`, `test_every_framework_path_named_in_a_live_file_exists`.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-034 — 2026-12-31T05:19:49Z — spec-author — phase:TASKS
+
+**Decision:** One wave-3 IMPL task, numbered 3.3, owns `stage.py` with `TickContext` and the entry of its `projects`, `state.py`, `cli.py`, `commands/__init__.py`, `commands/status.py` and `fleet.py`; 4.2 and 4.3 name 3.3's entries.
+**Driver:** review/spec-review/tasks-iteration-01.md#B1, #C1; parallel-by-default.md waves.
+**Alternatives considered:** the lanes' number 3.2 — the trigger's TEST would follow an IMPL of its wave.
+**Evidence:** design.md D7 `TickContext`, D9 `CONDITION_STOP`, D10 `tick.projects[...].cache`, D15 `projects`; `.claude/specs/_workflow/phases/spec-phase-tasks.md` "Test-first inside each wave".
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-035 — 2026-12-31T05:19:49Z — spec-author — phase:TASKS
+
+**Decision:** `registry.py` moves from 2.2 to 2.6 with AC-1.3 and AC-4.4, beside `forge.py`, whose `select_forge` reads `project.framework_root`.
+**Driver:** review/spec-review/tasks-iteration-01.md#C1.
+**Alternatives considered:** a structural type in `forge.py` — a type design.md does not name.
+**Evidence:** design.md D4 Registry `Project`, D11 `select_forge`.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-036 — 2026-12-31T05:19:49Z — spec-author — phase:TASKS
+
+**Decision:** P-4.3's stage part is its own 4.1 row, `test_a_rebuild_caches_the_runs_and_the_answer`, not an extension of `test_each_cause_rebuilds_once`.
+**Driver:** review/test-architect/tasks-iteration-01.md#B1; AC-4.1, AC-4.3; conductor brief "add a wave-4 row".
+**Alternatives considered:** the lane's extension — one row would carry the oracles of P-4.1 and P-4.3.
+**Evidence:** design.md P-4.3, D10 steps 2 and 5.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-037 — 2026-12-31T05:19:49Z — spec-author — phase:TASKS
+
+**Decision:** 5.3's `Validates:` gains AC-5.1 and the sentence giving it the earlier waves' refused files sits in 5.3, correcting test-architect C1's placement in 5.1.
+**Driver:** review/test-architect/tasks-iteration-01.md#C1.
+**Alternatives considered:** as proposed — the Coverage row would name 5.3 while 5.3's `Validates:` omits AC-5.1, the gap C1 reports.
+**Evidence:** tasks.md 5.3 `Validates:` at 52d5de6 (no AC-5.1).
+**Supersedes:** none
+**Artifacts touched:** tasks.md
