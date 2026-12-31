@@ -197,3 +197,12 @@
 **Evidence:** design.md § Error handling R9
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-023 — 2026-12-31T23:47:06Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The design is approved after iteration 03 (all six lanes 0 A, 0 B), with its C/D findings applied once by the orchestrator, and goes to TASKS.
+**Driver:** spec-conductor "Apply C/D once, without a round"; tier M cap of four design iterations not reached.
+**Alternatives considered:** none
+**Evidence:** review/*/iteration-03.md verdict lines; review/review-latest.md
+**Supersedes:** none
+**Artifacts touched:** design.md, review/review-latest.md

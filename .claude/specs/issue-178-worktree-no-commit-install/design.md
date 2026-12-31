@@ -1,7 +1,7 @@
 # Design — issue #178: give framework-created worktrees a working no-commit install
 
 Tier: M (DL-001). Satisfies `requirements.md` AC-1.1 to AC-7.2 and UB-1 to UB-5, nothing more. Inputs:
-`research/worktree-install.md`, `research/issue-body.md`, `decisions/decision-log.md` DL-001 to DL-019.
+`research/worktree-install.md`, `research/issue-body.md`, `decisions/decision-log.md`.
 
 ## User Prompts
 
@@ -72,8 +72,9 @@ the reason or None) — take a keyword `command` naming the running verb in thei
 `worktree-install`. The request and parse of `ignore_problems` are factored into `_unignored(*, checkout, paths,
 command)`, which both verbs call: it returns the paths `git -C <checkout> check-ignore` does not report ignored, and a
 failed run raises an `InstallModeError` holding the line `ignore_problems` writes for it today (`GitRun.failure()`
-named), `command` in place of `companion bind`. `ignore_problems` keeps its probes and its reasons; R8 calls
-`_unignored` once over the planned destinations only.
+named), `command` in place of `companion bind`. `ignore_problems` keeps its probes and its reasons, and
+collects `_unignored`'s error into its returned list (`_collected`), so a failed run is its one reason, as today; R8
+calls `_unignored` once over the planned destinations only.
 
 Decision: a verb of `install_mode.py`.
 Alternatives considered:
@@ -520,3 +521,4 @@ toolchain path.
 - A branch tracking `.claude/agents`, `commands` or `skills` loads only its copy in a worktree: a findings-ledger row.
 - Promotion installs `src/payload/test/test_install_mode*.py` in `test/` unless `not_installed`: a findings-ledger row.
 - A refusal the main checkout or the trunk causes recurs for every issue selected next: a findings-ledger row.
+- R8 relies on `check-ignore` honouring a `!` re-include, fixed in git 2.26.0; no minimum is named: a ledger row.
