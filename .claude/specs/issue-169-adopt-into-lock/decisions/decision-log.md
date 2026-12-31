@@ -145,3 +145,27 @@
 **Alternatives considered:** a third design iteration for the C findings (rejected: C findings do not gate the loop).
 **Evidence:** review/spec-review/iteration-02.md, review/test-architect/iteration-02.md, review/standards/iteration-02.md, review/devops/iteration-02.md (each `Verdict: READY`).
 **Artifacts touched:** review/review-latest.md
+
+## DL-019 — 2026-12-31T03:46:05Z — spec-author — phase:TASKS
+
+**Decision:** The adoption fixtures get their own builder, `make_adoption_framework`, a `FrameworkFixture` subclass that commits the untagged commit and publishes its own side tag before the target; `make_framework` and its constants stay unchanged.
+**Driver:** test-architect iteration-02 § Coverage "Fixtures" (`make_framework` orders every release before `SIDE_TAG`); design § Testing Strategy "New fixtures".
+**Alternatives considered:** a side-tag parameter on `make_framework` (rejected: it still commits no untagged commit between releases, and `commit_side` branches only from the last release).
+**Evidence:** `framework_installer_fixtures.make_framework` (its `SIDE_TAG` assertion), `FrameworkFixture.build`, `FrameworkFixture.commit_side`; review/test-architect/iteration-02.md.
+**Artifacts touched:** tasks.md
+
+## DL-020 — 2026-12-31T03:46:05Z — spec-author — phase:TASKS
+
+**Decision:** Four waves and a final verification: fixtures, lock and release; cache reads, `marker_commit`, `with_bases` and `NewLockCommand`; the verb with its E2E; then D10's proposals, D5's base reading in `apply` and `verify`, `own`'s dropped base and the texts.
+**Driver:** `spec-phase-tasks.md` (each IMPL after its TEST, disjoint files per wave); design § Testing Strategy puts the D10, D5 and D6 rows in `…adoption.py`, which needs the verb.
+**Alternatives considered:** D10 in the verb's wave (rejected: one oversized `adoption.py` task); the E2E in the final wave (rejected: it would never run red).
+**Evidence:** `commands.ApplyCommand.merged_writes` reads a base only for a `merge` path and `VerifyCommand.release_report` runs only without `--offline`, so the E2E's oracles (`replace`, `verify --offline`) turn green in wave 3.
+**Artifacts touched:** tasks.md
+
+## DL-021 — 2026-12-31T03:46:05Z — spec-author — phase:TASKS
+
+**Decision:** `templates/docs/framework-adoption.md` refers to the old settings files without their paths; D12 item 2's content stands.
+**Driver:** `test/test_framework_settings_texts.py::test_no_live_text_names_an_old_settings_file` scans `templates/` and allows the two paths only in `prompts/update.txt`'s migration text and the setup prompts' PART 3 block.
+**Alternatives considered:** widening the test's exceptions (rejected: a test change the ask does not cover).
+**Evidence:** `test_framework_settings_texts.SCANNED_DIRS`, `OLD_SETTINGS_FILE_RE`, `_excepted_spans`.
+**Artifacts touched:** tasks.md

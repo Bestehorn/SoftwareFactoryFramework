@@ -22,12 +22,13 @@ a marker's commit; `adopt` after `migrate`, refusing beside an old settings file
 
 `python scripts/framework_install.py adopt --release TAG [--source SOURCE]`. `AdoptCommand(NewLockCommand)` lives
 in a new module `framework_installer/adoption.py`; `cli.build_parser` adds it with `_add_verb` and `_add_release` (the
-options `install`, `plan` and `apply` share), and `cli.ENGINE_MODULES` lists the module. `refusals` is
-`(RefusedError, ReleaseError, NoLockError)`, `InstallCommand`'s, so a refusal exits with the refused status. There is
-no `--group` and no `--plan-only` (D8, D9).
+options `install`, `plan` and `apply` share), and `cli.ENGINE_MODULES` lists the module. `refusals`,
+`(RefusedError, ReleaseError, NoLockError)`, is `NewLockCommand`'s, so a refusal exits with the refused status. There
+is no `--group` and no `--plan-only` (D8, D9).
 
-`InstallCommand.refuse_lock` and `InstallCommand.checked_trees` move unchanged to `NewLockCommand(ReleaseCommand)`,
-new, the base of `InstallCommand` and `AdoptCommand`, as `UpdateCommand` is of `PlanCommand` and `ApplyCommand`.
+`InstallCommand.refuse_lock`, `InstallCommand.checked_trees` and `InstallCommand.refusals` move unchanged to
+`NewLockCommand(ReleaseCommand)`, new, the base of `InstallCommand` and `AdoptCommand`, as `UpdateCommand` is of
+`PlanCommand` and `ApplyCommand`.
 
 Order, every refusal before the first write and the first four before any git process:
 
@@ -109,7 +110,8 @@ After `release_cache`, the cache holds every `v*` tag and `refs/remotes/framewor
   of a marker's commit: the marker read with `commands.project_copy`, which `target_on_disk` judges, so a link is
   refused; its first field, which `MERGE_ID_RE.fullmatch` accepts; `<field>^{commit}` resolved in the cache by
   `IsolatedGit.resolve_commit`; `release`'s commit containing it (`IsolatedGit.is_ancestor`). It gives None when the
-  marker is absent or any of these fails. Of the markers of the present trees (`commands.marker_paths`), one that
+  marker is absent, its first field does not match, its commit does not resolve or `release` does not contain it; a
+  link raises `project_copy`'s `RefusedError`. Of the markers of the present trees (`commands.marker_paths`), one that
   exists and whose `marker_commit` against the target is None is D1 step 10's `RefusedError`; the operator corrects
   or removes it, and the adoption then runs as without a marker (AC-2). `with_bases` treats such a base as
   unreadable (D5).
@@ -327,7 +329,7 @@ would read as the end of an item.
 |---|---|
 | `framework_installer/adoption.py` (new) | `AdoptCommand`, `ADOPT_TREE_TEXTS`, `ADOPT_REASON`, `MODE_RECORDED_LINE`, `CandidateIndex`, the classification, `proposed_overlays` |
 | `framework_installer/cli.py` | `adopt`'s subparser; the module in `ENGINE_MODULES` |
-| `framework_installer/commands.py` | `NewLockCommand`, holding `refuse_lock` and `checked_trees`; `marker_commit`; `with_bases`, applied by `merge_bases` and `VerifyCommand.release_report`; `OwnCommand` drops a base |
+| `framework_installer/commands.py` | `NewLockCommand`, holding `refusals`, `refuse_lock` and `checked_trees`; `marker_commit`; `with_bases`, applied by `merge_bases` and `VerifyCommand.release_report`; `OwnCommand` drops a base |
 | `framework_installer/lock.py` | `FIELD_BASES`, `FIELD_BASE_RELEASE`, `FIELD_BASE_MARKER`, `Base`, `Lock.bases`, `_bases`, `_base_problems`, reading and rendering |
 | `framework_installer/release.py` | `ReleaseFile.rewrite`, set by `release_file` |
 | `framework_settings.py` | `refuse_beside_old_files`, public |
@@ -374,13 +376,13 @@ local fixture releases on fixture tags (`v2000.*`) in a bare repository reached 
 project, `load_installer` the engine. New fixtures there, an adoption framework of its own tags:
 
 - two older releases that ship no `layout.json`: the older holds `TOOL_SOURCE`'s content at a moved source path and
-  the newer other content for that file; both hold one shared file's content;
+  the newer other content for that file; both hold one shared file's content and the Kiro guide's source;
 - after them on `main`, an untagged commit that changes one file and leaves the shared file; the target release,
   whose rows give `seeded` and `tolerant` as `classed_layout()` does; a release after the target; and a side-branch
   tag that orders before the target;
-- projects in each tree combination, with and without a marker naming the untagged commit, holding the moved file
-  and the shared file at the older releases' content, the file the untagged commit changed at that commit's content,
-  one local edit of a managed file, the seeded and the tolerant file each differing from the target's, a file equal
+- projects in each tree combination, with and without a marker naming the untagged commit, holding the moved file,
+  the shared file and, under `.kiro/`, the guide at the older releases' content, and the file the untagged commit
+  changed at that commit's content, each differing from the target's, one local edit of a managed file, the seeded and the tolerant file each differing from the target's, a file equal
   only to the side-branch tag and one equal only to the release after the target.
 
 `…<module>.py` below is `src/payload/test/test_framework_installer_<module>.py`.
@@ -388,8 +390,8 @@ project, `load_installer` the engine. New fixtures there, an adoption framework 
 - **Lock** (`…lock.py`): a lock with `bases` of both kinds reads back as itself; `_bases` and `_base_problems`
   refuse each malformed form of D2; `test_lock_without_class_records_renders_today` and
   `test_lock_holds_no_url_or_hex` hold for a lock with `bases`, the first by rendering no `bases` member when empty.
-- **Git and cache** (`…cache.py`, `…git.py`): `release_tags` lists the fixture tags the given tag's commit contains
-  and no side-branch tag; `list_revision` lists a commit; `TreeEntry.object_id` equals `rev-parse <tag>:<path>`;
+- **Git and cache** (`…cache.py`, `…git.py`): `release_tags` lists the fixture tags that order before the given tag
+  and that its commit contains: not the given tag, and no side-branch tag; `list_revision` lists a commit; `TreeEntry.object_id` equals `rev-parse <tag>:<path>`;
   `list_tree`'s results are unchanged.
 - **Release** (`…release.py`): `ReleaseFile.rewrite` is the row's pairs.
 - **Commands** (`…commands.py`): `with_bases` reads a tag base at a moved source path with the Kiro rewrite, a marker
@@ -408,7 +410,8 @@ project, `load_installer` the engine. New fixtures there, an adoption framework 
     existing lock among them.
   - `test_adopt_records_the_update_settings` (AC-3): each unset value is written to `config/framework.json`, its
     `Settings.origin` no longer `ORIGIN_DEFAULT`: `update.mode` `ask`, `update.source_url` the source; a set
-    `update.mode` of `off`, and a set `update.source_url`, each with the other unset, is kept; a directory source
+    `update.mode` of `off`, and a set `update.source_url` with `--source` naming another source, each with the other
+    unset, is kept, and no `SOURCE_RECORDED_LINE` is printed for it; a directory source
     records its `origin` URL without user information, and no output line holds it.
   - `test_adopt_in_each_tree_combination` (AC-4), parametrized: Claude-only, dual, Kiro-only; each exits 0 and records
     D4's table for its trees, the Kiro guide installed from an older release `merged` against that release's tag in
@@ -447,7 +450,8 @@ project, `load_installer` the engine. New fixtures there, an adoption framework 
 - **AC-1, UB-1.** Property-based (Hypothesis over locks whose `merged` paths carry bases of either kind, releases
   ordering before the lock's): `read_lock(render_lock(lock)) == lock`; a lock without `bases` renders no `bases`
   member.
-- **AC-4.** Property-based (Hypothesis over sets of `project` files built from a reference with line replacements):
+- **AC-4.** Property-based (Hypothesis over sets of `project` files built from a reference with line replacements,
+  and a target content drawn with or without each replaced line):
   every proposed overlay is a pair two or more paths hold, `overlay_problems` accepts it, and `overlaid` applies it to
   its path's target content.
 - **AC-1, AC-2.** Exhaustive examples: the rules of D4's table are finite, so each rule, and each tie of D4 "The
