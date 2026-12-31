@@ -47,12 +47,35 @@ Rows:
   not hold are each refused with ``RefusedError`` naming the tag and never the source; both releases on ``main`` are
   accepted.
 
+Issue #169 (``tasks.md`` task 2.1; AC-2; design D3 "The candidates" and "Reading", § Testing Strategy "Git and cache")
+reads, of a cache filled from the adoption framework of ``fx.make_adoption_framework`` (its own tags ``v2000.02.*``):
+
+* ``CacheGit.release_tags(*, tag)``: the names of the release tags of the cache that order before ``tag`` by
+  ``framework_update_check.release_tag_key`` and whose commits ``tag``'s commit contains (``for-each-ref --merged``).
+* ``CacheGit.list_revision(*, revision)``: the entries of ``ls-tree -r -z --full-tree <revision>`` for any revision;
+  ``list_tree(tag=...)`` is ``list_revision`` of ``refs/tags/<tag>``, its result unchanged.
+* ``TreeEntry.object_id``: the object id of the entry, as ``rev-parse <revision>:<path>`` prints it.
+
+Each row asserts the new method or field (``require_methods``, ``require_fields``) before it calls or reads it, so
+before task 2.3 it fails on that assertion. Rows:
+
+* ``test_release_tags_order_before_and_are_contained`` (AC-2): for each release of the adoption framework's ``main``,
+  ``release_tags`` answers the releases of ``main`` before it, and makes no remote call. It never answers the given tag,
+  the side-branch tag (which orders before the target and the release after it, on a commit neither contains) or a
+  release after the given one, though the cache holds every one of them.
+* ``test_list_revision_lists_a_commit`` (AC-2): ``list_revision`` of the untagged commit lists its tree, the newer
+  release's paths and modes with the object ids ``rev-parse <commit>:<path>`` prints, its untagged hook's id other
+  than the newer release's; ``list_revision`` of ``refs/tags/<target>`` equals ``list_tree`` of the target.
+* ``test_tree_entry_carries_its_object_id`` (AC-2): for each release of ``main``, ``list_tree``'s entries are the
+  release's committed paths and modes, each ``object_id`` equal to ``rev-parse refs/tags/<tag>:<path>``.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_cache.py`` (needs git on PATH; no
 network).
 """
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import sys
 from pathlib import Path
@@ -141,13 +164,42 @@ REFUSED_NAMING_TAG = "RefusedError naming the tag"
 # --- A second framework source (DL-013) -----------------------------------------------------------------------------
 OTHER_FRAMEWORK_NAME = "other-framework"
 
+# --- Issue #169: the adoption candidates (design D3 "The candidates" and "Reading") ---------------------------------
+NAME_TREE_ENTRY = "TreeEntry"
+METHOD_RELEASE_TAGS = "release_tags"
+METHOD_LIST_REVISION = "list_revision"
+ENTRY_OBJECT_ID = "object_id"
+DESIGN_CACHE = "design D8"
+DESIGN_CANDIDATES = "design D3 'The candidates'"
+DESIGN_READING = "design D3 'Reading'"
+REV_PARSE = "rev-parse"
+#: `<revision>:<path>`, the object at `path` in `revision`'s tree (git-scm.com gitrevisions).
+OBJECT_SEPARATOR = ":"
+#: Each release of the adoption framework's `main` given to `release_tags`, and the tags it answers: the releases of
+#: `main` that order before it, whose commits its commit contains. Never the given tag, never `ADOPTION_SIDE_TAG`, which
+#: orders before the target and the release after it on a commit neither contains, and never a later release. The
+#: fixture tags share one width, so their text order is their release order.
+RELEASE_TAGS_BEFORE: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    (fx.ADOPTION_OLDER_TAG, ()),
+    (fx.ADOPTION_NEWER_TAG, (fx.ADOPTION_OLDER_TAG,)),
+    (fx.ADOPTION_TARGET_TAG, (fx.ADOPTION_OLDER_TAG, fx.ADOPTION_NEWER_TAG)),
+    (fx.ADOPTION_LATER_TAG, (fx.ADOPTION_OLDER_TAG, fx.ADOPTION_NEWER_TAG, fx.ADOPTION_TARGET_TAG)),
+)
+
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
 
 
-def require_methods(*, owner: Any, names: Sequence[str]) -> None:
+def require_methods(*, owner: Any, names: Sequence[str], design: str = DESIGN_CACHE) -> None:
     for name in names:
-        assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} (design D8)"
+        assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} ({design})"
+
+
+def require_fields(*, owner: Any, names: Sequence[str]) -> None:
+    """Each of `names` is a field of the dataclass `owner`, so an entry carries it (design D3 "Reading")."""
+    present = {field.name for field in dataclasses.fields(class_or_instance=owner)}
+    missing = [name for name in names if name not in present]
+    assert missing == [], f"{owner.__name__} has no field {missing} ({DESIGN_READING})"
 
 
 def cache_dir_of(*, project: Any, source_form: str) -> Path:
@@ -213,6 +265,26 @@ def listed_tree(*, listing: Sequence[Any]) -> Dict[str, str]:
     tree = {str(entry.path): str(entry.mode) for entry in listing}
     assert len(tree) == len(listing), f"list_tree names a path twice: {listing!r}"
     return tree
+
+
+def listed_objects(*, listing: Sequence[Any]) -> Dict[str, Tuple[str, str]]:
+    """A listing's entries as path to mode and object id, every path listed once."""
+    tree = {str(entry.path): (str(entry.mode), str(entry.object_id)) for entry in listing}
+    assert len(tree) == len(listing), f"the listing names a path twice: {listing!r}"
+    return tree
+
+
+def object_ids_at(*, project: Any, cache_dir: Path, revision: str, paths: Sequence[str]) -> Dict[str, str]:
+    """Path to the object id `rev-parse <revision>:<path>` prints in the cache, for each of `paths`, in one call."""
+    names = [f"{revision}{OBJECT_SEPARATOR}{path}" for path in paths]
+    answers = in_cache(project=project, cache_dir=cache_dir, args=[REV_PARSE, *names]).splitlines()
+    assert len(answers) == len(names), f"rev-parse answered {answers} for {names}"
+    return dict(zip(paths, answers))
+
+
+def tag_revision(*, tag: str) -> str:
+    """The revision of the tag `tag`, `refs/tags/<tag>`."""
+    return f"{TAGS_PREFIX}{tag}"
 
 
 def remote_calls(*, record: Any) -> List[Any]:
@@ -449,3 +521,93 @@ def test_non_ancestor_tag_refused(tmp_path: Path) -> None:
             for case, tag, _ in cases
         ]
     assert outcomes == [(case, expected) for case, _, expected in cases]
+
+
+# --- Issue #169 AC-2: the release tags a release contains -----------------------------------------------------------
+
+
+def test_release_tags_order_before_and_are_contained(tmp_path: Path) -> None:
+    """Issue #169 AC-2, design D3 "The candidates": `release_tags` of a release answers the release tags of the cache
+    that order before it and whose commits its commit contains: never the tag itself, the side-branch tag that orders
+    before the target, or a release after it, though the cache holds each; it reads the cache alone."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    cache_dir = cache_dir_of(project=project, source_form=framework.url)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        require_methods(owner=git.CacheGit, names=(METHOD_RELEASE_TAGS,), design=DESIGN_CANDIDATES)
+        cache = ensure_cache(git=git, project=project, source=framework.url)
+        cache.ensure_release(tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+        with fx.recording_processes() as record:
+            answered = [(tag, list(cache.release_tags(tag=tag))) for tag, _ in RELEASE_TAGS_BEFORE]
+    cached = {tag: cached_commit(project=project, cache_dir=cache_dir, tag=tag) for tag in framework.commits}
+    assert cached == framework.commits, "the cache lacks a tag of the adoption framework: no exclusion is shown"
+    names = [name for _, listed in answered for name in listed]
+    assert all(isinstance(name, str) for name in names), f"release_tags answered {answered!r}, not tag names"
+    expected = [(tag, list(before)) for tag, before in RELEASE_TAGS_BEFORE]
+    assert [(tag, sorted(listed)) for tag, listed in answered] == expected, f"release_tags answered {answered}"
+    assert remote_calls(record=record) == [], [call.argv for call in record.git_processes()]
+
+
+# --- Issue #169 AC-2: a commit no tag names is listed ---------------------------------------------------------------
+
+
+def test_list_revision_lists_a_commit(tmp_path: Path) -> None:
+    """Issue #169 AC-2, design D3 "Reading": `list_revision` lists the tree of the adoption framework's untagged commit,
+    each entry with its mode and the object id `rev-parse <commit>:<path>` prints; `list_revision` of
+    `refs/tags/<tag>` is `list_tree(tag=<tag>)`."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    cache_dir = cache_dir_of(project=project, source_form=framework.url)
+    commit = framework.untagged_commit
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT, NAME_TREE_ENTRY))
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        require_methods(owner=git.CacheGit, names=(METHOD_LIST_REVISION,), design=DESIGN_READING)
+        require_fields(owner=git.TreeEntry, names=(ENTRY_OBJECT_ID,))
+        cache = ensure_cache(git=git, project=project, source=framework.url)
+        cache.ensure_release(tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+        listing = listed_objects(listing=cache.list_revision(revision=commit))
+        by_tag = list(cache.list_revision(revision=tag_revision(tag=fx.ADOPTION_TARGET_TAG)))
+        tree = list(cache.list_tree(tag=fx.ADOPTION_TARGET_TAG))
+    newer = fx.ADOPTION_NEWER_RELEASE
+    hook = fx.ADOPTION_UNTAGGED_HOOK_SOURCE
+    at_commit = object_ids_at(project=project, cache_dir=cache_dir, revision=commit, paths=sorted(newer.files))
+    at_newer = object_ids_at(project=project, cache_dir=cache_dir, revision=tag_revision(tag=newer.tag), paths=(hook,))
+    assert at_commit[hook] != at_newer[hook], f"the untagged commit {commit} holds {newer.tag}'s {hook}"
+    expected = {path: (mode, at_commit[path]) for path, mode in committed_tree(release=newer).items()}
+    assert listing == expected, f"list_revision of the untagged commit {commit} answered {listing}"
+    assert by_tag == tree, f"list_revision of {tag_revision(tag=fx.ADOPTION_TARGET_TAG)} is not list_tree's answer"
+
+
+# --- Issue #169 AC-2: each tree entry carries its object id ---------------------------------------------------------
+
+
+def test_tree_entry_carries_its_object_id(tmp_path: Path) -> None:
+    """Issue #169 AC-2, design D3 "Reading": for each release of the adoption framework's `main`, `list_tree` answers
+    the release's committed paths and modes, each entry's `object_id` the id `rev-parse refs/tags/<tag>:<path>`
+    prints."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    cache_dir = cache_dir_of(project=project, source_form=framework.url)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT, NAME_TREE_ENTRY))
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        require_fields(owner=git.TreeEntry, names=(ENTRY_OBJECT_ID,))
+        cache = ensure_cache(git=git, project=project, source=framework.url)
+        cache.ensure_release(tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+        listings = {
+            release.tag: listed_objects(listing=cache.list_tree(tag=release.tag)) for release in framework.releases
+        }
+    expected: Dict[str, Dict[str, Tuple[str, str]]] = {}
+    for release in framework.releases:
+        ids = object_ids_at(
+            project=project, cache_dir=cache_dir, revision=tag_revision(tag=release.tag), paths=sorted(release.files)
+        )
+        expected[release.tag] = {path: (mode, ids[path]) for path, mode in committed_tree(release=release).items()}
+    differing = {tag: listing for tag, listing in listings.items() if listing != expected[tag]}
+    assert differing == {}, f"list_tree's entries are not each path's mode and rev-parse object id: {differing}"

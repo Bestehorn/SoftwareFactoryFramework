@@ -1,7 +1,7 @@
 """The installer engine's verbs (issue #168, design § Components, § Data flow, D2, D8, D10, D11 and D12; issue #170,
-design D4, D6, D7, D8, D9, D10 and D11; issue #171, design D4, D5 and D7): ``Command`` and its kinds
-``InstallCommand``, ``PlanCommand``, ``ApplyCommand``, ``RollbackCommand``, ``VerifyCommand``, ``StatusCommand`` and
-``OwnCommand``.
+design D4, D6, D7, D8, D9, D10 and D11; issue #171, design D4, D5 and D7; issue #169, design D1, D3 and D5):
+``Command`` and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``, ``RollbackCommand``,
+``VerifyCommand``, ``StatusCommand`` and ``OwnCommand``.
 
 A ``Command`` is one verb run from the project root, the current directory (§ Data flow, "The root"). ``run`` prints
 the verb's result lines through ``sys.stdout.write``, looked up at each write, and returns an ``Outcome``, ``SUCCESS``
@@ -18,6 +18,24 @@ else the refusal "no framework source", judged by ``git.FrameworkSource.of`` bef
 top level (``checked_project_git``), then the cache (``release_cache``: ``git.CacheGit.ensure``, the source's own
 cache in the git common directory, and ``ensure_release``). ``naming_written`` turns a failure after the first write
 into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
+
+``NewLockCommand`` is a ``ReleaseCommand`` that writes a lock into a project holding none (``install``; issue #169
+design D1), as ``UpdateCommand`` is the base of ``plan`` and ``apply``: it holds the refusal of an existing lock JSON
+(``refuse_lock``) and of a project with no client tree (``checked_trees``), each before any git process, and the error
+kinds its verbs report as refused, ``RefusedError``, ``ReleaseError`` and ``NoLockError``.
+
+``marker_commit`` is the one reading of a marker's commit (issue #169 design D3 "The markers"): the marker at its
+install path read with ``project_copy``, so a link is refused (``RefusedError``); the first field of its first line,
+which ``MERGE_ID_RE`` must fully match; ``<field>^{commit}`` resolved in the bare cache by
+``git.IsolatedGit.resolve_commit``; and that commit contained in the given release's commit (``is_ancestor``). It gives
+the commit in full, and None for an absent marker, a first field ``MERGE_ID_RE`` refuses, a commit the cache does not
+hold and one the release does not contain. ``with_bases`` (D5 "Reading a base") gives a release's files with each path
+the lock records in ``bases`` read at its base: the revision ``git.tag_commit`` of a ``release`` base or the
+``marker_commit`` of a ``marker`` base against the lock's release, each marker read once; the object
+``<revision>:<source>`` of every based path, its source the lock's ``files`` record, in one ``cat-file --batch``; the
+blob with each CR LF read as LF and the file's own ``ReleaseFile.rewrite`` applied by ``layout.apply_rewrite``; the
+file's ``source_path`` the recorded source. A base that cannot be read, a marker that gives None or an object the
+cache does not find, leaves no file at its path.
 
 ``checked_update_tree`` is D2's branch and the clean tree, the checks ``apply`` and ``rollback`` share (#171 D4 step
 6): a branch ``project.BranchRule`` refuses for the release, a detached HEAD among them, then an entry of
@@ -175,13 +193,14 @@ from framework_installer.git import (
     step_name,
     tag_commit,
 )
-from framework_installer.layout import STRUCTURED_TARGETS, TREE_DIRS
+from framework_installer.layout import STRUCTURED_TARGETS, TREE_DIRS, apply_rewrite
 from framework_installer.lock import (
     CHECKSUM_PATH,
     FIELD_FILES,
     FIELD_FRAMEWORK_ENTRIES,
     FIELD_RELEASE_TAG,
     LOCK_PATH,
+    Base,
     Lock,
     held_after,
     lock_from_bytes,
@@ -216,6 +235,11 @@ WORD_HOLD = "hold"
 # --- The markers (requirements Glossary "Marker"; UB-2; `prompts/update.txt` `## Task` step 7) -----------------------
 MARKER_LINE = "{commit} {date} {tag}" + LINE_END
 TEXT_ENCODING = "utf-8"
+#: How a marker's bytes are decoded to read its first field, as `framework_update_check` reads its third: a byte that
+#: is not UTF-8 becomes U+FFFD, which `MERGE_ID_RE` refuses (issue #169 D3).
+DECODE_ERRORS = framework_update_check.DECODE_ERRORS
+#: The field of a marker's first line that names its commit, which `prompts/update.txt` step 2 reads (issue #169 D3).
+MARKER_COMMIT_FIELD = 0
 
 # --- The refusals and errors (they name the tag, the path or the step, never the source) ----------------------------
 MESSAGE_LOCK_EXISTS = f"the project holds a lock: {LOCK_PATH} exists; a project with a lock updates with plan and apply"
@@ -728,6 +752,73 @@ def merge_bases(*, update: UpdatePlan) -> Dict[str, ReleaseFile]:
     return {file.install_path: file for file in overlaid(files=release.files, overlays=lock.overlays).files}
 
 
+# --- The bases of an adopted lock (issue #169 design D3 "The markers", D5 "Reading a base") -------------------------
+
+
+def marker_first_field(*, data: bytes) -> str:
+    """The first field of the first line of the marker bytes `data`, "" when that line holds none: the field
+    `prompts/update.txt` step 2 reads a marker by, split as `framework_update_check.marker_text_tag` splits it."""
+    lines = data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).splitlines()
+    fields = lines[0].split() if lines else []
+    return fields[MARKER_COMMIT_FIELD] if fields else ""
+
+
+def marker_commit(*, cache: CacheGit, root: Path, marker: str, release: str) -> Optional[str]:
+    """The commit the marker at the install path `marker` below `root` names, in full, when the release `release`
+    contains it (issue #169 D3 "The markers"): the marker read with `project_copy`, so a link raises its `RefusedError`;
+    its first field (`marker_first_field`) when `MERGE_ID_RE` fully matches it, so it reaches git only as a
+    `<hex>^{commit}` revision; that revision resolved in `cache` by `IsolatedGit.resolve_commit`; and the commit an
+    ancestor of `release`'s (`IsolatedGit.is_ancestor`). None for an absent marker, a first field `MERGE_ID_RE`
+    refuses, a commit the cache does not hold and a commit `release` does not contain."""
+    data = project_copy(root=root, path=marker)
+    if data is None:
+        return None
+    first_field = marker_first_field(data=data)
+    if MERGE_ID_RE.fullmatch(string=first_field) is None:
+        return None
+    commit = cache.resolve_commit(revision=f"{first_field}{PEEL_TO_COMMIT}")
+    if commit is None:
+        return None
+    if not cache.is_ancestor(ancestor=commit, descendant=tag_commit(tag=release)):
+        return None
+    return commit
+
+
+def base_revision(*, base: Base, commits: Mapping[str, Optional[str]]) -> Optional[str]:
+    """The revision a `Base` is read at (D5): `tag_commit` of a `release` base, else the commit of `commits`, each
+    marker's `marker_commit`, for its `marker`; None for a marker that names no readable commit."""
+    if base.release:
+        return tag_commit(tag=base.release)
+    return commits[base.marker]
+
+
+def with_bases(*, cache: CacheGit, lock: Lock, files: Sequence[ReleaseFile], root: Path) -> List[ReleaseFile]:
+    """`files` in their order with each path `lock` records in `bases` read at its base (issue #169 D5 "Reading a
+    base"), not yet called by any verb: the revision `base_revision` gives, each marker's `marker_commit` against the
+    lock's release read once; the object `<revision>:<files[path]>` of every based path, in one `cat-file --batch`
+    through `IsolatedGit.read_objects` (no based path starts no process); its blob with each CR LF read as LF and the
+    file's own `ReleaseFile.rewrite` applied by `apply_rewrite`. The result is the file with that content and the
+    recorded source path as its `source_path`. A base that cannot be read, a marker whose `marker_commit` is None or an
+    object the cache does not find, leaves no file at its path; a linked marker raises `project_copy`'s
+    `RefusedError`."""
+    based = {file.install_path: lock.bases[file.install_path] for file in files if file.install_path in lock.bases}
+    markers = sorted({base.marker for base in based.values() if not base.release})
+    commits = {
+        marker: marker_commit(cache=cache, root=root, marker=marker, release=lock.release_tag) for marker in markers
+    }
+    revisions = {path: base_revision(base=base, commits=commits) for path, base in based.items()}
+    readable = [file for file in files if revisions.get(file.install_path) is not None]
+    names = [f"{revisions[file.install_path]}{OBJECT_SEPARATOR}{lock.files[file.install_path]}" for file in readable]
+    read: Dict[str, ReleaseFile] = {}
+    for file, blob in zip(readable, cache.read_objects(names=names)):  # zip takes its iterables positionally
+        if blob is not None:
+            content = apply_rewrite(content=normalised(data=blob), replacements=file.rewrite)
+            # dataclasses.replace takes the instance positionally only
+            read[file.install_path] = replace(file, content=content, source_path=lock.files[file.install_path])
+    kept = [file for file in files if file.install_path not in based or file.install_path in read]
+    return [read.get(file.install_path, file) for file in kept]
+
+
 def merged_content(
     *,
     root: Path,
@@ -925,12 +1016,33 @@ class ReleaseCommand(Command):
         return cache
 
 
-class InstallCommand(ReleaseCommand):
+class NewLockCommand(ReleaseCommand):
+    """A verb that writes a lock into a project that holds none (`install`; issue #169 design D1), as `UpdateCommand`
+    is the base of `plan` and `apply`: the refusals of an existing lock JSON and of a project with no client tree,
+    each before any git process, and the error kinds it reports as refused."""
+
+    refusals = (RefusedError, ReleaseError, NoLockError)
+
+    def refuse_lock(self) -> None:
+        """Refuse a project that holds the lock JSON (AC-1.5); a checksum file alone is a failed install's, and is
+        written again."""
+        if (self.root / LOCK_PATH).exists():
+            raise RefusedError(message=MESSAGE_LOCK_EXISTS)
+
+    def checked_trees(self) -> Tuple[str, ...]:
+        """The present client trees, refused when there is none (AC-1.5)."""
+        trees = Project(root=self.root).present_trees()
+        if not trees:
+            directories = " nor ".join(f"{directory}/" for directory in TREE_DIRS.values())
+            raise RefusedError(message=MESSAGE_NO_TREE.format(trees=directories))
+        return trees
+
+
+class InstallCommand(NewLockCommand):
     """`install --release TAG [--source SOURCE] [--group NAME]... [--plan-only]` (§ Data flow ``install``)."""
 
     verb = "install"
     summary = "install a release into this project, which holds no lock, and write its lock"
-    refusals = (RefusedError, ReleaseError, NoLockError)
 
     def run(self) -> Outcome:
         tag = self.checked_tag(tag=self.arguments.release)
@@ -947,20 +1059,6 @@ class InstallCommand(ReleaseCommand):
             return Outcome.SUCCESS
         write_all(root=self.root, writes=writes)
         return Outcome.SUCCESS
-
-    def refuse_lock(self) -> None:
-        """Refuse a project that holds the lock JSON (AC-1.5); a checksum file alone is a failed install's, and is
-        written again."""
-        if (self.root / LOCK_PATH).exists():
-            raise RefusedError(message=MESSAGE_LOCK_EXISTS)
-
-    def checked_trees(self) -> Tuple[str, ...]:
-        """The present client trees, refused when there is none (AC-1.5)."""
-        trees = Project(root=self.root).present_trees()
-        if not trees:
-            directories = " nor ".join(f"{directory}/" for directory in TREE_DIRS.values())
-            raise RefusedError(message=MESSAGE_NO_TREE.format(trees=directories))
-        return trees
 
     def chosen_groups(self) -> Tuple[str, ...]:
         """The `--group` names, each once and sorted; an empty name, which the lock could not record, is refused."""

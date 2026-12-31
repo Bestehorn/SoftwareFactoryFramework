@@ -40,8 +40,13 @@ the source only when ``rev-parse --verify --quiet refs/tags/<tag>^{commit}`` fai
 bounded by ``FETCH_TIMEOUT_SECONDS`` (D8 "Fetch"; AC-3.3), then refuses a tag the cache still lacks and a tag whose
 commit ``refs/remotes/framework/main`` does not contain, which ``on_main`` asks ``is_ancestor`` (D8 "Release check";
 AC-4.2). ``FrameworkSource`` is the source as git is given it (D8 "Source refusals"): a URL as given, an existing
-directory as its ``file:`` URL; a fetch's ``GitCallError`` carries none of its forms. ``list_tree`` reads
-``ls-tree -r -z --full-tree`` (§ Git calls "Calls").
+directory as its ``file:`` URL; a fetch's ``GitCallError`` carries none of its forms. ``list_revision`` reads
+``ls-tree -r -z --full-tree <revision>`` of any revision, a commit no tag names among them, and ``list_tree`` is
+``list_revision`` of ``refs/tags/<tag>`` (§ Git calls "Calls"); each ``TreeEntry`` keeps the object id of its record
+(issue #169, design D3 "Reading"). ``release_tags`` answers the release tags whose commits a release's commit contains
+and that order before it by ``framework_update_check.release_tag_key``, oldest first: one ``for-each-ref
+--merged=refs/tags/<tag>^{commit} --format=%(objectname)%09%(refname) refs/tags/v*`` read by
+``framework_update_check.release_tags`` (issue #169, design D3 "The candidates").
 
 Standard library only. The sibling scripts ``framework_settings`` and ``framework_update_check`` are imported by name
 from the directory the package sits in (design D9).
@@ -206,17 +211,29 @@ LS_TREE: Tuple[str, ...] = ("ls-tree", "-r", "-z", "--full-tree")
 STEP_LS_TREE = step_name(arguments=LS_TREE)
 #: With `-z` each record ends in NUL and its path is not quoted.
 RECORD_END = b"\x00"
-#: `<mode> SP <type> SP <object> TAB <path>`, the object id SHA-1 or SHA-256: groups 1, 2 and 3 are mode, type, path.
+#: `<mode> SP <type> SP <object> TAB <path>`, the object id SHA-1 or SHA-256: groups 1 to 4 are mode, type, object id
+#: and path (issue #169, design D3 "Reading").
 TREE_RECORD_RE = re.compile(
-    pattern=rb"([0-7]{6}) (blob|tree|commit) [0-9a-f]{40}(?:[0-9a-f]{24})?\t(.+)", flags=re.DOTALL
+    pattern=rb"([0-7]{6}) (blob|tree|commit) ([0-9a-f]{40}(?:[0-9a-f]{24})?)\t(.+)", flags=re.DOTALL
 )
 TREE_MODE_GROUP = 1
 TREE_KIND_GROUP = 2
-TREE_PATH_GROUP = 3
+TREE_OBJECT_GROUP = 3
+TREE_PATH_GROUP = 4
 ASCII_ENCODING = "ascii"
 #: A path that is not UTF-8 keeps its bytes as lone surrogates, so `paths.checked_path` can refuse it (design
 #: § Security Considerations, "Paths from tree listings and the lock").
 PATH_DECODE_ERRORS = "surrogateescape"
+
+# --- The release tags a release contains (issue #169, design D3 "The candidates"; git-scm.com git-for-each-ref) -----
+FOR_EACH_REF = "for-each-ref"
+#: Only the refs whose tips the commit given here contains (git-for-each-ref, `--merged`).
+MERGED_OPTION = "--merged={commit}"
+#: Each ref as `<oid> TAB <ref>` (`%09` is TAB in a for-each-ref format), the lines
+#: `framework_update_check.release_tags` reads.
+TAG_LISTING_FORMAT = "--format=%(objectname)%09%(refname)"
+#: The release tags' refs, `refs/tags/v*`, the pattern the update check lists.
+RELEASE_TAGS_PATTERN = framework_update_check.LISTING_PATTERN
 
 
 # --- Text helpers ---------------------------------------------------------------------------------------------------
@@ -521,11 +538,13 @@ class FrameworkSource:
 @dataclass(frozen=True)
 class TreeEntry:
     """One record of `ls-tree -r -z --full-tree`: its mode as git prints it (`100644`, `100755`, `120000`,
-    `160000`), its object type and its path from the root of the tree."""
+    `160000`), its object type, its path from the root of the tree and its object id as git prints it, "" for an
+    entry built without one (issue #169, design D3 "Reading")."""
 
     mode: str
     kind: str
     path: str
+    object_id: str = ""
 
 
 def cache_key(*, source: FrameworkSource) -> str:
@@ -614,10 +633,39 @@ class CacheGit(IsolatedGit):
         `ANCESTOR_YES` is True, `ANCESTOR_NO` False, and any other status raises `GitCallError`."""
         return self.is_ancestor(ancestor=tag_commit(tag=tag), descendant=FRAMEWORK_MAIN)
 
-    def list_tree(self, *, tag: str) -> List[TreeEntry]:
-        """The entries of `ls-tree -r -z --full-tree refs/tags/<tag>`, in git's order (§ Git calls "Calls")."""
-        arguments = (*LS_TREE, f"{TAGS_PREFIX}{tag}")
+    def list_revision(self, *, revision: str) -> List[TreeEntry]:
+        """The entries of `ls-tree -r -z --full-tree <revision>`, in git's order, for any revision of the cache, a
+        commit no tag names among them (issue #169, design D3 "Reading")."""
+        arguments = (*LS_TREE, revision)
         return parse_tree(output=self.check(step=step_name(arguments=arguments), arguments=arguments))
+
+    def list_tree(self, *, tag: str) -> List[TreeEntry]:
+        """The entries of `ls-tree -r -z --full-tree refs/tags/<tag>`, in git's order (§ Git calls "Calls"):
+        `list_revision` of `refs/tags/<tag>`."""
+        return self.list_revision(revision=f"{TAGS_PREFIX}{tag}")
+
+    def release_tags(self, *, tag: str) -> List[str]:
+        """The release tags of the cache that order before the release `tag` by `release_tag_key` and whose commits
+        its commit contains, oldest first (issue #169, design D3 "The candidates"): one `for-each-ref
+        --merged=refs/tags/<tag>^{commit}` of `refs/tags/v*` in `<oid> TAB <ref>` lines, read by
+        `framework_update_check.release_tags`. Neither `tag` itself, nor a tag on a side branch, nor a later release
+        is one. A `tag` that is no release tag raises `RefusedError` naming it before any git call."""
+        key = framework_update_check.release_tag_key(tag=tag)
+        if key is None:
+            raise RefusedError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
+        arguments = (
+            FOR_EACH_REF,
+            MERGED_OPTION.format(commit=tag_commit(tag=tag)),
+            TAG_LISTING_FORMAT,
+            RELEASE_TAGS_PATTERN,
+        )
+        listing = self.check(step=step_name(arguments=arguments), arguments=arguments)
+        before: List[Tuple[Tuple[int, int, int, int], str]] = []
+        for name in framework_update_check.release_tags(listing=listing):
+            name_key = framework_update_check.release_tag_key(tag=name)
+            if name_key is not None and name_key < key:
+                before.append((name_key, name))
+        return [name for _, name in sorted(before)]
 
     def read_blobs(self, *, tag: str, paths: Sequence[str]) -> List[Optional[bytes]]:
         """The contents of `refs/tags/<tag>:<path>` for each of `paths`, by position, None for a path the tag does not
@@ -690,6 +738,7 @@ def _tree_entry(*, record: bytes) -> TreeEntry:
         mode=match.group(TREE_MODE_GROUP).decode(encoding=ASCII_ENCODING),
         kind=match.group(TREE_KIND_GROUP).decode(encoding=ASCII_ENCODING),
         path=match.group(TREE_PATH_GROUP).decode(encoding=TEXT_ENCODING, errors=PATH_DECODE_ERRORS),
+        object_id=match.group(TREE_OBJECT_GROUP).decode(encoding=ASCII_ENCODING),
     )
 
 

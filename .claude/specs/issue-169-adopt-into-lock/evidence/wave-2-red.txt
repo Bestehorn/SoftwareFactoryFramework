@@ -1,0 +1,213 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_release.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [115 items]
+
+............F.F.F.F..................................................... [ 62%]
+.........F.FF.F.FF.F.............F.........                              [100%]
+================================== FAILURES ===================================
+______________ test_release_tags_order_before_and_are_contained _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:540: in test_release_tags_order_before_and_are_contained
+    require_methods(owner=git.CacheGit, names=(METHOD_RELEASE_TAGS,), design=DESIGN_CANDIDATES)
+src\payload\test\test_framework_installer_cache.py:195: in require_methods
+    assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} ({design})"
+E   AssertionError: CacheGit defines no method release_tags (design D3 'The candidates')
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.git.CacheGit'>, 'release_tags', None)
+______________________ test_list_revision_lists_a_commit ______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:569: in test_list_revision_lists_a_commit
+    require_methods(owner=git.CacheGit, names=(METHOD_LIST_REVISION,), design=DESIGN_READING)
+src\payload\test\test_framework_installer_cache.py:195: in require_methods
+    assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} ({design})"
+E   AssertionError: CacheGit defines no method list_revision (design D3 'Reading')
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.git.CacheGit'>, 'list_revision', None)
+____________________ test_tree_entry_carries_its_object_id ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:600: in test_tree_entry_carries_its_object_id
+    require_fields(owner=git.TreeEntry, names=(ENTRY_OBJECT_ID,))
+src\payload\test\test_framework_installer_cache.py:202: in require_fields
+    assert missing == [], f"{owner.__name__} has no field {missing} ({DESIGN_READING})"
+E   AssertionError: TreeEntry has no field ['object_id'] (design D3 'Reading')
+E   assert ['object_id'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mobject_id[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________________ test_parse_tree_keeps_the_object_id _____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_git.py:370: in test_parse_tree_keeps_the_object_id
+    assert FIELD_OBJECT_ID in names, f"TreeEntry has no field {FIELD_OBJECT_ID}, only {sorted(names)} (design D3)"
+E   AssertionError: TreeEntry has no field object_id, only ['kind', 'mode', 'path'] (design D3)
+E   assert 'object_id' in {'kind', 'mode', 'path'}
+______ test_marker_commit_gives_none_for_each_failure[an absent marker] _______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6629: in test_marker_commit_gives_none_for_each_failure
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_ test_marker_commit_gives_none_for_each_failure[the untagged commit in upper case] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6629: in test_marker_commit_gives_none_for_each_failure
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_ test_marker_commit_gives_none_for_each_failure[a release tag as the first field] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6629: in test_marker_commit_gives_none_for_each_failure
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_ test_marker_commit_gives_none_for_each_failure[a commit the cache does not hold] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6629: in test_marker_commit_gives_none_for_each_failure
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_ test_marker_commit_gives_none_for_each_failure[the side-branch commit the target does not contain] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6629: in test_marker_commit_gives_none_for_each_failure
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_ test_marker_commit_gives_none_for_each_failure[the later release's commit the target does not contain] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6629: in test_marker_commit_gives_none_for_each_failure
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_________________ test_marker_commit_refuses_a_linked_marker __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6661: in test_marker_commit_refuses_a_linked_marker
+    commands = marker_commit_of(engine=engine)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:6481: in marker_commit_of
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no marker_commit (design § Components)
+_______________________ test_with_bases_reads_each_base _______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:6689: in test_with_bases_reads_each_base
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_WITH_BASES,))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:595: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no with_bases (design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_cache.py::test_release_tags_order_before_and_are_contained
+FAILED src/payload/test/test_framework_installer_cache.py::test_list_revision_lists_a_commit
+FAILED src/payload/test/test_framework_installer_cache.py::test_tree_entry_carries_its_object_id
+FAILED src/payload/test/test_framework_installer_git.py::test_parse_tree_keeps_the_object_id
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[an absent marker]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[the untagged commit in upper case]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[a release tag as the first field]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[a commit the cache does not hold]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[the side-branch commit the target does not contain]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[the later release's commit the target does not contain]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_refuses_a_linked_marker
+FAILED src/payload/test/test_framework_installer_commands.py::test_with_bases_reads_each_base
+================= 12 failed, 103 passed in 707.75s (0:11:47) ==================
+exit_engine=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+test\e2e_installer\e2e_framework_root.py ....                            [ 16%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 75%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 24 passed in 158.40s (0:02:38) ========================
+exit_e2e=0
+capture=done
