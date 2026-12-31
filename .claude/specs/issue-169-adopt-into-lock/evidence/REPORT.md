@@ -20,7 +20,7 @@ implementation.
   `test_apply_after_adopt_writes_a_lock_without_bases`, on #209's setup step. DL-026 records how the merge was
   resolved. After that fix, 941 passed and 33 passed.
 - `merge-e9e7367.txt`: the merge of #107's trunk, 356 passed.
-- The merge of the trunk before the push is captured in `green/merge-<sha>.txt`.
+- `green/merge-f4adca0.txt`: the merge of #174's trunk before the push: 524 passed, every `e2e_installer` row passed (40), and `run_checks.py` lint, types and security 5 passed, 0 failed.
 
 ## Verification
 
