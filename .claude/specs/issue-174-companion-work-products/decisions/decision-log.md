@@ -196,3 +196,48 @@
 **Evidence:** requirements.md § Requirements; design.md § Components
 **Supersedes:** DL-013
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-023 — 2026-12-31T05:13:03Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** `companion commit` refuses a merge in progress at D7 step 3, right after the lock, not at step 5 as devops O8 proposes; step 6 unstages nothing while `MERGE_HEAD` is present and aborts only a merge the call started; D5's lock sentence names the hand merge as outside the lock.
+**Driver:** devops O8; spec-review C2 (one root cause); review-latest.md root cause 1.
+**Alternatives considered:** the refusal at step 5 as proposed — corrected, step 4 writes `target.json` first, so the Error-handling row's "nothing written" would be false.
+**Evidence:** review/devops/iteration-02.md#O8 (git 2.53.0 measurement); design.md D7 step 4; git-scm.com/docs/git-merge `--abort`
+**Supersedes:** DL-016, its abort condition only
+**Artifacts touched:** design.md D5, D7 steps 3 and 6, Error handling, Testing strategy (commit row)
+
+## DL-024 — 2026-12-31T05:13:03Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The security note names the skills, commands and subagents an `additionalDirectories` entry in `.claude/settings.local.json` loads once the companion is trusted, and drops security C2's `enabledPlugins` and `extraKnownMarketplaces`.
+**Driver:** security C2.
+**Alternatives considered:** the sentence as proposed — corrected, the docs give those two settings keys for `--add-dir` and `/add-dir` directories only.
+**Evidence:** code.claude.com/docs/en/permissions "Additional directories grant file access, not configuration" ("These exceptions apply to directories added with the `--add-dir` flag") and "Load skills from a directory listed in `settings.local.json`"
+**Supersedes:** none
+**Artifacts touched:** design.md Security considerations
+
+## DL-025 — 2026-12-31T05:13:03Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** End-to-end step 2's exclude entries add `__pycache__/` to test-architect B2's list.
+**Driver:** test-architect B2; End-to-end step 8 (`git status --porcelain --untracked-files=all` prints nothing in `target`).
+**Alternatives considered:** the list as proposed — corrected, `install_mode.py`'s imports write `scripts/__pycache__/`, which no per-file entry hides.
+**Evidence:** `prompts/setup-claude.txt` Rule 8 entry rule ("such as `__pycache__/`", "the `scripts/__pycache__/` the script's own import writes"); `test/e2e_installer/e2e_installer.py` module docstring
+**Supersedes:** none
+**Artifacts touched:** design.md End-to-end check step 2
+
+## DL-026 — 2026-12-31T05:13:03Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The re-run claim is limited to a failed `add` or `commit` and a failure inside D6 step 7, in "Order and recovery" as well as in the Error-handling row spec-review C4 names.
+**Driver:** spec-review C4; a copy whose read-back differs stays in `P` with other bytes, which a re-run's step 3 judges a conflict.
+**Alternatives considered:** only the row spec-review C4 proposes — not taken, "Order and recovery" makes the same claim for every failure before step 7.
+**Evidence:** design.md D6 step 3 ("other bytes → a conflict"), step 4, "Order and recovery"
+**Supersedes:** none
+**Artifacts touched:** design.md D6 "Order and recovery", Error handling
+
+## DL-027 — 2026-12-31T05:13:03Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The two machine-file ignore refusal rows run with the target holding both files and with neither, so both test-architect C2's per-file check and spec-review C3's restored fixed-path check have a row; the commit refusals add a merge in progress, so DL-023's refusal has a row.
+**Driver:** test-architect C2; spec-review C3; devops O8.
+**Alternatives considered:** test-architect C2 as written — extended, with the files always present no row fails when the fixed-path check is dropped.
+**Evidence:** design.md D6 step 2, D7 step 3
+**Supersedes:** none
+**Artifacts touched:** design.md Testing strategy (refusals and commit rows)

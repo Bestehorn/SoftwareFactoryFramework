@@ -131,9 +131,10 @@ python scripts/install_mode.py companion commit --message-file FILE [--spec SLUG
 - `bind` runs from the target's main checkout; `show` and `commit` from any checkout of the target clone (the
   session's directory). `--target` defaults to the working directory.
 - Exit statuses: 0 done; 1 refused or failed, each problem on standard error with no traceback; 2 a usage error
-  (argparse's own exit); 3 (`EXIT_NOT_PUSHED`) committed, not pushed: standard error names the failed step, and after
-  a stopped merge the merge to resolve, `git -C <companion> merge --no-edit refs/remotes/origin/<branch>`, and every
-  path that conflicted; 10 (`EXIT_NOT_BOUND`) `show` finds no companion bound.
+  (argparse's own exit); 3 (`EXIT_NOT_PUSHED`) committed, not pushed: standard error names the failed step with git's
+  folded standard error, and after a stopped merge (`MERGE_HEAD` written) the merge to resolve,
+  `git -C <companion> merge --no-edit refs/remotes/origin/<branch>`, and every path that conflicted; 10
+  (`EXIT_NOT_BOUND`) `show` finds no companion bound.
 - Refusals raise subclasses of `InstallModeError` with `details`, which `main` maps to exit 1; `show`'s not-bound
   answer and a failed fetch, merge or push are the command's result, mapped to `EXIT_NOT_BOUND` and
   `EXIT_NOT_PUSHED`.
@@ -141,8 +142,8 @@ python scripts/install_mode.py companion commit --message-file FILE [--spec SLUG
   `nothing to commit`, `pushed <branch>`, `bound <checkout>`; `show` prints the checkout as the record holds it.
 - `bind` and `commit` hold one lock, `companion.lock` in the companion's git common directory, opened as
   `framework_update_check.open_lock` opens its lock and taken with `suite_semaphore.try_lock`, retried with a pause
-  until a bounded wait ends, then exit 1 naming the lock. It serializes every session of the machine that writes
-  through that companion checkout.
+  until a bounded wait ends, then exit 1 naming the lock. It serializes every `bind` and `commit` on that checkout;
+  the merge D9 Step 5 re-runs by hand is outside it, and `commit` refuses while that merge is in progress (D7 step 3).
 - `--message-file` is read as UTF-8 text, its byte-order mark and one final line end dropped (the rule of
   `clients/common/docs/wrapper-text.md`); an unreadable, non-UTF-8 or empty file is refused.
 
@@ -162,14 +163,15 @@ record already present must name the same checkout (a re-run); one naming anothe
 every reason listed, when: `refuse_root(root=P)` raises; `P` is not the top of a git checkout; its common directory is
 the target's; it lies inside a working tree of the target clone (`git worktree list --porcelain`) or holds one; it has
 no `origin`; it is on no branch (`git symbolic-ref -q HEAD`; an unborn branch is a branch); it holds a `.gitignore`
-under which `.claude/agent-state/<name>` or a machine file of step 3, by its own path, is not ignored
-(`git -C P check-ignore`).
+under which `credentials/<name>`, `config/framework.local.json`, `.claude/agent-state/<name>` or a machine file of
+step 3, by its own path, is not ignored (`git -C P check-ignore`).
 
 **Step 3 — the plan.** The sets below, each path relative to its checkout's top, each a file that exists and is hidden
 (`git ls-files` does not list it); `__pycache__` is never taken. Each path resolves strictly below its checkout's
 resolved top, as `install_mode._is_under` judges a `hidden_paths` entry, and its destination under `P`, or the
-destination's nearest existing parent, resolves to `P` or below it; a path that fails is a conflict, named and never
-read:
+destination's nearest existing parent, resolves to `P` or below it; a destination that is a symbolic link
+(`Path.is_symlink`, true for a dangling one) is never absent and is judged by its own resolved path; a path that fails
+is a conflict, named and never read:
 
 | Set | Found in | Action |
 |---|---|---|
@@ -201,9 +203,10 @@ from the target, then every directory those deletes emptied, deepest first. The 
 
 **Order and recovery.** Nothing in the target changes before the commit (step 5), and the record precedes the deletes,
 so a failure before step 7 leaves a working stage-1 install (UB-2) plus copies in `P`, committed or not; a failure
-inside step 7 leaves a bound install whose files left in the target `P` holds with their bytes. A second `bind`
-completes while the target's files are as the first left them: it judges them "the same bytes", commits what step 5
-lists, then records and deletes; a file changed since is a conflict (AC-5.2) (DL-007).
+inside step 7 leaves a bound install whose files left in the target `P` holds with their bytes. After a failed
+commit or a failure inside step 7, a second `bind` completes while the target's files are as the first left them: it
+judges them "the same bytes", commits what step 5 lists, then records and deletes; a file changed since is a conflict
+(AC-5.2) (DL-007).
 
 ## D7 — `companion commit`
 
@@ -213,19 +216,21 @@ lists, then records and deletes; a file changed since is a conflict (AC-5.2) (DL
    must be on a branch, and its clone must have an `origin` (AC-4.2).
 2. **The spec** (`--spec SLUG`): `SLUG` is one path part with no drive and no anchor, not `.`, `..` or `_workflow`,
    and `P/.claude/specs/SLUG` resolves to a directory directly under `P/.claude/specs`, resolved.
-3. **The lock** (D5).
+3. **The lock** (D5). Then, where `git -C P rev-parse -q --verify MERGE_HEAD` succeeds (a merge D9 Step 5 is
+   resolving), exit 1 naming the merge in progress; nothing is written or staged.
 4. **The record.** With `--spec`, `target.json` is written for `T` (D8).
 5. **The paths.** The spec directory (with `--spec`) and `MEMORY_PATHS` — the ledger, the lessons, the map,
    `docs/archive/`, `config/framework.json`, `config/delivery.json` — kept where `git -C P status --porcelain -- <path>`
    lists them. None kept → `nothing to commit`, and step 6 runs from its fetch.
 6. **Commit, integrate, push.** `git -C P add -- <paths>`; `git -C P commit -F - -- <paths>`, the message on standard
-   input (D5's normalised text); a commit that fails unstages what the add staged (`git -C P reset -q -- <paths>`) and
-   exits 1. Then `git -C P fetch --no-auto-gc origin`; where `refs/remotes/origin/<branch>` exists and is not an
-   ancestor of `HEAD`, `git -C P merge --no-edit refs/remotes/origin/<branch>`: a merge git refuses at its pre-merge
-   check (an overlapping change, or an index that does not match `HEAD`, such as a path another session staged)
-   leaves no `MERGE_HEAD` and is not aborted, and a merge that stops with `MERGE_HEAD` present is aborted
-   (`git merge --abort`), so no merge is left in progress; then, where the remote branch is absent or is not `HEAD`,
-   `git -C P push origin HEAD:refs/heads/<branch>`. The `fetch` and `push` run with
+   input (D5's normalised text); a commit that fails unstages what the add staged (`git -C P reset -q -- <paths>`)
+   unless `MERGE_HEAD` is present, and exits 1. Then `git -C P fetch --no-auto-gc origin`; where
+   `refs/remotes/origin/<branch>` exists and is not an ancestor of `HEAD`,
+   `git -C P merge --no-edit refs/remotes/origin/<branch>`: a merge git refuses at its pre-merge check (an
+   overlapping change, or an index that does not match `HEAD`, such as a path another session staged) leaves no
+   `MERGE_HEAD` and is not aborted, and a merge this call started that stops (no `MERGE_HEAD` before it, one after) is
+   aborted (`git merge --abort`), so the call leaves no merge of its own in progress; then, where the remote branch is
+   absent or is not `HEAD`, `git -C P push origin HEAD:refs/heads/<branch>`. The `fetch` and `push` run with
    `framework_update_check.listing_env()` and standard input closed, as `_run_listing` runs `ls-remote`. A fetch,
    merge or push that fails → exit 3, the commit kept (AC-3.1).
 
@@ -247,7 +252,7 @@ into them so far.
 
 | Member (constant) | Value |
 |---|---|
-| `target` (`FIELD_TARGET`) | `framework_update_check.strip_user_information` of `git -C T remote get-url origin`, and the `<user>@` before the host removed from an `ssh://` or scp-like `<user>@<host>:<path>` URL |
+| `target` (`FIELD_TARGET`) | `framework_update_check.strip_user_information` of `git -C T remote get-url origin`, and the `<user>@` before the host removed from an `ssh://` or scp-like `<user>@<host>:<path>` URL; the second removal is a step of `install_mode`'s own, and `framework_update_check.strip_user_information` is unchanged |
 | `ref` (`FIELD_REF`) | `git -C T symbolic-ref -q HEAD`, a `refs/heads/…` name |
 | `commit` (`FIELD_COMMIT`) | `git -C T rev-parse HEAD`, the full commit name |
 
@@ -287,8 +292,8 @@ standard error quoted.
 |---|---|---|
 | `clients/claude/commands/work-issue.md` | Step 3 | the spec directory is `<companion>/.claude/specs/<slug>` (else `<worktree>/.claude/specs/<slug>`); `CURRENT_SPEC` mirrors it |
 | | Step 4 | `prompt.md` and every delegate prompt name that spec directory; landed files are verified with `git -C <companion> status` |
-| | Step 5 | `python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`, the message written to a file under `tmp/`: exit 0 pushed; exit 3 after a failed fetch or push: the commit rides the next `companion commit`, the reason in the spec-approved note; exit 3 after a stopped merge: the merge its standard error names is run again in the companion, its conflict delegated to `code-merge-reviewer` as Remote Sync delegates one, then `companion commit` runs again; nothing is added or committed in the worktree and no target branch is pushed at this step; evidence `git -C <companion> log --stat -1` and `git -C <worktree> status --porcelain` empty |
-| | Step 6 | each worktree commit is followed by one `companion commit --spec <slug> --target <worktree>`, its exit 3 handled as in Step 5; DOCUMENT's ledger rows and evidence are committed in the companion, the worktree commit carrying code and tests |
+| | Step 5 | `python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`, the message written to a file under `tmp/`: exit 0 pushed; exit 3 after a failed fetch, a merge git refused before starting, or a failed push: the commit rides the next `companion commit`, the reason in the spec-approved note; exit 3 after a stopped merge: the merge its standard error names is run again in the companion, its conflict delegated to `code-merge-reviewer` as Remote Sync delegates one, then `companion commit` runs again; nothing is added or committed in the worktree and no target branch is pushed at this step; evidence `git -C <companion> log --stat -1` and `git -C <worktree> status --porcelain` empty |
+| | Step 6 | each worktree commit is followed by one `companion commit --spec <slug> --target <worktree> --message-file <file>`, its exit 3 handled as in Step 5; DOCUMENT's ledger rows and evidence are committed in the companion, the worktree commit carrying code and tests |
 | `clients/claude/agents/issue-work-orchestrator.md` | PREPARE step 4, "Worktree path discipline", SPEC PUSH, step 1, DOCUMENT | the same four changes |
 | `clients/claude/agents/spec-conductor.md` | "Spec:" | the spec directory under the companion checkout, its commits made with `companion commit --spec <feature>` |
 | `clients/claude/commands/auto-work.md` | "Commit the reviewed spec artifacts on the issue branch" | "(in the companion when one is bound: `work-issue.md` Step 5)" |
@@ -317,7 +322,8 @@ mode only; with no forge it asks nothing and the install stays at stage 1, as th
 - **An existing companion** is cloned there with `git clone <URL> <checkout>` before Part 0, so the later Parts know
   what it holds. One that holds `.claude/FRAMEWORK_COMMIT` holds the team's work products: Part 5.3's
   `config/framework.json` writes, Part 9's map, lessons and ledger and Part 11's marker are not made in the target, and
-  the report names each "held by the companion"; Part 11 item 12 judges the ledger under the checkout, after the bind.
+  the report names each "held by the companion"; Part 11 item 12 judges the ledger after the bind: under the checkout
+  when the companion is bound, in the target otherwise.
   An existing companion is bound only when the target's forge holds it and reports it private: after Part 5.3 has
   copied the wrapper and its credential, it is read from the target root with `python scripts/github_wrapper.py call
   repos/get --path owner=<owner> --path repo=<name>` or `python scripts/gitlab_wrapper.py call
@@ -333,14 +339,15 @@ mode only; with no forge it asks nothing and the install stays at stage 1, as th
   not `private` stops Rule 9. Both records take that field (`docs/api-reference/github/rest/repos.md`,
   `repos/create-for-authenticated-user`; `docs/api-reference/gitlab/rest/tenant-scale.md` "Create a project"). The
   repository is then cloned to the checkout.
-- **The bind**, after Part 11 item 16: `python scripts/install_mode.py companion bind --path <checkout>` from the target
-  root. Exit 0, or 3 named in the report. Any other exit: where `companion show` then exits 10, Rule 9 stops with the
-  bind's standard error quoted, the install left at stage 1; where it exits 0, the bind is run once more (D6 "Order
-  and recovery") and Rule 9 goes on as after exit 0, the report naming any path still left. After exit 0 or 3, the
-  checkout is merged into `permissions.additionalDirectories` of the target's `.claude/settings.local.json`, and the
-  absolute rule `Read(//<checkout>/credentials/**)` into its `permissions.deny`, as Part 5.1's rules are (Rule 1; the
-  checkout in the `//` form of code.claude.com/docs/en/permissions "Read and Edit", `C:\x` written `//c/x`); then the
-  root instructions are recomposed with D9's paragraph and written again with `install_mode.py instructions --from`
+- **The bind**, after Part 11 item 16. Before it, the absolute rule `Read(//<checkout>/credentials/**)` is merged into
+  `permissions.deny` of the target's `.claude/settings.local.json`, as Part 5.1's rules are (Rule 1; only this rule
+  writes the checkout in the `//` form of code.claude.com/docs/en/permissions "Read and Edit", `C:\x` written
+  `//c/x`). Then `python scripts/install_mode.py companion bind --path <checkout>` from the target root. Exit 0, or 3
+  named in the report. Any other exit: where `companion show` then exits 10, Rule 9 stops with the bind's standard
+  error quoted, the install left at stage 1; where it exits 0, the bind is run once more (D6 "Order and recovery") and
+  Rule 9 goes on as after exit 0, the report naming any path still left. After exit 0 or 3, the checkout, as
+  `companion show` prints it, is merged into `permissions.additionalDirectories` of that file; then the root
+  instructions are recomposed with D9's paragraph and written again with `install_mode.py instructions --from`
   (Rule 1 merging the existing `CLAUDE.local.md`).
 - **Part 11** gains item 17: `companion show` prints the checkout; `git -C <checkout> status --porcelain` prints
   nothing; its `HEAD` is the commit of `refs/remotes/origin/<branch>`, unless the bind exited 3, as the report names;
@@ -393,9 +400,10 @@ D10's creation and read records through the product wrapper; the forge suites as
 ## Data flow
 
 1. **Setup.** Rule 9's answer → an existing companion cloned beside the target → the stage-1 install of Rule 8 (with
-   Part 5.3's wrapper: a new companion created and cloned, an existing one's privacy read) → `companion bind`: plan,
-   copy into the companion, commit, merge, push, root record, deletes → the checkout and its credentials deny rule in
-   the target's local settings, `CLAUDE.local.md` rewritten with the paragraph.
+   Part 5.3's wrapper: a new companion created and cloned, an existing one's privacy read) → the checkout's
+   credentials deny rule in the target's local settings → `companion bind`: plan, copy into the companion, commit,
+   merge, push, root record, deletes → the checkout in the target's local settings, `CLAUDE.local.md` rewritten with
+   the paragraph.
 2. **A session.** The launcher reads the record and starts the companion's dispatcher; state, settings and marker are
    read there (#182).
 3. **An issue.** `companion show` → the spec directory under the companion → delegates write it →
@@ -409,10 +417,11 @@ D10's creation and read records through the product wrapper; the forge suites as
 
 | Condition | Result |
 |---|---|
-| A refusal of D6 steps 1 to 3, or of D7 steps 1 and 2 | exit 1, every reason listed, nothing written |
+| A refusal of D6 steps 1 to 3, of D7 steps 1 and 2, or D7 step 3's merge in progress | exit 1, every reason listed, nothing written |
 | A conflict of the plan, a path resolving out of its checkout | exit 1 naming every path, never its contents; nothing written |
-| A copy whose read-back differs, a machine file the seeded `.gitignore` does not ignore, a failed `git add`/`commit` (a hook that refuses) | exit 1 with git's exit status and folded standard error, the paths the add staged unstaged; the target unchanged, no record; a re-run completes while the target's files are as this one left them |
-| A failed fetch, a merge refused or stopped, a rejected or failed push | exit 3, the commit kept, no merge left in progress, standard error as D5 states |
+| A copy whose read-back differs, a failed `git add`/`commit` (a hook that refuses) | exit 1 with git's exit status and folded standard error, the paths the add staged unstaged unless `MERGE_HEAD` is present; the target unchanged, no record; after a failed `add` or `commit`, a re-run completes while the target's files are as this one left them |
+| A machine file the seeded `.gitignore` does not ignore | exit 1 naming the file; the target unchanged, no record; `P` keeps the seeded `.gitignore`, so a re-run is refused at D6 step 2 (AC-1.4) until the companion's ignore rules change |
+| A failed fetch, a merge refused or stopped, a rejected or failed push | exit 3, the commit kept, no merge of its own left in progress, standard error as D5 states |
 | The lock not taken within the bounded wait | exit 1 naming the lock |
 | An unusable record at `show` or `commit` | exit 1, `FrameworkRootError`'s message |
 | A failure inside D6 step 7 | exit 1; standard error names each path left in the target, whose bytes the companion holds, and `companion bind --path <checkout>`, the re-run that deletes them |
@@ -427,16 +436,19 @@ no longer are.
   ledger and map leave the machine only by the companion's push.
 - **Credentials.** They move into the companion's ignored `credentials/`; the bind refuses a companion whose
   `.gitignore` does not ignore each machine file it moves (D6 step 2), and every commit names its paths, never a
-  machine file. The target's settings deny the Read tool `<checkout>/credentials/**` by an absolute rule (D10). No
-  message prints file contents; a conflict names paths only. The `target` URL written to `target.json` and to the
-  bind's commit message has its user information removed, so a token in the target's `origin` URL never reaches the
-  companion.
+  machine file. The target's settings deny the Read tool `<checkout>/credentials/**` by an absolute rule written
+  before the bind (D10). No message prints file contents; a conflict names paths only. The `target` URL written to
+  `target.json` and to the bind's commit message has its user information removed, so a token in the target's
+  `origin` URL never reaches the companion.
 - **Who chooses the code the hooks run.** The record already redirects the launcher (#182 security note); the bind
   makes the companion's committed runtime the code every bound contributor's hooks run, so write access to the
   companion is write access to those hooks, as write access to a committed install's target is today; and since
   `companion commit` merges a collaborator's runtime change without review, beside the moved credentials, it is access
   to every bound contributor's token. Privacy is judged once, by Rule 9; a bind run by hand pushes to whatever
-  `origin` the checkout has.
+  `origin` the checkout has. The `additionalDirectories` entry also loads the companion's skills, commands and
+  subagents (`.claude/skills/`, `.claude/commands/`, `.claude/agents/`) into a bound session once the companion is
+  trusted (code.claude.com/docs/en/permissions, "Load skills from a directory listed in `settings.local.json`"), so
+  the same write access chooses them.
 - **Input.** `--path` is refused unless absolute, and `--path` and `--target` are resolved and judged before use;
   `--spec` is one path part with no drive and no anchor, never `.`, `..` or `_workflow`, resolving directly under
   `P/.claude/specs`; every planned path and destination stays inside its checkout (D6 step 3); git runs with a fixed
@@ -448,17 +460,22 @@ no longer are.
 
 Example tests for the finite layouts; one Hypothesis property where a criterion quantifies over an input domain (the
 record writer over path texts). Every git call in a test passes `-C <its own temporary repository>` and the identity
-options of `test_framework_update_check_e2e.UpdateProject.identity`; remotes are local bare repositories.
+options of `test_framework_update_check_e2e.UpdateProject.identity`; remotes are local bare repositories. The scripts'
+git keeps the host's configuration, so each companion checkout a test or the end-to-end check makes (the only
+checkouts the scripts commit and merge in) gets, by `git config` in that checkout, `user.name`, `user.email`,
+`commit.gpgSign false` and `core.hooksPath` naming an empty directory (for the failed-commit clause, the directory of
+its refusing `pre-commit` hook), as `test_framework_update_issue.py` `World` configures its project clone
+(`configure_identity`, #95 design D9).
 
 | Test | Covers |
 |---|---|
-| `src/payload/test/test_install_mode_companion.py` (new): **bind refusals** — a committed install; a linked worktree as the working directory; a target clone without `origin`; a relative path; a path with a part ending in a space; a non-checkout; a subdirectory of another clone's checkout; a worktree of the target as the companion; the companion inside the target and the target inside the companion; no `origin`; a companion on no branch; a `.gitignore` that does not ignore `credentials/x`, one that does not ignore `config/framework.local.json`, one that does not ignore `.claude/agent-state/x`; a record naming another checkout — each exit 1 naming the reason, the target's files, exclude file and common directory unchanged, the companion's status unchanged | AC-1.4, UB-1 |
-| same module: **the move**, seeding the map, the lessons, the ledger, a `docs/archive/` file, `config/framework.json`, `config/delivery.json` and the marker — absent → moved; the same bytes → dropped from the target; other bytes in two paths → exit 1 naming both, nothing moved, no record; a `credentials` directory link → exit 1 naming it, nothing moved; a spec in a linked worktree moved with that worktree's ref; a spec in a detached worktree refused; a tracked `docs/forLLMConsumption.md` of the target untouched; the runtime copied into a companion without a dispatcher and not into one with it, the target keeping its copy; credentials moved, ignored and absent from every companion commit; after a completed bind the clone's exclude file unchanged; a failed commit (a `pre-commit` hook of the companion that exits 1) → no record, nothing staged, and once the hook is removed a re-run commits the copies, then records and deletes; a record write that raises (`write_root_record` replaced, as `test_install_mode.py` replaces `add_excludes`, by a function raising `FrameworkRootError`) → exit 1, every moved file still in the target with its bytes, the companion's commit kept; an `origin` naming a missing directory → exit 3, record written, commit kept | AC-1.2, AC-4.1, AC-5.1, AC-5.2, AC-3.1, UB-4 |
+| `src/payload/test/test_install_mode_companion.py` (new): **bind refusals** — a committed install; a linked worktree as the working directory; a target clone without `origin`; a relative path; a path with a part ending in a space; a non-checkout; a subdirectory of another clone's checkout; a worktree of the target as the companion; the companion inside the target and the target inside the companion; no `origin`; a companion on no branch; a `.gitignore` that does not ignore `credentials/x`, one that does not ignore `config/framework.local.json` (each once with the target holding both files and once with neither), one that does not ignore `.claude/agent-state/x`; a record naming another checkout — each exit 1 naming the reason, the target's files, exclude file and common directory unchanged, the companion's status unchanged | AC-1.4, UB-1 |
+| same module: **the move**, seeding the map, the lessons, the ledger, a `docs/archive/` file, `config/framework.json`, `config/delivery.json` and the marker — absent → moved; the same bytes → dropped from the target; other bytes in two paths → exit 1 naming both, nothing moved, no record; a `credentials` directory link (a junction on Windows, a symlink elsewhere, as `test_framework_installer_project.py` `make_directory_link` makes one) → exit 1 naming it, nothing moved; a spec in a linked worktree moved with that worktree's ref; a spec in a detached worktree refused; a tracked `docs/forLLMConsumption.md` of the target untouched; the runtime copied into a companion without a dispatcher and not into one with it, the target keeping its copy; credentials moved, ignored and absent from every companion commit; after a completed bind the clone's exclude file unchanged; after a completed bind, a moved work product put back in the target with its bytes (the state a failed step 7 leaves) → a second bind exits 0, deletes it, makes no commit, the record unchanged; a failed commit (a `pre-commit` hook of the companion that exits 1) → no record, nothing staged, and once the hook is removed a re-run commits the copies, then records and deletes; a record write that raises (`write_root_record` replaced, as `test_install_mode.py` replaces `add_excludes`, by a function raising `FrameworkRootError`) → exit 1, every moved file still in the target with its bytes, the companion's commit kept; an `origin` naming a missing directory → exit 3, record written, commit kept | AC-1.2, AC-4.1, AC-5.1, AC-5.2, AC-3.1, UB-4 |
 | same module: **show** — exit 0 printing the checkout from the main checkout and a linked worktree; 10 with no record; 1 with an unusable record | AC-1.3, UB-2 |
-| same module: **commit**, changing each of the map, the lessons, the ledger, a `docs/archive/` file, `config/framework.json` and `config/delivery.json` — `git show <commit>:.claude/specs/<slug>/target.json` holds the stripped URL of an `origin` carrying user information and of an scp-like `origin`, the ref and the commit; the commit holds the spec and the changed memory files only, another spec directory and a file staged outside the paths left out; a teammate's pushed ledger row merged by union and pushed; a conflicting map edit → exit 3, commit kept, no `MERGE_HEAD`, the origin's branch still the teammate's commit; a staged path outside the commit with a teammate's push to merge → exit 3, commit kept, no `MERGE_HEAD`; refusals of a slug with `/`, `..`, `_workflow`, `C:`, a missing spec, a checkout of another clone, a detached checkout, a clone without `origin`, an unbound clone — each exit 1, nothing committed; a held lock → exit 1 naming it | AC-2.3, AC-3.1, AC-4.1, AC-4.2 |
+| same module: **commit**, changing each of the map, the lessons, the ledger, a `docs/archive/` file, `config/framework.json` and `config/delivery.json` — `git show <commit>:.claude/specs/<slug>/target.json` holds the stripped URL of an `origin` carrying user information and of an scp-like `origin`, the ref and the commit; the commit holds the spec and the changed memory files only, another spec directory and a file staged outside the paths left out; a teammate's pushed ledger row merged by union and pushed; a conflicting map edit → exit 3, commit kept, no `MERGE_HEAD`, the origin's branch still the teammate's commit; a staged path outside the commit with a teammate's push to merge → exit 3, commit kept, no `MERGE_HEAD`, that path still staged with its bytes; refusals of a slug with `/`, `..`, `_workflow`, `C:`, a missing spec, a checkout of another clone, a detached checkout, a clone without `origin`, an unbound clone, a merge in progress (its staged resolution unchanged) — each exit 1, nothing committed; a held lock → exit 1 naming it | AC-2.3, AC-3.1, AC-4.1, AC-4.2 |
 | `src/payload/test/test_framework_settings.py` (extended): `write_root_record` round-trip through `framework_roots`; refusals of a relative path, a non-printable character, a part ending in a space or a period, a missing directory — `FrameworkRootError` naming the path, nothing written; **property** over path texts (printable ASCII, spaces, periods, non-ASCII, line ends): the writer writes exactly when `framework_roots` reads the written text back as that root | AC-1.2 |
 | `src/hooks/tests/test_tdd_gate.py`, `src/hooks/tests/test_stop_gates.py` (extended): a record naming a root whose `.claude/specs/s/` holds red evidence and a relative `CURRENT_SPEC` → the push gate blocks and the stop gate refuses on that spec; a spec in both roots → the root's is judged; the same record under the Kiro host → the project directory's spec is judged; no record → today's verdicts | AC-2.2, UB-3, UB-5 |
-| `test/test_companion_texts.py` (new): Rule 9 follows Rule 8 and names the no-commit mode first; one question block of at most five lines, options `a new companion (Recommended)`, `an existing companion`, `this clone only` in that order; the sentence asking nothing with no forge; `git clone` before `companion bind`; the two creation records with their privacy field, and the sentence stopping Rule 9 when the answer's `private` is not `true` or its `visibility` not `private`; the two read records with `--path` and `visibility`, and the sentence binding no existing companion the target's forge does not hold and report private; `companion bind --path`, `-companion`, "held by the companion", `additionalDirectories` and `Read(//<checkout>/credentials/**)`, item 17, the `- Companion:` line, D9's paragraph; the bound branches of D9 in each file (`companion show`, `companion commit --spec`, "nothing is added or committed in the worktree", `code-merge-reviewer`); Rule 8's folded section equal to a `RULE_8_TEXT` taken from this change's base, as `test/test_install_mode_texts.py` `test_rules_6_and_7_keep_their_reviewed_text` pins Rules 6 and 7; `test/test_install_mode_texts.py` unchanged | AC-1.1, AC-2.2, AC-3.2, UB-2, UB-5 |
+| `test/test_companion_texts.py` (new): Rule 9 follows Rule 8 and names the no-commit mode first; one question block of at most five lines, options `a new companion (Recommended)`, `an existing companion`, `this clone only` in that order; the sentence asking nothing with no forge; `git clone` before `companion bind`; the two creation records with their privacy field, and the sentence stopping Rule 9 when the answer's `private` is not `true` or its `visibility` not `private`; the two read records with `--path` and `visibility`, and the sentence binding no existing companion the target's forge does not hold and report private; `companion bind --path`, the bind run once more where `companion show` exits 0 after it failed, `-companion`, "held by the companion", `additionalDirectories` and `Read(//<checkout>/credentials/**)`, item 17, the `- Companion:` line, D9's paragraph; the bound branches of D9 in each file (`companion show`, `companion commit --spec`, "nothing is added or committed in the worktree", `code-merge-reviewer`); Rule 8's folded section equal to a `RULE_8_TEXT` taken from this change's base, as `test/test_install_mode_texts.py` `test_rules_6_and_7_keep_their_reviewed_text` pins Rules 6 and 7; `test/test_install_mode_texts.py` unchanged | AC-1.1, AC-2.2, AC-3.2, UB-2, UB-5 |
 | `test/e2e_installer/e2e_companion.py` (new) | AC-6.1 |
 
 The existing suites of `install_mode.py` (`src/payload/test/test_install_mode.py`, `e2e_install_mode.py`) run unchanged
@@ -469,16 +486,20 @@ The existing suites of `install_mode.py` (`src/payload/test/test_install_mode.py
 `test/e2e_installer/e2e_companion.py`, collected by `test/e2e_installer/pytest.ini`, run by `installer-e2e` of
 `.github/workflows/ci.yml` on `ubuntu-latest` and `windows-latest` with
 `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`. It loads `test_framework_update_check_e2e.py`
-by path for `run_bounded`, `child_environment` and `UpdateProject.identity`, as `e2e_install_mode.py` does, and runs
-every git call with an empty `core.excludesFile` (`FixtureGit`'s rule). Every script runs as a `sys.executable` child.
+by path for `run_bounded`, `child_environment` and `UpdateProject.identity`, as `e2e_install_mode.py` does, runs
+every git call with an empty `core.excludesFile` (`FixtureGit`'s rule) and configures each companion checkout as
+§ Testing strategy states. Every script runs as a `sys.executable` child.
 
 1. **World.** Bare `target-origin.git` with one commit on `main`, cloned as `target`; bare `companion-origin.git`,
    empty, cloned as `target-companion` beside it.
-2. **Stage 1 in `target`**, by its command lines as `e2e_install_mode.py` does: `set --mode no-commit`, `exclude`,
-   the copies of `src/hooks/*.py` to `.claude/hooks/` and of `src/payload/scripts/` to `scripts/`,
-   `framework_settings.py set delivery.host github`, `marker --line`, a map file, `memory_compile.py ledger add` and
-   `lesson add`, a spec `.claude/specs/feature-a/`, a linked worktree on `issue-1-a` holding `.claude/specs/issue-1-a/`,
-   and `credentials/github-pat.txt`. Every work product's bytes are kept.
+2. **Stage 1 in `target`**, by its command lines as `e2e_install_mode.py` does: `set --mode no-commit`, `exclude`
+   with Rule 8's entry for every path this step and its scripts write (`/.claude`, each copied file under `scripts/`,
+   `/config/framework.json`, `/docs/forLLMConsumption.md`, `/docs/lessons-learned.md`, `/docs/findings-ledger.md`,
+   `/credentials`, `__pycache__/`), the copies of `src/hooks/*.py` to `.claude/hooks/` and of `src/payload/scripts/`
+   to `scripts/`, `framework_settings.py set delivery.host github`, `marker --line`, a map file,
+   `memory_compile.py ledger add` and `lesson add`, a spec `.claude/specs/feature-a/`, a linked worktree on
+   `issue-1-a` holding `.claude/specs/issue-1-a/`, and `credentials/github-pat.txt`. Every work product's bytes are
+   kept.
 3. **The move.** `companion bind --path <target-companion>` from `target`: exit 0; each work product and spec in the
    companion with its kept bytes and absent from both target trees; each moved spec's `target.json`, read with
    `git show <commit>:.claude/specs/<slug>/target.json` from the bind's commit, names its checkout's ref and commit;
