@@ -28,12 +28,14 @@ The setup, in each repository, in this order (``_set_up_queue``, the fixture's b
   inherits that file from the trunk it is built on;
 - the six labels the steward reads and writes, from ``call issues/create-label``: ``queue``, ``queue-failed``,
   ``queue-retried``, ``needs-rework``, ``awaiting-verification`` and ``in-progress``;
-- one issue per branch (``create-issue``), each labelled ``in-progress`` (``label-add``);
+- one issue per branch (``create-issue``, the support module's ``create_issue``), each labelled ``in-progress``
+  (``label-add``);
 - the fixture's branches, each pushed by the support module's ``push_branch`` with its one new file
-  ``forge/<branch>.txt`` (asserted with ``git diff --name-only``) and each given a pull request (``create-pr``, base
-  the default branch, body ``Refs #<its issue>``), in that order, so their numbers rise (asserted): ``steward_queue``'s
-  ``steward-culprit``, ``steward-first`` and ``steward-second``, the culprit's file being the one the workflow refuses;
-  ``stacked_queue``'s ``steward-stack-first`` and ``steward-stack-second``, whose files differ, so they do not overlap.
+  ``forge/<branch>.txt`` (asserted with ``git diff --name-only``) and each given a pull request (``create-pr``, the
+  support module's ``create_pull_request``, base the default branch, body ``Refs #<its issue>``), in that order, so
+  their numbers rise (asserted): ``steward_queue``'s ``steward-culprit``, ``steward-first`` and ``steward-second``,
+  the culprit's file being the one the workflow refuses; ``stacked_queue``'s ``steward-stack-first`` and
+  ``steward-stack-second``, whose files differ, so they do not overlap.
 
 The steward, in process (``_steward_in_process``). ``src/payload/scripts/merge_steward.py`` is loaded by path under the
 fixed ``sys.modules`` key ``STEWARD_MODULE``, ``sys.path`` restored after the load as the support module restores it
@@ -250,9 +252,7 @@ RUNNING_STATES = (CI_PENDING, CI_MISSING)
 
 # The product wrapper's subcommands and records this module sends (src/payload/scripts/github_api/commands/).
 CMD_CALL = "call"
-CMD_CREATE_ISSUE = "create-issue"
 CMD_LABEL_ADD = "label-add"
-CMD_CREATE_PR = "create-pr"
 CMD_GET_PR = "get-pr"
 CMD_GET_ISSUE = "get-issue"
 CMD_GET_ISSUE_COMMENTS = "get-issue-comments"
@@ -264,8 +264,6 @@ OPTION_QUERY = "--query"
 OPTION_TITLE = "--title"
 OPTION_BODY = "--body"
 OPTION_LABELS = "--labels"
-OPTION_HEAD = "--head"
-OPTION_BASE = "--base"
 FIELD_ASSIGNMENT = "="
 QUERY_STATE = "state"
 QUERY_LABELS = "labels"
@@ -692,17 +690,15 @@ def _create_labels(*, repository: Any) -> None:
 
 
 def _create_issue(*, repository: Any, branch: str) -> int:
-    """The issue of ``branch`` (``create-issue``), labelled ``in-progress`` (``label-add``); answers its number."""
-    created = _record(
-        repository=repository,
-        arguments=[
-            CMD_CREATE_ISSUE,
-            OPTION_TITLE,
-            ISSUE_TITLE.format(branch=branch),
-            OPTION_BODY,
-            ISSUE_BODY.format(branch=branch),
-        ],
+    """The issue of ``branch`` (``create-issue``, sent by the support module's ``create_issue``), labelled
+    ``in-progress`` (``label-add``); answers its number."""
+    title = ISSUE_TITLE.format(branch=branch)
+    created = _support().create_issue(
+        wrapper=repository.wrapper,
+        arguments=[OPTION_TITLE, title, OPTION_BODY, ISSUE_BODY.format(branch=branch)],
+        title=title,
     )
+    assert isinstance(created, dict), f"the creation of the issue of {branch} answered no JSON object: {created!r}"
     number = _number(record=created)
     labelled = _records(repository=repository, arguments=[CMD_LABEL_ADD, str(number), OPTION_LABELS, LABEL_IN_PROGRESS])
     names = [label.get(FIELD_NAME) for label in labelled]
@@ -714,24 +710,21 @@ def _create_issue(*, repository: Any, branch: str) -> int:
 def _create_change(*, repository: Any, branch: str, issue: int, base: str) -> QueuedChange:
     """``branch`` pushed by the support module's ``push_branch`` from the default branch at ``base``, asserted to change
     exactly ``forge/<branch>.txt``, and its pull request (``create-pr`` into the default branch, body ``Refs
-    #<issue>``)."""
-    head = _support().push_branch(git=repository.git, default_branch=repository.default_branch, branch=branch)
+    #<issue>``, sent by the support module's ``create_pull_request``)."""
+    support = _support()
+    head = support.push_branch(git=repository.git, default_branch=repository.default_branch, branch=branch)
     changed = _git(repository=repository, arguments=[GIT_DIFF, GIT_NAME_ONLY_OPTION, base, head]).splitlines()
     expected = [BRANCH_FILE_FORMAT.format(branch=branch)]
     assert changed == expected, f"the branch {branch} at {head} changes {changed} on {base}, not {expected}"
-    created = _record(
-        repository=repository,
-        arguments=[
-            CMD_CREATE_PR,
-            OPTION_HEAD,
-            branch,
-            OPTION_BASE,
-            repository.default_branch,
-            OPTION_TITLE,
-            PULL_TITLE.format(branch=branch),
-            OPTION_BODY,
-            PULL_BODY.format(issue=issue),
-        ],
+    created = support.create_pull_request(
+        wrapper=repository.wrapper,
+        head=branch,
+        base=repository.default_branch,
+        title=PULL_TITLE.format(branch=branch),
+        body=PULL_BODY.format(issue=issue),
+    )
+    assert isinstance(created, dict), (
+        f"the creation of the pull request of {branch} answered no JSON object: {created!r}"
     )
     pull = _number(record=created)
     logger.info("Opened the pull request #%s of %s, referencing the issue #%s", pull, branch, issue)

@@ -5,8 +5,10 @@ Everything goes through the product wrapper, which ``ephemeral_repository.wrappe
 fixture clone, so every record targets the clone's ``origin``, the run's ``sff-test-<run id>`` repository, and no
 invocation names a repository. Concurrent starts go through the same runner's ``run_together(argument_lists=...)``
 (``test/forge/ephemeral.py``, D9 "Concurrency"), which starts every process before it waits for any and answers their
-``Invocation``s in argument order. Every issue a test claims is a fresh one it creates (``create-issue``), and every
-claim label, claim record comment and assignment lives in the run's repository, which the session's teardown deletes.
+``Invocation``s in argument order. Every issue a test claims is a fresh one it creates (``create-issue``, sent by the
+support module's ``create_issue``, issue #215 AC-7; the support module is ``sys.modules["forge_ephemeral"]``, which
+``conftest.py`` registers when it loads ``ephemeral.py`` by path, read inside the test body, DL-005), and every claim
+label, claim record comment and assignment lives in the run's repository, which the session's teardown deletes.
 
 The claimers are ``--host forge-host-<i> --run-id forge-run-<i>``. What a claim leaves behind is this module's own
 literals (design D2), never read from the code under test: the repository label ``sff-claim-<N>`` of issue N, read
@@ -48,11 +50,16 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
 import time
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Any, List, Mapping, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
+
+#: The ``sys.modules`` key of the by-path load of ``ephemeral.py`` that ``conftest.py`` registers (DL-005).
+SUPPORT_MODULE = "forge_ephemeral"
 
 WRAPPER_EXIT_OK = 0
 #: The product wrapper's exit on a ``GitHubAPIError``: a refusal of a claim verb, or a request that failed.
@@ -72,7 +79,6 @@ CLAIM_CHECK_EXITS = (CLAIM_CHECK_CLAIMED, CLAIM_CHECK_UNCLAIMED)
 
 # The product wrapper's other subcommands and records (src/payload/scripts/github_api/).
 CMD_CALL = "call"
-CMD_CREATE_ISSUE = "create-issue"
 CMD_GET_ISSUE = "get-issue"
 CMD_GET_ISSUE_COMMENTS = "get-issue-comments"
 OPERATION_GET_LABEL = "issues/get-label"
@@ -184,6 +190,13 @@ class Claimer:
         return text + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
 
 
+def _support() -> ModuleType:
+    """The forge suite's support module ``ephemeral.py``, as ``conftest.py`` registered its by-path load (DL-005)."""
+    module = sys.modules.get(SUPPORT_MODULE)
+    assert module is not None, f"no {SUPPORT_MODULE} in sys.modules: conftest.py did not load ephemeral.py"
+    return module
+
+
 def _command(*, arguments: Sequence[str]) -> str:
     """The product wrapper's ``arguments`` as one line, for an assertion's message."""
     return ARGUMENT_SEPARATOR.join(arguments)
@@ -235,9 +248,12 @@ def _login(*, repository: Any) -> str:
 
 
 def _fresh_issue(*, repository: Any, title: str) -> int:
-    """A new open issue, ``create-issue --title <title> --body <ISSUE_BODY>``: its number, asserted to be an integer and
-    the issue to carry no label and no assignee."""
-    issue = _record(repository=repository, arguments=[CMD_CREATE_ISSUE, OPTION_TITLE, title, OPTION_BODY, ISSUE_BODY])
+    """A new open issue, ``create-issue --title <title> --body <ISSUE_BODY>``, sent by the support module's
+    ``create_issue``: its number, asserted to be an integer and the issue to carry no label and no assignee."""
+    issue = _support().create_issue(
+        wrapper=repository.wrapper, arguments=[OPTION_TITLE, title, OPTION_BODY, ISSUE_BODY], title=title
+    )
+    assert isinstance(issue, dict), f"the creation of the issue {title!r} answered no JSON object: {issue!r}"
     number = issue[FIELD_NUMBER]
     assert isinstance(number, int), f"the created issue has no integer number: {issue}"
     assert not issue[FIELD_LABELS] and not issue[FIELD_ASSIGNEES], f"the created issue #{number} is marked: {issue}"
