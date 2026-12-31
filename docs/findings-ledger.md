@@ -188,3 +188,10 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | companion bind | A companion with a pre-#209 .claude/hooks/hooks.py gets no setup_hooks.py: session start would say GIT HOOKS NOT ENABLED | #174 DL-035 | not observed; no test reaches it | open |
 | 2026-12-31 | spec-tdd-gate hooksPath env | GIT_CONFIG_COUNT/KEY_0=core.hooksPath env prefix is not classified as a bypass | #179 review/security/iteration-01.md C2 | predates #179; no incident | open |
 | 2026-12-31 | no-commit hooksPath -c scope | a command-scope core.hooksPath at setup/repair outranks the local value | #179 review/security/iteration-02.md C2; DL-017 | AC-1.8 names worktree only; scope freeze | open |
+| 2026-12-31 | no-commit hooks chain | a system or global core.hooksPath changed after setup stays chained until setup runs again | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | no-commit hooks husky | until the next session start git runs the husky hooks alone after its rewrite, and no target hook of a new name | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | no-commit hooks exe | a chained <name>.exe (hook.c find_hook, STRIP_EXTENSION) is not chained | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | no-commit push reports | concurrent pushes share the reports/ of the framework root and its baseline copy | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | no-commit push cost | a push lasts as long as the full checks and may wait for a suite slot | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | no-commit push testless | in a target with no collectable test every push is refused (run_tests.py returns the pytest exit 5) | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | no-commit received push | the hooks of a received push chain a relative value from the git directory (GIT_DIR), but their mirror names are judged from the top | #179 design.md § Residuals | outside the frozen scope | open |
