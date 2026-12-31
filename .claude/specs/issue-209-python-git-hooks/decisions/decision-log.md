@@ -207,3 +207,11 @@
 **Alternatives considered:** filter-branch plus a lease-guarded force-push (needs the operator); a squash merge (loses the commit series).
 **Evidence:** review/standards/verify-01.md#V-B1; docs/findings-ledger.md row "commit subject cap"
 **Artifacts touched:** docs/findings-ledger.md
+
+## DL-027 — 2026-12-31T12:40:56Z — issue-work-orchestrator — phase:PR
+
+**Decision:** Fix the red `forge-gitlab` job of run 52964366107 in the test: `forge_graphql.py` re-reads the work-item listing, bounded, until the new issue is listed, as `ephemeral.wait_until_served` does for a new project.
+**Driver:** Run 52964366107: 1 failure across 2 jobs (`forge-gitlab`, and `report` on it) → 1 cause; the listing read about a second after `issue create` held every earlier work item of the run and not the new one; production code is byte-identical to fee74db, whose run 52954935867 passed that job.
+**Alternatives considered:** re-run the job (hides the read-after-write lag); a mock (the slice exists to exercise gitlab.com).
+**Evidence:** run 52964366107 job 163984709483 log, `test_the_work_items_of_the_project` AssertionError; local `run_tests.py --workers 1 test/forge_gitlab/forge_graphql.py` 1 passed
+**Artifacts touched:** test/forge_gitlab/forge_graphql.py
