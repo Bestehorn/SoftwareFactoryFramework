@@ -212,7 +212,6 @@ MACHINE_B = MachineSpec(name="B", directory="framework-update-b", host="forge-ho
 
 # The product wrapper's subcommands and records this module sends (src/payload/scripts/github_api/commands/).
 CMD_CALL = "call"
-CMD_CREATE_ISSUE = "create-issue"
 CMD_GET_ISSUE = "get-issue"
 CMD_GET_ISSUE_COMMENTS = "get-issue-comments"
 CMD_UPDATE_ISSUE = "update-issue"
@@ -740,10 +739,14 @@ def _the_open_update_issue(*, repository: Any) -> Mapping[str, Any]:
 
 
 def _create_issue(*, repository: Any, title: str, body: str, label: str) -> int:
-    """``create-issue --title <title> --body <body> --labels <label>``: the created issue's number, the issue asserted
-    to carry ``label`` alone."""
-    arguments = [CMD_CREATE_ISSUE, OPTION_TITLE, title, OPTION_BODY, body, OPTION_LABELS, label]
-    issue = _record(repository=repository, arguments=arguments)
+    """``create-issue --title <title> --body <body> --labels <label>``, sent by the support module's ``create_issue``:
+    the created issue's number, the issue asserted to carry ``label`` alone."""
+    issue = _support().create_issue(
+        wrapper=repository.wrapper,
+        arguments=[OPTION_TITLE, title, OPTION_BODY, body, OPTION_LABELS, label],
+        title=title,
+    )
+    assert isinstance(issue, dict), f"the creation of the issue {title!r} answered no JSON object: {issue!r}"
     number = _number(issue=issue)
     assert _label_names(issue=issue) == [label], f"the created issue #{number} carries {_label_names(issue=issue)}"
     logger.info("Created the issue #%s labelled %s", number, label)
