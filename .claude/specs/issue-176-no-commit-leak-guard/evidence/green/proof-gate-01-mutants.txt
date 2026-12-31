@@ -1,0 +1,241 @@
+=== baseline: exit 0
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+.......                                                                  [100%]
+============================= 7 passed in 28.37s ==============================
+
+=== M03: exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+..F..F.                                                                  [100%]
+================================== FAILURES ===================================
+_ test_a_framework_path_only_the_remotes_own_history_carries_passes[reached-by-a-remote-tracking-ref] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3749: in test_a_framework_path_only_the_remotes_own_history_carries_passes
+    assert_passed(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=TRUNK, target=target)))
+test\test_git_hooks.py:3369: in assert_passed
+    assert pushed.returncode == EXIT_OK, f"the guard refused a push that carries no framework path: {shown}"
+E   AssertionError: the guard refused a push that carries no framework path: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw0/test_a_framework_path_only_the0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw0/test_a_framework_path_only_the0/project/.git/framework-hooks', 'push', 'origin', 'refs/heads/main:refs/heads/feature']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     pre-push: BLOCKED \ufffd refs/heads/main carries the framework path .claude/gone.json in commit dc2c7b13413b7ea2833149418e790da3250f9d95
+E               Take each path out of the commits that carry it (git rm --cached -- <path>, then amend or rebase them) and push again: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-344\popen-gw0\test_a_framework_path_only_the0\project\.git\info\exclude keeps a path out of git add, but git add -f stages it anyway.
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw0/test_a_framework_path_only_the0/remote.git'
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw0/test_a_f...:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw0/test_a_framework_path_only_the0/remote.git'\n").returncode
+_ test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3783: in test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes
+    assert_passed(
+test\test_git_hooks.py:3369: in assert_passed
+    assert pushed.returncode == EXIT_OK, f"the guard refused a push that carries no framework path: {shown}"
+E   AssertionError: the guard refused a push that carries no framework path: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw1/test_a_merge_of_an_upstream_co0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw1/test_a_merge_of_an_upstream_co0/project/.git/framework-hooks', 'push', 'origin', 'refs/heads/clean:refs/heads/feature']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     pre-push: BLOCKED \ufffd refs/heads/clean carries the framework path .claude/gone.json in commit 21e301af96141d46873ccfcf0bc247baf2ab9f59
+E               Take each path out of the commits that carry it (git rm --cached -- <path>, then amend or rebase them) and push again: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-344\popen-gw1\test_a_merge_of_an_upstream_co0\project\.git\info\exclude keeps a path out of git add, but git add -f stages it anyway.
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw1/test_a_merge_of_an_upstream_co0/remote.git'
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw1/test_a_m...:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-344/popen-gw1/test_a_merge_of_an_upstream_co0/remote.git'\n").returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_framework_path_only_the_remotes_own_history_carries_passes[reached-by-a-remote-tracking-ref]
+FAILED test/test_git_hooks.py::test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes
+======================== 2 failed, 5 passed in 25.39s =========================
+
+=== M07: exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+.....F.                                                                  [100%]
+================================== FAILURES ===================================
+_ test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3783: in test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes
+    assert_passed(
+test\test_git_hooks.py:3369: in assert_passed
+    assert pushed.returncode == EXIT_OK, f"the guard refused a push that carries no framework path: {shown}"
+E   AssertionError: the guard refused a push that carries no framework path: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-345/popen-gw1/test_a_merge_of_an_upstream_co0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-345/popen-gw1/test_a_merge_of_an_upstream_co0/project/.git/framework-hooks', 'push', 'origin', 'refs/heads/clean:refs/heads/feature']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     pre-push: BLOCKED \ufffd refs/heads/clean carries the framework path .claude/gone.json in commit c100ffff462a55968fbcff5cec7c4d6239497df6
+E               Take each path out of the commits that carry it (git rm --cached -- <path>, then amend or rebase them) and push again: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-345\popen-gw1\test_a_merge_of_an_upstream_co0\project\.git\info\exclude keeps a path out of git add, but git add -f stages it anyway.
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-345/popen-gw1/test_a_merge_of_an_upstream_co0/remote.git'
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-345/popen-gw1/test_a_m...:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-345/popen-gw1/test_a_merge_of_an_upstream_co0/remote.git'\n").returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes
+======================== 1 failed, 6 passed in 30.35s =========================
+
+=== M09: exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+...F...                                                                  [100%]
+================================== FAILURES ===================================
+_ test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[a-missing-exclude-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3928: in test_an_exclude_file_that_gives_no_framework_path_refuses_the_push
+    assert has_blocked_line(text=read, parts=parts), f"no BLOCKED line of standard error holds {parts}: {shown}"
+E   AssertionError: no BLOCKED line of standard error holds ('framework paths cannot be read', '.git/info/exclude does not exist'): ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-346/popen-gw0/test_an_exclude_file_that_give0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-346/popen-gw0/test_an_exclude_file_that_give0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-346/popen-gw0/test_an_exclude_file_that_give0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     pre-push: BLOCKED \ufffd the framework paths cannot be read: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-346\\popen-gw0\\test_an_exclude_file_that_give0\\project\\.git\\info\\exclude names no framework path
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-346/popen-gw0/test_an_exclude_file_that_give0/remote.git'
+E     
+E   assert False
+E    +  where False = has_blocked_line(text="pre-push: BLOCKED \ufffd the framework paths cannot be read: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-34...D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-346/popen-gw0/test_an_exclude_file_that_give0/remote.git'\\n", parts=('framework paths cannot be read', '.git/info/exclude does not exist'))
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[a-missing-exclude-file]
+======================== 1 failed, 6 passed in 27.03s =========================
+
+=== M15: exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+F......                                                                  [100%]
+================================== FAILURES ===================================
+______ test_a_root_commit_that_carries_a_framework_path_refuses_the_push ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3629: in test_a_root_commit_that_carries_a_framework_path_refuses_the_push
+    assert_refused(completed=pushed, carries=((heads(branch=ROOT_BRANCH), LEAKED_PATH, root),), shown=shown)
+test\test_git_hooks.py:3346: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/remote.git', 'refs/heads/fresh:refs/heads/fresh']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-347\popen-gw0\test_a_root_commit_that_carrie0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-347\popen-gw0\test_a_root_commit_that_carrie0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/remote.git
+E      * [new branch]      fresh -> fresh
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-347/popen-gw0/test_a_r...test-of-bestem/pytest-347/popen-gw0/test_a_root_commit_that_carrie0/remote.git\n * [new branch]      fresh -> fresh\n').returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_root_commit_that_carries_a_framework_path_refuses_the_push
+======================== 1 failed, 6 passed in 28.23s =========================
+
+=== M16: exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+.F.....                                                                  [100%]
+================================== FAILURES ===================================
+_ test_a_framework_path_only_the_remotes_own_history_carries_passes[reached-by-the-remote-oid] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3749: in test_a_framework_path_only_the_remotes_own_history_carries_passes
+    assert_passed(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=TRUNK, target=target)))
+test\test_git_hooks.py:3369: in assert_passed
+    assert pushed.returncode == EXIT_OK, f"the guard refused a push that carries no framework path: {shown}"
+E   AssertionError: the guard refused a push that carries no framework path: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-348/popen-gw1/test_a_framework_path_only_the0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-348/popen-gw1/test_a_framework_path_only_the0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-348/popen-gw1/test_a_framework_path_only_the0/remote.git', 'refs/heads/main:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     pre-push: BLOCKED \ufffd refs/heads/main carries the framework path .claude/gone.json in commit d65af3bb374c7a1d78420ef5be57719a65485889
+E               Take each path out of the commits that carry it (git rm --cached -- <path>, then amend or rebase them) and push again: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-348\popen-gw1\test_a_framework_path_only_the0\project\.git\info\exclude keeps a path out of git add, but git add -f stages it anyway.
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-348/popen-gw1/test_a_framework_path_only_the0/remote.git'
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-348/popen-gw1/test_a_f...:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-348/popen-gw1/test_a_framework_path_only_the0/remote.git'\n").returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_framework_path_only_the_remotes_own_history_carries_passes[reached-by-the-remote-oid]
+======================== 1 failed, 6 passed in 25.45s =========================
+
+=== M20: exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k root_commit_that_carries or remotes_own_history or upstream_deleted_since or exclude_file_that_gives_no
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+...F...                                                                  [100%]
+================================== FAILURES ===================================
+_ test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[a-missing-exclude-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3928: in test_an_exclude_file_that_gives_no_framework_path_refuses_the_push
+    assert has_blocked_line(text=read, parts=parts), f"no BLOCKED line of standard error holds {parts}: {shown}"
+E   AssertionError: no BLOCKED line of standard error holds ('framework paths cannot be read', '.git/info/exclude does not exist'): ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw0/test_an_exclude_file_that_give0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw0/test_an_exclude_file_that_give0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw0/test_an_exclude_file_that_give0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     pre-push: BLOCKED \ufffd the framework paths cannot be read: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-349\\popen-gw0\\test_an_exclude_file_that_give0\\project\\.git\\info\\exclude names no framework path
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw0/test_an_exclude_file_that_give0/remote.git'
+E     
+E   assert False
+E    +  where False = has_blocked_line(text="pre-push: BLOCKED \ufffd the framework paths cannot be read: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-34...D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw0/test_an_exclude_file_that_give0/remote.git'\\n", parts=('framework paths cannot be read', '.git/info/exclude does not exist'))
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[a-missing-exclude-file]
+======================== 1 failed, 6 passed in 28.19s =========================
+
+=== template restored byte for byte: True
+exit=0

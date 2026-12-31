@@ -66,6 +66,21 @@ module's own statement of ``quote_arg_msvc``; the chain seam row, whose every ca
 the interpreter as its executable, with a ``.../usr/bin/bash.exe`` case; and a chained ``#!/bin/bash`` pre-push in the
 directory and with the remote of the ``#!/bin/sh`` row, which also holds by construction outside Windows.
 
+The rows of #176 (``.claude/specs/issue-176-no-commit-leak-guard/change.md``): the leak guard of the no-commit
+pre-push. A guard world (``guard_world``) is a no-commit checkout whose exclude file holds ``/venv/``, ``/scripts/``
+and the row's entries, with the framework hooks and a chained pre-push stub. ``World.branch_commit`` makes a row's
+commits with hooks off: ``git add -f``, or for a mixed-case path ``git update-index --add --cacheinfo`` with no
+work-tree file, the row setting ``core.ignorecase`` itself. A refused push (AC-1) exits 1 with a ``BLOCKED`` line of
+standard error naming the local ref, the path and the full commit name, and a line naming ``git rm --cached`` and the
+exclude file; the chained stub logs nothing, ``calls.log`` holds no call and the remote's refs stay. A passed push
+(AC-2, AC-4) gives the chained stub the bytes git writes to a pre-push it runs itself (``World.written_input``: a push
+that stub refuses, so the remote keeps its refs), and the full checks run; each such row then pushes a contrast, a new
+branch that adds a path the guard must refuse, so the row fails while no guard exists. AC-5's malformed lines and
+missing local object start the hook directly (``World.run_fed``, whose ``FedRun.stderr`` is its standard error alone).
+The pre-push cases of #179's AC-2.2 and AC-2.3 rows feed lines that name the checkout's own commit (review
+iteration-01 A1). ``test_both_exclude_grammars_agree`` loads ``install_mode.py`` by path as ``load_gate`` loads the
+gate, and holds the template's ``exclude_lines`` and ``excluded_path`` to ``whole_lines`` and ``_named_path``.
+
 Isolation (design § Testing Strategy): this host's system config sets ``core.hooksPath`` and the temporary directory
 lies inside a work tree. Every hook row therefore points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at empty files
 of its own under ``tmp_path``, sets ``GIT_CEILING_DIRECTORIES`` to ``tmp_path.parent`` and removes
@@ -235,7 +250,6 @@ CHAINED_FAILURE_STATUS = 3
 EXIT_FAILED = 1
 #: A pre-commit input a direct start writes, which the framework hook passes on (AC-2.2).
 NAMED_INPUT = b"a named input for the pre-commit hook\n"
-EVERY_BYTE = bytes(range(256))
 
 # --- The chained stub (#179 design § Testing Strategy, "Seams") ------------------------------------------------------
 
@@ -620,6 +634,169 @@ TEXT_LOCAL_RUN = "local run"
 TEXT_COMPANION_CI = "#175"
 TEXT_NOT_A_FILE = "{name} is not a file, so the full checks cannot run"
 
+# --- #176: the no-commit leak guard (.claude/specs/issue-176-no-commit-leak-guard/change.md) -------------------------
+
+#: The names the template's copy of `install_mode`'s exclude grammar gives its readers, and theirs (change.md Files).
+NAME_EXCLUDE_LINES = "exclude_lines"
+NAME_EXCLUDED_PATH = "excluded_path"
+NAME_WHOLE_LINES = "whole_lines"
+NAME_NAMED_PATH = "_named_path"
+#: The constants of `install_mode`'s exclude grammar the template copies.
+EXCLUDE_COPIES = ("INFO_DIR_NAME", "EXCLUDE_FILENAME", "ENTRY_ANCHOR", "DIRECTORY_SUFFIX", "UNHIDDEN_CHARACTERS")
+INSTALL_MODE_MODULE_PREFIX = "git_hooks_test_install_mode_"
+#: The modules `install_mode.py` imports from its own directory.
+INSTALL_MODE_SIBLINGS = ("framework_settings", "framework_update_check", "suite_semaphore")
+#: `<local ref> SP <local object name> SP <remote ref> SP <remote object name> LF` (git-scm githooks, pre-push).
+PUSHED_LINE = "{local_ref} {local} {remote_ref} {remote}\n"
+ZERO_DIGIT = "0"
+HEADS_PREFIX = "refs/heads/"
+REFSPEC_SEPARATOR = ":"
+HEAD_NAME = "HEAD"
+REV_PARSE = "rev-parse"
+VERIFY_QUIET = ("rev-parse", "--verify", "-q")
+SECOND_PARENT = "^2"
+CHECKOUT_RESET_BRANCH = ("checkout", "-q", "-f", "-B")
+CHECKOUT_BRANCH = ("checkout", "-q")
+ADD_FORCED = ("add", "-f", "--")
+REMOVE_CACHED = ("rm", "-q", "--cached", "--")
+COMMIT_WITH_MESSAGE = ("commit", "-q", "-m")
+#: A blob written from a file outside the work tree, read as its bytes: no attribute or filter applies.
+HASH_OBJECT = ("hash-object", "-w", "--no-filters", "--")
+CACHEINFO = ("update-index", "--add", "--cacheinfo")
+CACHEINFO_ENTRY = "100644,{blob},{path}"
+BLOB_FILE_NAME = "blob-{index}"
+SET_IGNORECASE = ("config", "--local", "core.ignorecase")
+GIT_TRUE = "true"
+GIT_FALSE = "false"
+REMOTE_ADD = ("remote", "add", REMOTE_NAME)
+FETCH_ORIGIN = ("fetch", "-q", REMOTE_NAME)
+MERGE_NO_EDIT = ("merge", "-q", "--no-edit")
+CLONE_QUIET = ("clone", "-q")
+CAT_FILE_EXISTS = ("cat-file", "-e")
+QUIET_FLAG = "-q"
+FORCE_FLAG = "--force"
+OBJECT_FORMAT_OPTION = "--object-format={name}"
+SHA1 = "sha1"
+SHA256 = "sha256"
+OBJECT_FORMATS = (SHA1, SHA256)
+OBJECT_NAME_LENGTHS = {SHA1: 40, SHA256: 64}
+#: The branches and directories of the #176 rows.
+LEAK_BRANCH = "leak"
+CLEAN_BRANCH = "clean"
+CONTRAST_BRANCH = "contrast"
+ONE_BRANCH = "one"
+TWO_BRANCH = "two"
+GONE_BRANCH = "gone"
+FEATURE_BRANCH = "feature"
+OTHER_CLONE_DIR_NAME = "other-clone"
+UPSTREAM_DIR_NAME = "upstream"
+#: The exclude entries a row adds and the paths its commits carry: Rule 8 hides the marker by its own entry and
+#: `.claude` whole; every no-commit checkout here hides `/scripts/`.
+MARKER_ENTRY = "/.claude/FRAMEWORK_COMMIT"
+MARKER_PATH = ".claude/FRAMEWORK_COMMIT"
+CLAUDE_ENTRY = "/.claude"
+SETTINGS_PATH = ".claude/settings.json"
+NEW_SETTINGS_PATH = ".claude/new.json"
+LEAKED_PATH = "scripts/leaked.py"
+MIXED_CASE_PATH = "Scripts/Leaked.py"
+ONE_PATH = "scripts/one.py"
+APP_PATH = "src/app.py"
+#: Paths that start like a framework path or hold its name and lie below none: `scripts` and `venv` are framework
+#: paths of these checkouts.
+NEAR_MISS_PATHS = ("scriptsx/app.py", "src/scripts/app.py", "venv.txt")
+#: Lines that name no framework path (`install_mode._named_path`): a glob, a `?`, a bracket, a negation, no anchor;
+#: and a path that each of them hides from git or names.
+GLOB_ENTRIES = ("/glob*/", "/what?/", "/[br]acket/", "!/negated/", "unanchored/")
+GLOB_PATHS = ("glob-dir/app.py", "whats/app.py", "racket/app.py", "negated/app.py", "unanchored/app.py")
+LEAK_BYTES = b"a framework file that the push must not carry\n"
+CLEAN_BYTES = b"a file of the target's own\n"
+CHANGED_BYTES = b"a change of the target's own\n"
+LEAK_MESSAGE = "carry a framework path"
+CLEAN_MESSAGE = "a change of the target's own"
+REMOVE_MESSAGE = "take the framework path out again"
+MOVED_MESSAGE = "moved by another clone"
+UPSTREAM_MESSAGE = "a file the upstream tracks"
+#: A root commit of its own branch (#176 change.md Terms, changed paths; verify-iteration-01 V1).
+ROOT_BRANCH = "fresh"
+ROOT_MESSAGE = "a first commit of a branch of its own"
+CHECKOUT_ORPHAN = ("checkout", "-q", "--orphan")
+ROOTS_OF = ("rev-list", "--max-parents=0")
+#: A framework path the remote's own history adds and a later commit of it deletes (verify-iteration-01 V2, V3).
+GONE_PATH = ".claude/gone.json"
+#: The texts of the guard's lines (change.md AC-1, AC-5), asserted as stable substrings.
+TEXT_REMEDY = "git rm --cached"
+TEXT_PATHS_UNREADABLE = "framework paths cannot be read"
+TEXT_PUSHED_LINE = "pushed line"
+TEXT_QUERY = "query"
+#: Where `<common>/info/exclude` ends in a main checkout, matched against a line whose `\` are read as `/`: the guard
+#: may show the path with either separator on Windows.
+EXCLUDE_SHOWN = f"{GIT_DIR_NAME}/{EXCLUDE_RELATIVE.as_posix()}"
+WINDOWS_SEPARATOR = "\\"
+POSIX_SEPARATOR = "/"
+#: An exclude file that names no framework path: a comment, a glob, no anchor, a negation, `/` alone and `//`.
+ENTRYLESS_EXCLUDE = (
+    b"# git ls-files --others --exclude-from=.git/info/exclude\n*.pyc\nvenv/\n!/negated\n/\n//\n/glob*/\n"
+)
+EXCLUDE_MISSING = "a missing exclude file"
+EXCLUDE_UNREADABLE = "an exclude file that cannot be read (a directory in its place)"
+EXCLUDE_ENTRYLESS = "an exclude file that names no framework path"
+#: AC-5's why for each exclude case, as the BLOCKED line says it after the exclude file (verify-iteration-01 V4).
+EXCLUDE_WHY = {
+    EXCLUDE_MISSING: "does not exist",
+    EXCLUDE_UNREADABLE: "cannot be read: ",
+    EXCLUDE_ENTRYLESS: "names no framework path",
+}
+#: The local ref of every malformed line, and the shapes of AC-5's malformed lines.
+MALFORMED_REF = "refs/heads/malformed"
+NOT_HEX_DIGIT = "g"
+MALFORMED_LINES = (
+    pytest.param("{ref}\n", id="one-field"),
+    pytest.param("{ref} {local} refs/heads/main\n", id="three-fields"),
+    pytest.param("{ref} {upper} refs/heads/main {zero}\n", id="an-upper-case-object-name"),
+    pytest.param("{ref} {short} refs/heads/main {zero}\n", id="an-object-name-one-digit-short"),
+    pytest.param("{ref} {local} refs/heads/main {not_hex}\n", id="an-object-name-that-is-not-hexadecimal"),
+)
+#: (case, the bytes of an exclude file, the whole lines `install_mode.whole_lines` reads from them).
+EXCLUDE_DATA_CASES: Tuple[Tuple[str, bytes, List[bytes]], ...] = (
+    ("no-bytes", b"", []),
+    ("one-line-feed", b"\n", [b""]),
+    ("line-feed-lines", b"/a\n/b/\n", [b"/a", b"/b/"]),
+    ("crlf-lines", b"/a\r\n/b/\r\n", [b"/a", b"/b/"]),
+    ("two-carriage-returns", b"/a\r\r\n", [b"/a\r"]),
+    ("a-last-line-with-no-line-feed", b"/a\n/b", [b"/a", b"/b"]),
+    ("a-crlf-file-whose-last-line-has-no-line-feed", b"/a\r\n/b\r", [b"/a", b"/b"]),
+    ("a-carriage-return-inside-a-line", b"/a\rb\n", [b"/a\rb"]),
+    ("bytes-that-are-not-utf-8", b"/\xff\n/a\n", [b"/\xff", b"/a"]),
+    (
+        "rule-8-entries",
+        b"# comment\n/.claude\n/reports/\n__pycache__/\n*.py[cod]\n",
+        [b"# comment", b"/.claude", b"/reports/", b"__pycache__/", b"*.py[cod]"],
+    ),
+)
+#: (case, one whole line, the path `install_mode._named_path` reads from it, None for none).
+EXCLUDE_LINE_CASES: Tuple[Tuple[str, bytes, Optional[str]], ...] = (
+    ("an-anchored-file", b"/.claude/FRAMEWORK_COMMIT", ".claude/FRAMEWORK_COMMIT"),
+    ("an-anchored-directory", b"/a/", "a"),
+    ("a-directory-without-a-trailing-slash", b"/.claude", ".claude"),
+    ("a-nested-directory", b"/a/b/", "a/b"),
+    ("two-trailing-slashes-drop-one", b"/a//", "a/"),
+    ("no-anchor", b"scripts/", None),
+    ("a-negation", b"!/a", None),
+    ("a-comment", b"#/a", None),
+    ("a-leading-space", b" /a", None),
+    ("an-asterisk", b"/scripts/*.py", None),
+    ("a-question-mark", b"/a?b", None),
+    ("a-bracket", b"/[ab]", None),
+    ("a-backslash", b"/a\\b", None),
+    ("bytes-that-are-not-utf-8", b"/\xff", None),
+    ("an-empty-rest", b"/", None),
+    ("an-empty-rest-after-one-trailing-slash", b"//", None),
+    ("an-empty-line", b"", None),
+    ("a-carriage-return-is-kept", b"/a\r", "a\r"),
+    ("a-trailing-space-is-kept", b"/a ", "a "),
+    ("utf-8-beyond-ascii", "/caf\u00e9".encode(encoding=TEXT_ENCODING), "caf\u00e9"),
+)
+
 #: A recorded call: the directory holding the copy's venv, its program, its arguments but the last, the last resolved.
 CallKey = Tuple[Path, str, Tuple[str, ...], Optional[Path]]
 #: A recorded call of the no-commit rows: the directory holding the copy's venv, its program, its first argument
@@ -730,6 +907,32 @@ def load_setup_hooks(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.setattr(target=sys, name=DONT_WRITE_BYTECODE, value=True)
     monkeypatch.setitem(dic=sys.modules, name=name, value=module)
     spec.loader.exec_module(module=module)
+    return module
+
+
+def load_install_mode(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """``src/payload/scripts/install_mode.py`` loaded by path, afresh, under a name of its own that ``sys.modules``
+    holds until ``monkeypatch`` is undone (its dataclasses need the entry), ``sys.dont_write_bytecode`` set. Loading it
+    puts its own directory first on ``sys.path`` and imports ``framework_settings``, ``framework_update_check`` and
+    ``suite_semaphore`` from there; as ``load_gate`` loads the gate, ``sys.path`` and each of those names in
+    ``sys.modules`` are restored after, so a module another test imported is neither used here nor replaced."""
+    assert INSTALL_MODE_PATH.is_file(), f"{INSTALL_MODE_PATH} is not a file: the install mode of issue #177"
+    name = f"{INSTALL_MODE_MODULE_PREFIX}{next(_LOAD_COUNT)}"
+    spec = importlib.util.spec_from_file_location(name=name, location=INSTALL_MODE_PATH)
+    assert spec is not None and spec.loader is not None, f"{INSTALL_MODE_PATH} cannot be loaded"
+    module = importlib.util.module_from_spec(spec=spec)
+    monkeypatch.setattr(target=sys, name=DONT_WRITE_BYTECODE, value=True)
+    monkeypatch.setitem(dic=sys.modules, name=name, value=module)
+    saved_path = list(sys.path)
+    saved_siblings = {sibling: sys.modules.pop(sibling, None) for sibling in INSTALL_MODE_SIBLINGS}
+    try:
+        spec.loader.exec_module(module=module)
+    finally:
+        for sibling, saved in saved_siblings.items():
+            sys.modules.pop(sibling, None)
+            if saved is not None:
+                sys.modules[sibling] = saved
+        sys.path[:] = saved_path
     return module
 
 
@@ -850,15 +1053,29 @@ def copy_hooks(*, destination: Path, pairs: Sequence[Tuple[str, str]]) -> Path:
     return destination
 
 
-def ref_lines(*, size: int) -> bytes:
-    """A pre-push standard input of at least ``size`` bytes, one ref per line."""
+def ref_lines(*, size: int, local: str = LOCAL_OBJECT, remote: str = REMOTE_OBJECT) -> bytes:
+    """A pre-push standard input of at least ``size`` bytes, one ref per line, each naming the local object ``local``
+    and the remote object ``remote``."""
     lines: List[str] = []
     total = 0
     while total < size:
-        line = REF_LINE.format(index=len(lines), local=LOCAL_OBJECT, remote=REMOTE_OBJECT)
+        line = REF_LINE.format(index=len(lines), local=local, remote=remote)
         lines.append(line)
         total += len(line)
     return "".join(lines).encode(encoding=ASCII)
+
+
+def pushed_line(*, local_ref: str, local: str, remote_ref: str, remote: str) -> bytes:
+    """One line git writes to a pre-push hook (git-scm githooks, pre-push)."""
+    text = PUSHED_LINE.format(local_ref=local_ref, local=local, remote_ref=remote_ref, remote=remote)
+    return text.encode(encoding=ASCII)
+
+
+def init_arguments(*, command: Sequence[str], object_format: Optional[str]) -> Tuple[str, ...]:
+    """``command`` (``git init`` or ``git init --bare``), with ``--object-format=<object_format>`` where it is given."""
+    if object_format is None:
+        return tuple(command)
+    return (*command, OBJECT_FORMAT_OPTION.format(name=object_format))
 
 
 def json_bytes(*, document: object) -> bytes:
@@ -1010,13 +1227,14 @@ def feed(*, stream: IO[bytes], data: bytes, errors: List[str]) -> None:
 @dataclass(frozen=True)
 class FedRun:
     """A hook started directly with a standard input: its argv, its exit status, the ``OSError`` texts of writing
-    that input, whether the write outlived its bound, and both streams."""
+    that input, whether the write outlived its bound, both streams, and its standard error alone (#176)."""
 
     argv: Tuple[str, ...]
     returncode: int
     write_errors: Tuple[str, ...]
     stalled: bool
     output: str
+    stderr: str = ""
 
     def described(self) -> str:
         return f"{list(self.argv)}: exit {self.returncode}, write errors {list(self.write_errors)}\n{self.output}"
@@ -1199,13 +1417,15 @@ class World:
         programs: Sequence[str] = TOOL_PROGRAMS,
         statuses: Optional[Mapping[str, int]] = None,
         scripts: Sequence[Path] = (CHECKS_RELATIVE, RUNNER_RELATIVE),
+        object_format: Optional[str] = None,
     ) -> Path:
         """A main checkout of a no-commit install: one commit, the install-mode record holding ``no-commit``, in its
         ``venv/`` the recording launcher for each of ``programs`` exiting with ``statuses``, a stand-in at each of
-        ``scripts``, and an exclude file that hides ``venv/`` and ``scripts/``; no ``.pre-commit-config.yaml``."""
+        ``scripts``, and an exclude file that hides ``venv/`` and ``scripts/``; no ``.pre-commit-config.yaml``. Its
+        objects are of ``object_format`` (``git init --object-format``) where it is given (#176 AC-4)."""
         path = self.base / PROJECT_DIR_NAME
         path.mkdir()
-        self.git_ok(cwd=path, args=INIT)
+        self.git_ok(cwd=path, args=init_arguments(command=INIT, object_format=object_format))
         self.git_ok(cwd=path, args=(*EMPTY_COMMIT, BASE_MESSAGE))
         if programs:
             stubs().copy_tools(venv=self.recording, root=path, programs=programs, statuses=statuses)
@@ -1254,12 +1474,66 @@ class World:
         assert (path / GIT_DIR_NAME).is_file(), f"{path} holds no .git file: it is no linked worktree"
         return path
 
-    def remote(self) -> Path:
-        """A bare repository to push to."""
+    def remote(self, *, object_format: Optional[str] = None) -> Path:
+        """A bare repository to push to, its objects of ``object_format`` where it is given (#176 AC-4)."""
         path = self.base / REMOTE_DIR_NAME
         path.mkdir()
-        self.git_ok(cwd=path, args=INIT_BARE)
+        self.git_ok(cwd=path, args=init_arguments(command=INIT_BARE, object_format=object_format))
         return path
+
+    def object_name(self, *, cwd: Path, name: str = HEAD_NAME) -> str:
+        """The full object name ``git rev-parse <name>`` prints in ``cwd``, hooks off."""
+        return self.git_ok(cwd=cwd, args=(REV_PARSE, name)).strip()
+
+    def branch_commit(
+        self,
+        *,
+        cwd: Path,
+        branch: str,
+        message: str,
+        start: Optional[str] = None,
+        added: Optional[Mapping[str, bytes]] = None,
+        cached: Optional[Mapping[str, bytes]] = None,
+        removed: Sequence[str] = (),
+    ) -> str:
+        """A commit on ``branch`` in the checkout ``cwd``, hooks off, and its full name (#176). The branch is first
+        reset to ``start`` with ``git checkout -q -f -B`` where it is given, else checked out. Each of ``added`` is
+        written and staged with ``git add -f``; each of ``cached`` is staged with ``git update-index --add --cacheinfo``
+        alone, its blob written by ``git hash-object -w`` from a file outside the work tree, so no work-tree file and
+        no file system's case rule decides its path; each of ``removed`` is unstaged with ``git rm --cached``."""
+        if start is None:
+            self.git_ok(cwd=cwd, args=(*CHECKOUT_BRANCH, branch))
+        else:
+            self.git_ok(cwd=cwd, args=(*CHECKOUT_RESET_BRANCH, branch, start))
+        written = dict(added or {})
+        for relative, data in written.items():
+            write_file(path=cwd / relative, data=data)
+        if written:
+            self.git_ok(cwd=cwd, args=(*ADD_FORCED, *written))
+        for relative, data in (cached or {}).items():
+            blob_file = self.base / BLOB_FILE_NAME.format(index=next(_LOAD_COUNT))
+            write_file(path=blob_file, data=data)
+            blob = self.git_ok(cwd=cwd, args=(*HASH_OBJECT, blob_file.as_posix())).strip()
+            self.git_ok(cwd=cwd, args=(*CACHEINFO, CACHEINFO_ENTRY.format(blob=blob, path=relative)))
+        if removed:
+            self.git_ok(cwd=cwd, args=(*REMOVE_CACHED, *removed))
+        self.git_ok(cwd=cwd, args=(*COMMIT_WITH_MESSAGE, message))
+        return self.object_name(cwd=cwd)
+
+    def written_input(self, *, stub: Path, cwd: Path, args: Sequence[str]) -> bytes:
+        """The bytes git writes to the chained pre-push ``stub`` when it runs the stub itself, ``core.hooksPath``
+        naming the stub's directory, for the push ``args`` from ``cwd`` (#176 AC-2): the stub is set to exit 1 for
+        that push, so git refuses it and the remote keeps its refs. The stub's log and status are removed after."""
+        status = stub.with_name(name=f"{stub.name}{STUB_STATUS_SUFFIX}")
+        write_file(path=status, data=str(FAILED_STATUS).encode(encoding=ASCII))
+        completed = self.run_git(cwd=cwd, args=args, hooks=stub.parent)
+        status.unlink()
+        shown = outcome(completed=completed)
+        assert completed.returncode != EXIT_OK, f"git pushed past {stub}, which it ran set to exit 1; {shown}"
+        entries = stub_entries(stub=stub)
+        assert len(entries) == 1, f"run by git itself, {stub} logged {described_entries(entries=entries)}; {shown}"
+        stub_log(stub=stub).unlink()
+        return stub_input(entry=entries[0])
 
     def remote_refs(self, *, remote: Path) -> str:
         """``git for-each-ref`` in ``remote``: empty while nothing was pushed."""
@@ -1313,11 +1587,18 @@ class World:
                 process.kill()
                 writer.join(timeout=CHILD_TIMEOUT_SECONDS)
             returncode = wait_bounded(process=process, argv=argv)
-        output = "".join(
+        streams = [
             path.read_bytes().decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS)
             for path in (stdout_path, stderr_path)
+        ]
+        return FedRun(
+            argv=argv,
+            returncode=returncode,
+            write_errors=tuple(errors),
+            stalled=stalled,
+            output="".join(streams),
+            stderr=streams[1],
         )
-        return FedRun(argv=argv, returncode=returncode, write_errors=tuple(errors), stalled=stalled, output=output)
 
 
 @pytest.fixture(scope="module")
@@ -2012,8 +2293,10 @@ def test_the_chained_directory_follows_the_chain_record(row: ChainRow, world: Wo
 
 @pytest.mark.parametrize(argnames="name", argvalues=GIT_HOOK_NAMES)
 def test_no_commit_hooks_pass_their_standard_input_byte_for_byte(name: str, world: World) -> None:
-    """AC-2.2, design C2 step 5: started directly, pre-push with an input larger than a pipe buffer that holds every
-    byte value, pre-commit with a named non-empty input, each hook gives its chained stub exactly those bytes."""
+    """AC-2.2, design C2 step 5: started directly, pre-push with an input larger than a pipe buffer, pre-commit with a
+    named non-empty input, each hook gives its chained stub exactly those bytes. The pre-push input is pushed lines of
+    the checkout's own commit, which #176's leak guard passes (#176 review iteration-01 A1; it refuses any other
+    input), each a new ref at that commit."""
     checkout = world.no_commit_checkout()
     common = checkout / GIT_DIR_NAME
     framework = world.framework_hooks(common=common)
@@ -2021,7 +2304,7 @@ def test_no_commit_hooks_pass_their_standard_input_byte_for_byte(name: str, worl
     if name == PRE_PUSH_HOOK:
         remote = world.remote()
         arguments: Tuple[str, ...] = (REMOTE_NAME, remote.as_posix())
-        data = EVERY_BYTE * (STDIN_BYTES // len(EVERY_BYTE))
+        data = ref_lines(size=STDIN_BYTES, local=world.object_name(cwd=checkout))
     else:
         arguments = ()
         data = NAMED_INPUT
@@ -2046,7 +2329,9 @@ def test_no_commit_hooks_pass_their_standard_input_byte_for_byte(name: str, worl
 @pytest.mark.parametrize(argnames="name", argvalues=GIT_HOOK_NAMES)
 def test_a_failing_chained_hook_fails_the_hook_with_its_status(name: str, world: World) -> None:
     """AC-2.3, design C2 step 5, C3: a chained stub that exits 3 makes the commit or the push exit non-zero; started
-    directly, the hook exits 3; the pre-push starts no full check, and the remote holds no ref."""
+    directly, the hook exits 3; the pre-push starts no full check, and the remote holds no ref. Started directly, the
+    pre-push is given a pushed line of the checkout's own commit, which #176's leak guard passes (#176 review
+    iteration-01 A1)."""
     checkout = world.no_commit_checkout()
     common = checkout / GIT_DIR_NAME
     framework = world.framework_hooks(common=common)
@@ -2055,7 +2340,7 @@ def test_a_failing_chained_hook_fails_the_hook_with_its_status(name: str, world:
     if name == PRE_PUSH_HOOK:
         through_git = world.push(cwd=checkout, remote=remote, hooks=framework)
         arguments: Tuple[str, ...] = (REMOTE_NAME, remote.as_posix())
-        data = ref_lines(size=1)
+        data = ref_lines(size=1, local=world.object_name(cwd=checkout))
     else:
         through_git = world.commit(cwd=checkout, hooks=framework)
         arguments = ()
@@ -2998,3 +3283,757 @@ def assert_chained_hook_gets_gits_arguments(*, world: World, template: str) -> N
     chained = logged_lines(log=log)
     assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
     assert pushed.returncode == EXIT_OK, f"the push failed: {shown}"
+
+
+# --- #176: the no-commit leak guard (.claude/specs/issue-176-no-commit-leak-guard/change.md) -------------------------
+
+
+def heads(*, branch: str) -> str:
+    """``refs/heads/<branch>``."""
+    return f"{HEADS_PREFIX}{branch}"
+
+
+def refspec(*, branch: str, target: Optional[str] = None) -> str:
+    """The refspec that pushes the local ``branch`` to the remote's ``target``, ``branch`` where it is None."""
+    return f"{heads(branch=branch)}{REFSPEC_SEPARATOR}{heads(branch=target or branch)}"
+
+
+def blocked_lines(*, text: str) -> List[str]:
+    """The lines of ``text`` that hold ``BLOCKED``."""
+    return [line for line in text.splitlines() if TEXT_BLOCKED in line]
+
+
+def has_blocked_line(*, text: str, parts: Sequence[str]) -> bool:
+    """Whether one line of ``text`` holds ``BLOCKED`` and each of ``parts``."""
+    return any(all(part in line for part in parts) for line in blocked_lines(text=text))
+
+
+@dataclass(frozen=True)
+class GuardWorld:
+    """A no-commit checkout of the #176 rows: its top, its git common directory, its framework hook directory, its
+    chained ``pre-push`` stub in ``<common>/hooks`` and the full name of its one commit."""
+
+    checkout: Path
+    common: Path
+    framework: Path
+    stub: Path
+    base: str
+
+
+def guard_world(*, world: World, entries: Sequence[str] = (), object_format: Optional[str] = None) -> GuardWorld:
+    """A no-commit checkout (``World.no_commit_checkout``) whose exclude file holds ``/venv/``, ``/scripts/`` and then
+    ``entries``, with the framework hooks and a chained ``pre-push`` stub, as the #179 push rows build theirs."""
+    checkout = world.no_commit_checkout(object_format=object_format)
+    common = checkout / GIT_DIR_NAME
+    if entries:
+        exclude(common=common, entries=entries)
+    framework = world.framework_hooks(common=common)
+    stub = world.chained_stub(directory=common / DEFAULT_HOOKS_DIR_NAME, name=PRE_PUSH_HOOK)
+    base = world.object_name(cwd=checkout)
+    return GuardWorld(checkout=checkout, common=common, framework=framework, stub=stub, base=base)
+
+
+def guarded_push(*, world: World, guarded: GuardWorld, args: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    """The push ``args`` from the checkout, ``core.hooksPath`` naming its framework hook directory."""
+    return world.run_git(cwd=guarded.checkout, args=args, hooks=guarded.framework)
+
+
+def assert_refused(
+    *, completed: subprocess.CompletedProcess[str], carries: Sequence[Tuple[str, str, str]], shown: str
+) -> None:
+    """AC-1: the push exited 1; for each ``(local ref, path, commit)`` of ``carries`` one ``BLOCKED`` line of standard
+    error names all three; and one line of it names ``git rm --cached`` and the exclude file."""
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+    unnamed = [carry for carry in carries if not has_blocked_line(text=completed.stderr, parts=carry)]
+    assert not unnamed, f"no BLOCKED line of standard error names the (local ref, path, commit) {unnamed}: {shown}"
+    remedies = [line for line in completed.stderr.splitlines() if TEXT_REMEDY in line and EXCLUDE_RELATIVE.name in line]
+    assert remedies, f"no line of standard error names {TEXT_REMEDY!r} and the exclude file: {shown}"
+
+
+def assert_nothing_started(*, world: World, guarded: GuardWorld, remote: Path, before: str, shown: str) -> None:
+    """A refused push started neither the chained pre-push nor a full check, and the remote's refs are ``before``."""
+    assert stub_entries(stub=guarded.stub) == [], f"the chained pre-push ran: {shown}"
+    assert world.recorded() == [], f"a full check started: {world.recorded()}; {shown}"
+    refs = world.remote_refs(remote=remote)
+    assert refs == before, f"the remote's refs moved from {before!r} to {refs!r}: {shown}"
+
+
+def assert_passed(*, world: World, guarded: GuardWorld, args: Sequence[str]) -> bytes:
+    """AC-2: the guarded push ``args`` exits 0, its chained pre-push ran once with the bytes git writes to a pre-push it
+    runs itself for ``args`` (``World.written_input``), and the full checks ran; those bytes are returned."""
+    written = world.written_input(stub=guarded.stub, cwd=guarded.checkout, args=args)
+
+    pushed = guarded_push(world=world, guarded=guarded, args=args)
+
+    shown = outcome(completed=pushed)
+    assert pushed.returncode == EXIT_OK, f"the guard refused a push that carries no framework path: {shown}"
+    entries = stub_entries(stub=guarded.stub)
+    assert len(entries) == 1, f"{guarded.stub} logged {described_entries(entries=entries)}: {shown}"
+    given = stub_input(entry=entries[0])
+    assert given == written, f"the chained pre-push got {given!r}, git writes {written!r}: {shown}"
+    expected = full_checks(root=guarded.checkout, top=guarded.checkout)
+    assert world.recorded() == expected, f"the push recorded {world.recorded()}, not {expected}: {shown}"
+    return written
+
+
+def assert_contrast_refused(
+    *, world: World, guarded: GuardWorld, remote: Path, location: str, path: str = LEAKED_PATH
+) -> None:
+    """The contrast of a row whose push the guard passes, which fails that row while no guard exists: from the same
+    checkout, a new branch from its first commit that adds ``path``, pushed to ``location`` as a new ref, is refused
+    naming the path, its commit and its local ref (AC-1); the chained pre-push and the full checks run no more than
+    before, and the remote keeps its refs."""
+    logged = len(stub_entries(stub=guarded.stub))
+    recorded = world.recorded()
+    leak = world.branch_commit(
+        cwd=guarded.checkout,
+        branch=CONTRAST_BRANCH,
+        start=guarded.base,
+        added={path: LEAK_BYTES},
+        message=LEAK_MESSAGE,
+    )
+    before = world.remote_refs(remote=remote)
+
+    pushed = guarded_push(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=CONTRAST_BRANCH)))
+
+    shown = f"the contrast push of {path}: {outcome(completed=pushed)}"
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+    assert len(stub_entries(stub=guarded.stub)) == logged, f"the chained pre-push ran: {shown}"
+    assert world.recorded() == recorded, f"a full check started: {world.recorded()}; {shown}"
+    assert world.remote_refs(remote=remote) == before, f"the remote's refs moved: {shown}"
+
+
+# --- #176 change.md Files, review iteration-01 C7: the copied exclude grammar ---------------------------------------
+
+
+def test_the_copied_exclude_constants_equal_their_sources() -> None:
+    """#176 change.md Files, review iteration-01 C7: read with ``ast``, the template's ``INFO_DIR_NAME``,
+    ``EXCLUDE_FILENAME``, ``ENTRY_ANCHOR``, ``DIRECTORY_SUFFIX`` and ``UNHIDDEN_CHARACTERS`` equal ``install_mode``'s:
+    the template imports nothing from the framework, so it carries copies."""
+    install_mode = module_constants(path=INSTALL_MODE_PATH)
+    hook = module_constants(path=template(name=PRE_COMMIT_HOOK))
+    needed = ((INSTALL_MODE_PATH.name, install_mode), ("templates/githooks/pre-commit", hook))
+    missing = [f"{source}: {name}" for source, constants in needed for name in EXCLUDE_COPIES if name not in constants]
+    assert not missing, f"no constant module-level value for {missing} (issue #176, the copied exclude grammar)"
+
+    differing = [(name, hook[name], install_mode[name]) for name in EXCLUDE_COPIES if hook[name] != install_mode[name]]
+    assert not differing, f"(name, the template's copy, install_mode's value) that differ: {differing}"
+
+
+def test_both_exclude_grammars_agree(program: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    """#176 change.md Files, review iteration-01 C7: the template's copy of ``install_mode``'s exclude grammar gives
+    its answers, as ``test_both_chained_directory_rules_agree`` holds a copied rule. For each case of
+    ``EXCLUDE_DATA_CASES`` (no bytes, CRLF lines, two carriage returns, a last line with no line feed, a CRLF file
+    whose last line has none, bytes that are not UTF-8, Rule 8's entries) ``exclude_lines`` gives the lines
+    ``install_mode.whole_lines`` gives and the case states. For each case of ``EXCLUDE_LINE_CASES`` (no anchor, a
+    negation, ``*``, ``?``, ``[``, a backslash, not UTF-8, an empty rest, ``/a/``, ``/.claude``, two trailing slashes,
+    ...) and each whole line the data cases hold, ``excluded_path`` gives the path ``install_mode._named_path`` gives,
+    and the case's where it states one."""
+    copies = (NAME_EXCLUDE_LINES, NAME_EXCLUDED_PATH)
+    missing = [name for name in copies if not callable(getattr(program, name, None))]
+    assert not missing, f"the hook program defines no {missing}: the copied exclude grammar of issue #176"
+    install_mode = load_install_mode(monkeypatch=monkeypatch)
+    sources = (NAME_WHOLE_LINES, NAME_NAMED_PATH)
+    absent = [name for name in sources if not callable(getattr(install_mode, name, None))]
+    assert not absent, f"install_mode.py defines no {absent}: the grammar the template copies (issue #180, D2)"
+    exclude_lines = getattr(program, NAME_EXCLUDE_LINES)
+    excluded_path = getattr(program, NAME_EXCLUDED_PATH)
+    whole_lines = getattr(install_mode, NAME_WHOLE_LINES)
+    named_path = getattr(install_mode, NAME_NAMED_PATH)
+    read = [line for _, data, _ in EXCLUDE_DATA_CASES for line in whole_lines(data=data)]
+    line_cases = (
+        *EXCLUDE_LINE_CASES,
+        *((f"a-whole-line-of-the-data-cases-{line!r}", line, named_path(line=line)) for line in read),
+    )
+
+    line_answers = [
+        (label, list(exclude_lines(data=data)), list(whole_lines(data=data)), expected)
+        for label, data, expected in EXCLUDE_DATA_CASES
+    ]
+    path_answers = [
+        (label, excluded_path(line=line), named_path(line=line), expected) for label, line, expected in line_cases
+    ]
+
+    wrong_lines = [answer for answer in line_answers if not answer[1] == answer[2] == answer[3]]
+    assert not wrong_lines, f"(case, exclude_lines', whole_lines', the case's) that differ: {wrong_lines}"
+    wrong_paths = [answer for answer in path_answers if not answer[1] == answer[2] == answer[3]]
+    assert not wrong_paths, f"(case, excluded_path's, _named_path's, the case's) that differ: {wrong_paths}"
+
+
+# --- #176 AC-1: a new commit that carries a framework path refuses the push -----------------------------------------
+
+
+@dataclass(frozen=True)
+class CarryRow:
+    """An AC-1 row: the exclude entries the checkout gets beyond ``/venv/`` and ``/scripts/``, the path its new commit
+    adds, whether that path is staged with ``--cacheinfo`` alone, and the ``core.ignorecase`` the row sets (None: as
+    ``git init`` left it)."""
+
+    entries: Tuple[str, ...]
+    path: str
+    cached: bool
+    ignorecase: Optional[bool]
+
+
+CARRY_ROWS = (
+    pytest.param(
+        CarryRow(entries=(MARKER_ENTRY,), path=MARKER_PATH, cached=False, ignorecase=None),
+        id="a-force-added-excluded-file",
+    ),
+    pytest.param(
+        CarryRow(entries=(), path=LEAKED_PATH, cached=False, ignorecase=None),
+        id="a-file-below-an-excluded-directory",
+    ),
+    pytest.param(
+        CarryRow(entries=(CLAUDE_ENTRY,), path=SETTINGS_PATH, cached=False, ignorecase=None),
+        id="a-file-below-a-directory-excluded-without-a-trailing-slash",
+    ),
+    pytest.param(
+        CarryRow(entries=(), path=MIXED_CASE_PATH, cached=True, ignorecase=True),
+        id="a-mixed-case-path-where-core-ignorecase-is-true",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=CARRY_ROWS)
+def test_a_new_commit_that_carries_a_framework_path_refuses_the_push(row: CarryRow, world: World) -> None:
+    """#176 AC-1, DL-002, DL-004: a new commit on ``leak`` that adds a force-added excluded file (the marker, excluded
+    by its own entry), a file below ``/scripts/``, a file below ``/.claude`` (an entry with no trailing ``/``), or
+    ``Scripts/Leaked.py`` with ``core.ignorecase`` true (staged with ``--cacheinfo`` alone), pushed to the remote's
+    ``main``, exits 1 with a ``BLOCKED`` line of standard error naming the local ref ``refs/heads/leak``, the path and
+    the full commit name, and a line naming ``git rm --cached`` and the exclude file; neither the chained pre-push nor a
+    full check starts, and the remote holds no ref."""
+    guarded = guard_world(world=world, entries=row.entries)
+    if row.ignorecase is not None:
+        world.git_ok(cwd=guarded.checkout, args=(*SET_IGNORECASE, GIT_TRUE if row.ignorecase else GIT_FALSE))
+    files = {row.path: LEAK_BYTES}
+    leak = world.branch_commit(
+        cwd=guarded.checkout,
+        branch=LEAK_BRANCH,
+        start=guarded.base,
+        added=None if row.cached else files,
+        cached=files if row.cached else None,
+        message=LEAK_MESSAGE,
+    )
+    remote = world.remote()
+
+    pushed = guarded_push(
+        world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=LEAK_BRANCH, target=TRUNK))
+    )
+
+    shown = outcome(completed=pushed)
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), row.path, leak),), shown=shown)
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+def test_a_framework_path_added_before_the_tip_and_deleted_at_it_refuses_the_push(world: World) -> None:
+    """#176 AC-1, DL-004: on ``leak`` one commit adds the marker, excluded by its own entry, and the tip takes it out
+    again with ``git rm --cached``. The push of ``leak`` exits 1 naming the marker and the commit that added it, and
+    no ``BLOCKED`` line names the tip, which only deletes it; nothing starts and the remote holds no ref."""
+    guarded = guard_world(world=world, entries=(MARKER_ENTRY,))
+    added = world.branch_commit(
+        cwd=guarded.checkout,
+        branch=LEAK_BRANCH,
+        start=guarded.base,
+        added={MARKER_PATH: LEAK_BYTES},
+        message=LEAK_MESSAGE,
+    )
+    tip = world.branch_commit(cwd=guarded.checkout, branch=LEAK_BRANCH, removed=(MARKER_PATH,), message=REMOVE_MESSAGE)
+    remote = world.remote()
+
+    pushed = guarded_push(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=LEAK_BRANCH)))
+
+    shown = outcome(completed=pushed)
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), MARKER_PATH, added),), shown=shown)
+    naming_tip = [line for line in blocked_lines(text=pushed.stderr) if tip in line]
+    assert not naming_tip, f"the tip {tip}, which only deletes {MARKER_PATH}, is named: {naming_tip}; {shown}"
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+def test_a_forced_push_over_a_remote_oid_the_clone_lacks_is_judged(world: World) -> None:
+    """#176 AC-1, AC-5 (an absent remote oid is an answer, not a failure): the remote's ``main`` moved to a commit
+    that another clone pushed and this clone never fetched. A forced push of ``main``, whose new commit adds the
+    marker, exits 1 naming the marker, the commit and ``refs/heads/main``, and no ``BLOCKED`` line names a failed
+    query; nothing starts, and the remote's ``main`` stays where the other clone put it."""
+    guarded = guard_world(world=world, entries=(MARKER_ENTRY,))
+    remote = world.remote()
+    world.git_ok(cwd=guarded.checkout, args=(PUSH, QUIET_FLAG, remote.as_posix(), refspec(branch=TRUNK)))
+    other = world.base / OTHER_CLONE_DIR_NAME
+    world.git_ok(cwd=world.base, args=(*CLONE_QUIET, remote.as_posix(), other.as_posix()))
+    world.git_ok(cwd=other, args=(*EMPTY_COMMIT, MOVED_MESSAGE))
+    world.git_ok(cwd=other, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    moved = world.object_name(cwd=other)
+    lacked = world.run_git(cwd=guarded.checkout, args=(*CAT_FILE_EXISTS, moved))
+    assert lacked.returncode != EXIT_OK, f"the clone holds {moved}, which this row needs it to lack"
+    leak = world.branch_commit(
+        cwd=guarded.checkout, branch=TRUNK, added={MARKER_PATH: LEAK_BYTES}, message=LEAK_MESSAGE
+    )
+    before = world.remote_refs(remote=remote)
+
+    pushed = guarded_push(
+        world=world, guarded=guarded, args=(PUSH, FORCE_FLAG, remote.as_posix(), refspec(branch=TRUNK))
+    )
+
+    shown = outcome(completed=pushed)
+    assert_refused(completed=pushed, carries=((heads(branch=TRUNK), MARKER_PATH, leak),), shown=shown)
+    queries = [line for line in blocked_lines(text=pushed.stderr) if TEXT_QUERY in line]
+    assert not queries, f"the guard took the remote oid {moved}, which the clone lacks, for a failure: {shown}"
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before=before, shown=shown)
+
+
+def test_two_refs_that_carry_framework_paths_are_both_named(world: World) -> None:
+    """#176 AC-1: one push of the new branches ``one`` (a file below ``/scripts/``) and ``two`` (the marker), each a
+    commit on the checkout's first commit, exits 1 with a ``BLOCKED`` line for each naming its local ref, its path and
+    its commit; nothing starts and the remote holds no ref."""
+    guarded = guard_world(world=world, entries=(MARKER_ENTRY,))
+    one = world.branch_commit(
+        cwd=guarded.checkout, branch=ONE_BRANCH, start=guarded.base, added={ONE_PATH: LEAK_BYTES}, message=LEAK_MESSAGE
+    )
+    two = world.branch_commit(
+        cwd=guarded.checkout,
+        branch=TWO_BRANCH,
+        start=guarded.base,
+        added={MARKER_PATH: LEAK_BYTES},
+        message=LEAK_MESSAGE,
+    )
+    remote = world.remote()
+    args = (PUSH, remote.as_posix(), refspec(branch=ONE_BRANCH), refspec(branch=TWO_BRANCH))
+
+    pushed = guarded_push(world=world, guarded=guarded, args=args)
+
+    shown = outcome(completed=pushed)
+    carries = ((heads(branch=ONE_BRANCH), ONE_PATH, one), (heads(branch=TWO_BRANCH), MARKER_PATH, two))
+    assert_refused(completed=pushed, carries=carries, shown=shown)
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+def test_a_root_commit_that_carries_a_framework_path_refuses_the_push(world: World) -> None:
+    """#176 AC-1, change.md Terms (changed paths: a root commit against the empty tree; verify-iteration-01 V1): the
+    first commit of the orphan branch ``fresh``, which has no parent, adds ``scripts/leaked.py``. The push of
+    ``fresh`` as a new ref exits 1 naming the path, the root commit and ``refs/heads/fresh``; nothing starts and the
+    remote holds no ref."""
+    guarded = guard_world(world=world)
+    checkout = guarded.checkout
+    world.git_ok(cwd=checkout, args=(*CHECKOUT_ORPHAN, ROOT_BRANCH))
+    write_file(path=checkout / LEAKED_PATH, data=LEAK_BYTES)
+    world.git_ok(cwd=checkout, args=(*ADD_FORCED, LEAKED_PATH))
+    world.git_ok(cwd=checkout, args=(*COMMIT_WITH_MESSAGE, ROOT_MESSAGE))
+    root = world.object_name(cwd=checkout)
+    roots = world.git_ok(cwd=checkout, args=(*ROOTS_OF, root)).split()
+    assert roots == [root], f"the commit {root} of {ROOT_BRANCH} has a parent: the roots it reaches are {roots}"
+    remote = world.remote()
+
+    pushed = guarded_push(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=ROOT_BRANCH)))
+
+    shown = outcome(completed=pushed)
+    assert_refused(completed=pushed, carries=((heads(branch=ROOT_BRANCH), LEAKED_PATH, root),), shown=shown)
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+# --- #176 AC-2: a push that carries no framework path goes on as #179 runs it -----------------------------------------
+
+HELD_BY_TRACKING_REF = "a remote-tracking ref"
+HELD_BY_REMOTE_OID = "the remote oid"
+REMOTES_PREFIX = "refs/remotes"
+TRACKING_REF = f"{REMOTES_PREFIX}/{REMOTE_NAME}/{TRUNK}"
+UPSTREAM_BRANCH = f"{REMOTE_NAME}/{TRUNK}"
+
+
+def test_a_push_that_carries_no_framework_path_goes_on_to_the_chain_and_the_full_checks(world: World) -> None:
+    """#176 AC-2: a new branch whose commit adds ``src/app.py`` and paths that start like a framework path or hold its
+    name and lie below none (``scriptsx/app.py``, ``src/scripts/app.py``, ``venv.txt``) is pushed: it exits 0, the
+    chained pre-push gets the bytes git writes, and the full checks run. The contrast: a new branch adding
+    ``scripts/leaked.py`` is refused."""
+    guarded = guard_world(world=world)
+    added = {relative: CLEAN_BYTES for relative in (APP_PATH, *NEAR_MISS_PATHS)}
+    world.branch_commit(
+        cwd=guarded.checkout, branch=CLEAN_BRANCH, start=guarded.base, added=added, message=CLEAN_MESSAGE
+    )
+    remote = world.remote()
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=CLEAN_BRANCH)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=remote.as_posix())
+
+
+def test_a_clean_merge_of_an_upstream_branch_passes(world: World) -> None:
+    """#176 AC-2, DL-003, DL-004: with ``.claude`` excluded whole, another clone adds ``.claude/settings.json`` to the
+    upstream's ``main``, which the checkout fetches as ``origin/main``; the checkout commits ``src/app.py`` on ``main``
+    and merges ``origin/main`` with no conflict. The push of ``main`` to ``origin`` exits 0, the chained pre-push gets
+    the bytes git writes, and the full checks run. The contrast: a new branch adding ``scripts/leaked.py`` is
+    refused."""
+    guarded = guard_world(world=world, entries=(CLAUDE_ENTRY,))
+    checkout = guarded.checkout
+    remote = world.remote()
+    world.git_ok(cwd=checkout, args=(*REMOTE_ADD, remote.as_posix()))
+    world.git_ok(cwd=checkout, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    upstream = world.base / UPSTREAM_DIR_NAME
+    world.git_ok(cwd=world.base, args=(*CLONE_QUIET, remote.as_posix(), upstream.as_posix()))
+    world.branch_commit(cwd=upstream, branch=TRUNK, added={SETTINGS_PATH: CLEAN_BYTES}, message=UPSTREAM_MESSAGE)
+    world.git_ok(cwd=upstream, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    world.git_ok(cwd=checkout, args=FETCH_ORIGIN)
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={APP_PATH: CLEAN_BYTES}, message=CLEAN_MESSAGE)
+    world.git_ok(cwd=checkout, args=(*MERGE_NO_EDIT, UPSTREAM_BRANCH))
+    merge = world.object_name(cwd=checkout)
+    world.git_ok(cwd=checkout, args=(*VERIFY_QUIET, f"{merge}{SECOND_PARENT}"))
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, REMOTE_NAME, refspec(branch=TRUNK)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=REMOTE_NAME)
+
+
+@pytest.mark.parametrize(
+    argnames="holder",
+    argvalues=(
+        pytest.param(HELD_BY_TRACKING_REF, id="held-by-a-remote-tracking-ref"),
+        pytest.param(HELD_BY_REMOTE_OID, id="held-by-the-remote-oid"),
+    ),
+)
+def test_a_path_the_upstream_holds_under_an_excluded_directory_passes(holder: str, world: World) -> None:
+    """#176 AC-2, DL-008, change.md Terms (held): with ``.claude`` excluded whole, the upstream holds the target's own
+    ``.claude/settings.json`` (pushed with hooks off), and a new commit changes it. Held by a remote-tracking ref: the
+    push goes to ``origin``'s new branch ``feature``, its remote oid zero. Held by the remote oid: the push goes to the
+    remote's ``main`` by its location, the clone holding no remote-tracking ref. Either push exits 0, the chained
+    pre-push gets the bytes git writes, and the full checks run. The contrast: a new branch adding
+    ``.claude/new.json``, which nothing holds, is refused."""
+    guarded = guard_world(world=world, entries=(CLAUDE_ENTRY,))
+    checkout = guarded.checkout
+    remote = world.remote()
+    tracked = holder == HELD_BY_TRACKING_REF
+    if tracked:
+        world.git_ok(cwd=checkout, args=(*REMOTE_ADD, remote.as_posix()))
+    location = REMOTE_NAME if tracked else remote.as_posix()
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={SETTINGS_PATH: CLEAN_BYTES}, message=UPSTREAM_MESSAGE)
+    world.git_ok(cwd=checkout, args=(PUSH, QUIET_FLAG, location, refspec(branch=TRUNK)))
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={SETTINGS_PATH: CHANGED_BYTES}, message=CLEAN_MESSAGE)
+    tracking = world.git_ok(cwd=checkout, args=(*FOR_EACH_REF, REMOTES_PREFIX))
+    assert (TRACKING_REF in tracking) == tracked, f"the clone's remote-tracking refs are {tracking!r} ({holder})"
+    target = FEATURE_BRANCH if tracked else TRUNK
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=TRUNK, target=target)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location, path=NEW_SETTINGS_PATH)
+
+
+@pytest.mark.parametrize(
+    argnames="holder",
+    argvalues=(
+        pytest.param(HELD_BY_TRACKING_REF, id="reached-by-a-remote-tracking-ref"),
+        pytest.param(HELD_BY_REMOTE_OID, id="reached-by-the-remote-oid"),
+    ),
+)
+def test_a_framework_path_only_the_remotes_own_history_carries_passes(holder: str, world: World) -> None:
+    """#176 AC-2, change.md Terms (new commit), DL-003 (verify-iteration-01 V2): with ``.claude`` excluded whole, the
+    remote's ``main``, pushed with hooks off, holds a commit that adds ``.claude/gone.json`` and a later one that
+    deletes it, so no tree the guard asks holds the path; a new commit on ``main`` adds ``src/app.py``. Reached by a
+    remote-tracking ref: the push goes to ``origin``'s new branch ``feature``, its remote oid zero, so only the
+    remote-tracking ref reaches the remote's commits. Reached by the remote oid: the push goes to the remote's ``main``
+    by its location, the clone holding no remote-tracking ref, so only the remote oid reaches them. Either push exits
+    0, the chained pre-push gets the bytes git writes, and the full checks run. The contrast: a new branch adding
+    ``scripts/leaked.py`` is refused."""
+    guarded = guard_world(world=world, entries=(CLAUDE_ENTRY,))
+    checkout = guarded.checkout
+    remote = world.remote()
+    tracked = holder == HELD_BY_TRACKING_REF
+    if tracked:
+        world.git_ok(cwd=checkout, args=(*REMOTE_ADD, remote.as_posix()))
+    location = REMOTE_NAME if tracked else remote.as_posix()
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={GONE_PATH: CLEAN_BYTES}, message=UPSTREAM_MESSAGE)
+    world.branch_commit(cwd=checkout, branch=TRUNK, removed=(GONE_PATH,), message=REMOVE_MESSAGE)
+    world.git_ok(cwd=checkout, args=(PUSH, QUIET_FLAG, location, refspec(branch=TRUNK)))
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={APP_PATH: CLEAN_BYTES}, message=CLEAN_MESSAGE)
+    tracking = world.git_ok(cwd=checkout, args=(*FOR_EACH_REF, REMOTES_PREFIX))
+    assert (TRACKING_REF in tracking) == tracked, f"the clone's remote-tracking refs are {tracking!r} ({holder})"
+    target = FEATURE_BRANCH if tracked else TRUNK
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=TRUNK, target=target)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+
+
+def test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes(world: World) -> None:
+    """#176 AC-2, change.md Terms (changed paths: a merge, the paths that differ from every parent), DL-004
+    (verify-iteration-01 V3): with ``.claude`` excluded whole, another clone pushes to the upstream's ``main`` a commit
+    that adds ``.claude/gone.json`` and a later one that deletes it, and the checkout fetches them. The new branch
+    ``clean`` commits ``src/app.py`` on the checkout's first commit and merges the upstream commit that added the
+    path, so the merge holds ``.claude/gone.json`` as that parent does and no remote-tracking ref holds it. The push of
+    ``clean`` to ``origin``'s new branch ``feature`` exits 0, the chained pre-push gets the bytes git writes, and the
+    full checks run. The contrast: a new branch adding ``scripts/leaked.py`` is refused."""
+    guarded = guard_world(world=world, entries=(CLAUDE_ENTRY,))
+    checkout = guarded.checkout
+    remote = world.remote()
+    world.git_ok(cwd=checkout, args=(*REMOTE_ADD, remote.as_posix()))
+    world.git_ok(cwd=checkout, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    upstream = world.base / UPSTREAM_DIR_NAME
+    world.git_ok(cwd=world.base, args=(*CLONE_QUIET, remote.as_posix(), upstream.as_posix()))
+    added = world.branch_commit(cwd=upstream, branch=TRUNK, added={GONE_PATH: CLEAN_BYTES}, message=UPSTREAM_MESSAGE)
+    world.branch_commit(cwd=upstream, branch=TRUNK, removed=(GONE_PATH,), message=REMOVE_MESSAGE)
+    world.git_ok(cwd=upstream, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    world.git_ok(cwd=checkout, args=FETCH_ORIGIN)
+    world.branch_commit(
+        cwd=checkout, branch=CLEAN_BRANCH, start=guarded.base, added={APP_PATH: CLEAN_BYTES}, message=CLEAN_MESSAGE
+    )
+    world.git_ok(cwd=checkout, args=(*MERGE_NO_EDIT, added))
+    merge = world.object_name(cwd=checkout)
+    world.git_ok(cwd=checkout, args=(*VERIFY_QUIET, f"{merge}{SECOND_PARENT}"))
+    world.git_ok(cwd=checkout, args=(*CAT_FILE_EXISTS, f"{merge}:{GONE_PATH}"))
+    held = world.run_git(cwd=checkout, args=(*CAT_FILE_EXISTS, f"{TRACKING_REF}:{GONE_PATH}"))
+    assert held.returncode != EXIT_OK, f"{TRACKING_REF} holds {GONE_PATH}, which this row needs it to lack"
+
+    assert_passed(
+        world=world, guarded=guarded, args=(PUSH, REMOTE_NAME, refspec(branch=CLEAN_BRANCH, target=FEATURE_BRANCH))
+    )
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=REMOTE_NAME)
+
+
+def test_a_mixed_case_path_where_core_ignorecase_is_false_passes(world: World) -> None:
+    """#176 AC-2, DL-004: with ``core.ignorecase`` false, a new branch whose commit stages ``Scripts/Leaked.py``
+    (``--cacheinfo`` alone) is pushed: ``scripts`` is a framework path and ``Scripts`` is not, so the push exits 0,
+    the chained pre-push gets the bytes git writes, and the full checks run. The contrast: the same path in the case of
+    the exclude line, ``scripts/leaked.py``, is refused."""
+    guarded = guard_world(world=world)
+    world.git_ok(cwd=guarded.checkout, args=(*SET_IGNORECASE, GIT_FALSE))
+    world.branch_commit(
+        cwd=guarded.checkout,
+        branch=CLEAN_BRANCH,
+        start=guarded.base,
+        cached={MIXED_CASE_PATH: CLEAN_BYTES},
+        message=CLEAN_MESSAGE,
+    )
+    remote = world.remote()
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=CLEAN_BRANCH)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=remote.as_posix(), path=LEAKED_PATH)
+
+
+def test_paths_hidden_only_by_a_glob_a_negation_or_an_unanchored_line_pass(world: World) -> None:
+    """#176 AC-2, change.md Terms (framework path): exclude lines with a ``*``, a ``?``, a bracket, a leading ``!`` and
+    no anchor name no framework path, so a new branch whose commit adds a path each of them hides or names is pushed:
+    it exits 0, the chained pre-push gets the bytes git writes, and the full checks run. The contrast:
+    ``scripts/leaked.py``, below the anchored ``/scripts/``, is refused."""
+    guarded = guard_world(world=world, entries=GLOB_ENTRIES)
+    added = {relative: CLEAN_BYTES for relative in GLOB_PATHS}
+    world.branch_commit(
+        cwd=guarded.checkout, branch=CLEAN_BRANCH, start=guarded.base, added=added, message=CLEAN_MESSAGE
+    )
+    remote = world.remote()
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=CLEAN_BRANCH)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=remote.as_posix())
+
+
+# --- #176 AC-4: a deleted ref and a new ref, both oid lengths -------------------------------------------------------
+
+NEW_REF_DELETE = "a delete-only push"
+NEW_REF_CLEAN = "a new branch without a framework path"
+NEW_REF_LEAK = "a new branch with a framework path"
+NEW_REF_CASES = (
+    (NEW_REF_DELETE, "a-delete-only-push-passes"),
+    (NEW_REF_CLEAN, "a-new-branch-without-a-framework-path-passes"),
+    (NEW_REF_LEAK, "a-new-branch-with-a-framework-path-is-refused"),
+)
+NEW_REF_ROWS = tuple(
+    pytest.param(object_format, case, id=f"{label}-{object_format}")
+    for object_format in OBJECT_FORMATS
+    for case, label in NEW_REF_CASES
+)
+
+
+@pytest.mark.parametrize(argnames=("object_format", "case"), argvalues=NEW_REF_ROWS)
+def test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits(
+    object_format: str, case: str, world: World
+) -> None:
+    """#176 AC-4, in a clone and a remote of ``sha1`` and of ``sha256`` objects (40- and 64-digit names). A push that
+    only deletes a remote branch (its local oid zero) exits 0, the chained pre-push gets the bytes git writes, whose
+    object names have the clone's length and hold its zero name, the full checks run, and the branch is gone. A new
+    branch (its remote oid zero) without a framework path passes the same way. A new branch whose commit adds
+    ``scripts/leaked.py`` is refused, naming the path, the commit's full name and the local ref, and nothing starts.
+    Each passing case then pushes the contrast, which is refused."""
+    guarded = guard_world(world=world, object_format=object_format)
+    length = OBJECT_NAME_LENGTHS[object_format]
+    assert len(guarded.base) == length, f"a {object_format} clone names its commit {guarded.base}"
+    remote = world.remote(object_format=object_format)
+    location = remote.as_posix()
+    if case == NEW_REF_LEAK:
+        leak = world.branch_commit(
+            cwd=guarded.checkout,
+            branch=LEAK_BRANCH,
+            start=guarded.base,
+            added={LEAKED_PATH: LEAK_BYTES},
+            message=LEAK_MESSAGE,
+        )
+        pushed = guarded_push(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=LEAK_BRANCH)))
+        shown = outcome(completed=pushed)
+        assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), LEAKED_PATH, leak),), shown=shown)
+        assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+        return
+    if case == NEW_REF_DELETE:
+        world.git_ok(cwd=guarded.checkout, args=(PUSH, QUIET_FLAG, location, refspec(branch=TRUNK, target=GONE_BRANCH)))
+        args: Tuple[str, ...] = (PUSH, location, f"{REFSPEC_SEPARATOR}{heads(branch=GONE_BRANCH)}")
+    else:
+        world.branch_commit(
+            cwd=guarded.checkout,
+            branch=CLEAN_BRANCH,
+            start=guarded.base,
+            added={APP_PATH: CLEAN_BYTES},
+            message=CLEAN_MESSAGE,
+        )
+        args = (PUSH, location, refspec(branch=CLEAN_BRANCH))
+
+    written = assert_passed(world=world, guarded=guarded, args=args)
+
+    names = written.decode(encoding=ASCII).split()[1::2]
+    zero = ZERO_DIGIT * length
+    assert zero in names and all(len(name) == length for name in names), f"git wrote {written!r}"
+    refs = world.remote_refs(remote=remote)
+    assert (heads(branch=GONE_BRANCH) in refs) is False, f"the remote holds {refs!r} after the push"
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+
+
+# --- #176 AC-5: what the guard cannot read refuses the push ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    argnames="case",
+    argvalues=(
+        pytest.param(EXCLUDE_MISSING, id="a-missing-exclude-file"),
+        pytest.param(EXCLUDE_UNREADABLE, id="an-exclude-file-that-cannot-be-read"),
+        pytest.param(EXCLUDE_ENTRYLESS, id="an-exclude-file-that-names-no-framework-path"),
+    ),
+)
+def test_an_exclude_file_that_gives_no_framework_path_refuses_the_push(case: str, world: World) -> None:
+    """#176 AC-5 (verify-iteration-01 V4): with ``<common>/info/exclude`` missing, a directory in its place, or holding
+    only lines that name no framework path (``ENTRYLESS_EXCLUDE``), the push of the checkout's one commit exits 1 with a
+    ``BLOCKED`` line of standard error saying the framework paths cannot be read, naming the exclude file and, after
+    it, the case's why (``EXCLUDE_WHY``); neither the chained pre-push nor a full check starts, and the remote holds no
+    ref."""
+    guarded = guard_world(world=world)
+    path = guarded.common / EXCLUDE_RELATIVE
+    path.unlink()
+    if case == EXCLUDE_UNREADABLE:
+        path.mkdir()
+    elif case == EXCLUDE_ENTRYLESS:
+        write_file(path=path, data=ENTRYLESS_EXCLUDE)
+    remote = world.remote()
+
+    pushed = guarded_push(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), PUSH_REFSPEC))
+
+    shown = outcome(completed=pushed)
+    assert pushed.returncode == EXIT_FAILED, f"with {case} the push did not exit 1: {shown}"
+    parts = (TEXT_PATHS_UNREADABLE, f"{EXCLUDE_SHOWN} {EXCLUDE_WHY[case]}")
+    read = pushed.stderr.replace(WINDOWS_SEPARATOR, POSIX_SEPARATOR)
+    assert has_blocked_line(text=read, parts=parts), f"no BLOCKED line of standard error holds {parts}: {shown}"
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+@pytest.mark.parametrize(argnames="shape", argvalues=MALFORMED_LINES)
+def test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push(shape: str, world: World) -> None:
+    """#176 AC-5, change.md Terms (pushed line): started directly with one line whose last three space-separated fields
+    are not a local oid of 40 or 64 lowercase hexadecimal digits, a remote ref and such a remote oid (one field, three
+    fields, an upper-case name, a name one digit short, a name that is not hexadecimal), the pre-push exits 1 with a
+    ``BLOCKED`` line of standard error about the pushed line that names its local ref; neither the chained pre-push nor
+    a full check starts."""
+    guarded = guard_world(world=world)
+    base = guarded.base
+    assert base.upper() != base, f"the commit {base} holds no letter, so it has no upper-case form"
+    remote = world.remote()
+    line = shape.format(
+        ref=MALFORMED_REF,
+        local=base,
+        upper=base.upper(),
+        short=base[:-1],
+        zero=ZERO_DIGIT * len(base),
+        not_hex=NOT_HEX_DIGIT * len(base),
+    )
+
+    run = world.run_fed(
+        hook=guarded.framework / PRE_PUSH_HOOK,
+        cwd=guarded.checkout,
+        arguments=(REMOTE_NAME, remote.as_posix()),
+        data=line.encode(encoding=ASCII),
+    )
+
+    shown = run.described()
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {line!r}: {shown}"
+    parts = (TEXT_PUSHED_LINE, MALFORMED_REF)
+    assert has_blocked_line(text=run.stderr, parts=parts), f"no BLOCKED line of standard error holds {parts}: {shown}"
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+def test_a_local_oid_the_clone_lacks_refuses_the_push(world: World) -> None:
+    """#176 AC-5: started directly with a pushed line whose local oid, forty ``1`` digits, names no object of the clone,
+    a failed query of the guard, the pre-push exits 1 with a ``BLOCKED`` line of standard error that names the failed
+    query; neither the chained pre-push nor a full check starts."""
+    guarded = guard_world(world=world)
+    lacked = world.run_git(cwd=guarded.checkout, args=(*CAT_FILE_EXISTS, LOCAL_OBJECT))
+    assert lacked.returncode != EXIT_OK, f"the clone holds {LOCAL_OBJECT}, which this row needs it to lack"
+    remote = world.remote()
+    data = pushed_line(
+        local_ref=heads(branch=TRUNK), local=LOCAL_OBJECT, remote_ref=heads(branch=TRUNK), remote=REMOTE_OBJECT
+    )
+
+    run = world.run_fed(
+        hook=guarded.framework / PRE_PUSH_HOOK,
+        cwd=guarded.checkout,
+        arguments=(REMOTE_NAME, remote.as_posix()),
+        data=data,
+    )
+
+    shown = run.described()
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {data!r}: {shown}"
+    parts = (TEXT_QUERY,)
+    assert has_blocked_line(text=run.stderr, parts=parts), f"no BLOCKED line of standard error holds {parts}: {shown}"
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
+# --- #176 UB-3, #179 V-A1 for a push (review iteration-01 C8) -------------------------------------------------------
+
+
+def test_a_guarded_no_commit_push_never_starts_a_git_from_the_work_trees_top(world: World) -> None:
+    """#176 UB-3, #179 V-A1 (review/security/verify-01.md) for a push (review iteration-01 C8): with stand-ins
+    ``git.exe`` and ``git`` at the work tree's top, each appending to a marker file and exiting 1, and the children
+    started without ``NoDefaultCurrentDirectoryInExePath``, a guarded no-commit push of a branch adding ``src/app.py``
+    exits 0 and runs the full checks, a guarded push of a branch adding ``scripts/leaked.py`` is refused naming it, and
+    no stand-in ran. The row chains no stub, whose own ``git`` call would start the stand-in. Started directly, the
+    stand-in for this platform's name appends to the marker and exits 1. Outside Windows ``subprocess`` looks the bare
+    name up over ``PATH`` only, so the row holds there by construction."""
+    checkout = world.no_commit_checkout()
+    common = checkout / GIT_DIR_NAME
+    framework = world.framework_hooks(common=common)
+    base = world.object_name(cwd=checkout)
+    world.branch_commit(
+        cwd=checkout, branch=CLEAN_BRANCH, start=base, added={APP_PATH: CLEAN_BYTES}, message=CLEAN_MESSAGE
+    )
+    leak = world.branch_commit(
+        cwd=checkout, branch=LEAK_BRANCH, start=base, added={LEAKED_PATH: LEAK_BYTES}, message=LEAK_MESSAGE
+    )
+    remote = world.remote()
+    marker = world.base / GIT_STAND_IN_MARKER_NAME
+    for name in GIT_STAND_IN_NAMES:
+        stubs().write_marker_program(
+            venv=world.recording, path=checkout / name, marker=marker, status=GIT_STAND_IN_STATUS
+        )
+    world.omitted.append(NO_DEFAULT_CURRENT_DIRECTORY_VARIABLE)
+    kept = [name for name in world.environment() if name.upper() == NO_DEFAULT_CURRENT_DIRECTORY_VARIABLE.upper()]
+    assert not kept, f"the children's mapping keeps {kept}"
+
+    passed = world.run_git(cwd=checkout, args=(PUSH, remote.as_posix(), refspec(branch=CLEAN_BRANCH)), hooks=framework)
+    recorded = world.recorded()
+    refused = world.run_git(cwd=checkout, args=(PUSH, remote.as_posix(), refspec(branch=LEAK_BRANCH)), hooks=framework)
+
+    shown = f"{outcome(completed=passed)}\n{outcome(completed=refused)}"
+    ran = marker.read_bytes().decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS) if marker.is_file() else ""
+    assert ran == "", f"a git stand-in at the work tree's top ran ({ran!r} in {marker}); {shown}"
+    assert passed.returncode == EXIT_OK, f"the push of {CLEAN_BRANCH} failed: {shown}"
+    expected = full_checks(root=checkout, top=checkout)
+    assert recorded == expected, f"the push of {CLEAN_BRANCH} recorded {recorded}, not {expected}: {shown}"
+    assert_refused(completed=refused, carries=((heads(branch=LEAK_BRANCH), LEAKED_PATH, leak),), shown=shown)
+    assert world.recorded() == expected, f"the refused push started a full check: {world.recorded()}; {shown}"
+    stand_in = checkout / (GIT_STAND_IN_NAMES[0] if ON_WINDOWS else GIT_STAND_IN_NAMES[1])
+    control = run_bounded(argv=(str(stand_in),), cwd=world.base, environment=world.environment())
+    control_shown = outcome(completed=control)
+    assert control.returncode == GIT_STAND_IN_STATUS, f"the stand-in {stand_in} does not exit 1: {control_shown}"
+    assert marker.is_file(), f"the stand-in {stand_in} wrote no {marker}: {control_shown}"

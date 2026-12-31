@@ -115,13 +115,18 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   hook directory holds, records the replaced `core.hooksPath` in `framework-hooks-chain.json` and sets the local
   value to that absolute directory; each hook chains the target's own hook of its name first, a commit runs nothing
   else, a push then runs `run_checks.py --group lint --group types --group security` and `run_tests.py` as a local
-  run (stage 1, until #175), and the session-start gate repairs the value and the mirror copies. The
+  run (stage 1, until #175), and the session-start gate repairs the value and the mirror copies. The no-commit
+  `pre-push` runs a leak guard (issue #176) before its chained hook: it refuses a push whose new commits add or
+  change a path that an anchored entry of `info/exclude` hides and no remote-tracking ref holds, naming each path,
+  commit and ref and the `git rm --cached` remedy, and refuses as well on a missing, unreadable or entry-less exclude
+  file, a malformed pushed line or a failed git query; the setup command also sets the local `push.default` to
+  `nothing`, which the session start leaves as it is. The
   `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py` and
   `test/e2e_installer/e2e_no_commit_git_hooks.py`; the `verify` job's `tests` leg runs
   `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs:
   `.claude/specs/issue-177-no-commit-install-question/design.md`, `.claude/specs/issue-180-no-commit-checks/design.md`,
-  `.claude/specs/issue-174-companion-work-products/design.md` and
-  `.claude/specs/issue-179-no-commit-git-hooks/design.md`.
+  `.claude/specs/issue-174-companion-work-products/design.md`,
+  `.claude/specs/issue-179-no-commit-git-hooks/design.md` and `.claude/specs/issue-176-no-commit-leak-guard/change.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last

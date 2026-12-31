@@ -1,5 +1,6 @@
 """End-to-end check of the no-commit git hooks (issue #179, ``tasks.md`` T-10; AC-1.3, AC-1.6, AC-1.9, AC-2.1, AC-2.2,
-AC-2.3, AC-2.8, AC-3.1, AC-3.2, AC-4.1, AC-4.3, AC-5.2 and AC-6.1; design § Testing Strategy "End to end").
+AC-2.3, AC-2.8, AC-3.1, AC-3.2, AC-4.1, AC-4.3, AC-5.2 and AC-6.1; design § Testing Strategy "End to end"), and of the
+leak guard and the ``push.default`` setting (issue #176, ``change.md`` T-3; AC-1 and AC-3, its Tests' E2E line).
 
 ``test/e2e_installer/pytest.ini`` collects this module beside ``e2e_git_hooks.py``, whose pattern it follows; the
 default collection never does. At import it loads two helper modules by path, each under a ``sys.modules`` key of this
@@ -29,7 +30,8 @@ directory of pytest's ``tmp_path_factory``:
 
 The sequence (``NoCommitSequence``):
 
-1. ``setup_hooks.py --hook-source <checkout>/templates/githooks``, from the target's top.
+1. ``setup_hooks.py --hook-source <checkout>/templates/githooks``, from the target's top; it also sets the local
+   ``push.default`` to ``nothing`` (#176 AC-3).
 2. ``git config --get core.hooksPath``, read right before each judged command, without the fixture's options.
 3. ``module.py``, holding ``import os`` and ``x=1`` (ruff's profile would remove the import and reformat the
    assignment), is added; then the judged ``git commit -m <message>``.
@@ -41,23 +43,34 @@ The sequence (``NoCommitSequence``):
    fixture's ``git config --local core.hooksPath .husky/_``; then ``setup_hooks.py --session-start`` from the target's
    top, and the judged ``git commit --allow-empty -m <message>``.
 8. ``git status --porcelain --untracked-files=all``, in the target and in the linked worktree.
+9. ``git config --local branch.main.remote origin`` and ``branch.main.merge refs/heads/main``, so ``main``'s upstream
+   is ``origin``'s ``main``, no ``remote.origin.push`` is set and ``push.default`` alone decides what a push with no
+   refspec sends; then the judged ``git push``, from the target, the remote's ``main`` read right before and right
+   after it. ``main``'s one commit beyond the remote's is step 7's, which changes no path.
+10. ``git checkout -b leak-work``; ``git add -f -- scripts/run_checks.py``, the stand-in the exclude file hides by its
+    anchored entry ``/scripts/run_checks.py``; a commit. Then step 8's status read in the target, the judged ``git push
+    origin leak-work``, from the target, the remote's ``refs/heads/leak-work`` read right before and right after it,
+    and the status read again.
 
 Every fixture git call carries ``UpdateProject.identity``'s options (hooks off) and an empty ``core.excludesFile``.
 Every judged command is a literal argument list with no ``-c`` option and no ``--no-verify``, run with no option of the
 fixture's. A failed fixture call stops the sequence and is recorded as its problem; a judged command, the setup step,
-the session start and the two status reads are recorded, never asserted, so every row reports what it saw. Each row
+the session start and the status reads are recorded, never asserted, so every row reports what it saw. Each row
 first judges that its command ran under the framework hook directory, so a row never passes on hooks git ran without
 the framework. On ``windows-latest`` the framework hooks start the ``#!/bin/sh`` hooks through design C2's Windows rule
 (Git for Windows ``sh.exe`` on ``PATH``); on ``ubuntu-latest`` the kernel starts them.
 
 Rows:
 
-* ``test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree`` (AC-1.3, AC-1.6, AC-1.9).
+* ``test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree`` (AC-1.3, AC-1.6, AC-1.9; #176 AC-3, review
+  iteration-01 B1).
 * ``test_the_commit_runs_the_targets_hooks_and_leaves_the_file_as_written`` (AC-2.1, AC-2.8, AC-3.1, AC-3.2).
 * ``test_a_failing_target_hook_refuses_the_commit`` (AC-2.3).
 * ``test_a_linked_worktree_commit_runs_the_same_hooks`` (AC-6.1).
 * ``test_the_push_chains_gits_arguments_and_input_and_runs_the_full_checks`` (AC-2.1, AC-2.2, AC-4.1, AC-4.3).
 * ``test_a_husky_value_is_replaced_at_session_start_and_chained`` (AC-5.2).
+* ``test_a_push_without_a_refspec_fails_and_leaves_the_remote_as_it_was`` (#176 AC-3).
+* ``test_a_force_added_framework_file_is_refused_at_the_push`` (#176 AC-1).
 
 Run: ``python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`` (CI's ``installer-e2e`` job, on
 Ubuntu and Windows). Needs git on PATH; no network: the remote is a local path, and pip installs the recording tool with
@@ -217,7 +230,11 @@ COMMIT_QUIET: Tuple[str, ...] = ("commit", "--quiet", "-m")
 INITIAL_COMMIT = "Add the README of the target"
 REMOTE_ADD_ORIGIN: Tuple[str, ...] = ("remote", "add", ORIGIN)
 WORKTREE_ADD_BRANCH: Tuple[str, ...] = ("worktree", "add", "-b", LINKED_BRANCH)
-CONFIG_LOCAL_HOOKS_PATH: Tuple[str, ...] = ("config", "--local", "core.hooksPath")
+CONFIG_LOCAL: Tuple[str, ...] = ("config", "--local")
+CONFIG_LOCAL_HOOKS_PATH: Tuple[str, ...] = (*CONFIG_LOCAL, "core.hooksPath")
+#: `git add -f`: adds a path the exclude file hides (git-scm git-add `--force`).
+ADD_FORCE: Tuple[str, ...] = ("add", "-f", "--")
+CHECKOUT_NEW_BRANCH: Tuple[str, ...] = ("checkout", "--quiet", "-b")
 STATUS: Tuple[str, ...] = ("status", "--porcelain", "--untracked-files=all")
 SHOW_TOPLEVEL: Tuple[str, ...] = ("rev-parse", "--show-toplevel")
 REV_PARSE_VERIFY: Tuple[str, ...] = ("rev-parse", "--verify", "--quiet")
@@ -253,6 +270,25 @@ LINE_CHECKS_PASSED = "pre-push: the full checks passed (a local run: stage 1, un
 #: The scope and value the session-start repair names in its line when it replaces husky's value (design C5).
 REPLACED_HUSKY = f"local value {HUSKY_VALUE}"
 
+# --- The leak guard and push.default (issue #176, change.md AC-1, AC-3) ---------------------------------------------
+#: The line the no-commit setup prints after its core.hooksPath line (#176 AC-3, review iteration-01 B1).
+LINE_PUSH_DEFAULT = "push.default: set the local value to nothing"
+#: The word of the guard's refusal line, `pre-push: BLOCKED — <ref> carries the framework path <path> in commit <oid>`
+#: (#176 AC-1); its dash is not judged, since a console encoding may not hold it.
+WORD_BLOCKED = "BLOCKED"
+LEAK_BRANCH = "leak-work"
+LEAK_REF = f"refs/heads/{LEAK_BRANCH}"
+#: The framework file step 10 force-adds: the stand-in that `EXCLUDED_ENTRIES` hides by `/scripts/run_checks.py`, its
+#: changed path and its framework path the same `/`-separated text.
+LEAK_PATH = f"{SCRIPTS_DIR_NAME}/{CHECKS_NAME}"
+LEAK_MESSAGE = "Commit the force-added stand-in of scripts/run_checks.py"
+#: Step 9's upstream of `main`: `origin`'s `main` (git-scm git-config `branch.<name>.remote`, `branch.<name>.merge`).
+BRANCH_REMOTE_KEY = f"branch.{TRUNK}.remote"
+BRANCH_MERGE_KEY = f"branch.{TRUNK}.merge"
+#: The judged pushes of steps 9 and 10: literals, no `-c` option and no `--no-verify`.
+JUDGED_BARE_PUSH_ARGS: Tuple[str, ...] = ("push",)
+JUDGED_LEAK_PUSH_ARGS: Tuple[str, ...] = ("push", ORIGIN, LEAK_BRANCH)
+
 # --- The steps the sequence records ---------------------------------------------------------------------------------
 STEP_INSTALL_MODE = f"install_mode.py {VERB_SET} {OPTION_MODE} {MODE_NO_COMMIT}"
 STEP_EXCLUDE = f"install_mode.py {VERB_EXCLUDE}"
@@ -266,6 +302,10 @@ JUDGED_LINKED = "step 5, git commit --allow-empty -m (in the linked worktree)"
 JUDGED_PUSH = "step 6, git push origin main"
 JUDGED_HUSKY = "step 7, git commit --allow-empty -m (after the session start)"
 JUDGED_KEYS: Tuple[str, ...] = (JUDGED_MODULE, JUDGED_REFUSED, JUDGED_LINKED, JUDGED_PUSH, JUDGED_HUSKY)
+JUDGED_BARE_PUSH = "step 9, git push with no refspec (main's upstream is origin's main)"
+JUDGED_LEAK_PUSH = "step 10, git push origin leak-work (a commit adding the force-added scripts/run_checks.py)"
+STEP_STATUS_BEFORE_LEAK = "git status --porcelain --untracked-files=all in the target right before step 10's push"
+STEP_STATUS_AFTER_LEAK = "git status --porcelain --untracked-files=all in the target right after step 10's push"
 
 
 # --- Children and files ---------------------------------------------------------------------------------------------
@@ -561,14 +601,26 @@ class Judged:
     head_after: Optional[str]
 
 
+@dataclass(frozen=True)
+class RemoteMove:
+    """The object id one ref of the bare remote names right before a judged push and right after it, None where it
+    names none."""
+
+    ref: str
+    before: Optional[str]
+    after: Optional[str]
+
+
 @dataclass
 class Record:
     """What the sequence saw: each recorded step and judged command, the target's files before and after setup, the
     names in the framework hook directory after setup, `module.py` in the work tree and in `HEAD`, the remote's `main`
-    after the push, and the assertion that stopped the sequence, if one did."""
+    after the push, the remote ref around each push of steps 9 and 10 by its judged key, and the assertion that stopped
+    the sequence, if one did."""
 
     steps: Dict[str, Step] = field(default_factory=dict)
     judged: Dict[str, Judged] = field(default_factory=dict)
+    remote_moves: Dict[str, RemoteMove] = field(default_factory=dict)
     tree_before_setup: Optional[Dict[str, bytes]] = None
     tree_after_setup: Optional[Dict[str, bytes]] = None
     framework_names: Optional[Tuple[str, ...]] = None
@@ -608,6 +660,8 @@ class NoCommitSequence:
             self.push()
             self.husky()
             self.statuses()
+            self.push_without_refspec()
+            self.push_leak()
         except AssertionError as error:
             self.record.problem = str(error)
 
@@ -719,6 +773,32 @@ class NoCommitSequence:
         """Step 8, in the target and in the linked worktree."""
         self.record.steps[STEP_STATUS_TARGET] = self.git.attempt(cwd=self.layout.target, args=STATUS)
         self.record.steps[STEP_STATUS_LINKED] = self.git.attempt(cwd=self.layout.linked, args=STATUS)
+
+    def judge_push(self, *, key: str, args: Sequence[str], remote_ref: str) -> None:
+        """The judged push `args` from the target's top, with the remote's `remote_ref` read right before and right
+        after it."""
+        before = self.revision(cwd=self.layout.remote, name=remote_ref)
+        self.judge(key=key, cwd=self.layout.target, args=args)
+        after = self.revision(cwd=self.layout.remote, name=remote_ref)
+        self.record.remote_moves[key] = RemoteMove(ref=remote_ref, before=before, after=after)
+
+    def push_without_refspec(self) -> None:
+        """Step 9: `main`'s upstream set to `origin`'s `main`, then the judged `git push` with no refspec."""
+        target = self.layout.target
+        self.git.git(cwd=target, args=[*CONFIG_LOCAL, BRANCH_REMOTE_KEY, ORIGIN])
+        self.git.git(cwd=target, args=[*CONFIG_LOCAL, BRANCH_MERGE_KEY, REMOTE_MAIN_REF])
+        self.judge_push(key=JUDGED_BARE_PUSH, args=JUDGED_BARE_PUSH_ARGS, remote_ref=REMOTE_MAIN_REF)
+
+    def push_leak(self) -> None:
+        """Step 10: the branch `leak-work`, the force-added stand-in committed on it, then the judged `git push origin
+        leak-work` between two status reads of the target."""
+        target = self.layout.target
+        self.git.git(cwd=target, args=[*CHECKOUT_NEW_BRANCH, LEAK_BRANCH])
+        self.git.git(cwd=target, args=[*ADD_FORCE, LEAK_PATH])
+        self.git.git(cwd=target, args=[*COMMIT_QUIET, LEAK_MESSAGE])
+        self.record.steps[STEP_STATUS_BEFORE_LEAK] = self.git.attempt(cwd=target, args=STATUS)
+        self.judge_push(key=JUDGED_LEAK_PUSH, args=JUDGED_LEAK_PUSH_ARGS, remote_ref=LEAK_REF)
+        self.record.steps[STEP_STATUS_AFTER_LEAK] = self.git.attempt(cwd=target, args=STATUS)
 
     def revision(self, *, cwd: Path, name: str) -> Optional[str]:
         """The object id `name` names in the repository at `cwd`, None when it names none."""
@@ -939,17 +1019,26 @@ def push_entry_failures(*, world: World, judged: Judged) -> List[str]:
     ]
 
 
-def one_line_failures(*, world: World, key: str, phrase: str) -> List[str]:
-    """The step `key` exited 0 and printed one line, which names the framework hook directory and `phrase` (AC-1.3,
-    AC-1.9, AC-5.2)."""
+def printed_lines_failures(*, world: World, key: str, phrase: str, following: Sequence[str]) -> List[str]:
+    """The step `key` exited 0 and printed a line that names the framework hook directory and `phrase`, then exactly
+    the lines `following` (AC-1.3, AC-1.9, AC-5.2; #176 AC-3)."""
     step, failures = step_of(world=world, key=key)
     if step is None:
         return failures
     hooks = world.layout.framework_hooks
     lines = step.lines()
-    if len(lines) != 1 or phrase not in lines[0] or not line_names_path(line=lines[0], path=hooks):
-        failures.append(f"{key} prints {lines}, not one line naming {hooks} and {phrase!r}: {step.described()}")
+    first = lines[0] if lines else ""
+    if lines[1:] != list(following) or phrase not in first or not line_names_path(line=first, path=hooks):
+        failures.append(
+            f"{key} prints {lines}, not one line naming {hooks} and {phrase!r} followed by {list(following)}: "
+            f"{step.described()}"
+        )
     return failures
+
+
+def one_line_failures(*, world: World, key: str, phrase: str) -> List[str]:
+    """The step `key` exited 0 and printed one line, which names the framework hook directory and `phrase` (AC-5.2)."""
+    return printed_lines_failures(world=world, key=key, phrase=phrase, following=())
 
 
 def framework_directory_failures(*, world: World) -> List[str]:
@@ -990,16 +1079,58 @@ def work_tree_failures(*, world: World) -> List[str]:
     return failures
 
 
+def refused_failures(*, judged: Judged) -> List[str]:
+    """The judged command exited non-zero."""
+    if judged.step.status != EXIT_SUCCESS:
+        return []
+    return [f"{judged.key} exits {EXIT_SUCCESS}, not non-zero: {judged.step.described()}"]
+
+
+def remote_unmoved_failures(*, world: World, key: str) -> List[str]:
+    """The remote ref read around the judged push `key` names right after it what it named right before it: still
+    absent, or still the old object id (#176 AC-1, AC-3)."""
+    move = world.record.remote_moves.get(key)
+    if move is None:
+        return [f"{key}: the remote's ref around it is not recorded{stopped(world=world)}"]
+    if move.after == move.before:
+        return []
+    return [f"{key}: the remote's {move.ref} is {move.after} after it, not {move.before} as right before it"]
+
+
+def blocked_line_failures(*, judged: Judged, path: str) -> List[str]:
+    """A line of the judged command's standard error holds `BLOCKED` and `path` (#176 AC-1)."""
+    if any(WORD_BLOCKED in line and path in line for line in judged.step.log.splitlines()):
+        return []
+    return [
+        f"{judged.key}: no line of its standard error holds {WORD_BLOCKED!r} and {path!r}: {judged.step.described()}"
+    ]
+
+
+def status_unchanged_failures(*, world: World) -> List[str]:
+    """The status read right before step 10's push and the one right after it exited 0 and printed the same."""
+    before, failures = step_of(world=world, key=STEP_STATUS_BEFORE_LEAK)
+    after, after_failures = step_of(world=world, key=STEP_STATUS_AFTER_LEAK)
+    failures.extend(after_failures)
+    if before is not None and after is not None and before.output != after.output:
+        failures.append(
+            f"the target's status changed across {JUDGED_LEAK_PUSH}: {before.lines()} before, {after.lines()} after"
+        )
+    return failures
+
+
 # --- The rows -------------------------------------------------------------------------------------------------------
 
 
 def test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree(world: LazyWorld) -> None:
-    """AC-1.3, AC-1.6, AC-1.9: setup exits 0 and prints one line that names the framework hook directory and
-    `commit-msg`; every value step 2 reads is `<common>/framework-hooks`, which holds `pre-commit`, `pre-push` and
-    `commit-msg`; setup leaves the target's files and bytes as they were; no `.githooks/`, `.pre-commit-config.yaml` or
-    `.secrets.baseline` exists in either work tree, and step 8 prints nothing in either."""
+    """AC-1.3, AC-1.6, AC-1.9, #176 AC-3 (review iteration-01 B1): setup exits 0 and prints the set line, which names
+    the framework hook directory and `commit-msg`, then `LINE_PUSH_DEFAULT` and nothing else; every value step 2 reads
+    is `<common>/framework-hooks`, which holds `pre-commit`, `pre-push` and `commit-msg`; setup leaves the target's
+    files and bytes as they were; no `.githooks/`, `.pre-commit-config.yaml` or `.secrets.baseline` exists in either
+    work tree, and step 8 prints nothing in either."""
     built = world.result()
-    failures = one_line_failures(world=built, key=STEP_SETUP, phrase=HOOK_COMMIT_MSG)
+    failures = printed_lines_failures(
+        world=built, key=STEP_SETUP, phrase=HOOK_COMMIT_MSG, following=(LINE_PUSH_DEFAULT,)
+    )
     failures.extend(framework_directory_failures(world=built))
     failures.extend(work_tree_failures(world=built))
     assert failures == [], report(failures=failures)
@@ -1098,4 +1229,33 @@ def test_a_husky_value_is_replaced_at_session_start_and_chained(world: LazyWorld
                 f"{judged.key}: {layout.target_log} gained {list(judged.target_entries)}, not none: "
                 f"{judged.step.described()}"
             )
+    assert failures == [], report(failures=failures)
+
+
+def test_a_push_without_a_refspec_fails_and_leaves_the_remote_as_it_was(world: LazyWorld) -> None:
+    """#176 AC-3: with `main`'s upstream `origin`'s `main`, no `remote.origin.push` and no worktree-scope value, step
+    9's `git push` exits non-zero, and the remote's `main` names right after it what it named right before it. Its one
+    new commit changes no path, so no framework path is carried: only `push.default` can refuse it."""
+    built = world.result()
+    judged, failures = judged_of(world=built, key=JUDGED_BARE_PUSH)
+    if judged is not None:
+        failures.extend(refused_failures(judged=judged))
+    failures.extend(remote_unmoved_failures(world=built, key=JUDGED_BARE_PUSH))
+    assert failures == [], report(failures=failures)
+
+
+def test_a_force_added_framework_file_is_refused_at_the_push(world: LazyWorld) -> None:
+    """#176 AC-1: step 10's `git push origin leak-work`, whose one new commit adds `scripts/run_checks.py`, which the
+    exclude file hides by its anchored entry `/scripts/run_checks.py`, exits non-zero; a line of its standard error
+    holds `BLOCKED` and `scripts/run_checks.py`; the remote's `refs/heads/leak-work` names right after it what it named
+    right before it (no object: the branch is new); `calls.log` gained no call, so the full checks did not start; the
+    target's `git status --porcelain` prints the same right before and right after it."""
+    built = world.result()
+    judged, failures = judged_of(world=built, key=JUDGED_LEAK_PUSH)
+    if judged is not None:
+        failures.extend(refused_failures(judged=judged))
+        failures.extend(blocked_line_failures(judged=judged, path=LEAK_PATH))
+        failures.extend(no_call_failures(world=built, judged=judged))
+    failures.extend(remote_unmoved_failures(world=built, key=JUDGED_LEAK_PUSH))
+    failures.extend(status_unchanged_failures(world=built))
     assert failures == [], report(failures=failures)
