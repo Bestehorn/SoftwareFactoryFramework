@@ -1,0 +1,43 @@
+mutant: W2-m4
+file: src/payload/scripts/fleet_keeper/release.py
+symbol: highest
+claim attacked: AC-1.5: a tie defers away from the own copy
+original sha256: 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b
+mutation:
+-         if release_order(copy=candidate) > release_order(copy=chosen):
++         if release_order(copy=candidate) >= release_order(copy=chosen):
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_highest_copy ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_highest_copy
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________________ test_highest_copy ______________________________
+src\payload\test\test_fleet_keeper.py:1565: in test_highest_copy
+    the_order()
+src\payload\test\test_fleet_keeper.py:1547: in the_order
+    @hypothesis.given(
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_fleet_keeper.py:1563: in the_order
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: own None, candidates [None, None]: highest answered Copy(root=WindowsPath('candidate-1'), scripts_dir=WindowsPath('candidate-1/scripts'), release=None), not the own copy, which ties
+E   assert not ["own None, candidates [None, None]: highest answered Copy(root=WindowsPath('candidate-1'), scripts_dir=WindowsPath('candidate-1/scripts'), release=None), not the own copy, which ties"]
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: the_order(
+E       own_tag='',
+E       candidate_tags=['', 'main'],
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_highest_copy - AssertionEr...
+============================== 1 failed in 4.67s ==============================
+exit=1
+restored: sha256 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b equals the original's
+result: KILLED (exit codes [1])

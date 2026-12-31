@@ -1,0 +1,39 @@
+mutant: W4-m3
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper._write_heartbeat
+claim attacked: AC-2.4: the heartbeat is not written
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-         written: bool = hooklib.write_json_atomic(path=self.host_paths.heartbeat, data=beat)
++         written: bool = True  # MUTANT: the heartbeat is not written
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_heartbeat_is_the_gates ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_heartbeat_is_the_gates
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_________________________ test_heartbeat_is_the_gates _________________________
+src\payload\test\test_fleet_keeper.py:4974: in test_heartbeat_is_the_gates
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the tick at +0 s: the heartbeat holds {'keeper_id': None, 'beat_at': None, 'pid': None}, not {'keeper_id': '7becad50600e4915bd897780503ef5ef', 'beat_at': '2026-12-31T12:00:00Z', 'pid': 23348} (design D7, DL-024)
+E     the tick at +0 s: the heartbeat {} has no ['copy', 'release'] (design D7)
+E     the tick at +0 s: the heartbeat's beat_at does not parse as hooklib.HEARTBEAT_FORMAT
+E     the tick at +60 s: the heartbeat holds {'keeper_id': None, 'beat_at': None, 'pid': None}, not {'keeper_id': '7becad50600e4915bd897780503ef5ef', 'beat_at': '2026-12-31T12:01:00Z', 'pid': 23348} (design D7, DL-024)
+E     the tick at +60 s: the heartbeat {} has no ['copy', 'release'] (design D7)
+E     the tick at +60 s: the heartbeat's beat_at does not parse as hooklib.HEARTBEAT_FORMAT
+E     the tick at +120 s: the heartbeat holds {'keeper_id': None, 'beat_at': None, 'pid': None}, not {'keeper_id': '7becad50600e4915bd897780503ef5ef', 'beat_at': '2026-12-31T12:02:00Z', 'pid': 23348} (design D7, DL-024)
+E     the tick at +120 s: the heartbeat {} has no ['copy', 'release'] (design D7)
+E     the tick at +120 s: the heartbeat's beat_at does not parse as hooklib.HEARTBEAT_FORMAT
+E   assert not ["the tick at +0 s: the heartbeat holds {'keeper_id': None, 'beat_at': None, 'pid': None}, not {'keeper_id': '7becad50... 'release'] (design D7)", "the tick at +60 s: the heartbeat's beat_at does not parse as hooklib.HEARTBEAT_FORMAT", ...]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_heartbeat_is_the_gates - A...
+============================== 1 failed in 5.93s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])

@@ -1,0 +1,161 @@
+mutant: W4-m5
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper.shut_down
+claim attacked: AC-2.8: the stop path leaves the heartbeat
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-         self._remove_heartbeat()
++         pass  # MUTANT: the heartbeat is left
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_request_stop_ends_the_loop src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_request_stop_ends_the_loop src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py .F                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_keep_holds_the_lock_and_stops_cleanly __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6093: in test_keep_holds_the_lock_and_stops_cleanly
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: keep left the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38198\test_keep_holds_the_lock_and_s0\host-root\fleet\host\heartbeat.json once stopped (design D14 step 9)
+E   assert not ['keep left the heartbeat D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38198\\test_keep_holds_the_lock_and_s0\\host-root\\fleet\\host\\heartbeat.json once stopped (design D14 step 9)']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+========================= 1 failed, 1 passed in 6.72s =========================
+exit=1
+=== python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper.py -o addopts= ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper.py F                                                 [100%]
+
+================================== FAILURES ===================================
+_______________ test_the_keeper_starts_ticks_reports_and_stops ________________
+test\e2e\e2e_keeper.py:534: in test_the_keeper_starts_ticks_reports_and_stops
+    assert not problems, _failure_message(
+E   AssertionError: the keeper's end-to-end check found these problems:
+E     - the heartbeat D:\Users\bestem\AppData\Local\Temp\sff-e2e-qim1mcag\host-root\fleet\host\heartbeat.json is left after the stop
+E     --- the keeper's log D:\Users\bestem\AppData\Local\Temp\sff-e2e-qim1mcag\keeper.log ---
+E     INFO: keeper be49644c5e9640938a1cc45716a9537e started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-qim1mcag\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-qim1mcag\clone, release None, adapter None
+E     INFO: keeper be49644c5e9640938a1cc45716a9537e stopped: exit code 0
+E     
+E     --- the last D:\Users\bestem\AppData\Local\Temp\sff-e2e-qim1mcag\host-root\fleet\host\status.json ---
+E     {
+E       "adapter": null,
+E       "conditions": [],
+E       "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qim1mcag\\clone",
+E       "discovery_failures": [],
+E       "failing_ticks": 0,
+E       "format": 1,
+E       "healthy_ticks": 0,
+E       "idle": true,
+E       "keeper_id": "be49644c5e9640938a1cc45716a9537e",
+E       "last_forge_pass_at": "2026-12-31T12:00:14Z",
+E       "last_tick": {
+E         "ended_at": "2026-12-31T12:00:16Z",
+E         "errors": [],
+E         "forge_pass": true,
+E         "outcome": "healthy",
+E         "stages": [
+E           {
+E             "class": "observe",
+E             "result": "ran",
+E             "stage": "project-state"
+E           }
+E         ],
+E         "started_at": "2026-12-31T12:00:14Z"
+E       },
+E       "legs": [],
+E       "mode": "stopped",
+E       "pid": 19620,
+E       "projects": [
+E         {
+E           "available": true,
+E           "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qim1mcag\\clone",
+E           "fleet_runs": 0,
+E           "forge": "github",
+E           "open_issues": 0,
+E           "reason": "missing",
+E           "state": "rebuilt"
+E         }
+E       ],
+E       "release": null,
+E       "skipped_records": [],
+E       "started_at": "2026-12-31T12:00:14Z"
+E     }
+E     
+E     --- `fleet.py status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "running",
+E       "heartbeat": {
+E         "beat_at": "2026-12-31T12:00:14Z",
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qim1mcag\\clone",
+E         "keeper_id": "be49644c5e9640938a1cc45716a9537e",
+E         "pid": 19620,
+E         "release": null
+E       },
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qim1mcag\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 0,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "be49644c5e9640938a1cc45716a9537e",
+E         "last_forge_pass_at": "2026-12-31T12:00:14Z",
+E         "last_tick": {
+E           "ended_at": "2026-12-31T12:00:16Z",
+E           "errors": [],
+E           "forge_pass": true,
+E           "outcome": "healthy",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             }
+E           ],
+E           "started_at": "2026-12-31T12:00:14Z"
+E         },
+E         "legs": [],
+E         "mode": "running",
+E         "pid": 19620,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qim1mcag\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "missing",
+E             "state": "rebuilt"
+E           }
+E         ],
+E         "release": null,
+E         "skipped_records": [],
+E         "started_at": "2026-12-31T12:00:14Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E   assert not ['the heartbeat D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qim1mcag\\host-root\\fleet\\host\\heartbeat.json is left after the stop']
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_keeper.py::test_the_keeper_starts_ticks_reports_and_stops
+============================= 1 failed in 20.16s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1, 1])

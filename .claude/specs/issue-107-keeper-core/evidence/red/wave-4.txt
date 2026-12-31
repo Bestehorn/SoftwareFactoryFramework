@@ -1,0 +1,172 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 44 items
+
+src\payload\test\test_fleet_keeper.py ...............................FFF [ 77%]
+FFFFFFFFFF                                                               [100%]
+
+================================== FAILURES ===================================
+_____________________ test_ticks_start_one_interval_apart _____________________
+src\payload\test\test_fleet_keeper.py:4641: in test_ticks_start_one_interval_apart
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+_____________________ test_a_leg_exit_starts_a_forge_pass _____________________
+src\payload\test\test_fleet_keeper.py:4741: in test_a_leg_exit_starts_a_forge_pass
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+_________________________ test_heartbeat_is_the_gates _________________________
+src\payload\test\test_fleet_keeper.py:4838: in test_heartbeat_is_the_gates
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+____________________ test_a_host_condition_holds_admission ____________________
+src\payload\test\test_fleet_keeper.py:4899: in test_a_host_condition_holds_admission
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+______________________ test_an_overrun_tick_is_abandoned ______________________
+src\payload\test\test_fleet_keeper.py:4973: in test_an_overrun_tick_is_abandoned
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+_______________________ test_request_stop_ends_the_loop _______________________
+src\payload\test\test_fleet_keeper.py:5044: in test_request_stop_ends_the_loop
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+_________________________ test_stop_handlers_register _________________________
+src\payload\test\test_fleet_keeper.py:5071: in test_stop_handlers_register
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+______________________ test_safe_mode_runs_only_observe _______________________
+src\payload\test\test_fleet_keeper.py:5165: in test_safe_mode_runs_only_observe
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+________________ test_a_skipped_stage_module_fails_every_tick _________________
+src\payload\test\test_fleet_keeper.py:5215: in test_a_skipped_stage_module_fails_every_tick
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+________________________ test_each_cause_rebuilds_once ________________________
+src\payload\test\test_fleet_keeper.py:5530: in test_each_cause_rebuilds_once
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+________________ test_a_rebuild_caches_the_runs_and_the_answer ________________
+src\payload\test\test_fleet_keeper.py:5606: in test_a_rebuild_caches_the_runs_and_the_answer
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+_______________________ test_a_rebuild_changes_no_claim _______________________
+src\payload\test\test_fleet_keeper.py:5654: in test_a_rebuild_changes_no_claim
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+________________ test_unserved_projects_leave_the_tick_healthy ________________
+src\payload\test\test_fleet_keeper.py:5704: in test_unserved_projects_leave_the_tick_healthy
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:469: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:441: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py is not a file: fleet_keeper.loop is not written yet (issue #107, design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_ticks_start_one_interval_apart
+FAILED src/payload/test/test_fleet_keeper.py::test_a_leg_exit_starts_a_forge_pass
+FAILED src/payload/test/test_fleet_keeper.py::test_heartbeat_is_the_gates - A...
+FAILED src/payload/test/test_fleet_keeper.py::test_a_host_condition_holds_admission
+FAILED src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned
+FAILED src/payload/test/test_fleet_keeper.py::test_request_stop_ends_the_loop
+FAILED src/payload/test/test_fleet_keeper.py::test_stop_handlers_register - A...
+FAILED src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe
+FAILED src/payload/test/test_fleet_keeper.py::test_a_skipped_stage_module_fails_every_tick
+FAILED src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once
+FAILED src/payload/test/test_fleet_keeper.py::test_a_rebuild_caches_the_runs_and_the_answer
+FAILED src/payload/test/test_fleet_keeper.py::test_a_rebuild_changes_no_claim
+FAILED src/payload/test/test_fleet_keeper.py::test_unserved_projects_leave_the_tick_healthy
+======================= 13 failed, 31 passed in 44.71s ========================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [132 items]
+
+........................................................................ [ 54%]
+............................................................             [100%]
+============================ 132 passed in 50.09s =============================
+exit=0
+capture=done

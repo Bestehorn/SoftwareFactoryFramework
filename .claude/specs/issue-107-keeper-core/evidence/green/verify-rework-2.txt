@@ -1,0 +1,29 @@
+# Green capture after verify rework 2 (R1-R3), 2026-12-31T12:33:39Z, HEAD 1c73bbe plus the working-tree test edits
+## python scripts/run_tests.py src/payload/test/test_fleet_keeper.py test/test_e2e_layout.py test/test_layout.py test/test_client_contract_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_fleet_keeper.py test/test_e2e_layout.py test/test_layout.py test/test_client_contract_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [204 items]
+
+........................................................................ [ 35%]
+........................................................................ [ 70%]
+............................................................             [100%]
+============================ 204 passed in 58.45s =============================
+exit=0
+## python scripts/run_tests.py test/e2e/e2e_keeper.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/e2e/e2e_keeper.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper.py .                                                 [100%]
+
+============================= 1 passed in 17.39s ==============================
+exit=0

@@ -1,0 +1,31 @@
+mutant: W2-m10
+file: src/payload/scripts/fleet_keeper/snapshot.py
+symbol: beat_is_live
+claim attacked: AC-2.7: a beat far in the future reads running
+original sha256: 057f610f37840490ee0385deb5400320166c0b3ac603eeed986e52379572051f
+mutation:
+-     return abs(now - beat_at) <= hooklib.FLEET_HEARTBEAT_STALE_SECONDS
++     return now - beat_at <= hooklib.FLEET_HEARTBEAT_STALE_SECONDS
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_liveness_follows_the_gates ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_liveness_follows_the_gates
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_liveness_follows_the_gates _______________________
+src\payload\test\test_fleet_keeper.py:3095: in test_liveness_follows_the_gates
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: a beat past the bound after now: liveness answered 'running', not 'stale' (design D14)
+E   assert not ["a beat past the bound after now: liveness answered 'running', not 'stale' (design D14)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_liveness_follows_the_gates
+============================== 1 failed in 3.95s ==============================
+exit=1
+restored: sha256 057f610f37840490ee0385deb5400320166c0b3ac603eeed986e52379572051f equals the original's
+result: KILLED (exit codes [1])

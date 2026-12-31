@@ -1,0 +1,31 @@
+mutant: W5-m2
+file: src/payload/scripts/fleet_keeper/commands/_start.py
+symbol: prepare_host
+claim attacked: AC-1.3: a linked worktree is registered
+original sha256: dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd
+mutation:
+-     if (directory / registry.GIT_DIRNAME).is_dir():
++     if (directory / registry.GIT_DIRNAME).exists():
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_tick_registers_only_a_main_checkout ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_tick_registers_only_a_main_checkout
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+__________________ test_tick_registers_only_a_main_checkout ___________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6134: in test_tick_registers_only_a_main_checkout
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: linked-worktree: tick left the project records [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38210/test_tick_registers_only_a_mai0/linked-worktree-host-root/fleet/projects/fd72a672e7582322ef53f4384a167c29961797f1193515da96c6d88686a99f1e.json')], not [] (design D4)
+E   assert not ["linked-worktree: tick left the project records [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pyt...host-root/fleet/projects/fd72a672e7582322ef53f4384a167c29961797f1193515da96c6d88686a99f1e.json')], not [] (design D4)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_registers_only_a_main_checkout
+============================== 1 failed in 7.30s ==============================
+exit=1
+restored: sha256 dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd equals the original's
+result: KILLED (exit codes [1])

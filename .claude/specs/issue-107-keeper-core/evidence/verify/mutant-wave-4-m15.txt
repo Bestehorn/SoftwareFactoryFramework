@@ -1,0 +1,32 @@
+mutant: W4-m15
+file: src/payload/scripts/fleet_keeper/stages/project_state.py
+symbol: answered_issues
+claim attacked: AC-4.1: a log rebuild reads no tracker
+original sha256: 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91
+mutation:
+-     if loaded is not None and cause is None and not tick.forge_pass:
++     if loaded is not None and not tick.forge_pass:
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+________________________ test_each_cause_rebuilds_once ________________________
+src\payload\test\test_fleet_keeper.py:5687: in test_each_cause_rebuilds_once
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: cause events-missing: the ticks (state, forge pass, forge calls) are [('rebuilt', True, 1), ('rebuilt', False, 1), ('ok', False, 1)], not [('rebuilt', True, 1), ('rebuilt', False, 2), ('ok', False, 2)]
+E     cause events-unreadable: the ticks (state, forge pass, forge calls) are [('rebuilt', True, 1), ('rebuilt', False, 1), ('ok', False, 1)], not [('rebuilt', True, 1), ('rebuilt', False, 2), ('ok', False, 2)]
+E   assert not ["cause events-missing: the ticks (state, forge pass, forge calls) are [('rebuilt', True, 1), ('rebuilt', False, 1), (...ue, 1), ('rebuilt', False, 1), ('ok', False, 1)], not [('rebuilt', True, 1), ('rebuilt', False, 2), ('ok', False, 2)]"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once
+============================== 1 failed in 5.78s ==============================
+exit=1
+restored: sha256 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91 equals the original's
+result: KILLED (exit codes [1])

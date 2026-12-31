@@ -1,0 +1,34 @@
+mutant: W5-m7
+file: src/payload/scripts/fleet_keeper/commands/_start.py
+symbol: newer_copy
+claim attacked: AC-1.4: an unavailable project's copy is a candidate
+original sha256: dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd
+mutation:
+-         if not project.available:
++         if False:  # MUTANT: availability ignored
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_tick_defers_to_the_highest_available_copy ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_tick_defers_to_the_highest_available_copy
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_______________ test_tick_defers_to_the_highest_available_copy ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6215: in test_tick_defers_to_the_highest_available_copy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the copy of a project without .git ran: [{'argv': ['--delegated', '--host-root', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38215\\test_tick_defers_to_the_highes0\\unavailable-copy-host-root', 'tick'], 'script': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38215\\test_tick_defers_to_the_highes0\\unavailable-copy\\scripts\\fleet.py', 'xoptions': [], 'host_root': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38215\\test_tick_defers_to_the_highes0\\unavailable-copy-host-root', 'locked': True, 'lock_error': None}] (design D6: it is no candidate)
+E   assert not ["the copy of a project without .git ran: [{'argv': ['--delegated', '--host-root', 'D:\\\\Users\\\\bestem\\\\AppData\\...s_to_the_highes0\\\\unavailable-copy-host-root', 'locked': True, 'lock_error': None}] (design D6: it is no candidate)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38215\test_tick_defers_to_the_highes0\available-copy\scripts\fleet.py (release (2026, 12, 31, 0)); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38215\test_tick_defers_to_the_highes0\unavailable-copy\scripts\fleet.py (release (2026, 12, 31, 0)); this copy's release is older
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_defers_to_the_highest_available_copy
+============================== 1 failed in 6.59s ==============================
+exit=1
+restored: sha256 dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd equals the original's
+result: KILLED (exit codes [1])

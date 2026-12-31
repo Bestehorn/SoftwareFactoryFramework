@@ -1,0 +1,48 @@
+mutant: W4-m4
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper.mode
+claim attacked: AC-3.2/D15: the snapshot never shows mode safe
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-         return snapshot.MODE_SAFE if self.safe_mode.active else snapshot.MODE_RUNNING
++         return snapshot.MODE_RUNNING
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+______________________ test_safe_mode_runs_only_observe _______________________
+src\payload\test\test_fleet_keeper.py:5348: in test_safe_mode_runs_only_observe
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks' snapshots are in the modes ['running', 'running', 'running', 'running'], not ['safe', 'safe', 'running', 'running'], with leave_after_healthy_ticks 2 (AC-3.3, AC-3.4)
+E   assert not ["the ticks' snapshots are in the modes ['running', 'running', 'running', 'running'], not ['safe', 'safe', 'running', 'running'], with leave_after_healthy_ticks 2 (AC-3.3, AC-3.4)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 50e5df58a82a4a449cc87f0cee7b85cb: the tick started 2026-12-31T12:00:00Z was failing: stage fails-once: RuntimeError: the first tick of the safe-mode row fails here (design P-3.2)
+WARNING  fleet_keeper.loop:loop.py:619 keeper 50e5df58a82a4a449cc87f0cee7b85cb entered safe mode: 1 failing ticks in a row
+WARNING  fleet_keeper.loop:loop.py:621 keeper 50e5df58a82a4a449cc87f0cee7b85cb left safe mode: 2 healthy ticks in a row
+WARNING  fleet_keeper.loop:loop.py:617 keeper aff2b89e3bcb438380b66f84cdd57c90: the tick started 2026-12-31T12:00:00Z was failing: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38197\test_safe_mode_runs_only_obser0\heartbeat-blocked-host-root\fleet\host\heartbeat.json could not be written
+______________________ test_an_overrun_tick_is_abandoned ______________________
+src\payload\test\test_fleet_keeper.py:5146: in test_an_overrun_tick_is_abandoned
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks' snapshots are in the modes ['running', 'running', 'running', 'running', 'running'], not ['running', 'running', 'safe', 'safe', 'safe']: an abandoned or skipped tick counts as failing (AC-2.6, AC-3.1, design D9)
+E   assert not ["the ticks' snapshots are in the modes ['running', 'running', 'running', 'running', 'running'], not ['running', 'running', 'safe', 'safe', 'safe']: an abandoned or skipped tick counts as failing (AC-2.6, AC-3.1, design D9)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 4519ebcc7a4647c2bac477bb315ee651: the tick started 2026-12-31T12:00:00Z was abandoned: stage overruns was still running at the tick's deadline of 10 s; the tick ran past its deadline of 10 s and was abandoned
+WARNING  fleet_keeper.loop:loop.py:617 keeper 4519ebcc7a4647c2bac477bb315ee651: the tick started 2026-12-31T12:01:00Z was skipped: the tick abandoned earlier still runs: no stage ran and no heartbeat was written
+WARNING  fleet_keeper.loop:loop.py:617 keeper 4519ebcc7a4647c2bac477bb315ee651: the tick started 2026-12-31T12:02:00Z was skipped: the tick abandoned earlier still runs: no stage ran and no heartbeat was written
+WARNING  fleet_keeper.loop:loop.py:619 keeper 4519ebcc7a4647c2bac477bb315ee651 entered safe mode: 3 failing ticks in a row
+WARNING  fleet_keeper.loop:loop.py:617 keeper 4519ebcc7a4647c2bac477bb315ee651: the tick started 2026-12-31T12:03:00Z was skipped: the tick abandoned earlier still runs: no stage ran and no heartbeat was written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe
+FAILED src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned
+============================== 2 failed in 8.12s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])

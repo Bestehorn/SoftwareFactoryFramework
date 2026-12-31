@@ -1,0 +1,34 @@
+mutant: W5-m1
+file: src/payload/scripts/fleet_keeper/commands/tick.py
+symbol: tick_once
+claim attacked: AC-2.9: tick exits 0 on a failing tick
+original sha256: 3c2bcce7bd69a3134d0b1b3950fd9e4e177c3f71857bbf2be0426edf0eecd12b
+mutation:
+-     return EXIT_OK if outcome is TickOutcome.HEALTHY else EXIT_FAILED
++     return EXIT_OK
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_tick_exit_follows_its_health ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6285: in test_tick_exit_follows_its_health
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: a tick whose heartbeat write fails: cli.main exited 0, not 1; standard error ''
+E   assert not ["a tick whose heartbeat write fails: cli.main exited 0, not 1; standard error ''"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 5746dacefeb64e8fa341d2a4a5b65d53: the tick started 2026-12-31T12:02:14Z was failing: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38209\test_tick_exit_follows_its_hea0\failing-host-root\fleet\host\heartbeat.json could not be written
+WARNING  fleet_keeper.loop:loop.py:657 keeper 5746dacefeb64e8fa341d2a4a5b65d53: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38209\test_tick_exit_follows_its_hea0\failing-host-root\fleet\host\heartbeat.json could not be removed: PermissionError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health
+============================== 1 failed in 6.01s ==============================
+exit=1
+restored: sha256 3c2bcce7bd69a3134d0b1b3950fd9e4e177c3f71857bbf2be0426edf0eecd12b equals the original's
+result: KILLED (exit codes [1])

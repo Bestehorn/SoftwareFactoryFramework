@@ -1,0 +1,33 @@
+mutant: W4-m11
+file: src/payload/scripts/fleet_keeper/stages/project_state.py
+symbol: serve_entry
+claim attacked: AC-4.4: an unavailable project is served
+original sha256: 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91
+mutation:
+-     if not entry.available:
++     if False:  # MUTANT: availability ignored
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_unserved_projects_leave_the_tick_healthy ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_unserved_projects_leave_the_tick_healthy
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+________________ test_unserved_projects_leave_the_tick_healthy ________________
+src\payload\test\test_fleet_keeper.py:5881: in test_unserved_projects_leave_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the snapshot's project D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38204\test_unserved_projects_leave_t0\no-git: state is 'rebuilt', not 'unavailable' (design D15)
+E     the forge was called for an unserved project: [ForgeCall(wrapper=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38204/test_unserved_projects_leave_t0/no-git/scripts/github_wrapper.py'), project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38204/test_unserved_projects_leave_t0/no-git'), timeout=300.0)] (AC-4.4)
+E     the unserved project D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38204\test_unserved_projects_leave_t0\no-git got fleet state ['events.jsonl', 'issues.json'] (AC-4.4)
+E   assert not ["the snapshot's project D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38204\\test_unserved_projec...estem\\pytest-38204\\test_unserved_projects_leave_t0\\no-git got fleet state ['events.jsonl', 'issues.json'] (AC-4.4)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_unserved_projects_leave_the_tick_healthy
+============================== 1 failed in 5.15s ==============================
+exit=1
+restored: sha256 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91 equals the original's
+result: KILLED (exit codes [1])

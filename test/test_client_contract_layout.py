@@ -464,8 +464,18 @@ CONTENTS_SCOPE = "contents"
 READ_ACCESS = "read"
 CACHE_KEY = "cache"
 CONTAINER_KEY = "container"
-#: AC-8.2: the paths a pull request must touch.
-SUITE_PATHS = ("test/client_contract/**", "test/fleet_support/**", WORKFLOW_FILE_NAME)
+#: Issue #107 AC-5.8 (its design D16): the keeper's entry script and package; a pull request changing either runs the
+#: suite.
+KEEPER_ENTRY_PATH = "src/payload/scripts/fleet.py"
+KEEPER_PACKAGE_PATHS = "src/payload/scripts/fleet_keeper/**"
+#: AC-8.2, issue #107 AC-5.8: the paths a pull request must touch.
+SUITE_PATHS = (
+    "test/client_contract/**",
+    "test/fleet_support/**",
+    WORKFLOW_FILE_NAME,
+    KEEPER_ENTRY_PATH,
+    KEEPER_PACKAGE_PATHS,
+)
 #: AC-8.2: a weekly cron, its five fields single-spaced: one minute, one hour, every day of the month, every month, one
 #: day of the week.
 WEEKLY_CRON = re.compile(
@@ -2011,8 +2021,9 @@ def test_the_workflow_is_named_for_the_runner_webhook_filter(monkeypatch: pytest
 
 
 def test_the_workflow_runs_on_suite_pull_requests_and_weekly_only(offline: None) -> None:
-    """AC-8.2: ``on`` holds exactly ``pull_request``, restricted by ``paths`` alone to the suite, the shared fixture and
-    the workflow file, and ``schedule``, one entry holding one weekly ``cron``."""
+    """AC-8.2, issue #107 AC-5.8: ``on`` holds exactly ``pull_request``, restricted by ``paths`` alone to the suite,
+    the shared fixture, the workflow file and the keeper (``src/payload/scripts/fleet.py`` and its ``fleet_keeper``
+    package), and ``schedule``, one entry holding one weekly ``cron``."""
     layout = _layout()
     workflow = _client_contract_workflow(layout=layout)
     triggers = workflow.get(layout.KEY_ON)

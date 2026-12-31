@@ -1,7 +1,7 @@
 name: client-contract
 on:
   pull_request:
-    paths: ['test/client_contract/**', 'test/fleet_support/**', '.github/workflows/client-contract.yml']
+    paths: ['test/client_contract/**', 'test/fleet_support/**', '.github/workflows/client-contract.yml', 'src/payload/scripts/fleet.py', 'src/payload/scripts/fleet_keeper/**']
   schedule:
     - cron: '23 5 * * 1'
 permissions:
