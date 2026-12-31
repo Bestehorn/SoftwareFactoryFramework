@@ -170,3 +170,30 @@
 **Evidence:** design.md § Correctness Properties P-1.1
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-020 — 2027-01-01T00:20:00Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** R8's ignore check goes through `_unignored`, factored out of `ignore_problems`, whose failure line keeps today's text with the verb substituted.
+**Driver:** standards C3 merged with spec-review C1 (review-latest iteration 02); `design-principles.md` item 2 (reuse before adding).
+**Alternatives considered:** R8 calls `run_git` with `CHECK_IGNORE` directly (spec-review C1; duplicates the request-and-parse code).
+**Evidence:** `src/payload/scripts/install_mode.py` `ignore_problems`, `IGNORE_PROBES`, `_collected`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-021 — 2027-01-01T00:20:00Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** U5's tracked-negation example uses a hidden `scripts/` file entry, and U5 also covers R8's "already exists" and "parent is a file" conditions.
+**Driver:** test-architect B3 (one example per condition of R5 and R8); a negation under an excluded parent directory re-includes nothing.
+**Alternatives considered:** a `.claude/` file negation (never reaches R8).
+**Evidence:** gitignore(5) "It is not possible to re-include a file if a parent directory of that file is excluded"; review/test-architect/iteration-02.md#B3
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-022 — 2027-01-01T00:20:00Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** Behaviour step 2 judges sources (R4 to R6), reads the kept sources with R9 judging the settings file when read, then judges destinations (R7, R8).
+**Driver:** security iteration-02 D1 (step 2 and R5 disagreed on reading a refused source); R9 judges a source, not a destination.
+**Alternatives considered:** security D1's edit as proposed (placed R9 among the destination checks).
+**Evidence:** design.md § Error handling R9
+**Supersedes:** none
+**Artifacts touched:** design.md

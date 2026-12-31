@@ -1,7 +1,7 @@
 # Design — issue #178: give framework-created worktrees a working no-commit install
 
 Tier: M (DL-001). Satisfies `requirements.md` AC-1.1 to AC-7.2 and UB-1 to UB-5, nothing more. Inputs:
-`research/worktree-install.md`, `research/issue-body.md`, `decisions/decision-log.md` DL-001 to DL-014.
+`research/worktree-install.md`, `research/issue-body.md`, `decisions/decision-log.md` DL-001 to DL-019.
 
 ## User Prompts
 
@@ -58,9 +58,9 @@ Behaviour, from the working directory (the session's directory, the main checkou
 1. `worktree_request` judges the clone (Error handling, refusals R1 to R3): the working directory is the top of the
    main checkout of its clone; `read_mode` is `no-commit`; `--path`, resolved against the working directory, is a
    linked worktree of this clone, listed by `_working_trees` and not its first (main) entry.
-2. `worktree_plan` surveys the main checkout (D3, D4), reads every source's bytes into memory (`_read_bytes`), and
-   judges each destination under the worktree (R4 to R9). Every reason found is collected (`_collected`) and refused
-   together.
+2. `worktree_plan` surveys the main checkout (D3, D4), judges each source (R4 to R6), reads the bytes of each source
+   it keeps into memory (`_read_bytes`; the Windows settings file then judged by R9), and judges each destination
+   under the worktree (R7, R8). Every reason found is collected (`_collected`) and refused together.
 3. `place_worktree` writes each planned file (D5); on success it prints one `placed <relative path>` line per file in
    plan order, then `installed <worktree, forward slashes>`, and exits 0.
 
@@ -69,7 +69,11 @@ The readers this verb shares with `companion bind` — `CheckoutWalk`, `found_se
 the reason or None) — take a keyword `command` naming the running verb in their messages; its default is
 `companion bind`, so the bind's messages and behaviour are unchanged. `worktree_request` and `worktree_plan` collect
 (`_collected`) every error these readers raise into the one `WorktreeRefusalError`, so no companion class leaves
-`worktree-install`.
+`worktree-install`. The request and parse of `ignore_problems` are factored into `_unignored(*, checkout, paths,
+command)`, which both verbs call: it returns the paths `git -C <checkout> check-ignore` does not report ignored, and a
+failed run raises an `InstallModeError` holding the line `ignore_problems` writes for it today (`GitRun.failure()`
+named), `command` in place of `companion bind`. `ignore_problems` keeps its probes and its reasons; R8 calls
+`_unignored` once over the planned destinations only.
 
 Decision: a verb of `install_mode.py`.
 Alternatives considered:
@@ -181,9 +185,9 @@ yet.
 
 `place_worktree` writes each file with `_write` (`framework_settings.write_atomically`: a temporary file beside the
 destination, fsync, replace; a failed write removes its temporary file) and reads it back. Each file is written
-owner-only (the mode `mkstemp` gives) and the source's mode is not copied: no carried file is executed directly, and
-AC-2.3 compares bytes. On the first write or read-back that fails it calls `_undo`: every file this run wrote is
-deleted, last first, then every directory the plan recorded that is now empty, deepest first; then it raises
+owner-only on POSIX (the mode `mkstemp` gives) and the source's mode is not copied: no carried file is executed
+directly, and AC-2.3 compares bytes. On the first write or read-back that fails it calls `_undo`: every file this run
+wrote is deleted, last first, then every directory the plan recorded that is now empty, deepest first; then it raises
 `WorktreePlaceError`. A deletion that fails is named, never retried. The worktree is left as `git worktree add` made
 it, which is what DL-005's removal then takes away.
 
@@ -195,7 +199,8 @@ the step — a non-zero step removes the worktree (AC-4.2) — and a fresh workt
 
 `git worktree remove` checks cleanliness with `status --porcelain --ignore-submodules=none --untracked-files=normal`,
 without `--ignored`, and then deletes the work tree with `remove_dir_recursively` (`builtin/worktree.c`
-`check_clean_worktree`, `delete_git_work_tree`, github.com/git/git master; git-scm.com/docs/git-worktree "remove"). The exclude file is the common directory's and serves every worktree (git-scm.com/docs/gitrepository-layout
+`check_clean_worktree`, `delete_git_work_tree`, github.com/git/git master; git-scm.com/docs/git-worktree "remove").
+The exclude file is the common directory's and serves every worktree (git-scm.com/docs/gitrepository-layout
 `info`; git-scm.com/docs/gitignore). Every carried file lies under an anchored entry (D3), and R8 has confirmed with
 `git check-ignore` in the worktree that it is ignored, so it does not block a plain removal (AC-3.2) and is deleted
 with the directory (AC-3.1); being copies, nothing outside the worktree is reached (AC-3.3). gitignore(5), PATTERN
@@ -274,9 +279,11 @@ No record is added. What the step reads and writes:
 |---|---|---|
 | `<common>/framework-install-mode.json` | `read_mode` | never |
 | `<common>/info/exclude` | `hidden_paths` | never |
-| `<common>/framework-root.json`, `framework-hooks/`, `framework-hooks-chain.json`, `core.hooksPath` | never | never (UB-3) |
-| `git worktree list --porcelain`, `git rev-parse --show-toplevel`/`--absolute-git-dir`, `git ls-files` in both checkouts, `git check-ignore` in the worktree (`run_git`, `isolated_git_env`) | yes | never |
-| the main checkout's carried files, and on Windows its `.claude/settings.local.json` | bytes, once, at the plan | never |
+| `<common>/framework-root.json`, `framework-hooks/` | never | never (UB-3) |
+| `<common>/framework-hooks-chain.json`, `core.hooksPath` | never | never (UB-3) |
+| `git worktree list --porcelain`, `git rev-parse --show-toplevel`/`--absolute-git-dir` | yes | never |
+| `git ls-files` in both checkouts, `git check-ignore` in the worktree (`run_git`, `isolated_git_env`) | yes | never |
+| the main checkout's carried files (on Windows also `.claude/settings.local.json`) | bytes, once, at the plan | never |
 | `<worktree>/<relative>` for each planned file | read back | once |
 
 In memory (frozen dataclasses of `install_mode.py`): `CarriedFile(relative: str, data: bytes)`;
@@ -306,8 +313,8 @@ Refusals, all collected, each line starting `worktree-install:` and naming its p
 - R7 a destination the worktree tracks (`_tracked` in the worktree over the carried roots; AC-6.2);
 - R8 a destination where anything exists, or whose nearest existing parent, resolved, is not its own path under the
   resolved worktree (a link or a `..` on the path) or is no directory, or that `git -C <worktree> check-ignore --stdin
-  -z` does not report ignored (the call `ignore_problems` makes for `companion bind`), judged once over every planned
-  destination;
+  -z` does not report ignored (`_unignored`, D1, called once over the planned destinations only; `ignore_problems`
+  and its probes are not used);
 - R9 on Windows, the main checkout's `.claude/settings.local.json` missing, unreadable, not UTF-8 JSON or not an
   object.
 A git call that fails or does not finish is a reason naming its command (`GitRun.failure`).
@@ -397,10 +404,13 @@ per example (the `PropertyClone` pattern).
 - U3 `test_a_bound_companion_changes_nothing_the_step_places` — P-1.2.
 - U4 `test_the_local_settings_file_is_rewritten_for_the_worktree` — P-2.5: property-based over
   `local_settings_bytes`, then the command with `LOCAL_SETTINGS_PER_WORKTREE` set true and false.
-- U5 `test_a_refusal_names_its_path_and_writes_nothing` — P-4.1, P-6.2, P-8.1, one example per R1 to R9 (R5's source
-  a directory link inside `.claude/hooks/` pointing out of the main checkout, made with `test_install_mode_companion.py`
-  `make_directory_link`, a junction on Windows, which needs no privilege; R8's out-of-worktree case judged with a base
-  the destination does not lie under, so no link is needed).
+- U5 `test_a_refusal_names_its_path_and_writes_nothing` — P-4.1, P-6.2, P-8.1, one example per R1 to R9 and per
+  condition of R5 and R8. R5: an exclude line `/scripts/../credentials` over a `credentials/` file; a directory link
+  inside `.claude/rules/` to the main checkout's `credentials/`; a directory link inside `.claude/hooks/` pointing out
+  of the main checkout — each link made with `test_install_mode_companion.py` `make_directory_link`, a junction on
+  Windows, which needs no privilege. R8: a destination already present; one whose nearest existing parent is a file;
+  the out-of-worktree case judged with a base the destination does not lie under; a hidden `scripts/` file entry that
+  a `!` line of a `.gitignore` the worktree tracks re-includes, so `git check-ignore` does not report it.
 - U6 `test_a_failed_write_undoes_every_write_and_names_the_path` — P-4.1: `framework_settings.write_atomically`
   replaced to raise `SettingsError` at a chosen planned file, and in a second example to write other bytes there, so
   the read-back fails; each time the worktree's listing of files and directories equals the one before the step.
@@ -424,13 +434,13 @@ text.
 
 ### End to end — `test/e2e_installer/e2e_worktree_install.py` (new)
 
-Pattern of `e2e_no_commit_git_hooks.py` and `e2e_framework_root.py`: `src/payload/test/test_framework_update_check_e2e.py`
-loaded by path under this module's own `sys.modules` key (`run_bounded`, `child_environment`, `UpdateProject.identity`);
-no framework module imported; every script a `sys.executable` child; an empty system and a minimal global gitconfig
-given to children through their `env` argument only; every fixture git call with `-C`, the identity options and an
-empty `core.excludesFile`; `CLAUDE_PROJECT_DIR` absent from every child's environment except where a step names it.
-The world is built once per module, lazily (`LazyWorld`), in `tmp_path_factory`; no network, forge, credential or
-person.
+Pattern of `e2e_no_commit_git_hooks.py` and `e2e_framework_root.py`:
+`src/payload/test/test_framework_update_check_e2e.py` loaded by path under this module's own `sys.modules` key
+(`run_bounded`, `child_environment`, `UpdateProject.identity`); no framework module imported; every script a
+`sys.executable` child; an empty system and a minimal global gitconfig given to children through their `env` argument
+only; every fixture git call with `-C`, the identity options and an empty `core.excludesFile`; `CLAUDE_PROJECT_DIR`
+absent from every child's environment except where a step names it. The world is built once per module, lazily
+(`LazyWorld`), in `tmp_path_factory`; no network, forge, credential or person.
 
 Fixture:
 1. A bare `remote.git`; `target/`, a repository with a tracked `README.md` and one commit on `main`, `origin` the
@@ -502,7 +512,7 @@ toolchain path.
 ## Residuals
 
 - On macOS and Linux a worktree session reads the main checkout's local settings file, whose `env` names the main
-  checkout's `tmp/os-temp`, so such a session's temp residue is the main checkout's. Not this ask: a findings-ledger row.
+  checkout's `tmp/os-temp`, so such a session's temp residue is the main checkout's. Not this ask: a ledger row.
 - A session started in a worktree has no `.claude/docs/`, marker or `config/framework.json`, and reaches the main
   checkout's `CLAUDE.local.md` only through the directory walk (research Open point 2). Not this ask: a ledger row.
 - Requirements' residuals stand unchanged (the stage-1 spec directory under the worktree; the not-owned local file).
