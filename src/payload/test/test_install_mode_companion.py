@@ -16,8 +16,10 @@ through ``caplog``, so a problem is found on standard error or in the log. The h
 ``LOCK_WAIT_SECONDS``, the bounded wait of design D5, to one second. The record-write row replaces ``write_root_record``
 on ``module.framework_settings``, the module the script imported, by a function raising ``FrameworkRootError``, as
 ``test_install_mode.py`` replaces ``add_excludes``; the read-back row replaces ``write_atomically`` there by one that
-appends bytes to the map's copy in the companion and writes every other file as given. A row's checks are each judged
-and asserted once (``failed_checks``) where the row has more than one.
+appends bytes to the map's copy in the companion and writes every other file as given. The batch row replaces
+``run_git`` on the module by one that records the paths of each ``git status`` the bind runs, then runs it as given,
+and reads the module's ``ARGUMENT_BUDGET``. A row's checks are each judged and asserted once (``failed_checks``) where
+the row has more than one.
 
 The world: under ``tmp_path``, the bare ``target-origin.git`` and the target clone ``target`` whose ``main`` is pushed
 to it; the bare ``companion-origin.git`` and the companion checkout ``target-companion`` beside the target, whose first
@@ -25,7 +27,8 @@ commit, pushed to its ``main``, holds design D6 step 4's ``.gitignore`` and ``.g
 lines of Part 9 of ``prompts/setup-claude.txt``), the map, the lessons, the ledger, a ``docs/archive/`` file,
 ``config/framework.json``, ``config/delivery.json`` and another spec, every file written by the fixture; the clone is
 bound to the companion by ``framework_settings.write_root_record(start=<target>, root=<companion>)``. A teammate is a
-second checkout of ``companion-origin.git`` that commits and pushes.
+second checkout of ``companion-origin.git`` that commits and pushes. A row may detach the companion's ``HEAD`` at its
+commit.
 
 The bind world (``StageOneWorld``): the same repositories, nothing bound. The target is a stage-1 install of the
 no-commit mode (its mode record ``no-commit`` and Rule 8's lines appended to its exclude file, both written by the
@@ -35,7 +38,9 @@ the lessons, the ledger, a ``docs/archive/`` file, a spec of two files, the mach
 line names) and what the bind never takes (``CLAUDE.local.md``, ``.claude/settings.local.json``,
 ``.claude/specs/_workflow/``, a ``__pycache__`` file); a linked worktree on its own branch and commit holds a hidden
 spec. The companion checkout has no commit, its ``origin`` the empty ``companion-origin.git``. A row adds what its case
-needs: commits of the companion, a ``credentials`` directory link made as ``test_framework_installer_project.py``
+needs: commits of the companion, a hidden spec directory of the main checkout of ``MANY_SPEC_FILE_COUNT`` files whose
+paths, with the bind's others, hold more characters than ``ARGUMENT_BUDGET``, a ``credentials`` directory link made as
+``test_framework_installer_project.py``
 ``make_directory_link`` makes one (copied here: a junction on Windows, a symlink elsewhere), a refusing ``pre-commit``
 hook in the directory the companion's ``core.hooksPath`` names, a companion checkout whose directory name holds a
 non-ASCII letter (``test_framework_settings.py`` ``EXAMPLE_NON_ASCII``'s). In either world a row may give
@@ -202,6 +207,8 @@ PRE_RECEIVE_HOOK = "pre-receive"
 PUSH_REJECTION = "the rejecting pre-receive hook of the test refused the push"
 REJECTING_HOOK_TEXT = f'#!/bin/sh\necho "{PUSH_REJECTION}" >&2\nexit 1\n'
 REJECTING_HOOKS_DIR_NAME = "rejecting-hooks"
+#: Design D7 step 6 in a companion on no branch: the reason standard error names, the commit kept.
+NO_BRANCH_NOT_PUSHED = "is on no branch, so nothing was merged or pushed"
 
 # --- Contents -------------------------------------------------------------------------------------------------------
 CREDENTIALS_IGNORE = "/credentials/"
@@ -299,6 +306,14 @@ NAME_WRITE_ATOMICALLY = "write_atomically"
 #: Appended by the read-back row's `write_atomically` to the bytes of the map's copy, so that copy reads back other
 #: bytes than the bind gave it.
 APPENDED_TO_THE_COPY = b"bytes the test's write appended to the copy\n"
+#: Every git call of the script runs through this function, which the batch row wraps to record each `git status`.
+NAME_RUN_GIT = "run_git"
+#: The most path characters one `git status` of D6 step 5's filter of the paths to commit carries (`listed_paths`).
+NAME_ARGUMENT_BUDGET = "ARGUMENT_BUDGET"
+GIT_STATUS = "status"
+END_OF_OPTIONS = "--"
+#: § Error handling's row of a machine file the seeded `.gitignore` does not ignore: the companion keeps that seed.
+SEEDED_GITIGNORE_KEPT = f"keeps the seeded {GITIGNORE}"
 RECORD_FAILURE_DETAIL = "the root record writer of the test refused to write the record"
 HOOK_REFUSAL = "the refusing pre-commit hook of the test stopped the commit"
 PRE_COMMIT_HOOK = "pre-commit"
@@ -339,6 +354,11 @@ WORKFLOW_FILE = ".claude/specs/_workflow/phase.md"
 MAIN_SPEC_SLUG = "feature-a"
 DESIGN_FILENAME = "design.md"
 DETACHED_SPEC_SLUG = "issue-5-e"
+#: The batch row's spec directory of the main checkout: its files' paths, with the bind's others, outgrow one batch.
+MANY_SPEC_SLUG = "feature-of-many-files"
+MANY_SPEC_FILE_COUNT = 120
+MANY_SPEC_FILE_NAME = "part-{index:03d}-of-a-spec-whose-paths-outgrow-one-git-status.md"
+MANY_SPEC_TEXT = "# Part {index} of a spec of many files\n"
 FIELD_CHECK_INTERVAL = "check_interval_hours"
 CHECK_INTERVAL_HOURS = 24
 #: Rule 8's exclude lines of the stage-1 install: every path above but the spec directories, which `/.claude` hides.
@@ -481,6 +501,11 @@ MAIN_SPEC_FILES: Mapping[str, str] = {
 }
 #: The spec directory of the linked worktree on `FEATURE_BRANCH`.
 WORKTREE_SPEC_FILES: Mapping[str, str] = {spec_file(slug=SPEC_SLUG): SPEC_TEXT}
+#: The batch row's spec directory of the main checkout (`MANY_SPEC_SLUG`), each file's text naming its index.
+MANY_SPEC_FILES: Mapping[str, str] = {
+    f"{spec_dir(slug=MANY_SPEC_SLUG)}/{MANY_SPEC_FILE_NAME.format(index=index)}": MANY_SPEC_TEXT.format(index=index)
+    for index in range(MANY_SPEC_FILE_COUNT)
+}
 #: The machine files (moved, ignored, never committed).
 MACHINE_FILES: Mapping[str, str] = {
     CREDENTIAL: "not-a-real-token\n",
@@ -1224,6 +1249,54 @@ def test_commit_keeps_its_commit_when_the_origin_rejects_the_push(
             ("companion-origin.git's main as it was", world.tip() == before.tip),
             ("standard error names the push", PUSH_STEP in told),
             ("standard error holds git's standard error of the push", PUSH_REJECTION in told),
+        )
+    )
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+
+
+# --- commit: a companion on no branch (AC-3.1) ----------------------------------------------------------------------
+
+
+def test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-3.1 ("IF ... the push fails, THEN it SHALL keep the commit and exit with a status of its own"), design D7 step
+    6 (`_companion_branch`): D7 steps 1 to 3 judge the target checkout and a merge in progress, never the companion's
+    branch, so with the companion's `HEAD` detached at its commit, `companion commit` of a changed ledger commits on
+    that `HEAD`, then finds the companion on no branch and neither merges nor pushes: exit 3 (`EXIT_NOT_PUSHED`),
+    `committed <commit>` alone on standard output, the commit (the ledger only) kept on `HEAD`, which is still on no
+    branch, the companion's `main` and `companion-origin.git`'s `main` as they were, nothing staged, no `MERGE_HEAD`,
+    and standard error naming the companion on no branch and the kept commit."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_world(base=tmp_path)
+    world.git.text(repository=world.companion, args=["checkout", "-q", "--detach"])
+    write_files(root=world.companion, files={LEDGER: LEDGER_OURS})
+    before = world.snapshot()
+    argv = commit_argv(message=world.message_file(), spec=None, target=world.target)
+    caplog.clear()
+
+    outcome = run_main(module=module, root=world.target, argv=argv, monkeypatch=monkeypatch)
+
+    head = world.head(repository=world.companion)
+    told = said(outcome=outcome, caplog=caplog)
+    on_a_branch = world.git.succeeds(repository=world.companion, args=["symbolic-ref", "-q", "HEAD"])
+    branch = world.git.text(repository=world.companion, args=["rev-parse", f"{HEADS_PREFIX}{TRUNK_BRANCH}"])
+    problems = failed_checks(
+        checks=(
+            ("exit 3", outcome.code == EXIT_NOT_PUSHED),
+            ("`committed <commit>` alone on standard output", outcome.out == committed_only(commit=head)),
+            (
+                "the commit kept on the companion's HEAD",
+                head != before.head and world.parent(commit=head) == before.head,
+            ),
+            ("the commit holds the ledger only", world.committed_paths(commit=head) == [LEDGER]),
+            ("the companion's HEAD still on no branch", not on_a_branch),
+            ("the companion's main as it was", branch == before.head),
+            ("companion-origin.git's main as it was", world.tip() == before.tip),
+            ("nothing staged in the companion", world.staged() == []),
+            ("no merge in progress", not world.merge_in_progress(repository=world.companion)),
+            ("standard error names the companion on no branch", NO_BRANCH_NOT_PUSHED in told),
+            ("standard error names the kept commit", head in told),
         )
     )
     assert problems == [], f"{problems}: {outcome}; told {told!r}"
@@ -2106,6 +2179,66 @@ def test_bind_leaves_a_tracked_map_of_the_target_untouched(tmp_path: Path, monke
     assert existing(root=world.companion, paths=(MAP,)) == []
 
 
+def argument_size(*, paths: Sequence[str]) -> int:
+    """The characters `paths` take as arguments of one command line: each path and the one character that separates it
+    from the next argument."""
+    return sum(len(path) + 1 for path in paths)
+
+
+def test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.1 ("present in the companion ... and committed"), design D6 step 5: a hidden spec directory of the main
+    checkout holding `MANY_SPEC_FILE_COUNT` files makes the paths the bind commits hold more characters than the
+    module's `ARGUMENT_BUDGET`, so its filter of those paths (`listed_paths`) runs one `git status` per batch of them.
+    With `run_git` wrapped on the module to record the paths of each `git status` the bind runs, the bind exits 0, its
+    commit holds every path (`BIND_TREE`, each file of that spec with its bytes and the spec's `target.json`), and the
+    spec's files are gone from the target; the bind ran more than one `git status`, which together name each path to
+    commit once, each naming at most `ARGUMENT_BUDGET` characters of paths (`argument_size`), each but the last too full
+    to take the first path of the next."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_RUN_GIT, NAME_ARGUMENT_BUDGET))
+    budget = int(getattr(module, NAME_ARGUMENT_BUDGET))
+    world = make_stage_one_world(base=tmp_path)
+    write_files(root=world.target, files=MANY_SPEC_FILES)
+    expected = sorted((*BIND_TREE, *MANY_SPEC_FILES, target_record_file(slug=MANY_SPEC_SLUG)))
+    assert argument_size(paths=expected) > budget, f"the fixture's paths fit in one batch of {budget} characters"
+    run_git = getattr(module, NAME_RUN_GIT)
+    batches: List[Tuple[str, ...]] = []
+
+    def recording_run_git(
+        *, directory: Path, args: Sequence[str], remote: bool = False, message: Optional[bytes] = None
+    ) -> Any:
+        if GIT_STATUS in args:
+            named = list(args)
+            batches.append(tuple(named[named.index(END_OF_OPTIONS) + 1 :]))
+        return run_git(directory=directory, args=args, remote=remote, message=message)
+
+    monkeypatch.setattr(target=module, name=NAME_RUN_GIT, value=recording_run_git)
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    head = world.head_or_none(repository=world.companion)
+    sizes = [argument_size(paths=batch) for batch in batches]
+    listed = sorted(path for batch in batches for path in batch)
+    full = all(size + argument_size(paths=following[:1]) > budget for size, following in zip(sizes, batches[1:]))
+    problems = failed_checks(
+        checks=(
+            ("exit 0", outcome.code == EXIT_OK),
+            ("the commit holds every path", head is not None and world.tree(commit=head) == expected),
+            (
+                "each file of the spec committed with its bytes",
+                head is not None and world.blob_differences(commit=head, files=MANY_SPEC_FILES) == [],
+            ),
+            ("each file of the spec gone from the target", existing(root=world.target, paths=MANY_SPEC_FILES) == []),
+            ("more than one git status", len(batches) > 1),
+            ("the git status calls name each path to commit once", listed == expected),
+            (f"each git status within {budget} characters of paths", all(size <= budget for size in sizes)),
+            ("each git status but the last too full to take the next path", full),
+        )
+    )
+    assert problems == [], f"{problems}: {outcome}; the path characters of each git status {sizes}"
+
+
 # --- bind: recovery (design D6 "Order and recovery", § Error handling) ----------------------------------------------
 
 
@@ -2219,6 +2352,70 @@ def test_a_bind_whose_copy_reads_back_other_bytes_records_and_deletes_nothing(
         )
     )
     assert problems == [], f"{problems}: {outcome}; told {told!r}"
+
+
+def test_a_bind_whose_seeded_gitignore_leaves_a_tracked_machine_file_unignored_copies_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-1.4 ("holds a `.gitignore` under which ... the machine settings ... are not ignored ... change nothing"),
+    design D6 step 4 and § Error handling's row of a machine file the seeded `.gitignore` does not ignore: the companion
+    holds no `.gitignore`, so D6 step 2 judges no ignore rule, and its commit tracks `config/framework.local.json` with
+    the target's bytes, a path git never reports ignored. The bind seeds `.gitignore` and `.gitattributes`, judges the
+    ignore rules again before any copy and exits 1 naming that file and the seeded `.gitignore` the companion keeps,
+    printing nothing: the companion's `HEAD` as it was, nothing staged there, `companion-origin.git` holding no branch,
+    no root record, the target's git common directory and status as they were, and of every entry under the world's
+    base outside a `.git` only the companion's `.gitignore` and `.gitattributes` new, each holding its seed's lines. A
+    re-run is refused at D6 step 2, naming the file, and changes nothing (`assert_bind_refused`)."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    tracked = {MACHINE_SETTINGS: MACHINE_FILES[MACHINE_SETTINGS]}
+    head = world.commit_in(checkout=world.companion, files=tracked, message="the companion's own machine settings")
+    assert not (world.companion / GITIGNORE).exists(), f"the fixture's companion holds a {GITIGNORE}"
+    before = bind_state(world=world, checkout=world.companion)
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    told = said(outcome=outcome, caplog=caplog)
+    after = bind_state(world=world, checkout=world.companion)
+    seeds = {GITATTRIBUTES: lines_text(lines=GITATTRIBUTES_LINES), GITIGNORE: lines_text(lines=GITIGNORE_LINES)}
+    seeded = {f"{COMPANION_DIR_NAME}/{name}": encoded(text=text) for name, text in seeds.items()}
+    problems = failed_checks(
+        checks=(
+            ("exit 1", outcome.code == EXIT_ERROR),
+            ("nothing on standard output", outcome.out == NO_OUTPUT),
+            ("the failure names the machine settings", MACHINE_SETTINGS in told),
+            (f"the failure names the seeded {GITIGNORE} kept", SEEDED_GITIGNORE_KEPT in told),
+            ("the companion's HEAD as it was", world.head_or_none(repository=world.companion) == head),
+            ("nothing staged in the companion", world.staged() == []),
+            ("no branch in companion-origin.git", world.head_or_none(repository=world.companion_origin) is None),
+            ("no root record", not world.record_path(checkout=world.target).exists()),
+            (
+                "the target's git common directory as it was",
+                changed_entries(before=before.common, after=after.common) == [],
+            ),
+            ("the target's status as it was", after.target_status == before.target_status),
+            (
+                "only the companion's seeds new under the base",
+                changed_entries(before=before.files, after=after.files) == sorted(seeded),
+            ),
+            ("each seed holding its lines", {key: after.files.get(key) for key in seeded} == seeded),
+        )
+    )
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+
+    rerun_before = bind_state(world=world, checkout=world.companion)
+    caplog.clear()
+    rerun = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert_bind_refused(
+        world=world,
+        outcome=rerun,
+        before=rerun_before,
+        checkout=world.companion,
+        caplog=caplog,
+        named=(MACHINE_SETTINGS,),
+    )
 
 
 def test_a_bind_whose_record_write_raises_keeps_its_commit_and_the_target(

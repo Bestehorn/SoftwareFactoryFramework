@@ -1,0 +1,6 @@
+# reverify-02 step 1: whole-suite verdict for HEAD 9f937b6010a475d3766b641e60c7b742515b4ec5
+## git ls-remote --heads origin issue-174-companion-work-products
+ls-remote-exit=0
+## git status -sb (branch line)
+## issue-174-companion-work-products
+No remote ref: the branch is not pushed, so no CI run exists for this SHA; per the dispatch the suite was not run locally. CI verdict: pending.

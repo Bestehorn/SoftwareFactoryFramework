@@ -293,3 +293,12 @@
 **Evidence:** evidence/verify/mutant-wave-3-m2.txt, mutant-wave-3-m11.txt, mutant-wave-2-m10.txt.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_install_mode_companion.py, test/e2e_installer/e2e_companion.py, decisions/decision-log.md
+
+## DL-034 — 2026-12-31T12:19:17Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** verification iteration 02 confirms R1 to R3 and the e2e weak spot closed and refutes R1b to R3b, three branch lines no test runs (the path-batch cut, the second ignore check after seeding, the branchless-companion refusal); they are closed by test rows only, PROOF_GATE cycle 2 of 3.
+**Driver:** review/adversarial-verifier/verify-iteration-02.md R1b (AC-5.1), R2b (AC-1.4), R3b (AC-3.1).
+**Alternatives considered:** none (each line is reachable and written by this branch).
+**Evidence:** evidence/verify/reverify-02-r1.txt to reverify-02-r4.txt (each original mutant now fails its rows).
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_install_mode_companion.py, decisions/decision-log.md
