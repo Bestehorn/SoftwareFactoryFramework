@@ -71,3 +71,12 @@
 **Evidence:** `prompts/setup-claude.txt` Rule 8, the entry bullets and the "untracked only" branch
 **Supersedes:** DL-007 (its open-question-2 part; the gate residual stands)
 **Artifacts touched:** `change.md` Terms, AC-2, Residuals
+
+## DL-009 — 2026-12-31T21:22:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** Approve `change.md` as reviewed after iteration 02, tier S's last. Its B1, C1, D1 and D2 are applied as the restatements it proposes, and no third pass is run.
+**Driver:** `proportionality.md` gives tier S at most 2 review iterations. Iteration 02 found 0 A and 1 B, and the B is a one-phrase restatement ("an absent remote oid") that changes no real push.
+**Alternatives considered:** A third pass; rejected because it is over the tier's cap.
+**Evidence:** review/combined/iteration-02.md#B1, #C1, #D1, #D2
+**Supersedes:** none
+**Artifacts touched:** `change.md` AC-3, AC-5, UB-1, Tests

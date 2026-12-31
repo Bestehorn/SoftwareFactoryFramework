@@ -11,13 +11,11 @@ Operator, 2026-12-27: it filed #176 as child N5 of #166.
 
 > /auto-work
 
-Operator, this run.
-
 ## Ask
 
 The exclude file hides the framework's files in the no-commit mode, but `git add -f` still sends one upstream. The
 no-commit `pre-push` hook refuses a push whose new commits add or change a framework path, and the no-commit setup
-sets `push.default nothing` (#166 AC-4). Decisions: DL-001 to DL-008.
+sets `push.default nothing` (#166 AC-4).
 
 ## Terms
 
@@ -46,18 +44,18 @@ sets `push.default nothing` (#166 AC-4). Decisions: DL-001 to DL-008.
   bytes git wrote.
 - AC-3: WHEN `setup_hooks.py --hook-source DIR` completes in a no-commit install, the local configuration SHALL hold
   `push.default` = `nothing`, read back, and the command SHALL print a line saying so after its `core.hooksPath` line.
-  A `git push` with no refspec, where no `remote.<name>.push` or worktree-scope `push.default` applies, SHALL then
+  A `git push` with no argument, where no `remote.<name>.push` or worktree-scope `push.default` applies, SHALL then
   fail. IF the write fails or reads back another value, THEN the command SHALL exit 1 naming it.
 - AC-4: WHEN a pushed line's local oid is zero (a deleted ref), the guard SHALL judge nothing of it; WHEN its remote
   oid is zero (a new ref), its new commits SHALL be judged as AC-1 and AC-2 say; neither SHALL be an error.
 - AC-5: IF the exclude file is missing, unreadable or names no framework path, IF a pushed line does not match its
-  grammar, or IF a git query of the guard fails (an absent object or path is an answer, not a failure), THEN the hook
+  grammar, or IF a git query of the guard fails (an absent remote oid or path is an answer, not a failure), THEN the hook
   SHALL exit 1 before the chained hook starts, naming the file, the line or the query and why.
 
 ## Unchanged behaviour
 
 - UB-1: In the committed install the `pre-push` hook SHALL CONTINUE TO run no path check and read no exclude file;
-  `setup_hooks.py`, and `--session-start` in either mode, SHALL CONTINUE TO leave `push.default` as it is.
+  `setup_hooks.py` there, and `--session-start` in either mode, SHALL CONTINUE TO leave `push.default` as it is.
 - UB-2: `gate_tdd.py` SHALL CONTINUE TO refuse `git push --no-verify` and the `core.hooksPath` overrides.
 - UB-3: The no-commit `pre-commit` hook and the mirror copies SHALL CONTINUE TO run the chained hook only (#179).
 - UB-4: The installed toolchain copy SHALL CONTINUE TO change only by release and promotion.
@@ -84,12 +82,13 @@ missing oid start it directly (`World.run_fed`). Mixed-case commits use `git upd
   `core.ignorecase` false; an excluded line with a glob, a `!` or no anchor. Each asserts the chained hook got the
   bytes and the full checks ran.
 - AC-3: `git config --local --get push.default` prints `nothing`; the printed line; `git push` with no refspec fails;
-  a failing write and a wrong read-back exit 1. The four #179 rows asserting one printed line (review iteration-01
-  B1 names them) expect the set line, then the `push.default` line.
+  a failing write and a wrong read-back exit 1. The four #179 rows asserting one printed line (iteration-01 B1)
+  expect the set line, then the `push.default` line.
 - AC-4: a delete-only push passes; a new branch with and without a framework path; both oid lengths.
 - AC-5: a missing, an unreadable and an entry-less exclude file; a malformed line; a local oid the clone lacks. Each
   asserts exit 1, the reason and no chained hook. The pre-push cases of the two #179 rows of iteration-01 A1 feed
-  pushed lines of commits the checkout holds; their pre-commit cases are unedited.
+  pushed lines of commits the checkout holds, the byte-for-byte row still over a pipe buffer of them; their pre-commit
+  cases are unedited.
 - UB-1: the committed pre-push rows; committed setup and `--session-start` rows leave `push.default` unset.
 - UB-2: `src/hooks/tests/test_bypass_spellings.py`. UB-3: the other #179 rows, unedited; #179 V-A1 for a push (the
   stand-ins at the work tree's top, a guarded push runs none). UB-4: `test/test_toolchain_integrity.py`.
