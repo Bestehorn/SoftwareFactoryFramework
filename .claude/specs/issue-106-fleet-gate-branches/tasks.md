@@ -46,7 +46,7 @@ Every wave:
   `src/hooks/gate_issue_loop.py` — Validates: UB-1
 - [x] 0.5 STUB: in `src/hooks/gate_stop_failure.py`, `KEEPER_OWNS` with its D4 value. — Files:
   `src/hooks/gate_stop_failure.py` — Validates: UB-8
-- [ ] 0.6 TEST (guard, no red run, no file written): the existing suites § Testing Strategy lists as unchanged
+- [x] 0.6 TEST (guard, no red run, no file written): the existing suites § Testing Strategy lists as unchanged
   (`src/hooks/tests/` and `test/test_framework_entries.py`), green with their existing tests untouched in every run
   from this wave on. Before the push, `git diff --name-only origin/main` lists no key (installed path) of
   `config/toolchain.json` `files` and none of `src/hooks/gate_claim.py`, `src/hooks/supervisor.py`,
@@ -153,7 +153,7 @@ lists fixed in one pass, and after 0.6's diff checks.
   SHA is the end-to-end evidence. A red run is read whole, its failures grouped by cause and all fixed before one
   more push. No step is a person's. — Files: those of 1.1, 1.2, 1.4 and 2.1 — Validates: AC-1.3, AC-2.1, AC-3.1,
   AC-3.2, UB-7, UB-8
-- [ ] F.2 ROUTE: the two comments the Residuals route — on K2 #110 (tools outside today's PreToolUse matcher are not
+- [x] F.2 ROUTE: the two comments the Residuals route — on K2 #110 (tools outside today's PreToolUse matcher are not
   refused; #110 writes the fleet settings template) and on KR3 #133 (the drain scanner reads bash quoting) — each
   with `python scripts/github_wrapper.py comment-issue <n> --body-file <a file under tmp/>`, removed after.
   — Files: none — Validates: `requirements.md` and `design.md` § Residuals (no criterion)
