@@ -125,3 +125,12 @@
 **Evidence:** `review/spec-review/iteration-01.md` B1; git-scm git-config FILES (the worktree scope is read last).
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md
+
+## DL-015 — 2026-12-31T16:50:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Accept the author's revision choices: the setup and repair lines name the mirror copies they add (`; also chains <names>`); both full-check commands always run and pass only when both exit 0 (no fail-fast); a mirror name in a committed install keeps today's `HookNameError`; the setup step reads the chain record for the mirror names, a malformed record exiting 1 naming it.
+**Driver:** author's report on the iteration-01 revision (points 1 to 4); DL-012, DL-013; `ci-owns-the-test-suite.md` (every failure in one run).
+**Alternatives considered:** a silent mirror sync (refused: a write the session cannot see); skip `run_tests.py` after a red `run_checks.py` (refused: fail-fast).
+**Evidence:** `design.md` C3, C4, C5 after the revision.
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
