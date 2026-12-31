@@ -206,3 +206,30 @@
 **Evidence:** review/*/iteration-03.md verdict lines; review/review-latest.md
 **Supersedes:** none
 **Artifacts touched:** design.md, review/review-latest.md
+
+## DL-024 — 2026-12-31T23:55:55Z — spec-author — phase:TASKS
+
+**Decision:** Two waves, with one IMPL task for `install_mode.py` (D1 to D5) in wave 1 and the texts in wave 2.
+**Driver:** a wave that only refactors the shared readers has pin tests and nothing red first; the verb's judge and place halves do not work apart.
+**Alternatives considered:** splitting `install_mode.py` across waves.
+**Evidence:** tasks.md waves 1 and 2; design.md D1 to D5
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-025 — 2026-12-31T23:55:55Z — spec-author — phase:TASKS
+
+**Decision:** T6 and T7 are pins, green in both the red and green runs; every end-to-end row first asserts that the step exited 0.
+**Driver:** T7 reads the end-to-end file task 1.2 writes in wave 1 and T6 a Kiro text no task changes; without the exit-0 assertion the E1/E7 row passes before 1.3 (a plain remove of an empty worktree succeeds), against AC-3.1's populated worktree.
+**Alternatives considered:** none
+**Evidence:** tasks.md tasks 1.2 and 2.1; requirements.md AC-3.1
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-026 — 2026-12-31T23:55:55Z — spec-author — phase:TASKS
+
+**Decision:** F.1 step 4 routes the requirements' stage-1 residual to #172 as a comment when it is open, else a ledger row; every other residual line becomes a ledger row.
+**Driver:** `issue-filing-discipline.md` (extend an existing neighbour before filing); requirements.md § Residuals.
+**Alternatives considered:** a ledger row for all (loses the neighbour).
+**Evidence:** tasks.md F.1 step 4
+**Supersedes:** none
+**Artifacts touched:** tasks.md
