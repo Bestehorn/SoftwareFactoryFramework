@@ -336,7 +336,8 @@ gate, not a no-commit step.
    AC-3.3 ("the hook program itself"), AC-4.2 to AC-4.4 and the glossary's full checks (DL-013), AC-5.1 (no mirror copy
    missing), AC-5.3 (any write), AC-6.1 (the framework root's full checks), UB-1 (an absent or `committed` record); new:
    AC-1.8, AC-1.9, AC-2.7, AC-2.8, AC-5.5, AC-5.6. Iteration 02: AC-1.2 and AC-5.2 (the `worktree` scope excluded).
-   Iteration 03: AC-5.6 (its clause on the order before the chain record removed; C5 keeps the order, DL-018).
+   Iteration 03: AC-5.6 (its clause on the order before the chain record removed; C5 keeps the order, DL-018); the
+   glossary's chained directory (a received push's hooks join a relative value to `$GIT_DIR`).
 
 ## Testing Strategy
 
@@ -486,7 +487,10 @@ Every entry is an example test unless it says otherwise. "Listing" is
 - **AC-2.1:** `test_the_chained_directory_follows_the_chain_record`. Its rows are: no record, a null value, an absolute
   value, a `~/` value set before setup, and a relative value read from the main checkout and from a linked worktree.
   In each, the commit exits 0, and its stub log names the directory the row expects, the arguments git gave, the top,
-  `GIT_INDEX_FILE` as git set it and the row's sentinel value. The e2e repeats this with `#!/bin/sh` hooks.
+  `GIT_INDEX_FILE` as git set it and the row's sentinel value. One more row starts the `commit-msg` mirror copy
+  directly (`World.run_fed`) with `<common>` as its working directory, as git starts a received push's hooks, under a
+  record holding the relative value `.husky/_`: the stub at `<common>/.husky/_/commit-msg` logs, and the one at
+  `<top>/.husky/_/commit-msg` does not. The e2e repeats the commit rows with `#!/bin/sh` hooks.
   `test_both_chained_directory_rules_agree`: for each of these rows and an empty value, the template's
   `chained_directory` and `setup_hooks.chained_directory` give the same answer.
 - **AC-2.2:** `test_no_commit_hooks_pass_their_standard_input_byte_for_byte`. Each hook is started directly
