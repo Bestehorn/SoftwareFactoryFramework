@@ -1,0 +1,265 @@
+# tasks: 3.1, 3.2, 3.3, 3.4, 3.5
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks_texts.py test/test_framework_install_layout.py test/test_install_mode_texts.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [116 items]
+
+...FFFF..F.F...F...F....F.F.....F...............FF...................... [ 62%]
+............................................                             [100%]
+================================== FAILURES ===================================
+___ test_part_2_3_has_the_setup_agent_run_the_setup_step[setup-claude.txt] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:259: in test_part_2_3_has_the_setup_agent_run_the_setup_step
+    assert not gaps, f"{AC_1_5}: {prompt} does not have the setup agent run the setup step (design C5):\n" + (
+E   AssertionError: AC-1.5: prompts/setup-claude.txt does not have the setup agent run the setup step (design C5):
+E     no prose sentence of Part 2.3 names 'python scripts/setup_hooks.py' and 'setup agent' with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before the command
+E   assert not ['no prose sentence of Part 2.3 names \'python scripts/setup_hooks.py\' and \'setup agent\' with none of (\'never\', \'not\', \'no\', \'nothing\', "don\'t") in the clause before the command']
+____ test_part_2_3_has_the_setup_agent_run_the_setup_step[setup-kiro.txt] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:259: in test_part_2_3_has_the_setup_agent_run_the_setup_step
+    assert not gaps, f"{AC_1_5}: {prompt} does not have the setup agent run the setup step (design C5):\n" + (
+E   AssertionError: AC-1.5: prompts/setup-kiro.txt does not have the setup agent run the setup step (design C5):
+E     no prose sentence of Part 2.3 names 'python scripts/setup_hooks.py' and 'setup agent' with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before the command
+E   assert not ['no prose sentence of Part 2.3 names \'python scripts/setup_hooks.py\' and \'setup agent\' with none of (\'never\', \'not\', \'no\', \'nothing\', "don\'t") in the clause before the command']
+____ test_no_sentence_affirms_running_the_retired_script[setup-claude.txt] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:285: in test_no_sentence_affirms_running_the_retired_script
+    assert not found, (
+E   AssertionError: AC-1.5: these prose sentences of prompts/setup-claude.txt name 'setup-hooks.sh' and 'run' with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before 'run':
+E     'After dev deps install, run bash scripts/setup-hooks.sh once per clone.'
+E   assert not ['After dev deps install, run bash scripts/setup-hooks.sh once per clone.']
+______________________ test_layout_matches_setup_prompts ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_install_layout.py:450: in test_layout_matches_setup_prompts
+    assert not problems, f"the shipped {fx.LAYOUT_PATH} does not match the setup prompts:\n" + LINE_FEED.join(problems)
+E   AssertionError: the shipped src/payload/scripts/framework_installer/layout.json does not match the setup prompts:
+E     the shared rows against D6's: the layout lacks RowFacts(source='src/payload/scripts/setup_hooks.py', target='scripts/setup_hooks.py', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False)
+E     the shared rows against D6's: the layout holds RowFacts(source='templates/setup-hooks.sh.template', target='scripts/setup-hooks.sh', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False), which is not one of them
+E   assert not ["the shared rows against D6's: the layout lacks RowFacts(source='src/payload/scripts/setup_hooks.py', target='scripts...-hooks.sh', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False), which is not one of them"]
+_____ test_no_sentence_affirms_running_the_retired_script[setup-kiro.txt] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:285: in test_no_sentence_affirms_running_the_retired_script
+    assert not found, (
+E   AssertionError: AC-1.5: these prose sentences of prompts/setup-kiro.txt name 'setup-hooks.sh' and 'run' with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before 'run':
+E     'After dev deps install, run bash scripts/setup-hooks.sh once per clone.'
+E   assert not ['After dev deps install, run bash scripts/setup-hooks.sh once per clone.']
+________________ test_update_step_3_runs_the_staged_setup_step ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:296: in test_update_step_3_runs_the_staged_setup_step
+    assert any(texts._affirms(sentence=sentence, phrase=STAGED_SETUP_COMMAND) for sentence in sentences), (
+E   AssertionError: AC-1.6: no prose sentence of prompts/update.txt ## Task step 3 names 'python <staging>/src/payload/scripts/setup_hooks.py' with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before it
+E   assert False
+E    +  where False = any(<generator object test_update_step_3_runs_the_staged_setup_step.<locals>.<genexpr> at 0x000002639EE70D60>)
+_____________ test_the_row_ships_in_the_shared_tree[setup_hooks] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:324: in test_the_row_ships_in_the_shared_tree
+    assert len(rows) == 1, (
+E   AssertionError: AC-3.2: 0 rows of src/payload/scripts/framework_installer/layout.json have the source 'src/payload/scripts/setup_hooks.py', expected exactly one, installing it at 'scripts/setup_hooks.py' in the tree 'shared'
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_no_row_installs_a_shell_script_as_a_hook_or_the_setup_step[scripts/setup_hooks.py] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:338: in test_no_row_installs_a_shell_script_as_a_hook_or_the_setup_step
+    assert rows, f"{AC_3_3}: no row of {LAYOUT_JSON} targets {target!r}"
+E   AssertionError: AC-3.3: no row of src/payload/scripts/framework_installer/layout.json targets 'scripts/setup_hooks.py'
+E   assert []
+___________________ test_the_retired_setup_template_is_gone ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:363: in test_the_retired_setup_template_is_gone
+    assert not (ROOT / RETIRED_TEMPLATE).exists(), (
+E   AssertionError: AC-4.1: templates/setup-hooks.sh.template still exists; design C6 deletes it with its src/payload/scripts/framework_installer/layout.json row
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = (WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209') / 'templates/setup-hooks.sh.template').exists
+___________________ test_no_row_installs_the_retired_script ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:372: in test_no_row_installs_the_retired_script
+    assert not rows, f"{AC_4_1}: these rows of {LAYOUT_JSON} install {RETIRED_SCRIPT}:\n" + LINE_FEED.join(rows)
+E   AssertionError: AC-4.1: these rows of src/payload/scripts/framework_installer/layout.json install scripts/setup-hooks.sh:
+E     templates/setup-hooks.sh.template -> scripts/setup-hooks.sh
+E   assert not ['templates/setup-hooks.sh.template -> scripts/setup-hooks.sh']
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 items 1, 2, 4 the hook files] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:816: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: AC-2.3: the row 'Part 2.2 items 1, 2, 4, 5: .pre-commit-config.yaml, .githooks/ with its index mode, line-ending rule and commit, .secrets.baseline, scripts/setup-hooks.sh' of prompts/setup-claude.txt Rule 8's table has the branch cell 'skipped: #179':
+E     its step cell names 'items 1, 2, 4, 5'
+E     its step cell names 'scripts/setup-hooks.sh'
+E   assert not ["its step cell names 'items 1, 2, 4, 5'", "its step cell names 'scripts/setup-hooks.sh'"]
+________________ test_no_shipped_file_names_the_retired_script ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:402: in test_no_shipped_file_names_the_retired_script
+    assert not hits, (
+E   AssertionError: AC-4.2: these lines under ('prompts', 'clients', 'templates', 'src'), outside ('src/hooks/tests/', 'src/payload/test/'), name scripts/setup-hooks.sh:
+E     prompts/setup-claude.txt:344: | Part 2.2 items 1, 2, 4, 5: `.pre-commit-config.yaml`, `.githooks/` with its index mode, line-ending rule and commit, `.secrets.baseline`, `scripts/setup-hooks.sh` | skipped: #179 |
+E     prompts/setup-claude.txt:640: 5. `scripts/setup-hooks.sh`: if absent, copy `templates/setup-hooks.sh.template`.
+E     prompts/setup-claude.txt:642: After dev deps install, run `bash scripts/setup-hooks.sh` once per clone.
+E     prompts/setup-claude.txt:669: `scripts/setup-hooks.sh` fixes this once per clone by setting `core.hooksPath`
+E     prompts/setup-claude.txt:2407: `scripts/setup-hooks.sh` ran; `git config --get core.hooksPath` returns
+E     prompts/setup-kiro.txt:728: 5. If `scripts/setup-hooks.sh` does not exist, copy
+E     prompts/setup-kiro.txt:729: `templates/setup-hooks.sh.template` to `scripts/setup-hooks.sh`. This
+E     prompts/setup-kiro.txt:731: After dev deps install, run `bash scripts/setup-hooks.sh` once per clone.
+E     prompts/setup-kiro.txt:740: bash scripts/setup-hooks.sh
+E     prompts/setup-kiro.txt:773: `scripts/setup-hooks.sh` fixes this once per clone by setting `core.hooksPath`
+E     prompts/setup-kiro.txt:4871: `bash scripts/setup-hooks.sh` (once per clone)
+E     prompts/setup-kiro.txt:4980: 3. **Git hooks** — `scripts/setup-hooks.sh` ran successfully;
+E     prompts/setup-kiro.txt:5280: | `scripts/setup-hooks.sh` | points `core.hooksPath` at `.githooks` (once per clone) |
+E     src/payload/scripts/framework_installer/layout.json:167: "target": "scripts/setup-hooks.sh",
+E     templates/README.md:19: | `setup-hooks.sh.template` | `scripts/setup-hooks.sh` | Always (ENABLES the tracked hooks per clone) |
+E     templates/setup-hooks.sh.template:2: # scripts/setup-hooks.sh — ENABLE the project's version-controlled git hooks.
+E   assert not ['prompts/setup-claude.txt:344: | Part 2.2 items 1, 2, 4, 5: `.pre-commit-config.yaml`, `.githooks/` with its index mo...--get core.hooksPath` returns', 'prompts/setup-kiro.txt:728: 5. If `scripts/setup-hooks.sh` does not exist, copy', ...]
+____________ test_update_names_the_retired_script_only_as_obsolete ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks_texts.py:425: in test_update_names_the_retired_script_only_as_obsolete
+    assert not gaps, f"{AC_4_2}: {UPDATE} names {RETIRED_SCRIPT} other than as an obsolete file:\n" + (
+E   AssertionError: AC-4.2: prompts/update.txt names scripts/setup-hooks.sh other than as an obsolete file:
+E     a prose sentence names it, but not as an obsolete file the update removes: 'Everything else the setup prompt installs, you install: scripts/setup-hooks.sh (or its Python equivalent) is yours to run — core.hooksPath is a relative path that git resolves per working tree, so setting it from the worktree is both safe and the end state the merge needs — and so is every verification command.'
+E   assert not ["a prose sentence names it, but not as an obsolete file the update removes: 'Everything else the setup prompt install... setting it from the worktree is both safe and the end state the merge needs — and so is every verification command.'"]
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks_texts.py::test_part_2_3_has_the_setup_agent_run_the_setup_step[setup-claude.txt]
+FAILED test/test_git_hooks_texts.py::test_part_2_3_has_the_setup_agent_run_the_setup_step[setup-kiro.txt]
+FAILED test/test_git_hooks_texts.py::test_no_sentence_affirms_running_the_retired_script[setup-claude.txt]
+FAILED test/test_framework_install_layout.py::test_layout_matches_setup_prompts
+FAILED test/test_git_hooks_texts.py::test_no_sentence_affirms_running_the_retired_script[setup-kiro.txt]
+FAILED test/test_git_hooks_texts.py::test_update_step_3_runs_the_staged_setup_step
+FAILED test/test_git_hooks_texts.py::test_the_row_ships_in_the_shared_tree[setup_hooks]
+FAILED test/test_git_hooks_texts.py::test_no_row_installs_a_shell_script_as_a_hook_or_the_setup_step[scripts/setup_hooks.py]
+FAILED test/test_git_hooks_texts.py::test_the_retired_setup_template_is_gone
+FAILED test/test_git_hooks_texts.py::test_no_row_installs_the_retired_script
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 items 1, 2, 4 the hook files]
+FAILED test/test_git_hooks_texts.py::test_no_shipped_file_names_the_retired_script
+FAILED test/test_git_hooks_texts.py::test_update_names_the_retired_script_only_as_obsolete
+======================= 13 failed, 103 passed in 32.19s =======================
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts= -k e2e_git_hooks
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+collected 22 items / 18 deselected / 4 selected
+
+test\e2e_installer\e2e_git_hooks.py .FF.                                 [100%]
+
+================================== FAILURES ===================================
+_ test_clone_b_repaired_at_session_start_commits_and_pushes_through_the_tracked_hooks _
+test\e2e_installer\e2e_git_hooks.py:813: in test_clone_b_repaired_at_session_start_commits_and_pushes_through_the_tracked_hooks
+    assert failures == [], report(failures=failures)
+E   AssertionError: clone-b: the session-start dispatcher prints no line starting 'GIT HOOKS: set the local core.hooksPath to .githooks, replacing the global value ': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;d=os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd();g=os.path.join(d,'.git');t=os.path.isfile(g) and open(g,'rb').read().decode('utf-8','replace').strip() or '';g=g if os.path.isdir(g) else t.startswith('gitdir:') and os.path.join(d,t[7:].strip()) or '';c=os.path.join(g,'commondir');c=g and (os.path.isfile(c) and os.path.join(g,open(c,'rb').read().decode('utf-8','replace').strip()) or g);f=c and os.path.join(c,'framework-root.json');e=f and os.path.exists(f);b=(e and os.path.isfile(f) and open(f,'rb').read().decode('latin-1') or '').replace(chr(13),'').replace(chr(10),'');s=b.split(chr(34));v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5 and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/') and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);e and not u and sys.exit('no usable framework root in '+f);p=os.path.join(u and v or d,'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'session-start'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b: exit 0
+E     --- stdout
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b\.claude\agent-state\issue-work-orchestrator\runs\e2e20900\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     GIT HOOKS NOT ENABLED: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b\scripts\setup_hooks.py is not a file. Run: python scripts/setup_hooks.py
+E     
+E     --- stderr
+E     
+E     clone-b: the listing before git commit -m does not end with local .githooks: ['git', 'config', '--show-scope', '--get-all', 'core.hooksPath'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b: exit 0
+E     --- stdout
+E     global	D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-29/git-hooks-e2e0/foreign-hooks
+E     
+E     --- stderr
+E     
+E     clone-b: git commit -m exits 1, not 0: ['git', 'commit', '-m', 'Change a file in the second clone'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     clone-b: the listing before git push origin main does not end with local .githooks: ['git', 'config', '--show-scope', '--get-all', 'core.hooksPath'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b: exit 0
+E     --- stdout
+E     global	D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-29/git-hooks-e2e0/foreign-hooks
+E     
+E     --- stderr
+E     
+E     clone-b: git push origin main exits 1, not 0: ['git', 'push', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\clone-b: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-29/git-hooks-e2e0/remote.git'
+E     
+E     clone-b: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\recorders\clone-b\calls.log holds 0 pre-commit-stage calls of pre-commit, not one; its calls: []
+E     clone-b: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\recorders\clone-b\calls.log holds 0 pre-push-stage calls of pre-commit, not one; its calls: []
+E   assert ['clone-b: th...lls: []', ...] == []
+E     
+E     Left contains 7 more items, first extra item: "clone-b: the session-start dispatcher prints no line starting 'GIT HOOKS: set the local core.hooksPath to .githooks, ...29\\git-hooks-e2e0\\clone-b\\scripts\\setup_hooks.py is not a file. Run: python scripts/setup_hooks.py\n\n--- stderr\n"
+E     Use -v to get more diff
+___________________ test_git_never_chose_the_foreign_hooks ____________________
+test\e2e_installer\e2e_git_hooks.py:827: in test_git_never_chose_the_foreign_hooks
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\foreign-hooks\pre-commit.marker exists: git ran the foreign pre-commit hook in ['D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-29\\git-hooks-e2e0\\clone-b']
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-29\git-hooks-e2e0\foreign-hooks\pre-push.marker exists: git ran the foreign pre-push hook in ['D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-29\\git-hooks-e2e0\\clone-b']
+E   assert ["D:\\Users\\...\\\clone-b']"] == []
+E     
+E     Left contains 2 more items, first extra item: "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-29\\git-hooks-e2e0\\foreign-hooks\\pre-commit.marke...in ['D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-29\\\\git-hooks-e2e0\\\\clone-b']"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_git_hooks.py::test_clone_b_repaired_at_session_start_commits_and_pushes_through_the_tracked_hooks
+FAILED test\e2e_installer\e2e_git_hooks.py::test_git_never_chose_the_foreign_hooks
+================= 2 failed, 2 passed, 18 deselected in 34.54s =================
+exit=1

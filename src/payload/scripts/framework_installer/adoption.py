@@ -55,8 +55,10 @@ source (``framework_source``), the top level (``checked_project_git``), D2's bra
    through ``framework_update_check.record_source`` for a ``--source`` that is a directory (it prints
    ``SOURCE_RECORDED_LINE`` itself) and ``framework_settings.set_value`` otherwise, ``adopt`` printing that line; an
    unset ``update.mode`` written as ``ask`` and ``MODE_RECORDED_LINE`` printed; then the checksum file and the lock JSON
-   last through ``project.FileWriter``. A ``SettingsError`` or ``UpdateCheckError`` is raised again as an
-   ``InstallerError`` with its message and details, the error status; a failure after the first write is a
+   last through ``project.FileWriter``, and no setup step after them: issue #209 design C3 runs
+   ``commands.enable_tracked_hooks`` after ``install`` and ``apply`` alone, and ``adopt`` writes no ``.githooks/`` file
+   (AC-1), so the first ``apply`` from its lock runs it. A ``SettingsError`` or ``UpdateCheckError`` is raised again as
+   an ``InstallerError`` with its message and details, the error status; a failure after the first write is a
    ``WriteError`` whose details name ``config/framework.json`` and each lock file written.
 9. The class lines (D9): one per target path, sorted by path, the word (``managed``, ``merged``, ``seeded``,
    ``tolerant``, ``project`` or ``absent``), a TAB and the path; a based ``merged`` line adds a TAB and the base's tag

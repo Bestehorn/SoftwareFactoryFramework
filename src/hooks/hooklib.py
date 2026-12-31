@@ -2415,8 +2415,8 @@ class HookInterpreterError(Exception):
 
 
 class HookInterpreterNotFoundError(HookInterpreterError):
-    """Neither name of HOOK_INTERPRETERS resolves to an executable other than the Store alias; `details` maps each
-    name to what it resolved to (None when nothing)."""
+    """No name asked for (HOOK_INTERPRETERS unless `hook_interpreter` is given `names`) resolves to an executable other
+    than the Store alias; `details` maps each name asked for to what it resolved to (None when nothing)."""
 
 
 def is_store_alias(path: str) -> bool:
@@ -2434,20 +2434,25 @@ def _describe_resolution(path: Optional[str]) -> str:
     return f"{path} (the Microsoft Store alias)" if is_store_alias(path=path) else path
 
 
-def hook_interpreter(which: Callable[[str], Optional[str]] = shutil.which) -> HookInterpreter:
-    """The first name of HOOK_INTERPRETERS that resolves (`<name>.exe` on Windows) to a path that is not the Store
-    alias. Looks names up only and never starts a process, so it is cheap at every hook start. Raises
-    HookInterpreterNotFoundError naming both names and what each resolved to."""
+def hook_interpreter(
+    which: Callable[[str], Optional[str]] = shutil.which, names: Tuple[str, ...] = HOOK_INTERPRETERS
+) -> HookInterpreter:
+    """The first of `names` (default HOOK_INTERPRETERS), tried first to last, that resolves (`<name>.exe` on Windows)
+    to a path that is not the Store alias; a name not given is never looked up. The git-hook gate passes its one
+    interpreter (issue #209, design C4). Looks names up only and never starts a process, so it is cheap at every hook
+    start. Raises HookInterpreterNotFoundError naming each name given and what it resolved to, with `details` keyed
+    by those names."""
     resolved: Dict[str, Optional[str]] = {}
-    for name in HOOK_INTERPRETERS:
+    for name in names:
         path = which(_interpreter_lookup_name(name=name))
         resolved[name] = path
         if path is not None and not is_store_alias(path=path):
             return HookInterpreter(name=name, path=path)
     found = ", ".join(f"`{name}` -> {_describe_resolution(path=path)}" for name, path in resolved.items())
+    wanted = " or ".join(f"`{name}`" for name in names)
     raise HookInterpreterNotFoundError(
         message=(
-            f"no hook interpreter on this PATH ({found}): install Python 3.9 or later so that `python` or `python3` "
+            f"no hook interpreter on this PATH ({found}): install Python 3.9 or later so that {wanted} "
             "resolves to a real executable ahead of any Microsoft Store alias"
         ),
         details=resolved,

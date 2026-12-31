@@ -1,0 +1,749 @@
+# tasks: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py test/test_framework_root_agreement.py src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_bypass_spellings.py src/payload/test/test_framework_installer_commands.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [252 items]
+
+FFFFF..........F........FFF..............F........F....F..FFFFFFFFFFFF.F [ 28%]
+FFFF.FFFFFF.FF.F............................................FFFFFFF.FFFF [ 57%]
+........................................................................ [ 85%]
+................................FFFF                                     [100%]
+================================== FAILURES ===================================
+___________________ test_both_templates_are_byte_identical ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:587: in test_both_templates_are_byte_identical
+    assert pre_commit == pre_push, (
+E   AssertionError: pre-commit (5338 bytes) and pre-push (7953 bytes) differ from byte 36 on
+E   assert b'#!/usr/bin/...MIT_CONFIG"\n' == b'#!/usr/bin/...n."\nexit 0\n'
+E     
+E     At index 36 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33mc[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33mp[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_each_template_parses_as_python_3_9[pre-commit] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:596: in test_each_template_parses_as_python_3_9
+    tree = parsed(path=template(name=name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:268: in parsed
+    raise AssertionError(
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\templates\githooks\pre-commit does not parse as Python (3, 9): line 42: unmatched ')': '    /*|[A-Za-z]:*) ;;                                  # already absolute'
+______________ test_each_template_parses_as_python_3_9[pre-push] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:596: in test_each_template_parses_as_python_3_9
+    tree = parsed(path=template(name=name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:268: in parsed
+    raise AssertionError(
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\templates\githooks\pre-push does not parse as Python (3, 9): line 49: unmatched ')': '    /*|[A-Za-z]:*) ;;                                  # already absolute'
+______ test_each_template_imports_only_the_standard_library[pre-commit] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:608: in test_each_template_imports_only_the_standard_library
+    imported = imported_top_names(tree=parsed(path=template(name=name)))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:268: in parsed
+    raise AssertionError(
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\templates\githooks\pre-commit does not parse as Python (3, 9): line 42: unmatched ')': '    /*|[A-Za-z]:*) ;;                                  # already absolute'
+_______ test_each_template_imports_only_the_standard_library[pre-push] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:608: in test_each_template_imports_only_the_standard_library
+    imported = imported_top_names(tree=parsed(path=template(name=name)))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:268: in parsed
+    raise AssertionError(
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\templates\githooks\pre-push does not parse as Python (3, 9): line 49: unmatched ')': '    /*|[A-Za-z]:*) ;;                                  # already absolute'
+______ test_a_copy_under_another_name_exits_1_naming_itself[pre-commit] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:626: in test_a_copy_under_another_name_exits_1_naming_itself
+    assert committed.returncode != EXIT_OK, (
+E   AssertionError: a copy of pre-commit named commit-msg let the commit through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name0/renamed-hook', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main b140c16] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name0/project|pre-commit
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name0/project/.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_co...cal/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name0/project/.pre-commit-config.yaml\nEND|\n').returncode
+_______ test_a_copy_under_another_name_exits_1_naming_itself[pre-push] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:626: in test_a_copy_under_another_name_exits_1_naming_itself
+    assert committed.returncode != EXIT_OK, (
+E   AssertionError: a copy of pre-push named commit-msg let the commit through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name1/renamed-hook', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 584f550] judged by the git hooks
+E     
+E     --- stderr
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name1/project|pre-commit
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_copy_under_another_name1/project/.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite — no outage declared, skipping local tests.
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_a_co...project/.pre-commit-config.yaml\nEND|\npre-push: CI owns the test suite — no outage declared, skipping local tests.\n').returncode
+_________ test_the_first_line_starts_the_hook_interpreter[pre-commit] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:643: in test_the_first_line_starts_the_hook_interpreter
+    interpreter = hook_interpreter()
+                  ^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:246: in hook_interpreter
+    gate = load_gate()
+           ^^^^^^^^^^^
+test\test_git_hooks.py:219: in load_gate
+    assert GATE_PATH.is_file(), (
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py does not exist: the session-start gate that defines GIT_HOOK_INTERPRETER is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+__________ test_the_first_line_starts_the_hook_interpreter[pre-push] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:643: in test_the_first_line_starts_the_hook_interpreter
+    interpreter = hook_interpreter()
+                  ^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:246: in hook_interpreter
+    gate = load_gate()
+           ^^^^^^^^^^^
+test\test_git_hooks.py:219: in load_gate
+    assert GATE_PATH.is_file(), (
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py does not exist: the session-start gate that defines GIT_HOOK_INTERPRETER is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_______ test_pre_push_reads_a_standard_input_larger_than_a_pipe_buffer ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:701: in test_pre_push_reads_a_standard_input_larger_than_a_pipe_buffer
+    assert not run.write_errors, f"writing {len(data)} bytes to the hook's standard input failed: {run.described()}"
+E   AssertionError: writing 4194320 bytes to the hook's standard input failed: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_push_reads_a_standard0\\githooks-copy\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_push_reads_a_standard0/remote.git']: exit 1, write errors ["write: BrokenPipeError(32, 'Broken pipe')"]
+E       File "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_push_reads_a_standard0\githooks-copy\pre-push", line 49
+E         /*|[A-Za-z]:*) ;;                                  # already absolute
+E                      ^
+E     SyntaxError: unmatched ')'
+E     
+E   assert not ("write: BrokenPipeError(32, 'Broken pipe')",)
+E    +  where ("write: BrokenPipeError(32, 'Broken pipe')",) = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...]:*) ;;                                  # already absolute\r\n                 ^\r\nSyntaxError: unmatched \')\'\r\n').write_errors
+__________ test_pre_push_refuses_a_record_naming_a_missing_directory __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1193: in test_pre_push_refuses_a_record_naming_a_missing_directory
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw1\test_pre_push_refuses_a_record0\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw1\\test_pre_push_refuses_a_record0\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/githooks-copy', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/target/.git/framework-root.json names no usable framework root (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/missing is not a directory)
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/remote.git'
+E     
+E   assert False
+E    +  where False = names_path(text=('' + "ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/target/.git/framework-root.json name...'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/remote.git'\n"), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw1\\test_pre_push_refuses_a_record0\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_...D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/remote.git'\n").stdout
+E    +    and   "ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/target/.git/framework-root.json name...'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/remote.git'\n" = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_...D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_pre_push_refuses_a_record0/remote.git'\n").stderr
+_____ test_venv_python_without_pre_commit_warns_and_skips_the_type_check ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:850: in test_venv_python_without_pre_commit_warns_and_skips_the_type_check
+    assert REMEDY_LINE in lines, f"no output line is {REMEDY_LINE!r}: {shown}"
+E   AssertionError: no output line is "Run: pip install -e '.[dev]'": ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_venv_python_without_pre_c0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_venv_python_without_pre_c0/githooks-copy', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_venv_python_without_pre_c0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: CI owns the test suite — no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     pre-push: WARNING — pre-commit not found in the venv; skipping the type check.
+E               Run: pip install -e '.[dev]' && bash scripts/setup-hooks.sh
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_venv_python_without_pre_c0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert "Run: pip install -e '.[dev]'" in ['pre-push: CI owns the test suite — no outage declared, skipping local tests.', 'pre-push: WARNING — pre-commit not f...p/pytest-of-bestem/pytest-19/popen-gw0/test_venv_python_without_pre_c0/remote.git', '* [new branch]      HEAD -> main']
+_________ test_pre_commit_agrees_with_the_launcher_and_both_resolvers _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1342: in test_pre_commit_agrees_with_the_launcher_and_both_resolvers
+    @given(draw=RECORD_DRAWS)
+                   ^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_framework_root_agreement.py:1356: in test_pre_commit_agrees_with_the_launcher_and_both_resolvers
+    assert_agreement(answers=answers, record=record, draw=draw, layout=agreement_layout)
+test\test_framework_root_agreement.py:1318: in assert_agreement
+    assert len(set(answers.values())) == 1, f"the readers disagree on the record {record!r}: {answers}"
+E   AssertionError: the readers disagree on the record b'{"root":"D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing"}': {'hooklib.framework_root': 'not usable', 'framework_settings.framework_roots': 'not usable', 'hooks.LAUNCHER': 'not usable', 'pre-commit': "unexpected: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1\n--- stdout\n\n--- stderr\nERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/target/.git/framework-root.json names no usable framework root (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing is not a directory)\n"}
+E   assert 2 == 1
+E    +  where 2 = len({'not usable', "unexpected: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agr...oot (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing is not a directory)\n"})
+E    +    where {'not usable', "unexpected: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agr...oot (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing is not a directory)\n"} = set(dict_values(['not usable', 'not usable', 'not usable', "unexpected: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/...ot (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing is not a directory)\n"]))
+E    +      where dict_values(['not usable', 'not usable', 'not usable', "unexpected: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/...ot (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing is not a directory)\n"]) = <built-in method values of dict object at 0x0000019F7A2E1900>()
+E    +        where <built-in method values of dict object at 0x0000019F7A2E1900> = {'hooklib.framework_root': 'not usable', 'framework_settings.framework_roots': 'not usable', 'hooks.LAUNCHER': 'not us...oot (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/missing is not a directory)\n"}.values
+E   Failing explicit example: test_pre_commit_agrees_with_the_launcher_and_both_resolvers(
+E       agreement_layout=Layout(project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/target'),
+E        work_tree=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/target'),
+E        root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/root'),
+E        record=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/target/.git/framework-root.json'),
+E        hooks=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/githooks-copy'),
+E        git=GitSetting(no_hooks=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/no-hooks'),
+E         system_config=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/system.gitconfig'),
+E         global_config=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/agreement0/global.gitconfig'),
+E         ceiling=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1'))),
+E       draw=RecordDraw(kind='a missing directory',
+E        around=('', '', '', '', '', ''),
+E        member_noise='',
+E        member_at=0,
+E        value_noise='',
+E        value_at=0),
+E   )
+_____________________ test_the_gate_runs_at_session_start _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:548: in test_the_gate_runs_at_session_start
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_setup_child_is_bounded_below_the_session_start_registration_timeout _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:559: in test_the_setup_child_is_bounded_below_the_session_start_registration_timeout
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+___________ test_the_gate_repairs_and_names_what_it_replaced[unset] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:594: in test_the_gate_repairs_and_names_what_it_replaced
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_______ test_the_gate_repairs_and_names_what_it_replaced[global-value] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:594: in test_the_gate_repairs_and_names_what_it_replaced
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_______ test_the_gate_repairs_and_names_what_it_replaced[system-value] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:594: in test_the_gate_repairs_and_names_what_it_replaced
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+________ test_the_gate_reports_a_write_git_refuses_and_changes_nothing ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:615: in test_the_gate_reports_a_write_git_refuses_and_changes_nothing
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_______ test_the_gate_reports_a_worktree_value_that_outranks_the_write ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:641: in test_the_gate_reports_a_worktree_value_that_outranks_the_write
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_________ test_the_gate_is_silent_where_the_value_resolves[relative] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:693: in test_the_gate_is_silent_where_the_value_resolves
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_______ test_the_gate_is_silent_where_the_value_resolves[dot-relative] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:693: in test_the_gate_is_silent_where_the_value_resolves
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+______ test_the_gate_is_silent_where_the_value_resolves[trailing-slash] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:693: in test_the_gate_is_silent_where_the_value_resolves
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_gate_is_silent_where_the_value_resolves[absolute-as-git-prints-it] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:693: in test_the_gate_is_silent_where_the_value_resolves
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+______ test_the_gate_is_silent_where_the_value_resolves[absolute-native] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:693: in test_the_gate_is_silent_where_the_value_resolves
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_gate_is_silent_where_the_value_resolves[absolute-in-another-letter-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:693: in test_the_gate_is_silent_where_the_value_resolves
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+________________ test_the_gate_is_silent_in_a_linked_worktree _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:711: in test_the_gate_is_silent_in_a_linked_worktree
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+______________ test_the_gate_looks_up_the_hook_interpreter_name _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:734: in test_the_gate_looks_up_the_hook_interpreter_name
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-where-the-value-resolves] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:769: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-after-a-repair] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:769: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-where-the-value-resolves] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:769: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-after-a-repair] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:769: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+__________________ test_the_gate_reports_a_missing_githooks ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:790: in test_the_gate_reports_a_missing_githooks
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_____________ test_the_gate_leaves_a_no_commit_install_untouched ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:815: in test_the_gate_leaves_a_no_commit_install_untouched
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+__________________ test_the_gate_does_not_judge_outside_git ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:835: in test_the_gate_does_not_judge_outside_git
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_________ test_the_gate_does_not_judge_a_subdirectory_of_a_work_tree __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:856: in test_the_gate_does_not_judge_a_subdirectory_of_a_work_tree
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+______________ test_the_selftest_passes_with_the_gate_installed _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:886: in test_the_selftest_passes_with_the_gate_installed
+    gate = load_gate(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_gate_git_hooks.py:474: in load_gate
+    assert GATE_PATH.is_file(), MISSING_GATE
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\hooks\gate_git_hooks.py is not a file: the session-start gate gate_git_hooks.py is not written yet (issue #209, design C4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/hooks/gate_git_hooks.py').is_file
+_____ test_the_git_hooks_gate_runs_after_the_work_contract_is_reinjected ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:575: in test_the_git_hooks_gate_runs_after_the_work_contract_is_reinjected
+    _present_in_order(
+src\hooks\tests\test_dispatcher.py:229: in _present_in_order
+    assert not missing, f"{event}: framework gates missing from discovery: {missing}; discovered {names}"
+E   AssertionError: session-start: framework gates missing from discovery: ['git-hooks-path']; discovered ['session-register', 'scoped-temp-init', 'continuous-work-reinject']
+E   assert not ['git-hooks-path']
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-names-missing-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv3\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv3\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/target/.git/framework-root.json names no usable framework root (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/missing is not a directory)
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/target/.git/framework-root.json name.../AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/missing is not a directory)\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv3\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/missing is not a directory)\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/target/.git/framework-root.json name.../AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/missing is not a directory)\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv3/missing is not a directory)\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[relative-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv4\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv4\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv4\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv4/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[other-platform-absolute-form] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv5\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv5\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv5\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv5/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[escaped-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv6\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv6\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv6\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv6/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[extra-member] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv7\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv7\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv7\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv7/target/.git/framework-root.json names no usable framework root\n').stderr
+__ test_pre_commit_takes_the_venv_and_the_config_the_record_names[not-json] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv8\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv8\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv8\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv8/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[byte-order-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv9\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv9\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv9\\ta...pData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_.../pytest-19/popen-gw0/test_pre_commit_takes_the_venv9/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-is-a-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv11\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv11\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     tr: read error: Is a directory
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'tr: read error: Is a directory\nERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv11\\t...Data/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'tr: read error: Is a directory\nERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv11/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-space] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv12\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv12\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv12\\t...Data/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv12/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-period] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv13\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv13\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv13\\t...Data/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv13/target/.git/framework-root.json names no usable framework root\n').stderr
+_ test_pre_commit_takes_the_venv_and_the_config_the_record_names[inner-part-ends-in-period] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_root_agreement.py:1118: in test_pre_commit_takes_the_venv_and_the_config_the_record_names
+    assert_hook_refused(completed=completed, layout=layout)
+test\test_framework_root_agreement.py:847: in assert_hook_refused
+    assert names_path(text=completed.stdout + completed.stderr, forms=forms), (
+E   AssertionError: the refusal does not name the record D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-19\popen-gw0\test_pre_commit_takes_the_venv14\target\.git\framework-root.json in any of the forms ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv14\\target\\.git\\framework-root.json', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json'); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/githooks-copy', 'commit', '--allow-empty', '-m', 'judged by the pre-commit hook']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json names no usable framework root
+E     
+E   assert False
+E    +  where False = names_path(text=('' + 'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json names no usable framework root\n'), forms=('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-19\\popen-gw0\\test_pre_commit_takes_the_venv14\\t...Data/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json'))
+E    +    where '' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json names no usable framework root\n').stdout
+E    +    and   'ERROR: /tmp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json names no usable framework root\n' = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_pre_...pytest-19/popen-gw0/test_pre_commit_takes_the_venv14/target/.git/framework-root.json names no usable framework root\n').stderr
+___________________ test_install_enables_the_tracked_hooks ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2677: in test_install_enables_the_tracked_hooks
+    assert failures == {ENABLED: [], CONFIG_LOCKED: []}, f"install does not run the setup step (AC-1.1): {failures}"
+E   AssertionError: install does not run the setup step (AC-1.1): {'enabled': ["the listing is [('global', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_install_enables_the_track0/foreign-hooks')], not [('global', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test_install_enables_the_track0/foreign-hooks'), ('local', '.githooks')]: no setup step ran", 'exit 0\n--- stdout\n\n--- reasons\n'], 'config-locked': ['exit 0, not 1', "the reasons do not name the written paths ['.claude/FRAMEWORK_COMMIT', '.claude/hooks/hooks.py', '.claude/hooks/lib/util.py', '.claude/rules/dropped.md', '.claude/rules/house rules.md', '.githooks/pre-commit', '.kiro/FRAMEWORK_COMMIT', '.kiro/agents/agent.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/github_tool.py', 'scripts/tool.py']", 'exit 0\n--- stdout\n\n--- reasons\n']}
+E   assert {'enabled': [...- reasons\n']} == {'enabled': [...g-locked': []}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33menabled[39;49;00m[33m'[39;49;00m: [[33m"[39;49;00m[33mthe listing is [([39;49;00m[33m'[39;49;00m[33mglobal[39;49;00m[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw1/test...nables_the_track0/foreign-hooks[39;49;00m[33m'[39;49;00m[33m), ([39;49;00m[33m'[39;49;00m[33mlocal[39;49;00m[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00m[33m.githooks[39;49;00m[33m'[39;49;00m[33m)]: no setup step ran[39;49;00m[33m"[39;49;00m, [3...
+E     
+E     ...Full output truncated, use '-vv' to show
+____________________ test_apply_enables_the_tracked_hooks _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2728: in test_apply_enables_the_tracked_hooks
+    assert failures == {ENABLED: [], CONFIG_LOCKED: []}, f"apply does not run the setup step (AC-1.2): {failures}"
+E   AssertionError: apply does not run the setup step (AC-1.2): {'enabled': ["the listing is [('global', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_apply_enables_the_tracked0/foreign-hooks')], not [('global', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-19/popen-gw0/test_apply_enables_the_tracked0/foreign-hooks'), ('local', '.githooks')]: no setup step ran", 'exit 0\n--- stdout\n\n--- reasons\n'], 'config-locked': ['exit 0, not 1', "the reasons do not name the written paths ['.claude/hooks/hooks.py', '.claude/rules/added.md', '.kiro/agents/added.json', '.kiro/docs/guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'scripts/tool.py']", 'exit 0\n--- stdout\n\n--- reasons\n']}
+E   assert {'enabled': [...- reasons\n']} == {'enabled': [...g-locked': []}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mconfig-locked[39;49;00m[33m'[39;49;00m: [[33m'[39;49;00m[33mexit 0, not 1[39;49;00m[33m'[39;49;00m, [33m"[39;49;00m[33mthe reasons do not name the written paths [[39;49;00m[33m'[39;49;00m[33m.claude/hooks/hooks.py[39;49;00m[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00m[33m.claude/rul...nfig/framework-lock.json[39;49;00m[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00m[33mconfig/framework-lock.sha256[39;49;00m[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00m[33mscripts/tool.py[39;49;00m[33m'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________________ test_update_replaces_the_bash_hooks _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2795: in test_update_replaces_the_bash_hooks
+    assert unset.returncode == fx.GIT_SUCCESS, (
+E   AssertionError: install set no local core.hooksPath to unset (AC-1.1): ['git', 'config', '--local', '--unset', 'core.hooksPath']: exit 5
+E     --- stdout
+E     
+E     --- stderr
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['git', 'config', '--local', '--unset', 'core.hooksPath'], returncode=5, stdout='', stderr='').returncode
+E    +  and   0 = fx.GIT_SUCCESS
+_________________ test_plan_and_plan_only_write_no_git_config _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2876: in test_plan_and_plan_only_write_no_git_config
+    assert control.changed and control.writes, (
+E   AssertionError: install in the twin project wrote no git config, so this oracle is not shown to see a write (AC-1.1): <common>/config changed False, writes []
+E   assert (False)
+E    +  where False = ConfigRun(outcome=Outcome(status=0, output='', log=''), changed=False, writes=()).changed
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_both_templates_are_byte_identical - Asser...
+FAILED test/test_git_hooks.py::test_each_template_parses_as_python_3_9[pre-commit]
+FAILED test/test_git_hooks.py::test_each_template_parses_as_python_3_9[pre-push]
+FAILED test/test_git_hooks.py::test_each_template_imports_only_the_standard_library[pre-commit]
+FAILED test/test_git_hooks.py::test_each_template_imports_only_the_standard_library[pre-push]
+FAILED test/test_git_hooks.py::test_a_copy_under_another_name_exits_1_naming_itself[pre-commit]
+FAILED test/test_git_hooks.py::test_a_copy_under_another_name_exits_1_naming_itself[pre-push]
+FAILED test/test_git_hooks.py::test_the_first_line_starts_the_hook_interpreter[pre-commit]
+FAILED test/test_git_hooks.py::test_the_first_line_starts_the_hook_interpreter[pre-push]
+FAILED test/test_git_hooks.py::test_pre_push_reads_a_standard_input_larger_than_a_pipe_buffer
+FAILED test/test_framework_root_agreement.py::test_pre_push_refuses_a_record_naming_a_missing_directory
+FAILED test/test_git_hooks.py::test_venv_python_without_pre_commit_warns_and_skips_the_type_check
+FAILED test/test_framework_root_agreement.py::test_pre_commit_agrees_with_the_launcher_and_both_resolvers
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_runs_at_session_start
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_setup_child_is_bounded_below_the_session_start_registration_timeout
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_repairs_and_names_what_it_replaced[unset]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_repairs_and_names_what_it_replaced[global-value]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_repairs_and_names_what_it_replaced[system-value]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_reports_a_write_git_refuses_and_changes_nothing
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_reports_a_worktree_value_that_outranks_the_write
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[relative]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[dot-relative]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[trailing-slash]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[absolute-as-git-prints-it]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[absolute-native]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_where_the_value_resolves[absolute-in-another-letter-case]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_is_silent_in_a_linked_worktree
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_looks_up_the_hook_interpreter_name
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-where-the-value-resolves]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-after-a-repair]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-where-the-value-resolves]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-after-a-repair]
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_reports_a_missing_githooks
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_leaves_a_no_commit_install_untouched
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_does_not_judge_outside_git
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_gate_does_not_judge_a_subdirectory_of_a_work_tree
+FAILED src/hooks/tests/test_gate_git_hooks.py::test_the_selftest_passes_with_the_gate_installed
+FAILED src/hooks/tests/test_dispatcher.py::test_the_git_hooks_gate_runs_after_the_work_contract_is_reinjected
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-names-missing-directory]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[relative-value]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[other-platform-absolute-form]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[escaped-value]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[extra-member]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[not-json]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[byte-order-mark]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[record-is-a-directory]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-space]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[last-part-ends-in-period]
+FAILED test/test_framework_root_agreement.py::test_pre_commit_takes_the_venv_and_the_config_the_record_names[inner-part-ends-in-period]
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_enables_the_tracked_hooks
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_enables_the_tracked_hooks
+FAILED src/payload/test/test_framework_installer_commands.py::test_update_replaces_the_bash_hooks
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_and_plan_only_write_no_git_config
+================= 53 failed, 199 passed in 213.46s (0:03:33) ==================
+exit=1

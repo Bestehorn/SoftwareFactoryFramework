@@ -204,3 +204,12 @@
 **Evidence:** evidence/verify/mutant-wave-4-m12-full.txt, mutant-wave-4-m13-full.txt, mutant-wave-3-m19-full.txt; docs/findings-ledger.md row "installer adopt undo".
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_framework_installer_adoption.py, test_framework_installer_lock.py, test_framework_installer_release.py, templates/docs/framework-adoption.md, design.md, docs/findings-ledger.md, decisions/decision-log.md
+
+## DL-026 — 2026-12-31T14:21:54Z — code-merge-reviewer — phase:VERIFY
+
+**Decision:** merge origin/main 32b910c (issue 209) keeping both sides: the `framework_install.py` usage keeps #209's install setup-step clause and #169's `adopt` block, which now says `adopt` runs no setup step; the commands test docstring and its appended row sections keep both; the auto-merged `own` keeps #169's `bases` drop with #209's single `FileWriter` write; `e2e_adopt.py`'s project rows gain `e2e_installer`'s git hooks row; the ledger keeps all 7 + 12 new rows once.
+**Driver:** after the merge, e2e_adopt `test_apply_after_adopt_writes_a_lock_without_bases` failed: `apply` from the adopted lock exits 1 with `.githooks is not a directory` (#209 UB-8), which proves #209's setup step runs on #169's adopted-lock `apply`; #209 design C3, AC-1.1 and AC-1.2 name `install` and `apply` alone, and #209 DL-023 kept `own` out of it.
+**Alternatives considered:** `adopt` runs the setup step (a verb outside C3, and `adopt` writes no `.githooks/` file, per AC-1, so the first `apply` from its lock runs it); skip the setup step without `.githooks/` (breaks UB-8, rejected in #209 DL-019 and DL-024).
+**Evidence:** evidence/merge-32b910c.txt (pre-fix e2e 1 failed, 32 passed; final 941 passed and 33 passed); commands.py `write_all`, `apply_changes`, `OwnCommand.run`; adoption.py `AdoptCommand.write_adoption`; e2e_adopt.py `GITHOOKS_ROWS`; issue-209 decisions/decision-log.md DL-019, DL-023, DL-024.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/framework_install.py, src/payload/scripts/framework_installer/adoption.py, src/payload/test/test_framework_installer_commands.py, test/e2e_installer/e2e_adopt.py, evidence/merge-32b910c.txt, decisions/decision-log.md

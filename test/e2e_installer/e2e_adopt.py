@@ -13,15 +13,16 @@ credential, no human step.
   before the engine: this checkout's tracked files of ``clients/``, ``src/``, ``templates/`` and ``prompts/`` without
   any file of the engine rows (the entry script and the engine package, its ``layout.json`` among them), with the two
   adopted files ``installer-adopt/changed.md`` and ``installer-adopt/edited.md`` of the release's templates directory
-  (``OLDER_ADDITIONS``). ``TARGET_TAG`` is this checkout's files with the fixture's own ``layout.json``: the engine rows
-  and the sibling-script rows of ``e2e_installer.FIXTURE_ROWS``, and one exact row per adopted file to
+  (``OLDER_ADDITIONS``). ``TARGET_TAG`` is this checkout's files with the fixture's own ``layout.json``: the engine
+  rows, the sibling-script rows and the git hooks row of ``e2e_installer.FIXTURE_ROWS`` (the setup step that ``apply``
+  runs needs ``.githooks/``, issue #209 design C3, UB-8), and one exact row per adopted file to
   ``docs/installer-adopt/<name>``, no row giving a class; it changes both adopted files (``TARGET_CHANGES``). Every
   such path is joined from an existing directory and a name, so ``test/test_layout.py`` finds no literal path that does
   not exist.
 * The project. ``e2e_installer.build_project``'s Claude-only repository, then, by hand on ``main``, what the older
-  release installs through the target's rows but the engine rows (the sibling scripts and both adopted files), the
-  edited file with one local edit, and the marker ``.claude/FRAMEWORK_COMMIT`` naming the older release's commit and
-  tag. It holds none of the engine rows' files, as no release before the engine ships them.
+  release installs through the target's rows but the engine rows (the sibling scripts, the git hooks and both adopted
+  files), the edited file with one local edit, and the marker ``.claude/FRAMEWORK_COMMIT`` naming the older release's
+  commit and tag. It holds none of the engine rows' files, as no release before the engine ships them.
 
 The steps (``AdoptSequence``):
 
@@ -35,8 +36,9 @@ The steps (``AdoptSequence``):
 
 The oracles are this module's literals and its own reading of the fixture layout (``FixtureRow.target_of``), never
 engine code: ``adopt`` prints ``SETTINGS_LINES`` and then one line per target path, sorted (D9): ``absent`` for each
-engine file, ``managed`` for each sibling script, ``ADOPTED_LINES`` for the adopted files, the changed file ``merged``
-with the older tag as its base (AC-2); it changes exactly ``ADOPT_CHANGED`` and the new directories that hold them
+engine file, ``managed`` for each sibling script and git hook, ``ADOPTED_LINES`` for the adopted files, the changed
+file ``merged`` with the older tag as its base (AC-2); it changes exactly ``ADOPT_CHANGED`` and the new directories
+that hold them
 (``with_new_parents``: a snapshot records each directory); its lock records the files the project
 holds (``ADOPTED_CLASSES``, ``ADOPTED_BASES``, the checksum line of the based file at the digest of the file at
 adoption, D4); ``plan`` prints ``replace`` for the changed file and ``add`` for each engine file and nothing for the
@@ -175,12 +177,16 @@ ENGINE_SOURCES: FrozenSet[str] = frozenset({e2e.ENTRY_SOURCE, e2e.ENGINE_SOURCE}
 SIBLING_SOURCES: FrozenSet[str] = frozenset(f"{e2e.SCRIPTS_SOURCE}{name}" for name in e2e.SIBLING_SCRIPTS)
 ENGINE_ROWS: Tuple[Any, ...] = tuple(row for row in e2e.FIXTURE_ROWS if row.source in ENGINE_SOURCES)
 SIBLING_ROWS: Tuple[Any, ...] = tuple(row for row in e2e.FIXTURE_ROWS if row.source in SIBLING_SOURCES)
+#: The git hooks row of `e2e_installer.FIXTURE_ROWS`, whose `.githooks/` the setup step `apply` runs needs (issue #209
+#: design C3, UB-8), as every shipped release carries it (#209 DL-024); the project holds it at the older release's
+#: content, which the target does not change.
+GITHOOKS_ROWS: Tuple[Any, ...] = tuple(row for row in e2e.FIXTURE_ROWS if row.source == e2e.GITHOOKS_SOURCE)
 ADOPTED_ROWS: Tuple[Any, ...] = (
     e2e.FixtureRow(source=CHANGED_SOURCE, target=CHANGED_TARGET, tree=fx.TREE_SHARED),
     e2e.FixtureRow(source=EDITED_SOURCE, target=EDITED_TARGET, tree=fx.TREE_SHARED),
 )
 #: The rows whose files the project holds before `adopt`: every row but the engine rows.
-PROJECT_ROWS: Tuple[Any, ...] = (*SIBLING_ROWS, *ADOPTED_ROWS)
+PROJECT_ROWS: Tuple[Any, ...] = (*SIBLING_ROWS, *GITHOOKS_ROWS, *ADOPTED_ROWS)
 LAYOUT_ROWS: Tuple[Any, ...] = (*ENGINE_ROWS, *PROJECT_ROWS)
 LAYOUT_BYTES: bytes = fx.layout_bytes(
     layout={
@@ -614,12 +620,12 @@ def test_adopt_records_the_lock_and_changes_no_file(world: LazyWorld) -> None:
     """AC-1 and AC-2 (design D1, D4, D7, D9): in the project made from the older release's files, with one local edit,
     the older release's marker and no engine rows' file, `adopt --release <target>` on `framework-update-<YYYYMMDD>`
     exits 0 and prints the settings lines, then one line per target path, sorted: `absent` for each engine file,
-    `managed` for each sibling script, `merged`, the changed file and the older tag, and `project` and the edited file.
-    It changes no path but the two lock files, `config/framework.json` and the `config` directory that holds them when
-    the project had none; its lock records the target, each held path
-    at its source path and class, the changed file's base `{"release": <older>}` and the edited file's reason, the
-    changed file's checksum line at the digest of the file at adoption and the others at the target's; and the
-    settings record `update.mode` `ask` and `update.source_url` the source."""
+    `managed` for each sibling script and git hook, `merged`, the changed file and the older tag, and `project` and the
+    edited file. It changes no path but the two lock files, `config/framework.json` and the `config` directory that
+    holds them when the project had none; its lock records the target, each held path at its source path and class,
+    the changed file's base `{"release": <older>}` and the edited file's reason, the changed file's checksum line at
+    the digest of the file at adoption and the others at the target's; and the settings record `update.mode` `ask`
+    and `update.source_url` the source."""
     e2e.assert_engine_present()
     built = world.result()
     run = built.run
@@ -637,7 +643,8 @@ def test_adopt_records_the_lock_and_changes_no_file(world: LazyWorld) -> None:
 
 def plan_lines(*, framework: Any) -> List[str]:
     """`plan`'s output after `adopt` (D5, D6): `replace` for the changed file, unchanged since adoption, then `add`
-    for each engine file, sorted; nothing for the edited `project` file or the unchanged sibling scripts."""
+    for each engine file, sorted; nothing for the edited `project` file, the unchanged sibling scripts or the unchanged
+    git hooks."""
     added = sorted(engine_files(framework=framework))
     return [
         f"{e2e.REPLACE}{OUTPUT_SEPARATOR}{CHANGED_TARGET}",
@@ -649,7 +656,7 @@ def test_plan_after_adopt_runs_from_the_lock(world: LazyWorld) -> None:
     """AC-5 (design D5, D13): with the adopted lock merged and no further adoption step, `plan --release <target>` with
     this checkout's entry script in the clean `framework-update-<target>` worktree exits 0 and prints exactly
     `replace` for the changed file and `add` for each engine file; it names neither the edited file nor a sibling
-    script."""
+    script nor a git hook."""
     e2e.assert_engine_present()
     built = world.result()
     lines = plan_lines(framework=built.framework)

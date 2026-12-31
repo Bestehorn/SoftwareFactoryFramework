@@ -1,5 +1,5 @@
 """The launcher, both framework-root resolvers and the git hooks agree on every layout and every root record (issue
-#182, AC-1.1, AC-2.4, AC-3.2, AC-3.3, AC-4.3, UB-5; design D1, D3, D4, D6, D10).
+#182, AC-1.1, AC-2.4, AC-3.2, AC-3.3, AC-4.3, UB-5; design D1, D3, D4, D6, D10; issue #209, UB-3, UB-5, design C1).
 
 One file, ``framework-root.json`` in a clone's git common directory, names the framework root (design D1). Four readers
 interpret it, each with its own copy of the grammar: ``hooks.LAUNCHER``, before any library loads (D6); the hook
@@ -9,10 +9,12 @@ runtime's ``hooklib.framework_root`` (D4); the scripts' ``framework_settings.fra
 The layout table (``LAYOUT_ROWS``) builds, under ``tmp_path``, a framework root ``root`` and the directory every reader
 is given: a directory with no ``.git``, a main checkout without and with a record, a linked worktree whose record is in
 the main checkout's common directory, a subdirectory of a configured checkout, and a main checkout whose record is not
-usable in each way D1 names. The root holds a stub dispatcher that prints its own path, stub venv executables at the
-paths the git hooks test, which print the directory they live in and their arguments, ``scripts/run_tests.py`` and a
-``.pre-commit-config.yaml``; every directory a reader is given holds a stub dispatcher too, and a checkout without a
-record holds the stub venv, so each reader's choice is visible. Each reader is judged on its own:
+usable in each way D1 names. The root holds a stub dispatcher that prints its own path, the recording ``pre-commit`` and
+``python`` that ``git_hook_stubs.copy_tools`` copies into its venv at the paths the git hooks test (copies of a launcher
+pip generated, so the hooks start them with no shell, as design C1 starts its tools; each prints the directory that
+holds the venv, its program name and its arguments), ``scripts/run_tests.py`` and a ``.pre-commit-config.yaml``; every
+directory a reader is given holds a stub dispatcher too, and a checkout without a record holds the recording tools in
+its own venv, so each reader's choice is visible. Each reader is judged on its own:
 
 * ``hooklib.framework_root`` returns the usable root, else the directory it is given (a record that is not usable
   reads as no record, AC-3.3);
@@ -23,11 +25,12 @@ record holds the stub venv, so each reader's choice is visible. Each reader is j
   error with no dispatcher started (AC-1.1, AC-3.3);
 * ``pre-commit`` (a copy of ``templates/githooks/`` run by ``git commit --allow-empty``) runs the stub ``pre-commit``
   of the root's venv with ``--config <work tree>/.pre-commit-config.yaml`` when the work tree holds that file, else
-  ``--config <root>/.pre-commit-config.yaml``, or refuses naming the record with no stub run (AC-2.4, AC-3.2).
+  ``--config <root>/.pre-commit-config.yaml``, or refuses naming the record with no stub run (AC-2.4, AC-3.2, UB-3).
 
-Two pre-push rows push to a bare repository of their own with ``ci-outage-mode`` in the target's common directory: one
-with a usable record, whose stub ``pre-commit`` and stub ``python`` get the root's config and ``scripts/run_tests.py``
-(AC-2.4, UB-5), and one whose record names a missing directory, which refuses naming the record (AC-3.2).
+Three pre-push rows push to a bare repository of their own with ``ci-outage-mode`` in the target's common directory:
+two with a usable record, whose stub ``pre-commit`` gets the work tree's config when the work tree holds one, else the
+root's, and whose stub ``python`` gets the root's ``scripts/run_tests.py`` (AC-2.4, UB-3, UB-5), and one whose record
+names a missing directory, which refuses naming the record (AC-3.2).
 
 The properties (AC-4.3) draw record texts: D1's tokens with ASCII and non-ASCII whitespace, CR and LF, the backslash and
 the byte-order mark around and inside them, and a value that is an existing directory other than the checkout, one with
@@ -41,13 +44,18 @@ Loading: ``src/hooks/hooklib.py`` (registered under a name of its own, which its
 path inside each test body; ``LAUNCHER`` and ``INTERPRETER_FLAGS`` are read from ``src/hooks/hooks.py`` loaded by path
 with ``src/hooks/`` first on ``sys.path``, which is restored after, as is the ``hooklib`` entry of ``sys.modules``. A
 new name is read only after an ``assert hasattr`` naming it, so before the change a row fails on an assertion, never on
-collection.
+collection. ``test/git_hook_stubs.py`` is loaded by path without a ``sys.modules`` entry; its recording venv
+(``recorder``, module-scoped, as ``python -m venv`` is the slow step) is built once per module.
 
 Git: every call passes ``-C`` and the identity options of ``UpdateProject.identity`` in
 ``src/payload/test/test_framework_update_check_e2e.py`` (hooks off, a fixed user, no signing); only the commit and the
-push that judge a git hook add a later ``-c core.hooksPath=<the copy>``. The record a git hook names is compared in the
-form its ``pwd`` prints, which a ``!pwd`` git alias run from the same work tree prints with the same shell (under Git
-for Windows a mount form such as ``/tmp/...`` or ``/c/...``, not the drive-letter form).
+push that judge a git hook add a later ``-c core.hooksPath=<the copy>``. Every call runs with ``GIT_CONFIG_SYSTEM``
+and ``GIT_CONFIG_GLOBAL`` naming empty files of the layout's own and ``GIT_CEILING_DIRECTORIES`` naming the parent of
+the layout's base (``tmp_path.parent`` for a row), set in the child's environment only, so neither this machine's
+configuration nor a repository above the layout reaches git or the hooks it runs. The record a git hook names is
+compared in the forms a Python reader prints, its native text and its ``/`` form: the hooks are Python programs that
+join git's common directory to the working directory git gives them (design C1), so no shell's ``pwd`` form is
+admitted.
 
 CI runs this module on Linux; its Windows rows run in the local paired run on Windows.
 
@@ -81,6 +89,7 @@ GIT_HOOKS_SOURCE = REPOSITORY / "templates" / "githooks"
 PRE_COMMIT_HOOK = "pre-commit"
 PRE_PUSH_HOOK = "pre-push"
 GIT_HOOK_NAMES = (PRE_COMMIT_HOOK, PRE_PUSH_HOOK)
+STUBS_PATH = Path(__file__).resolve().parent / "git_hook_stubs.py"
 WINDOWS = os.name == "nt"
 
 # --- Loading the readers --------------------------------------------------------------------------------------------
@@ -88,6 +97,9 @@ WINDOWS = os.name == "nt"
 HOOKLIB_MODULE = "framework_root_agreement_hooklib"
 ACCESSOR_MODULE = "framework_root_agreement_settings"
 DISPATCHER_MODULE = "framework_root_agreement_hooks"
+STUBS_MODULE = "framework_root_agreement_git_hook_stubs"
+NAME_RECORDING_VENV = "recording_venv"
+NAME_COPY_TOOLS = "copy_tools"
 #: The name `hooks.py` imports its library by.
 LIBRARY_IMPORT_NAME = "hooklib"
 NAME_FRAMEWORK_ROOT = "framework_root"
@@ -117,7 +129,6 @@ PERIOD = "."
 TILDE = "~"
 QUOTE = '"'
 BACKSLASH = "\\"
-SINGLE_QUOTE = "'"
 OPEN_BRACE = "{"
 CLOSE_BRACE = "}"
 COLON = ":"
@@ -137,6 +148,9 @@ LINKED_BRANCH = "linked-worktree"
 PLAIN_DIR_NAME = "plain"
 SUBDIRECTORY_NAME = "sub"
 NO_HOOKS_DIR_NAME = "no-hooks"
+SYSTEM_CONFIG_NAME = "system.gitconfig"
+GLOBAL_CONFIG_NAME = "global.gitconfig"
+RECORDER_DIR_NAME = "recorder"
 HOOKS_COPY_DIR_NAME = "githooks-copy"
 REMOTE_DIR_NAME = "remote.git"
 MISSING_DIR_NAME = "missing"
@@ -149,7 +163,7 @@ DISPATCHER_DEPTH = 2
 PRE_COMMIT_CONFIG = ".pre-commit-config.yaml"
 CONFIG_TEXT = "repos: []\n"
 RUNNER_RELATIVE = Path("scripts") / "run_tests.py"
-RUNNER_TEXT = "# The framework root's stand-in for scripts/run_tests.py: the stub interpreter only prints its path.\n"
+RUNNER_TEXT = "# The framework root's stand-in for scripts/run_tests.py: the stub interpreter only records its path.\n"
 OUTAGE_MARKER_NAME = "ci-outage-mode"
 OUTAGE_MARKER_TEXT = "declared by test_framework_root_agreement.py\n"
 OUTAGE_ACTIVE = "CI-OUTAGE MODE is ACTIVE"
@@ -159,27 +173,12 @@ EXECUTABLE_MODE = 0o755
 
 PROGRAM_PRE_COMMIT = "pre-commit"
 PROGRAM_PYTHON = "python"
-#: The venv executables the git hooks test, per platform (Windows: `venv/Scripts/*.exe`, else `venv/bin/*`).
-WINDOWS_VENV_STUBS = (
-    (PROGRAM_PRE_COMMIT, Path("venv") / "Scripts" / "pre-commit.exe"),
-    (PROGRAM_PYTHON, Path("venv") / "Scripts" / "python.exe"),
-)
-POSIX_VENV_STUBS = (
-    (PROGRAM_PRE_COMMIT, Path("venv") / "bin" / "pre-commit"),
-    (PROGRAM_PYTHON, Path("venv") / "bin" / "python"),
-)
+#: The lines a run of a recording tool (`git_hook_stubs.copy_tools`) prints: `STUB|<the directory that holds its
+#: venv>|<program>`, `ARG|<argument>` for each argument, `END|`; it exits 0, as no row sets a status.
 STUB_PREFIX = "STUB|"
 ARGUMENT_PREFIX = "ARG|"
 END_LINE = "END|"
 FIELD_SEPARATOR = "|"
-#: A venv stub: a shell script (Git for Windows runs one named `*.exe` by its `#!` line) that prints the directory it
-#: was written into, its program name and each argument on a line of its own, and exits 0.
-VENV_STUB_TEMPLATE = (
-    "#!/bin/sh\n"
-    "printf '%s\\n' 'STUB|{directory}|{program}'\n"
-    'for argument in "$@"; do printf \'ARG|%s\\n\' "$argument"; done\n'
-    "printf '%s\\n' 'END|'\n"
-)
 #: A stub dispatcher: it prints its own path, which `runpy.run_path` gives it as `__file__`.
 DISPATCHER_STUB_TEXT = "import sys\nsys.stdout.write(__file__ + '\\n')\n"
 
@@ -207,10 +206,6 @@ BASE_COMMIT_MESSAGE = "base"
 JUDGED_COMMIT_MESSAGE = "judged by the pre-commit hook"
 WORKTREE_ADD = ("worktree", "add", "-b")
 SHOW_TOPLEVEL = ("rev-parse", "--show-toplevel")
-#: A shell alias: git runs it from the top of the work tree with the shell it runs a hook with (git-scm.com/docs/
-#: git-config, `alias.*`: "shell commands will be executed from the top-level directory of a repository").
-PWD_ALIAS = "agreement-pwd"  # pragma: allowlist secret
-PWD_ALIAS_SETTING = f"alias.{PWD_ALIAS}=!pwd"
 PUSH = "push"
 PUSH_REFSPEC = f"HEAD:refs/heads/{TRUNK}"
 PRE_COMMIT_ARGUMENTS = ("run", "--hook-stage", "pre-commit", "--config")
@@ -222,6 +217,11 @@ PYTHON_COMMAND_FLAG = "-c"
 LAUNCH_EVENT = "pre-tool-use"
 PROJECT_DIR_VARIABLE = "CLAUDE_PROJECT_DIR"
 GIT_VARIABLE_PREFIX = "GIT_"
+#: Git's isolation (git-scm.com/docs/git, ENVIRONMENT): the system and global files it reads instead of this
+#: machine's, and a directory it does not search above for a repository.
+CONFIG_SYSTEM_VARIABLE = "GIT_CONFIG_SYSTEM"
+CONFIG_GLOBAL_VARIABLE = "GIT_CONFIG_GLOBAL"
+CEILING_VARIABLE = "GIT_CEILING_DIRECTORIES"
 REMOVED_VARIABLES = frozenset({"CLAUDE_PROJECT_DIR", "KIRO_PROJECT_DIR", "PYTHONPATH"})
 CHILD_TIMEOUT_SECONDS = 120
 EXIT_OK = 0
@@ -307,17 +307,38 @@ class Row:
 
 
 @dataclass(frozen=True)
+class GitSetting:
+    """What every git call of a layout runs with: the empty hooks directory the identity options name, the empty
+    system and global configuration files of the layout's own, and the ceiling git searches no higher than for a
+    repository (the parent of the layout's base: ``tmp_path.parent`` for a row)."""
+
+    no_hooks: Path
+    system_config: Path
+    global_config: Path
+    ceiling: Path
+
+    def environment(self) -> Dict[str, str]:
+        """A git child's environment: ``child_environment``, then git's isolation, in the child's environment only."""
+        return {
+            **child_environment(),
+            CONFIG_SYSTEM_VARIABLE: str(self.system_config),
+            CONFIG_GLOBAL_VARIABLE: str(self.global_config),
+            CEILING_VARIABLE: str(self.ceiling),
+        }
+
+
+@dataclass(frozen=True)
 class Layout:
     """A built layout: the directory every reader is given, the top of its work tree (None with no ``.git``), the
     framework root, the record's path in the clone's common directory (None with no ``.git``), the copy of the git
-    hooks and the empty hooks directory the identity options name."""
+    hooks and what the layout's git calls run with."""
 
     project: Path
     work_tree: Optional[Path]
     root: Path
     record: Optional[Path]
     hooks: Path
-    no_hooks: Path
+    git: GitSetting
 
 
 @dataclass(frozen=True)
@@ -422,6 +443,16 @@ def resolvers() -> Resolvers:
     return Resolvers(hook_runtime=hook_runtime(), scripts=scripts_resolver())
 
 
+@functools.lru_cache(maxsize=1)
+def load_stubs() -> ModuleType:
+    """``test/git_hook_stubs.py``, loaded by path once per process with no ``sys.modules`` entry, checked for the
+    recording venv and the copying of its tools (issue #209, design § Testing Strategy, "Helper")."""
+    stubs = load_by_path(path=STUBS_PATH, name=STUBS_MODULE, register=False)
+    for name in (NAME_RECORDING_VENV, NAME_COPY_TOOLS):
+        assert hasattr(stubs, name), f"git_hook_stubs defines no {name}"
+    return stubs
+
+
 # --- Child processes ------------------------------------------------------------------------------------------------
 
 
@@ -467,18 +498,19 @@ def identity(*, no_hooks: Path) -> List[str]:
 
 
 def run_git(
-    *, repository: Path, no_hooks: Path, args: Sequence[str], hooks: Optional[Path] = None
+    *, repository: Path, git: GitSetting, args: Sequence[str], hooks: Optional[Path] = None
 ) -> subprocess.CompletedProcess[str]:
-    """``git -C <repository> <identity> [-c core.hooksPath=<hooks>] <args>``: hooks on only when ``hooks`` is given."""
-    argv = [GIT_PROGRAM, DIRECTORY_FLAG, repository.as_posix(), *identity(no_hooks=no_hooks)]
+    """``git -C <repository> <identity> [-c core.hooksPath=<hooks>] <args>`` with git's isolation: hooks on only when
+    ``hooks`` is given."""
+    argv = [GIT_PROGRAM, DIRECTORY_FLAG, repository.as_posix(), *identity(no_hooks=git.no_hooks)]
     if hooks is not None:
         argv.extend((CONFIG_FLAG, f"{HOOKS_PATH_SETTING}={hooks.as_posix()}"))
-    return run_bounded(argv=[*argv, *args], cwd=repository, environment=child_environment())
+    return run_bounded(argv=[*argv, *args], cwd=repository, environment=git.environment())
 
 
-def git_ok(*, repository: Path, no_hooks: Path, args: Sequence[str]) -> str:
+def git_ok(*, repository: Path, git: GitSetting, args: Sequence[str]) -> str:
     """One git command of a layout, hooks off; a failure is an assertion that names it."""
-    completed = run_git(repository=repository, no_hooks=no_hooks, args=args)
+    completed = run_git(repository=repository, git=git, args=args)
     assert completed.returncode == EXIT_OK, (
         f"git {' '.join(args)} in {repository} failed; {outcome(completed=completed)}"
     )
@@ -499,7 +531,7 @@ def commit_with_hooks(*, layout: Layout) -> subprocess.CompletedProcess[str]:
     """``git commit --allow-empty`` from the layout's directory with the copy of the git hooks: ``pre-commit`` runs."""
     return run_git(
         repository=layout.project,
-        no_hooks=layout.no_hooks,
+        git=layout.git,
         hooks=layout.hooks,
         args=(*EMPTY_COMMIT, JUDGED_COMMIT_MESSAGE),
     )
@@ -509,7 +541,7 @@ def push_with_hooks(*, layout: Layout, remote: Path) -> subprocess.CompletedProc
     """``git push <remote> HEAD:refs/heads/main`` with the copy of the git hooks: ``pre-push`` runs."""
     return run_git(
         repository=layout.project,
-        no_hooks=layout.no_hooks,
+        git=layout.git,
         hooks=layout.hooks,
         args=(PUSH, remote.as_posix(), PUSH_REFSPEC),
     )
@@ -524,21 +556,14 @@ def write_file(*, path: Path, text: str) -> None:
     path.write_bytes(data=text.encode(encoding=TEXT_ENCODING))
 
 
-def write_executable(*, path: Path, text: str) -> None:
-    write_file(path=path, text=text)
-    os.chmod(path=path, mode=EXECUTABLE_MODE)
-
-
 def write_dispatcher_stub(*, directory: Path) -> None:
     write_file(path=directory / DISPATCHER_RELATIVE, text=DISPATCHER_STUB_TEXT)
 
 
-def write_venv_stubs(*, directory: Path) -> None:
-    """The stub ``pre-commit`` and ``python`` at the venv paths the git hooks test on this platform."""
-    baked = directory.as_posix()
-    assert SINGLE_QUOTE not in baked, f"{baked} holds a single quote, which the stub's shell quoting cannot carry"
-    for program, relative in WINDOWS_VENV_STUBS if WINDOWS else POSIX_VENV_STUBS:
-        write_executable(path=directory / relative, text=VENV_STUB_TEMPLATE.format(directory=baked, program=program))
+def write_venv_stubs(*, directory: Path, recorder: Path) -> None:
+    """The recording ``pre-commit`` and ``python``, copies of the launcher of the recording venv ``recorder``
+    (``git_hook_stubs.copy_tools``), at the venv paths the git hooks test on this platform under ``directory``."""
+    load_stubs().copy_tools(venv=recorder, root=directory)
 
 
 def is_record_text(*, text: str) -> bool:
@@ -546,15 +571,32 @@ def is_record_text(*, text: str) -> bool:
     return all(SPACE <= character <= TILDE for character in text) and QUOTE not in text and BACKSLASH not in text
 
 
-def make_root(*, directory: Path) -> Path:
-    """The framework root: a stub dispatcher, the stub venv, ``scripts/run_tests.py`` and a pre-commit config."""
+def make_root(*, directory: Path, recorder: Path) -> Path:
+    """The framework root: a stub dispatcher, the recording tools in its venv, ``scripts/run_tests.py`` and a
+    pre-commit config."""
     directory.mkdir()
     assert is_record_text(text=directory.as_posix()), f"{directory} cannot be named by a record (design D1)"
     write_dispatcher_stub(directory=directory)
-    write_venv_stubs(directory=directory)
+    write_venv_stubs(directory=directory, recorder=recorder)
     write_file(path=directory / RUNNER_RELATIVE, text=RUNNER_TEXT)
     write_file(path=directory / PRE_COMMIT_CONFIG, text=CONFIG_TEXT)
     return directory
+
+
+def make_git_setting(*, base: Path) -> GitSetting:
+    """The empty hooks directory and the empty system and global configuration files under ``base``, and the parent
+    of ``base`` as git's ceiling."""
+    no_hooks = base / NO_HOOKS_DIR_NAME
+    no_hooks.mkdir()
+    setting = GitSetting(
+        no_hooks=no_hooks,
+        system_config=base / SYSTEM_CONFIG_NAME,
+        global_config=base / GLOBAL_CONFIG_NAME,
+        ceiling=base.parent,
+    )
+    for config in (setting.system_config, setting.global_config):
+        write_file(path=config, text="")
+    return setting
 
 
 def copy_git_hooks(*, destination: Path) -> Path:
@@ -639,12 +681,12 @@ def write_record(*, kind: str, record: Path, root: Path) -> None:
     write_file(path=record, text=record_text(kind=kind, root=root))
 
 
-def place_project(*, place: str, checkout: Path, no_hooks: Path) -> Tuple[Path, Path]:
+def place_project(*, place: str, checkout: Path, git: GitSetting) -> Tuple[Path, Path]:
     """The directory the readers are given and the top of its work tree, for a checkout's ``place``."""
     if place == PLACE_LINKED:
         linked = checkout.parent / LINKED_DIR_NAME
-        git_ok(repository=checkout, no_hooks=no_hooks, args=(*EMPTY_COMMIT, BASE_COMMIT_MESSAGE))
-        git_ok(repository=checkout, no_hooks=no_hooks, args=(*WORKTREE_ADD, LINKED_BRANCH, linked.as_posix()))
+        git_ok(repository=checkout, git=git, args=(*EMPTY_COMMIT, BASE_COMMIT_MESSAGE))
+        git_ok(repository=checkout, git=git, args=(*WORKTREE_ADD, LINKED_BRANCH, linked.as_posix()))
         write_dispatcher_stub(directory=linked)
         return linked, linked
     if place == PLACE_SUBDIRECTORY:
@@ -654,32 +696,38 @@ def place_project(*, place: str, checkout: Path, no_hooks: Path) -> Tuple[Path, 
     return checkout, checkout
 
 
-def build(*, base: Path, row: Row) -> Layout:
-    """The layout of ``row`` under ``base``: ``root``, the hooks copy, and the directory the readers are given. A
-    checkout without a record holds the stub venv; one with a record does not, so a git hook that ignores the record
-    refuses naming the checkout's venv."""
+def build(*, base: Path, row: Row, recorder: Path) -> Layout:
+    """The layout of ``row`` under ``base``: ``root``, the hooks copy, and the directory the readers are given, the
+    recording venv ``recorder`` lending each venv its tools. A checkout without a record holds the recording tools; one
+    with a record does not, so a git hook that ignores the record refuses naming the checkout's venv."""
     assert shutil.which(cmd=GIT_PROGRAM) is not None, "git is not on PATH"
-    root = make_root(directory=base / ROOT_DIR_NAME)
+    root = make_root(directory=base / ROOT_DIR_NAME, recorder=recorder)
     make_part_rule_directories(root=root)
-    no_hooks = base / NO_HOOKS_DIR_NAME
-    no_hooks.mkdir()
+    git = make_git_setting(base=base)
     hooks = copy_git_hooks(destination=base / HOOKS_COPY_DIR_NAME)
     if row.place == PLACE_NO_GIT:
         plain = base / PLAIN_DIR_NAME
         write_dispatcher_stub(directory=plain)
-        return Layout(project=plain, work_tree=None, root=root, record=None, hooks=hooks, no_hooks=no_hooks)
+        return Layout(project=plain, work_tree=None, root=root, record=None, hooks=hooks, git=git)
     checkout = base / TARGET_DIR_NAME
     checkout.mkdir()
-    git_ok(repository=checkout, no_hooks=no_hooks, args=INIT)
+    git_ok(repository=checkout, git=git, args=INIT)
     write_dispatcher_stub(directory=checkout)
-    project, work_tree = place_project(place=row.place, checkout=checkout, no_hooks=no_hooks)
+    project, work_tree = place_project(place=row.place, checkout=checkout, git=git)
     record = checkout / GIT_DIR_NAME / RECORD_FILE_NAME
     write_record(kind=row.record, record=record, root=root)
     if row.record == RECORD_NONE:
-        write_venv_stubs(directory=checkout)
+        write_venv_stubs(directory=checkout, recorder=recorder)
     if row.work_tree_config:
         write_file(path=work_tree / PRE_COMMIT_CONFIG, text=CONFIG_TEXT)
-    return Layout(project=project, work_tree=work_tree, root=root, record=record, hooks=hooks, no_hooks=no_hooks)
+    return Layout(project=project, work_tree=work_tree, root=root, record=record, hooks=hooks, git=git)
+
+
+@pytest.fixture(scope="module")
+def recorder(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The recording venv (``git_hook_stubs.recording_venv``) whose launcher every layout's venv holds copies of,
+    built once per module because ``python -m venv`` is the slow step."""
+    return Path(load_stubs().recording_venv(directory=tmp_path_factory.mktemp(basename=RECORDER_DIR_NAME)))
 
 
 def work_tree_of(*, layout: Layout) -> Path:
@@ -719,20 +767,11 @@ def python_forms(*, path: Path) -> Tuple[str, str]:
     return str(path), path.as_posix()
 
 
-@functools.lru_cache(maxsize=None)
-def shell_top(*, work_tree: Path, no_hooks: Path) -> str:
-    """The top of ``work_tree`` as a git hook's ``pwd`` prints it. Git runs a ``!`` alias with the shell it runs a hook
-    with, from the top of the work tree, as it runs a hook; under Git for Windows that is a mount form (``/tmp/...``
-    for the temporary directory, ``/c/...`` elsewhere), not the drive-letter form."""
-    return git_ok(repository=work_tree, no_hooks=no_hooks, args=(CONFIG_FLAG, PWD_ALIAS_SETTING, PWD_ALIAS)).strip()
-
-
 def hook_record_forms(*, layout: Layout) -> Tuple[str, ...]:
-    """The record as a git hook names it, ``$GIT_COMMON_DIR/framework-root.json``: with the absolute common directory
-    git prints from a linked worktree, or the ``.git`` it prints from the top of a main checkout joined to ``$PWD``."""
-    record = record_of(layout=layout)
-    top = shell_top(work_tree=work_tree_of(layout=layout), no_hooks=layout.no_hooks)
-    return (*python_forms(path=record), f"{top}/{GIT_DIR_NAME}/{RECORD_FILE_NAME}")
+    """The record as a git hook names it, ``<common>/framework-root.json``, in the forms a Python reader prints it
+    (design C1, UB-5: the hook joins the common directory git prints to the working directory git gives it, the top of
+    the work tree): its native text and its ``/`` form, no shell's ``pwd`` form among them."""
+    return python_forms(path=record_of(layout=layout))
 
 
 def calls_in(*, text: str) -> List[StubCall]:
@@ -812,26 +851,32 @@ def assert_hook_refused(*, completed: subprocess.CompletedProcess[str], layout: 
 
 def expected_pre_commit_call(*, row: Row, layout: Layout) -> StubCall:
     """The stub ``pre-commit`` run the row expects: the venv of the root (or of the checkout, with no record), and the
-    work tree's config when it holds one, else the root's (AC-2.4)."""
+    work tree's config when it holds one, else the root's (AC-2.4, UB-3)."""
     assert row.work_tree_config or row.hook == ANSWER_ROOT, "a row without a record names the work tree's config"
     directory = layout.root if row.hook == ANSWER_ROOT else work_tree_of(layout=layout)
-    if row.work_tree_config:
-        top = git_ok(repository=layout.project, no_hooks=layout.no_hooks, args=SHOW_TOPLEVEL).strip()
-        config = f"{top}/{PRE_COMMIT_CONFIG}"
-    else:
-        config = f"{layout.root.as_posix()}/{PRE_COMMIT_CONFIG}"
     return StubCall(
-        directory=directory.as_posix(), program=PROGRAM_PRE_COMMIT, arguments=(*PRE_COMMIT_ARGUMENTS, config)
+        directory=directory.as_posix(),
+        program=PROGRAM_PRE_COMMIT,
+        arguments=(*PRE_COMMIT_ARGUMENTS, expected_config(row=row, layout=layout)),
     )
+
+
+def expected_config(*, row: Row, layout: Layout) -> str:
+    """The config a git hook names for the row (UB-3): ``<top>/.pre-commit-config.yaml`` where the work tree holds
+    one, ``<top>`` as ``git rev-parse --show-toplevel`` prints it, else ``<root>/.pre-commit-config.yaml``."""
+    if row.work_tree_config:
+        top = git_ok(repository=layout.project, git=layout.git, args=SHOW_TOPLEVEL).strip()
+        return f"{top}/{PRE_COMMIT_CONFIG}"
+    return f"{layout.root.as_posix()}/{PRE_COMMIT_CONFIG}"
 
 
 def prepare_push(*, layout: Layout) -> Path:
     """One commit (hooks off), ``ci-outage-mode`` in the target's common directory, and a bare repository to push to."""
-    git_ok(repository=layout.project, no_hooks=layout.no_hooks, args=(*EMPTY_COMMIT, BASE_COMMIT_MESSAGE))
+    git_ok(repository=layout.project, git=layout.git, args=(*EMPTY_COMMIT, BASE_COMMIT_MESSAGE))
     write_file(path=record_of(layout=layout).parent / OUTAGE_MARKER_NAME, text=OUTAGE_MARKER_TEXT)
     remote = layout.project.parent / REMOTE_DIR_NAME
     remote.mkdir()
-    git_ok(repository=remote, no_hooks=layout.no_hooks, args=INIT_BARE)
+    git_ok(repository=remote, git=layout.git, args=INIT_BARE)
     return remote
 
 
@@ -984,11 +1029,13 @@ HOOK_ROWS = tuple(param for param in LAYOUT_ROWS if param.values[0].hook != NOT_
 
 
 @pytest.mark.parametrize(argnames="row", argvalues=LAYOUT_ROWS)
-def test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory(row: Row, tmp_path: Path) -> None:
+def test_the_hook_runtime_resolver_returns_the_usable_root_else_the_directory(
+    row: Row, tmp_path: Path, recorder: Path
+) -> None:
     """AC-4.3, AC-3.3: ``hooklib.framework_root`` returns the usable root the record names, else the directory it is
     given; a record that is not usable reads as no record."""
     lib = hook_runtime()
-    layout = build(base=tmp_path, row=row)
+    layout = build(base=tmp_path, row=row, recorder=recorder)
 
     found = lib.framework_root(project_dir=layout.project, host=lib.CLAUDE)
 
@@ -1011,12 +1058,12 @@ def assert_scripts_refuse(*, accessor: ModuleType, layout: Layout) -> None:
 
 
 @pytest.mark.parametrize(argnames="row", argvalues=LAYOUT_ROWS)
-def test_the_scripts_resolver_returns_the_usable_root_else_refuses(row: Row, tmp_path: Path) -> None:
+def test_the_scripts_resolver_returns_the_usable_root_else_refuses(row: Row, tmp_path: Path, recorder: Path) -> None:
     """AC-4.3: ``framework_settings.framework_roots`` gives the usable root, the directory as the target and the
     record; with no record the default for both and no record; a record that is not usable raises
     ``FrameworkRootError`` naming the record."""
     accessor = scripts_resolver()
-    layout = build(base=tmp_path, row=row)
+    layout = build(base=tmp_path, row=row, recorder=recorder)
     if row.readers == ANSWER_UNUSABLE:
         assert_scripts_refuse(accessor=accessor, layout=layout)
         return
@@ -1035,11 +1082,13 @@ def test_the_scripts_resolver_returns_the_usable_root_else_refuses(row: Row, tmp
 
 
 @pytest.mark.parametrize(argnames="row", argvalues=LAYOUT_ROWS)
-def test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names(row: Row, tmp_path: Path) -> None:
+def test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names(
+    row: Row, tmp_path: Path, recorder: Path
+) -> None:
     """AC-1.1, AC-3.3, AC-4.3: the launcher starts ``<root>/.claude/hooks/hooks.py`` for a usable root, the
     directory's own dispatcher when it is not configured, and for a record that is not usable exits 1 naming the
     record on standard error with no dispatcher started."""
-    layout = build(base=tmp_path, row=row)
+    layout = build(base=tmp_path, row=row, recorder=recorder)
 
     completed = run_launcher(layout=layout)
 
@@ -1057,11 +1106,11 @@ def test_the_launcher_starts_the_dispatcher_of_the_root_the_record_names(row: Ro
 
 
 @pytest.mark.parametrize(argnames="row", argvalues=HOOK_ROWS)
-def test_pre_commit_takes_the_venv_and_the_config_the_record_names(row: Row, tmp_path: Path) -> None:
-    """AC-2.4, AC-3.2, AC-4.3: ``pre-commit`` runs the root's venv with the work tree's config when it holds one, else
-    the root's (from a subdirectory too, since git runs it from the top of the work tree); with no record the
-    checkout's venv; a record that is not usable is refused, naming the record, with no stub run."""
-    layout = build(base=tmp_path, row=row)
+def test_pre_commit_takes_the_venv_and_the_config_the_record_names(row: Row, tmp_path: Path, recorder: Path) -> None:
+    """AC-2.4, AC-3.2, AC-4.3, UB-3, UB-5: ``pre-commit`` runs the root's venv with the work tree's config when it
+    holds one, else the root's (from a subdirectory too, since git runs it from the top of the work tree); with no
+    record the checkout's venv; a record that is not usable is refused, naming the record, with no stub run."""
+    layout = build(base=tmp_path, row=row, recorder=recorder)
 
     completed = commit_with_hooks(layout=layout)
 
@@ -1080,26 +1129,23 @@ def test_pre_commit_takes_the_venv_and_the_config_the_record_names(row: Row, tmp
 PRE_PUSH_USABLE = Row(
     place=PLACE_MAIN, record=RECORD_USABLE, readers=ANSWER_ROOT, hook=ANSWER_ROOT, work_tree_config=False
 )
+PRE_PUSH_USABLE_WITH_WORK_TREE_CONFIG = Row(
+    place=PLACE_MAIN, record=RECORD_USABLE, readers=ANSWER_ROOT, hook=ANSWER_ROOT, work_tree_config=True
+)
 PRE_PUSH_MISSING = Row(
     place=PLACE_MAIN, record=RECORD_MISSING, readers=ANSWER_UNUSABLE, hook=ANSWER_UNUSABLE, work_tree_config=False
 )
 
 
-def test_pre_push_in_outage_mode_takes_the_venv_config_and_runner_from_the_root(tmp_path: Path) -> None:
-    """AC-2.4, UB-5: with ``ci-outage-mode`` in the target's common directory, no work-tree config and a usable
-    record, ``pre-push`` reports ``CI-OUTAGE MODE is ACTIVE``, gives the root's stub ``pre-commit`` the root's config
-    and the root's stub ``python`` the root's ``scripts/run_tests.py``."""
-    layout = build(base=tmp_path, row=PRE_PUSH_USABLE)
-    remote = prepare_push(layout=layout)
-
-    completed = push_with_hooks(layout=layout, remote=remote)
-
+def assert_outage_push(*, completed: subprocess.CompletedProcess[str], layout: Layout, config: str) -> None:
+    """``pre-push`` reported ``CI-OUTAGE MODE is ACTIVE``, gave the root's stub ``pre-commit`` the pre-push stage
+    with ``config`` and the root's stub ``python`` the root's ``scripts/run_tests.py``, and let the push through."""
     root = layout.root.as_posix()
     expected = [
         StubCall(
             directory=root,
             program=PROGRAM_PRE_COMMIT,
-            arguments=(*PRE_PUSH_ARGUMENTS, f"{root}/{PRE_COMMIT_CONFIG}"),
+            arguments=(*PRE_PUSH_ARGUMENTS, config),
         ),
         StubCall(directory=root, program=PROGRAM_PYTHON, arguments=(f"{root}/{RUNNER_RELATIVE.as_posix()}",)),
     ]
@@ -1111,9 +1157,35 @@ def test_pre_push_in_outage_mode_takes_the_venv_config_and_runner_from_the_root(
     assert completed.returncode == EXIT_OK, outcome(completed=completed)
 
 
-def test_pre_push_refuses_a_record_naming_a_missing_directory(tmp_path: Path) -> None:
-    """AC-3.2: a record naming a missing directory makes ``pre-push`` refuse, naming the record, with no stub run."""
-    layout = build(base=tmp_path, row=PRE_PUSH_MISSING)
+def test_pre_push_in_outage_mode_takes_the_venv_config_and_runner_from_the_root(tmp_path: Path, recorder: Path) -> None:
+    """AC-2.4, UB-3, UB-5: with ``ci-outage-mode`` in the target's common directory, no work-tree config and a usable
+    record, ``pre-push`` reports ``CI-OUTAGE MODE is ACTIVE``, gives the root's stub ``pre-commit`` the root's config
+    and the root's stub ``python`` the root's ``scripts/run_tests.py``."""
+    layout = build(base=tmp_path, row=PRE_PUSH_USABLE, recorder=recorder)
+    remote = prepare_push(layout=layout)
+
+    completed = push_with_hooks(layout=layout, remote=remote)
+
+    assert_outage_push(completed=completed, layout=layout, config=f"{layout.root.as_posix()}/{PRE_COMMIT_CONFIG}")
+
+
+def test_pre_push_in_outage_mode_takes_the_work_tree_config_before_the_roots(tmp_path: Path, recorder: Path) -> None:
+    """UB-3, UB-5: as above, but the work tree holds a ``.pre-commit-config.yaml``: ``pre-push`` gives the root's stub
+    ``pre-commit`` that config (``<top>`` as ``git rev-parse --show-toplevel`` prints it), not the root's, and the
+    root's stub ``python`` the root's ``scripts/run_tests.py``."""
+    row = PRE_PUSH_USABLE_WITH_WORK_TREE_CONFIG
+    layout = build(base=tmp_path, row=row, recorder=recorder)
+    remote = prepare_push(layout=layout)
+
+    completed = push_with_hooks(layout=layout, remote=remote)
+
+    assert_outage_push(completed=completed, layout=layout, config=expected_config(row=row, layout=layout))
+
+
+def test_pre_push_refuses_a_record_naming_a_missing_directory(tmp_path: Path, recorder: Path) -> None:
+    """AC-3.2, UB-5: a record naming a missing directory makes ``pre-push`` refuse, naming the record, with no stub
+    run."""
+    layout = build(base=tmp_path, row=PRE_PUSH_MISSING, recorder=recorder)
     remote = prepare_push(layout=layout)
 
     completed = push_with_hooks(layout=layout, remote=remote)
@@ -1152,7 +1224,7 @@ NOISE_CHARACTERS = (
 NOISE_MAX_SIZE = 2
 AROUND_SLOTS = 6
 VALUE_POSITION_LIMIT = 512
-#: The examples ``pre-commit`` is judged on: each is a commit through a shell hook.
+#: The examples ``pre-commit`` is judged on: each is a commit through a git hook that starts a recording tool.
 PRE_COMMIT_EXAMPLES = 12
 NOISE = st.text(alphabet=st.sampled_from(elements=NOISE_CHARACTERS), max_size=NOISE_MAX_SIZE)
 RECORD_DRAWS = st.builds(
@@ -1188,9 +1260,9 @@ PROPERTY_ROW = Row(
 
 
 @pytest.fixture(scope="module")
-def agreement_layout(tmp_path_factory: pytest.TempPathFactory) -> Layout:
+def agreement_layout(tmp_path_factory: pytest.TempPathFactory, recorder: Path) -> Layout:
     """One main checkout and its root, built once per module: each example rewrites the record."""
-    return build(base=tmp_path_factory.mktemp(basename="agreement"), row=PROPERTY_ROW)
+    return build(base=tmp_path_factory.mktemp(basename="agreement"), row=PROPERTY_ROW, recorder=recorder)
 
 
 def inserted(*, text: str, piece: str, at: int) -> str:
@@ -1271,8 +1343,8 @@ def test_the_launcher_and_both_resolvers_agree_on_any_record(agreement_layout: L
 @example(draw=CLEAN_USABLE)
 @example(draw=CLEAN_MISSING)
 def test_pre_commit_agrees_with_the_launcher_and_both_resolvers(agreement_layout: Layout, draw: RecordDraw) -> None:
-    """AC-4.3: on a bounded number of record texts, ``pre-commit`` resolves the root the launcher and both resolvers
-    resolve, or refuses where they find it not usable."""
+    """AC-4.3, UB-5: on a bounded number of record texts, ``pre-commit`` resolves the root the launcher and both
+    resolvers resolve, or refuses, naming the record, where they find it not usable."""
     found = resolvers()
     record = write_drawn_record(draw=draw, layout=agreement_layout)
 
