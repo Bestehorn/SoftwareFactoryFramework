@@ -241,3 +241,12 @@
 **Evidence:** design.md D6 step 2, D7 step 3
 **Supersedes:** none
 **Artifacts touched:** design.md Testing strategy (refusals and commit rows)
+
+## DL-028 — 2026-12-31T05:25:31Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** design approved at iteration 03 after applying the lanes' own Proposed-edits verbatim: test-architect B1 (the `!/credentials/team-token.txt` refusal case), C1–C3, and devops O10, O11 (Step 6 handles the merge-in-progress exit 1 as Step 5 does).
+**Driver:** review/test-architect/iteration-03.md#B1,C1-C3; review/devops/iteration-03.md#O10,O11 (READY); every other lane READY at iteration 02.
+**Alternatives considered:** a test-architect iteration 04 on a one-clause row the lane wrote itself (no judgement left to make; M cap is 4).
+**Evidence:** design.md § Testing strategy bind refusals and commit rows, `test/test_companion_texts.py` row, End-to-end step 7, D7 step 6, D9 Steps 5 and 6.
+**Supersedes:** DL-027 (its claim that the per-file check had a row)
+**Artifacts touched:** design.md, review/review-latest.md, decisions/decision-log.md
