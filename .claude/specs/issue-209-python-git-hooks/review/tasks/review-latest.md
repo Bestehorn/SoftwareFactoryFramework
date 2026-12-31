@@ -1,28 +1,22 @@
-# Tasks review — iteration 01, aggregated (issue 209)
+# Tasks review — iteration 02, aggregated (issue 209)
 
-Lanes: spec-review (0 A, 1 B, 2 C), test-architect (TEST-READY, 3 C; 33 COVERED, 0 GAP). Combined A+B: 1.
-Verdict: NOT-READY. Every finding is accepted, and the fix is the lane's Proposed-edit unless a line says otherwise.
+Lanes: spec-review CLEAN (0 findings), test-architect TEST-READY (1 C; 33 COVERED, 0 GAP). Every iteration-01
+finding is resolved, and both lanes confirm it. Combined A+B: 0. The iteration-01 aggregate is in git at c871bff.
 
-## B (must be fixed)
+## Readiness gate
 
-| ID | Lane | Finding | Fix |
-|---|---|---|---|
-| T-B1 | spec-review B1 | Task 2.3 makes the shipped hook suite (`src/hooks/tests/` → `.claude/hooks/tests/`, `config/toolchain.json`) read `src/payload/scripts/setup_hooks.py` and `templates/githooks/`, which an installed project does not have; `prompts/update.txt` step 8 runs that suite in every project | Task 2.3 takes `setup_hooks.py` from the first existing of the product path and the installed `scripts/` copy, as `test_delivery_gates.py` `ACCESSOR_SOURCES` does. The check of the templates' first line against `GIT_HOOK_INTERPRETER` moves to task 3.1 (`test/test_git_hooks_texts.py`, not shipped). design.md § Acceptance Criteria Mapping, row AC-3.4..AC-3.6, adds `test_git_hooks_texts.py` (a mapping restatement; no criterion changes) |
+- Negative: A+B == 0 against c871bff, and both lanes ran on that revision.
+- Positive: TEST-READY, with every AC and UB clause in a TEST task's `Validates:` and no GAP row.
 
-## C (applied in the same pass)
+Both hold: the tasks are APPROVED after iteration 02 of the cap of 2.
 
-- T-C1 (test-architect C1): tasks 1.2 and 2.3 load the module their wave creates by path, after asserting that the
-  file exists (`src/payload/test/test_install_mode.py` `load_by_path`). The wave's red run is then an assertion, not a
-  collection error.
-- T-C2 (test-architect C2, spec-review C1): the task text restates the preconditions that make a check able to fail:
-  - task 1.2 and task 2.3 set the ceiling at `tmp_path.parent` (UB-11);
-  - task 2.3's subdirectory row has the enclosing work tree's value unset;
-  - task 2.6 confirms that the listing holds no `local` entry after the unset (AC-4.3);
-  - task 3.5 gives the foreign hooks path as absolute, with forward slashes, outside both clones (AC-5.1).
-- T-C3 (spec-review C2): task 2.6's bash fixture builds the name `templates/setup-hooks.sh.template` from parts, as
-  `framework_installer_fixtures.py` does, so `test_layout.py` stays green after promotion.
-- T-C4 (test-architect C3): task 1.1 (a helper) and task 3.4 drop the IDs their text cannot test. Coverage is
-  unchanged, because 2.1, 2.2 and 3.1 carry those IDs.
+## C applied without another round
+
+- T2-C1 (test-architect C1): the check that the templates' first line equals `#!/usr/bin/env ` plus
+  `GIT_HOOK_INTERPRETER` moves from task 3.1 to task 2.1 (`test/test_git_hooks.py`, not shipped). It reads the
+  constant by path after asserting that the gate file exists, so wave 2's red capture shows the check red and task
+  2.7 turns it green. AC-3.4 moves with it in `Validates:`, and the Notes now say 2.1 holds the constant and the first
+  line equal. This is a move within the task list; it adds no criterion and no task.
 
 ## Rejected or downgraded
 

@@ -40,13 +40,14 @@ Tier: M.
 - [ ] 2.1 TEST: `test/test_git_hooks.py` (new): real `git commit` and `git push` with
   `-c core.hooksPath=<copy of templates/githooks>`, tools from `git_hook_stubs.copy_tools`. Both templates are
   byte-identical, parse with `feature_version=(3, 9)` and import only the standard library; a copy under another name
-  exits 1 naming itself (AC-3.1). The call is `run --hook-stage pre-commit --config <config>` from
+  exits 1 naming itself (AC-3.1). Their first line equals `#!/usr/bin/env ` plus `GIT_HOOK_INTERPRETER`, read by path
+  from `src/hooks/gate_git_hooks.py` after asserting that it exists (AC-3.4). The call is `run --hook-stage pre-commit --config <config>` from
   `venv/Scripts/pre-commit.exe` when it exists, else `venv/bin/pre-commit` (UB-1). A standard input larger than a pipe
   buffer, written through `Popen.stdin`, raises no `OSError` and the hook exits 0; a failed mypy stage fails the push;
   no runner call without the outage marker; with it `run_tests.py` runs, and a missing runner or a failing run exits 1
   (UB-2). No venv `pre-commit` fails the commit, no venv `python` the push; `python` alone warns, exits 0, records no
   stage call (UB-4). A linked worktree with no record runs the main checkout's venv (UB-6). — Files:
-  test/test_git_hooks.py — Validates: AC-3.1, UB-1, UB-2, UB-4, UB-6
+  test/test_git_hooks.py — Validates: AC-3.1, AC-3.4, UB-1, UB-2, UB-4, UB-6
 - [ ] 2.2 TEST: `test/test_framework_root_agreement.py`: stubs from `git_hook_stubs.copy_tools` replace the `#!/bin/sh`
   stubs, and `hook_record_forms` drops the shell's `pwd` form; its rows and bounded Hypothesis property still hold the
   hooks to the launcher's and both resolvers' root, the work-tree config before the root's. — Files:
@@ -103,13 +104,12 @@ Tier: M.
   session-start gate); no prose sentence affirms running `setup-hooks.sh` (`test_install_mode_texts.py` `_affirms`)
   (AC-1.5). `update.txt` step 3 names `python <staging>/src/payload/scripts/setup_hooks.py` (AC-1.6). The
   `templates/githooks/` and `setup_hooks.py` rows are `shared` (AC-3.1, AC-3.2); no row targeting `.githooks/` or
-  `scripts/setup_hooks.py` has a source whose first line names `sh` or `bash` (AC-3.3). Both templates' first line
-  equals `#!/usr/bin/env ` plus `GIT_HOOK_INTERPRETER`, read from `src/hooks/gate_git_hooks.py` (AC-3.4). No
+  `scripts/setup_hooks.py` has a source whose first line names `sh` or `bash` (AC-3.3). No
   `templates/githooks/` first line names `bash` or `sh`, no `templates/setup-hooks.sh.template` exists, no row targets
   `scripts/setup-hooks.sh` (AC-4.1). No file under `prompts/`, `clients/`, `templates/`, or `src/` outside
   `src/hooks/tests/` and `src/payload/test/`, holds `scripts/setup-hooks.sh`, except `update.txt`'s obsolete-file
   sentence (AC-4.2). The `.githooks/` row keeps `"executable": true`; Part 2.2 of both prompts names `--chmod=+x`
-  (UB-7). — Files: test/test_git_hooks_texts.py — Validates: AC-1.5, AC-1.6, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-4.1,
+  (UB-7). — Files: test/test_git_hooks_texts.py — Validates: AC-1.5, AC-1.6, AC-3.1, AC-3.2, AC-3.3, AC-4.1,
   AC-4.2, UB-7
 - [ ] 3.2 TEST: `test/test_framework_install_layout.py` `D6_SHARED`: `("src/payload/scripts/setup_hooks.py",
   "scripts/setup_hooks.py", None, False)` replaces the template row. — Files: test/test_framework_install_layout.py —
@@ -155,5 +155,5 @@ Tier: M.
 ## Notes
 
 - `gate_git_hooks.GIT_HOOK_INTERPRETER`, and with it the templates' first line, is provisional (`python`) until Q001 in
-  `qa_log.md` is answered; an answer changes both, and 3.1 holds them equal.
+  `qa_log.md` is answered; an answer changes both, and 2.1 holds them equal.
 - What design C6 leaves to the promotion run is named by no task.
