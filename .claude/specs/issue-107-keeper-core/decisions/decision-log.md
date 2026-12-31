@@ -346,3 +346,21 @@
 **Evidence:** `framework_installer/git.py` and `framework_update_check.py` carry the same pair; evidence/green/wave-2.txt (24 passed, 132 passed).
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/fleet_keeper/adapters/posix.py, decisions/decision-log.md
+
+## DL-041 — 2026-12-31T09:08:07Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `Keeper` takes the discovered `forges` and `runtimes` and a `deadline_seconds` (default `hooklib.FLEET_TICK_DEADLINE_SECONDS`) as keywords beside D7's, since `TickContext` carries them and D7's signature names no source for them.
+**Driver:** task 4.1's report (D7 gap); the wave-4 rows build `Keeper(..., forges=, runtimes=, deadline_seconds=)`.
+**Alternatives considered:** discover forges and runtimes inside `Keeper` (no seam for the rows' fakes; D7 hands the stages in already).
+**Evidence:** src/payload/test/test_fleet_keeper.py module docstring; evidence/red/wave-4.txt (13 failed, 31 passed; 132 passed).
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-042 — 2026-12-31T09:25:33Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `loop.py` exposes `Keeper.write_snapshot(*, mode=None)` and `Keeper.shut_down()` for 5.3's start-up and stop path (D14 steps 7 and 9), records a stage cut off by the deadline as `error`, and names the forge-pass field constants `FIELD_FORGE_READ*` (values unchanged).
+**Driver:** task 4.2's report: 5.3 may not edit `loop.py`; D15 has no running result; bandit B105 judged the `*_PASS*` constant names.
+**Alternatives considered:** a `# nosec B105` on the two constants (a suppression for a false positive the rename removes).
+**Evidence:** src/payload/scripts/fleet_keeper/loop.py `Keeper.shut_down`, `Keeper.write_snapshot`; evidence/green/wave-4.txt (44 passed; 132 passed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/fleet_keeper/loop.py, decisions/decision-log.md

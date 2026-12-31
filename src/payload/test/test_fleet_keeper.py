@@ -2,7 +2,9 @@
 AC-5.2, AC-5.3, AC-5.5, UB-5; design D2, D3, D4, D7, D9, D11 and § Correctness Properties P-2.1, P-2.3, P-3.1/3.3,
 P-5.2 and P-5.3. Wave 2, task 2.1: AC-1.1 to AC-1.5, AC-2.2, AC-2.7, AC-3.4, AC-4.2, AC-4.4, AC-5.3 to AC-5.6; design
 D4 to D6, D11 to D15 and P-1.2, P-1.4, P-2.7, P-3.4, P-5.3 to P-5.6. Wave 3, task 3.1: AC-2.5, AC-2.7, AC-3.2, AC-4.1
-to AC-4.3, AC-5.2, AC-5.3; design D1, D2, D7, D9, D10, D14 and P-2.5, P-2.7, P-4.1, P-4.3, P-5.2, P-5.3.
+to AC-4.3, AC-5.2, AC-5.3; design D1, D2, D7, D9, D10, D14 and P-2.5, P-2.7, P-4.1, P-4.3, P-5.2, P-5.3. Wave 4, task
+4.1: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1 to AC-4.4, AC-5.3; design D7 to D10, D12, D14 step 7, D15 and
+P-2.1, P-2.2, P-2.4 to P-2.6, P-2.8, P-3.2, P-4.1 to P-4.4, P-5.3.
 
 Loading (``tasks.md`` § Every wave): ``fleet_keeper_fixtures.py`` is loaded by path at import, as
 ``test_framework_installer_lock.py`` ``_load_fixtures`` loads its fixtures, and each row loads the keeper with
@@ -16,7 +18,10 @@ row reads anything else of it. Every host root and copy root lies under ``tmp_pa
 ``fx.copy_root``) run in a directory under it, each bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or ending by itself. No
 other row starts a process: ``subprocess.run``, ``subprocess.Popen`` and ``os.killpg`` are doubles where a row reaches
 them. ``test_status_reports_and_writes_nothing`` runs ``cli.main`` in process from a project directory under
-``tmp_path``; it reaches no start-up, so it replaces no ``signal``.
+``tmp_path``; it reaches no start-up, so it replaces no ``signal``. The wave-4 rows build ``loop.Keeper`` directly, with
+their stages, a ``NullAdapter`` and an ``fx.FakeClock``; each ``run()`` and ``run_one()`` runs through
+``fx.bounded_call``, bounded by ``fx.CHILD_TIMEOUT_SECONDS``. None reaches start-up or starts a process, so none
+replaces ``signal``: ``test_stop_handlers_register`` hands ``install_stop_handlers`` the ``fx.RecordingSignal`` itself.
 
 What the rows read (design § Components; the interface tasks 1.2 to 1.5 build):
 
@@ -112,6 +117,46 @@ stated here and the rows hold it):
   the existing condition files' names) and ``status`` (the snapshot as written, null with no file).
 * ``fleet.py``, run as a real process, logs a ``HooksImportError`` (no traceback) and exits ``EXIT_FAILED``.
 
+What the wave-4 rows read (the interface tasks 4.2 and 4.3 build; where the design leaves a name or a shape open, the
+choice is stated here and the rows hold it):
+
+* ``loop``: ``Keeper(*, context, config, clock, adapter, stages, forges, runtimes, deadline_seconds=...)``, the default
+  ``hooklib.FLEET_TICK_DEADLINE_SECONDS``. ``context`` is a ``cli.CommandContext`` (the hooks, the host root and its
+  ``HostPaths``), ``config`` a ``config.KeeperConfig``, ``adapter`` the ``OsAdapter`` (a ``NullAdapter`` here), and
+  ``stages``, ``forges`` and ``runtimes`` each a ``discovery.Discovered``. D7's signature names no way in for the
+  discovered forges and runtimes that ``TickContext.forges`` and ``runtimes`` carry, so the rows hand both in by these
+  keywords; ``runtimes`` becomes ``{CLIENT: RUNTIME()}`` per module (D13 builds a runtime with no argument). The clock
+  is any object with D7's three methods; ``fx.FakeClock`` derives from no ``Clock``.
+* The keeper reads time only through its clock: a tick's start and its deadline are ``clock.monotonic()``;
+  ``TickContext.started_at``, the heartbeat's ``beat_at`` (DL-024) and the snapshot's ``last_tick.started_at`` are
+  ``clock.utc_stamp()`` at the tick's start; the loop waits only in ``clock.wait(event=..., timeout=...)`` on the wake
+  event ``leg_exited`` sets. No fake time passes within a tick but what a stage advances (D8 joins the tick thread with
+  ``Thread.join``).
+* ``run()`` answers 0 once ``request_stop`` was called, no stage starting after the call; ``run_one()`` runs one forge
+  pass and answers a ``TickOutcome`` whose value (an ``Enum`` member's ``value``, else the outcome itself) is
+  ``healthy``, ``failing``, ``abandoned`` or ``skipped``. ``request_stop`` takes no argument, or the two a signal
+  handler is given. ``abandoned`` is the tick thread kept at the deadline (D8). ``leg_exited(*, leg_exit)`` (DL-040) is
+  the ``on_exit`` of the ``LegTable`` on the adapter given, which ``TickContext.legs`` is. ``WAIT_SLICE_SECONDS`` is
+  above zero and at most one second (P-2.6's abandoned tick costs one slice of real time). ``install_stop_handlers(*,
+  keeper, signal_module)`` calls ``signal_module.signal`` once for each of SIGINT, SIGTERM and, where the module defines
+  it, SIGBREAK, with a handler that stops `keeper` when called as a signal calls it.
+* A tick's stages run, in (``ORDER``, ``STAGE``) order, on one daemon thread named ``fleet-tick``. The heartbeat is a
+  JSON object of ``keeper_id`` (``uuid4().hex``, 32 lowercase hex digits, the same over one keeper's ticks and its
+  ``TickContext.keeper_id``), ``beat_at``, ``pid`` (``os.getpid()``), ``copy`` and ``release``. The status snapshot
+  after each tick (D15) holds ``mode`` (``safe`` in safe mode), ``conditions`` (the names of the condition files that
+  exist, exactly those outside safe mode), ``last_tick`` with ``started_at``, ``outcome`` (the outcome's value) and
+  ``stages`` (one ``{stage, class, result}`` per stage, ``result`` one of ``ran``, ``held``, ``error``,
+  ``not-started``), ``discovery_failures`` (naming each failed stage module) and ``projects`` (each
+  ``ProjectEntry.snapshot_entry()``).
+* ``stages.project_state``: ``STAGE`` ``project-state``, ``CLASS`` ``observe``, an ``int`` ``ORDER`` (a row's stage of
+  ``ORDER + 1`` runs after it), ``run(*, tick)``, as ``stage.check_stage_module`` accepts it. Per entry of
+  ``tick.projects``: an unavailable project's ``state`` is ``unavailable`` and one ``forge.select_forge`` finds no
+  client for ``unsupported``, each with no forge call and no file; otherwise ``forge`` is the client's ``FORGE`` and D10
+  steps 1 to 6 run, ``open_issues(project=<the project's directory>, timeout=tick.remaining())`` called on a rebuild or
+  a forge pass only, each ``rebuilt`` record carrying the tick's ``keeper_id``, ``state`` ``rebuilt`` after a rebuild
+  and ``ok`` otherwise. Whether ``events.jsonl`` can be opened for reading it learns by opening it through ``Path.open``
+  (as ``read_bytes`` and ``read_text`` do); it starts no process.
+
 Rows:
 
 * ``test_hooks_load_from_the_first_complete_candidate`` (P-5.2 in process, AC-5.2, D3).
@@ -145,6 +190,19 @@ Rows:
 * ``test_load_cache_refuses`` (AC-4.1, D10 step 3).
 * ``test_status_reports_and_writes_nothing`` (P-2.7, AC-2.7, D4, D14).
 * ``test_fleet_py_refuses_incomplete_hooks`` (P-5.2, AC-5.2, D1, D3; a real process).
+* ``test_ticks_start_one_interval_apart`` (P-2.1, the loop example; AC-2.1, AC-2.3; D7, D8).
+* ``test_a_leg_exit_starts_a_forge_pass`` (P-2.2, AC-2.2, D7, D12).
+* ``test_heartbeat_is_the_gates`` (P-2.4, AC-2.4, D7).
+* ``test_a_host_condition_holds_admission`` (P-2.5, one case per file; AC-2.5, D9, D15).
+* ``test_an_overrun_tick_is_abandoned`` (P-2.6, AC-2.6, D8).
+* ``test_request_stop_ends_the_loop`` (P-2.8, AC-2.8, D7, D8).
+* ``test_stop_handlers_register`` (P-2.8, AC-2.8, D14 step 7).
+* ``test_safe_mode_runs_only_observe`` (P-3.2, AC-3.1, AC-3.2, D9).
+* ``test_a_skipped_stage_module_fails_every_tick`` (P-5.3, AC-5.3, D2, D9).
+* ``test_each_cause_rebuilds_once`` (P-4.1, one case per cause; AC-4.1, D10).
+* ``test_a_rebuild_caches_the_runs_and_the_answer`` (P-4.3's stage part, AC-4.3, D10).
+* ``test_a_rebuild_changes_no_claim`` (P-4.2, AC-4.2, D10).
+* ``test_unserved_projects_leave_the_tick_healthy`` (P-4.4, AC-4.4, D10, D15).
 
 Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py``.
 """
@@ -152,6 +210,7 @@ Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keepe
 from __future__ import annotations
 
 import ast
+import functools
 import hashlib
 import importlib.util
 import itertools
@@ -4278,4 +4337,1397 @@ def test_fleet_py_refuses_incomplete_hooks(monkeypatch: pytest.MonkeyPatch, tmp_
         problems.append(f"fleet.py ended in a traceback, not a logged HooksImportError: {completed.stderr!r}")
     if host_root.exists():
         problems.append(f"fleet.py created {host_root} although it found no complete hooks directory (design D1)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D7 to D10, D12, D14 step 7, D15: the tick loop and the project-state stage (wave 4) --------------------
+LOOP_MODULE = "loop"
+NAME_WAIT_SLICE = "WAIT_SLICE_SECONDS"
+LOOP_NAMES = ("Keeper", "TickOutcome", "Clock", "SystemClock", NAME_WAIT_SLICE, "install_stop_handlers")
+PROJECT_STATE_MODULE = "stages.project_state"
+PROJECT_STATE_NAMES = (NAME_STAGE, NAME_CLASS, NAME_ORDER, NAME_RUN)
+PROJECT_STATE_STAGE = "project-state"
+STAGES_PACKAGE = f"{fx.PACKAGE}{MODULE_SEPARATOR}stages"
+KIT_DISCOVERY_NAMES = ("Discovered", "DiscoveryFailure")
+KIT_CONFIG_NAMES = ("KeeperConfig",)
+KIT_CLI_NAMES = ("CommandContext",)
+KIT_REGISTRY_NAMES = ("register",)
+KIT_NULL_NAMES = ("NullAdapter",)
+KIT_STAGE_NAMES = ("check_stage_module",)
+KIT_HOOKLIB_NAMES = (
+    "FLEET_TICK_DEADLINE_SECONDS",
+    "HEARTBEAT_FORMAT",
+    "FLEET_FIELD_KEEPER_ID",
+    "FLEET_FIELD_BEAT_AT",
+    "FLEET_FIELD_SESSION_ID",
+    "FLEET_FIELD_PROJECT",
+    "fleet_heartbeat_path",
+    "fleet_record_path",
+    "fleet_ownership",
+    "write_json_atomic",
+    "agent_state_dir",
+    "ORCHESTRATOR_DIRNAME",
+    "FLEET_MODE",
+    "STATE_MODE",
+    "STATE_SESSION_ID",
+    "STATE_PHASE",
+    "STATE_PARKED_ON",
+)
+LEG_TABLE_NAMES = ("WATCHER_NAME",)
+FORGE_DOUBLE_NAMES = ("ForgeClient", NAME_ISSUE_RECORD)
+#: A tick's outcomes and a stage's results, as the snapshot holds them (design D15), and the snapshot's other fields.
+OUTCOME_HEALTHY = "healthy"
+OUTCOME_FAILING = "failing"
+OUTCOME_ABANDONED = "abandoned"
+OUTCOME_SKIPPED = "skipped"
+RESULT_RAN = "ran"
+RESULT_HELD = "held"
+RESULT_ERROR = "error"
+RESULT_NOT_STARTED = "not-started"
+FIELD_STAGES = "stages"
+FIELD_STAGE = "stage"
+FIELD_CLASS = "class"
+FIELD_RESULT = "result"
+FIELD_DISCOVERY_FAILURES = "discovery_failures"
+STATE_OK = "ok"
+STATE_UNSUPPORTED = "unsupported"
+ATTRIBUTE_VALUE = "value"
+#: The tick thread's name (design D8), the verb a keeper's arguments name, what ``run()`` answers once stopped.
+TICK_THREAD_NAME = "fleet-tick"
+VERB_KEEP = "keep"
+EXIT_STOPPED = 0
+KEEPER_ID_PATTERN = re.compile(pattern=r"[0-9a-f]{32}")
+#: The bound on ``WAIT_SLICE_SECONDS``: P-2.6's abandoned tick costs one slice of real time.
+MAX_WAIT_SLICE_SECONDS = 1.0
+
+
+@dataclass(frozen=True)
+class KeeperKit:
+    """The modules a wave-4 row builds a ``Keeper`` from (design D7), each asserted by ``Package.module``, and the
+    hooks as ``fleet.py`` hands them to ``cli.main``."""
+
+    loop: ModuleType
+    discovery: ModuleType
+    config: ModuleType
+    cli: ModuleType
+    paths: ModuleType
+    registry: ModuleType
+    null: ModuleType
+    stage: ModuleType
+    hooklib: ModuleType
+    hooks: Any
+
+
+def keeper_kit(*, package: Any, loop: ModuleType) -> KeeperKit:
+    """The kit around `loop`, which the row asserted first: the modules a ``Keeper`` is built from and the hooks."""
+    installed_hooks = package.module(name=INSTALLED_HOOKS_MODULE, names=(NAME_INSTALLED_HOOKS,))
+    hooklib = package.hooks_module(name=fx.HOOKLIB, names=KIT_HOOKLIB_NAMES)
+    supervisor = package.hooks_module(name=fx.SUPERVISOR)
+    return KeeperKit(
+        loop=loop,
+        discovery=package.module(name=DISCOVERY_MODULE, names=KIT_DISCOVERY_NAMES),
+        config=package.module(name=CONFIG_MODULE, names=KIT_CONFIG_NAMES),
+        cli=package.module(name=CLI_MODULE, names=KIT_CLI_NAMES),
+        paths=package.module(name=PATHS_MODULE, names=PATHS_NAMES),
+        registry=package.module(name=REGISTRY_MODULE, names=KIT_REGISTRY_NAMES),
+        null=package.module(name=NULL_MODULE, names=KIT_NULL_NAMES),
+        stage=package.module(name=STAGE_MODULE, names=KIT_STAGE_NAMES),
+        hooklib=hooklib,
+        hooks=installed_hooks.InstalledHooks(directory=fx.HOOKS_DIR, hooklib=hooklib, supervisor=supervisor),
+    )
+
+
+def host_paths_of(*, kit: KeeperKit, root: Path) -> Any:
+    """The ``HostPaths`` of the host root `root`, its directories created as start-up creates them (design D4)."""
+    host_paths = kit.paths.HostPaths(root=root)
+    host_paths.create_directories()
+    return host_paths
+
+
+def discovered(*, kit: KeeperKit, modules: Sequence[Any] = (), failures: Sequence[Any] = ()) -> Any:
+    """A ``discovery.Discovered`` of `modules` and `failures`, as discovery answers a package."""
+    return kit.discovery.Discovered(modules=tuple(modules), failures=tuple(failures))
+
+
+def build_keeper(
+    *,
+    kit: KeeperKit,
+    root: Path,
+    clock: Any,
+    stages: Sequence[Any],
+    failures: Sequence[Any] = (),
+    forges: Sequence[Any] = (),
+    config: Any = None,
+    adapter: Any = None,
+    deadline_seconds: Optional[float] = None,
+) -> Any:
+    """A ``Keeper`` of the host root `root`, its directories created, built as start-up step 7 builds it (design D7,
+    D14): the context of a ``keep`` run, the default config unless `config`, a ``NullAdapter`` unless `adapter`, the
+    stages `stages` with the discovery failures `failures`, the forges `forges`, no runtime, and the deadline
+    ``hooklib.FLEET_TICK_DEADLINE_SECONDS`` unless `deadline_seconds`."""
+    context = kit.cli.CommandContext(
+        hooks=kit.hooks,
+        scripts_dir=fx.SCRIPTS_DIR,
+        host_root=root,
+        host_paths=host_paths_of(kit=kit, root=root),
+        delegated=False,
+        argv=(HOST_ROOT_OPTION, str(root), VERB_KEEP),
+        commands=discovered(kit=kit),
+    )
+    return kit.loop.Keeper(
+        context=context,
+        config=kit.config.KeeperConfig() if config is None else config,
+        clock=clock,
+        adapter=kit.null.NullAdapter() if adapter is None else adapter,
+        stages=discovered(kit=kit, modules=stages, failures=failures),
+        forges=discovered(kit=kit, modules=forges),
+        runtimes=discovered(kit=kit),
+        deadline_seconds=kit.hooklib.FLEET_TICK_DEADLINE_SECONDS if deadline_seconds is None else deadline_seconds,
+    )
+
+
+def run_loop(*, keeper: Any, clock: Any) -> Any:
+    """``keeper.run()``, bounded; the clock halted when the bound runs out."""
+    return fx.bounded_call(call=keeper.run, on_overrun=clock.halt)
+
+
+def run_tick(*, keeper: Any, clock: Any) -> Any:
+    """``keeper.run_one()``, bounded; the clock halted when the bound runs out."""
+    return fx.bounded_call(call=keeper.run_one, on_overrun=clock.halt)
+
+
+def clock_problems(*, label: str, clock: Any) -> List[str]:
+    """The clock halted (the loop stopped waiting or never stopped), or a scripted action raised."""
+    problems = [f"{label}: {clock.halted}"] if clock.halted else []
+    return problems + [f"{label}: {error}" for error in clock.errors]
+
+
+def stopped_problems(*, label: str, code: Any) -> List[str]:
+    """``run()`` answered 0 once stopped (design D7, P-2.8)."""
+    return [] if code == EXIT_STOPPED else [f"{label}: run() answered {code!r}, not {EXIT_STOPPED} (design D7)"]
+
+
+def outcome_of(*, outcome: Any) -> Any:
+    """A ``TickOutcome``'s value: an ``Enum`` member's ``value``, else the outcome itself."""
+    return getattr(outcome, ATTRIBUTE_VALUE, outcome)
+
+
+def read_json_object(*, path: Path) -> Dict[str, Any]:
+    """The JSON object the file `path` holds; empty when it holds none or cannot be read."""
+    try:
+        document = json.loads(s=path.read_text(encoding=TEXT_ENCODING))
+    except (OSError, ValueError):
+        return {}
+    return document if isinstance(document, dict) else {}
+
+
+def read_snapshot(*, kit: KeeperKit, root: Path) -> Dict[str, Any]:
+    """The status snapshot under the host root `root` (design D15); empty when there is none."""
+    return read_json_object(path=kit.paths.HostPaths(root=root).status)
+
+
+def last_tick_of(*, snapshot: Mapping[str, Any]) -> Dict[str, Any]:
+    """The snapshot's ``last_tick``; empty when it holds none."""
+    last = snapshot.get(FIELD_LAST_TICK)
+    return last if isinstance(last, dict) else {}
+
+
+def stage_results(*, snapshot: Mapping[str, Any]) -> Dict[Any, Tuple[Any, Any]]:
+    """Each stage of the snapshot's last tick, by its ``stage``: its ``class`` and its ``result`` (design D15)."""
+    entries = last_tick_of(snapshot=snapshot).get(FIELD_STAGES)
+    if not isinstance(entries, list):
+        return {}
+    return {
+        entry.get(FIELD_STAGE): (entry.get(FIELD_CLASS), entry.get(FIELD_RESULT))
+        for entry in entries
+        if isinstance(entry, dict)
+    }
+
+
+def tick_snapshots(*, watch: Any) -> List[Dict[str, Any]]:
+    """The snapshot each tick left, in order: of the snapshots the watch saw, the last one of each
+    ``last_tick.started_at``."""
+    found: Dict[Any, Dict[str, Any]] = {}
+    for _, snapshot in watch.snapshots():
+        started = last_tick_of(snapshot=snapshot).get(FIELD_STARTED_AT)
+        if started is not None:
+            found[started] = snapshot
+    return list(found.values())
+
+
+def tick_summaries(*, snapshots: Sequence[Mapping[str, Any]]) -> List[Tuple[Any, Any, Dict[Any, Tuple[Any, Any]]]]:
+    """Each snapshot's last tick: its ``started_at``, its ``outcome`` and its stages' results."""
+    return [
+        (
+            last_tick_of(snapshot=snapshot).get(FIELD_STARTED_AT),
+            last_tick_of(snapshot=snapshot).get(FIELD_OUTCOME),
+            stage_results(snapshot=snapshot),
+        )
+        for snapshot in snapshots
+    ]
+
+
+def thread_problems(*, label: str, threads: Sequence[threading.Thread]) -> List[str]:
+    """Each call ran on a daemon thread named ``fleet-tick`` (design D8)."""
+    return [
+        f"{label}: call {index} ran on the thread {thread.name!r} (daemon: {thread.daemon}), not on a daemon "
+        f"{TICK_THREAD_NAME!r} thread (design D8)"
+        for index, thread in enumerate(threads)
+        if thread.name != TICK_THREAD_NAME or not thread.daemon
+    ]
+
+
+def stamp_time(*, stamp: Any, stamp_format: str) -> Optional[float]:
+    """The seconds since the epoch of the UTC stamp `stamp` in `stamp_format`; None when it is no such stamp."""
+    try:
+        parsed = datetime.strptime(str(stamp), stamp_format)  # strptime takes its arguments positionally
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=timezone.utc).timestamp()
+
+
+class TickRecorder:
+    """A fake stage's action: the clock's offset at each call, and the most calls inside it at once; each call holds
+    its thread for `hold_seconds`, so that two ticks that overlapped would meet in it."""
+
+    def __init__(self, *, clock: Any, hold_seconds: float = 0.0) -> None:
+        self.clock = clock
+        self.hold_seconds = hold_seconds
+        self.offsets: List[float] = []
+        self.inside = 0
+        self.most = 0
+        self.lock = threading.Lock()
+
+    def record(self, *, tick: Any) -> None:
+        """One call: its offset recorded, the thread held."""
+        with self.lock:
+            self.offsets.append(self.clock.offset)
+            self.inside += 1
+            self.most = max(self.most, self.inside)
+        time.sleep(self.hold_seconds)
+        with self.lock:
+            self.inside -= 1
+
+
+class BeatReader:
+    """A fake stage's action: the clock's offset and the heartbeat's ``beat_at`` at each call."""
+
+    def __init__(self, *, clock: Any, heartbeat: Path) -> None:
+        self.clock = clock
+        self.heartbeat = heartbeat
+        self.offsets: List[float] = []
+        self.beats: List[Any] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One call recorded."""
+        self.offsets.append(self.clock.offset)
+        self.beats.append(read_json_object(path=self.heartbeat).get(FIELD_BEAT_AT))
+
+
+# --- P-2.1: the loop's cadence --------------------------------------------------------------------------------------
+CADENCE_TICKS = 6
+CADENCE_STOP_AT = 330
+CADENCE_FORGE_PASSES = [True, False, False, False, False, True]
+#: The seconds each call of the cadence row's stage holds its tick thread.
+STAGE_HOLD_SECONDS = 0.02
+
+
+def test_ticks_start_one_interval_apart(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.1, the loop example (AC-2.1, AC-2.3, design D7, D8): ``run()`` on a ``FakeClock``, stopped by a scripted
+    ``request_stop`` at +330 s, calls its one stage at +0, +60, ... +300 s, one interval apart; each tick's
+    ``started_at`` is the clock's stamp then, the ticks at +0 and +300 s alone are forge passes (AC-2.3), each runs on a
+    daemon ``fleet-tick`` thread, and no two run at once, though each call holds its thread; ``run()`` answers 0."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    clock = fx.FakeClock()
+    recorder = TickRecorder(clock=clock, hold_seconds=STAGE_HOLD_SECONDS)
+    cadence = fx.fake_stage(name="cadence", stage_class=CLASS_OBSERVE, order=1, run=recorder.record)
+    keeper = build_keeper(kit=kit, root=tmp_path / HOST_ROOT_DIRNAME, clock=clock, stages=(cadence,))
+    clock.at(offset=CADENCE_STOP_AT, action=keeper.request_stop)
+    code = run_loop(keeper=keeper, clock=clock)
+    label = "the cadence run"
+    problems = clock_problems(label=label, clock=clock) + stopped_problems(label=label, code=code)
+    expected = [float(TICK_INTERVAL * index) for index in range(CADENCE_TICKS)]
+    if recorder.offsets != expected:
+        problems.append(f"the ticks started at {recorder.offsets} s, not at {expected} s, one interval apart (AC-2.1)")
+    passes = [tick.forge_pass for tick in cadence.TICKS]
+    if passes != CADENCE_FORGE_PASSES:
+        problems.append(f"the ticks' forge_pass were {passes}, not {CADENCE_FORGE_PASSES} (AC-2.3, design D7)")
+    stamps = [tick.started_at for tick in cadence.TICKS]
+    expected_stamps = [clock.stamp_at(offset=offset) for offset in expected]
+    if stamps != expected_stamps:
+        problems.append(f"the ticks' started_at were {stamps}, not the clock's stamps {expected_stamps} (design D7)")
+    problems += thread_problems(label="the cadence stage", threads=cadence.THREADS)
+    if recorder.most != 1:
+        problems.append(f"{recorder.most} ticks ran at once, not one (design D7: ticks never overlap)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-2.2: a leg exit starts a forge pass --------------------------------------------------------------------------
+FIRST_LEG = "exit-leg-1"
+SECOND_LEG = "exit-leg-2"
+LEG_EXIT_CODES: Mapping[str, int] = {FIRST_LEG: 3, SECOND_LEG: 4}
+IDLE_EXIT_AT = 20
+EXIT_STOP_AT = 150
+LEG_PROJECT_DIRNAME = "leg-project"
+#: The call of the stage that completes the second leg during its own tick: the third, the interval tick at +80 s.
+COMPLETING_CALL = 3
+#: Each tick P-2.2 expects, in order: its offset, whether it is a forge pass and the sessions of its leg exits.
+EXPECTED_EXIT_TICKS: List[Tuple[float, bool, Tuple[str, ...]]] = [
+    (0.0, True, ()),
+    (20.0, True, (FIRST_LEG,)),
+    (80.0, False, ()),
+    (80.0, True, (SECOND_LEG,)),
+    (140.0, False, ()),
+]
+
+
+class LegScript:
+    """The legs of P-2.2: the stage's first call starts both through ``tick.legs``; the scripted action at +20 s
+    completes the first while the loop waits, and the stage's third call completes the second during its tick, each
+    returning once the exit is queued."""
+
+    def __init__(self, *, clock: Any, adapter: ModuleType, legs: ModuleType, project: Path) -> None:
+        self.clock = clock
+        self.adapter = adapter
+        self.legs = legs
+        self.project = project
+        self.processes: Dict[str, Any] = {}
+        self.offsets: List[float] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One call of the stage."""
+        self.offsets.append(self.clock.offset)
+        if len(self.offsets) == 1:
+            for session in LEG_EXIT_CODES:
+                command = self.adapter.LegCommand(
+                    argv=LEG_ARGV, cwd=self.project, stream_path=self.project / f"{session}-{STREAM_FILENAME}"
+                )
+                self.processes[session] = tick.legs.start(session_id=session, project=self.project, command=command)
+        if len(self.offsets) == COMPLETING_CALL:
+            self.complete(session=SECOND_LEG)
+
+    def complete(self, *, session: str) -> None:
+        """The leg of `session` exits with its code; returns once its exit is queued."""
+        fx.complete_leg(
+            process=self.processes[session],
+            exit_code=LEG_EXIT_CODES[session],
+            watcher=self.legs.WATCHER_NAME.format(session_id=session),
+        )
+
+
+def leg_exit_problems(*, ticks: Sequence[Any], project: Path) -> List[str]:
+    """Each exit a tick holds is its leg's: its session's exit code and the project the leg ran in (design D12)."""
+    return [
+        f"the tick {index} holds the exit {leg_exit!r}, not {session} exiting {LEG_EXIT_CODES.get(session)} in "
+        f"{project}"
+        for index, tick in enumerate(ticks)
+        for leg_exit in tick.leg_exits
+        for session in (leg_exit.session_id,)
+        if leg_exit.exit_code != LEG_EXIT_CODES.get(session) or Path(leg_exit.project) != project
+    ]
+
+
+def test_a_leg_exit_starts_a_forge_pass(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.2 (AC-2.2, design D7, D12): the first tick's stage starts two legs through ``tick.legs`` on the
+    ``NullAdapter`` the keeper was given. One leg exits while the loop waits (a scripted action at +20 s): the next tick
+    starts at once, at +20 s, a forge pass whose ``leg_exits`` holds it. The other exits during the interval tick at
+    +80 s (its stage completes it and waits until the exit is queued): the next tick starts at that tick's end, at
+    +80 s, a forge pass holding it. The tick at +140 s holds no exit and is no forge pass. Each tick's ``started_at`` is
+    the clock's stamp, each exit carries its leg's code and project, and every ``TickContext.adapter`` is the adapter
+    given."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    adapter_module = package.module(name=ADAPTER_MODULE, names=(NAME_LEG_COMMAND,))
+    legs = package.module(name=LEGS_MODULE, names=LEG_TABLE_NAMES)
+    clock = fx.FakeClock()
+    project = tmp_path / LEG_PROJECT_DIRNAME
+    project.mkdir()
+    script = LegScript(clock=clock, adapter=adapter_module, legs=legs, project=project)
+    starter = fx.fake_stage(name="leg-starter", stage_class=CLASS_OBSERVE, order=1, run=script.run)
+    adapter = kit.null.NullAdapter()
+    keeper = build_keeper(kit=kit, root=tmp_path / HOST_ROOT_DIRNAME, clock=clock, stages=(starter,), adapter=adapter)
+    clock.at(offset=IDLE_EXIT_AT, action=functools.partial(script.complete, session=FIRST_LEG))
+    clock.at(offset=EXIT_STOP_AT, action=keeper.request_stop)
+    code = run_loop(keeper=keeper, clock=clock)
+    problems = clock_problems(label="the exit run", clock=clock) + stopped_problems(label="the exit run", code=code)
+    seen = [
+        (offset, tick.forge_pass, tuple(leg_exit.session_id for leg_exit in tick.leg_exits))
+        for offset, tick in zip(script.offsets, starter.TICKS)
+    ]
+    if seen != EXPECTED_EXIT_TICKS:
+        problems.append(f"the ticks (offset, forge_pass, leg_exits) were {seen}, not {EXPECTED_EXIT_TICKS} (AC-2.2)")
+    stamps = [tick.started_at for tick in starter.TICKS]
+    expected_stamps = [clock.stamp_at(offset=offset) for offset, _, _ in EXPECTED_EXIT_TICKS]
+    if stamps != expected_stamps:
+        problems.append(f"the ticks' started_at were {stamps}, not {expected_stamps} (design D7)")
+    problems += leg_exit_problems(ticks=starter.TICKS, project=project)
+    spawned = [call for call in adapter.calls if call[0] == VERB_SPAWN]
+    if len(spawned) != len(LEG_EXIT_CODES):
+        problems.append(f"the adapter given recorded {adapter.calls}, not one spawn per leg (design D12)")
+    if not all(tick.adapter is adapter for tick in starter.TICKS):
+        problems.append("a TickContext.adapter is not the adapter the keeper was given (design D7)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-2.4: the heartbeat is what the gates read --------------------------------------------------------------------
+BEAT_TICKS = 3
+BEAT_STOP_AT = 130
+BEAT_SESSION = "fleet-leg-1"
+
+
+class BeatCheck:
+    """The heartbeat row's stage action: at each tick it reads the heartbeat, writes a leg record naming this tick's
+    ``keeper_id`` for its session and project, and asks ``hooklib.fleet_ownership`` at the beat's own time."""
+
+    def __init__(self, *, clock: Any, hooklib: ModuleType, root: Path, project: Path) -> None:
+        self.clock = clock
+        self.hooklib = hooklib
+        self.root = root
+        self.project = project
+        self.problems: List[str] = []
+        self.keeper_ids: List[str] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One tick's checks."""
+        label = f"the tick at +{self.clock.offset:g} s"
+        self.keeper_ids.append(tick.keeper_id)
+        heartbeat = read_json_object(path=self.hooklib.fleet_heartbeat_path(host_root=self.root))
+        expected = {
+            self.hooklib.FLEET_FIELD_KEEPER_ID: tick.keeper_id,
+            self.hooklib.FLEET_FIELD_BEAT_AT: self.clock.utc_stamp(),
+            FIELD_PID: os.getpid(),
+        }
+        found = {name: heartbeat.get(name) for name in expected}
+        if found != expected:
+            self.problems.append(f"{label}: the heartbeat holds {found}, not {expected} (design D7, DL-024)")
+        missing = [name for name in (HEARTBEAT_COPY, HEARTBEAT_RELEASE) if name not in heartbeat]
+        if missing:
+            self.problems.append(f"{label}: the heartbeat {heartbeat} has no {missing} (design D7)")
+        record = {
+            self.hooklib.FLEET_FIELD_SESSION_ID: BEAT_SESSION,
+            self.hooklib.FLEET_FIELD_PROJECT: str(self.project),
+            self.hooklib.FLEET_FIELD_KEEPER_ID: tick.keeper_id,
+        }
+        record_path = self.hooklib.fleet_record_path(host_root=self.root, session=BEAT_SESSION)
+        if not self.hooklib.write_json_atomic(path=record_path, data=record):
+            self.problems.append(f"{label}: the leg record {record_path} could not be written")
+            return
+        beat_time = stamp_time(
+            stamp=heartbeat.get(self.hooklib.FLEET_FIELD_BEAT_AT), stamp_format=self.hooklib.HEARTBEAT_FORMAT
+        )
+        if beat_time is None:
+            self.problems.append(f"{label}: the heartbeat's beat_at does not parse as hooklib.HEARTBEAT_FORMAT")
+            return
+        ownership = self.hooklib.fleet_ownership(
+            host_root=self.root, session=BEAT_SESSION, project_dir=self.project, now=beat_time
+        )
+        if not ownership.owned:
+            self.problems.append(f"{label}: hooklib.fleet_ownership answers {ownership.reason!r}, not owned (P-2.4)")
+
+
+def test_heartbeat_is_the_gates(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.4 (AC-2.4, design D7): at each of the ticks at +0, +60 and +120 s its stage finds the heartbeat holding the
+    tick's ``keeper_id``, the clock's stamp as ``beat_at`` (DL-024), this process's ``pid``, and ``copy`` and
+    ``release``; with a leg record naming that ``keeper_id``, ``hooklib.fleet_ownership`` at the beat's own time
+    answers owned. The ``keeper_id`` is one ``uuid4().hex`` over the ticks, and ``FakeClock``'s stamp format is
+    ``hooklib.HEARTBEAT_FORMAT``."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    clock = fx.FakeClock()
+    root = tmp_path / HOST_ROOT_DIRNAME
+    project = tmp_path / LEG_PROJECT_DIRNAME
+    project.mkdir()
+    check = BeatCheck(clock=clock, hooklib=kit.hooklib, root=root, project=project)
+    beats = fx.fake_stage(name="beat-check", stage_class=CLASS_OBSERVE, order=1, run=check.run)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(beats,))
+    clock.at(offset=BEAT_STOP_AT, action=keeper.request_stop)
+    code = run_loop(keeper=keeper, clock=clock)
+    problems = clock_problems(label="the beat run", clock=clock) + stopped_problems(label="the beat run", code=code)
+    problems += check.problems
+    if len(beats.TICKS) != BEAT_TICKS:
+        problems.append(f"the stage ran {len(beats.TICKS)} times, not {BEAT_TICKS} (+0, +60, +120 s)")
+    if len(set(check.keeper_ids)) != 1 or not all(KEEPER_ID_PATTERN.fullmatch(string=k) for k in check.keeper_ids):
+        problems.append(f"the ticks' keeper_id were {check.keeper_ids}, not one uuid4().hex (design D7)")
+    if fx.STAMP_FORMAT != kit.hooklib.HEARTBEAT_FORMAT:
+        problems.append(f"FakeClock stamps {fx.STAMP_FORMAT!r}, not hooklib.HEARTBEAT_FORMAT")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-2.5: a host condition holds admission ------------------------------------------------------------------------
+OBSERVER_STAGE = "observer"
+ADMITTER_STAGE = "admitter"
+
+
+def condition_case_problems(*, kit: KeeperKit, root: Path, name: str) -> List[str]:
+    """One file of P-2.5: with the condition file `name` under the host root, ``run_one`` holds the ``admit`` stage,
+    never calling it, runs the ``observe`` one with the condition held, is healthy, and the snapshot's
+    ``conditions`` is exactly `name`."""
+    label = f"with {name}"
+    clock = fx.FakeClock()
+    observer = fx.fake_stage(name=OBSERVER_STAGE, stage_class=CLASS_OBSERVE, order=1)
+    admitter = fx.fake_stage(name=ADMITTER_STAGE, stage_class=CLASS_ADMIT, order=2)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(observer, admitter))
+    kit.paths.HostPaths(root=root).condition_file(name=name).write_text(data="", encoding=TEXT_ENCODING)
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    snapshot = read_snapshot(kit=kit, root=root)
+    problems = clock_problems(label=label, clock=clock)
+    if outcome != OUTCOME_HEALTHY:
+        problems.append(f"{label}: run_one answered {outcome!r}, not {OUTCOME_HEALTHY!r} (design D9)")
+    expected = {OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN), ADMITTER_STAGE: (CLASS_ADMIT, RESULT_HELD)}
+    results = stage_results(snapshot=snapshot)
+    if results != expected:
+        problems.append(f"{label}: the snapshot's stages are {results}, not {expected} (P-2.5)")
+    if admitter.TICKS:
+        problems.append(f"{label}: the admit stage was called {len(admitter.TICKS)} times while held")
+    held = [sorted(tick.conditions) for tick in observer.TICKS]
+    if held != [[name]]:
+        problems.append(f"{label}: the observe stage ran with the conditions {held}, not once with [{name!r}]")
+    if snapshot.get(FIELD_CONDITIONS) != [name]:
+        problems.append(f"{label}: the snapshot's conditions are {snapshot.get(FIELD_CONDITIONS)!r}, not [{name!r}]")
+    return problems
+
+
+def test_a_host_condition_holds_admission(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.5, one case per file (AC-2.5, design D9, D15): with each of STOP, DRAIN and PAUSE under its own host root,
+    a ``run_one`` tick records a fake ``admit`` stage ``held`` and never calls it, records a fake ``observe`` stage
+    ``ran`` with that condition held, is healthy, and its snapshot's ``conditions`` is exactly that condition."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    problems: List[str] = []
+    for name in CONDITION_NAMES:
+        problems += condition_case_problems(kit=kit, root=tmp_path / f"{HOST_ROOT_DIRNAME}-{name.lower()}", name=name)
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-2.6: an overrun tick is abandoned ----------------------------------------------------------------------------
+OVERRUN_DEADLINE_SECONDS = 10
+OVERRUN_ADVANCE_SECONDS = 11
+OVERRUN_RELEASE_AT = 200
+OVERRUN_STOP_AT = 250
+RESUMED_AT = 240.0
+OVERRUN_STAGE = "overruns"
+FOLLOWING_STAGE = "follows"
+#: The ticks P-2.6 expects, in order: the offset each started at and its outcome.
+EXPECTED_OVERRUN_TICKS: Tuple[Tuple[float, str], ...] = (
+    (0.0, OUTCOME_ABANDONED),
+    (60.0, OUTCOME_SKIPPED),
+    (120.0, OUTCOME_SKIPPED),
+    (180.0, OUTCOME_SKIPPED),
+    (RESUMED_AT, OUTCOME_HEALTHY),
+)
+
+
+class Overrun:
+    """The first stage of P-2.6: its first call moves the clock past the deadline and blocks on the gate; a later call
+    returns at once (DL-028)."""
+
+    def __init__(self, *, clock: Any, gate: Any) -> None:
+        self.clock = clock
+        self.gate = gate
+        self.offsets: List[float] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One call of the stage."""
+        self.offsets.append(self.clock.offset)
+        if len(self.offsets) == 1:
+            self.clock.advance(seconds=OVERRUN_ADVANCE_SECONDS)
+            self.gate.block()
+
+
+def frozen_beat_problems(*, watch: Any, clock: Any, start: float, end: float, stamp: str) -> List[str]:
+    """From `start` to `end` seconds the heartbeat's bytes never changed and its ``beat_at`` is `stamp`, while the
+    clock's stamp moved (design D8: no heartbeat while a tick is skipped)."""
+    window = [observation for observation in watch.observations if start <= observation.offset < end]
+    if not window:
+        return [f"the loop never waited between +{start} and +{end} s"]
+    problems: List[str] = []
+    contents = {observation.heartbeat for observation in window}
+    if len(contents) != 1:
+        problems.append(f"the heartbeat changed between +{start} and +{end} s, while ticks were skipped (design D8)")
+    first = window[0].heartbeat
+    beat = json.loads(s=first.decode(encoding=TEXT_ENCODING)) if first else None
+    beat_at = beat.get(FIELD_BEAT_AT) if isinstance(beat, dict) else None
+    if beat_at != stamp:
+        problems.append(
+            f"the heartbeat at +{window[0].offset:g} s beat at {beat_at!r}, not the abandoned tick's {stamp}"
+        )
+    if clock.stamp_at(offset=window[0].offset) == clock.stamp_at(offset=window[-1].offset):
+        problems.append(f"the clock's stamp did not move between +{window[0].offset:g} and +{window[-1].offset:g} s")
+    return problems
+
+
+def test_an_overrun_tick_is_abandoned(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.6 (AC-2.6, design D8), with a deadline of 10 s: a stage whose first call advances the clock 11 s and blocks
+    makes the tick at +0 s ``abandoned`` with the next stage ``not-started``; the ticks due at +60, +120 and +180 s,
+    one interval apart, are ``skipped``, the heartbeat's bytes unchanged meanwhile while the clock's stamp moved; the
+    scripted release at +200 s finds ``Keeper.abandoned`` a live thread and joins it; the second stage has recorded no
+    call for the abandoned tick; the tick at +240 s runs both stages, ``healthy``, and writes the heartbeat. Both stages
+    are ``observe``, so the safe mode the failing ticks reach holds neither. The gate is opened in a ``finally``;
+    ``WAIT_SLICE_SECONDS`` is above zero and at most one second."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    clock = fx.FakeClock()
+    gate = fx.StageGate()
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = kit.paths.HostPaths(root=root)
+    overrun = Overrun(clock=clock, gate=gate)
+    reader = BeatReader(clock=clock, heartbeat=host_paths.heartbeat)
+    first = fx.fake_stage(name=OVERRUN_STAGE, stage_class=CLASS_OBSERVE, order=1, run=overrun.run)
+    second = fx.fake_stage(name=FOLLOWING_STAGE, stage_class=CLASS_OBSERVE, order=2, run=reader.run)
+    try:
+        keeper = build_keeper(
+            kit=kit, root=root, clock=clock, stages=(first, second), deadline_seconds=OVERRUN_DEADLINE_SECONDS
+        )
+        watch = fx.HostWatch(clock=clock, status=host_paths.status, heartbeat=host_paths.heartbeat)
+        clock.at(offset=OVERRUN_RELEASE_AT, action=functools.partial(gate.release, keeper=keeper))
+        clock.at(offset=OVERRUN_STOP_AT, action=keeper.request_stop)
+        code = run_loop(keeper=keeper, clock=clock)
+    finally:
+        gate.open()
+    label = "the overrun run"
+    problems = clock_problems(label=label, clock=clock) + stopped_problems(label=label, code=code)
+    wait_slice = getattr(loop, NAME_WAIT_SLICE)
+    if not 0 < wait_slice <= MAX_WAIT_SLICE_SECONDS:
+        problems.append(f"WAIT_SLICE_SECONDS is {wait_slice!r}, not above 0 and at most {MAX_WAIT_SLICE_SECONDS}")
+    snapshots = tick_snapshots(watch=watch)
+    seen = [(started, outcome) for started, outcome, _ in tick_summaries(snapshots=snapshots)]
+    expected = [(clock.stamp_at(offset=offset), outcome) for offset, outcome in EXPECTED_OVERRUN_TICKS]
+    if seen != expected:
+        problems.append(f"the ticks (started_at, outcome) were {seen}, not {expected} (design D8)")
+    abandoned = [results for _, outcome, results in tick_summaries(snapshots=snapshots) if outcome == OUTCOME_ABANDONED]
+    if [results.get(FOLLOWING_STAGE) for results in abandoned] != [(CLASS_OBSERVE, RESULT_NOT_STARTED)]:
+        problems.append(f"the abandoned tick's stages are {abandoned}, the second not {RESULT_NOT_STARTED!r} alone")
+    problems += frozen_beat_problems(
+        watch=watch, clock=clock, start=OVERRUN_ADVANCE_SECONDS, end=OVERRUN_RELEASE_AT, stamp=clock.stamp_at(offset=0)
+    )
+    if gate.releases != [fx.Release(kept=True, alive=True, ended=True)]:
+        problems.append(f"the release saw {gate.releases}, not one live Keeper.abandoned that ended once joined")
+    if overrun.offsets != [0.0, RESUMED_AT] or reader.offsets != [RESUMED_AT]:
+        problems.append(f"the stages ran at {overrun.offsets} and {reader.offsets} s, not at [0, 240] and [240]")
+    if first.TICKS and any(tick is first.TICKS[0] for tick in second.TICKS):
+        problems.append("the second stage was called for the abandoned tick after the release (design D8)")
+    if reader.beats != [clock.stamp_at(offset=RESUMED_AT)]:
+        problems.append(f"after the release the heartbeat beat at {reader.beats}, not {clock.stamp_at(offset=240)}")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-2.8: request_stop and the stop handlers ----------------------------------------------------------------------
+STOPPER_STAGE = "asks-to-stop"
+AFTER_STOP_STAGE = "after-the-stop"
+NEVER_RUN_STAGE = "never-runs"
+STOP_SIGNAL_CASES: Mapping[str, bool] = {"with SIGBREAK": True, "without SIGBREAK": False}
+
+
+class StopRequest:
+    """The first stage of P-2.8: it asks its keeper to stop."""
+
+    def __init__(self) -> None:
+        self.keepers: List[Any] = []
+
+    def run(self, *, tick: Any) -> None:
+        """The stop requested from inside the tick."""
+        for keeper in self.keepers:
+            keeper.request_stop()
+
+
+def test_request_stop_ends_the_loop(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.8 (AC-2.8, design D7, D8): ``request_stop`` from the first of two fake stages ends the loop: the second is
+    never called and the snapshot records it ``not-started``, no further tick runs (the loop ends before the next
+    interval), and ``run()`` answers 0."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    clock = fx.FakeClock()
+    request = StopRequest()
+    stopper = fx.fake_stage(name=STOPPER_STAGE, stage_class=CLASS_OBSERVE, order=1, run=request.run)
+    after = fx.fake_stage(name=AFTER_STOP_STAGE, stage_class=CLASS_OBSERVE, order=2)
+    root = tmp_path / HOST_ROOT_DIRNAME
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(stopper, after))
+    request.keepers.append(keeper)
+    code = run_loop(keeper=keeper, clock=clock)
+    problems = clock_problems(label="the stop run", clock=clock) + stopped_problems(label="the stop run", code=code)
+    if len(stopper.TICKS) != 1 or after.TICKS:
+        problems.append(f"the stages were called {len(stopper.TICKS)} and {len(after.TICKS)} times, not once and never")
+    if clock.offset >= TICK_INTERVAL:
+        problems.append(f"run() returned at +{clock.offset:g} s, after the next tick was due (design D7)")
+    results = stage_results(snapshot=read_snapshot(kit=kit, root=root))
+    if results.get(AFTER_STOP_STAGE) != (CLASS_OBSERVE, RESULT_NOT_STARTED):
+        problems.append(f"the snapshot's stages are {results}, the second not {RESULT_NOT_STARTED!r} (design D8)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_stop_handlers_register(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-2.8 (AC-2.8, design D14 step 7): ``install_stop_handlers(keeper=..., signal_module=...)`` with a fake
+    ``signal`` module registers exactly SIGINT, SIGTERM and SIGBREAK when the module defines SIGBREAK, and exactly
+    SIGINT and SIGTERM when it does not; each handler, called as a signal calls it, stops its keeper: ``run()`` then
+    answers 0 and calls no stage."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    problems: List[str] = []
+    for label, sigbreak in STOP_SIGNAL_CASES.items():
+        expected = sorted([fx.SIGINT_NUMBER, fx.SIGTERM_NUMBER, *([fx.SIGBREAK_NUMBER] if sigbreak else [])])
+        for number in expected:
+            case = f"{label}, signal {number}"
+            clock = fx.FakeClock()
+            never = fx.fake_stage(name=NEVER_RUN_STAGE, stage_class=CLASS_OBSERVE, order=1)
+            root = tmp_path / f"{HOST_ROOT_DIRNAME}-{int(sigbreak)}-{number}"
+            keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(never,))
+            signals = fx.RecordingSignal(sigbreak=sigbreak)
+            loop.install_stop_handlers(keeper=keeper, signal_module=signals)
+            registered = sorted(signalnum for signalnum, _ in signals.registered)
+            if registered != expected:
+                problems.append(f"{case}: the handlers registered for {registered}, not exactly {expected}")
+            handler = signals.getsignal(number)
+            if not callable(handler):
+                problems.append(f"{case}: the handler of signal {number} is {handler!r}, not callable")
+                continue
+            handler(number, None)  # a signal handler is called positionally, with the signal and the frame
+            code = run_loop(keeper=keeper, clock=clock)
+            problems += clock_problems(label=case, clock=clock) + stopped_problems(label=case, code=code)
+            if never.TICKS:
+                problems.append(f"{case}: a stage ran {len(never.TICKS)} times after the handler stopped the keeper")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-3.2: safe mode runs only observe stages ----------------------------------------------------------------------
+SAFE_STOP_AT = 70
+SAFE_LEAVE_AFTER = 3
+FAILS_ONCE_STAGE = "fails-once"
+ACTOR_STAGE = "actor"
+HEARTBEAT_OCCUPANT = "occupant"
+BLOCKED_ROOT_DIRNAME = "heartbeat-blocked-host-root"
+FAILS_ONCE_MESSAGE = "the first tick of the safe-mode row fails here (design P-3.2)"
+
+
+class FailOnce:
+    """A fake stage's action that raises on its first call alone."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def run(self, *, tick: Any) -> None:
+        """One call: the first raises ``RuntimeError``."""
+        self.calls += 1
+        if self.calls == 1:
+            raise RuntimeError(FAILS_ONCE_MESSAGE)
+
+
+def safe_mode_ticks(*, clock: Any) -> List[Tuple[str, str, Dict[str, Tuple[str, str]]]]:
+    """The ticks of P-3.2's run: at +0 s the first stage's error fails the tick and holds the ``act`` and ``admit``
+    stages; at +60 s, in safe mode, both ``observe`` stages run, both others are held, and the tick is healthy."""
+    held = {ACTOR_STAGE: (CLASS_ACT, RESULT_HELD), ADMITTER_STAGE: (CLASS_ADMIT, RESULT_HELD)}
+    return [
+        (
+            clock.stamp_at(offset=0),
+            OUTCOME_FAILING,
+            {FAILS_ONCE_STAGE: (CLASS_OBSERVE, RESULT_ERROR), OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN), **held},
+        ),
+        (
+            clock.stamp_at(offset=TICK_INTERVAL),
+            OUTCOME_HEALTHY,
+            {FAILS_ONCE_STAGE: (CLASS_OBSERVE, RESULT_RAN), OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN), **held},
+        ),
+    ]
+
+
+def blocked_heartbeat_problems(*, kit: KeeperKit, root: Path) -> List[str]:
+    """P-3.2's second part: with ``heartbeat.json`` a non-empty directory, so the heartbeat write fails, a ``run_one``
+    tick still calls its stage and is ``failing``."""
+    clock = fx.FakeClock()
+    lone = fx.fake_stage(name=OBSERVER_STAGE, stage_class=CLASS_OBSERVE, order=1)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(lone,))
+    heartbeat = kit.paths.HostPaths(root=root).heartbeat
+    heartbeat.mkdir(parents=True)
+    (heartbeat / HEARTBEAT_OCCUPANT).write_text(data="", encoding=TEXT_ENCODING)
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    problems = clock_problems(label="the blocked heartbeat", clock=clock)
+    if outcome != OUTCOME_FAILING:
+        problems.append(f"with heartbeat.json a non-empty directory run_one answered {outcome!r}, not failing (D7)")
+    if len(lone.TICKS) != 1:
+        problems.append(f"with the heartbeat write failing the stage ran {len(lone.TICKS)} times, not once (D7)")
+    return problems
+
+
+def test_safe_mode_runs_only_observe(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-3.2 (AC-3.1, AC-3.2, design D9), with ``enter_after_failing_ticks`` 1: an ``observe`` stage raising at the tick
+    at +0 s fails it and puts the keeper in safe mode; at +60 s both ``observe`` stages run and the ``act`` and
+    ``admit`` stages are held, neither ever called; that tick writes the heartbeat (its ``beat_at`` the clock's stamp)
+    and a snapshot in ``mode`` ``safe``. A tick whose heartbeat write fails (``heartbeat.json`` a non-empty directory)
+    is ``failing``, its stage still called."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    clock = fx.FakeClock()
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = kit.paths.HostPaths(root=root)
+    failing = FailOnce()
+    beats = BeatReader(clock=clock, heartbeat=host_paths.heartbeat)
+    actor = fx.fake_stage(name=ACTOR_STAGE, stage_class=CLASS_ACT, order=3)
+    admitter = fx.fake_stage(name=ADMITTER_STAGE, stage_class=CLASS_ADMIT, order=4)
+    stages = (
+        fx.fake_stage(name=FAILS_ONCE_STAGE, stage_class=CLASS_OBSERVE, order=1, run=failing.run),
+        fx.fake_stage(name=OBSERVER_STAGE, stage_class=CLASS_OBSERVE, order=2, run=beats.run),
+        actor,
+        admitter,
+    )
+    config = kit.config.KeeperConfig(enter_after_failing_ticks=1, leave_after_healthy_ticks=SAFE_LEAVE_AFTER)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=stages, config=config)
+    watch = fx.HostWatch(clock=clock, status=host_paths.status, heartbeat=host_paths.heartbeat)
+    clock.at(offset=SAFE_STOP_AT, action=keeper.request_stop)
+    code = run_loop(keeper=keeper, clock=clock)
+    problems = clock_problems(label="the safe-mode run", clock=clock)
+    problems += stopped_problems(label="the safe-mode run", code=code)
+    snapshots = tick_snapshots(watch=watch)
+    seen = tick_summaries(snapshots=snapshots)
+    expected = safe_mode_ticks(clock=clock)
+    if seen != expected:
+        problems.append(f"the ticks (started_at, outcome, stages) were {seen}, not {expected} (design D9)")
+    if len(snapshots) == len(expected) and snapshots[-1].get(FIELD_MODE) != MODE_SAFE:
+        problems.append(f"the safe tick's snapshot is in mode {snapshots[-1].get(FIELD_MODE)!r}, not {MODE_SAFE!r}")
+    if actor.TICKS or admitter.TICKS:
+        problems.append(f"the act and admit stages were called {len(actor.TICKS)} and {len(admitter.TICKS)} times")
+    expected_beats = [clock.stamp_at(offset=0), clock.stamp_at(offset=TICK_INTERVAL)]
+    if beats.offsets != [0.0, float(TICK_INTERVAL)] or beats.beats != expected_beats:
+        problems.append(f"the observe stage saw the beats {beats.beats} at {beats.offsets} s, not {expected_beats}")
+    problems += blocked_heartbeat_problems(kit=kit, root=tmp_path / BLOCKED_ROOT_DIRNAME)
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-5.3: a skipped stage module fails every tick -----------------------------------------------------------------
+BROKEN_STAGE_MODULE = f"{STAGES_PACKAGE}{MODULE_SEPARATOR}broken_probe"
+BROKEN_STAGE_REASON = "RuntimeError: a stages module of the keeper suite that does not import"
+SKIPPED_STOP_AT = 130
+SKIPPED_TICK_OFFSETS = (0, 60, 120)
+
+
+def test_a_skipped_stage_module_fails_every_tick(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-5.3 (AC-5.3, design D2, D9): with a stages ``Discovered`` holding a ``DiscoveryFailure`` beside one healthy
+    ``observe`` stage, the ticks at +0, +60 and +120 s each run that stage and are each ``failing``, and each snapshot's
+    ``discovery_failures`` names the skipped module."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    clock = fx.FakeClock()
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = kit.paths.HostPaths(root=root)
+    failure = kit.discovery.DiscoveryFailure(
+        package=STAGES_PACKAGE, module=BROKEN_STAGE_MODULE, reason=BROKEN_STAGE_REASON
+    )
+    observer = fx.fake_stage(name=OBSERVER_STAGE, stage_class=CLASS_OBSERVE, order=1)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(observer,), failures=(failure,))
+    watch = fx.HostWatch(clock=clock, status=host_paths.status, heartbeat=host_paths.heartbeat)
+    clock.at(offset=SKIPPED_STOP_AT, action=keeper.request_stop)
+    code = run_loop(keeper=keeper, clock=clock)
+    problems = clock_problems(label="the skipped-module run", clock=clock)
+    problems += stopped_problems(label="the skipped-module run", code=code)
+    snapshots = tick_snapshots(watch=watch)
+    seen = tick_summaries(snapshots=snapshots)
+    expected = [
+        (clock.stamp_at(offset=offset), OUTCOME_FAILING, {OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN)})
+        for offset in SKIPPED_TICK_OFFSETS
+    ]
+    if seen != expected:
+        problems.append(f"the ticks (started_at, outcome, stages) were {seen}, not {expected} (AC-5.3, design D9)")
+    unnamed = [
+        last_tick_of(snapshot=snapshot).get(FIELD_STARTED_AT)
+        for snapshot in snapshots
+        if BROKEN_STAGE_MODULE not in json.dumps(obj=snapshot.get(FIELD_DISCOVERY_FAILURES))
+    ]
+    if unnamed:
+        problems.append(f"the snapshots of the ticks at {unnamed} do not list {BROKEN_STAGE_MODULE} (design D15)")
+    if len(observer.TICKS) != len(SKIPPED_TICK_OFFSETS):
+        problems.append(f"the healthy stage ran {len(observer.TICKS)} times, not {len(SKIPPED_TICK_OFFSETS)}")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- P-4.1 to P-4.4: the project-state stage ------------------------------------------------------------------------
+CAUSE_MISSING = "missing"
+CAUSE_UNREADABLE = "unreadable"
+CAUSE_EVENTS_MISSING = "events-missing"
+CAUSE_EVENTS_UNREADABLE = "events-unreadable"
+#: Each cause of P-4.1 and the causes of the ``rebuilt`` records the event log holds once the tick it applies to ran.
+CAUSE_EVENTS: Mapping[str, Tuple[str, ...]] = {
+    CAUSE_MISSING: (CAUSE_MISSING, CAUSE_MISSING),
+    CAUSE_UNREADABLE: (CAUSE_MISSING, CAUSE_UNREADABLE),
+    CAUSE_EVENTS_MISSING: (CAUSE_EVENTS_MISSING,),
+    CAUSE_EVENTS_UNREADABLE: (CAUSE_EVENTS_UNREADABLE,),
+}
+CAUSE_AT = 30
+SETTLED_AT = 90
+CAUSE_STOP_AT = 130
+#: Per tick of P-4.1, in order: the project's state, whether the tick is a forge pass, the forge calls made by then.
+EXPECTED_CAUSE_TICKS: List[Tuple[str, bool, int]] = [
+    (STATE_REBUILT, True, 1),
+    (STATE_REBUILT, False, 2),
+    (STATE_OK, False, 2),
+]
+EVENT_KIND_REBUILT = "rebuilt"
+TEST_EVENT_KIND = "written-by-the-test"
+TEST_EVENT_FIELD = "line"
+TEST_EVENT_LINES = 2
+PROJECT_LOG_STAGE = "project-log"
+#: The issue P-4.1's forge answers.
+CAUSE_ISSUE_NUMBER = 7
+CAUSE_ISSUE_LABEL = "triage"
+CAUSE_ISSUE_UPDATED_AT = "2026-12-29T09:00:00Z"
+#: The run files of P-4.2 and P-4.3: one in the fleet MODE, one not, each holding fields the cache keeps none of.
+FLEET_RUN_ID = "fleet-run"
+SOLO_RUN_ID = "solo-run"
+FLEET_SESSION = "fleet-session-7"
+SOLO_SESSION = "solo-session-3"
+FLEET_ISSUE = "12"
+SOLO_ISSUE = "7"
+FLEET_PHASE = "PARKED"
+SOLO_PHASE = "VERIFY"
+FLEET_PARKED_ON = "ci 4242"
+RUN_FIELD_STATUS_NAME = "STATUS"
+RUN_FIELD_BRANCH_NAME = "BRANCH"
+EXTRA_RUN_FIELDS: Mapping[str, str] = {RUN_FIELD_STATUS_NAME: "IN_PROGRESS", RUN_FIELD_BRANCH_NAME: "issue-12-probe"}
+#: ``ISSUE_ANSWER`` as the cache holds it (design D10): sorted by number, the names and logins sorted.
+EXPECTED_CACHED_ISSUES: List[Dict[str, Any]] = [
+    {ANSWER_NUMBER: 7, ANSWER_LABELS: [], ANSWER_ASSIGNEES: [], ANSWER_UPDATED_AT: "2026-12-29T09:00:00Z"},
+    {
+        ANSWER_NUMBER: 12,
+        ANSWER_LABELS: ["alpha", "zeta"],
+        ANSWER_ASSIGNEES: ["hubot", "octocat"],
+        ANSWER_UPDATED_AT: "2026-12-30T10:00:00Z",
+    },
+]
+EXPECTED_CACHED_RUNS: List[Dict[str, str]] = [
+    {
+        RUN_FIELD_SESSION: FLEET_SESSION,
+        RUN_FIELD_ISSUE: FLEET_ISSUE,
+        RUN_FIELD_PHASE: FLEET_PHASE,
+        RUN_FIELD_PARKED_ON: FLEET_PARKED_ON,
+    }
+]
+CACHE_MEMBERS = sorted(
+    (CACHE_FIELD_FORMAT, CACHE_FIELD_FORGE, CACHE_FIELD_READ_AT, CACHE_FIELD_ISSUES, CACHE_FIELD_RUNS)
+)
+#: The leg record P-4.2 writes, naming another keeper.
+LEG_RECORD_KEEPER = "another-keeper-0001"
+NO_GIT_DIRNAME = "no-git"
+NO_WRAPPER_DIRNAME = "no-wrapper"
+
+
+def answer_records(*, forge: ModuleType) -> Tuple[Any, ...]:
+    """``ISSUE_ANSWER`` as a forge client answers it: one ``IssueRecord`` per entry, in the answer's order, its label
+    names and logins in theirs."""
+    return tuple(
+        forge.IssueRecord(
+            number=entry[ANSWER_NUMBER],
+            labels=tuple(label[LABEL_NAME] for label in entry[ANSWER_LABELS]),
+            assignees=tuple(assignee[ASSIGNEE_LOGIN] for assignee in entry[ANSWER_ASSIGNEES]),
+            updated_at=entry[ANSWER_UPDATED_AT],
+        )
+        for entry in ISSUE_ANSWER
+    )
+
+
+def served_checkout(*, kit: KeeperKit, base: Path) -> Tuple[Path, Path]:
+    """Under `base`: a main checkout holding ``scripts/github_wrapper.py``, registered with the host root
+    ``<base>/host-root`` (design D4). Answers the checkout and the host root."""
+    checkout = fx.project(root=base / CHECKOUT_DIRNAME, checkout=True, wrapper=GITHUB_WRAPPER)
+    root = base / HOST_ROOT_DIRNAME
+    kit.registry.register(paths=host_paths_of(kit=kit, root=root), directory=checkout)
+    return checkout, root
+
+
+def write_run_files(*, hooklib: ModuleType, checkout: Path) -> Tuple[Path, Path]:
+    """The two run files of P-4.2 and P-4.3 where design D10 step 2 reads them, ``hooklib.agent_state_dir`` of the
+    checkout plus ``hooklib.ORCHESTRATOR_DIRNAME``: one whose ``MODE`` is ``hooklib.FLEET_MODE``, one whose ``MODE`` is
+    another. Answers both files."""
+    base = hooklib.agent_state_dir(directory=checkout) / hooklib.ORCHESTRATOR_DIRNAME
+    fleet = {
+        hooklib.STATE_MODE: hooklib.FLEET_MODE,
+        hooklib.STATE_SESSION_ID: FLEET_SESSION,
+        STATE_CURRENT_ISSUE_VALUE: FLEET_ISSUE,
+        hooklib.STATE_PHASE: FLEET_PHASE,
+        hooklib.STATE_PARKED_ON: FLEET_PARKED_ON,
+        **EXTRA_RUN_FIELDS,
+    }
+    solo = {
+        hooklib.STATE_MODE: OTHER_MODE,
+        hooklib.STATE_SESSION_ID: SOLO_SESSION,
+        STATE_CURRENT_ISSUE_VALUE: SOLO_ISSUE,
+        hooklib.STATE_PHASE: SOLO_PHASE,
+        **EXTRA_RUN_FIELDS,
+    }
+    return (
+        fx.write_run(base=base, run_id=FLEET_RUN_ID, fields=fleet),
+        fx.write_run(base=base, run_id=SOLO_RUN_ID, fields=solo),
+    )
+
+
+def written_event_bytes() -> bytes:
+    """The lines the ``events-unreadable`` case of P-4.1 appends to the event log before its tick."""
+    lines = [json.dumps(obj={EVENT_FIELD_KIND: TEST_EVENT_KIND, TEST_EVENT_FIELD: n}) for n in range(TEST_EVENT_LINES)]
+    return "".join(f"{line}{LINE_FEED}" for line in lines).encode(encoding=TEXT_ENCODING)
+
+
+class CauseScript:
+    """The scripted changes of one case of P-4.1: the cause applied at +30 s, before the second tick; at +90 s, after
+    it, the double disarmed and both files read."""
+
+    def __init__(self, *, cause: str, cache: Path, events: Path, refusal: Any) -> None:
+        self.cause = cause
+        self.cache = cache
+        self.events = events
+        self.refusal = refusal
+        self.settled: Tuple[Optional[bytes], Optional[bytes]] = (None, None)
+
+    def apply(self) -> None:
+        """The cause: the cache removed or garbled, the event log removed, or lines appended to it and every opening
+        of it refused."""
+        if self.cause == CAUSE_MISSING:
+            self.cache.unlink()
+        elif self.cause == CAUSE_UNREADABLE:
+            self.cache.write_text(data=NOT_JSON, encoding=TEXT_ENCODING)
+        elif self.cause == CAUSE_EVENTS_MISSING:
+            self.events.unlink()
+        else:
+            self.events.write_bytes(data=self.events.read_bytes() + written_event_bytes())
+            self.refusal.arm()
+
+    def settle(self) -> None:
+        """The double disarmed; both files read as the tick of the cause left them."""
+        if self.refusal is not None:
+            self.refusal.disarm()
+        self.settled = (fx.file_bytes(path=self.cache), fx.file_bytes(path=self.events))
+
+
+class ProjectLog:
+    """The stage after the project-state stage: at each tick, the project's state, whether the tick is a forge pass and
+    the forge calls made by then, and the tick's ``keeper_id``."""
+
+    def __init__(self, *, directory: Path, script: Any) -> None:
+        self.directory = directory
+        self.script = script
+        self.ticks: List[Tuple[Any, bool, int]] = []
+        self.keeper_ids: List[str] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One tick recorded."""
+        entry = tick.projects.get(self.directory)
+        self.ticks.append((getattr(entry, FIELD_STATE, None), tick.forge_pass, len(self.script.calls)))
+        self.keeper_ids.append(tick.keeper_id)
+
+
+def event_records(*, content: Optional[bytes]) -> List[Any]:
+    """Each line of an event log's bytes, parsed; a line that is no JSON as its text."""
+    if content is None:
+        return []
+    records: List[Any] = []
+    for line in content.decode(encoding=TEXT_ENCODING).splitlines():
+        try:
+            records.append(json.loads(s=line))
+        except ValueError:
+            records.append(line)
+    return records
+
+
+def rebuilt_problems(*, label: str, content: Optional[bytes], causes: Sequence[str], keeper_id: Any) -> List[str]:
+    """The event log `content` holds exactly one ``rebuilt`` record per cause of `causes`, in order, each by
+    `keeper_id` and each ``at`` a ``hooklib.HEARTBEAT_FORMAT`` stamp (design D10 step 6)."""
+    records = event_records(content=content)
+    seen = [
+        (record.get(EVENT_FIELD_KIND), record.get(EVENT_FIELD_CAUSE), record.get(FIELD_KEEPER_ID))
+        if isinstance(record, dict)
+        else (record,)
+        for record in records
+    ]
+    expected = [(EVENT_KIND_REBUILT, cause, keeper_id) for cause in causes]
+    problems = [] if seen == expected else [f"{label}: the event log holds {seen}, not {expected} (D10 step 6)"]
+    unstamped = [
+        record
+        for record in records
+        if not isinstance(record, dict)
+        or stamp_time(stamp=record.get(EVENT_FIELD_AT), stamp_format=STAMP_FORMAT) is None
+    ]
+    if unstamped:
+        problems.append(f"{label}: the records {unstamped} carry no at stamp (design D10 step 6)")
+    return problems
+
+
+def forge_call_problems(*, label: str, calls: Sequence[Any], project: Path, deadline: float) -> List[str]:
+    """Each forge call was for `project`'s directory, bounded by the tick's remaining deadline (design D10 step 4)."""
+    return [
+        f"{label}: the forge was called for {call.project} with the timeout {call.timeout!r}, not for {project} "
+        f"within (0, {deadline}] (design D10 step 4)"
+        for call in calls
+        if call.project != project or not 0 < call.timeout <= deadline
+    ]
+
+
+@dataclass(frozen=True)
+class RebuildModules:
+    """What a project-state row reads beside the kit: the stage under test and the loaded ``forge`` module."""
+
+    project_state: ModuleType
+    forge: ModuleType
+
+
+def cause_case_problems(*, kit: KeeperKit, modules: RebuildModules, cause: str, base: Path) -> List[str]:
+    """One case of P-4.1: the rebuild of the first tick, the cause applied before the second tick, which is no forge
+    pass and rebuilds with that cause, and a third tick that rebuilds nothing."""
+    label = f"cause {cause}"
+    clock = fx.FakeClock()
+    checkout, root = served_checkout(kit=kit, base=base)
+    state_dir = kit.paths.project_state_dir(framework_root=checkout)
+    issue = modules.forge.IssueRecord(
+        number=CAUSE_ISSUE_NUMBER, labels=(CAUSE_ISSUE_LABEL,), assignees=(), updated_at=CAUSE_ISSUE_UPDATED_AT
+    )
+    forge = fx.fake_forge(forge=modules.forge, answer=(issue,))
+    log = ProjectLog(directory=checkout, script=forge.SCRIPT)
+    after = fx.fake_stage(
+        name=PROJECT_LOG_STAGE, stage_class=CLASS_OBSERVE, order=modules.project_state.ORDER + 1, run=log.run
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        events = state_dir / EVENTS_FILENAME
+        refusal = fx.refuse_opening(monkeypatch=patch, path=events) if cause == CAUSE_EVENTS_UNREADABLE else None
+        script = CauseScript(cause=cause, cache=state_dir / CACHE_FILENAME, events=events, refusal=refusal)
+        keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(modules.project_state, after), forges=(forge,))
+        clock.at(offset=CAUSE_AT, action=script.apply)
+        clock.at(offset=SETTLED_AT, action=script.settle)
+        clock.at(offset=CAUSE_STOP_AT, action=keeper.request_stop)
+        code = run_loop(keeper=keeper, clock=clock)
+    problems = clock_problems(label=label, clock=clock) + stopped_problems(label=label, code=code)
+    if log.ticks != EXPECTED_CAUSE_TICKS:
+        problems.append(
+            f"{label}: the ticks (state, forge pass, forge calls) are {log.ticks}, not {EXPECTED_CAUSE_TICKS}"
+        )
+    problems += forge_call_problems(
+        label=label, calls=forge.SCRIPT.calls, project=checkout, deadline=kit.hooklib.FLEET_TICK_DEADLINE_SECONDS
+    )
+    cache_bytes_settled, events_settled = script.settled
+    keeper_id = log.keeper_ids[0] if log.keeper_ids else None
+    problems += rebuilt_problems(label=label, content=events_settled, causes=CAUSE_EVENTS[cause], keeper_id=keeper_id)
+    if refusal is not None and not refusal.refused:
+        problems.append(f"{label}: the stage never opened events.jsonl while it was refused (design D10 step 3)")
+    after_run = (fx.file_bytes(path=state_dir / CACHE_FILENAME), fx.file_bytes(path=events))
+    if after_run != (cache_bytes_settled, events_settled) or cache_bytes_settled is None:
+        problems.append(f"{label}: the tick after the rebuild rewrote issues.json or events.jsonl (P-4.1)")
+    return problems
+
+
+def test_each_cause_rebuilds_once(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-4.1, one case per cause (AC-4.1, design D10): with the real project-state stage on a registered checkout
+    served by a ``FakeForge``, the forge-pass tick at +0 s rebuilds (the cache absent); each cause applied at +30 s
+    (``issues.json`` removed, or not JSON; ``events.jsonl`` removed, or every opening of it refused for the next tick by
+    the ``Path.open`` double after the test appended lines to it) makes the tick at +60 s, no forge pass, rebuild with
+    that cause, calling the forge for the checkout within the deadline, and the tick at +120 s rebuilds nothing: no
+    forge call, both files unchanged, state ``ok``. Each ``rebuilt`` record carries its cause and the tick's
+    ``keeper_id``; after the ``events-unreadable`` rebuild ``events.jsonl`` holds exactly that one record and none of
+    the lines the test wrote."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    modules = RebuildModules(
+        project_state=project_state, forge=package.module(name=FORGE_MODULE, names=FORGE_DOUBLE_NAMES)
+    )
+    problems: List[str] = []
+    for cause in CAUSE_EVENTS:
+        problems += cause_case_problems(kit=kit, modules=modules, cause=cause, base=tmp_path / cause)
+    assert not problems, LINE_FEED.join(problems)
+
+
+def project_state_contract_problems(*, kit: KeeperKit, project_state: ModuleType) -> List[str]:
+    """Design D10's module members, as ``stage.check_stage_module`` accepts them (design D2)."""
+    problems: List[str] = []
+    members = (project_state.STAGE, project_state.CLASS)
+    if members != (PROJECT_STATE_STAGE, CLASS_OBSERVE):
+        problems.append(f"the project-state stage is {members}, not {(PROJECT_STATE_STAGE, CLASS_OBSERVE)} (D10)")
+    if not isinstance(project_state.ORDER, int) or isinstance(project_state.ORDER, bool):
+        problems.append(f"the project-state stage's ORDER is {project_state.ORDER!r}, not an int (design D2)")
+    keys = kit.stage.check_stage_module(module=project_state)
+    if tuple(keys) != (PROJECT_STATE_STAGE,):
+        problems.append(f"check_stage_module answers {keys!r} for the project-state stage (design D2)")
+    return problems
+
+
+def cache_document_problems(*, path: Path) -> List[str]:
+    """The rebuilt ``issues.json`` at `path` holds exactly D10's members: ``format`` 1, the fake forge's name, a
+    ``read_at`` stamp, ``ISSUE_ANSWER``'s four fields per issue sorted, and the fleet run's four fields alone."""
+    document = read_json_object(path=path)
+    problems: List[str] = []
+    if sorted(document) != CACHE_MEMBERS:
+        problems.append(f"{path} holds the members {sorted(document)}, not {CACHE_MEMBERS} (design D10)")
+    expected = {
+        CACHE_FIELD_FORMAT: CACHE_FORMAT_VALUE,
+        CACHE_FIELD_FORGE: fx.FAKE_FORGE,
+        CACHE_FIELD_ISSUES: EXPECTED_CACHED_ISSUES,
+        CACHE_FIELD_RUNS: EXPECTED_CACHED_RUNS,
+    }
+    problems += [
+        f"{path}: {member} is {document.get(member)!r}, not {value!r} (AC-4.3)"
+        for member, value in expected.items()
+        if document.get(member) != value
+    ]
+    if stamp_time(stamp=document.get(CACHE_FIELD_READ_AT), stamp_format=STAMP_FORMAT) is None:
+        problems.append(f"{path}: read_at is {document.get(CACHE_FIELD_READ_AT)!r}, no utc_stamp (design D10 step 4)")
+    return problems
+
+
+def project_entry_problems(*, snapshot: Mapping[str, Any], expected: Mapping[Path, Mapping[str, Any]]) -> List[str]:
+    """The snapshot's ``projects`` holds one entry per directory of `expected`, each holding those fields' values."""
+    entries = snapshot.get(FIELD_PROJECTS)
+    found = {
+        Path(str(entry.get(FIELD_DIRECTORY))): entry
+        for entry in (entries if isinstance(entries, list) else [])
+        if isinstance(entry, dict)
+    }
+    if sorted(found) != sorted(expected):
+        return [f"the snapshot's projects are {entries!r}, not one entry per {sorted(expected)} (design D15)"]
+    return [
+        f"the snapshot's project {directory}: {name} is {found[directory].get(name)!r}, not {value!r} (design D15)"
+        for directory, fields in expected.items()
+        for name, value in fields.items()
+        if found[directory].get(name) != value
+    ]
+
+
+def test_a_rebuild_caches_the_runs_and_the_answer(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-4.3's stage part (AC-4.3, design D10): the project-state stage is ``project-state``, ``observe``, with an
+    ``int`` ``ORDER``, as ``check_stage_module`` accepts it. A ``run_one`` over a registered checkout holding, where D10
+    step 2 reads them, one run file in ``hooklib.FLEET_MODE`` and one in another ``MODE``, served by a ``FakeForge``
+    answering ``ISSUE_ANSWER``, is healthy and calls the forge once; the rebuilt ``issues.json`` holds exactly
+    ``format``, ``forge``, ``read_at``, ``issues`` and ``runs``: the fake forge's name, the four fields of each issue,
+    sorted by number with names and logins sorted, and in ``runs`` exactly the fleet run's ``SESSION_ID``,
+    ``CURRENT_ISSUE``, ``PHASE`` and ``PARKED_ON``. The snapshot shows the project ``rebuilt`` with its counts."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    forge_module = package.module(name=FORGE_MODULE, names=FORGE_DOUBLE_NAMES)
+    problems = project_state_contract_problems(kit=kit, project_state=project_state)
+    checkout, root = served_checkout(kit=kit, base=tmp_path)
+    write_run_files(hooklib=kit.hooklib, checkout=checkout)
+    forge = fx.fake_forge(forge=forge_module, answer=answer_records(forge=forge_module))
+    clock = fx.FakeClock()
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(project_state,), forges=(forge,))
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    problems += clock_problems(label="the rebuild", clock=clock)
+    if outcome != OUTCOME_HEALTHY:
+        problems.append(f"the rebuild's run_one answered {outcome!r}, not {OUTCOME_HEALTHY!r}")
+    if len(forge.SCRIPT.calls) != 1:
+        problems.append(f"the rebuild called the forge {len(forge.SCRIPT.calls)} times, not once (design D10 step 4)")
+    state_dir = kit.paths.project_state_dir(framework_root=checkout)
+    problems += cache_document_problems(path=state_dir / CACHE_FILENAME)
+    expected_entry = {
+        FIELD_AVAILABLE: True,
+        FIELD_FORGE: fx.FAKE_FORGE,
+        FIELD_STATE: STATE_REBUILT,
+        FIELD_OPEN_ISSUES: len(EXPECTED_CACHED_ISSUES),
+        FIELD_FLEET_RUNS: len(EXPECTED_CACHED_RUNS),
+    }
+    problems += project_entry_problems(snapshot=read_snapshot(kit=kit, root=root), expected={checkout: expected_entry})
+    assert not problems, LINE_FEED.join(problems)
+
+
+def tree_change_problems(
+    *, label: str, before: Mapping[str, bytes], after: Mapping[str, bytes], added: Sequence[str]
+) -> List[str]:
+    """Between `before` and `after` exactly the files `added` were added, and none removed or rewritten."""
+    found = sorted(set(after) - set(before))
+    removed = sorted(set(before) - set(after))
+    rewritten = sorted(name for name in set(before) & set(after) if before[name] != after[name])
+    if found != sorted(added) or removed or rewritten:
+        return [f"{label}: added {found} (not {sorted(added)}), removed {removed}, rewritten {rewritten} (P-4.2)"]
+    return []
+
+
+def test_a_rebuild_changes_no_claim(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-4.2 (AC-4.2, design D10): a ``run_one`` rebuild of a registered checkout holding two run files, beside a leg
+    record of the host root naming another keeper, calls the ``FakeForge``'s list once and nothing else, with
+    ``subprocess.run`` and ``subprocess.Popen`` doubles that fail the row when called; afterwards the checkout's tree
+    differs only by the new ``issues.json`` and ``events.jsonl`` of its fleet state directory, the run files
+    byte-equal, and the leg records are byte-equal."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    forge_module = package.module(name=FORGE_MODULE, names=FORGE_DOUBLE_NAMES)
+    checkout, root = served_checkout(kit=kit, base=tmp_path)
+    write_run_files(hooklib=kit.hooklib, checkout=checkout)
+    record_path = kit.hooklib.fleet_record_path(host_root=root, session=FLEET_SESSION)
+    record = {
+        kit.hooklib.FLEET_FIELD_SESSION_ID: FLEET_SESSION,
+        kit.hooklib.FLEET_FIELD_PROJECT: str(checkout),
+        kit.hooklib.FLEET_FIELD_KEEPER_ID: LEG_RECORD_KEEPER,
+    }
+    assert kit.hooklib.write_json_atomic(path=record_path, data=record), f"the leg record {record_path} was not written"
+    forge = fx.fake_forge(forge=forge_module, answer=answer_records(forge=forge_module))
+    clock = fx.FakeClock()
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(project_state,), forges=(forge,))
+    run_double = ForbiddenCall(name="subprocess.run")
+    popen_double = ForbiddenCall(name="subprocess.Popen")
+    checkout_before = fx.tree_bytes(root=checkout)
+    legs_before = fx.tree_bytes(root=record_path.parent)
+    monkeypatch.setattr(target=subprocess, name=ATTRIBUTE_RUN, value=run_double)
+    monkeypatch.setattr(target=subprocess, name=ATTRIBUTE_POPEN, value=popen_double)
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    problems = clock_problems(label="the rebuild", clock=clock)
+    if outcome != OUTCOME_HEALTHY:
+        problems.append(f"the rebuild's run_one answered {outcome!r}, not {OUTCOME_HEALTHY!r}")
+    state = kit.paths.project_state_dir(framework_root=checkout).relative_to(checkout).as_posix()
+    problems += tree_change_problems(
+        label=f"the checkout {checkout}",
+        before=checkout_before,
+        after=fx.tree_bytes(root=checkout),
+        added=(f"{state}/{CACHE_FILENAME}", f"{state}/{EVENTS_FILENAME}"),
+    )
+    problems += tree_change_problems(
+        label="the leg records", before=legs_before, after=fx.tree_bytes(root=record_path.parent), added=()
+    )
+    if len(forge.SCRIPT.calls) != 1:
+        problems.append(f"the rebuild called the forge's list {len(forge.SCRIPT.calls)} times, not once (design D10)")
+    for double in (run_double, popen_double):
+        if double.calls:
+            problems.append(f"the rebuild called {double.name}: {double.calls} (design D10: one tracker call)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_unserved_projects_leave_the_tick_healthy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-4.4 (AC-4.4, design D10, D15): of two registered projects, one without ``.git`` and one without a wrapper, a
+    ``run_one`` tick with a ``FakeForge`` shows the first ``unavailable`` (``available`` false) and the second
+    ``unsupported`` (``available`` true) in its snapshot, calls the forge for neither, writes no fleet state for either,
+    and is ``healthy``."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    forge_module = package.module(name=FORGE_MODULE, names=FORGE_DOUBLE_NAMES)
+    unavailable = fx.project(root=tmp_path / NO_GIT_DIRNAME, checkout=False, wrapper=GITHUB_WRAPPER)
+    unsupported = fx.project(root=tmp_path / NO_WRAPPER_DIRNAME, checkout=True, wrapper=None)
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = host_paths_of(kit=kit, root=root)
+    for directory in (unavailable, unsupported):
+        kit.registry.register(paths=host_paths, directory=directory)
+    forge = fx.fake_forge(forge=forge_module, answer=answer_records(forge=forge_module))
+    clock = fx.FakeClock()
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(project_state,), forges=(forge,))
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    snapshot = read_snapshot(kit=kit, root=root)
+    problems = clock_problems(label="the unserved tick", clock=clock)
+    if outcome != OUTCOME_HEALTHY or last_tick_of(snapshot=snapshot).get(FIELD_OUTCOME) != OUTCOME_HEALTHY:
+        problems.append(f"the unserved tick answered {outcome!r} with the snapshot {snapshot!r}, not healthy (AC-4.4)")
+    expected = {
+        unavailable: {FIELD_AVAILABLE: False, FIELD_STATE: STATE_UNAVAILABLE},
+        unsupported: {FIELD_AVAILABLE: True, FIELD_STATE: STATE_UNSUPPORTED},
+    }
+    problems += project_entry_problems(snapshot=snapshot, expected=expected)
+    if forge.SCRIPT.calls:
+        problems.append(f"the forge was called for an unserved project: {forge.SCRIPT.calls} (AC-4.4)")
+    for directory in expected:
+        written = fx.tree_bytes(root=kit.paths.project_state_dir(framework_root=directory))
+        if written:
+            problems.append(f"the unserved project {directory} got fleet state {sorted(written)} (AC-4.4)")
     assert not problems, LINE_FEED.join(problems)

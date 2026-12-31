@@ -57,17 +57,63 @@ Run files, file trees and a copy of the keeper (wave 3, ``tasks.md`` task 3.1):
   `root` is no directory (design P-2.7, P-4.3, P-UB-5).
 * ``copy_root(root=...)``: a copy root whose ``scripts`` holds this checkout's ``fleet.py`` (``ENTRY_SCRIPT``) and
   ``fleet_keeper/`` and nothing else, so ``hooks_copy`` can give it the hooks directories a row needs (design P-5.2).
+
+Time, fake stages and forges, projects and the event-log double (wave 4, ``tasks.md`` task 4.1, design § Testing
+Strategy, D7 to D12):
+
+* ``FakeClock(start=..., stall_limit=..., limit_seconds=...)``: the keeper's clock in a row. Its time moves only in
+  ``wait`` and ``advance(seconds=...)``; ``monotonic()`` answers it and ``utc_stamp()`` the stamp of its whole seconds
+  since `start`, counted from ``CLOCK_EPOCH`` in ``STAMP_FORMAT`` (``hooklib.HEARTBEAT_FORMAT``). ``wait(event=...,
+  timeout=...)`` first runs every observer (``add_observer(observer=...)``), then answers True at once, the time
+  unmoved, when `event` is set; otherwise it moves to the earlier of `timeout` and the next scripted action
+  (``at(offset=..., action=...)``, `offset` seconds after `start`), runs every action due by then, and answers whether
+  `event` is set. ``stall_limit`` ``monotonic`` reads and ``wait`` calls in a row without the time moving, or a move
+  past ``limit_seconds`` after `start`, halt it: that call and every later one raise ``ClockStalledError`` (an
+  ``AssertionError``), so a loop that stops waiting, or never stops, fails instead of hanging. ``halted`` names why;
+  ``errors`` lists each scripted action that raised. ``now`` and ``offset`` read the time without counting;
+  ``stamp_at(offset=...)`` and ``epoch_at(offset=...)`` are the stamp and the epoch seconds at an offset.
+* The scripted actions of design § Testing Strategy: ``complete_leg(process=..., exit_code=..., watcher=...)``
+  completes a ``NullProcess`` and returns once the leg table's watcher thread of that name has ended, so the exit is
+  queued; ``StageGate`` is the test-held ``threading.Event`` a stage blocks on (``block()``), whose
+  ``release(keeper=...)`` sets it and joins ``Keeper.abandoned`` and ``open()`` sets it in a row's ``finally``;
+  ``keeper.request_stop`` is an action as it is.
+* ``fake_stage(name=..., stage_class=..., order=..., run=...)``: a ``FakeStage`` module meeting design D2's stage
+  contract (``STAGE`` `name`, ``CLASS``, ``ORDER``, ``run(tick=...)``), recording each ``TickContext`` in ``TICKS`` and
+  the thread of each call in ``THREADS`` before it calls `run` (None: nothing).
+* ``fake_forge(forge=..., answer=..., failure=...)``: a ``FakeForgeModule`` meeting design D2's forges contract,
+  ``FORGE`` ``FAKE_FORGE``, ``WRAPPER`` ``github_wrapper.py`` and ``FORGE_CLIENT`` a subclass of the loaded
+  ``forge.ForgeClient`` built in the calling row; its ``open_issues`` records each call in ``SCRIPT.calls`` (a
+  ``ForgeCall`` of the wrapper, the project and the timeout) and answers ``SCRIPT.answer`` or raises ``SCRIPT.failure``.
+* ``project(root=..., checkout=..., wrapper=...)``: the project directory `root`, with ``.git/`` when `checkout` and
+  ``scripts/<wrapper>`` when `wrapper` names one, answered resolved as ``registry.register`` records it.
+* ``refuse_opening(monkeypatch=..., path=...)``: ``Path.open`` replaced until the monkeypatch is undone (precedent
+  ``src/hooks/tests/test_framework_root.py`` ``refuse_reading``); while its ``OpeningRefusal`` is armed (``arm()``,
+  ``disarm()``, from scripted actions around one tick) every opening of `path`, for reading or for writing, raises
+  ``PermissionError`` as a mode-0 file does on POSIX, each refused mode listed in ``refused`` (design P-4.1).
+  ``Path.read_bytes`` and ``Path.read_text`` open through ``Path.open``, so they are refused too.
+* ``RecordingSignal(sigbreak=...)``: a ``signal`` module double with ``SIGINT``, ``SIGTERM`` and, with `sigbreak`,
+  ``SIGBREAK``; ``signal(signalnum, handler)`` records each registration in ``registered`` (design D14 step 7).
+* ``HostWatch(clock=..., status=..., heartbeat=...)``: an observer of `clock` recording, at each ``wait``, the offset
+  and the bytes of the status snapshot and of the heartbeat (``observations``); ``snapshots()`` answers each distinct
+  snapshot, parsed, in the order first seen.
+* ``bounded_call(call=..., seconds=..., on_overrun=...)``: `call` run on a daemon thread joined for at most `seconds`;
+  its answer, its exception re-raised, or an ``AssertionError`` once `on_overrun` (``FakeClock.halt``) has run.
 """
 
 from __future__ import annotations
 
 import contextlib
+import errno
 import importlib
+import itertools
 import json
+import math
 import shutil
 import subprocess
 import sys
 import threading
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import ModuleType
 from typing import IO, Any, Callable, Collection, Dict, Iterator, List, Mapping, Optional, Protocol, Sequence, Tuple
@@ -261,6 +307,62 @@ MISSING_ENTRY = f"{ENTRY_SCRIPT} is not a file: the keeper's entry script is not
 BYTECODE_CACHE_DIRNAME = "__pycache__"
 #: Every entry under a directory, for ``Path.rglob``.
 EVERY_ENTRY = "*"
+
+# --- Time, fake stages and forges, projects, the event-log double (wave 4, design § Testing Strategy, D7 to D12) ---
+#: Where ``FakeClock``'s time starts, in seconds; every scripted offset counts from it.
+CLOCK_START = 1000.0
+#: The stamp ``FakeClock.utc_stamp`` answers at its start; each whole second of its time adds one.
+CLOCK_EPOCH = datetime(year=2026, month=12, day=31, hour=12, tzinfo=timezone.utc)
+#: ``hooklib.HEARTBEAT_FORMAT``, repeated because the fixtures import no keeper or hooks module; a row pins them equal.
+STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+#: The decimals ``FakeClock`` rounds its time to, so wait slices that sum to an interval land on it exactly.
+TIME_DECIMALS = 6
+#: The ``monotonic`` reads and ``wait`` calls in a row, the time unmoved, after which ``FakeClock`` halts.
+STALL_LIMIT = 1000
+#: The seconds after its start past which ``FakeClock`` halts rather than move: no row's timeline is that long.
+CLOCK_LIMIT_SECONDS = 3600.0
+NO_SECONDS = 0.0
+CLOCK_STALLED = (
+    "FakeClock: {count} monotonic reads and wait calls passed without its time moving, at +{offset} s: the loop under "
+    "test stopped waiting (design § Testing Strategy)"
+)
+CLOCK_PAST_LIMIT = "FakeClock: the run went past +{limit} s, the end of every row's timeline: nothing stopped the loop"
+CLOCK_HALTED = "FakeClock is halted: {reason}"
+HALTED_BY_ROW = "the row's bound on the call ran out"
+ACTION_FAILED = "the scripted action at +{offset} s raised {kind}: {error}"
+WATCHER_OVERRAN = "the leg watcher {name} did not end within {seconds} s of its leg's exit"
+CALL_OVERRAN = "{name} did not return within {seconds} s; the clock was halted, so a loop spinning on it ends"
+#: The name of the thread ``bounded_call`` runs its call on.
+RUNNER_THREAD_NAME = "keeper-row-call"
+#: ``Keeper``'s member holding the tick thread kept at the deadline (design D8).
+ATTRIBUTE_ABANDONED = "abandoned"
+#: The modules ``fake_stage`` and ``fake_forge`` build, and the forge the fake one names (no shipped forge's name).
+FAKE_STAGE_PREFIX = "fake_stage_"
+FAKE_FORGE_MODULE = "fake_forge"
+FAKE_FORGE = "fake-forge"
+FAKE_FORGE_WRAPPER = "github_wrapper.py"
+FAKE_FORGE_CLIENT = "FakeForgeClient"
+FAKE_FORGE_CLIENT_DOC = "A ForgeClient that answers from the row's ForgeScript and runs nothing."
+MEMBER_FORGE = "FORGE"
+METHOD_OPEN_ISSUES = "open_issues"
+ATTRIBUTE_DOC = "__doc__"
+ATTRIBUTE_QUALNAME = "__qualname__"
+#: What makes a project directory a main checkout (design D4).
+GIT_DIRNAME = ".git"
+#: The wrapper ``project`` writes: ``hooklib.project_wrapper`` finds it, and no row runs it (a FakeForge answers).
+STUB_WRAPPER_SOURCE = '"""A wrapper stub of the keeper suite: a FakeForge answers for it, and nothing runs it."""\n'
+#: What ``OpeningRefusal`` raises: the strerror of a refused opening, ``Path.open``'s default mode and its keyword.
+REFUSED_OPENING = "Permission denied (a double of the keeper suite, as a mode-0 file refuses it, design P-4.1)"
+DEFAULT_OPEN_MODE = "r"
+KEYWORD_MODE = "mode"
+ATTRIBUTE_OPEN = "open"
+#: The ``signal`` double's name and numbers (POSIX's SIGINT and SIGTERM, Windows' SIGBREAK) and dispositions.
+SIGNAL_MODULE = "signal"
+SIGINT_NUMBER = 2
+SIGTERM_NUMBER = 15
+SIGBREAK_NUMBER = 21
+SIG_DFL_VALUE = 0
+SIG_IGN_VALUE = 1
 
 
 # --- Restoring sys.modules ------------------------------------------------------------------------------------------
@@ -622,3 +724,485 @@ def copy_root(*, root: Path) -> Path:
     shutil.copyfile(src=ENTRY_SCRIPT, dst=scripts / FLEET_SCRIPT)
     shutil.copytree(src=PACKAGE_DIR, dst=scripts / PACKAGE, ignore=shutil.ignore_patterns(BYTECODE_CACHE_DIRNAME))
     return root
+
+
+# --- FakeClock (design § Testing Strategy, D7, D8) ------------------------------------------------------------------
+
+
+class ClockStalledError(AssertionError):
+    """``FakeClock``'s refusal: its time stopped moving, or the run went past its timeline, so the loop under test
+    would hang or spin; a row fails on it instead."""
+
+
+@dataclass(order=True)
+class ScriptedAction:
+    """An action ``FakeClock.wait`` runs once its time reaches `due`; `sequence` orders two actions due together."""
+
+    due: float
+    sequence: int
+    action: Callable[[], None] = field(compare=False)
+
+
+class FakeClock:
+    """The keeper's clock in a row (design § Testing Strategy); the module docstring names what each method does."""
+
+    def __init__(
+        self,
+        *,
+        start: float = CLOCK_START,
+        stall_limit: int = STALL_LIMIT,
+        limit_seconds: float = CLOCK_LIMIT_SECONDS,
+    ) -> None:
+        self.start = start
+        self.stall_limit = stall_limit
+        self.limit_seconds = limit_seconds
+        self.halted = ""
+        self.errors: List[str] = []
+        self._now = start
+        self._idle = 0
+        self._lock = threading.Lock()
+        self._actions: List[ScriptedAction] = []
+        self._sequence = itertools.count()
+        self._observers: List[Callable[[], None]] = []
+
+    @property
+    def now(self) -> float:
+        """The clock's time, read without counting towards a stall."""
+        with self._lock:
+            return self._now
+
+    @property
+    def offset(self) -> float:
+        """The seconds since the clock's start, read without counting towards a stall."""
+        return self.now - self.start
+
+    def stamp_at(self, *, offset: float) -> str:
+        """The ``utc_stamp`` the clock answers `offset` seconds after its start."""
+        # strftime takes its format positionally.
+        return (CLOCK_EPOCH + timedelta(seconds=math.floor(offset))).strftime(STAMP_FORMAT)
+
+    def epoch_at(self, *, offset: float) -> float:
+        """The seconds since the epoch of the stamp `offset` seconds after the clock's start."""
+        return (CLOCK_EPOCH + timedelta(seconds=math.floor(offset))).timestamp()
+
+    def monotonic(self) -> float:
+        """The clock's time; a read that leaves the time unmoved counts towards a stall."""
+        with self._lock:
+            self._refuse_when_halted()
+            self._count_idle()
+            return self._now
+
+    def utc_stamp(self) -> str:
+        """The stamp of the clock's time, in ``STAMP_FORMAT``."""
+        return self.stamp_at(offset=self.offset)
+
+    def advance(self, *, seconds: float) -> None:
+        """The clock's time moved on by `seconds`, running no action: a stage that must outlive a deadline calls it."""
+        with self._lock:
+            self._refuse_when_halted()
+            self._move(to=self._now + seconds)
+
+    def at(self, *, offset: float, action: Callable[[], None]) -> None:
+        """`action` run by the first ``wait`` that finds the time `offset` seconds past the start or later."""
+        scripted = ScriptedAction(due=self.start + offset, sequence=next(self._sequence), action=action)
+        with self._lock:
+            self._actions.append(scripted)
+            self._actions.sort()
+
+    def add_observer(self, *, observer: Callable[[], None]) -> None:
+        """`observer` called at the start of every ``wait``, before the clock moves."""
+        self._observers.append(observer)
+
+    def halt(self, *, reason: str = HALTED_BY_ROW) -> None:
+        """Every later ``monotonic``, ``advance`` and ``wait`` raises ``ClockStalledError`` naming the first reason."""
+        with self._lock:
+            self.halted = self.halted or reason
+
+    def wait(self, *, event: threading.Event, timeout: Optional[float]) -> bool:
+        """``threading.Event.wait`` in the clock's time: True at once, the time unmoved, when `event` is set; otherwise
+        the time moved to the earlier of `timeout` and the next action, every action due run, and whether `event` is
+        set answered. Each observer runs first."""
+        for observer in list(self._observers):
+            observer()
+        with self._lock:
+            self._refuse_when_halted()
+            if event.is_set():
+                self._count_idle()
+                return True
+            next_due = self._actions[0].due if self._actions else None
+            target = next_due if timeout is None else self._now + max(NO_SECONDS, timeout)
+            if target is None:
+                self._count_idle()
+            else:
+                self._move(to=target if next_due is None else min(target, next_due))
+            due = self._take_due()
+        for scripted in due:
+            self._run(scripted=scripted)
+        return event.is_set()
+
+    def _refuse_when_halted(self) -> None:
+        """``ClockStalledError`` once the clock is halted. Called with the lock held."""
+        if self.halted:
+            raise ClockStalledError(CLOCK_HALTED.format(reason=self.halted))
+
+    def _halt_with(self, *, reason: str) -> None:
+        """The clock halted for `reason`, raised as ``ClockStalledError``. Called with the lock held."""
+        self.halted = self.halted or reason
+        raise ClockStalledError(reason)
+
+    def _count_idle(self) -> None:
+        """One more call without the time moving; past ``stall_limit`` the clock halts. Called with the lock held."""
+        self._idle += 1
+        if self._idle > self.stall_limit:
+            self._halt_with(reason=CLOCK_STALLED.format(count=self._idle, offset=self._now - self.start))
+
+    def _move(self, *, to: float) -> None:
+        """The time moved to `to`, rounded, when that is later; a move past the limit halts the clock. Called with the
+        lock held."""
+        moved = round(number=to, ndigits=TIME_DECIMALS)
+        if moved - self.start > self.limit_seconds:
+            self._halt_with(reason=CLOCK_PAST_LIMIT.format(limit=self.limit_seconds))
+        if moved > self._now:
+            self._now = moved
+            self._idle = 0
+        else:
+            self._count_idle()
+
+    def _take_due(self) -> List[ScriptedAction]:
+        """The actions due by the clock's time, removed from the script. Called with the lock held."""
+        due = [scripted for scripted in self._actions if scripted.due <= self._now]
+        self._actions = [scripted for scripted in self._actions if scripted.due > self._now]
+        return due
+
+    def _run(self, *, scripted: ScriptedAction) -> None:
+        """`scripted`'s action run; an exception it raises is listed in ``errors``."""
+        try:
+            scripted.action()
+        except Exception as error:  # an action's failure is the row's to report, not the loop's to see
+            self.errors.append(
+                ACTION_FAILED.format(offset=scripted.due - self.start, kind=type(error).__name__, error=error)
+            )
+
+
+# --- The scripted actions of design § Testing Strategy --------------------------------------------------------------
+
+
+def complete_leg(*, process: Any, exit_code: int, watcher: str) -> None:
+    """`process`, a ``NullProcess``, completed with `exit_code`; returns once the leg table's watcher thread named
+    `watcher` (``legs.WATCHER_NAME`` of the leg's session) has ended, so the exit is queued (design D12)."""
+    process.complete(exit_code=exit_code)
+    for thread in threading.enumerate():
+        if thread.name == watcher:
+            thread.join(timeout=CHILD_TIMEOUT_SECONDS)
+            assert not thread.is_alive(), WATCHER_OVERRAN.format(name=watcher, seconds=CHILD_TIMEOUT_SECONDS)
+
+
+@dataclass(frozen=True)
+class Release:
+    """What ``StageGate.release`` saw: whether ``Keeper.abandoned`` held a thread, whether it was alive when the
+    release came, and whether it had ended once the gate was open and it was joined."""
+
+    kept: bool
+    alive: bool
+    ended: bool
+
+
+class StageGate:
+    """The test-held ``threading.Event`` a fake stage blocks on once it has moved the clock past the deadline
+    (design § Testing Strategy, P-2.6), and the scripted release that opens it and joins ``Keeper.abandoned``."""
+
+    def __init__(self) -> None:
+        self.event = threading.Event()
+        self.releases: List[Release] = []
+
+    def block(self) -> bool:
+        """Blocks until the gate opens, at most ``CHILD_TIMEOUT_SECONDS``; whether it opened."""
+        return self.event.wait(timeout=CHILD_TIMEOUT_SECONDS)
+
+    def open(self) -> None:
+        """The gate opened: a row's ``finally`` calls it, so no stage stays blocked."""
+        self.event.set()
+
+    def release(self, *, keeper: Any) -> None:
+        """The scripted release: the gate opened and ``keeper.abandoned`` joined, bounded; what it saw recorded."""
+        kept = getattr(keeper, ATTRIBUTE_ABANDONED, None)
+        thread = kept if isinstance(kept, threading.Thread) else None
+        alive = thread is not None and thread.is_alive()
+        self.open()
+        if thread is not None:
+            thread.join(timeout=CHILD_TIMEOUT_SECONDS)
+        ended = thread is not None and not thread.is_alive()
+        self.releases.append(Release(kept=thread is not None, alive=alive, ended=ended))
+
+
+# --- Fake stages and forges, projects (design D2, D4, D10, D11) -----------------------------------------------------
+
+StageAction = Callable[..., None]
+
+
+class FakeStage(ModuleType):
+    """A ``fleet_keeper.stages`` module built in a row (design D2's contract): ``STAGE``, ``CLASS``, ``ORDER`` and
+    ``run(tick=...)``, which records the ``TickContext`` in ``TICKS`` and its thread in ``THREADS``, then calls the
+    row's action with ``tick=``."""
+
+    def __init__(self, *, name: str, stage_class: str, order: int, action: Optional[StageAction]) -> None:
+        super().__init__(name=f"{FAKE_STAGE_PREFIX}{name}")
+        self.STAGE = name
+        self.CLASS = stage_class
+        self.ORDER = order
+        self.TICKS: List[Any] = []
+        self.THREADS: List[threading.Thread] = []
+        self.action = action
+
+    def run(self, *, tick: Any) -> None:
+        """One tick of the stage: recorded, then the row's action."""
+        self.TICKS.append(tick)
+        self.THREADS.append(threading.current_thread())
+        if self.action is not None:
+            self.action(tick=tick)
+
+
+def fake_stage(*, name: str, stage_class: str, order: int, run: Optional[StageAction] = None) -> FakeStage:
+    """A stages module named `name` of `stage_class` and `order`, whose ``run`` records each tick and then calls
+    `run(tick=...)` (design D2, § Testing Strategy)."""
+    return FakeStage(name=name, stage_class=stage_class, order=order, action=run)
+
+
+@dataclass(frozen=True)
+class ForgeCall:
+    """One call of a fake forge client: its wrapper, and the project and timeout ``open_issues`` was given."""
+
+    wrapper: Path
+    project: Path
+    timeout: float
+
+
+class ForgeScript:
+    """What a fake forge client answers (`answer`, a sequence of ``forge.IssueRecord``) or raises (`failure`), and
+    each call it was made (``calls``)."""
+
+    def __init__(self, *, answer: Sequence[Any], failure: Optional[Exception]) -> None:
+        self.answer: Tuple[Any, ...] = tuple(answer)
+        self.failure = failure
+        self.calls: List[ForgeCall] = []
+
+    def call(self, *, wrapper: Path, project: Path, timeout: float) -> Tuple[Any, ...]:
+        """One ``open_issues`` call: recorded, then answered or refused."""
+        self.calls.append(ForgeCall(wrapper=Path(wrapper), project=Path(project), timeout=timeout))
+        if self.failure is not None:
+            raise self.failure
+        return self.answer
+
+
+class FakeForgeModule(ModuleType):
+    """A ``fleet_keeper.forges`` module built in a row (design D2's contract): ``FORGE``, ``WRAPPER``,
+    ``FORGE_CLIENT``, and the ``SCRIPT`` its clients answer from."""
+
+    def __init__(self, *, client: type, script: ForgeScript) -> None:
+        super().__init__(name=FAKE_FORGE_MODULE)
+        self.FORGE = FAKE_FORGE
+        self.WRAPPER = FAKE_FORGE_WRAPPER
+        self.FORGE_CLIENT = client
+        self.SCRIPT = script
+
+
+def fake_forge(
+    *, forge: ModuleType, answer: Sequence[Any] = (), failure: Optional[Exception] = None
+) -> FakeForgeModule:
+    """A forges module whose ``FORGE_CLIENT`` subclasses `forge`'s ``ForgeClient`` (the loaded ``fleet_keeper.forge``)
+    and serves ``github_wrapper.py``: each ``open_issues`` call is recorded and answers `answer`, or raises `failure`
+    (design § Testing Strategy, D11)."""
+    script = ForgeScript(answer=answer, failure=failure)
+
+    def open_issues(self: Any, *, project: Path, timeout: float) -> Tuple[Any, ...]:
+        """The script's answer for `project`, the call recorded."""
+        return script.call(wrapper=self.wrapper, project=project, timeout=timeout)
+
+    namespace = {MEMBER_FORGE: FAKE_FORGE, METHOD_OPEN_ISSUES: open_issues, ATTRIBUTE_DOC: FAKE_FORGE_CLIENT_DOC}
+    # type() takes the class name, the bases and the namespace positionally.
+    client = type(FAKE_FORGE_CLIENT, (forge.ForgeClient,), namespace)
+    return FakeForgeModule(client=client, script=script)
+
+
+def project(*, root: Path, checkout: bool, wrapper: Optional[str]) -> Path:
+    """The project directory `root`, created, with a ``.git`` directory when `checkout` (a main checkout, design D4)
+    and ``scripts/<wrapper>`` when `wrapper` names one, which ``hooklib.project_wrapper`` finds (design D11). Answers
+    `root` resolved, as ``registry.register`` records it."""
+    root.mkdir(parents=True, exist_ok=True)
+    if checkout:
+        (root / GIT_DIRNAME).mkdir(exist_ok=True)
+    if wrapper:
+        scripts = root / COPY_SCRIPTS_DIRNAME
+        scripts.mkdir(exist_ok=True)
+        (scripts / wrapper).write_text(data=STUB_WRAPPER_SOURCE, encoding=TEXT_ENCODING)
+    return root.resolve()
+
+
+# --- The event-log double (design P-4.1) ----------------------------------------------------------------------------
+
+
+class OpeningRefusal:
+    """``Path.open`` as ``refuse_opening`` replaces it: while armed, every opening of `path` raises
+    ``PermissionError`` and its mode is listed in ``refused``; every other opening is `original`'s."""
+
+    def __init__(self, *, path: Path, original: Callable[..., Any]) -> None:
+        self.path = path.resolve()
+        self.original = original
+        self.armed = False
+        self.refused: List[str] = []
+
+    def arm(self) -> None:
+        """Every opening of the path refused from now on."""
+        self.armed = True
+
+    def disarm(self) -> None:
+        """Every opening of the path the real one again."""
+        self.armed = False
+
+    def matches(self, *, candidate: Path) -> bool:
+        """`candidate` is the refused path."""
+        if candidate.name != self.path.name:
+            return False
+        try:
+            return candidate.resolve() == self.path
+        except (OSError, RuntimeError, ValueError):
+            return False
+
+    def opened(self, candidate: Path, *arguments: Any, **keywords: Any) -> Any:
+        """``Path.open`` of `candidate`: refused while armed and `candidate` is the path, else the real one."""
+        if self.armed and self.matches(candidate=candidate):
+            mode = keywords.get(KEYWORD_MODE, arguments[0] if arguments else DEFAULT_OPEN_MODE)
+            self.refused.append(str(mode))
+            # OSError takes errno, strerror and filename positionally.
+            raise PermissionError(errno.EACCES, REFUSED_OPENING, str(candidate))
+        return self.original(candidate, *arguments, **keywords)
+
+
+def refuse_opening(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> OpeningRefusal:
+    """``Path.open`` replaced until `monkeypatch` is undone by an ``OpeningRefusal`` of `path`, disarmed; a row arms it
+    before the one tick it refuses and disarms it after (design P-4.1, precedent ``refuse_reading``)."""
+    refusal = OpeningRefusal(path=path, original=Path.open)
+
+    def refusing_open(self: Path, *arguments: Any, **keywords: Any) -> Any:
+        return refusal.opened(self, *arguments, **keywords)
+
+    monkeypatch.setattr(target=Path, name=ATTRIBUTE_OPEN, value=refusing_open)
+    return refusal
+
+
+# --- The signal double (design D14 step 7) --------------------------------------------------------------------------
+
+
+class RecordingSignal(ModuleType):
+    """A ``signal`` module double: ``SIGINT``, ``SIGTERM`` and, with `sigbreak`, ``SIGBREAK`` (Windows defines it,
+    POSIX does not); ``signal(signalnum, handler)`` records each registration in ``registered`` and answers the
+    handler it replaced, ``getsignal(signalnum)`` the one registered."""
+
+    def __init__(self, *, sigbreak: bool) -> None:
+        super().__init__(name=SIGNAL_MODULE)
+        self.SIGINT = SIGINT_NUMBER
+        self.SIGTERM = SIGTERM_NUMBER
+        if sigbreak:
+            self.SIGBREAK = SIGBREAK_NUMBER
+        self.SIG_DFL = SIG_DFL_VALUE
+        self.SIG_IGN = SIG_IGN_VALUE
+        self.registered: List[Tuple[int, Any]] = []
+        self.handlers: Dict[int, Any] = {}
+
+    def signal(self, signalnum: int, handler: Any) -> Any:
+        """`handler` registered for `signalnum` and recorded; the handler it replaced answered."""
+        self.registered.append((signalnum, handler))
+        previous = self.handlers.get(signalnum, self.SIG_DFL)
+        self.handlers[signalnum] = handler
+        return previous
+
+    def getsignal(self, signalnum: int) -> Any:
+        """The handler registered for `signalnum`, else ``SIG_DFL``."""
+        return self.handlers.get(signalnum, self.SIG_DFL)
+
+
+# --- Watching the host root and bounding a call ---------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Observation:
+    """What the host root held at one ``FakeClock.wait``: the clock's offset and the bytes of the status snapshot and
+    of the heartbeat, None for one that is no file."""
+
+    offset: float
+    status: Optional[bytes]
+    heartbeat: Optional[bytes]
+
+
+def file_bytes(*, path: Path) -> Optional[bytes]:
+    """`path`'s bytes; None when it is no file or cannot be read."""
+    try:
+        return path.read_bytes() if path.is_file() else None
+    except OSError:
+        return None
+
+
+class HostWatch:
+    """An observer of `clock` that records the status snapshot `status` and the heartbeat `heartbeat` at each
+    ``wait``, before the clock moves: between two ticks of a loop, what the first one wrote."""
+
+    def __init__(self, *, clock: FakeClock, status: Path, heartbeat: Path) -> None:
+        self.clock = clock
+        self.status = status
+        self.heartbeat = heartbeat
+        self.observations: List[Observation] = []
+        clock.add_observer(observer=self.observe)
+
+    def observe(self) -> None:
+        """One observation recorded."""
+        self.observations.append(
+            Observation(
+                offset=self.clock.offset,
+                status=file_bytes(path=self.status),
+                heartbeat=file_bytes(path=self.heartbeat),
+            )
+        )
+
+    def snapshots(self) -> List[Tuple[float, Dict[str, Any]]]:
+        """Each distinct status snapshot that held a JSON object, parsed, with the offset it was first seen at, in the
+        order first seen."""
+        seen: List[bytes] = []
+        found: List[Tuple[float, Dict[str, Any]]] = []
+        for observation in self.observations:
+            if observation.status is None or observation.status in seen:
+                continue
+            seen.append(observation.status)
+            try:
+                document = json.loads(s=observation.status.decode(encoding=TEXT_ENCODING))
+            except ValueError:
+                continue
+            if isinstance(document, dict):
+                found.append((observation.offset, document))
+        return found
+
+
+def bounded_call(
+    *, call: Callable[[], Any], seconds: float = CHILD_TIMEOUT_SECONDS, on_overrun: Optional[Callable[[], None]] = None
+) -> Any:
+    """`call` run on a daemon thread joined for at most `seconds`: its answer, or the exception it raised re-raised.
+    One that overruns has `on_overrun` run (``FakeClock.halt``, so a loop spinning on the clock ends) and fails the row
+    on an ``AssertionError``."""
+    answers: List[Any] = []
+    raised: List[BaseException] = []
+
+    def target() -> None:
+        try:
+            answers.append(call())
+        except BaseException as error:  # re-raised on the row's thread below
+            raised.append(error)
+
+    runner = threading.Thread(target=target, name=RUNNER_THREAD_NAME, daemon=True)
+    runner.start()
+    runner.join(timeout=seconds)
+    if runner.is_alive():
+        if on_overrun is not None:
+            on_overrun()
+        raise AssertionError(CALL_OVERRAN.format(name=getattr(call, ATTRIBUTE_QUALNAME, call), seconds=seconds))
+    if raised:
+        raise raised[0]
+    return answers[0]

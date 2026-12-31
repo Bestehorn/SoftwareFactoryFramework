@@ -204,7 +204,7 @@ python scripts/run_tests.py test/test_client_contract_layout.py test/test_layout
 
 Red: the new rows fail on `Package.module`'s assertion for `loop` or `stages.project_state`.
 
-- [ ] 4.1 TEST: `…fixtures.py` gains `FakeClock` (design § Testing Strategy, every behaviour its paragraph names);
+- [x] 4.1 TEST: `…fixtures.py` gains `FakeClock` (design § Testing Strategy, every behaviour its paragraph names);
   `fake_forge(*, forge)`, a `ForgeClient` subclass that records each call and answers a given list or raises, offered
   as a discovered forge module whose `WRAPPER` is `github_wrapper.py`; `fake_stage(*, name, stage_class, order,
   run)`, a module meeting D2's stage contract that records each `TickContext`; `project(*, root, checkout,
@@ -227,12 +227,12 @@ Red: the new rows fail on `Package.module`'s assertion for `loop` or `stages.pro
   `unavailable` and `unsupported`, the tick `healthy`). — Files: src/payload/test/fleet_keeper_fixtures.py,
   src/payload/test/test_fleet_keeper.py — Validates: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1 to AC-4.4,
   AC-5.3 — Pair: 4.2, 4.3
-- [ ] 4.2 IMPL: `loop.py` (D7: `Keeper`, `run`, `run_one`, `TickOutcome`, `Clock`, `SystemClock`,
+- [x] 4.2 IMPL: `loop.py` (D7: `Keeper`, `run`, `run_one`, `TickOutcome`, `Clock`, `SystemClock`,
   `WAIT_SLICE_SECONDS`, the tick-start steps and the heartbeat; D8: the tick thread, the deadline join, `abandoned`
   and `skipped` ticks; D9's failing-tick rule over `SafeMode`; D12 `leg_exited`; D14 step 7's
   `install_stop_handlers`; D15's snapshot after each tick, its `projects` from 3.3's entries). — Files:
   fleet_keeper/loop.py — Validates: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-5.3 — Pair: 4.1
-- [ ] 4.3 IMPL: `stages/project_state.py` (D10 steps 1 to 6, the one `StageError` naming each failed project, D15's
+- [x] 4.3 IMPL: `stages/project_state.py` (D10 steps 1 to 6, the one `StageError` naming each failed project, D15's
   project states, all written into 3.3's `projects` entries). — Files: fleet_keeper/stages/__init__.py,
   fleet_keeper/stages/project_state.py — Validates: AC-4.1 to AC-4.4 — Pair: 4.1
 
