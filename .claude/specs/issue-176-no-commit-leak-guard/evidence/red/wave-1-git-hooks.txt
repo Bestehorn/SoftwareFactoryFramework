@@ -1,0 +1,1182 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-176
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [170 items]
+
+........................................................................ [ 42%]
+........................................................FF.F....F....F.. [ 84%]
+FFFFFFFFFFFFFFFFFFFFFFFFFF                                               [100%]
+================================== FAILURES ===================================
+____________ test_the_copied_exclude_constants_equal_their_sources ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3404: in test_the_copied_exclude_constants_equal_their_sources
+    assert not missing, f"no constant module-level value for {missing} (issue #176, the copied exclude grammar)"
+E   AssertionError: no constant module-level value for ['templates/githooks/pre-commit: INFO_DIR_NAME', 'templates/githooks/pre-commit: EXCLUDE_FILENAME', 'templates/githooks/pre-commit: ENTRY_ANCHOR', 'templates/githooks/pre-commit: DIRECTORY_SUFFIX', 'templates/githooks/pre-commit: UNHIDDEN_CHARACTERS'] (issue #176, the copied exclude grammar)
+E   assert not ['templates/githooks/pre-commit: INFO_DIR_NAME', 'templates/githooks/pre-commit: EXCLUDE_FILENAME', 'templates/githook...ENTRY_ANCHOR', 'templates/githooks/pre-commit: DIRECTORY_SUFFIX', 'templates/githooks/pre-commit: UNHIDDEN_CHARACTERS']
+______________________ test_both_exclude_grammars_agree _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3421: in test_both_exclude_grammars_agree
+    assert not missing, f"the hook program defines no {missing}: the copied exclude grammar of issue #176"
+E   AssertionError: the hook program defines no ['exclude_lines', 'excluded_path']: the copied exclude grammar of issue #176
+E   assert not ['exclude_lines', 'excluded_path']
+_ test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-force-added-excluded-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3512: in test_a_new_commit_that_carries_a_framework_path_refuses_the_push
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), row.path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/remote.git', 'refs/heads/leak:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/remote.git
+E      * [new branch]      leak -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_n...pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries0/remote.git\n * [new branch]      leak -> main\n').returncode
+_ test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-file-below-an-excluded-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3512: in test_a_new_commit_that_carries_a_framework_path_refuses_the_push
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), row.path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/remote.git', 'refs/heads/leak:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/remote.git
+E      * [new branch]      leak -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_n...pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries1/remote.git\n * [new branch]      leak -> main\n').returncode
+_ test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-file-below-a-directory-excluded-without-a-trailing-slash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3512: in test_a_new_commit_that_carries_a_framework_path_refuses_the_push
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), row.path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/remote.git', 'refs/heads/leak:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries2\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries2\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/remote.git
+E      * [new branch]      leak -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_n...pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries2/remote.git\n * [new branch]      leak -> main\n').returncode
+_ test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-mixed-case-path-where-core-ignorecase-is-true] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3512: in test_a_new_commit_that_carries_a_framework_path_refuses_the_push
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), row.path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/remote.git', 'refs/heads/leak:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries3\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_new_commit_that_carries3\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/remote.git
+E      * [new branch]      leak -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_n...pytest-of-bestem/pytest-297/popen-gw1/test_a_new_commit_that_carries3/remote.git\n * [new branch]      leak -> main\n').returncode
+_ test_a_framework_path_added_before_the_tip_and_deleted_at_it_refuses_the_push _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3534: in test_a_framework_path_added_before_the_tip_and_deleted_at_it_refuses_the_push
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), MARKER_PATH, added),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/remote.git', 'refs/heads/leak:refs/heads/leak']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_framework_path_added_be0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_framework_path_added_be0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/remote.git
+E      * [new branch]      leak -> leak
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_f...pytest-of-bestem/pytest-297/popen-gw1/test_a_framework_path_added_be0/remote.git\n * [new branch]      leak -> leak\n').returncode
+_______________ test_a_clean_merge_of_an_upstream_branch_passes _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3646: in test_a_clean_merge_of_an_upstream_branch_passes
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=REMOTE_NAME)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/project/.git/framework-hooks', 'push', 'origin', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_clean_merge_of_an_upstr0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_clean_merge_of_an_upstr0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_c...f-bestem/pytest-297/popen-gw0/test_a_clean_merge_of_an_upstr0/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_______ test_a_forced_push_over_a_remote_oid_the_clone_lacks_is_judged ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3565: in test_a_forced_push_over_a_remote_oid_the_clone_lacks_is_judged
+    assert_refused(completed=pushed, carries=((heads(branch=TRUNK), MARKER_PATH, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/project/.git/framework-hooks', 'push', '--force', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/remote.git', 'refs/heads/main:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_forced_push_over_a_remo0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_forced_push_over_a_remo0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/remote.git
+E      + 264bb9e...589379c main -> main (forced update)
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_f.../pytest-297/popen-gw1/test_a_forced_push_over_a_remo0/remote.git\n + 264bb9e...589379c main -> main (forced update)\n').returncode
+___________ test_two_refs_that_carry_framework_paths_are_both_named ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3593: in test_two_refs_that_carry_framework_paths_are_both_named
+    assert_refused(completed=pushed, carries=carries, shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/remote.git', 'refs/heads/one:refs/heads/one', 'refs/heads/two:refs/heads/two']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_two_refs_that_carry_frame0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_two_refs_that_carry_frame0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two_refs_that_carry_frame0/remote.git
+E      * [new branch]      one -> one
+E      * [new branch]      two -> two
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_two...en-gw1/test_two_refs_that_carry_frame0/remote.git\n * [new branch]      one -> one\n * [new branch]      two -> two\n').returncode
+_ test_a_path_the_upstream_holds_under_an_excluded_directory_passes[held-by-a-remote-tracking-ref] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3679: in test_a_path_the_upstream_holds_under_an_excluded_directory_passes
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location, path=NEW_SETTINGS_PATH)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of .claude/new.json: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/project/.git/framework-hooks', 'push', 'origin', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_path_the_upstream_holds0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_path_the_upstream_holds0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_p...f-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds0/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_a_push_that_carries_no_framework_path_goes_on_to_the_chain_and_the_full_checks _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3620: in test_a_push_that_carries_no_framework_path_goes_on_to_the_chain_and_the_full_checks
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=remote.as_posix())
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_push_that_carries_no_fr0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_push_that_carries_no_fr0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_p...f-bestem/pytest-297/popen-gw1/test_a_push_that_carries_no_fr0/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_a_path_the_upstream_holds_under_an_excluded_directory_passes[held-by-the-remote-oid] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3679: in test_a_path_the_upstream_holds_under_an_excluded_directory_passes
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location, path=NEW_SETTINGS_PATH)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of .claude/new.json: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_path_the_upstream_holds1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_path_the_upstream_holds1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_p...f-bestem/pytest-297/popen-gw0/test_a_path_the_upstream_holds1/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+___ test_paths_hidden_only_by_a_glob_a_negation_or_an_unanchored_line_pass ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3717: in test_paths_hidden_only_by_a_glob_a_negation_or_an_unanchored_line_pass
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=remote.as_posix())
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_paths_hidden_only_by_a_gl0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_paths_hidden_only_by_a_gl0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_pat...f-bestem/pytest-297/popen-gw1/test_paths_hidden_only_by_a_gl0/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+________ test_a_mixed_case_path_where_core_ignorecase_is_false_passes _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3700: in test_a_mixed_case_path_where_core_ignorecase_is_false_passes
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=remote.as_posix(), path=LEAKED_PATH)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_mixed_case_path_where_c0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_mixed_case_path_where_c0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_m...f-bestem/pytest-297/popen-gw0/test_a_mixed_case_path_where_c0/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-delete-only-push-passes-sha1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3785: in test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_d...f-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg0/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-with-a-framework-path-is-refused-sha1] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3762: in test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), LEAKED_PATH, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/remote.git', 'refs/heads/leak:refs/heads/leak']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_deleted_ref_is_not_judg0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_deleted_ref_is_not_judg0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/remote.git
+E      * [new branch]      leak -> leak
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_d...pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg0/remote.git\n * [new branch]      leak -> leak\n').returncode
+_ test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-without-a-framework-path-passes-sha1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3785: in test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_d...f-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg1/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-delete-only-push-passes-sha256] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3785: in test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_deleted_ref_is_not_judg1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_deleted_ref_is_not_judg1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_d...f-bestem/pytest-297/popen-gw0/test_a_deleted_ref_is_not_judg1/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[a-missing-exclude-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3816: in test_an_exclude_file_that_gives_no_framework_path_refuses_the_push
+    assert pushed.returncode == EXIT_FAILED, f"with {case} the push did not exit 1: {shown}"
+E   AssertionError: with a missing exclude file the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_an_exclude_file_that_give0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_an_exclude_file_that_give0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_...pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give0/remote.git\n * [new branch]      HEAD -> main\n').returncode
+_ test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-without-a-framework-path-passes-sha256] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3785: in test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+test\test_git_hooks.py:3387: in assert_contrast_refused
+    assert_refused(completed=pushed, carries=((heads(branch=CONTRAST_BRANCH), path, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: the contrast push of scripts/leaked.py: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/remote.git', 'refs/heads/contrast:refs/heads/contrast']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg2\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg2\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/remote.git
+E      * [new branch]      contrast -> contrast
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_d...f-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg2/remote.git\n * [new branch]      contrast -> contrast\n').returncode
+_ test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[an-exclude-file-that-cannot-be-read] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3816: in test_an_exclude_file_that_gives_no_framework_path_refuses_the_push
+    assert pushed.returncode == EXIT_FAILED, f"with {case} the push did not exit 1: {shown}"
+E   AssertionError: with an exclude file that cannot be read (a directory in its place) the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_an_exclude_file_that_give1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_an_exclude_file_that_give1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_...pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give1/remote.git\n * [new branch]      HEAD -> main\n').returncode
+_ test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[an-exclude-file-that-names-no-framework-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3816: in test_an_exclude_file_that_gives_no_framework_path_refuses_the_push
+    assert pushed.returncode == EXIT_FAILED, f"with {case} the push did not exit 1: {shown}"
+E   AssertionError: with an exclude file that names no framework path the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_an_exclude_file_that_give2\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_an_exclude_file_that_give2\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_an_...pytest-of-bestem/pytest-297/popen-gw0/test_an_exclude_file_that_give2/remote.git\n * [new branch]      HEAD -> main\n').returncode
+_ test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-with-a-framework-path-is-refused-sha256] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3762: in test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits
+    assert_refused(completed=pushed, carries=((heads(branch=LEAK_BRANCH), LEAKED_PATH, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/remote.git', 'refs/heads/leak:refs/heads/leak']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg3\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_deleted_ref_is_not_judg3\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/remote.git
+E      * [new branch]      leak -> leak
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_d...pytest-of-bestem/pytest-297/popen-gw1/test_a_deleted_ref_is_not_judg3/remote.git\n * [new branch]      leak -> leak\n').returncode
+_ test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[three-fields] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3851: in test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {line!r}: {shown}"
+E   AssertionError: the pre-push did not exit 1 for 'refs/heads/malformed 77356908b9e00f40236f0573f4e2747b3c60f9b7 refs/heads/main\n': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-297\\popen-gw0\\test_a_pushed_line_that_does_n0\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n0/remote.git']: exit 0, write errors []
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_pushed_line_that_does_n0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_pushed_line_that_does_n0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E   assert 0 == 1
+E    +  where 0 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...sts.py\nEND|\npre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).\r\n', stderr='').returncode
+_ test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[one-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3851: in test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {line!r}: {shown}"
+E   AssertionError: the pre-push did not exit 1 for 'refs/heads/malformed\n': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-297\\popen-gw1\\test_a_pushed_line_that_does_n0\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n0/remote.git']: exit 0, write errors []
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_pushed_line_that_does_n0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_pushed_line_that_does_n0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E   assert 0 == 1
+E    +  where 0 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...sts.py\nEND|\npre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).\r\n', stderr='').returncode
+_ test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[an-upper-case-object-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3851: in test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {line!r}: {shown}"
+E   AssertionError: the pre-push did not exit 1 for 'refs/heads/malformed E0679112D0BF1D1D8D5B27BDB806667B2EBEB3F9 refs/heads/main 0000000000000000000000000000000000000000\n': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-297\\popen-gw0\\test_a_pushed_line_that_does_n1\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n1/remote.git']: exit 0, write errors []
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_pushed_line_that_does_n1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_pushed_line_that_does_n1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E   assert 0 == 1
+E    +  where 0 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...sts.py\nEND|\npre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).\r\n', stderr='').returncode
+_ test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[an-object-name-one-digit-short] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3851: in test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {line!r}: {shown}"
+E   AssertionError: the pre-push did not exit 1 for 'refs/heads/malformed 40329d9c73784e590b968f0bacf00ddd2c219ff refs/heads/main 0000000000000000000000000000000000000000\n': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-297\\popen-gw1\\test_a_pushed_line_that_does_n1\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n1/remote.git']: exit 0, write errors []
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_pushed_line_that_does_n1\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n1/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_pushed_line_that_does_n1/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_pushed_line_that_does_n1\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E   assert 0 == 1
+E    +  where 0 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...sts.py\nEND|\npre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).\r\n', stderr='').returncode
+_ test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[an-object-name-that-is-not-hexadecimal] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3851: in test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {line!r}: {shown}"
+E   AssertionError: the pre-push did not exit 1 for 'refs/heads/malformed 7b7daf343acff4a86647990b9ad2b34a1f5094ee refs/heads/main gggggggggggggggggggggggggggggggggggggggg\n': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-297\\popen-gw0\\test_a_pushed_line_that_does_n2\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n2/remote.git']: exit 0, write errors []
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_pushed_line_that_does_n2\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n2/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_pushed_line_that_does_n2/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_pushed_line_that_does_n2\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E   assert 0 == 1
+E    +  where 0 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...sts.py\nEND|\npre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).\r\n', stderr='').returncode
+______________ test_a_local_oid_the_clone_lacks_refuses_the_push ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3877: in test_a_local_oid_the_clone_lacks_refuses_the_push
+    assert run.returncode == EXIT_FAILED, f"the pre-push did not exit 1 for {data!r}: {shown}"
+E   AssertionError: the pre-push did not exit 1 for b'refs/heads/main 1111111111111111111111111111111111111111 refs/heads/main 0000000000000000000000000000000000000000\n': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-297\\popen-gw1\\test_a_local_oid_the_clone_lac0\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_local_oid_the_clone_lac0/remote.git']: exit 0, write errors []
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_local_oid_the_clone_lac0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_local_oid_the_clone_lac0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_local_oid_the_clone_lac0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_local_oid_the_clone_lac0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw1/test_a_local_oid_the_clone_lac0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw1\test_a_local_oid_the_clone_lac0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E   assert 0 == 1
+E    +  where 0 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\L...sts.py\nEND|\npre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).\r\n', stderr='').returncode
+__ test_a_guarded_no_commit_push_never_starts_a_git_from_the_work_trees_top ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_git_hooks.py:3924: in test_a_guarded_no_commit_push_never_starts_a_git_from_the_work_trees_top
+    assert_refused(completed=refused, carries=((heads(branch=LEAK_BRANCH), LEAKED_PATH, leak),), shown=shown)
+test\test_git_hooks.py:3333: in assert_refused
+    assert completed.returncode == EXIT_FAILED, f"the push did not exit 1: {shown}"
+E   AssertionError: the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/remote.git', 'refs/heads/clean:refs/heads/clean']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_guarded_no_commit_push_0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_guarded_no_commit_push_0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/remote.git
+E      * [new branch]      clean -> clean
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/remote.git', 'refs/heads/leak:refs/heads/leak']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_guarded_no_commit_push_0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-297\popen-gw0\test_a_guarded_no_commit_push_0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/remote.git
+E      * [new branch]      leak -> leak
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-297/popen-gw0/test_a_g...pytest-of-bestem/pytest-297/popen-gw0/test_a_guarded_no_commit_push_0/remote.git\n * [new branch]      leak -> leak\n').returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_the_copied_exclude_constants_equal_their_sources
+FAILED test/test_git_hooks.py::test_both_exclude_grammars_agree - AssertionEr...
+FAILED test/test_git_hooks.py::test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-force-added-excluded-file]
+FAILED test/test_git_hooks.py::test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-file-below-an-excluded-directory]
+FAILED test/test_git_hooks.py::test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-file-below-a-directory-excluded-without-a-trailing-slash]
+FAILED test/test_git_hooks.py::test_a_new_commit_that_carries_a_framework_path_refuses_the_push[a-mixed-case-path-where-core-ignorecase-is-true]
+FAILED test/test_git_hooks.py::test_a_framework_path_added_before_the_tip_and_deleted_at_it_refuses_the_push
+FAILED test/test_git_hooks.py::test_a_clean_merge_of_an_upstream_branch_passes
+FAILED test/test_git_hooks.py::test_a_forced_push_over_a_remote_oid_the_clone_lacks_is_judged
+FAILED test/test_git_hooks.py::test_two_refs_that_carry_framework_paths_are_both_named
+FAILED test/test_git_hooks.py::test_a_path_the_upstream_holds_under_an_excluded_directory_passes[held-by-a-remote-tracking-ref]
+FAILED test/test_git_hooks.py::test_a_push_that_carries_no_framework_path_goes_on_to_the_chain_and_the_full_checks
+FAILED test/test_git_hooks.py::test_a_path_the_upstream_holds_under_an_excluded_directory_passes[held-by-the-remote-oid]
+FAILED test/test_git_hooks.py::test_paths_hidden_only_by_a_glob_a_negation_or_an_unanchored_line_pass
+FAILED test/test_git_hooks.py::test_a_mixed_case_path_where_core_ignorecase_is_false_passes
+FAILED test/test_git_hooks.py::test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-delete-only-push-passes-sha1]
+FAILED test/test_git_hooks.py::test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-with-a-framework-path-is-refused-sha1]
+FAILED test/test_git_hooks.py::test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-without-a-framework-path-passes-sha1]
+FAILED test/test_git_hooks.py::test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-delete-only-push-passes-sha256]
+FAILED test/test_git_hooks.py::test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[a-missing-exclude-file]
+FAILED test/test_git_hooks.py::test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-without-a-framework-path-passes-sha256]
+FAILED test/test_git_hooks.py::test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[an-exclude-file-that-cannot-be-read]
+FAILED test/test_git_hooks.py::test_an_exclude_file_that_gives_no_framework_path_refuses_the_push[an-exclude-file-that-names-no-framework-path]
+FAILED test/test_git_hooks.py::test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits[a-new-branch-with-a-framework-path-is-refused-sha256]
+FAILED test/test_git_hooks.py::test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[three-fields]
+FAILED test/test_git_hooks.py::test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[one-field]
+FAILED test/test_git_hooks.py::test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[an-upper-case-object-name]
+FAILED test/test_git_hooks.py::test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[an-object-name-one-digit-short]
+FAILED test/test_git_hooks.py::test_a_pushed_line_that_does_not_match_its_grammar_refuses_the_push[an-object-name-that-is-not-hexadecimal]
+FAILED test/test_git_hooks.py::test_a_local_oid_the_clone_lacks_refuses_the_push
+FAILED test/test_git_hooks.py::test_a_guarded_no_commit_push_never_starts_a_git_from_the_work_trees_top
+================= 31 failed, 139 passed in 147.21s (0:02:27) ==================
+exit=1
