@@ -487,7 +487,7 @@ Every entry is an example test unless it says otherwise. "Listing" is
 | AC-2.1 to AC-2.3 | C2 `session_start`, C4 | `test_gate_git_hooks.py` |
 | AC-3.1 | C1 | `test_git_hooks.py`, `test_git_hooks_texts.py` |
 | AC-3.2, AC-3.3 | C2, `layout.json` | `test_setup_hooks.py`, `test_git_hooks_texts.py` |
-| AC-3.4 to AC-3.6 | C4 | `test_gate_git_hooks.py` |
+| AC-3.4 to AC-3.6 | C4 | `test_gate_git_hooks.py`, `test_git_hooks_texts.py` |
 | AC-4.1, AC-4.2 | C5, C6 | `test_git_hooks_texts.py`; the CI verdict |
 | AC-4.3 | C3, C5 | `test_framework_installer_commands.py` |
 | AC-5.1 to AC-5.3 | Testing Strategy | `e2e_git_hooks.py` (job `installer-e2e`) |
