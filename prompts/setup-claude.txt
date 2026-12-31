@@ -341,7 +341,7 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Rule 1: a merge into a file the target tracks | untracked only: a tracked path is not written, and a file the target's `.gitignore` re-includes is deleted at Part 11 item 16; "Files preserved / merged" lists both |
 | Part 0.1: `.mcp.json` | untracked only |
 | Parts 0.2, 5.1: permissions in `.claude/settings.json` | untracked only: merged into `.claude/settings.local.json` |
-| Part 2.2 items 1, 2, 4, 5: `.pre-commit-config.yaml`, `.githooks/` with its index mode, line-ending rule and commit, `.secrets.baseline`, `scripts/setup-hooks.sh` | skipped: #179 |
+| Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its index mode, line-ending rule and commit, `.secrets.baseline` | skipped: #179 |
 | Part 2.2 item 3: the check scripts | untracked only |
 | Part 2.3: `core.hooksPath` | skipped: #179 |
 | Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` |
@@ -594,8 +594,9 @@ necessary; the files below are its mechanism.
       tracked `pre-commit` from the template replaces it.
    c. Copy `templates/githooks/pre-commit` and `templates/githooks/pre-push`
       into `.githooks/` for any that do not exist after migration. Both are
-      portable (they discover the venv at runtime, so they work on every OS and
-      inside worktrees, where the venv lives in the MAIN checkout). Each runs a
+      Python programs (standard library only), the same file on every OS; they
+      discover the venv at runtime, so they also work inside worktrees, where
+      the venv lives in the MAIN checkout. Each runs a
       pre-commit STAGE rather than named hook ids, so `.pre-commit-config.yaml`
       alone decides what runs when.
    d. Record the executable bit in the index for every hook (required so the
@@ -603,8 +604,9 @@ necessary; the files below are its mechanism.
       drops it otherwise):
       `git update-index --chmod=+x .githooks/<hook>` (or `git add --chmod=+x`).
    e. Add a `.gitattributes` rule `.githooks/** text eol=lf` so the hooks are
-      always checked out with LF endings — a CRLF shell script fails to execute
-      on Linux/macOS. (Merge into an existing `.gitattributes` per Rule 1.)
+      always checked out with LF endings — with a CRLF ending, a hook's `#!`
+      first line names an interpreter that does not exist, and the hook fails to
+      execute on Linux/macOS. (Merge into an existing `.gitattributes` per Rule 1.)
    f. COMMIT `.githooks/` and `.gitattributes` — they are tracked. Do NOT add
       `.githooks/` to `.gitignore`.
 3. Copy the check scripts from `src/payload/scripts/` into `scripts/` (same
@@ -630,6 +632,10 @@ necessary; the files below are its mechanism.
      writes a marker into the SHARED git dir, so ONE declaration covers every
      concurrent worktree of the clone (which matters: the issue-work-orchestrator
      in Part 13 runs several at once), and the `pre-push` hook reads it.
+   - `setup_hooks.py` — the setup step: it points the clone's LOCAL
+     `core.hooksPath` at `.githooks`. The setup agent runs it in Part 2.3, and
+     `framework_install.py install` and `apply` and the session-start gate run
+     it as well.
 4. Generate the secret-scan baseline once and COMMIT it — the detect-secrets hook
    fails on every clone without it:
    ```bash
@@ -637,9 +643,6 @@ necessary; the files below are its mechanism.
    ```
    Re-run it after auditing a legitimate finding. It is the audited allow-list,
    so it belongs in version control (`keep-git-clean.md`).
-5. `scripts/setup-hooks.sh`: if absent, copy `templates/setup-hooks.sh.template`.
-   This script no longer GENERATES hooks; it ENABLES the tracked ones (Part 2.3).
-   After dev deps install, run `bash scripts/setup-hooks.sh` once per clone.
 
 What runs where:
 
@@ -652,11 +655,11 @@ What runs where:
 | local, on demand | `python scripts/run_tests.py <paths>`; `python scripts/run_checks.py` | the affected tests while you work; the whole pipeline on demand |
 
 Local hooks are fast feedback but BYPASSABLE (`git commit --no-verify`) and
-ABSENT on a clone that has not run `setup-hooks.sh` — so CI MUST mirror these
-checks as the authoritative gate (see Part 7). `spec-tdd-gate` (Part 12.2)
-blocks `--no-verify` on both commit and push for agent sessions. Optionally also
-add a Claude Code `Stop` hook (Part 6) that runs ruff, but the tracked git hooks
-remain the local source of truth.
+ABSENT until the setup step or the session-start gate points `core.hooksPath` at
+`.githooks` — so CI MUST mirror these checks as the authoritative gate (see
+Part 7). `spec-tdd-gate` (Part 12.2) blocks `--no-verify` on both commit and
+push for agent sessions. Optionally also add a Claude Code `Stop` hook (Part 6)
+that runs ruff, but the tracked git hooks remain the local source of truth.
 
 ### Part 2.3 — Point git at the tracked hooks (core.hooksPath)
 
@@ -666,12 +669,18 @@ system gitconfig. When that is set, git ignores the project's hooks entirely:
 the tracked hooks never fire, and every command would need a manual
 `-c core.hooksPath=.githooks` override.
 
-`scripts/setup-hooks.sh` fixes this once per clone by setting `core.hooksPath`
-in the repo's LOCAL config to the tracked, RELATIVE `.githooks` path:
+The setup agent runs `python scripts/setup_hooks.py` from the target root, after
+Part 2.2 has copied it. The setup step fixes this once per clone by setting
+`core.hooksPath` in the repo's LOCAL config to the tracked, RELATIVE `.githooks`
+path:
 
 ```bash
 git config --local core.hooksPath .githooks
 ```
+
+It then reads the effective `core.hooksPath` back, and exits 1 naming the value
+and the scope that holds it when that value still does not resolve to
+`.githooks`.
 
 - LOCAL scope overrides the system value for THIS repo only (it does not touch
   the system/global config or other repos), so terminal, IDE, GUI clients, and
@@ -684,17 +693,18 @@ git config --local core.hooksPath .githooks
   absolute path, since that dir is not present in a worktree.)
 - A fresh clone does NOT inherit `core.hooksPath` (the setting lives in
   `.git/config`, which is not cloned, and stock git has no post-clone hook), so
-  the one-time `setup-hooks.sh` enable step is required on every clone. The
-  hooks themselves ARE cloned (they are tracked); only the "use them" pointer
-  must be re-established.
+  the setup step must run on every clone: the session-start gate runs it when a
+  session starts in a clone whose effective value does not resolve to
+  `.githooks`, and `framework_install.py install` and `apply` run it after their
+  last write. The hooks themselves ARE cloned (they are tracked); only the "use
+  them" pointer must be re-established.
 - Trade-off: this override means a system hooks tool (git-defender, etc.) no
   longer runs for this repo. If you must keep the system tool, change the
   tracked `.githooks/pre-commit` to also invoke it (chain), instead of relying
   solely on the project hooks.
 
 A push helper like `scripts/push_repo.ps1` therefore does not need a `-c`
-override; it just runs `git push` (and may set the local config itself as a
-safety net for a clone where `setup-hooks.sh` has not been run yet).
+override; it just runs `git push`.
 
 ---
 
@@ -2403,8 +2413,9 @@ no-commit mode the marker is written with `install_mode.py marker` (Rule 8).
    `claude mcp list`). Apply Rule 3.
 2. Virtual environment — `venv/` activates, deps installed.
 3. Git hooks — `.githooks/pre-commit` AND `.githooks/pre-push` are committed
-   (tracked, mode 100755 — check with `git ls-files -s .githooks/`);
-   `scripts/setup-hooks.sh` ran; `git config --get core.hooksPath` returns
+   (tracked, mode 100755 — check with `git ls-files -s .githooks/`); the setup
+   agent's run of `python scripts/setup_hooks.py` in Part 2.3 exited 0;
+   `git config --get core.hooksPath` returns
    `.githooks`; `.secrets.baseline` exists and is committed. Then prove the
    commit/push split, because this is the assertion that regresses silently:
    ```bash
@@ -2798,6 +2809,10 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     revision notice, the freshness warning and THIS session's recorded place back into context
     at the moments an agent is likeliest to have lost them; when identity is unresolvable it
     says so instead of guessing.
+  - `gate_git_hooks.py` — `git-hooks-path` (SessionStart): runs `scripts/setup_hooks.py
+    --session-start` at the top level of a work tree, so a clone whose effective
+    `core.hooksPath` is not `.githooks` gets the local value set, and prints the setup step's
+    one line; a no-commit install is skipped. It never blocks the session start.
   - `gate_no_idle_wait.py` — `no-idle-wait` (Stop): reads the LAST assistant text from the
     transcript the Stop payload names and refuses a turn that ends in order to WAIT ("waiting
     on it in the background", "its exit line will notify me") unless it carries a Completion
@@ -3157,6 +3172,9 @@ What the dispatcher's gates do:
   (Part 5.4). It never fights a custom TMPDIR (any configured value = silent no-op) and
   never touches a settings file that does not parse — it says so instead. Idempotent and
   silent when everything is right; it speaks only when it wrote the block or could not.
+- `git-hooks-path` (SessionStart) runs the setup step `scripts/setup_hooks.py --session-start`
+  (Part 2.3), which sets the local `core.hooksPath` to `.githooks` when git would not choose
+  the tracked hooks, and prints its one line; it never blocks.
 - `continuous-work-reinject` (SessionStart, matcher `compact|resume|startup`) injects the
   continuous-work contract plus THIS run's recorded place in the work — phase, current issue,
   branch, worktree, PR, `WORKABLE_ISSUES_REMAIN`, `AWAITING_USER`, read out of the run's
@@ -3946,7 +3964,6 @@ expected outcome, not a sign that something was missed.
 
 ### Templates referenced (shared with the Kiro prompt, under templates/)
 - `config/aws_accounts.json.template`,
-  `setup-hooks.sh.template` (ENABLES the tracked hooks; no longer generates them),
   `githooks/pre-commit` (tracked, portable; lint + security on staged files),
   `githooks/pre-push` (tracked, portable; mypy, plus the full suite only while
   CI-OUTAGE MODE is declared),
@@ -3964,6 +3981,8 @@ expected outcome, not a sign that something was missed.
   `scripts/run_checks.py` (every check, every failure, one pass — each CI job calls it,
   Part 7),
   `scripts/ci_outage_mode.py` (the shared CI-outage marker the pre-push hook reads),
+  `scripts/setup_hooks.py` (the setup step: points the clone's local `core.hooksPath` at
+  `.githooks`, Part 2.3),
   `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and
   the steward read through, Part 5.3),
   `scripts/install_mode.py` (the install-mode record's reader and the no-commit path's local
@@ -4010,7 +4029,8 @@ expected outcome, not a sign that something was missed.
   Identity + context: session-register (SessionStart — registers AND seeds this run's
   state, without which the Stop gates are inert), scoped-temp-init (SessionStart —
   creates tmp/os-temp so the scoped TMPDIR is usable), continuous-work-reinject
-  (SessionStart, matcher compact|resume|startup), hooklib.py (the shared
+  (SessionStart, matcher compact|resume|startup), git-hooks-path (SessionStart — points
+  core.hooksPath at .githooks through scripts/setup_hooks.py), hooklib.py (the shared
   session-keyed identity/state library; no mtime rung), and CONTRACT_VERSION (keys the
   once-per-run contract handshake).
   Shared always-loaded rules in .claude/rules/: agent-state-convention.md (decision

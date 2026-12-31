@@ -99,7 +99,7 @@ Tier: M.
 
 ## Wave 3 — Retire the bash files, restate the texts, the end-to-end module
 
-- [ ] 3.1 TEST: `test/test_git_hooks_texts.py` (new). Both prompts' Part 2.3 names `python scripts/setup_hooks.py`;
+- [x] 3.1 TEST: `test/test_git_hooks_texts.py` (new). Both prompts' Part 2.3 names `python scripts/setup_hooks.py`;
   every Part 2.2 and 2.3 sentence naming it names who runs it (the setup agent, `framework_install.py`, the
   session-start gate); no prose sentence affirms running `setup-hooks.sh` (`test_install_mode_texts.py` `_affirms`)
   (AC-1.5). `update.txt` step 3 names `python <staging>/src/payload/scripts/setup_hooks.py` (AC-1.6). The
@@ -111,16 +111,16 @@ Tier: M.
   sentence (AC-4.2). The `.githooks/` row keeps `"executable": true`; Part 2.2 of both prompts names `--chmod=+x`
   (UB-7). — Files: test/test_git_hooks_texts.py — Validates: AC-1.5, AC-1.6, AC-3.1, AC-3.2, AC-3.3, AC-4.1,
   AC-4.2, UB-7
-- [ ] 3.2 TEST: `test/test_framework_install_layout.py` `D6_SHARED`: `("src/payload/scripts/setup_hooks.py",
+- [x] 3.2 TEST: `test/test_framework_install_layout.py` `D6_SHARED`: `("src/payload/scripts/setup_hooks.py",
   "scripts/setup_hooks.py", None, False)` replaces the template row. — Files: test/test_framework_install_layout.py —
   Validates: AC-3.2, AC-3.3, UB-7
-- [ ] 3.3 TEST: `test/test_install_mode_texts.py`: the `DivergingStep` "Part 2.2 items 1, 2, 4, 5" becomes items 1, 2,
+- [x] 3.3 TEST: `test/test_install_mode_texts.py`: the `DivergingStep` "Part 2.2 items 1, 2, 4, 5" becomes items 1, 2,
   4 without `scripts/setup-hooks.sh`; the Rule 8 Part 2.3 row holds. — Files: test/test_install_mode_texts.py —
   Validates: UB-10
-- [ ] 3.4 TEST: `test/test_layout.py` `resolves`: a token that `config/toolchain.json` `files` maps as a source
+- [x] 3.4 TEST: `test/test_layout.py` `resolves`: a token that `config/toolchain.json` `files` maps as a source
   resolves, so the toolchain rows may name the deleted template until promotion. — Files: test/test_layout.py —
   Validates: AC-4.1 (keeps `test_layout.py` green after 3.6; no red of its own)
-- [ ] 3.5 TEST: `test/e2e_installer/e2e_git_hooks.py` (new), collected by its `pytest.ini`; a lazy per-module world: a
+- [x] 3.5 TEST: `test/e2e_installer/e2e_git_hooks.py` (new), collected by its `pytest.ini`; a lazy per-module world: a
   framework built as `e2e_installer.py` builds it, keeping the shipped `layout.json`; `foreign.gitconfig`, given only
   to the children as `GIT_CONFIG_GLOBAL`, names the absolute path, in forward slashes, of a marker-writing
   `foreign-hooks/` outside both clones; a bare `remote.git`; a `git_hook_stubs.recording_venv` per clone.
@@ -130,19 +130,19 @@ Tier: M.
   one pre-push-stage call per clone, no foreign marker exists, the remote's `main` equals HEAD, and clone B's
   dispatcher output holds the repaired line naming `global`. — Files: test/e2e_installer/e2e_git_hooks.py —
   Validates: AC-5.1, AC-5.2, AC-5.3, AC-1.1, AC-2.1
-- [ ] 3.6 IMPL: `layout.json`'s `src/payload/scripts/setup_hooks.py` → `scripts/setup_hooks.py` row replaces the
+- [x] 3.6 IMPL: `layout.json`'s `src/payload/scripts/setup_hooks.py` → `scripts/setup_hooks.py` row replaces the
   template row, and `templates/setup-hooks.sh.template` is deleted. — Files:
   src/payload/scripts/framework_installer/layout.json, templates/setup-hooks.sh.template — Validates: AC-3.2, AC-3.3,
   AC-4.1
-- [ ] 3.7 IMPL: `prompts/setup-claude.txt`, every row of the design C5 table's `setup-claude.txt` column (Part 2.3:
+- [x] 3.7 IMPL: `prompts/setup-claude.txt`, every row of the design C5 table's `setup-claude.txt` column (Part 2.3:
   the setup agent runs `python scripts/setup_hooks.py`). — Files: prompts/setup-claude.txt — Validates: AC-1.5,
   AC-4.2, UB-7, UB-10
-- [ ] 3.8 IMPL: `prompts/setup-kiro.txt`, every row of the design C5 table's `setup-kiro.txt` column. — Files:
+- [x] 3.8 IMPL: `prompts/setup-kiro.txt`, every row of the design C5 table's `setup-kiro.txt` column. — Files:
   prompts/setup-kiro.txt — Validates: AC-1.5, AC-4.2, UB-7
-- [ ] 3.9 IMPL: `prompts/update.txt` step 3 runs `python <staging>/src/payload/scripts/setup_hooks.py` from the
+- [x] 3.9 IMPL: `prompts/update.txt` step 3 runs `python <staging>/src/payload/scripts/setup_hooks.py` from the
   worktree root and names an earlier release's `scripts/setup-hooks.sh` as obsolete, removed by step 4's inventory or
   `apply`'s `remove`. — Files: prompts/update.txt — Validates: AC-1.6, AC-4.2, AC-4.3
-- [ ] 3.10 IMPL: `templates/README.md` and `.gitattributes` per design C6. — Files: templates/README.md,
+- [x] 3.10 IMPL: `templates/README.md` and `.gitattributes` per design C6. — Files: templates/README.md,
   .gitattributes — Validates: AC-4.1, AC-4.2
 
 ## Final

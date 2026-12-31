@@ -162,7 +162,8 @@ KIRO_ROWS: Tuple[RowFacts, ...] = (
     RowFacts(source="clients/common/docs/", target=".kiro/docs/", tree=TREE_KIRO, rewrite=REWRITE_KIRO),
 )
 
-#: D6's `shared` rows, written out from its table: (source, target, group, executable).
+#: D6's `shared` rows, written out from its table: (source, target, group, executable). Issue #209 (design C2, C6)
+#: replaces the row of the bash setup template with the row of the Python setup step.
 D6_SHARED: Tuple[Tuple[str, str, Optional[str], bool], ...] = (
     ("src/payload/scripts/run_tests.py", "scripts/run_tests.py", None, False),
     ("src/payload/scripts/suite_semaphore.py", "scripts/suite_semaphore.py", None, False),
@@ -179,7 +180,7 @@ D6_SHARED: Tuple[Tuple[str, str, Optional[str], bool], ...] = (
     ("src/payload/test/test_reap_agent_temp.py", "test/test_reap_agent_temp.py", None, False),
     ("src/payload/test/test_instruction_corpus_budget.py", "test/test_instruction_corpus_budget.py", None, False),
     ("templates/githooks/", ".githooks/", None, True),
-    ("templates/setup-hooks.sh.template", "scripts/setup-hooks.sh", None, False),
+    ("src/payload/scripts/setup_hooks.py", "scripts/setup_hooks.py", None, False),
     ("templates/docs/codebuild-ci-backup-mechanism.md", "docs/codebuild-ci-backup-mechanism.md", None, False),
     ("src/payload/scripts/github_wrapper.py", "scripts/github_wrapper.py", GROUP_GITHUB, False),
     ("src/payload/scripts/github_api/", "scripts/github_api/", GROUP_GITHUB, False),

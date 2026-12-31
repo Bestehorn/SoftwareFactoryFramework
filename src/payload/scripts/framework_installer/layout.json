@@ -163,8 +163,8 @@
       "executable": true
     },
     {
-      "source": "templates/setup-hooks.sh.template",
-      "target": "scripts/setup-hooks.sh",
+      "source": "src/payload/scripts/setup_hooks.py",
+      "target": "scripts/setup_hooks.py",
       "tree": "shared"
     },
     {

@@ -36,7 +36,9 @@ Correctness Properties and the rows of its D9; every section is of ``prompts/set
 - ``test_rule_8_has_a_row_for_each_diverging_step`` (AC-2.3, AC-3.1, AC-4.1): for each diverging step design D7
   lists, exactly one row's step cell names the step's phrases, and its branch cell starts with D7's branch and names
   D7's issues; the Part 8.1 row names ``CLAUDE.local.md``, ``instructions --from`` and ``merging an existing``, the
-  Part 11 marker row ``install_mode.py marker``, the hooks row the shipped command of #181.
+  Part 11 marker row ``install_mode.py marker``, the hooks row the shipped command of #181. Issue #209 deletes Part
+  2.2 item 5 (its design C5): the step cell of the hook files' row names ``items 1, 2, 4`` and neither
+  ``items 1, 2, 4, 5`` nor ``scripts/setup-hooks.sh``, and the Part 2.3 ``core.hooksPath`` row still holds (UB-10).
 - ``test_part_11_item_16_checks_the_status`` (AC-2.4): the one item ``16.`` of Part 11's Verification checklist names
   ``git status --porcelain --untracked-files=all``, "prints nothing", ``install_mode.py exclude``, ``.gitignore``,
   ``re-included``, ``deletes`` and "Files preserved / merged".
@@ -222,6 +224,11 @@ ISSUE_181 = "#181"
 ISSUE_183 = "#183"
 LOCAL_INSTRUCTIONS = "CLAUDE.local.md"
 MERGING_AN_EXISTING = "merging an existing"
+# Issue #209 deletes Part 2.2 item 5, the copy of the bash setup script (design C5, C6): the hook files' row names the
+# items left and neither the old enumeration nor the script.
+HOOK_FILES_ITEMS = "items 1, 2, 4"
+DELETED_HOOK_FILES_ITEMS = "items 1, 2, 4, 5"
+DELETED_SETUP_SCRIPT = "scripts/setup-hooks.sh"
 SETTINGS_SOURCE = "src/payload/scripts/framework_settings.py"
 SETTINGS_INSTALLED = "scripts/framework_settings.py"
 
@@ -279,6 +286,11 @@ def _names(*, text: str, phrase: str) -> bool:
 def _missing(*, text: str, phrases: tuple[str, ...]) -> list[str]:
     """One line per phrase the plain ``text`` does not name."""
     return [f"does not name {phrase!r}" for phrase in phrases if not _names(text=text, phrase=phrase)]
+
+
+def _named(*, text: str, phrases: tuple[str, ...]) -> list[str]:
+    """One line per phrase the plain ``text`` names."""
+    return [f"names {phrase!r}" for phrase in phrases if _names(text=text, phrase=phrase)]
 
 
 def _fenced_bodies(*, text: str) -> list[str]:
@@ -707,13 +719,15 @@ def test_every_row_of_rule_8_takes_one_branch() -> None:
 
 @dataclass(frozen=True)
 class DivergingStep:
-    """One diverging step of design D7: the phrases its step cell names, its branch and what its branch cell names."""
+    """One diverging step of design D7: the phrases its step cell names, its branch, what its branch cell names, and
+    the phrases its step cell no longer names (``absent``)."""
 
     label: str
     step: tuple[str, ...]
     branch: str
     names: tuple[str, ...] = ()
     criterion: str = AC_2_3
+    absent: tuple[str, ...] = ()
 
 
 DIVERGING_STEPS = (
@@ -721,10 +735,11 @@ DIVERGING_STEPS = (
     DivergingStep(label="Part 0.1 .mcp.json", step=("Part 0.1", ".mcp.json"), branch=UNTRACKED_ONLY),
     DivergingStep(label="Parts 0.2, 5.1 permissions", step=("0.2", "5.1", "permissions"), branch=UNTRACKED_ONLY),
     DivergingStep(
-        label="Part 2.2 items 1, 2, 4, 5 the hook files",
-        step=("Part 2.2", ".pre-commit-config.yaml", ".githooks/", ".secrets.baseline", "scripts/setup-hooks.sh"),
+        label="Part 2.2 items 1, 2, 4 the hook files",
+        step=("Part 2.2", HOOK_FILES_ITEMS, ".pre-commit-config.yaml", ".githooks/", ".secrets.baseline"),
         branch=SKIPPED,
         names=(ISSUE_179,),
+        absent=(DELETED_HOOK_FILES_ITEMS, DELETED_SETUP_SCRIPT),
     ),
     DivergingStep(label="Part 2.2 item 3 the check scripts", step=("Part 2.2", "item 3"), branch=UNTRACKED_ONLY),
     DivergingStep(
@@ -794,10 +809,13 @@ def test_rule_8_has_a_row_for_each_diverging_step(diverging: DivergingStep) -> N
         f"{diverging.step}, expected exactly one"
     )
     step, branch = matching[0]
-    gaps = [] if branch.lower().startswith(diverging.branch) else [f"does not start with {diverging.branch!r}"]
-    gaps.extend(_missing(text=branch, phrases=diverging.names))
+    branch_gaps = [] if branch.lower().startswith(diverging.branch) else [f"does not start with {diverging.branch!r}"]
+    branch_gaps.extend(_missing(text=branch, phrases=diverging.names))
+    gaps = [f"its branch cell {gap}" for gap in branch_gaps]
+    gaps.extend(f"its step cell {gap}" for gap in _named(text=step, phrases=diverging.absent))
     assert not gaps, (
-        f"{diverging.criterion}: the branch cell of the row {step!r} is {branch!r}; it:\n" + LINE_FEED.join(gaps)
+        f"{diverging.criterion}: the row {step!r} of {RULE_8_SECTION.where}'s table has the branch cell {branch!r}:\n"
+        + LINE_FEED.join(gaps)
     )
 
 

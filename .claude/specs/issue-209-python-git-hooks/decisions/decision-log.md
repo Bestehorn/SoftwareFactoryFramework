@@ -151,3 +151,11 @@
 **Alternatives considered:** skip the setup step without `.githooks/` (breaks UB-8); ship a second fixture hook (rewrites the INSTALLED and plan literals of many rows).
 **Evidence:** src/payload/test/test_framework_installer_commands.py `EACH_CATEGORY`; evidence/green/wave-2.txt
 **Artifacts touched:** src/payload/test/test_framework_installer_commands.py
+
+## DL-020 — 2026-12-31T10:31:44Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The setup prompts' lists of session-start gates name `git-hooks-path`; `docs/forLLMConsumption.md` stays unchanged as design C6 says.
+**Driver:** Task 3.8's report: Part 8A's `agentSpawn` list named every session-start gate but the new one; setup-claude.txt enumerates each `gate_*.py` the same way.
+**Alternatives considered:** leave the lists stale (a list that omits a shipped gate misstates the runtime); a ledger row (the fix is a restatement in files this change already edits).
+**Evidence:** prompts/setup-claude.txt `gate_git_hooks.py` bullet; prompts/setup-kiro.txt `agentSpawn` bullet; design.md § C6; evidence/green/wave-3.txt
+**Artifacts touched:** prompts/setup-claude.txt, prompts/setup-kiro.txt

@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -64,8 +65,25 @@ def live_text_files() -> list[tuple[str, str]]:
     return files
 
 
+TOOLCHAIN_MANIFEST = ROOT / "config" / "toolchain.json"
+MANIFEST_FILES = "files"
+
+
+@lru_cache(maxsize=None)
+def toolchain_sources() -> frozenset[str]:
+    """The sources config/toolchain.json installs the toolchain copies from: the values of its `files`. The pinned
+    release holds each one (test_toolchain_integrity.py), so a file that names one still resolves after the product
+    tree drops it, until the promotion run regenerates the manifest and drops the rows that name it."""
+    if not TOOLCHAIN_MANIFEST.is_file():
+        return frozenset()
+    manifest = json.loads(s=TOOLCHAIN_MANIFEST.read_text(encoding="utf-8"))
+    return frozenset(manifest[MANIFEST_FILES].values())
+
+
 def resolves(token: str) -> bool:
     token = token.rstrip(".:")
+    if token in toolchain_sources():  # held by the pinned release until a promotion drops it
+        return True
     cut = min((token.index(c) for c in "$<{[" if c in token), default=None)
     if cut is not None:  # a placeholder (`<name>.json`, `$a.md`): the directory before it must exist
         return (ROOT / token[:cut]).parent.is_dir()
