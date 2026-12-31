@@ -1344,7 +1344,9 @@ class OwnCommand(Command):
             reasons={**lock.reasons, path: reason},
         )
         data = render_lock(lock=owned)[LOCK_PATH]
-        write_all(root=self.root, writes=[PendingWrite(path=LOCK_PATH, data=data, executable=False)])
+        # One write and no setup step, so not `write_all`: `own` starts no process (D9 `own`), and issue #209 design C3
+        # runs the setup step after `install` and `apply` alone.
+        FileWriter(root=self.root).write(path=LOCK_PATH, data=data, executable=False)
         return Outcome.SUCCESS
 
     def recorded_path(self, *, lock: Lock) -> str:
