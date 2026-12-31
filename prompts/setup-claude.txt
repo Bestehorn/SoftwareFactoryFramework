@@ -2316,9 +2316,13 @@ is exactly the moment it cannot go and fetch them:
 ```bash
 mkdir -p docs
 cp templates/docs/codebuild-ci-backup-mechanism.md docs/
+cp templates/docs/framework-adoption.md docs/
 ```
 
-This is what the capacity ladder's Rung 2 (`docs/ci-capacity-ladder.md`,
+An existing install with no `config/framework-lock.json` takes its lock with
+`framework_install.py adopt`, as `docs/framework-adoption.md` describes.
+
+The guide is what the capacity ladder's Rung 2 (`docs/ci-capacity-ladder.md`,
 summarized and pointed at by `remote-ci-must-pass.md`) points an implementing
 worker at, so installing the ladder without the guide leaves that rung dangling.
 

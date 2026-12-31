@@ -186,3 +186,12 @@
 **Evidence:** `framework_installer_fixtures.collect` (None for a directory); design § Data flow (adopt writes the lock files and `config/framework.json`, creating `config/` when absent).
 **Supersedes:** none
 **Artifacts touched:** test/e2e_installer/e2e_adopt.py, decisions/decision-log.md
+
+## DL-024 — 2026-12-31T10:47:28Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `proposed_overlays` judges each `project` file against its closest reference (the target's content or a candidate, by `difflib.SequenceMatcher`; ties to the target, then the newer candidate), candidates passed in the index's order (tags newest first, then the markers); `merge_bases` takes the project `root` to read a marker's base.
+**Driver:** tasks 4.4 and 4.5 reports; design D5 (a base at a marker's commit), D10.
+**Alternatives considered:** ordering markers among tags by commit date (D10 orders only by ratio; a tie between a tag and a marker is untested).
+**Evidence:** src/payload/scripts/framework_installer/adoption.py `proposed_overlays`, commands.py `merge_bases`; evidence/wave-4-green.txt (1919 passed; 29 passed).
+**Supersedes:** none
+**Artifacts touched:** adoption.py, commands.py, decisions/decision-log.md

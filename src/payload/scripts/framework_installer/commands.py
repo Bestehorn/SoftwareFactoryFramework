@@ -1,5 +1,5 @@
 """The installer engine's verbs (issue #168, design § Components, § Data flow, D2, D8, D10, D11 and D12; issue #170,
-design D4, D6, D7, D8, D9, D10 and D11; issue #171, design D4, D5 and D7; issue #169, design D1, D3 and D5):
+design D4, D6, D7, D8, D9, D10 and D11; issue #171, design D4, D5 and D7; issue #169, design D1, D3, D5 and D6):
 ``Command`` and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``, ``RollbackCommand``,
 ``VerifyCommand``, ``StatusCommand`` and ``OwnCommand``.
 
@@ -35,7 +35,10 @@ the lock records in ``bases`` read at its base: the revision ``git.tag_commit`` 
 ``<revision>:<source>`` of every based path, its source the lock's ``files`` record, in one ``cat-file --batch``; the
 blob with each CR LF read as LF and the file's own ``ReleaseFile.rewrite`` applied by ``layout.apply_rewrite``; the
 file's ``source_path`` the recorded source. A base that cannot be read, a marker that gives None or an object the
-cache does not find, leaves no file at its path.
+cache does not find, leaves no file at its path. ``merge_bases`` (``apply``) and ``VerifyCommand.release_report``
+(``verify``) apply it to the lock's release before ``overlays.overlaid`` (D5), so an unreadable base is a conflict of
+``apply`` and ``release differs`` of ``verify``; ``plan`` reads no base, and the lock ``apply`` writes holds no
+``bases`` (``UpdatePlan.new_lock``, D6).
 
 ``checked_update_tree`` is D2's branch and the clean tree, the checks ``apply`` and ``rollback`` share (#171 D4 step
 6): a branch ``project.BranchRule`` refuses for the release, a detached HEAD among them, then an entry of
@@ -81,8 +84,9 @@ cache does not find, leaves no file at its path.
   first write it computes each ``merge`` path's result
   (issue #170 D6 "Order"): a merged file's three-way merge through ``git.ProjectGit.merge_file`` of the project copy
   (CR LF read as LF), the base and the target's content, the base the lock's release read only then
-  (``CacheGit.ensure_release``, ``release.read_target``, ``overlays.overlaid`` with the lock's overlays), a base whose
-  digest is not the recorded one and a merge with a conflict each a conflict (D6 "The base", "A conflict"); and a
+  (``CacheGit.ensure_release``, ``release.read_target``, ``with_bases`` for each path the lock records in ``bases``,
+  issue #169 D5, then ``overlays.overlaid`` with the lock's overlays), a base that cannot be read, a base whose digest
+  is not the recorded one and a merge with a conflict each a conflict (D6 "The base", "A conflict"); and a
   structured file's ``structured.union`` (D4). Every path it would delete or write is judged by
   ``paths.target_on_disk`` before the first change; then it deletes the ``remove`` paths, writes the ``replace`` and
   ``add`` paths with the target's overlaid content, the clean merges with the target's executable flag and the
@@ -124,8 +128,10 @@ cache does not find, leaves no file at its path.
   report; without ``--offline`` two reports follow it: the history report of ``verifying.check_history`` against
   ``VerifyCommand.previous_release`` (issue #171, design D7; AC-4.1), then the release report of
   ``verifying.check_release`` against the lock's release for the present trees and the lock's groups, read through
-  ``release.read_target``, its files with the lock's overlays applied by ``overlays.overlaid`` (issue #170 D11,
-  AC-7.2). The reports print one after the other and are never merged, since a path can be in two; the history line,
+  ``release.read_target``, each path the lock records in ``bases`` read at its base by ``with_bases`` (issue #169 D5;
+  one that cannot be read is ``release differs``), then its files with the lock's overlays applied by
+  ``overlays.overlaid`` (issue #170 D11, AC-7.2). The reports print one after the other and are never merged, since a
+  path can be in two; the history line,
   ``unheld rollback``,
   a TAB and the release tag of ``HEAD^1``'s lock, prints before the release half, so it shows when that half then
   fails. Any report's drift is the verb's. ``previous_release`` is one ``git.IsolatedGit.read_objects`` of the
@@ -140,9 +146,10 @@ cache does not find, leaves no file at its path.
 * ``own PATH --reason TEXT`` (issue #170 D9 ``own``, AC-5.3, AC-5.4): ``lock.read_lock`` (no lock is refused, a
   malformed one is the error status), then ``paths.checked_path`` of ``PATH``; a path the lock records in neither
   ``files`` nor ``framework_entries``, and an empty or blank ``TEXT``, are refused. It writes the lock JSON alone,
-  ``lock.render_lock``'s ``LOCK_PATH`` bytes of the lock with ``PATH``'s class ``project`` and its reason ``TEXT``,
-  so the checksum file, a structured path's ``framework_entries`` record and the lock's holds (#171 D1) stay as they
-  are. It prints nothing,
+  ``lock.render_lock``'s ``LOCK_PATH`` bytes of the lock with ``PATH``'s class ``project``, its reason ``TEXT`` and
+  ``PATH``'s base dropped from ``bases``, since a base belongs to a ``merged`` path only (issue #169 D2, D6), so the
+  checksum file, every other base, a structured path's ``framework_entries`` record and the lock's holds (#171 D1)
+  stay as they are. It prints nothing,
   starts no process, needs no branch and commits nothing.
 
 Standard library only. ``framework_settings`` and ``framework_update_check`` are the sibling scripts beside the
@@ -742,14 +749,17 @@ def judged_structured(
     }
 
 
-def merge_bases(*, update: UpdatePlan) -> Dict[str, ReleaseFile]:
+def merge_bases(*, update: UpdatePlan, root: Path) -> Dict[str, ReleaseFile]:
     """D6 "The base": the lock's release in the update's cache (`CacheGit.ensure_release`), read through `read_target`
-    for the present trees and the lock's groups, its files with the lock's overlays applied by `overlaid`, by install
-    path. A release the source no longer has raises as any release read does, before any write."""
+    for the present trees and the lock's groups, each path the lock records in `bases` read at its base by
+    `with_bases`, the markers below `root` (issue #169 D5), then its files with the lock's overlays applied by
+    `overlaid`, by install path. A based path whose base cannot be read has no file here, so `merged_content` makes it
+    a conflict. A release the source no longer has raises as any release read does, before any write."""
     lock = update.lock
     update.cache.ensure_release(tag=lock.release_tag, source=update.framework_source)
     release = read_target(cache=update.cache, tag=lock.release_tag, trees=update.trees, groups=lock.groups)
-    return {file.install_path: file for file in overlaid(files=release.files, overlays=lock.overlays).files}
+    files = with_bases(cache=update.cache, lock=lock, files=release.files, root=root)
+    return {file.install_path: file for file in overlaid(files=files, overlays=lock.overlays).files}
 
 
 # --- The bases of an adopted lock (issue #169 design D3 "The markers", D5 "Reading a base") -------------------------
@@ -794,10 +804,11 @@ def base_revision(*, base: Base, commits: Mapping[str, Optional[str]]) -> Option
 
 def with_bases(*, cache: CacheGit, lock: Lock, files: Sequence[ReleaseFile], root: Path) -> List[ReleaseFile]:
     """`files` in their order with each path `lock` records in `bases` read at its base (issue #169 D5 "Reading a
-    base"), not yet called by any verb: the revision `base_revision` gives, each marker's `marker_commit` against the
-    lock's release read once; the object `<revision>:<files[path]>` of every based path, in one `cat-file --batch`
-    through `IsolatedGit.read_objects` (no based path starts no process); its blob with each CR LF read as LF and the
-    file's own `ReleaseFile.rewrite` applied by `apply_rewrite`. The result is the file with that content and the
+    base"), as `merge_bases` and `VerifyCommand.release_report` read the lock's release before `overlaid`: the
+    revision `base_revision` gives, each marker's `marker_commit` against the lock's release read once; the object
+    `<revision>:<files[path]>` of every based path, in one `cat-file --batch` through `IsolatedGit.read_objects` (no
+    based path starts no process); its blob with each CR LF read as LF and the file's own `ReleaseFile.rewrite`
+    applied by `apply_rewrite`. The result is the file with that content and the
     recorded source path as its `source_path`. A base that cannot be read, a marker whose `marker_commit` is None or an
     object the cache does not find, leaves no file at its path; a linked marker raises `project_copy`'s
     `RefusedError`."""
@@ -1185,7 +1196,7 @@ class ApplyCommand(UpdateCommand):
         merged: List[PendingWrite] = []
         conflicts: List[str] = []
         if files:
-            bases = merge_bases(update=update)
+            bases = merge_bases(update=update, root=self.root)
             project_git = ProjectGit(root=self.root)
             targets = {file.install_path: file for file in update.target}
             for path in files:
@@ -1385,11 +1396,14 @@ class VerifyCommand(ReleaseCommand):
 
     def release_report(self, *, lock: Lock, project: Project) -> VerifyReport:
         """The lock against its release, read from the cache through `read_target` for the present trees and the
-        lock's groups (AC-6.4), its files with the lock's overlays applied by `overlaid` (issue #170 D11, AC-7.2)."""
+        lock's groups (AC-6.4), each path the lock records in `bases` read at its base by `with_bases` (issue #169 D5),
+        then its files with the lock's overlays applied by `overlaid` (issue #170 D11, AC-7.2). A based path whose base
+        cannot be read has no release file, so `check_release` names it `release differs`."""
         source = self.framework_source()
         cache = self.release_cache(project_git=ProjectGit(root=self.root), tag=lock.release_tag, source=source)
         target = read_target(cache=cache, tag=lock.release_tag, trees=project.present_trees(), groups=lock.groups)
-        files = overlaid(files=target.files, overlays=lock.overlays).files
+        based = with_bases(cache=cache, lock=lock, files=target.files, root=self.root)
+        files = overlaid(files=based, overlays=lock.overlays).files
         return check_release(lock=lock, release_files=files)
 
 
@@ -1415,7 +1429,8 @@ class OwnCommand(Command):
     refusals = (RefusedError, NoLockError)
 
     def run(self) -> Outcome:
-        """D9 `own` steps 1 to 4: the lock, the path, the reason, then the lock JSON written alone."""
+        """D9 `own` steps 1 to 4: the lock, the path, the reason, then the lock JSON written alone, `PATH`'s base
+        dropped from `bases`, since a base belongs to a `merged` path only (issue #169 D2, D6)."""
         lock = read_lock(root=self.root)
         path = self.recorded_path(lock=lock)
         reason = self.checked_reason(path=path)
@@ -1424,6 +1439,7 @@ class OwnCommand(Command):
             lock,
             classes={**lock.classes, path: CLASS_PROJECT},
             reasons={**lock.reasons, path: reason},
+            bases={based: base for based, base in lock.bases.items() if based != path},
         )
         data = render_lock(lock=owned)[LOCK_PATH]
         write_all(root=self.root, writes=[PendingWrite(path=LOCK_PATH, data=data, executable=False)])

@@ -1,6 +1,6 @@
-"""The installer engine's ``adopt`` verb (issue #169, design D1, D3, D4, D7, D8, D9 and § Data flow ``adopt``):
-``AdoptCommand``, ``ADOPT_TREE_TEXTS``, ``ADOPT_REASON``, ``MODE_RECORDED_LINE``, ``CandidateIndex`` and the
-classification.
+"""The installer engine's ``adopt`` verb (issue #169, design D1, D3, D4, D7 to D10 and § Data flow ``adopt``):
+``AdoptCommand``, ``ADOPT_TREE_TEXTS``, ``ADOPT_REASON``, ``MODE_RECORDED_LINE``, ``CandidateIndex``, the
+classification and ``proposed_overlays``.
 
 ``adopt --release TAG [--source SOURCE]`` records a project that holds the framework's files and no lock in the lock of
 the release ``TAG``, and changes no framework file, no marker, no ref and no index (AC-1, D11). ``AdoptCommand`` is a
@@ -34,11 +34,23 @@ source (``framework_source``), the top level (``checked_project_git``), D2's bra
    takes the target's class; a file whose digest the index holds under the file's rewrite is ``merged`` with a base,
    the newest matching tag, else the first matching marker, its source the target row's source where that candidate
    holds the content there, else the first matching path in sorted order, and the file's own digest; any other file
-   is ``project`` with ``ADOPT_REASON``, at the target's source and digest.
-6. The lock (``adopted_lock``): the target's tag, the chosen groups, every recorded path's source, digest and class,
+   is ``project`` with ``ADOPT_REASON``, at the target's source and digest, and keeps the file read with CR LF as LF.
+6. The proposed overlays (D10, ``adoption_overlays``): for the ``project`` paths, ``proposed_overlays`` of each one's
+   file, its candidates' blobs at the target row's source with the row's rewrite applied
+   (``CandidateIndex.contents_at``, in preference order) and the target's content.
+   ``proposed_overlays(*, files, candidates, targets)`` is pure, each argument a mapping of those paths: a path's
+   reference is, of its target content and then its candidates, the one whose lines (split at LF alone) have the
+   highest ``difflib.SequenceMatcher(autojunk=False)`` ratio against the file's, the first on a tie; each ``replace``
+   opcode of equal line counts gives a pair per line, the two lines without their common prefix and suffix, each
+   boundary moved outward to white space or the line's edge (``differing_words``), a pair with an empty reference side
+   dropped; a pair two or more paths hold is proposed once for each of them whose target content holds its ``text``
+   and that ``overlays.overlay_problems`` accepts, as a ``replace`` ``overlays.Overlay``. A content that is no UTF-8
+   gives no line and no reference.
+7. The lock (``adopted_lock``): the target's tag, the chosen groups, every recorded path's source, digest and class,
    the differing tolerant paths in ``left_to_merge``, ``ADOPT_REASON`` for each ``project`` path and each based path's
-   ``Base``; no hold, overlay or framework entry. ``lock.render_lock`` judges it before any write.
-7. The update settings (D7, ``read_settings``): a key whose origin is ``framework_settings.ORIGIN_DEFAULT`` is unset.
+   ``Base``; no hold, overlay or framework entry, so no proposal is recorded. ``lock.render_lock`` judges it before any
+   write.
+8. The update settings (D7, ``read_settings``): a key whose origin is ``framework_settings.ORIGIN_DEFAULT`` is unset.
    Every path ``adopt`` writes is judged by ``paths.target_on_disk``, then: an unset ``update.source_url`` written,
    through ``framework_update_check.record_source`` for a ``--source`` that is a directory (it prints
    ``SOURCE_RECORDED_LINE`` itself) and ``framework_settings.set_value`` otherwise, ``adopt`` printing that line; an
@@ -46,10 +58,13 @@ source (``framework_source``), the top level (``checked_project_git``), D2's bra
    last through ``project.FileWriter``. A ``SettingsError`` or ``UpdateCheckError`` is raised again as an
    ``InstallerError`` with its message and details, the error status; a failure after the first write is a
    ``WriteError`` whose details name ``config/framework.json`` and each lock file written.
-8. The class lines (D9): one per target path, sorted by path, the word (``managed``, ``merged``, ``seeded``,
+9. The class lines (D9): one per target path, sorted by path, the word (``managed``, ``merged``, ``seeded``,
    ``tolerant``, ``project`` or ``absent``), a TAB and the path; a based ``merged`` line adds a TAB and the base's tag
-   or marker path, a tolerant line left to the merge a TAB and ``left to merge``. No line and no reason names the
-   framework source, a commit or a URL of the settings.
+   or marker path, a tolerant line left to the merge a TAB and ``left to merge``. Then the overlay lines
+   (``overlay_lines``), one per proposal, sorted by path and then by its JSON: ``overlay``, a TAB, the path, a TAB and
+   its lock object (``kind``, ``path`` and its members) as ``json.dumps(sort_keys=True, separators=(",", ":"))``,
+   which escapes control characters. No line and no reason names the framework source, a commit or a URL of the
+   settings; an overlay line quotes project file text.
 
 Standard library only. ``framework_settings`` and ``framework_update_check`` are the sibling scripts beside the
 package, imported by name (issue #168 design D9).
@@ -57,8 +72,10 @@ package, imported by name (issue #168 design D9).
 
 from __future__ import annotations
 
+import json
 import logging
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Collection, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
@@ -81,8 +98,17 @@ from framework_installer.commands import (
 )
 from framework_installer.errors import InstallerError, RefusedError, WriteError
 from framework_installer.git import CacheGit, tag_commit
-from framework_installer.layout import Layout, apply_rewrite
+from framework_installer.layout import TEXT_ENCODING, Layout, apply_rewrite
 from framework_installer.lock import Base, Lock
+from framework_installer.overlays import (
+    FIELD_KIND,
+    FIELD_PATH,
+    FIELD_REPLACEMENT,
+    FIELD_TEXT,
+    KIND_REPLACE,
+    Overlay,
+    overlay_problems,
+)
 from framework_installer.ownership import CLASS_MERGED, CLASS_PROJECT, CLASS_SEEDED, CLASS_TOLERANT
 from framework_installer.paths import checked_path, target_on_disk
 from framework_installer.project import FileWriter
@@ -100,6 +126,9 @@ MODE_RECORDED_LINE = "update.mode recorded"
 WORD_ABSENT = "absent"
 #: What a `tolerant` line adds when the file differs from the target's and is left to the update run's merge (D9).
 LEFT_TO_MERGE = "left to merge"
+#: D9's first field of a proposed overlay's line, and the compact form of its lock object on that line.
+WORD_OVERLAY = "overlay"
+OVERLAY_JSON_SEPARATORS: Tuple[str, str] = (",", ":")
 
 # --- The refusals and errors (they name the tag, the path or the step, never the source or a commit) ----------------
 #: D1 step 7's reasons, each naming the verb.
@@ -123,6 +152,15 @@ Rewrite = Tuple[Tuple[str, str], ...]
 #: The key of `CandidateIndex.matches`: a rewrite and the digest of a blob with that rewrite applied.
 IndexKey = Tuple[Rewrite, str]
 NO_REWRITE: Rewrite = ()
+
+#: D10 step 2's pair: the differing words of a reference line, the `text`, and of the file's line, the `replacement`.
+Pair = Tuple[str, str]
+#: How many `project` paths make a pair recur (D10 step 3).
+RECURRING_PATHS = 2
+#: The one separator of D10's lines, since an overlay's `text` may be any part of an LF-only content.
+LINE_FEED = "\n"
+#: The `SequenceMatcher` opcode whose lines D10 step 2 pairs.
+OPCODE_REPLACE = "replace"
 
 
 # --- The candidates (design D3) -------------------------------------------------------------------------------------
@@ -241,6 +279,16 @@ class CandidateIndex:
                 return candidate, file.source_path if file.source_path in paths else paths[0]
         return None
 
+    def contents_at(self, *, file: ReleaseFile) -> Tuple[bytes, ...]:
+        """The blob each candidate holds at the target file `file`'s source path with `file`'s rewrite applied, in
+        preference order, the candidates that hold no file there left out (D10 step 1)."""
+        object_ids = (self.sources[candidate].get(file.source_path) for candidate in self.candidates)
+        return tuple(
+            apply_rewrite(content=self.blobs[object_id], replacements=file.rewrite)
+            for object_id in object_ids
+            if object_id is not None
+        )
+
 
 # --- The groups (design D8) -----------------------------------------------------------------------------------------
 
@@ -270,8 +318,9 @@ def chosen_groups(*, root: Path, cache: CacheGit, tag: str, layout: Layout, tree
 @dataclass(frozen=True)
 class Classified:
     """What `adopt` decides for one target path (D4): its `word`, the recorded class or `absent`; the `source_path` and
-    `file_digest` the lock records; the `base` of a based `merged` path; and whether it is left to the update run's
-    merge."""
+    `file_digest` the lock records; the `base` of a based `merged` path; whether it is left to the update run's merge;
+    and, of a `project` path, the `content` of the project's file read with CR LF as LF, for `proposed_overlays`
+    (D10), empty for every other path."""
 
     install_path: str
     word: str
@@ -279,6 +328,7 @@ class Classified:
     file_digest: str = ""
     base: Optional[Base] = None
     left_to_merge: bool = False
+    content: bytes = b""
 
     def recorded(self) -> bool:
         """The lock records the path: every path but an absent one (D4 "Not recorded")."""
@@ -295,14 +345,16 @@ class Classified:
         return LINE_SEPARATOR.join(parts)
 
 
-def at_target(*, file: ReleaseFile, word: str, left_to_merge: bool = False) -> Classified:
-    """`file`'s install path recorded with the class `word` at the target's source path and digest (D4)."""
+def at_target(*, file: ReleaseFile, word: str, left_to_merge: bool = False, content: bytes = b"") -> Classified:
+    """`file`'s install path recorded with the class `word` at the target's source path and digest (D4), keeping the
+    project's `content` of a `project` path (D10)."""
     return Classified(
         install_path=file.install_path,
         word=word,
         source_path=file.source_path,
         file_digest=digest(data=file.content),
         left_to_merge=left_to_merge,
+        content=content,
     )
 
 
@@ -322,7 +374,7 @@ def classify(*, root: Path, file: ReleaseFile, index: CandidateIndex) -> Classif
         return at_target(file=file, word=file.file_class)
     found = index.base_of(file=file, file_digest=file_digest)
     if found is None:
-        return at_target(file=file, word=CLASS_PROJECT)
+        return at_target(file=file, word=CLASS_PROJECT, content=normalised(data=data))
     candidate, source_path = found
     return Classified(
         install_path=file.install_path,
@@ -348,6 +400,149 @@ def adopted_lock(*, tag: str, groups: Collection[str], classified: Sequence[Clas
         reasons={item.install_path: ADOPT_REASON for item in recorded if item.word == CLASS_PROJECT},
         bases={item.install_path: item.base for item in recorded if item.base is not None},
     )
+
+
+# --- The proposed overlays (design D9, D10) -------------------------------------------------------------------------
+
+
+def text_lines(*, content: bytes) -> Optional[List[str]]:
+    """The lines of the LF-only `content` decoded as UTF-8, each without its LF and split at LF alone, so a line is
+    what an overlay's `text` can be found in; None when `content` is no UTF-8, since an overlay's members are text."""
+    try:
+        text = content.decode(encoding=TEXT_ENCODING)
+    except UnicodeDecodeError:
+        return None
+    lines = text.split(sep=LINE_FEED)
+    return lines[:-1] if lines[-1] == "" else lines
+
+
+def line_ratio(*, reference: Sequence[str], lines: Sequence[str]) -> float:
+    """`difflib.SequenceMatcher`'s ratio of the lines `reference` against `lines`, no line junk (D10 step 1)."""
+    return SequenceMatcher(a=reference, b=lines, autojunk=False).ratio()
+
+
+def reference_lines(*, lines: Sequence[str], versions: Sequence[bytes]) -> Optional[List[str]]:
+    """D10 step 1: of `versions`, the target's content and then each candidate's, the newest first, the lines of the one
+    with the highest `line_ratio` against the file's `lines`, the first on a tie; None when none is UTF-8."""
+    best: Optional[List[str]] = None
+    best_ratio = -1.0
+    for version in versions:
+        version_lines = text_lines(content=version)
+        if version_lines is None:
+            continue
+        ratio = line_ratio(reference=version_lines, lines=lines)
+        if ratio > best_ratio:
+            best, best_ratio = version_lines, ratio
+    return best
+
+
+def differing_words(*, old: str, new: str) -> Optional[Pair]:
+    """D10 step 2 for the reference line `old` and the file's line `new`: the two without their common prefix and
+    suffix, each boundary moved outward to white space or the line's edge, as `(text, replacement)`; None when the
+    reference side is empty. The prefix and the suffix are common, so a boundary moves alike in both lines."""
+    limit = min(len(old), len(new))
+    prefix = 0
+    while prefix < limit and old[prefix] == new[prefix]:
+        prefix += 1
+    suffix = 0
+    while suffix < limit - prefix and old[len(old) - 1 - suffix] == new[len(new) - 1 - suffix]:
+        suffix += 1
+    while prefix > 0 and not old[prefix - 1].isspace():
+        prefix -= 1
+    while suffix > 0 and not old[len(old) - suffix].isspace():
+        suffix -= 1
+    text = old[prefix : len(old) - suffix]
+    if not text:
+        return None
+    return text, new[prefix : len(new) - suffix]
+
+
+def line_pairs(*, reference: Sequence[str], lines: Sequence[str]) -> Set[Pair]:
+    """D10 step 2: for each `replace` opcode of `reference` against the file's `lines` whose two sides have equal line
+    counts, the `differing_words` of each line and the file's line at its place."""
+    pairs: Set[Pair] = set()
+    for opcode, low, high, start, end in SequenceMatcher(a=reference, b=lines, autojunk=False).get_opcodes():
+        if opcode != OPCODE_REPLACE or high - low != end - start:
+            continue
+        for old, new in zip(reference[low:high], lines[start:end]):  # zip takes them positionally
+            pair = differing_words(old=old, new=new)
+            if pair is not None:
+                pairs.add(pair)
+    return pairs
+
+
+def held_pairs(
+    *, files: Mapping[str, bytes], candidates: Mapping[str, Sequence[bytes]], targets: Mapping[str, bytes]
+) -> Dict[str, Set[Pair]]:
+    """D10 steps 1 and 2 for each path of `files`: its `line_pairs` against its `reference_lines` among its target
+    content and then its candidates; a path whose file is no UTF-8, or with no reference that is, holds none."""
+    held: Dict[str, Set[Pair]] = {}
+    for path, content in files.items():
+        lines = text_lines(content=content)
+        if lines is None:
+            continue
+        reference = reference_lines(lines=lines, versions=(targets[path], *candidates[path]))
+        if reference is not None:
+            held[path] = line_pairs(reference=reference, lines=lines)
+    return held
+
+
+def recurring_pairs(*, held: Mapping[str, Set[Pair]]) -> Set[Pair]:
+    """D10 step 3: the pairs that `RECURRING_PATHS` or more paths of `held` hold."""
+    holders: Dict[Pair, int] = {}
+    for pairs in held.values():
+        for pair in pairs:
+            holders[pair] = holders.get(pair, 0) + 1  # dict.get takes its values positionally
+    return {pair for pair, count in holders.items() if count >= RECURRING_PATHS}
+
+
+def proposed_overlays(
+    *, files: Mapping[str, bytes], candidates: Mapping[str, Sequence[bytes]], targets: Mapping[str, bytes]
+) -> List[Overlay]:
+    """D10, pure: `files` maps each `project` path to its file, LF only; `candidates` each such path to the candidates'
+    contents at its source with its rewrite applied, the newest first; `targets` each such path to the target's
+    content. A pair of `held_pairs` that `recurring_pairs` names is proposed once for each path that holds it and whose
+    target content holds its `text`, so that `overlays.overlaid` applies it, as a `replace` `Overlay` that
+    `overlay_problems` accepts (D10 step 4). Sorted by path, then by pair."""
+    held = held_pairs(files=files, candidates=candidates, targets=targets)
+    recurring = recurring_pairs(held=held)
+    proposals: List[Overlay] = []
+    for path in sorted(held):
+        for text, replacement in sorted(held[path] & recurring):
+            if text.encode(encoding=TEXT_ENCODING) not in targets[path]:
+                continue
+            overlay = Overlay(path=path, kind=KIND_REPLACE, members={FIELD_TEXT: text, FIELD_REPLACEMENT: replacement})
+            if not overlay_problems(overlay=overlay):
+                proposals.append(overlay)
+    return proposals
+
+
+def adoption_overlays(
+    *, files: Sequence[ReleaseFile], classified: Sequence[Classified], index: CandidateIndex
+) -> List[Overlay]:
+    """§ Data flow step 6: `proposed_overlays` of the `project` paths of `classified`, each with the project's file as
+    `classify` read it, `index.contents_at` its target file of `files` and that file's content."""
+    by_path = {file.install_path: file for file in files}
+    project = {item.install_path: item for item in classified if item.word == CLASS_PROJECT}
+    return proposed_overlays(
+        files={path: item.content for path, item in project.items()},
+        candidates={path: index.contents_at(file=by_path[path]) for path in project},
+        targets={path: by_path[path].content for path in project},
+    )
+
+
+def overlay_json(*, overlay: Overlay) -> str:
+    """`overlay`'s lock object, its members, `path` and `kind`, as `json.dumps` writes it compact with sorted keys,
+    which escapes control characters (D9)."""
+    record = {**overlay.members, FIELD_PATH: overlay.path, FIELD_KIND: overlay.kind}
+    return json.dumps(obj=record, sort_keys=True, separators=OVERLAY_JSON_SEPARATORS)
+
+
+def overlay_lines(*, overlays: Sequence[Overlay]) -> List[str]:
+    """D9's lines of `overlays`, sorted by path and then by `overlay_json`: `overlay`, a TAB, the path, a TAB and that
+    JSON."""
+    keyed = sorted((overlay.path, overlay_json(overlay=overlay)) for overlay in overlays)
+    return [LINE_SEPARATOR.join((WORD_OVERLAY, path, text)) for path, text in keyed]
 
 
 # --- The update settings (design D7) --------------------------------------------------------------------------------
@@ -382,7 +577,8 @@ class AdoptCommand(NewLockCommand):
 
     def run(self) -> Outcome:
         """D1's refusals in their order, then § Data flow: the groups, the target, the candidates, the index, the
-        classification, the lock, the settings and the lock files written, then the class lines."""
+        classification, the proposed overlays, the lock, the settings and the lock files written, then the class lines
+        and the overlay lines."""
         tag = self.checked_tag(tag=self.arguments.release)
         self.refuse_lock()
         trees = self.checked_trees()
@@ -402,9 +598,10 @@ class AdoptCommand(NewLockCommand):
             (classify(root=self.root, file=file, index=index) for file in target.files),
             key=lambda item: item.install_path,
         )
+        proposals = adoption_overlays(files=target.files, classified=classified, index=index)
         writes = lock_writes(lock=adopted_lock(tag=tag, groups=groups, classified=classified))
         self.write_adoption(source=source, settings=self.settings_writes(), writes=writes)
-        self.emit_lines(lines=[item.line() for item in classified])
+        self.emit_lines(lines=[*(item.line() for item in classified), *overlay_lines(overlays=proposals)])
         return Outcome.SUCCESS
 
     def refuse_old_settings(self) -> None:

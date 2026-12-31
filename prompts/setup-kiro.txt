@@ -4949,9 +4949,13 @@ the moment it cannot fetch them:
 ```bash
 mkdir -p docs
 cp templates/docs/codebuild-ci-backup-mechanism.md docs/
+cp templates/docs/framework-adoption.md docs/
 ```
 
-It is what steering 8.25's capacity ladder (Rung 2) points an implementing worker
+An existing install with no `config/framework-lock.json` takes its lock with
+`framework_install.py adopt`, as `docs/framework-adoption.md` describes.
+
+The guide is what steering 8.25's capacity ladder (Rung 2) points an implementing worker
 at, so installing the rule without the guide leaves that rung dangling.
 
 It is deliberately **project-agnostic**: placeholders for every name the project

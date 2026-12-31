@@ -9,6 +9,13 @@ USAGE (from the project root)
       installs the release TAG into a project that holds no lock: the shared files, the layout of each present client
       tree (.claude/, .kiro/), the chosen groups' files, one marker per present tree and the lock
       (config/framework-lock.json with config/framework-lock.sha256); --plan-only prints each path it would write
+  python scripts/framework_install.py adopt --release TAG [--source SOURCE]
+      on a framework-update-* branch with a clean working tree, records a project that holds the framework's files and
+      no lock in the lock of TAG, changing no framework file and no marker: each file's class is read from its content
+      against TAG, the releases before it and the markers' commits, and a merged file records the version it matches
+      as its base; writes update.source_url and update.mode where unset, printing a line for each, then the lock;
+      prints the class (or absent), a TAB and the path for each of TAG's paths, then each overlay it proposes; commits
+      nothing
   python scripts/framework_install.py plan --release TAG [--source SOURCE] [--rollback]
       prints each path an update of this project to TAG replaces, adds, removes, merges or leaves to the update run:
       the category (replace, add, remove, merge, changed since install, in that order), a TAB and the path; writes
@@ -34,9 +41,9 @@ USAGE (from the project root)
   SOURCE is the framework repository, a URL or a directory; without --source it is update.source_url. The engine
   never prints or logs it.
 
-Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install, plan,
-apply, rollback, their no-lock and bad-tag cases included; own, for no lock, a PATH the path rule refuses or the lock
-does not record, an empty or blank TEXT).
+Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install and
+adopt, an existing lock among their cases; plan, apply and rollback, no lock among theirs; a bad TAG for each verb
+that takes one; own, for no lock, a PATH the path rule refuses or the lock does not record, an empty or blank TEXT).
 Results go to standard output, reasons to standard error.
 """
 

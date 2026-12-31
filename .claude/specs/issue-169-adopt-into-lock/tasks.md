@@ -133,34 +133,34 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 
 The first command holds every `test/` module whose oracle reads a changed part of an edited text.
 
-- [ ] 4.1 TEST: `…adoption.py` gains `test_adopt_proposes_recurring_overlays` (two `project` files with one shared
+- [x] 4.1 TEST: `…adoption.py` gains `test_adopt_proposes_recurring_overlays` (two `project` files with one shared
   replacement print its `overlay` lines; a difference in one file prints none; the lock holds no overlay) and
   `test_proposed_overlays_recur_and_apply` (Hypothesis, Correctness Properties "AC-4", the target content drawn with
   or without each replaced line); and `test_first_update_after_adopt_runs_from_the_lock`,
   `test_apply_merges_an_edited_adopted_file_against_its_base`, `test_verify_reads_the_bases`,
   `test_unreadable_base_is_a_conflict_and_release_differs` and `test_own_drops_the_base` (D5, D6). — Files:
   src/payload/test/test_framework_installer_adoption.py — Validates: AC-4, AC-5 — Pair: 4.4, 4.5
-- [ ] 4.2 TEST: `test/test_framework_install_texts.py`: rows pinning D13's sentences in `prompts/update.txt` step 4,
+- [x] 4.2 TEST: `test/test_framework_install_texts.py`: rows pinning D13's sentences in `prompts/update.txt` step 4,
   `prompts/setup-claude.txt` PART 9 and `prompts/setup-kiro.txt` PART 12, and D12's `cp` line in both documentation
   `cp` blocks; every existing row and `test_task_steps_open_in_sequence` (pins). — Files:
   test/test_framework_install_texts.py — Validates: AC-5 — Pair: 4.7
-- [ ] 4.3 TEST: `test/test_framework_install_layout.py`: `D6_SHARED` gains the document's tuple (D12) after the
+- [x] 4.3 TEST: `test/test_framework_install_layout.py`: `D6_SHARED` gains the document's tuple (D12) after the
   `codebuild-ci-backup-mechanism.md` tuple. — Files: test/test_framework_install_layout.py — Validates: AC-5 — Pair:
   4.6, 4.7
-- [ ] 4.4 IMPL: `adoption.py`: `proposed_overlays` (D10) and its `overlay` lines after the class lines (D9). — Files:
+- [x] 4.4 IMPL: `adoption.py`: `proposed_overlays` (D10) and its `overlay` lines after the class lines (D9). — Files:
   src/payload/scripts/framework_installer/adoption.py — Validates: AC-4 — Pair: 4.1
-- [ ] 4.5 IMPL: `commands.py`: `merge_bases` and `VerifyCommand.release_report` apply `with_bases` before `overlaid`
+- [x] 4.5 IMPL: `commands.py`: `merge_bases` and `VerifyCommand.release_report` apply `with_bases` before `overlaid`
   (D5); `OwnCommand` drops `PATH`'s base (D6); `UpdatePlan.new_lock` unchanged. — Files:
   src/payload/scripts/framework_installer/commands.py — Validates: AC-5 — Pair: 4.1
-- [ ] 4.6 IMPL: `templates/docs/framework-adoption.md` (new) with D12's outline, project-agnostic, naming no old
+- [x] 4.6 IMPL: `templates/docs/framework-adoption.md` (new) with D12's outline, project-agnostic, naming no old
   settings file by its path (DL-021); its row in `templates/docs/README.md`'s Contents; D12's exact row in
   `layout.json`. — Files: templates/docs/framework-adoption.md, templates/docs/README.md,
   src/payload/scripts/framework_installer/layout.json — Validates: AC-5 — Pair: 4.3
-- [ ] 4.7 IMPL: D12's `cp` line in the documentation blocks of `prompts/setup-claude.txt` PART 9 and
+- [x] 4.7 IMPL: D12's `cp` line in the documentation blocks of `prompts/setup-claude.txt` PART 9 and
   `prompts/setup-kiro.txt` PART 12; D13's sentences in `prompts/update.txt` step 4 and after those blocks; no added
   line opens with digits and a period or with `#`. — Files: prompts/update.txt, prompts/setup-claude.txt,
   prompts/setup-kiro.txt — Validates: AC-5 — Pair: 4.2, 4.3
-- [ ] 4.8 IMPL: the map's installer entry names `adopt --release <tag>` and `e2e_adopt.py` in the `installer-e2e`
+- [x] 4.8 IMPL: the map's installer entry names `adopt --release <tag>` and `e2e_adopt.py` in the `installer-e2e`
   job, the map under its cap; the entry script's USAGE docstring names `adopt --release TAG [--source SOURCE]`, and
   its Exit status line names `adopt` under the refused status. — Files: docs/forLLMConsumption.md,
   src/payload/scripts/framework_install.py — Validates: AC-1, AC-5 — Pair: 3.1, 3.2 (the behaviour stated)

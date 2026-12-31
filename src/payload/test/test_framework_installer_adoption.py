@@ -1,6 +1,7 @@
-"""Tests of the installer engine's ``adopt`` verb, ``framework_installer.adoption`` with ``framework_installer.cli``
-(issue #169, ``tasks.md`` task 3.1; AC-1 to AC-4, UB-1; design D1, D3, D4, D7, D8, D9, § Testing Strategy "Adoption"
-and § Correctness Properties "AC-1, AC-2": D4's rules and the ties of D4 "The base" as exhaustive examples).
+"""Tests of the installer engine's ``adopt`` verb, ``framework_installer.adoption`` with ``framework_installer.cli``,
+and of the first update from an adopted lock (issue #169, ``tasks.md`` tasks 3.1 and 4.1; AC-1 to AC-5, UB-1; design D1,
+D3 to D10, § Testing Strategy "Adoption" and § Correctness Properties "AC-1, AC-2": D4's rules and the ties of D4 "The
+base" as exhaustive examples, and "AC-4": the proposed overlays as a Hypothesis property).
 
 Loading: the shared ``framework_installer_fixtures.py`` is loaded by path at import, as the other engine suites load
 it. The engine is loaded by ``load_adoption_engine(patch=...)`` in each test's own body, inside its
@@ -35,8 +36,8 @@ The interface these rows fix for task 3.3:
   ``MODE_RECORDED_LINE``, each only when that value is written (D7); then one line per target path, sorted by path:
   the word (``managed``, ``merged``, ``seeded``, ``tolerant``, ``project`` or ``absent``), a TAB and the path, a
   ``merged`` line with a base adding a TAB and the base's release tag or marker path, a ``tolerant`` line left to the
-  merge adding a TAB and ``left to merge``; after them only ``overlay`` lines (task 4.1's). No line, and no reason,
-  holds the framework source's URL or path, a commit, or a URL of the settings.
+  merge adding a TAB and ``left to merge``; after them only ``overlay`` lines (task 4.1's, below). No line, and no
+  reason, holds the framework source's URL or path, a commit, or a URL of the settings.
 * The lock JSON is exactly D4's table: ``format`` 1, ``release_tag`` the target, ``groups`` the chosen groups (D8),
   ``files`` each recorded path's source (a based path's in its base), ``left_to_merge`` the differing tolerant paths,
   ``classes`` every recorded path's class, ``reasons`` ``ADOPT_REASON`` for each ``project`` path, and ``bases``
@@ -47,6 +48,26 @@ The interface these rows fix for task 3.3:
   ``config/framework.json`` then holds ``update.mode`` ``ask`` and ``update.source_url`` the ``--source`` URL, or a
   directory source's ``origin`` URL without its user information, for each value that was at its default, and keeps
   each set one (D7).
+
+The interface the rows of task 4.1 fix for tasks 4.4 and 4.5:
+
+* ``adoption.proposed_overlays(*, files, candidates, targets)``, a pure function (D10): ``files`` maps each ``project``
+  path to its file's bytes (LF only), ``candidates`` each such path to the candidates' contents at its source with its
+  rewrite applied, the newest first, and ``targets`` each such path to the target's content. The reference of a path is
+  the one of its target content and its candidates with the highest line ratio; it gives a sequence of
+  ``overlays.Overlay`` items of the kind ``replace`` whose members are ``text`` and ``replacement``, each the differing
+  words of one line of the reference and of the file (white space around them aside), proposed for each path whose
+  file holds a pair two or more paths hold and whose target content holds its ``text``, each once.
+* ``adopt`` prints after the class lines one line per proposal, sorted by path and then by its JSON: ``overlay``, a
+  TAB, the path, a TAB and ``json.dumps(sort_keys=True, separators=(",", ":"))`` of its lock object (``kind``,
+  ``path``, ``replacement``, ``text``); the lock it writes holds no ``overlays`` member (D9, D10).
+* ``verify`` without ``--offline`` reads each base of the lock (``with_bases`` before ``overlaid``): a based path whose
+  base reads is not ``release differs``, one whose base does not read is, the drift status 20 (D5).
+* ``apply`` merges an edited based file against its base, and leaves one whose base does not read as it is, printing
+  ``conflict``, a TAB and the path, and recording it in ``left_to_merge``; ``plan`` is unchanged, and the lock ``apply``
+  writes holds no ``bases`` member, every target path at the target's source and digest (D5, D6).
+* ``own PATH --reason TEXT`` of a based path exits 0 and writes the lock JSON with ``PATH``'s base dropped and every
+  other base kept; the checksum file is unchanged (D6).
 
 Rows:
 
@@ -71,6 +92,24 @@ Rows:
 * ``test_adopt_in_each_tree_combination`` (AC-4, D8): Claude-only, dual with the ``github`` group's file and Kiro-only,
   each with its markers naming the untagged commit and on another branch form, the Kiro-only one through the entry
   script.
+* ``test_adopt_proposes_recurring_overlays`` (AC-4, D9, D10): two ``project`` hooks whose shebang the project replaced
+  alike print one ``overlay`` line each; the same replacement in one hook prints none; neither lock holds an overlay.
+* ``test_proposed_overlays_recur_and_apply`` (AC-4, Hypothesis): over ``project`` files built from one reference by
+  line replacements, each with a target content that holds or lacks each replaced line, every proposal is a ``replace``
+  ``overlay_problems`` accepts, ``overlaid`` applies to its path's target content and two or more paths hold; and every
+  pair two paths hold beside a target content that holds its line is proposed.
+* ``test_first_update_after_adopt_runs_from_the_lock`` (AC-5, D6): after the adoption is committed, ``verify`` is
+  clean; ``plan`` names each unchanged based file ``replace``, each absent one ``add`` and no ``project`` path;
+  ``apply`` writes them and a lock without ``bases``; ``verify`` is clean again.
+* ``test_apply_merges_an_edited_adopted_file_against_its_base`` (AC-5, D5): on a framework of the test's own whose
+  older release holds a ``tool.py`` of several lines, an edit of it after adoption merges with the target's change.
+* ``test_verify_reads_the_bases`` (AC-5, D5): in a dual project with bases of both kinds, ``verify`` names no
+  ``release differs``.
+* ``test_unreadable_base_is_a_conflict_and_release_differs`` (D5): with the marker moved off a commit the target
+  contains, its based hook is ``release differs`` and an edit of it a ``conflict``, while the tag-based ``tool.py``
+  beside it is neither.
+* ``test_own_drops_the_base`` (D6): ``own`` of a marker-based and of a tag-based path drops each one's base; ``own`` of
+  a path with no base keeps every base.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_adoption.py`` (needs git on PATH; no
 network).
@@ -90,9 +129,11 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType, ModuleType
-from typing import Any, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 HERE = Path(__file__).resolve().parent
 FIXTURES_PATH = HERE / "framework_installer_fixtures.py"
@@ -190,7 +231,8 @@ WORD_TOLERANT = fx.CLASS_TOLERANT
 WORD_PROJECT = fx.CLASS_PROJECT
 LEFT_TO_MERGE = "left to merge"
 #: Task 4.1's proposed overlay lines, which follow the class lines (D9, D10).
-OVERLAY_PREFIX = f"overlay{LINE_SEPARATOR}"
+WORD_OVERLAY = "overlay"
+OVERLAY_PREFIX = f"{WORD_OVERLAY}{LINE_SEPARATOR}"
 
 # --- The lock (#168 D1; issue #169 D2) ------------------------------------------------------------------------------
 LOCK_PATH = "config/framework-lock.json"
@@ -1582,3 +1624,846 @@ def test_adopt_in_each_tree_combination(tmp_path: Path, case: TreeCase) -> None:
         secrets=framework_secrets(framework=framework),
     )
     assert failures == [], f"adopt in the {case.name} project (AC-4, D8):\n" + "\n".join(failures)
+
+
+# --- Task 4.1: the verbs of the first update, their lines and the Claude-only project (D5, D6) ---------------------
+VERB_PLAN = "plan"
+VERB_APPLY = "apply"
+VERB_VERIFY = "verify"
+VERB_OWN = "own"
+OPTION_OFFLINE = "--offline"
+OPTION_REASON = "--reason"
+#: `verify`'s drift status (#168 D10).
+EXIT_DRIFT = 20
+WORD_REPLACE = "replace"
+WORD_ADD = "add"
+WORD_MERGE = "merge"
+WORD_CONFLICT = "conflict"
+WORD_RELEASE_DIFFERS = "release differs"
+#: The commit of what `adopt` wrote, as PR A's merge lands it (D12 item 3), and of the project's edits after it.
+ADOPTION_COMMIT = "Record the framework lock of the adoption"
+EDIT_COMMIT = "Edit framework files after the adoption"
+CHECKSUM_SEPARATOR = "  "
+#: What the target installs in a Claude-only project, and what a Claude-only adoption project holds of it.
+CLAUDE_TARGET: Mapping[str, bytes] = MappingProxyType(
+    fx.adoption_installed_files(parts=(fx.TREE_SHARED, fx.TREE_CLAUDE))
+)
+CLAUDE_PROJECT: Mapping[str, bytes] = MappingProxyType(fx.adoption_project_files(trees=CLAUDE_ONLY))
+#: The `project` hooks of a Claude-only adoption project without a marker, and with the Claude marker naming the
+#: untagged commit, which bases the untagged hook on that marker (D4).
+UNMARKED_PROJECT_HOOKS: Tuple[str, ...] = (
+    fx.ADOPTION_UNTAGGED_HOOK_TARGET,
+    fx.ADOPTION_EDITED_HOOK_TARGET,
+    fx.ADOPTION_SIDE_HOOK_TARGET,
+    fx.ADOPTION_LATER_HOOK_TARGET,
+)
+MARKED_PROJECT_HOOKS: Tuple[str, ...] = tuple(
+    path for path in UNMARKED_PROJECT_HOOKS if path != fx.ADOPTION_UNTAGGED_HOOK_TARGET
+)
+#: The bases `adopt` records in those two projects (task 3.3's D4): `tool.py` on the older tag at its moved source, the
+#: shared hook on the newer of the two tags that hold it, and with the marker the untagged hook on the Claude marker.
+UNMARKED_BASES: Mapping[str, str] = MappingProxyType(
+    {fx.TOOL_TARGET: fx.ADOPTION_OLDER_TAG, fx.ADOPTION_SHARED_HOOK_TARGET: fx.ADOPTION_NEWER_TAG}
+)
+MARKED_BASES: Mapping[str, str] = MappingProxyType({**UNMARKED_BASES, fx.ADOPTION_UNTAGGED_HOOK_TARGET: CLAUDE_MARKER})
+
+
+def update_arguments(*, verb: str, tag: str, source: str) -> List[str]:
+    """`<verb> --release <tag> --source <source>`, as `plan` and `apply` run in PR B (D12 item 4)."""
+    return [verb, OPTION_RELEASE, tag, OPTION_SOURCE, source]
+
+
+def verify_arguments(*, source: Optional[str] = None, offline: bool = False) -> List[str]:
+    """`verify`, then `--offline` when `offline`, then `--source <source>` unless `source` is None."""
+    arguments = [VERB_VERIFY, *([OPTION_OFFLINE] if offline else [])]
+    if source is not None:
+        arguments.extend((OPTION_SOURCE, source))
+    return arguments
+
+
+def own_arguments(*, path: str, reason: str) -> List[str]:
+    """`own <path> --reason <reason>` (#170 D9)."""
+    return [VERB_OWN, path, OPTION_REASON, reason]
+
+
+def report_line(*, word: str, path: str) -> str:
+    """A line `plan`, `apply` and `verify` print: the word, a TAB and the path."""
+    return f"{word}{LINE_SEPARATOR}{path}"
+
+
+def run_failures(*, label: str, outcome: Outcome, status: int, lines: Optional[Sequence[str]] = None) -> List[str]:
+    """Each way the run `label` departs from the exit `status` and, unless `lines` is None, from printing exactly
+    `lines`."""
+    problems = [] if outcome.status == status else [f"{label} exited {outcome.status}, not {status}"]
+    if lines is not None and outcome.lines() != list(lines):
+        problems.append(f"{label} printed {outcome.lines()}, not {list(lines)}")
+    return [*problems, f"{label}: {outcome.described()}"] if problems else []
+
+
+def plan_failures(*, outcome: Outcome, named: Sequence[str], unnamed: Sequence[str]) -> List[str]:
+    """Each way `plan` departs from D6: an exit other than 0, a line of `named` it does not print, or a line naming a
+    path of `unnamed`, which the first update leaves alone."""
+    lines = outcome.lines()
+    problems = [] if outcome.status == EXIT_SUCCESS else [f"plan exited {outcome.status}, not {EXIT_SUCCESS}"]
+    problems.extend(f"plan does not print {line!r}" for line in named if line not in lines)
+    paths = {line.split(sep=LINE_SEPARATOR)[-1] for line in lines}
+    problems.extend(f"plan names {path!r}, which the first update leaves alone" for path in unnamed if path in paths)
+    return [*problems, f"plan: {outcome.described()}"] if problems else []
+
+
+def file_bytes(*, root: Path, path: str) -> Optional[bytes]:
+    """The bytes of the file at `path` below `root`, None when no file is there."""
+    target = root / path
+    return target.read_bytes() if target.is_file() else None
+
+
+def content_failures(*, root: Path, expected: Mapping[str, bytes]) -> List[str]:
+    """Each path of `expected` whose file below `root` does not hold its bytes."""
+    found = {path: file_bytes(root=root, path=path) for path in sorted(expected)}
+    return [f"{path} holds {data!r}, not {expected[path]!r}" for path, data in found.items() if data != expected[path]]
+
+
+def checksum_digests(*, data: Optional[bytes]) -> Dict[str, str]:
+    """The checksum file `data`, `<sha256>␠␠<path>` LF lines, as each path's digest; none for no file."""
+    if data is None:
+        return {}
+    lines = data.decode(encoding=TEXT_ENCODING).splitlines()
+    pairs = [line.split(sep=CHECKSUM_SEPARATOR, maxsplit=1) for line in lines]
+    return {pair[-1]: pair[0] for pair in pairs}
+
+
+def adopt_and_commit(*, engine: Engine, project: Any, framework: Any) -> Dict[str, Any]:
+    """`adopt` of the target, asserted to exit 0 (task 3.3's verb, the first step of a row of task 4.1), and what it
+    wrote committed on the project's branch, as PR A's merge lands it (D12 item 3); the lock JSON it wrote."""
+    run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+    assert run.outcome.status == EXIT_SUCCESS, f"adopt, this row's first step: {run.outcome.described()}"
+    document, problem = lock_document(data=run.after.get(LOCK_PATH))
+    assert document is not None, f"adopt, this row's first step: {problem}"
+    project.commit_all(message=ADOPTION_COMMIT)
+    return document
+
+
+def edit_and_commit(*, project: Any, files: Mapping[str, bytes]) -> None:
+    """`files` written below the project's root and committed: the project's edits after its adoption."""
+    for relative, data in files.items():
+        fx.write_bytes(path=project.root / relative, data=data)
+    project.commit_all(message=EDIT_COMMIT)
+
+
+def bases_failures(*, document: Mapping[str, Any], expected: Mapping[str, str]) -> List[str]:
+    """The adoption lock's `bases` member against `expected`, each based path's release tag or marker path: the
+    premise of a row that reads the bases (task 3.3's D4)."""
+    wanted = {path: base_record(base=base) for path, base in expected.items()}
+    given = document.get(FIELD_BASES)
+    return [] if given == wanted else [f"adopt recorded the bases {given!r}, not {wanted!r}"]
+
+
+def applied_lock_failures(
+    *, root: Path, target: Mapping[str, bytes], owned: Sequence[str], conflicts: Sequence[str] = ()
+) -> List[str]:
+    """Each way the lock `apply` wrote below `root` departs from D6 (`UpdatePlan.new_lock` unchanged): a `bases`
+    member; a target path of `target` (install path to the target's content) not at the target's source, digest and
+    class, but `project` with `ADOPT_REASON` for each path of `owned`; and target paths left to the merge other than
+    `conflicts`."""
+    document, problem = lock_document(data=file_bytes(root=root, path=LOCK_PATH))
+    if document is None:
+        return [problem]
+    failures = (
+        [f"the lock holds {FIELD_BASES} {document[FIELD_BASES]!r} after apply (D6)"] if FIELD_BASES in document else []
+    )
+    classes = document.get(FIELD_CLASSES) or {}
+    left = document.get(FIELD_LEFT_TO_MERGE) or []
+    checks: Dict[str, Tuple[Any, Any]] = {
+        FIELD_FILES: (document.get(FIELD_FILES), {path: fx.ADOPTION_INSTALL_SOURCES[path] for path in target}),
+        CHECKSUM_PATH: (
+            checksum_digests(data=file_bytes(root=root, path=CHECKSUM_PATH)),
+            {path: sha256_hex(data=content) for path, content in target.items()},
+        ),
+        FIELD_CLASSES: (
+            {path: classes.get(path) for path in target},
+            {path: WORD_PROJECT if path in owned else fx.ADOPTION_FILE_CLASSES[path] for path in target},
+        ),
+        FIELD_REASONS: (document.get(FIELD_REASONS), dict.fromkeys(owned, ADOPT_REASON_TEXT)),
+        FIELD_LEFT_TO_MERGE: ([path for path in left if path in target], sorted(conflicts)),
+    }
+    failures.extend(
+        f"after apply, {name} is {given!r}, not {wanted!r}"
+        for name, (given, wanted) in checks.items()
+        if given != wanted
+    )
+    return failures
+
+
+# --- AC-4, D9, D10: the proposed overlays ---------------------------------------------------------------------------
+FIELD_OVERLAYS = "overlays"
+#: An overlay's lock object as `lock.py` writes it (#170 D7 "Shape"), and D9's form of it on a line.
+FIELD_OVERLAY_PATH = "path"
+FIELD_OVERLAY_KIND = "kind"
+FIELD_OVERLAY_TEXT = "text"
+FIELD_OVERLAY_REPLACEMENT = "replacement"
+KIND_REPLACE = "replace"
+OVERLAY_MEMBERS: FrozenSet[str] = frozenset({FIELD_OVERLAY_TEXT, FIELD_OVERLAY_REPLACEMENT})
+OVERLAY_JSON_SEPARATORS: Tuple[str, str] = (",", ":")
+LINE_FEED_BYTES = LINE_FEED.encode(encoding=TEXT_ENCODING)
+#: The first line of every hook of the adoption framework, and the one a project gives its own hooks instead.
+SHEBANG = "#!/bin/sh"
+PROJECT_SHEBANG = "#!/usr/bin/env bash"
+
+
+def first_line(*, content: bytes) -> bytes:
+    """The first line of `content`, without its line feed."""
+    return content.split(sep=LINE_FEED_BYTES, maxsplit=1)[0]
+
+
+def with_project_shebang(*, content: bytes) -> bytes:
+    """`content` with `PROJECT_SHEBANG` as its first line instead of its own."""
+    rest = content.split(sep=LINE_FEED_BYTES, maxsplit=1)[-1]
+    return PROJECT_SHEBANG.encode(encoding=TEXT_ENCODING) + LINE_FEED_BYTES + rest
+
+
+def overlay_line(*, path: str, text: str, replacement: str) -> str:
+    """D9's line of a proposed `replace` overlay: `overlay`, a TAB, the path, a TAB and its lock object as
+    `json.dumps(sort_keys=True, separators=(",", ":"))`."""
+    record = {
+        FIELD_OVERLAY_KIND: KIND_REPLACE,
+        FIELD_OVERLAY_PATH: path,
+        FIELD_OVERLAY_REPLACEMENT: replacement,
+        FIELD_OVERLAY_TEXT: text,
+    }
+    compact = json.dumps(obj=record, sort_keys=True, separators=OVERLAY_JSON_SEPARATORS)
+    return LINE_SEPARATOR.join((WORD_OVERLAY, path, compact))
+
+
+def printed_overlay_lines(
+    *, outcome: Outcome, settings_lines: Sequence[str], expectations: Mapping[str, Expect]
+) -> List[str]:
+    """What `adopt` printed after its settings lines and its class lines (D9)."""
+    return outcome.lines()[len(settings_lines) + len(expectations) :]
+
+
+#: Two `project` hooks of a Claude-only adoption project, each the target's but for the shebang, which the project
+#: replaced alike in both: the shebang is a whole line without white space, so the pair is the two lines whatever D10
+#: step 2's boundaries do. Each hook's reference is the target's content, which shares its second line; no other
+#: `project` hook of that project replaced its shebang. Then the same replacement in one hook alone.
+SHEBANG_HOOKS: Tuple[str, ...] = (fx.ADOPTION_EDITED_HOOK_TARGET, fx.ADOPTION_SIDE_HOOK_TARGET)
+SHARED_SHEBANG_FILES: Mapping[str, bytes] = MappingProxyType(
+    {path: with_project_shebang(content=TARGET_CONTENT[path]) for path in SHEBANG_HOOKS}
+)
+ONE_SHEBANG_FILES: Mapping[str, bytes] = MappingProxyType(
+    {fx.ADOPTION_EDITED_HOOK_TARGET: SHARED_SHEBANG_FILES[fx.ADOPTION_EDITED_HOOK_TARGET]}
+)
+SHARED_SHEBANG_OVERLAYS: Tuple[str, ...] = tuple(
+    overlay_line(path=path, text=SHEBANG, replacement=PROJECT_SHEBANG) for path in sorted(SHEBANG_HOOKS)
+)
+NO_OVERLAY_LINES: Tuple[str, ...] = ()
+
+
+def test_adopt_proposes_recurring_overlays(tmp_path: Path) -> None:
+    """Issue #169 AC-4, D9, D10: in a Claude-only project whose edited and side hooks are the target's but for the
+    shebang `#!/usr/bin/env bash`, `adopt` records both `project` as D4's table says and prints, after the class lines,
+    one `overlay` line for each, sorted by path: `overlay`, a TAB, the path, a TAB and `{"kind":"replace","path":<path>,
+    "replacement":"#!/usr/bin/env bash","text":"#!/bin/sh"}`. With that shebang in the edited hook alone it prints no
+    `overlay` line. Neither lock holds an `overlays` member."""
+    heads = {path: first_line(content=TARGET_CONTENT[path]) for path in SHEBANG_HOOKS}
+    heads.update({path: first_line(content=CLAUDE_PROJECT[path]) for path in UNMARKED_PROJECT_HOOKS})
+    heads.update({path: first_line(content=data) for path, data in SHARED_SHEBANG_FILES.items()})
+    shebangs = {SHEBANG.encode(encoding=TEXT_ENCODING), PROJECT_SHEBANG.encode(encoding=TEXT_ENCODING)}
+    wrong = {path: head for path, head in heads.items() if head not in shebangs}
+    assert wrong == {}, f"the fixtures do not give this row's premise, a shebang first line: {wrong}"
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    shared = adoption_project(tmp_path=tmp_path, name="shared-shebang", trees=CLAUDE_ONLY, files=SHARED_SHEBANG_FILES)
+    single = adoption_project(tmp_path=tmp_path, name="one-shebang", trees=CLAUDE_ONLY, files=ONE_SHEBANG_FILES)
+    cases = ((shared, SHARED_SHEBANG_OVERLAYS), (single, NO_OVERLAY_LINES))
+    expectations = expectations_for(trees=CLAUDE_ONLY)
+    failures: Dict[str, List[str]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        for project, overlays in cases:
+            run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+            problems = adopt_failures(
+                run=run,
+                expectations=expectations,
+                tag=fx.ADOPTION_TARGET_TAG,
+                groups=NO_GROUP,
+                settings_lines=lines,
+                writes=WRITES_WITH_SETTINGS,
+                secrets=framework_secrets(framework=framework),
+            )
+            printed = printed_overlay_lines(outcome=run.outcome, settings_lines=lines, expectations=expectations)
+            if printed != list(overlays):
+                problems.extend(
+                    (f"adopt printed the overlay lines {printed}, not {list(overlays)}", run.outcome.text())
+                )
+            document, _ = lock_document(data=run.after.get(LOCK_PATH))
+            if document is not None and FIELD_OVERLAYS in document:
+                problems.append(
+                    f"the lock holds {FIELD_OVERLAYS} {document[FIELD_OVERLAYS]!r}, which adopt never writes"
+                )
+            if problems:
+                failures[project.root.name] = problems
+    assert failures == {}, "adopt's proposed overlays (AC-4, D9, D10):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+
+
+# --- AC-4: the proposed overlays as a property (§ Correctness Properties "AC-4") ------------------------------------
+NAME_PROPOSED_OVERLAYS = "proposed_overlays"
+#: D10's inputs, as task 4.1 fixes them: each `project` path's file, its candidates' contents and its target content.
+PROPOSED_OVERLAYS_KEYWORDS: Tuple[str, ...] = ("files", "candidates", "targets")
+OVERLAYS_MODULE = "overlays"
+RELEASE_MODULE = "release"
+NAME_OVERLAY = "Overlay"
+NAME_OVERLAY_PROBLEMS = "overlay_problems"
+NAME_OVERLAID = "overlaid"
+NAME_RELEASE_FILE = "ReleaseFile"
+OVERLAYS_NAMES: Tuple[str, ...] = (NAME_OVERLAY, NAME_OVERLAY_PROBLEMS, NAME_OVERLAID)
+PROPERTY_EXAMPLES = 100
+SLOT_COUNT_MIN = 2
+SLOT_COUNT_MAX = 6
+PATH_COUNT_MIN = 2
+PATH_COUNT_MAX = 4
+#: How many paths make a pair recur (D10 step 3), and the parts a line splits into around one occurrence of a text.
+RECURRING = 2
+AROUND_ONE_OCCURRENCE = 2
+#: The replacements a file draws for a slot: few, so that two files often draw the same one.
+REPLACEMENT_NAMES: Tuple[str, ...] = ("a", "b")
+#: A line of the reference that every file and every target keeps and that holds no token, so that the lines of the
+#: slots between them align one with one.
+ANCHOR_LINE = "anchor {index:02d}, which every version keeps"
+#: A line a file may replace and a target may lack: its token between words every version keeps.
+SLOT_LINE = "slot {index:02d} = {token} ;"
+REFERENCE_TOKEN = "old-{index:02d}"
+REPLACEMENT_TOKEN = "new-{name}"
+PROPERTY_PATH = f"{fx.GITHOOKS_TARGET}project-{{index}}"
+PROPERTY_SOURCE = f"{fx.GITHOOKS_PREFIX}project"
+#: A proposal as the property names it: its path, the slot its pair replaces and the replacement's name.
+ProposalKey = Tuple[str, int, str]
+
+
+def reference_token(*, index: int) -> str:
+    return REFERENCE_TOKEN.format(index=index)
+
+
+def replacement_token(*, name: str) -> str:
+    return REPLACEMENT_TOKEN.format(name=name)
+
+
+def slot_line(*, index: int, token: str) -> str:
+    return SLOT_LINE.format(index=index, token=token)
+
+
+#: Each token back to its slot or its replacement's name.
+REFERENCE_INDEXES: Mapping[str, int] = MappingProxyType(
+    {reference_token(index=index): index for index in range(SLOT_COUNT_MAX)}
+)
+REPLACEMENT_BY_TOKEN: Mapping[str, str] = MappingProxyType(
+    {replacement_token(name=name): name for name in REPLACEMENT_NAMES}
+)
+
+
+def slotted_content(*, tokens: Sequence[Optional[str]]) -> bytes:
+    """An anchor line, then for each slot its line with its token (none for None) and the next anchor, LF only."""
+    lines: List[str] = []
+    for index, token in enumerate(tokens):
+        lines.append(ANCHOR_LINE.format(index=index))
+        if token is not None:
+            lines.append(slot_line(index=index, token=token))
+    lines.append(ANCHOR_LINE.format(index=len(tokens)))
+    return "".join(f"{line}{LINE_FEED}" for line in lines).encode(encoding=TEXT_ENCODING)
+
+
+@dataclass(frozen=True)
+class OverlayCase:
+    """One draw of § Correctness Properties "AC-4": a reference of `slots` slot lines between anchor lines; for each
+    `project` path, by position, the replacement name it drew for each slot (None: the reference's line) in `replaced`,
+    and whether its target content keeps each slot's reference line (`kept`) or lacks it. Each path's one candidate is
+    the reference.
+
+    Which of its target content and the reference a path's reference is (D10 step 1) depends on line ratios, so the
+    property bounds the proposals from both sides: `allowed` is what any reference gives at most, a slot a path replaced
+    and its target keeps whose pair two or more paths drew; `required` is what every reference gives, such a slot whose
+    pair two or more paths drew beside a target content that keeps it, since a kept slot line is the same in either."""
+
+    slots: int
+    replaced: Tuple[Tuple[Optional[str], ...], ...]
+    kept: Tuple[Tuple[bool, ...], ...]
+
+    def paths(self) -> List[str]:
+        return [PROPERTY_PATH.format(index=position) for position in range(len(self.replaced))]
+
+    def reference(self) -> bytes:
+        return slotted_content(tokens=[reference_token(index=index) for index in range(self.slots)])
+
+    def file_at(self, *, position: int) -> bytes:
+        """The file of the path at `position`: the reference with each slot it drew a replacement for replaced."""
+        tokens = [
+            reference_token(index=index) if name is None else replacement_token(name=name)
+            for index, name in enumerate(self.replaced[position])
+        ]
+        return slotted_content(tokens=tokens)
+
+    def target_at(self, *, position: int) -> bytes:
+        """The target content of the path at `position`: the reference without each slot line it does not keep."""
+        tokens = [reference_token(index=index) if keep else None for index, keep in enumerate(self.kept[position])]
+        return slotted_content(tokens=tokens)
+
+    def files(self) -> Dict[str, bytes]:
+        return {path: self.file_at(position=position) for position, path in enumerate(self.paths())}
+
+    def candidates(self) -> Dict[str, Tuple[bytes, ...]]:
+        return {path: (self.reference(),) for path in self.paths()}
+
+    def targets(self) -> Dict[str, bytes]:
+        return {path: self.target_at(position=position) for position, path in enumerate(self.paths())}
+
+    def holders(self, *, index: int, name: str, kept: bool) -> int:
+        """How many paths replaced the slot `index` with `name`, counting with `kept` only those whose target keeps
+        it."""
+        return len(
+            [
+                position
+                for position, row in enumerate(self.replaced)
+                if row[index] == name and (self.kept[position][index] or not kept)
+            ]
+        )
+
+    def drawn(self) -> List[ProposalKey]:
+        """Each slot a path replaced and its target keeps: its path, the slot and the replacement's name."""
+        return [
+            (path, index, name)
+            for position, path in enumerate(self.paths())
+            for index, name in enumerate(self.replaced[position])
+            if name is not None and self.kept[position][index]
+        ]
+
+    def allowed(self) -> Set[ProposalKey]:
+        return {key for key in self.drawn() if self.holders(index=key[1], name=key[2], kept=False) >= RECURRING}
+
+    def required(self) -> Set[ProposalKey]:
+        return {key for key in self.drawn() if self.holders(index=key[1], name=key[2], kept=True) >= RECURRING}
+
+    def pair_of(self, *, text: str, replacement: str) -> Optional[Tuple[int, str]]:
+        """The slot and the replacement's name whose tokens `text` and `replacement` are, white space around them
+        aside (D10 step 2), when replacing `text` with `replacement` in that slot's reference line gives the replaced
+        line; None otherwise."""
+        index = REFERENCE_INDEXES.get(text.strip())
+        name = REPLACEMENT_BY_TOKEN.get(replacement.strip())
+        if index is None or name is None or index >= self.slots:
+            return None
+        parts = slot_line(index=index, token=reference_token(index=index)).split(sep=text)
+        if len(parts) != AROUND_ONE_OCCURRENCE:
+            return None
+        if f"{parts[0]}{replacement}{parts[1]}" != slot_line(index=index, token=replacement_token(name=name)):
+            return None
+        return index, name
+
+
+@st.composite
+def overlay_cases(draw: st.DrawFn) -> OverlayCase:
+    """§ Correctness Properties "AC-4": sets of `project` files built from a reference by line replacements, and a
+    target content per path drawn with or without each replaced line."""
+    slots = draw(strategy=st.integers(min_value=SLOT_COUNT_MIN, max_value=SLOT_COUNT_MAX))
+    count = draw(strategy=st.integers(min_value=PATH_COUNT_MIN, max_value=PATH_COUNT_MAX))
+    choice = st.one_of(st.none(), st.sampled_from(elements=REPLACEMENT_NAMES))
+    rows = st.lists(elements=choice, min_size=slots, max_size=slots).map(pack=tuple)
+    keeps = st.lists(elements=st.booleans(), min_size=slots, max_size=slots).map(pack=tuple)
+    replaced = tuple(draw(strategy=rows) for _ in range(count))
+    kept = tuple(draw(strategy=keeps) for _ in range(count))
+    return OverlayCase(slots=slots, replaced=replaced, kept=kept)
+
+
+#: Two paths that drew one pair beside targets that keep its line: both proposed, so no empty answer passes.
+RECURRING_CASE = OverlayCase(
+    slots=3, replaced=(("a", None, None), ("a", None, "b")), kept=((True, True, True), (True, True, True))
+)
+#: The pair in one file alone: nothing proposed.
+ONE_FILE_CASE = OverlayCase(slots=2, replaced=(("a", None), (None, None)), kept=((True, True), (True, True)))
+#: Two paths that drew one pair, the first beside a target that lacks its line: never proposed for the first.
+LACKING_TARGET_CASE = OverlayCase(slots=2, replaced=(("a", None), ("a", "b")), kept=((False, True), (True, True)))
+
+
+def proposal_failures(
+    *, case: OverlayCase, proposed: Sequence[Any], overlays_module: ModuleType, release_module: ModuleType
+) -> List[str]:
+    """Each way the proposals of `case` depart from § Correctness Properties "AC-4": an item that is no `replace`
+    overlay of a given path with D7's members, one `overlay_problems` refuses or `overlaid` does not apply to its
+    path's target content, one that is no pair of a slot line, one proposed twice, one outside `case.allowed()`, and a
+    proposal of `case.required()` missing."""
+    targets = case.targets()
+    failures: List[str] = []
+    found: List[ProposalKey] = []
+    for item in proposed:
+        where = f"the proposal {item!r}"
+        if not isinstance(item, overlays_module.Overlay):
+            failures.append(f"{where} is no overlays.Overlay")
+            continue
+        if item.path not in targets or item.kind != KIND_REPLACE or set(item.members) != OVERLAY_MEMBERS:
+            failures.append(f"{where} is no {KIND_REPLACE} overlay of a given path with {sorted(OVERLAY_MEMBERS)}")
+            continue
+        problems = list(overlays_module.overlay_problems(overlay=item))
+        if problems:
+            failures.append(f"{where}: overlay_problems gives {problems}")
+            continue
+        file = release_module.ReleaseFile(
+            install_path=item.path, source_path=PROPERTY_SOURCE, content=targets[item.path], executable=False
+        )
+        if overlays_module.overlaid(files=[file], overlays=[item]).unapplied:
+            failures.append(f"{where} does not apply to its path's target content")
+        pair = case.pair_of(text=item.members[FIELD_OVERLAY_TEXT], replacement=item.members[FIELD_OVERLAY_REPLACEMENT])
+        if pair is None:
+            failures.append(f"{where} is not the differing words of a slot line and of its replacement")
+            continue
+        index, name = pair
+        found.append((item.path, index, name))
+    failures.extend(f"{key} is proposed twice" for key in sorted({key for key in found if found.count(key) > 1}))
+    failures.extend(
+        f"{key} is proposed, though fewer than two paths hold its pair or its target content lacks its line"
+        for key in sorted(set(found) - case.allowed())
+    )
+    failures.extend(
+        f"{key} is not proposed, though two paths hold its pair beside target contents that hold its line"
+        for key in sorted(case.required() - set(found))
+    )
+    return failures
+
+
+def test_proposed_overlays_recur_and_apply() -> None:
+    """Issue #169 AC-4, D10, § Correctness Properties "AC-4", Hypothesis: for `project` files built from one reference
+    by replacing slot lines, each with a target content that holds or lacks each slot line, every item
+    `adoption.proposed_overlays(files=..., candidates=..., targets=...)` gives is a `replace` `overlays.Overlay` of a
+    given path that `overlay_problems` accepts and `overlaid` applies to that path's target content, its `text` and
+    `replacement` the differing words of one slot line and of its replacement; each is proposed once, only for a pair
+    two or more paths hold beside a target content that holds its line; and every pair two paths hold beside target
+    contents that both hold its line is proposed for each of them."""
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        adoption = engine.module(name=ADOPTION_MODULE, names=(NAME_PROPOSED_OVERLAYS,))
+        parameters = inspect.signature(obj=adoption.proposed_overlays).parameters
+        missing = [name for name in PROPOSED_OVERLAYS_KEYWORDS if name not in parameters]
+        assert missing == [], f"adoption.proposed_overlays takes no parameter {missing} (D10)"
+        overlays_module = engine.module(name=OVERLAYS_MODULE, names=OVERLAYS_NAMES)
+        release_module = engine.module(name=RELEASE_MODULE, names=(NAME_RELEASE_FILE,))
+
+        @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+        @hypothesis.given(case=overlay_cases())
+        @hypothesis.example(case=RECURRING_CASE)
+        @hypothesis.example(case=ONE_FILE_CASE)
+        @hypothesis.example(case=LACKING_TARGET_CASE)
+        def proposals_recur_and_apply(case: OverlayCase) -> None:
+            proposed = adoption.proposed_overlays(
+                files=case.files(), candidates=case.candidates(), targets=case.targets()
+            )
+            failures = proposal_failures(
+                case=case,
+                proposed=list(proposed),
+                overlays_module=overlays_module,
+                release_module=release_module,
+            )
+            assert failures == [], f"proposed_overlays of {case} (D10):\n" + "\n".join(failures)
+
+        proposals_recur_and_apply()
+
+
+# --- AC-5, D5, D6: the first update from the lock -------------------------------------------------------------------
+#: D6 in the Claude-only adoption project without a marker: `plan` names `tool.py` and the shared hook, each unchanged
+#: since its adoption, `replace`, and each absent path `add`; it names nothing for the `project` hooks, for the
+#: pre-commit hook, equal to the target's, or for the seeded rule the project holds.
+FIRST_UPDATE_REPLACED: Tuple[str, ...] = (fx.TOOL_TARGET, fx.ADOPTION_SHARED_HOOK_TARGET)
+FIRST_UPDATE_ADDED: Tuple[str, ...] = (fx.HOOKS_TARGET, fx.UTIL_TARGET, fx.ADDED_RULE_TARGET)
+FIRST_UPDATE_UNNAMED: Tuple[str, ...] = (fx.PRE_COMMIT_TARGET, fx.HOUSE_RULES_TARGET, *UNMARKED_PROJECT_HOOKS)
+
+
+def first_update_contents() -> Dict[str, bytes]:
+    """Each target path's file after the first `apply`: the target's content where `plan` names it, the project's
+    own everywhere else."""
+    written = {*FIRST_UPDATE_REPLACED, *FIRST_UPDATE_ADDED}
+    return {path: CLAUDE_TARGET[path] if path in written else CLAUDE_PROJECT[path] for path in CLAUDE_TARGET}
+
+
+def test_first_update_after_adopt_runs_from_the_lock(tmp_path: Path) -> None:
+    """Issue #169 AC-5, D5, D6: in a Claude-only adoption project, with what `adopt` wrote committed (PR A), `verify`
+    exits 0 and names nothing, since it reads the bases; `plan` at the target names `replace` for `tool.py` and the
+    shared hook, `add` for each absent path and nothing for the `project` hooks, the pre-commit hook or the seeded rule;
+    `apply` exits 0 and prints nothing, writes those paths with the target's content and leaves every other file as it
+    is, and writes a lock without `bases`, every target path at the target's source and digest and its target class,
+    the `project` hooks still `project` with `ADOPT_REASON`; then `verify` exits 0 and names nothing."""
+    every = sorted((*FIRST_UPDATE_REPLACED, *FIRST_UPDATE_ADDED, *FIRST_UPDATE_UNNAMED))
+    assert every == sorted(CLAUDE_TARGET), f"this row's paths {every} are not the target's {sorted(CLAUDE_TARGET)}"
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(tmp_path=tmp_path, name="first-update", trees=CLAUDE_ONLY)
+    source = framework.url
+    tag = fx.ADOPTION_TARGET_TAG
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        document = adopt_and_commit(engine=engine, project=project, framework=framework)
+        before = engine.run(root=project.root, arguments=verify_arguments(source=source))
+        planned = engine.run(root=project.root, arguments=update_arguments(verb=VERB_PLAN, tag=tag, source=source))
+        applied = engine.run(root=project.root, arguments=update_arguments(verb=VERB_APPLY, tag=tag, source=source))
+        after = engine.run(root=project.root, arguments=verify_arguments(source=source))
+    premise = bases_failures(document=document, expected=UNMARKED_BASES)
+    assert premise == [], f"the adoption does not give this row's premise: {premise}"
+    named = [
+        *(report_line(word=WORD_REPLACE, path=path) for path in FIRST_UPDATE_REPLACED),
+        *(report_line(word=WORD_ADD, path=path) for path in FIRST_UPDATE_ADDED),
+    ]
+    failures = [
+        *run_failures(label="verify after adopt", outcome=before, status=EXIT_SUCCESS, lines=()),
+        *plan_failures(outcome=planned, named=named, unnamed=FIRST_UPDATE_UNNAMED),
+        *run_failures(label="apply", outcome=applied, status=EXIT_SUCCESS, lines=()),
+        *content_failures(root=project.root, expected=first_update_contents()),
+        *applied_lock_failures(root=project.root, target=CLAUDE_TARGET, owned=UNMARKED_PROJECT_HOOKS),
+        *run_failures(label="verify after apply", outcome=after, status=EXIT_SUCCESS, lines=()),
+    ]
+    assert failures == [], "the first update after adopt (AC-5, D5, D6):\n" + "\n".join(failures)
+
+
+# --- D5: a framework of the test's own whose based `tool.py` merges (D6 "Inputs") ----------------------------------
+MERGE_FRAMEWORK_NAME = "merge-framework"
+#: `fx.MERGING_TOOL` as the project words its first line after the adoption, and the clean merge of that copy, its
+#: base `fx.MERGING_TOOL` and the target's `fx.MERGING_TOOL_LATER`, which changes the last line only: the project's
+#: first line and the target's last line (as `test_framework_installer_commands.py` merges them).
+PROJECT_FIRST_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the project words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the release words it'\n"
+)
+MERGED_TOOL = (
+    b'"""The merged file of the merging releases."""\n'
+    b"\n"
+    b"FIRST = 'as the project words it'\n"
+    b"\n"
+    b"MIDDLE = 'as the release words it'\n"
+    b"\n"
+    b"LAST = 'as the later release words it'\n"
+)
+#: The untagged hook as the project extends it after the adoption.
+UNTAGGED_EDITED = fx.ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED + b"echo 'a line the project adds'\n"
+
+
+def merge_older_files() -> Dict[str, bytes]:
+    """The adoption framework's older release with `fx.MERGING_TOOL` at the moved source of `tool.py`."""
+    files = dict(fx.ADOPTION_OLDER_RELEASE.files)
+    files[fx.MOVED_TOOL_SOURCE] = fx.MERGING_TOOL
+    return files
+
+
+def merge_target_files() -> Dict[str, bytes]:
+    """The adoption framework's target with `fx.MERGING_TOOL_LATER` as `tool.py`, whose row is `merged`."""
+    files = dict(fx.ADOPTION_TARGET_RELEASE.files)
+    files[fx.TOOL_SOURCE] = fx.MERGING_TOOL_LATER
+    return files
+
+
+#: The merge framework's releases on the adoption tags: its older release, the adoption framework's newer one, after
+#: which `fx.AdoptionFrameworkFixture` commits the untagged commit and tags the side branch, and its target.
+MERGE_RELEASES: Tuple[Any, ...] = (
+    fx.Release(
+        tag=fx.ADOPTION_OLDER_TAG, files=MappingProxyType(merge_older_files()), executable=fx.EXECUTABLE_SOURCES
+    ),
+    fx.ADOPTION_NEWER_RELEASE,
+    fx.Release(
+        tag=fx.ADOPTION_TARGET_TAG, files=MappingProxyType(merge_target_files()), executable=fx.EXECUTABLE_SOURCES
+    ),
+)
+MERGE_TARGET: Mapping[str, bytes] = MappingProxyType({**CLAUDE_TARGET, fx.TOOL_TARGET: fx.MERGING_TOOL_LATER})
+#: The merged file's base is the older release's alone, at the moved source, and the target's at its row's source.
+MERGE_PREMISES: Mapping[bytes, Sequence[Tuple[str, str]]] = MappingProxyType(
+    {
+        fx.MERGING_TOOL: ((fx.ADOPTION_OLDER_TAG, fx.MOVED_TOOL_SOURCE),),
+        fx.MERGING_TOOL_LATER: ((fx.ADOPTION_TARGET_TAG, fx.TOOL_SOURCE),),
+    }
+)
+MERGE_PROJECT_FILES: Mapping[str, bytes] = MappingProxyType({fx.TOOL_TARGET: fx.MERGING_TOOL})
+
+
+def make_merge_framework(*, tmp_path: Path) -> Any:
+    """`fx.AdoptionFrameworkFixture` of `MERGE_RELEASES` under `tmp_path`, built as `fx.make_adoption_framework` builds
+    the adoption framework: the untagged commit after the newer release, the side-branch tag on top of it."""
+    fx.assert_git_on_path()
+    framework = fx.AdoptionFrameworkFixture(
+        root=tmp_path / f"{MERGE_FRAMEWORK_NAME}{fx.WORK_SUFFIX}",
+        bare=tmp_path / f"{MERGE_FRAMEWORK_NAME}{fx.BARE_SUFFIX}",
+        hooks=fx.no_hooks(tmp_path=tmp_path),
+    )
+    return framework.build(releases=MERGE_RELEASES)
+
+
+def test_apply_merges_an_edited_adopted_file_against_its_base(tmp_path: Path) -> None:
+    """Issue #169 AC-5, D5, D6: in a Claude-only project of the merge framework whose `tool.py` is the older release's
+    several lines, `adopt` bases it on the older tag at its moved source; after the adoption is committed, the project
+    rewords its first line and commits; `plan` at the target names it `merge`, and `apply` exits 0 and prints no
+    `conflict`, writes `tool.py` as the project's first line with the target's last line, and writes a lock without
+    `bases` that records it at the target's source and digest and does not leave it to the merge."""
+    premises = premise_failures(premises=MERGE_PREMISES, releases=MERGE_RELEASES)
+    assert premises == [], f"the merge framework does not give this row's premises: {premises}"
+    framework = make_merge_framework(tmp_path=tmp_path)
+    project = adoption_project(tmp_path=tmp_path, name="merge", trees=CLAUDE_ONLY, files=MERGE_PROJECT_FILES)
+    source = framework.url
+    tag = fx.ADOPTION_TARGET_TAG
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        document = adopt_and_commit(engine=engine, project=project, framework=framework)
+        edit_and_commit(project=project, files={fx.TOOL_TARGET: PROJECT_FIRST_TOOL})
+        planned = engine.run(root=project.root, arguments=update_arguments(verb=VERB_PLAN, tag=tag, source=source))
+        applied = engine.run(root=project.root, arguments=update_arguments(verb=VERB_APPLY, tag=tag, source=source))
+    premise = bases_failures(document=document, expected=UNMARKED_BASES)
+    if (document.get(FIELD_FILES) or {}).get(fx.TOOL_TARGET) != fx.MOVED_TOOL_SOURCE:
+        premise.append(f"adopt recorded {fx.TOOL_TARGET} at {document.get(FIELD_FILES)!r}, not {fx.MOVED_TOOL_SOURCE}")
+    assert premise == [], f"the adoption does not give this row's premise: {premise}"
+    failures = [
+        *plan_failures(outcome=planned, named=(report_line(word=WORD_MERGE, path=fx.TOOL_TARGET),), unnamed=()),
+        *run_failures(label="apply", outcome=applied, status=EXIT_SUCCESS, lines=()),
+        *content_failures(root=project.root, expected={fx.TOOL_TARGET: MERGED_TOOL}),
+        *applied_lock_failures(root=project.root, target=MERGE_TARGET, owned=UNMARKED_PROJECT_HOOKS),
+    ]
+    assert failures == [], "apply of an edited adopted file (AC-5, D5):\n" + "\n".join(failures)
+
+
+# --- AC-5, D5: verify reads the bases -------------------------------------------------------------------------------
+#: The bases of a dual adoption project whose markers name the untagged commit (task 3.3's D4): `tool.py` on the older
+#: tag at its moved source, the shared hook and the Kiro guide, under the Kiro rewrite, on the newer tag, and the
+#: untagged hook on the Claude marker.
+DUAL_MARKED_BASES: Mapping[str, str] = MappingProxyType({**MARKED_BASES, fx.GUIDE_TARGET: fx.ADOPTION_NEWER_TAG})
+#: What `verify` names in that project: the tolerant agent left to the merge, no drift.
+DUAL_VERIFY_LINES: Tuple[str, ...] = (report_line(word=LEFT_TO_MERGE, path=fx.AGENT_TARGET),)
+
+
+def test_verify_reads_the_bases(tmp_path: Path) -> None:
+    """Issue #169 AC-5, D5: in a dual adoption project whose markers name the untagged commit, with what `adopt` wrote
+    committed, `verify` exits 0 and prints only `left to merge` for the tolerant agent: each based path, a tag base at
+    a moved source path, a tag base under the Kiro rewrite and a marker base, is read at its base, so none is
+    `release differs`; `verify --offline` prints the same line (`check_offline` unchanged)."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(
+        tmp_path=tmp_path, name="verify-bases", trees=DUAL, marker_commit=framework.untagged_commit
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        document = adopt_and_commit(engine=engine, project=project, framework=framework)
+        online = engine.run(root=project.root, arguments=verify_arguments(source=framework.url))
+        offline = engine.run(root=project.root, arguments=verify_arguments(offline=True))
+    premise = bases_failures(document=document, expected=DUAL_MARKED_BASES)
+    assert premise == [], f"the adoption does not give this row's premise: {premise}"
+    failures = [
+        *run_failures(label="verify", outcome=online, status=EXIT_SUCCESS, lines=DUAL_VERIFY_LINES),
+        *run_failures(label="verify --offline", outcome=offline, status=EXIT_SUCCESS, lines=DUAL_VERIFY_LINES),
+    ]
+    assert failures == [], "verify of an adopted lock (AC-5, D5):\n" + "\n".join(failures)
+
+
+# --- D5: a base that cannot be read ---------------------------------------------------------------------------------
+
+
+def test_unreadable_base_is_a_conflict_and_release_differs(tmp_path: Path) -> None:
+    """Issue #169 D5: in a Claude-only project of the merge framework whose Claude marker names the untagged commit,
+    `adopt` bases `tool.py` on the older tag and the untagged hook on that marker; after the adoption is committed, the
+    project rewords `tool.py`'s first line, extends the untagged hook and moves its marker to the side-branch commit,
+    which the target does not contain, and commits. `verify` then exits 20 and prints only `release differs` for the
+    untagged hook, whose base does not read; `plan` names both `merge`; `apply` exits 0 and prints only `conflict` for
+    the untagged hook, which it leaves as the project wrote it and records in `left_to_merge`, while it merges
+    `tool.py` against its base, and writes a lock without `bases`."""
+    premises = premise_failures(premises=MERGE_PREMISES, releases=MERGE_RELEASES)
+    assert premises == [], f"the merge framework does not give this row's premises: {premises}"
+    framework = make_merge_framework(tmp_path=tmp_path)
+    project = adoption_project(
+        tmp_path=tmp_path,
+        name="unreadable-base",
+        trees=CLAUDE_ONLY,
+        marker_commit=framework.untagged_commit,
+        files=MERGE_PROJECT_FILES,
+    )
+    untagged = fx.ADOPTION_UNTAGGED_HOOK_TARGET
+    edits = {
+        fx.TOOL_TARGET: PROJECT_FIRST_TOOL,
+        untagged: UNTAGGED_EDITED,
+        CLAUDE_MARKER: fx.adoption_marker(commit=framework.commits[fx.ADOPTION_SIDE_TAG]),
+    }
+    source = framework.url
+    tag = fx.ADOPTION_TARGET_TAG
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        document = adopt_and_commit(engine=engine, project=project, framework=framework)
+        edit_and_commit(project=project, files=edits)
+        verified = engine.run(root=project.root, arguments=verify_arguments(source=source))
+        planned = engine.run(root=project.root, arguments=update_arguments(verb=VERB_PLAN, tag=tag, source=source))
+        applied = engine.run(root=project.root, arguments=update_arguments(verb=VERB_APPLY, tag=tag, source=source))
+    premise = bases_failures(document=document, expected=MARKED_BASES)
+    assert premise == [], f"the adoption does not give this row's premise: {premise}"
+    merges = tuple(report_line(word=WORD_MERGE, path=path) for path in (fx.TOOL_TARGET, untagged))
+    failures = [
+        *run_failures(
+            label="verify",
+            outcome=verified,
+            status=EXIT_DRIFT,
+            lines=(report_line(word=WORD_RELEASE_DIFFERS, path=untagged),),
+        ),
+        *plan_failures(outcome=planned, named=merges, unnamed=()),
+        *run_failures(
+            label="apply", outcome=applied, status=EXIT_SUCCESS, lines=(report_line(word=WORD_CONFLICT, path=untagged),)
+        ),
+        *content_failures(root=project.root, expected={fx.TOOL_TARGET: MERGED_TOOL, untagged: UNTAGGED_EDITED}),
+        *applied_lock_failures(
+            root=project.root, target=MERGE_TARGET, owned=MARKED_PROJECT_HOOKS, conflicts=(untagged,)
+        ),
+    ]
+    assert failures == [], "an unreadable base (D5):\n" + "\n".join(failures)
+
+
+# --- D6: own drops a base -------------------------------------------------------------------------------------------
+#: The paths `own` records `project` in turn, each with its reason: a marker-based path, a tag-based one and the
+#: pre-commit hook, which has no base.
+OWN_STEPS: Tuple[Tuple[str, str], ...] = (
+    (fx.ADOPTION_UNTAGGED_HOOK_TARGET, "the project words its untagged hook its own way"),
+    (fx.TOOL_TARGET, "the project words its tool its own way"),
+    (fx.PRE_COMMIT_TARGET, "the project words its pre-commit hook its own way"),
+)
+
+
+def owned_document(*, document: Mapping[str, Any], path: str, reason: str) -> Dict[str, Any]:
+    """The lock JSON `own <path> --reason <reason>` writes over `document` (D6, #170 D9): `path`'s class `project` and
+    its reason `reason`, `path`'s base dropped and every other base kept, `bases` a member only when one is left, and
+    every other member as it was."""
+    owned = {name: value for name, value in document.items() if name != FIELD_BASES}
+    owned[FIELD_CLASSES] = {**(document.get(FIELD_CLASSES) or {}), path: WORD_PROJECT}
+    owned[FIELD_REASONS] = {**(document.get(FIELD_REASONS) or {}), path: reason}
+    bases = {name: base for name, base in (document.get(FIELD_BASES) or {}).items() if name != path}
+    if bases:
+        owned[FIELD_BASES] = bases
+    return owned
+
+
+def test_own_drops_the_base(tmp_path: Path) -> None:
+    """Issue #169 D6: in a Claude-only adoption project whose Claude marker names the untagged commit, `own` of the
+    untagged hook, based on that marker, then of `tool.py`, based on the older tag, then of the pre-commit hook, which
+    has no base, each exits 0 and writes the lock JSON with that path `project` with its reason, its base dropped and
+    every other base kept, the checksum file unchanged; `verify --offline` then exits 0 and names nothing."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(
+        tmp_path=tmp_path, name="own-bases", trees=CLAUDE_ONLY, marker_commit=framework.untagged_commit
+    )
+    failures: List[str] = []
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        adopted = adopt_and_commit(engine=engine, project=project, framework=framework)
+        premise = bases_failures(document=adopted, expected=MARKED_BASES)
+        assert premise == [], f"the adoption does not give this row's premise: {premise}"
+        for path, reason in OWN_STEPS:
+            before, _ = lock_document(data=file_bytes(root=project.root, path=LOCK_PATH))
+            assert before is not None, f"{LOCK_PATH} is not a JSON object before own {path}"
+            checksums = file_bytes(root=project.root, path=CHECKSUM_PATH)
+            outcome = engine.run(root=project.root, arguments=own_arguments(path=path, reason=reason))
+            after, problem = lock_document(data=file_bytes(root=project.root, path=LOCK_PATH))
+            expected = owned_document(document=before, path=path, reason=reason)
+            problems = [] if outcome.status == EXIT_SUCCESS else [f"own exited {outcome.status}, not {EXIT_SUCCESS}"]
+            if after != expected:
+                problems.append(f"{LOCK_PATH} is {after if after is not None else problem!r}, not {expected!r}")
+            if file_bytes(root=project.root, path=CHECKSUM_PATH) != checksums:
+                problems.append(f"own changed {CHECKSUM_PATH}")
+            if problems:
+                failures.extend((f"own {path}:", *problems, outcome.described()))
+        verified = engine.run(root=project.root, arguments=verify_arguments(offline=True))
+    failures.extend(run_failures(label="verify --offline", outcome=verified, status=EXIT_SUCCESS, lines=()))
+    assert failures == [], "own of an adopted lock's paths (D6):\n" + "\n".join(failures)
