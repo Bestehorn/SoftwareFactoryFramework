@@ -2307,6 +2307,14 @@ ISSUE_LIST_ARGUMENTS = (ISSUE_GROUP, ISSUE_LIST_VERB, STATE_OPTION, STATE_ALL)
 # AC-2: how the read-back that follows a 5xx fails to name one record.
 READ_BACK_FAILED = "a-failed-read-back"
 READ_BACK_OF_TWO = "a-read-back-listing-two"
+#: AC-2: what a read-back prints that is no JSON array of records: the created record as an object, an array holding a
+#: number alone, and the records listing exactly one beside a text (so a guard that asks whether any item is a record,
+#: rather than every one, lets it through); and the phrase of the ``ForgeCommandError`` each raises.
+READ_BACK_AN_OBJECT = "an-object"
+READ_BACK_A_NUMBER_ALONE = "an-array-holding-a-number"
+READ_BACK_RECORDS_BESIDE_A_TEXT = "records-beside-a-text"
+NON_RECORD_TEXT = "not a record"
+NO_ARRAY_OF_RECORDS = "printed no array of records"
 
 
 @dataclass(frozen=True)
@@ -2616,6 +2624,55 @@ def test_a_failed_or_ambiguous_read_back_raises(
         expected=[_sent(arguments=case.creation, pauses_before=0), _sent(arguments=case.read_back, pauses_before=1)],
     )
     _assert_paused(forge=forge, forged=forged, count=1)
+
+
+def _no_array_of_records(*, case: _HelperCase, printing: str) -> Any:
+    """The JSON ``case``'s read-back prints for ``printing``: ``case``'s created record as an object, an array holding
+    ``CREATED_NUMBER`` alone, or ``case``'s records listing exactly one beside ``NON_RECORD_TEXT``."""
+    printed = {
+        READ_BACK_AN_OBJECT: dict(case.created),
+        READ_BACK_A_NUMBER_ALONE: [CREATED_NUMBER],
+        READ_BACK_RECORDS_BESIDE_A_TEXT: [*case.listing_one, NON_RECORD_TEXT],
+    }
+    return printed[printing]
+
+
+@pytest.mark.parametrize(
+    argnames="printing",
+    argvalues=(READ_BACK_AN_OBJECT, READ_BACK_A_NUMBER_ALONE, READ_BACK_RECORDS_BESIDE_A_TEXT),
+)
+@pytest.mark.parametrize(argnames="case", argvalues=HELPER_CASES)
+def test_a_read_back_printing_no_array_of_records_raises(
+    monkeypatch: pytest.MonkeyPatch, case: _HelperCase, printing: str
+) -> None:
+    """Issue #215 AC-2: after a creation answered HTTP 500, a read-back that succeeds but prints no JSON array of
+    records (an object, an array holding a number, records beside a text) raises ``ForgeCommandError`` saying it printed
+    no array of records, and nothing is sent after it: no resend of the creation (a resend is scripted to succeed)."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[
+                _refused(method=METHOD_POST, path=case.creation_path, status=SERVER_ERROR_STATUS),
+                _printed(value=case.created),
+            ],
+            read_backs=[_printed(value=_no_array_of_records(case=case, printing=printing))],
+        ),
+    )
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as raised:
+        case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(
+        forged=forged,
+        expected=[_sent(arguments=case.creation, pauses_before=0), _sent(arguments=case.read_back, pauses_before=1)],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+    message = str(raised.value)
+    assert NO_ARRAY_OF_RECORDS in message, f"the error does not say the read-back {NO_ARRAY_OF_RECORDS}: {message}"
 
 
 @pytest.mark.parametrize(argnames="status", argvalues=SERVER_ERROR_CASES)
