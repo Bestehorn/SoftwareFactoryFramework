@@ -705,13 +705,25 @@ def _script_members(*, document: Any, path: Path) -> tuple[list[Any], bool]:
     return steps, stop_hooks
 
 
+def _encodable(*, text: str) -> bool:
+    """``text`` encodes as ``TEXT_ENCODING``; a lone surrogate, which JSON's ``\\ud800`` escape carries, does not."""
+    try:
+        text.encode(encoding=TEXT_ENCODING)
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def _check_field(*, key: str, value: Any, index: int, path: Path) -> None:
-    """Step ``index``'s field ``key`` has its JSON type, and ``event`` and ``question`` are exactly one line (D3)."""
+    """Step ``index``'s field ``key`` has its JSON type, and ``event`` and ``question``, which ``RunState`` writes to
+    the state file, are exactly one line of text ``TEXT_ENCODING`` encodes (D3)."""
     expected = FIELD_TYPES[key]
     if not isinstance(value, expected):
         raise _script_error(path=path, index=index, problem=f"its `{key}` is not a JSON {TYPE_NAMES[expected]}")
     if key in SINGLE_LINE_FIELDS and len(value.splitlines()) != 1:
         raise _script_error(path=path, index=index, problem=f"its `{key}` is not exactly one line")
+    if key in SINGLE_LINE_FIELDS and not _encodable(text=value):
+        raise _script_error(path=path, index=index, problem=f"its `{key}` is not text {TEXT_ENCODING} can encode")
 
 
 def _check_fields(*, action: str, fields: Mapping[str, Any], index: int, path: Path) -> None:

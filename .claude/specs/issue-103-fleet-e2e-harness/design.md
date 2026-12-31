@@ -104,8 +104,8 @@ action's fields, and no other key:
 The optional member `stop_hooks` (boolean, true when absent) is D7. Validation runs at start, before any hook: the
 structure above holds; the last step is an ending (`finish`, `park`, `ask`, `hang` or `api_error`); `hang` and
 `api_error` occur only last; `event` and `question` are text whose `str.splitlines()` has exactly one element (the
-split `hooklib.parse_state` reads with), so they cannot add a field line. A failure is `FakeScriptError` naming the
-step's index: exit 2.
+split `hooklib.parse_state` reads with), so they cannot add a field line, and that UTF-8 encodes (no lone surrogate),
+so the state file can hold them. A failure is `FakeScriptError` naming the step's index: exit 2.
 
 `Session` counts `turns` (assistant events written) and `continuations` (consecutive Stop blocks since the last tool
 step), and keeps `stop_hook_active`.

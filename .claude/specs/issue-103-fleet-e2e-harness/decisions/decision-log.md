@@ -79,3 +79,11 @@
 **Alternatives considered:** declare `pluggy` in the `dev` extra — a dependency change for a package pytest already requires.
 **Evidence:** pytest's package metadata requires `pluggy`; `test_an_e2e_run_is_one_process` reads the conftest's hookimpl options.
 **Artifacts touched:** none
+
+## DL-011 — 2026-12-30T23:53:49Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Close verify-iteration-02's N1–N4 with test rows, and close every other uncovered refusal or handling branch of `test/e2e/fake_claude.py` in the same batch, found by a branch-coverage run rather than by probe, so a third verification has no untested branch of D1–D4 to find.
+**Driver:** review/adversarial-verifier/verify-iteration-02.md §5 (probe P4, 20 mutations, survived with 117 passed).
+**Alternatives considered:** accept the refutation as a residual for a test double — rejected, D1–D4 state these refusals and the mutants survive; fix only N1–N4 — rejected, a fourth probe would repeat the loop.
+**Evidence:** verify-iteration-02.md §5 N1–N4; K1–K27 all killed (§2).
+**Artifacts touched:** test/test_fake_claude.py
