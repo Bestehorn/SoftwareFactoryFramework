@@ -1,7 +1,7 @@
 # Design — issue #179: run git hooks from outside the tree and chain to the target's own
 
 Type: FEATURE. Tier: M. Scope: `requirements.md` (AC-1.1 to AC-7.5, UB-1 to UB-8), frozen. Binding decisions: DL-001 to
-DL-014.
+DL-017.
 
 E2E: `test/e2e_installer/e2e_no_commit_git_hooks.py`, run by the `installer-e2e` job of `.github/workflows/ci.yml` on
 `ubuntu-latest` and `windows-latest`.
@@ -65,23 +65,25 @@ The new errors under `GitHookError` are `ModeRecordError`, `ChainRecordError`, `
 directory beside `.githooks`, and it gains a paragraph, "THE NO-COMMIT MODE", that names the branch, the two records,
 the chain and the mirror names.
 
-### C2 — The chained hook (DL-005)
+### C2 — The chained hook (DL-005, DL-017)
 
 `GitHook.chain(*, common, data)` returns the chained hook's exit status, or 0 when nothing is chained.
 
 1. **The chained directory.** `chained_directory(*, top, common, value)` gives it: `common / "hooks"` when `value` is
-   None, else `value`, joined to `top` when it is relative. The hook passes `top=Path.cwd()`: git has already set the
-   working directory to the root of the work tree (git-scm githooks, DESCRIPTION), and git takes a relative value from
-   there (git-scm git-config, `core.hooksPath`). The recorded value is the one `--type=path` listed, so git has already
-   expanded a leading `~`. `hooks` is one of the paths git keeps in the common directory (DL-003, `path.c`
-   `common_list`), so a linked worktree's default is the same directory.
+   None, else `value`, joined to `top` when it is relative. An empty `value` gives None, so the work tree's top is
+   never the chained directory: nothing is chained and no mirror name is found. This deviates from git, which would
+   look for `/<name>` (DL-017). The hook passes `top=Path.cwd()`: git has already set the working directory to the one
+   it runs the hook in, the root of the work tree or `$GIT_DIR` for the hooks of a received push (git-scm githooks,
+   DESCRIPTION), and git takes a relative value from there (git-scm git-config, `core.hooksPath`). The recorded value
+   is the one `--type=path` listed, so git has already expanded a leading `~`. `hooks` is one of the paths git keeps
+   in the common directory (DL-003, `path.c` `common_list`), so a linked worktree's default is the same directory.
 2. **Present and runnable.** `hook = <directory>/<this hook's name>`. When it is not a file, nothing is chained. Where
    `os.name != "nt"`, the same holds when `os.access(path=hook, mode=os.X_OK)` is False (git-scm githooks: "Hooks that
    don't have the executable bit set are ignored"). A value such as `/dev/null`, which disables every hook (git-scm
    git-config), names no file there, so it chains nothing.
-3. **No recursion.** A chained hook for which `hook.samefile(self.program)` is true chains nothing (AC-2.4). Every copy
-   of the program reads the one chain record, so a chain through another copy stops at that copy; a chained directory
-   that is the framework hook directory is the first case.
+3. **No recursion.** A chained hook for which `hook.samefile(other_path=self.program)` is true chains nothing
+   (AC-2.4). Every copy of the program reads the one chain record, so a chain through another copy stops at that copy;
+   a chained directory that is the framework hook directory is the first case.
 4. **The argument list.** `chained_argv(*, hook, arguments, windows)` builds it. `windows` defaults to
    `os.name == "nt"`, so the rows for each branch run on every OS.
    - Not Windows: `[str(hook), *arguments]`. The kernel reads the `#!` line.
@@ -94,10 +96,11 @@ the chain and the mirror names.
      `search_path` (`PATH`, split on `os.pathsep`) in order, skipping an entry that is not absolute, the first
      `<entry>/<name>.exe` that is a file, or `<entry>/<name>` where the name ends in `.exe`, compared without case. The
      working directory is never searched; `shutil.which` is not used, because on Windows it searches the working
-     directory first (docs.python.org `shutil.which`). `lookup`, a module-level seam, is bound to `path_lookup`. When
-     the interpreter is found, the list is `[found, hook.as_posix(), *arguments]`: the `/`-separated path git passes
-     (git `hook.c` `find_hook`), which a husky stub splits on `/`. When it is not found, `InterpreterNotFoundError`
-     prints `ERROR: <hook> names the interpreter <name> on its first line, which is not on PATH` and exits 1 (AC-2.5).
+     directory first (docs.python.org `shutil.which`). `lookup`, a module-level seam, is bound to `path_lookup`;
+     `first_line` is looked up at call time too, so a row replaces it. When the interpreter is found, the list is
+     `[found, hook.as_posix(), *arguments]`: the `/`-separated path git passes (git `hook.c` `find_hook`), which a
+     husky stub splits on `/`. When it is not found, `InterpreterNotFoundError` prints
+     `ERROR: <hook> names the interpreter <name> on its first line, which is not on PATH` and exits 1 (AC-2.5).
    - Windows, with any other first line, or no name: `[str(hook), *arguments]`, started with `executable=hook` so that
      CreateProcess runs the file as named.
 5. **The start.** `run_child` gains three keywords: `executable`, `data` and `retry_argv`. With `data` (pre-push), the
@@ -147,12 +150,13 @@ configures no scan (DL-006, AC-3.3). Other pushed commits and refs are not scann
 | `MissingChecksError`: `ERROR: <path> is not a file, so the full checks cannot run.` | standard error |
 | the record and interpreter errors of C1 and C2 | standard error |
 
-### C4 — The setup step: `--hook-source` (DL-003, DL-009, DL-012, DL-014)
+### C4 — The setup step: `--hook-source` (DL-003, DL-009, DL-012, DL-014, DL-016)
 
 The new constants are `FRAMEWORK_HOOKS_DIR_NAME`, `CHAIN_RECORD_FILENAME`, `FIELD_SCOPE`, `FIELD_VALUE`,
 `HOOK_NAMES = ("pre-commit", "pre-push")`, `GITHOOKS_NAMES` (git-scm githooks, HOOKS) and
 `OPTION_HOOK_SOURCE = "--hook-source"`. The new errors under `SetupHooksError` are `NoHookSourceError` (no option, or a
-source file that is missing) and `NoFrameworkHooksError` (C5).
+source file that is missing), `NoFrameworkHooksError` (C5), and `WorktreeValueError` (the effective value before any
+write has the `worktree` scope, AC-1.8, AC-5.5), which keeps the base `stderr_line`: its message alone.
 
 Three functions are generalised for both modes:
 
@@ -166,7 +170,8 @@ Three are new, shared by `enable` and the repair:
 
 - `read_chain(*, common)` reads the chain record by C1's grammar; a record that does not match raises
   `SetupHooksError` naming it.
-- `chained_directory(*, top, common, value)` is C2 step 1's rule, in its own copy; rows hold both to the same answers.
+- `chained_directory(*, top, common, value)` is C2 step 1's rule, in its own copy, held to the same answers by
+  `test_both_chained_directory_rules_agree` (AC-2.1).
 - `mirror_names(*, chained, hooks)` gives the `GITHOOKS_NAMES` outside `HOOK_NAMES` that `chained` holds as a file,
   and with `hooks` given, only those that `hooks` does not hold.
 
@@ -178,7 +183,7 @@ Three are new, shared by `enable` and the repair:
 3. In a no-commit install with a source, it runs
    `_enable_no_commit(root=root, common=common, git=git, source=hook_source)`:
    1. When `DIR/pre-commit` or `DIR/pre-push` is not a file, it raises `NoHookSourceError` naming that path (AC-1.7).
-   2. It reads `before = effective(git=git)`. When `before.scope` is `worktree`, it raises `NotEffectiveError` with
+   2. It reads `before = effective(git=git)`. When `before.scope` is `worktree`, it raises `WorktreeValueError` with
       `core.hooksPath is <value> from the worktree scope, which outranks any local value` (AC-1.8, DL-014).
    3. `hooks = common / "framework-hooks"`. The chained directory is `chained_directory(top=root, common=common,
       value=...)`, given `before`'s value when `before` does not resolve to `hooks`, else `read_chain`'s value.
@@ -222,7 +227,7 @@ framework hook directory. USAGE gains the option and loses "on a no-commit insta
 FILES gains `framework-hooks/` and `framework-hooks-chain.json`, and its install-mode entry says that a no-commit
 install takes the framework hook directory. EXIT CODES says that `--session-start` exits 3 only outside the top level.
 
-### C5 — The session-start repair and the gate (DL-007, DL-012, DL-014)
+### C5 — The session-start repair and the gate (DL-007, DL-012, DL-014, DL-016)
 
 `session_start(*, cwd, git)` works in this order:
 
@@ -231,7 +236,7 @@ install takes the framework hook directory. EXIT CODES says that `--session-star
 3. In a no-commit install, it runs `_repair_no_commit(root=cwd, common=common, git=git)`:
    1. When `<common>/framework-hooks/pre-commit` or `pre-push` is not a file, it raises `NoFrameworkHooksError` naming
       that path, before any write (AC-5.3).
-   2. It reads `before = effective(git=git)`. A `worktree` scope raises `NotEffectiveError` as C4 step 3.2 does, before
+   2. It reads `before = effective(git=git)`. A `worktree` scope raises `WorktreeValueError` as C4 step 3.2 does, before
       any write (AC-5.5).
    3. It takes the chained directory as C4 step 3.3 does, and copies `framework-hooks/pre-commit` under each of
       `mirror_names(chained=<that directory>, hooks=<common>/framework-hooks)` with `shutil.copy`, which keeps the
@@ -335,15 +340,17 @@ gate, not a no-commit step.
 
 **Seams.** `test/git_hook_stubs.py` `copy_tools` gives a layout's venv the recording `python` and `pre-commit`, whose
 calls `calls.log` records (#209); the no-commit rows copy both, so a stage call would be recorded. The recorder also
-writes a `CWD|` line, which `parse_calls` keeps as `RecordedCall.cwd`. A **chained stub** is a hook that a row writes
-into a chained directory. It starts with `#!/usr/bin/env python` and is executable where `os.name != "nt"`. It appends
-its arguments, the top that `git rev-parse --show-toplevel` prints, its `GIT_INDEX_FILE`, the value of a sentinel
-variable the row puts in git's child mapping, and the bytes of its standard input to a log beside itself, then exits
-with the status in a file the row writes. **`AnsweringGit`** is a `GitRunner` that passes every call to `LocalGit` and
-answers the read-back read with a row's entries. For the pure rows, the template is loaded in process with
-`importlib.machinery.SourceFileLoader`, because it has no `.py` suffix. The isolation is #209's: `GIT_CONFIG_SYSTEM`,
-`GIT_CONFIG_GLOBAL` and `GIT_CEILING_DIRECTORIES`, set through `pytest.MonkeyPatch`, or in child mappings only. CI runs
-`test/` on Linux only, so the e2e is what starts a chained hook through C2's Windows rule on Windows.
+writes a `CWD|` line, which `parse_calls` keeps as `RecordedCall.cwd`. `set_statuses` also takes a key
+`python <script file name>`, the file name of the call's first argument, whose status the recorder takes before its
+program's. A **chained stub** is a hook that a row writes into a chained directory. It starts with
+`#!/usr/bin/env python` and is executable where `os.name != "nt"`. It appends its arguments, the top that
+`git rev-parse --show-toplevel` prints, its `GIT_INDEX_FILE`, the value of a sentinel variable the row puts in git's
+child mapping, and the bytes of its standard input to a log beside itself, then exits with the status in a file the
+row writes. **`AnsweringGit`** is a `GitRunner` that passes every call to `LocalGit` and answers the read-back read
+with a row's entries. For the pure rows, the template is loaded in process with `importlib.machinery.SourceFileLoader`,
+because it has no `.py` suffix. The isolation is #209's: `GIT_CONFIG_SYSTEM`, `GIT_CONFIG_GLOBAL` and
+`GIT_CEILING_DIRECTORIES`, set through `pytest.MonkeyPatch`, or in child mappings only. CI runs `test/` on Linux only,
+so the e2e is what starts a chained hook through C2's Windows rule on Windows.
 
 | Layer | Module | How |
 |---|---|---|
@@ -427,7 +434,8 @@ kernel starts them.
   name `--hook-source`. The Part 11 row splits into "items 3, 5a" (`SHIPPED_COMMAND`) and "items 5b, 14" (`SKIPPED`,
   naming #172). `SKIP_ISSUES` drops 179, and the module docstring follows.
 - `test_bypass_spellings.py`: `ALLOWED` gains `python scripts/setup_hooks.py --hook-source ../staging/templates/githooks`.
-- `git_hook_stubs.py`: the `CWD|` line and `RecordedCall.cwd`; the rows that build `RecordedCall` values pass it.
+- `git_hook_stubs.py`: the `CWD|` line and `RecordedCall.cwd`, which the rows that build `RecordedCall` values pass,
+  and the `python <script file name>` status key.
 
 ## Correctness Properties
 
@@ -449,8 +457,8 @@ Every entry is an example test unless it says otherwise. "Listing" is
   absolute framework hook directory in forward slashes, the listing ends with it, and the one printed line names it and
   the replaced scope and value.
 - **AC-1.4:** `test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve`. `enable` with an `AnsweringGit`
-  whose read-back lists a `worktree` value elsewhere raises `NotEffectiveError`, whose line names that value and
-  `worktree`.
+  whose read-back lists a `worktree` value elsewhere raises `NotEffectiveError`, whose `stderr_line` holds `is still`,
+  that value, `worktree` and `outranks the local <dir>`.
 - **AC-1.5:** `test_no_commit_setup_run_again_keeps_the_chain_record`. A second run, after a first one that replaced a
   global value, leaves the record's bytes unchanged.
 - **AC-1.6:** `test_no_commit_setup_writes_nothing_in_the_work_tree`. The command line exits 0 and both copies are in
@@ -460,15 +468,21 @@ Every entry is an example test unless it says otherwise. "Listing" is
   `test_a_missing_source_hook_fails_naming_it`. Each exits 1 and names the option or the path on standard error. The
   config bytes, the listing and the list of files in the common directory are unchanged.
 - **AC-1.8:** `test_no_commit_setup_refuses_a_worktree_value_before_any_write`. With `extensions.worktreeConfig` set
-  and a `--worktree` value, the command line exits 1, and its standard error names the value and `worktree`.
-  `<common>/config`'s bytes are unchanged, and neither `framework-hooks` nor the chain record exists.
+  and a `--worktree` value, the command line exits 1, and its standard error is the one line
+  `core.hooksPath is <value> from the worktree scope, which outranks any local value` (DL-016). `<common>/config`'s
+  bytes are unchanged, and neither `framework-hooks` nor the chain record exists.
 - **AC-1.9:** `test_no_commit_setup_mirrors_the_chained_hook_names`. With a chained directory holding `commit-msg`,
   `prepare-commit-msg` and a file `h`, the framework hook directory holds the source's `pre-commit` bytes under the two
   hook names, with the execute bits where `os.name != "nt"`, and no `h`; the line names both names.
+  `test_a_failed_mirror_copy_writes_no_chain_record`: with a chained `commit-msg` and a directory at
+  `<common>/framework-hooks/commit-msg`, the command line exits 1 naming that path, no chain record exists, and
+  `<common>/config`'s bytes are unchanged.
 - **AC-2.1:** `test_the_chained_directory_follows_the_chain_record`. Its rows are: no record, a null value, an absolute
   value, a `~/` value set before setup, and a relative value read from the main checkout and from a linked worktree.
   In each, the commit exits 0, and its stub log names the directory the row expects, the arguments git gave, the top,
   `GIT_INDEX_FILE` as git set it and the row's sentinel value. The e2e repeats this with `#!/bin/sh` hooks.
+  `test_both_chained_directory_rules_agree`: for each of these rows and an empty value, the template's
+  `chained_directory` and `setup_hooks.chained_directory` give the same answer.
 - **AC-2.2:** `test_no_commit_hooks_pass_their_standard_input_byte_for_byte`. Each hook is started directly
   (`World.run_fed`): pre-push with an input that is larger than a pipe buffer and holds every byte value, pre-commit
   with a named non-empty input. In each, the chained stub's logged bytes equal the input.
@@ -477,19 +491,21 @@ Every entry is an example test unless it says otherwise. "Listing" is
   call.
 - **AC-2.4:** `test_a_missing_or_ignored_chained_hook_chains_nothing`. Its rows are: no file; a file without the
   execute bit, which chains nothing where `os.name != "nt"` and is chained on Windows; a record that names the
-  framework hook directory; and a record that names a directory holding another copy of the program. Each row runs a
-  commit and a push. Each exits 0, no stub log is written where nothing is chained, and each push records the two
-  full-checks calls once for each copy of the program it ran.
+  framework hook directory; a record that names a directory holding another copy of the program; and an empty
+  recorded value, with stubs at the work tree's top. Each row runs a commit and a push. Each exits 0, no stub log is
+  written where nothing is chained, and each push records the two full-checks calls once for each copy of the program
+  it ran.
 - **AC-2.5:** `test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it` calls `chained_argv(windows=True)`
   with `lookup` patched. Its first lines are `#!/bin/sh`, `#!/bin/sh -e`, `#!/usr/bin/env python`,
   `#!/usr/bin/env bash -x`, `#!C:/Python/python.exe`, `#!C:\Python\python.exe` (the name `python.exe`), a line with a
   CRLF ending, a line with bytes that are not UTF-8, `#!sh` (no name), a `#!` line with no line end within the bytes
-  read (no name), and a line with no `#!`. Where a name is found, the list's second element is `hook.as_posix()` and
-  holds no `\`. `test_path_lookup_searches_absolute_path_entries_only`: with a `search_path` of one absolute and one
-  relative directory, and the working directory a third, an `sh.exe` in the absolute entry is found and `python.exe`
-  is found as `<entry>/python.exe`; an `sh.cmd` there, an `sh.exe` in the relative entry and one in the working
-  directory are not. `test_an_interpreter_not_on_path_fails_naming_it`: `lookup` returning None raises, naming the
-  interpreter and the hook.
+  read (no name), and a line with no `#!`. The rows where a name is found run again with `hook` the `PureWindowsPath`
+  `C:\t\.git\hooks\pre-commit` and `first_line` patched to return what it returns for the row's file; the list's
+  second element is then `C:/t/.git/hooks/pre-commit`. `test_path_lookup_searches_absolute_path_entries_only`: with
+  a `search_path` of one absolute and one relative directory, and the working directory a third, an `sh.exe` in the
+  absolute entry is found and `python.exe` is found as `<entry>/python.exe`; an `sh.cmd` there, an `sh.exe` in the
+  relative entry and one in the working directory are not. `test_an_interpreter_not_on_path_fails_naming_it`:
+  `lookup` returning None raises, naming the interpreter and the hook.
 - **AC-2.6:** `test_a_malformed_record_fails_the_hook_naming_it`. Its rows are `install_mode`'s malformed records
   (#209's `MALFORMED_RECORDS`), and chain records with a value that is not a string, with an array, and with bytes that
   are not UTF-8. Each commit exits 1, standard error names the record, and no stub log is written.
@@ -512,11 +528,13 @@ Every entry is an example test unless it says otherwise. "Listing" is
   holds, from the root's venv `python`, `<root>/scripts/run_checks.py --group lint --group types --group security` and
   then `<root>/scripts/run_tests.py` with no argument, each with the top as its `cwd`, and the output holds
   `LINE_FULL_CHECKS` and `LINE_CHECKS_PASSED`. The e2e repeats this.
-- **AC-4.2:** `test_red_full_checks_refuse_the_push_as_a_local_run`. With the recording `python` set to exit 1, the push
+- **AC-4.2:** `test_red_full_checks_refuse_the_push_as_a_local_run`. Its rows, set through the
+  `python <script file name>` status key, are `run_checks.py` red, `run_tests.py` red, and both red. In each, the push
   exits non-zero, `calls.log` holds both calls, standard error holds `BLOCKED`, "local run" and #175, and the remote's
   ref is unchanged.
 - **AC-4.4:** `test_a_missing_venv_python_or_check_script_fails_the_push`. Its rows are no venv `python`, no
-  `run_checks.py` and no `run_tests.py`. Each exits 1, naming the venv or the path; the first names Rule 8's install.
+  `run_checks.py` and no `run_tests.py`. Each exits 1, naming the venv or the path; the first's `pip install` words
+  equal those of Rule 8's Part 4 row.
 - **AC-4.5:** `test_no_commit_pre_push_reads_no_outage_marker`. With `ci-outage-mode` present, stand-ins for both
   scripts and both tools in the venv, the push exits 0, `calls.log` holds only the two full-checks calls, and the
   output holds neither `LINE_OUTAGE_ACTIVE` nor a line of the marker.
@@ -530,14 +548,14 @@ Every entry is an example test unless it says otherwise. "Listing" is
   the path and `--hook-source`; the config bytes and the record are unchanged.
   `test_session_start_reports_a_no_commit_write_git_refuses`: with `<common>/config.lock` present, exit 1 and one line
   naming git's error. `test_session_start_reports_a_value_read_back_that_does_not_resolve`: `session_start` with an
-  `AnsweringGit` whose read-back lists a `worktree` value elsewhere returns 1 and prints one line naming that value and
-  `worktree`. AC-1.2's failed record write covers an `OSError`.
+  `AnsweringGit` whose read-back lists a `worktree` value elsewhere returns 1 and prints one line holding `is still`,
+  that value and `worktree`. AC-1.2's failed record write covers an `OSError`.
 - **AC-5.4:** `test_the_gate_passes_on_a_no_commit_repair` and
   `test_the_gate_names_the_interpreter_for_a_no_commit_install`. The gate's output is the child's line, followed by the
   interpreter line where `which` gives None.
 - **AC-5.5:** `test_session_start_refuses_a_worktree_value_before_any_write`. After setup, with
-  `extensions.worktreeConfig` and a `--worktree` value, exit 1 and one line naming the value and `worktree`; the config
-  bytes, the record and the list of files in `framework-hooks` are unchanged.
+  `extensions.worktreeConfig` and a `--worktree` value, exit 1 and one `SESSION_FAILED` line whose reason is AC-1.8's
+  line; the config bytes, the record and the list of files in `framework-hooks` are unchanged.
 - **AC-5.6:** `test_session_start_adds_missing_mirror_copies`. After setup, a `commit-msg` is added to the chained
   directory. `--session-start` exits 0, its one line names `commit-msg`, and the copy holds the framework `pre-commit`'s
   bytes and, where `os.name != "nt"`, its mode. A second run prints nothing.
@@ -570,9 +588,9 @@ Every entry is an example test unless it says otherwise. "Listing" is
   unchanged `DIVERGING_STEPS` of `test_install_mode_texts.py`.
 - **UB-7:** `test_bypass_spellings.py`: the refused spellings, unchanged, and `ALLOWED` with the `--hook-source`
   command.
-- **UB-8:** `test_session_start_does_not_judge_outside_git`, `test_session_start_does_not_judge_a_subdirectory_of_a_work_tree`,
-  the gate's `test_the_gate_does_not_judge_*` rows and `test_the_selftest_passes_with_the_gate_installed`, all
-  unchanged.
+- **UB-8:** `test_session_start_does_not_judge_outside_git`,
+  `test_session_start_does_not_judge_a_subdirectory_of_a_work_tree`, the gate's `test_the_gate_does_not_judge_*` rows
+  and `test_the_selftest_passes_with_the_gate_installed`, all unchanged.
 
 ## Security Considerations
 
@@ -608,9 +626,12 @@ Every entry is an example test unless it says otherwise. "Listing" is
 - **Rollback.** Revert the PR. The reverted setup step leaves a no-commit install untouched, so the operator cleans
   each clone that is already set up, from the work tree's top (`gate_tdd` refuses an agent's `core.hooksPath` write,
   UB-7). First, delete `<git common dir>/framework-hooks/`: while its copies exist, a session-start repair of the
-  unreverted release writes the value back (AC-5.2). Then, where the chain record's scope is `local`, run
-  `git config --local core.hooksPath <its value>`; otherwise run `git config --local --unset core.hooksPath`. Last,
-  delete `<git common dir>/framework-hooks-chain.json`.
+  unreverted release writes the value back (AC-5.2). Then, where `git config --local --get core.hooksPath` still
+  prints `<git common dir>/framework-hooks`: when the chain record's scope is `local`, run
+  `git config --local core.hooksPath <its value>`; otherwise run `git config --local --unset core.hooksPath`. Any
+  other local value is the target's own and stays. Last, delete `<git common dir>/framework-hooks-chain.json`. Until
+  the install runs a release without this change, its session start prints the `GIT HOOKS NOT ENABLED` line naming
+  `--hook-source`. The line is expected, and running its command undoes the rollback.
 - **Cost.** Every no-commit push runs the full checks locally (Deviation 5).
 
 ## Acceptance Criteria Mapping
@@ -633,14 +654,15 @@ Every entry is an example test unless it says otherwise. "Listing" is
 
 ## Residuals
 
-- Findings-ledger rows: a recorded system or global value that an administrator changes after setup stays chained
-  until the setup step runs again; between husky's rewrite and the next session start git runs husky's hooks alone,
-  and a target hook of a new name runs from the next session start on; a chained `<name>.exe` (`hook.c` `find_hook`,
-  `STRIP_EXTENSION`) is not chained; concurrent pushes share `<framework root>/reports/`, the secret scan's baseline
-  copy included; a push lasts as long as the full checks and may wait for a suite slot.
+- Findings-ledger rows: a recorded system or global value changed after setup stays chained until setup runs again;
+  until the next session start, git runs husky's hooks alone after its rewrite, and no target hook of a new name; a
+  chained `<name>.exe` (`hook.c` `find_hook`, `STRIP_EXTENSION`) is not chained; concurrent pushes share the root's
+  `reports/` and its baseline copy; a push lasts as long as the full checks and may wait for a suite slot; in a target
+  with no collectable test every push is refused, as `run_tests.py` returns pytest's exit 5 ("no-commit checks", #180).
+- A `command`-scope value at setup or repair is recorded, then outranks the local value read back: ledger row, DL-017.
 - The push-time secret scan covers the checked-out tracked files; other pushed commits and refs: the leak guard #176.
-- Other issues: the no-commit update #183, the per-issue worktree's install and a linked worktree's test run #178, the
-  companion CI #175, the Kiro setup prompt #194.
+- Other issues: the no-commit update #183; the companion CI #175; the Kiro setup prompt #194; the per-issue worktree's
+  install, and `run_checks.py`'s framework files and reports resolved in a linked worktree with no root record, #178.
 - This repository's installed copies: the promotion run of the release that holds this change.
 
 ## User Prompts

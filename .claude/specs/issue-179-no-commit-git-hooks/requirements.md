@@ -1,6 +1,6 @@
 # Requirements — issue #179: run git hooks from outside the tree and chain to the target's own
 
-Type: FEATURE. Tier: M. Binding decisions: DL-001 to DL-014 (`decisions/decision-log.md`). The ask is `prompt.md`.
+Type: FEATURE. Tier: M. Binding decisions: DL-001 to DL-017 (`decisions/decision-log.md`). The ask is `prompt.md`.
 
 ## Overview
 
@@ -36,12 +36,13 @@ command.
 - **Chain record** — `<git common dir>/framework-hooks-chain.json`. It holds the scope and value, as the effective
   `core.hooksPath` lists them, that the setup step or the session-start repair replaced, or says that no value was set.
 - **Chained directory** — the chain record's value, joined to the work tree's top when it is relative. With no record,
-  or a record that holds no value, it is `<git common dir>/hooks` (DL-005).
+  or a record that holds no value, it is `<git common dir>/hooks` (DL-005). An empty value names no chained directory,
+  so nothing is chained, where git would look for `/<name>` (DL-017).
 - **Chained hook** — `<chained directory>/<hook name>`: the hook that git would have run without the framework.
 - **Full checks** — `<framework root>/scripts/run_checks.py --group lint --group types --group security`, then
   `<framework root>/scripts/run_tests.py` with no argument, each run by the framework root's venv `python` (DL-013).
-  Both always run, and the full checks pass when both exit 0. In the no-commit mode their inventory (#180) judges the
-  target by the target's own configuration.
+  Both always run, and the full checks pass when both exit 0. In the no-commit mode both take the target's own
+  configuration (#180).
 - **Framework root** — the root that #182 defines and that the hook program resolves today
   (`templates/githooks/pre-commit` `framework_root`).
 - **Session-start repair** — `setup_hooks.py --session-start`, which `src/hooks/gate_git_hooks.py` runs as a child.
@@ -56,9 +57,9 @@ writing anything the target tracks, so that the target's tree and history stay a
 - **AC-1.1** WHEN `setup_hooks.py --hook-source DIR` runs in a work tree of a no-commit install, the setup step SHALL
   copy `DIR/pre-commit` and `DIR/pre-push` into the framework hook directory, replacing any copies there. WHERE
   `os.name != "nt"`, it SHALL add the execute bits to both copies.
-- **AC-1.2** WHEN the effective `core.hooksPath` before the write does not resolve to the framework hook directory, the
-  setup step SHALL write the chain record before it writes the local value. The record SHALL hold that value's scope
-  and value, or say that no value was set.
+- **AC-1.2** WHEN the effective `core.hooksPath` before the write does not resolve to the framework hook directory and
+  its scope is not `worktree`, the setup step SHALL write the chain record before it writes the local value. The record
+  SHALL hold that value's scope and value, or say that no value was set.
 - **AC-1.3** The setup step SHALL then write the local `core.hooksPath` as the absolute path of the framework hook
   directory and read the effective value back. It SHALL exit 0 and print one line that names the directory and, when it
   replaced a value, that value's scope and value.
@@ -141,16 +142,16 @@ still chained.
   `pre-commit` and `pre-push` are files, whose framework hook directory lacks no mirror copy, and whose effective
   `core.hooksPath` resolves to the framework hook directory, it SHALL exit 0, print nothing and write nothing.
 - **AC-5.2** WHEN the framework `pre-commit` and `pre-push` are files and the effective value does not resolve to the
-  framework hook directory, the repair SHALL write the chain record holding the effective value, then write the
-  absolute local value and read it back. It SHALL exit 0 and print one line that names the directory and the scope and
-  value it replaced, or says that no value was set.
+  framework hook directory and its scope is not `worktree`, the repair SHALL write the chain record holding the
+  effective value, then write the absolute local value and read it back. It SHALL exit 0 and print one line that names
+  the directory and the scope and value it replaced, or says that no value was set.
 - **AC-5.3** IF the framework `pre-commit` or `pre-push` is not a file, THEN the repair SHALL exit 1 and write nothing.
   It SHALL print the one failure line, which names the missing path and the setup command with `--hook-source`. IF a
   write fails, or the value read back does not resolve, THEN it SHALL exit 1 and print the one failure line, which
   names the path or git's error, or the value and its scope.
 - **AC-5.4** The session-start repair SHALL exit 3 only where its directory is not the top level of a work tree.
-  `gate_git_hooks.py` SHALL pass on the repair's line for a no-commit install as it does for a committed one, followed by
-  the interpreter line under the same condition.
+  `gate_git_hooks.py` SHALL pass on the repair's line for a no-commit install as it does for a committed one,
+  followed by the interpreter line under the same condition.
 - **AC-5.5** IF the effective value has the scope `worktree`, THEN the repair SHALL exit 1 and write nothing, and its
   one failure line SHALL name that value and its scope.
 - **AC-5.6** WHEN the chained directory holds as a file a githooks name other than `pre-commit` and `pre-push` that the
