@@ -104,8 +104,10 @@ from fleet_keeper.stage import ProjectEntry, TickContext
 logger = logging.getLogger(name=__name__)
 
 # --- The cadence and the tick thread (design D7, D8) ----------------------------------------------------------------
-#: The longest single wait of the loop and the longest single join of the tick thread: a stop request is read, and the
-#: tick's deadline checked, at least this often.
+#: The longest single wait of the loop between ticks and the longest single join of the tick thread: between ticks a
+#: stop request is read at least this often, and during a tick its deadline is checked at least this often. A stop
+#: requested during a tick is seen when the tick ends or its deadline cuts it; the tick thread starts no further stage
+#: once the stop flag is set (design D14 step 9).
 WAIT_SLICE_SECONDS = 0.5
 #: The name of the daemon thread a tick's stages run on (design D8).
 TICK_THREAD_NAME = "fleet-tick"

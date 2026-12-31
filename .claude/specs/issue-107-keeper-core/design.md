@@ -415,7 +415,7 @@ the chosen `run(context=CommandContext(...), args=...)`. Exit codes: `EXIT_OK` 0
    registers `keeper.request_stop` for SIGINT, SIGTERM and, where `signal` defines it, SIGBREAK — the signals
    `signal.signal` accepts on Windows include SIGINT, SIGTERM and SIGBREAK (signal docs);
 8. `keep` calls `keeper.run()`, `tick` calls `keeper.run_one()`;
-9. the stop path: set `expired` on a running tick and join its thread for at most the tick's remaining deadline;
+9. the stop path, once the running tick has ended or been abandoned: set `expired` on an abandoned tick;
    unlink the heartbeat; write the status snapshot `mode: stopped`; leave the `HostLock`. `keep` exits 0;
    `tick` exits 0 for a healthy tick and 1 otherwise. An exception that escapes the loop is logged and takes the
    same stop path with exit 1.
@@ -579,7 +579,9 @@ running. The scenario calls neither `provision` nor `installed_clone` and names 
   (`hooklib.project_wrapper`), and, at a start, the `scripts/fleet.py` of the tree whose `FRAMEWORK_COMMIT` names the
   highest release, whatever branch is checked out. Registering a project therefore trusts every account and every
   branch that can write its directory, as running its hooks in a session already does. The registry, the config
-  and the condition files are the user's own files under the host root (D4); a record must name an absolute path,
+  and the condition files are the user's own files under the host root (D4) — owner-only on POSIX, and on Windows
+  under an interpreter whose `os.mkdir` handles `0o700` (3.13, and the security releases that fixed CVE-2024-4030);
+  otherwise a level inherits its parent's access list; a record must name an absolute path,
   and a candidate copy must be a checkout's framework root holding `scripts/fleet.py`.
 - **Kill scope.** `os.killpg` is called only with the pid of a child the POSIX adapter started in a new session and
   has not yet reaped.
@@ -632,3 +634,8 @@ The requirements' Residuals stand. The design adds:
   tick owns the bound.
 - A Windows e2e job: A1 #111.
 - Safe mode on a forge outage, and how an acting stage judges the cache's `read_at`: X3 #119 with the thresholds.
+- On Windows a reader holding `heartbeat.json` or `status.json` open makes the keeper's `os.replace` fail, and a read
+  can be refused during the replace (bpo-46003): the tick fails, `status` reads `stale`. A bounded retry: A1 #111.
+- client-contract's shared concurrency group cancels a pending keeper PR run when another is queued; UB-6 freezes the
+  job: a findings-ledger row.
+- The POSIX adapter's stream file takes the umask's mode, not `0o600`: a findings-ledger row.

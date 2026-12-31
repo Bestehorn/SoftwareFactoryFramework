@@ -34,7 +34,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 
 import hooklib
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(name=__name__)
 
 # --- The snapshot's mode (design D15) -------------------------------------------------------------------------------
 FIELD_MODE = "mode"

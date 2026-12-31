@@ -382,3 +382,12 @@
 **Evidence:** merge 0e20fe9 (409 passed over the map-reading tests, 53 passed in test_fleet_keeper.py); docs/findings-ledger.md rows of 2026-12-31 citing issue-107.
 **Supersedes:** none
 **Artifacts touched:** docs/forLLMConsumption.md, docs/findings-ledger.md, decisions/decision-log.md
+
+## DL-045 — 2026-12-31T11:15:03Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** the verify lanes' B findings are fixed in place: tests pin the abandoned-tick count and the leave threshold (test-architect B1, B2), forge.py reuses adapter.py's contract helpers and github.py registry's JSON kinds (standards B1), and calls use named arguments (standards B2); the C wording findings are applied, security C2 and devops C2 take ledger rows, best-practice C1 goes on #111, and standards C1, D1 are not taken.
+**Driver:** review/test-architect/verify-iteration-01.md B1, B2; review/standards/verify-iteration-01.md B1, B2, C1, D1; review/security C1, C2; review/devops C1, C2; review/best-practice C1.
+**Alternatives considered:** posix stream file at 0o600 now — rejected: no exposure seen and no Windows-runnable test for it; snapshot field names moved out of commands/status.py (standards C1) — not material, both modules are the keeper's own.
+**Evidence:** evidence/verify/rework-1-ta-b1.txt, rework-1-ta-b2.txt (each mutant now fails 2 rows); issue 111 comment 8252392065; docs/findings-ledger.md rows "client-contract concurrency", "fleet keeper posix stream".
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/fleet_keeper/forge.py, forges/github.py, installed_hooks.py, snapshot.py, paths.py, loop.py, src/payload/test/test_fleet_keeper.py, test/e2e/e2e_keeper.py, design.md, docs/findings-ledger.md, decisions/decision-log.md

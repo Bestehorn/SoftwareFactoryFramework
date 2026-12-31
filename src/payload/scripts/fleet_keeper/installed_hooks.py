@@ -35,7 +35,7 @@ from typing import List, Mapping, Optional, Tuple
 
 from fleet_keeper.errors import HooksImportError
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(name=__name__)
 
 # --- The two hooks modules (design D3) ------------------------------------------------------------------------------
 HOOKLIB_MODULE = "hooklib"

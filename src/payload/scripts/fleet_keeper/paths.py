@@ -16,8 +16,12 @@
 ``create_directories()`` creates each missing level from the host root down: the root, ``fleet``, ``fleet/host`` and
 ``fleet/projects``, one ``Path.mkdir`` per missing level, each with ``mode=0o700``, because ``Path.mkdir`` with
 ``parents`` creates the parents "with the default permissions without taking mode into account"
-(docs.python.org/3.9/library/pathlib.html). A level that is already a directory is not touched, so a second run makes
-no call. The ``OSError`` of ``Path.mkdir`` propagates: a missing parent of the host root, or a level that exists and is
+(docs.python.org/3.9/library/pathlib.html). The mode makes a level owner-only on POSIX. On Windows it does so only
+under an interpreter whose ``os.mkdir`` handles ``0o700`` (docs.python.org/3/library/os.html#os.mkdir, "Changed in
+version 3.13", also in the earlier branches' security releases that fixed CVE-2024-4030); under any other Windows
+interpreter the mode is ignored and a level inherits its parent's access list, so a host root outside the user
+profile is as writable as its parent. A level that is already a directory is not touched, so a second run makes no
+call. The ``OSError`` of ``Path.mkdir`` propagates: a missing parent of the host root, or a level that exists and is
 not a directory, raises it.
 
 ``project_state_dir(framework_root=...)`` is ``hooklib.agent_state_dir`` of a project's framework root plus
@@ -47,7 +51,8 @@ PROJECTS_DIRNAME = "projects"
 RECORD_SUFFIX = ".json"
 #: The encoding of the path string whose SHA-256 hex names a project record.
 RECORD_KEY_ENCODING = "utf-8"
-#: The mode of every directory ``create_directories`` makes: owner only.
+#: The mode of every directory ``create_directories`` makes: owner-only on POSIX, and on Windows only where
+#: ``os.mkdir`` handles ``0o700`` (the module docstring).
 DIRECTORY_MODE = 0o700
 #: The fleet state directory under a project's agent-state directory (design D10 step 1).
 PROJECT_STATE_DIRNAME = "fleet"

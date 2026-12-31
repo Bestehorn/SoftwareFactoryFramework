@@ -123,7 +123,7 @@ def class_member(*, module: ModuleType, member: str, base: type) -> type:
     owner = owner_name(module=module)
     if not isinstance(value, type) or not issubclass(value, base):
         raise KeeperError(message=NOT_A_SUBCLASS.format(owner=owner, member=member, value=value, base=base.__name__))
-    if inspect.isabstract(value):
+    if inspect.isabstract(object=value):
         methods = LIST_SEPARATOR.join(sorted(getattr(value, ATTRIBUTE_ABSTRACT_METHODS, ())))
         raise KeeperError(message=ABSTRACT_CLASS.format(owner=owner, member=member, value=value, methods=methods))
     return value

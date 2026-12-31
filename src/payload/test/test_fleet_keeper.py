@@ -2519,7 +2519,7 @@ def refused_case(*, value: Any, index: Optional[int], field: Optional[str]) -> A
 
 def secret_texts() -> st.SearchStrategy[str]:
     """Strings no refusal may quote."""
-    return st.text(alphabet=SECRET_ALPHABET, min_size=1, max_size=10).map(lambda text: f"{SECRET_PREFIX}{text}")
+    return st.text(alphabet=SECRET_ALPHABET, min_size=1, max_size=10).map(pack=lambda text: f"{SECRET_PREFIX}{text}")
 
 
 def issue_entries() -> st.SearchStrategy[Dict[str, Any]]:
@@ -2554,35 +2554,36 @@ def wrong_values(*, field: str) -> st.SearchStrategy[Any]:
     return st.one_of(
         texts,
         st.none(),
-        texts.map(lambda text: {member: text}),
+        texts.map(pack=lambda text: {member: text}),
         st.lists(elements=texts, min_size=1, max_size=2),
-        st.just([{}]),
-        st.one_of(st.integers(), st.none(), st.booleans()).map(lambda value: [{member: value}]),
+        st.just(value=[{}]),
+        st.one_of(st.integers(), st.none(), st.booleans()).map(pack=lambda value: [{member: value}]),
     )
 
 
 @st.composite
-def field_corrupted(draw: Callable[[st.SearchStrategy[Any]], Any]) -> AnswerCase:
+def field_corrupted(draw: st.DrawFn) -> AnswerCase:
     """An answer one of whose entries lacks a field or holds a wrong value in it."""
-    entries = draw(st.lists(elements=issue_entries(), min_size=1, max_size=MAX_ENTRIES))
-    index = draw(st.integers(min_value=0, max_value=len(entries) - 1))
-    field = draw(st.sampled_from(elements=ISSUE_RECORD_FIELDS))
+    entries = draw(strategy=st.lists(elements=issue_entries(), min_size=1, max_size=MAX_ENTRIES))
+    index = draw(strategy=st.integers(min_value=0, max_value=len(entries) - 1))
+    field = draw(strategy=st.sampled_from(elements=ISSUE_RECORD_FIELDS))
     corrupted = dict(entries[index])
-    if draw(st.booleans()):
+    if draw(strategy=st.booleans()):
         del corrupted[field]
     else:
-        corrupted[field] = draw(wrong_values(field=field))
+        corrupted[field] = draw(strategy=wrong_values(field=field))
     entries[index] = corrupted
     return refused_case(value=entries, index=index, field=field)
 
 
 @st.composite
-def entry_corrupted(draw: Callable[[st.SearchStrategy[Any]], Any]) -> AnswerCase:
+def entry_corrupted(draw: st.DrawFn) -> AnswerCase:
     """An answer one of whose entries is no object."""
-    entries: List[Any] = draw(st.lists(elements=issue_entries(), max_size=MAX_ENTRIES))
-    index = draw(st.integers(min_value=0, max_value=len(entries)))
+    entries: List[Any] = draw(strategy=st.lists(elements=issue_entries(), max_size=MAX_ENTRIES))
+    index = draw(strategy=st.integers(min_value=0, max_value=len(entries)))
     texts = secret_texts()
-    entries.insert(index, draw(st.one_of(texts, st.integers(), st.none(), st.lists(elements=texts, max_size=2))))
+    wrong_entries = st.one_of(texts, st.integers(), st.none(), st.lists(elements=texts, max_size=2))
+    entries.insert(index, draw(strategy=wrong_entries))
     return refused_case(value=entries, index=index, field=None)
 
 
@@ -2590,10 +2591,10 @@ def top_corrupted() -> st.SearchStrategy[AnswerCase]:
     """An answer that is no JSON list: another JSON value, or no JSON at all."""
     texts = secret_texts()
     other_json = st.one_of(texts, st.integers(), st.none(), st.dictionaries(keys=texts, values=texts, max_size=3)).map(
-        lambda value: refused_case(value=value, index=None, field=None)
+        pack=lambda value: refused_case(value=value, index=None, field=None)
     )
-    not_json = st.one_of(texts, st.just(NOT_JSON), st.just("")).map(
-        lambda text: AnswerCase(
+    not_json = st.one_of(texts, st.just(value=NOT_JSON), st.just(value="")).map(
+        pack=lambda text: AnswerCase(
             stdout=text, expected=None, index=None, field=None, values=tuple(secret_values(value=text))
         )
     )
@@ -2602,7 +2603,8 @@ def top_corrupted() -> st.SearchStrategy[AnswerCase]:
 
 def answer_cases() -> st.SearchStrategy[AnswerCase]:
     """Valid answers and answers holding one defect."""
-    valid = st.lists(elements=issue_entries(), max_size=MAX_ENTRIES).map(lambda entries: valid_case(entries=entries))
+    entry_lists = st.lists(elements=issue_entries(), max_size=MAX_ENTRIES)
+    valid = entry_lists.map(pack=lambda entries: valid_case(entries=entries))
     return st.one_of(valid, field_corrupted(), entry_corrupted(), top_corrupted())
 
 
@@ -2938,6 +2940,78 @@ def test_package_contracts_refuse_a_miss(monkeypatch: pytest.MonkeyPatch, tmp_pa
     shipped = discovery.discover(package=module_label(module=runtimes), check=runtime_check)
     if shipped.modules or shipped.failures:
         problems.append(f"fleet_keeper.runtimes holds {list(shipped.modules)} and fails {list(shipped.failures)}")
+    assert not problems, LINE_FEED.join(problems)
+
+
+#: A client class of a throwaway forges module that leaves ``open_issues`` abstract, so it cannot be built.
+ABSTRACT_FORGE_CLIENT_SOURCE = """
+class AbstractForgeClient(ForgeClient):
+    FORGE = {key!r}
+
+"""
+#: D2's forges contract as the adapter, runtime, stage and command checks hold theirs (``adapter.text_member``,
+#: ``adapter.class_member``): a ``FORGE`` or ``WRAPPER`` that is an empty string, or a ``FORGE_CLIENT`` that is an
+#: abstract ``ForgeClient``, misses it.
+FORGE_TEXT_PROBE = ContractProbe(
+    package="keeper_forge_text_probe",
+    module=FORGE_MODULE,
+    check="check_forge_module",
+    header=FORGE_PROBE_HEADER + ABSTRACT_FORGE_CLIENT_SOURCE,
+    members={NAME_FORGE: "{key!r}", NAME_WRAPPER: "{wrapper!r}", NAME_FORGE_CLIENT: "ProbeForgeClient"},
+    wrong={NAME_FORGE: "''", NAME_WRAPPER: "''", NAME_FORGE_CLIENT: "AbstractForgeClient"},
+    keys=("{key}", "{wrapper}"),
+)
+
+
+def wrong_probe_modules(*, probe: ContractProbe) -> Dict[str, str]:
+    """The complete module of `probe`, and per member one holding its wrong value, by module name."""
+    modules = {COMPLETE_PROBE_MODULE: probe_module_source(probe=probe, module=COMPLETE_PROBE_MODULE)}
+    for member in probe.members:
+        wrong = WRONG_PROBE_MODULE.format(member=member.lower())
+        modules[wrong] = probe_module_source(probe=probe, module=wrong, wrong=member)
+    return modules
+
+
+def names_whole(*, text: str, name: str) -> bool:
+    """`text` holds `name` whole, not as a part of a longer identifier."""
+    return re.search(pattern=rf"(?<!\w){re.escape(name)}(?!\w)", string=text) is not None
+
+
+def failure_naming_problems(*, discovered: Any, probe: ContractProbe) -> List[str]:
+    """The reason of each wrong module of `probe` that discovery failed names that module and its wrong member."""
+    wrong_members = {
+        f"{probe.package}{MODULE_SEPARATOR}{WRONG_PROBE_MODULE.format(member=member.lower())}": member
+        for member in probe.wrong
+    }
+    problems: List[str] = []
+    for failure in discovered.failures:
+        module = str(failure.module)
+        member = wrong_members.get(module)
+        reason = str(failure.reason)
+        if member is not None and not (names_whole(text=reason, name=module) and names_whole(text=reason, name=member)):
+            problems.append(f"{probe.check} failed {module} with {reason!r}, which names not both it and {member}")
+    return problems
+
+
+def test_forge_contract_refuses_empty_names_and_an_abstract_client(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """P-5.3 (AC-5.3, design D2), over a throwaway forges package: ``check_forge_module`` holds the forges contract
+    as the other D2 checks hold theirs, so discovery skips and reports a module whose ``FORGE`` or ``WRAPPER`` is an
+    empty string, and one whose ``FORGE_CLIENT`` is a ``ForgeClient`` that leaves ``open_issues`` abstract and so
+    cannot be built; each failure's reason names the module and the member. The complete module is kept alone and
+    answers its keys."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    discovery = package.module(name=DISCOVERY_MODULE, names=DISCOVERY_NAMES)
+    forge = package.module(name=FORGE_MODULE, names=(FORGE_TEXT_PROBE.check,))
+    sources = wrong_probe_modules(probe=FORGE_TEXT_PROBE)
+    fx.throwaway_package(root=tmp_path / CONTRACTS_ROOT_DIRNAME, name=FORGE_TEXT_PROBE.package, modules=sources)
+    package.restore_on_undo(name=FORGE_TEXT_PROBE.package)
+    monkeypatch.syspath_prepend(path=str(tmp_path / CONTRACTS_ROOT_DIRNAME))
+    check = getattr(forge, FORGE_TEXT_PROBE.check)
+    problems = contract_problems(discovery=discovery, check=check, probe=FORGE_TEXT_PROBE, modules=sources)
+    discovered = discovery.discover(package=FORGE_TEXT_PROBE.package, check=check)
+    problems += failure_naming_problems(discovered=discovered, probe=FORGE_TEXT_PROBE)
     assert not problems, LINE_FEED.join(problems)
 
 
@@ -3356,8 +3430,8 @@ def name_tuples(*, canonical: bool) -> st.SearchStrategy[Tuple[str, ...]]:
     """Label names or logins, each once: sorted when `canonical`, else in the order drawn."""
     names = st.lists(elements=cache_texts(), unique=True, max_size=MAX_NAMES)
     if canonical:
-        return names.map(lambda drawn: tuple(sorted(drawn)))
-    return names.map(lambda drawn: tuple(drawn))
+        return names.map(pack=lambda drawn: tuple(sorted(drawn)))
+    return names.map(pack=lambda drawn: tuple(drawn))
 
 
 def issue_summaries(*, canonical: bool) -> st.SearchStrategy[List[IssueSummary]]:
@@ -3370,7 +3444,7 @@ def issue_summaries(*, canonical: bool) -> st.SearchStrategy[List[IssueSummary]]
     )
     issues = st.lists(elements=entry, unique_by=lambda drawn: drawn[0], max_size=MAX_ENTRIES)
     if canonical:
-        return issues.map(lambda drawn: sorted(drawn, key=lambda issue: issue[0]))
+        return issues.map(pack=lambda drawn: sorted(drawn, key=lambda issue: issue[0]))
     return issues
 
 
@@ -3378,18 +3452,18 @@ def run_summaries() -> st.SearchStrategy[List[RunSummary]]:
     """Fleet runs, each session once, sorted by session as ``fleet_runs`` answers them (design D10 step 2)."""
     run = st.tuples(cache_texts(), cache_texts(), cache_texts(), cache_texts())
     runs = st.lists(elements=run, unique_by=lambda drawn: drawn[0], max_size=MAX_ENTRIES)
-    return runs.map(lambda drawn: sorted(drawn, key=lambda summary: summary[0]))
+    return runs.map(pack=lambda drawn: sorted(drawn, key=lambda summary: summary[0]))
 
 
 def stamps() -> st.SearchStrategy[str]:
     """``read_at`` stamps, as ``hooklib.utc_stamp`` writes them."""
     moments = st.datetimes(min_value=EARLIEST_STAMP, max_value=LATEST_STAMP)
-    return moments.map(lambda moment: moment.strftime(STAMP_FORMAT))
+    return moments.map(pack=lambda moment: moment.strftime(STAMP_FORMAT))
 
 
 def forge_names() -> st.SearchStrategy[str]:
     """The forge a cache names: GitHub's, or any text."""
-    return st.one_of(st.just(GITHUB_FORGE), cache_texts())
+    return st.one_of(st.just(value=GITHUB_FORGE), cache_texts())
 
 
 def build_cache(
@@ -4963,6 +5037,10 @@ EXPECTED_OVERRUN_TICKS: Tuple[Tuple[float, str], ...] = (
     (180.0, OUTCOME_SKIPPED),
     (RESUMED_AT, OUTCOME_HEALTHY),
 )
+#: The ``mode`` of each tick's snapshot under the default ``enter_after_failing_ticks`` of three (AC-2.6, design D9):
+#: the abandoned tick and the skipped ones count as failing, so the third of them enters safe mode, and the one
+#: healthy tick at +240 s is not enough to leave it.
+EXPECTED_OVERRUN_MODES = [MODE_RUNNING, MODE_RUNNING, MODE_SAFE, MODE_SAFE, MODE_SAFE]
 
 
 class Overrun:
@@ -5010,8 +5088,10 @@ def test_an_overrun_tick_is_abandoned(monkeypatch: pytest.MonkeyPatch, tmp_path:
     one interval apart, are ``skipped``, the heartbeat's bytes unchanged meanwhile while the clock's stamp moved; the
     scripted release at +200 s finds ``Keeper.abandoned`` a live thread and joins it; the second stage has recorded no
     call for the abandoned tick; the tick at +240 s runs both stages, ``healthy``, and writes the heartbeat. Both stages
-    are ``observe``, so the safe mode the failing ticks reach holds neither. The gate is opened in a ``finally``;
-    ``WAIT_SLICE_SECONDS`` is above zero and at most one second."""
+    are ``observe``, so the safe mode the failing ticks reach holds neither, and under the default config (enter after
+    three failing ticks) the snapshots' modes are running, running, safe, safe, safe: the abandoned and the skipped
+    ticks count as failing (AC-2.6, AC-3.1). The gate is opened in a ``finally``; ``WAIT_SLICE_SECONDS`` is above zero
+    and at most one second."""
     package = fx.load_package(monkeypatch=monkeypatch)
     loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
     kit = keeper_kit(package=package, loop=loop)
@@ -5043,6 +5123,12 @@ def test_an_overrun_tick_is_abandoned(monkeypatch: pytest.MonkeyPatch, tmp_path:
     expected = [(clock.stamp_at(offset=offset), outcome) for offset, outcome in EXPECTED_OVERRUN_TICKS]
     if seen != expected:
         problems.append(f"the ticks (started_at, outcome) were {seen}, not {expected} (design D8)")
+    modes = [snapshot.get(FIELD_MODE) for snapshot in snapshots]
+    if modes != EXPECTED_OVERRUN_MODES:
+        problems.append(
+            f"the ticks' snapshots are in the modes {modes}, not {EXPECTED_OVERRUN_MODES}: an abandoned or skipped "
+            "tick counts as failing (AC-2.6, AC-3.1, design D9)"
+        )
     abandoned = [results for _, outcome, results in tick_summaries(snapshots=snapshots) if outcome == OUTCOME_ABANDONED]
     if [results.get(FOLLOWING_STAGE) for results in abandoned] != [(CLASS_OBSERVE, RESULT_NOT_STARTED)]:
         problems.append(f"the abandoned tick's stages are {abandoned}, the second not {RESULT_NOT_STARTED!r} alone")
@@ -5140,8 +5226,15 @@ def test_stop_handlers_register(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
 
 
 # --- P-3.2: safe mode runs only observe stages ----------------------------------------------------------------------
-SAFE_STOP_AT = 70
-SAFE_LEAVE_AFTER = 3
+SAFE_STOP_AT = 190
+SAFE_LEAVE_AFTER = 2
+#: The offsets of P-3.2's ticks: one failing tick, two healthy ones in safe mode, and one after safe mode was left.
+SAFE_TICK_OFFSETS = [0.0, float(TICK_INTERVAL), float(2 * TICK_INTERVAL), float(3 * TICK_INTERVAL)]
+#: The first tick after the keeper left safe mode, the one tick whose ``act`` and ``admit`` stages run.
+SAFE_LEFT_AT = SAFE_TICK_OFFSETS[-1]
+#: The ``mode`` of each tick's snapshot: safe from the failing tick on, running from the second healthy tick on, as
+#: ``leave_after_healthy_ticks`` is two (AC-3.3, AC-3.4, design D9).
+EXPECTED_SAFE_MODES = [MODE_SAFE, MODE_SAFE, MODE_RUNNING, MODE_RUNNING]
 FAILS_ONCE_STAGE = "fails-once"
 ACTOR_STAGE = "actor"
 HEARTBEAT_OCCUPANT = "occupant"
@@ -5164,19 +5257,20 @@ class FailOnce:
 
 def safe_mode_ticks(*, clock: Any) -> List[Tuple[str, str, Dict[str, Tuple[str, str]]]]:
     """The ticks of P-3.2's run: at +0 s the first stage's error fails the tick and holds the ``act`` and ``admit``
-    stages; at +60 s, in safe mode, both ``observe`` stages run, both others are held, and the tick is healthy."""
+    stages; at +60 and +120 s, in safe mode, both ``observe`` stages run, both others are held, and the ticks are
+    healthy; at +180 s, safe mode left, every stage runs and the tick is healthy."""
     held = {ACTOR_STAGE: (CLASS_ACT, RESULT_HELD), ADMITTER_STAGE: (CLASS_ADMIT, RESULT_HELD)}
+    ran = {ACTOR_STAGE: (CLASS_ACT, RESULT_RAN), ADMITTER_STAGE: (CLASS_ADMIT, RESULT_RAN)}
+    observed = {FAILS_ONCE_STAGE: (CLASS_OBSERVE, RESULT_RAN), OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN)}
+    first, *safe, left = SAFE_TICK_OFFSETS
     return [
         (
-            clock.stamp_at(offset=0),
+            clock.stamp_at(offset=first),
             OUTCOME_FAILING,
             {FAILS_ONCE_STAGE: (CLASS_OBSERVE, RESULT_ERROR), OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN), **held},
         ),
-        (
-            clock.stamp_at(offset=TICK_INTERVAL),
-            OUTCOME_HEALTHY,
-            {FAILS_ONCE_STAGE: (CLASS_OBSERVE, RESULT_RAN), OBSERVER_STAGE: (CLASS_OBSERVE, RESULT_RAN), **held},
-        ),
+        *[(clock.stamp_at(offset=offset), OUTCOME_HEALTHY, {**observed, **held}) for offset in safe],
+        (clock.stamp_at(offset=left), OUTCOME_HEALTHY, {**observed, **ran}),
     ]
 
 
@@ -5199,10 +5293,12 @@ def blocked_heartbeat_problems(*, kit: KeeperKit, root: Path) -> List[str]:
 
 
 def test_safe_mode_runs_only_observe(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """P-3.2 (AC-3.1, AC-3.2, design D9), with ``enter_after_failing_ticks`` 1: an ``observe`` stage raising at the tick
-    at +0 s fails it and puts the keeper in safe mode; at +60 s both ``observe`` stages run and the ``act`` and
-    ``admit`` stages are held, neither ever called; that tick writes the heartbeat (its ``beat_at`` the clock's stamp)
-    and a snapshot in ``mode`` ``safe``. A tick whose heartbeat write fails (``heartbeat.json`` a non-empty directory)
+    """P-3.2 (AC-3.1 to AC-3.4, design D9), with ``enter_after_failing_ticks`` 1: an ``observe`` stage raising at the
+    tick at +0 s fails it and puts the keeper in safe mode; at +60 and +120 s both ``observe`` stages run and the
+    ``act`` and ``admit`` stages are held, never called; each tick writes the heartbeat (its ``beat_at`` the clock's
+    stamp). With ``leave_after_healthy_ticks`` 2 the snapshot of the second healthy tick is ``running`` and the next
+    tick runs the ``act`` stage: the snapshots' modes are safe, safe, running, running, and the ``act`` and ``admit``
+    stages are called once, at +180 s. A tick whose heartbeat write fails (``heartbeat.json`` a non-empty directory)
     is ``failing``, its stage still called."""
     package = fx.load_package(monkeypatch=monkeypatch)
     loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
@@ -5232,12 +5328,21 @@ def test_safe_mode_runs_only_observe(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     expected = safe_mode_ticks(clock=clock)
     if seen != expected:
         problems.append(f"the ticks (started_at, outcome, stages) were {seen}, not {expected} (design D9)")
-    if len(snapshots) == len(expected) and snapshots[-1].get(FIELD_MODE) != MODE_SAFE:
-        problems.append(f"the safe tick's snapshot is in mode {snapshots[-1].get(FIELD_MODE)!r}, not {MODE_SAFE!r}")
-    if actor.TICKS or admitter.TICKS:
-        problems.append(f"the act and admit stages were called {len(actor.TICKS)} and {len(admitter.TICKS)} times")
-    expected_beats = [clock.stamp_at(offset=0), clock.stamp_at(offset=TICK_INTERVAL)]
-    if beats.offsets != [0.0, float(TICK_INTERVAL)] or beats.beats != expected_beats:
+    modes = [snapshot.get(FIELD_MODE) for snapshot in snapshots]
+    if modes != EXPECTED_SAFE_MODES:
+        problems.append(
+            f"the ticks' snapshots are in the modes {modes}, not {EXPECTED_SAFE_MODES}, with leave_after_healthy_ticks "
+            f"{SAFE_LEAVE_AFTER} (AC-3.3, AC-3.4)"
+        )
+    left_stamp = clock.stamp_at(offset=SAFE_LEFT_AT)
+    for label, called in (("act", actor), ("admit", admitter)):
+        called_at = [tick.started_at for tick in called.TICKS]
+        if called_at != [left_stamp]:
+            problems.append(
+                f"the {label} stage was called at {called_at}, not once at {left_stamp} (+{SAFE_LEFT_AT:g} s)"
+            )
+    expected_beats = [clock.stamp_at(offset=offset) for offset in SAFE_TICK_OFFSETS]
+    if beats.offsets != SAFE_TICK_OFFSETS or beats.beats != expected_beats:
         problems.append(f"the observe stage saw the beats {beats.beats} at {beats.offsets} s, not {expected_beats}")
     problems += blocked_heartbeat_problems(kit=kit, root=tmp_path / BLOCKED_ROOT_DIRNAME)
     assert not problems, LINE_FEED.join(problems)
@@ -6509,7 +6614,7 @@ def rule_hits(*, relative: str, tree: ast.Module, stdlib: Collection[str], layou
     sorted."""
     found = {
         (int(getattr(node, ATTRIBUTE_LINENO, 0)), hit)
-        for node in ast.walk(tree)
+        for node in ast.walk(node=tree)
         for hit in node_hits(relative=relative, node=node, stdlib=stdlib, layout=layout)
         if hit is not None
     }

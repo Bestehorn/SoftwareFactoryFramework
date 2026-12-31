@@ -194,7 +194,7 @@ def start(*, context: CommandContext, verb: KeeperVerb) -> int:
     plugins = discover_plugins()
     with ExitStack() as held:
         try:
-            held.enter_context(HostLock(path=context.host_paths.lock))
+            held.enter_context(cm=HostLock(path=context.host_paths.lock))
         except HostLockBusyError as error:
             logger.warning(LOG_BUSY, error.message)
             return EXIT_BUSY

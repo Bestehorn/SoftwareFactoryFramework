@@ -56,7 +56,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import IO, Any, Dict, List, Optional, Sequence
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(name=__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
 ATTRIBUTE_FILE = "__file__"

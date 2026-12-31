@@ -7,10 +7,11 @@ runs that wrapper in the project directory, bounded by ``timeout`` seconds, and 
 ``number``, its label names, its assignee logins and its ``updated_at`` as answered; no title, body or comment.
 
 The clients are the modules of ``fleet_keeper.forges``, discovered at start (design D2). ``check_forge_module`` is that
-package's module contract: ``FORGE``, a string; ``WRAPPER``, a string, the file name of the wrapper the client runs;
-``FORGE_CLIENT``, a subclass of ``ForgeClient``. A module missing any of them, or holding a wrong one, raises
-``ForgeModuleError`` and discovery skips it; an accepted module claims the keys ``FORGE`` and ``WRAPPER``, so a second
-module naming the same forge or the same wrapper is a ``duplicate``.
+package's module contract: ``FORGE``, a non-empty string; ``WRAPPER``, a non-empty string, the file name of the wrapper
+the client runs; ``FORGE_CLIENT``, a subclass of ``ForgeClient`` that can be built, leaving no method abstract. A
+module missing any of them, or holding a wrong one, raises a ``KeeperError`` naming the module and the member, through
+the member checks of ``adapter`` that every D2 check shares, and discovery skips it; an accepted module claims the keys
+``FORGE`` and ``WRAPPER``, so a second module naming the same forge or the same wrapper is a ``duplicate``.
 
 ``select_forge(discovered=..., project=...)`` takes the project's wrapper as the gates choose it,
 ``hooklib.project_wrapper(project_dir=project.framework_root)`` (``delivery.host``, else the first of
@@ -29,30 +30,17 @@ import abc
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, ClassVar, Optional, Tuple
+from typing import ClassVar, Optional, Tuple
 
 import hooklib
+from fleet_keeper.adapter import class_member, owner_name, required_member, text_member
 from fleet_keeper.discovery import Discovered
-from fleet_keeper.errors import KeeperError
 from fleet_keeper.registry import Project
 
 # --- The module contract of ``fleet_keeper.forges`` (design D2) -----------------------------------------------------
 MEMBER_FORGE = "FORGE"
 MEMBER_WRAPPER = "WRAPPER"
 MEMBER_FORGE_CLIENT = "FORGE_CLIENT"
-ATTRIBUTE_NAME = "__name__"
-#: What ``getattr`` answers for a member the module does not define.
-ABSENT = object()
-
-# --- Messages -------------------------------------------------------------------------------------------------------
-MEMBER_MISSING = "{module} defines no {member}"
-MEMBER_NOT_STRING = "{module}.{member} is {kind}, not a string"
-CLIENT_NOT_FORGE_CLIENT = f"{{module}}.{MEMBER_FORGE_CLIENT} is no subclass of ForgeClient"
-
-
-class ForgeModuleError(KeeperError):
-    """A module of ``fleet_keeper.forges`` misses the contract of design D2: the message names the module and the
-    member."""
 
 
 @dataclass(frozen=True)
@@ -81,38 +69,16 @@ class ForgeClient(abc.ABC):
         is not the list it reads."""
 
 
-def module_name(*, module: ModuleType) -> str:
-    """`module`'s dotted name."""
-    return str(getattr(module, ATTRIBUTE_NAME, module))
-
-
-def module_member(*, module: ModuleType, member: str) -> Any:
-    """`module`'s `member`; ``ForgeModuleError`` when it defines none."""
-    value = getattr(module, member, ABSENT)
-    if value is ABSENT:
-        raise ForgeModuleError(message=MEMBER_MISSING.format(module=module_name(module=module), member=member))
-    return value
-
-
-def string_member(*, module: ModuleType, member: str) -> str:
-    """`module`'s `member`, a string; ``ForgeModuleError`` when it is absent or no string."""
-    value = module_member(module=module, member=member)
-    if not isinstance(value, str):
-        kind = type(value).__name__
-        raise ForgeModuleError(
-            message=MEMBER_NOT_STRING.format(module=module_name(module=module), member=member, kind=kind)
-        )
-    return value
-
-
 def check_forge_module(*, module: ModuleType) -> Tuple[str, ...]:
-    """The keys `module` claims, its ``FORGE`` and its ``WRAPPER``, when it meets the forges contract of design D2;
-    otherwise ``ForgeModuleError`` naming the module and the member."""
-    forge = string_member(module=module, member=MEMBER_FORGE)
-    wrapper = string_member(module=module, member=MEMBER_WRAPPER)
-    client = module_member(module=module, member=MEMBER_FORGE_CLIENT)
-    if not isinstance(client, type) or not issubclass(client, ForgeClient):
-        raise ForgeModuleError(message=CLIENT_NOT_FORGE_CLIENT.format(module=module_name(module=module)))
+    """The keys `module` claims, its ``FORGE`` and its ``WRAPPER``, when it meets the forges contract of design D2:
+    each a non-empty string, and ``FORGE_CLIENT`` a ``ForgeClient`` that can be built; otherwise ``KeeperError``
+    naming the module and the member."""
+    owner = owner_name(module=module)
+    forge = text_member(owner=owner, member=MEMBER_FORGE, value=required_member(module=module, member=MEMBER_FORGE))
+    wrapper = text_member(
+        owner=owner, member=MEMBER_WRAPPER, value=required_member(module=module, member=MEMBER_WRAPPER)
+    )
+    class_member(module=module, member=MEMBER_FORGE_CLIENT, base=ForgeClient)
     return (forge, wrapper)
 
 

@@ -38,6 +38,7 @@ from typing import Any, ClassVar, Dict, List, Mapping, Optional, Tuple, Type
 from fleet_keeper import interpreter
 from fleet_keeper.errors import ForgeAnswerError, ForgeCallError
 from fleet_keeper.forge import ForgeClient, IssueRecord
+from fleet_keeper.registry import json_kind
 
 # --- The module contract (design D2) --------------------------------------------------------------------------------
 #: The forge's name, this module's ``FORGE`` and its client's.
@@ -63,16 +64,6 @@ LABEL_NAME = "name"
 ASSIGNEE_LOGIN = "login"
 #: Each list field of an entry, with the string member the client keeps of each of its objects.
 NAME_FIELDS: Mapping[str, str] = {FIELD_LABELS: LABEL_NAME, FIELD_ASSIGNEES: ASSIGNEE_LOGIN}
-#: The JSON name of each Python type ``json.loads`` answers, so a refusal names a kind and never a value.
-JSON_KINDS: Mapping[type, str] = {
-    dict: "object",
-    list: "array",
-    str: "string",
-    int: "number",
-    float: "number",
-    bool: "boolean",
-}
-JSON_NULL = "null"
 
 # --- Messages -------------------------------------------------------------------------------------------------------
 LIST_COMMAND = " ".join(ISSUE_LIST_ARGUMENTS)
@@ -90,13 +81,6 @@ FIELD_NOT_STRING = "its {field} is a JSON {kind}, not a string"
 FIELD_NOT_LIST = "its {field} is a JSON {kind}, not an array"
 ITEM_NOT_OBJECT = "item {item} of its {field} is a JSON {kind}, not an object"
 ITEM_NO_STRING = "item {item} of its {field} has no string {member}"
-
-
-def json_kind(*, value: Any) -> str:
-    """The JSON name of `value`'s type (``object``, ``array``, ``string``, ``number``, ``boolean``, ``null``)."""
-    if value is None:
-        return JSON_NULL
-    return JSON_KINDS.get(type(value), type(value).__name__)
 
 
 def stream_text(*, stream: object) -> str:
