@@ -23,6 +23,13 @@ workflow file and runs no workflow (UB-11).
 Issue #168 (design.md D15): ``report`` also waits for the installer's ``installer-e2e`` job (AC-11.4), whose job and
 verdict guard ``test/test_framework_install_ci_job.py`` reads through this module's workflow reader.
 
+Issue #215 (change.md AC-7): every ``create-pr`` and ``create-issue`` of the forge suite goes through the support
+module's helpers ``create_pull_request`` and ``create_issue``. Each ``test/forge/forge_*.py`` parsed with ``ast`` holds
+neither text as a string constant outside a docstring, and each site change.md § Files names (one test row per site)
+calls its helper as an attribute of the support module: ``_support().<helper>(...)``, or ``support.<helper>(...)``
+after the function's own ``support = _support()``. A bare ``<helper>(...)`` or a method of another object does not
+count.
+
 Run: ``python scripts/run_tests.py test/test_forge_suite_layout.py``.
 """
 
@@ -233,6 +240,14 @@ STAR_IMPORT = "*"
 SKIP_EXCEPTION = "SkipTest"
 HOOK_PREFIX = "pytest_"
 COLLECT_IGNORE_PREFIX = "collect_ignore"
+
+# Issue #215 (change.md AC-7): the product wrapper's two creation commands, which only ephemeral.py's helpers send; the
+# helper each site of change.md § Files calls instead, as an attribute of the support module `_support()` answers.
+CREATION_COMMANDS = frozenset({"create-pr", "create-issue"})
+SUPPORT_LOADER = "_support"
+HELPER_CREATE_PULL_REQUEST = "create_pull_request"
+HELPER_CREATE_ISSUE = "create_issue"
+SITE_ROW_FORMAT = "{module}.{function}->{helper}"
 
 # The YAML reader's syntax.
 KEY_LINE = re.compile(r"^(?P<key>[A-Za-z0-9_][\w.\-/]*|\"[^\"]*\"|'[^']*')[ \t]*:(?:[ \t]+(?P<value>.*))?$")
@@ -1161,6 +1176,128 @@ def own_repository_problems(*, module: ForgeModule) -> list[str]:
     return problems
 
 
+@dataclass(frozen=True)
+class CreationSite:
+    """One site of issue #215's change.md § Files (AC-7): the ``test/forge`` module, by file name, the module-level
+    function that creates a pull request or an issue, and the support module's helper it creates it with."""
+
+    module: str
+    function: str
+    helper: str
+
+    @property
+    def path(self) -> Path:
+        return FORGE_DIRECTORY / self.module
+
+    @property
+    def name(self) -> str:
+        """The module's path from the repository root."""
+        return self.path.relative_to(ROOT).as_posix()
+
+    @property
+    def row_id(self) -> str:
+        """The site as its test row is named: ``<module>.<function>-><helper>``."""
+        return SITE_ROW_FORMAT.format(module=Path(self.module).stem, function=self.function, helper=self.helper)
+
+
+# Every function change.md § Files names, and its helper (AC-7).
+CREATION_SITES = (
+    CreationSite(module="forge_issue_search.py", function="_pull_request", helper=HELPER_CREATE_PULL_REQUEST),
+    CreationSite(module="forge_issue_search.py", function="_create_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(module="forge_issue_search.py", function="_quote_bearing_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(module="forge_merge_steward.py", function="_create_change", helper=HELPER_CREATE_PULL_REQUEST),
+    CreationSite(module="forge_merge_steward.py", function="_create_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(
+        module="forge_subcommands.py", function="test_a_pull_request_round_trip", helper=HELPER_CREATE_PULL_REQUEST
+    ),
+    CreationSite(module="forge_subcommands.py", function="test_an_issue_round_trip", helper=HELPER_CREATE_ISSUE),
+    CreationSite(
+        module="forge_framework_update_ask.py", function="_create_update_pull", helper=HELPER_CREATE_PULL_REQUEST
+    ),
+    CreationSite(module="forge_claim_race.py", function="_fresh_issue", helper=HELPER_CREATE_ISSUE),
+    CreationSite(
+        module="forge_collaboration.py", function="test_issue_and_reaction_records", helper=HELPER_CREATE_ISSUE
+    ),
+    CreationSite(module="forge_framework_update.py", function="_create_issue", helper=HELPER_CREATE_ISSUE),
+)
+
+
+def forge_test_modules() -> list[ForgeModule]:
+    """Each ``test/forge/forge_*.py``, parsed; ``ephemeral.py``, which holds the helpers, is none of them."""
+    return [
+        ForgeModule(
+            name=path.relative_to(ROOT).as_posix(),
+            tree=ast.parse(source=read_document(path=path), filename=str(path)),
+            is_support=False,
+        )
+        for path in sorted(FORGE_DIRECTORY.glob(FORGE_MODULES))
+    ]
+
+
+def creation_literals(*, module: ForgeModule) -> list[str]:
+    """Each string constant of ``module`` but its docstrings, f-strings' literal parts included, that is exactly
+    ``create-pr`` or ``create-issue``, located."""
+    return [
+        f"{module.name}:{line}: holds the literal {text!r}"
+        for line, text in string_constants(tree=module.tree)
+        if text in CREATION_COMMANDS
+    ]
+
+
+def is_support_load(*, node: ast.AST) -> bool:
+    """``node`` is the call ``_support()``, which answers the support module ``ephemeral.py``."""
+    return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == SUPPORT_LOADER
+
+
+def support_names(*, nodes: Sequence[ast.AST]) -> set[str]:
+    """The names an assignment among ``nodes`` binds to ``_support()``: ``support`` for ``support = _support()``."""
+    names: set[str] = set()
+    for node in nodes:
+        if isinstance(node, ast.Assign) and is_support_load(node=node.value):
+            names.update(target.id for target in node.targets if isinstance(target, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and node.value is not None and is_support_load(node=node.value):
+            names.update([node.target.id] if isinstance(node.target, ast.Name) else [])
+    return names
+
+
+def is_support_object(*, node: ast.AST, names: set[str]) -> bool:
+    """``node`` is ``_support()`` itself, or a name the function bound to it."""
+    return is_support_load(node=node) or (isinstance(node, ast.Name) and node.id in names)
+
+
+def helper_calls(*, function: FunctionNode, helper: str) -> list[ast.Call]:
+    """The calls of ``helper`` in ``function``'s body as an attribute of the support module:
+    ``_support().<helper>(...)``, or ``support.<helper>(...)`` after the body's own ``support = _support()``. A bare
+    ``<helper>(...)`` or a method of any other object is none of them."""
+    nodes = body_nodes(function=function)
+    names = support_names(nodes=nodes)
+    return [
+        node
+        for node in nodes
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == helper
+        and is_support_object(node=node.func.value, names=names)
+    ]
+
+
+def site_problems(*, site: CreationSite) -> list[str]:
+    """What keeps ``site`` from creating through its helper: no module, not exactly one module-level definition of the
+    function, or a body that calls no ``helper`` of the support module."""
+    if not site.path.is_file():
+        return [f"{site.name} does not exist"]
+    tree = ast.parse(source=read_document(path=site.path), filename=str(site.path))
+    functions = [node for node in tree.body if isinstance(node, FUNCTION_NODES) and node.name == site.function]
+    if len(functions) != 1:
+        return [f"{site.name} defines `{site.function}` at module level {len(functions)} times, not once"]
+    if not helper_calls(function=functions[0], helper=site.helper):
+        return [
+            f"{site.name}:{functions[0].lineno}: `{site.function}` calls no `{SUPPORT_LOADER}().{site.helper}(...)`, "
+            f"directly or through a name bound to `{SUPPORT_LOADER}()`"
+        ]
+    return []
+
+
 def test_the_forge_job_runs_beside_verify() -> None:
     workflow = read_workflow()
     triggers = workflow.get(KEY_ON)
@@ -1365,3 +1502,19 @@ def test_nothing_keeps_a_forge_test_from_running() -> None:
         hooks = collection_hooks(tree=module.tree)
         problems += located(module=module, lines=hooks, problem="defines a pytest hook or names `collect_ignore`")
     assert not problems, "something keeps a forge test from running:\n" + "\n".join(problems)
+
+
+def test_no_forge_module_spells_a_creation_command() -> None:
+    """Issue #215 AC-7: no ``test/forge/forge_*.py`` holds ``create-pr`` or ``create-issue`` outside a docstring, so
+    none sends a creation past the support module's helpers."""
+    modules = forge_test_modules()
+    assert modules, f"{FORGE_SUITE} holds no {FORGE_MODULES}"
+    literals = [problem for module in modules for problem in creation_literals(module=module)]
+    assert not literals, "a forge module spells a creation command its helper should send:\n" + "\n".join(literals)
+
+
+@pytest.mark.parametrize(argnames="site", argvalues=CREATION_SITES, ids=[site.row_id for site in CREATION_SITES])
+def test_each_creation_site_calls_its_helper(site: CreationSite) -> None:
+    """Issue #215 AC-7: each site of change.md § Files calls its helper of the support module."""
+    problems = site_problems(site=site)
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)

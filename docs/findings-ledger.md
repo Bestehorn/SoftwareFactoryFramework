@@ -154,3 +154,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | fleet-stop gate | tools outside today's PreToolUse matcher are not refused under a stop | issue-106 requirements.md Residuals; comment on #110 | needs a leg-only registration no issue's criteria hold | open |
 | 2026-12-31 | gate_framework_paths | _target reads file_path before path, first wins; Kiro fs_write writes path, so file_path can mask it | issue-106 review/security/verify-iteration-01.md C2 | today's behaviour, outside #106 | open |
 | 2026-12-31 | fleet stop gate | Path equality folds U+212A to k, NTFS does not: a stray state-path write passes | issue-106 security verify-iteration-02 C1 | predates #106 (#104 D2) | open |
+| 2026-12-31 | forge fixtures | Other forge-suite POSTs (comment-issue, call creations, GraphQL mutations) still fail on a GitHub 5xx | issue-215 change.md Residuals | none observed failing; the filing bar needs an observed defect | open |

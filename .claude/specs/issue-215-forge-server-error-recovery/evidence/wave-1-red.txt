@@ -1,0 +1,349 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_forge_support.py test/test_forge_suite_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-215
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 89 items
+
+test\test_forge_support.py .................................FFFFFFFFFFFF [ 50%]
+FFFFFFFFFFFFFFFFFF.                                                      [ 71%]
+test\test_forge_suite_layout.py .............FFFFFFFFFFFF                [100%]
+
+================================== FAILURES ===================================
+_ test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered[create_pull_request] _
+test\test_forge_support.py:2565: in test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered[create_issue] _
+test\test_forge_support.py:2565: in test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_failed_or_ambiguous_read_back_raises[create_pull_request-a-failed-read-back] _
+test\test_forge_support.py:2595: in test_a_failed_or_ambiguous_read_back_raises
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_failed_or_ambiguous_read_back_raises[create_pull_request-a-read-back-listing-two] _
+test\test_forge_support.py:2595: in test_a_failed_or_ambiguous_read_back_raises
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_failed_or_ambiguous_read_back_raises[create_issue-a-failed-read-back] _
+test\test_forge_support.py:2595: in test_a_failed_or_ambiguous_read_back_raises
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_failed_or_ambiguous_read_back_raises[create_issue-a-read-back-listing-two] _
+test\test_forge_support.py:2595: in test_a_failed_or_ambiguous_read_back_raises
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-500] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-502] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-503] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-504] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-599] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-500] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-502] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-503] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-504] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-599] _
+test\test_forge_support.py:2630: in test_a_creation_answered_5xx_and_listed_nowhere_is_resent
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+_ test_a_pull_request_resend_answered_422_is_read_back_once_more[listed-by-the-second-read-back] _
+test\test_forge_support.py:2670: in test_a_pull_request_resend_answered_422_is_read_back_once_more
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_pull_request_resend_answered_422_is_read_back_once_more[listed-nowhere] _
+test\test_forge_support.py:2670: in test_a_pull_request_resend_answered_422_is_read_back_once_more
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+______________ test_a_deletion_answered_5xx_is_resent[HTTP-500] _______________
+test\test_forge_support.py:2716: in test_a_deletion_answered_5xx_is_resent
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+______________ test_a_deletion_answered_5xx_is_resent[HTTP-502] _______________
+test\test_forge_support.py:2716: in test_a_deletion_answered_5xx_is_resent
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+______________ test_a_deletion_answered_5xx_is_resent[HTTP-503] _______________
+test\test_forge_support.py:2716: in test_a_deletion_answered_5xx_is_resent
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+______________ test_a_deletion_answered_5xx_is_resent[HTTP-504] _______________
+test\test_forge_support.py:2716: in test_a_deletion_answered_5xx_is_resent
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+______________ test_a_deletion_answered_5xx_is_resent[HTTP-599] _______________
+test\test_forge_support.py:2716: in test_a_deletion_answered_5xx_is_resent
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+____________ test_a_deletion_answered_404_counts_as_deleted[a-404] ____________
+test\test_forge_support.py:2751: in test_a_deletion_answered_404_counts_as_deleted
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+______ test_a_deletion_answered_404_counts_as_deleted[a-5xx-then-a-404] _______
+test\test_forge_support.py:2751: in test_a_deletion_answered_404_counts_as_deleted
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+_ test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last[create_pull_request] _
+test\test_forge_support.py:2783: in test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_pull_request
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_pull_request']
+_ test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last[create_issue] _
+test\test_forge_support.py:2783: in test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER, create_issue
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER', 'create_issue']
+____ test_a_deletion_answered_5xx_at_every_attempt_raises_naming_the_last _____
+test\test_forge_support.py:2825: in test_a_deletion_answered_5xx_at_every_attempt_raises_naming_the_last
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no SERVER_ERROR_ATTEMPTS, SERVER_ERROR_PAUSE_SECONDS, SERVER_ERROR_ANSWER
+E   assert not ['SERVER_ERROR_ATTEMPTS', 'SERVER_ERROR_PAUSE_SECONDS', 'SERVER_ERROR_ANSWER']
+_ test_a_creation_answered_422_raises_on_its_first_answer[create_pull_request] _
+test\test_forge_support.py:2856: in test_a_creation_answered_422_raises_on_its_first_answer
+    _require(module=forge, names=("ForgeCommandError", case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no create_pull_request
+E   assert not ['create_pull_request']
+____ test_a_creation_answered_422_raises_on_its_first_answer[create_issue] ____
+test\test_forge_support.py:2856: in test_a_creation_answered_422_raises_on_its_first_answer
+    _require(module=forge, names=("ForgeCommandError", case.function))
+test\test_forge_support.py:541: in _require
+    assert not missing, f"the forge suite's support module defines no {', '.join(missing)}"
+E   AssertionError: the forge suite's support module defines no create_issue
+E   assert not ['create_issue']
+_______________ test_no_forge_module_spells_a_creation_command ________________
+test\test_forge_suite_layout.py:1513: in test_no_forge_module_spells_a_creation_command
+    assert not literals, "a forge module spells a creation command its helper should send:\n" + "\n".join(literals)
+E   AssertionError: a forge module spells a creation command its helper should send:
+E     test/forge/forge_claim_race.py:75: holds the literal 'create-issue'
+E     test/forge/forge_collaboration.py:38: holds the literal 'create-issue'
+E     test/forge/forge_framework_update.py:215: holds the literal 'create-issue'
+E     test/forge/forge_framework_update_ask.py:309: holds the literal 'create-pr'
+E     test/forge/forge_issue_search.py:159: holds the literal 'create-issue'
+E     test/forge/forge_issue_search.py:163: holds the literal 'create-pr'
+E     test/forge/forge_merge_steward.py:253: holds the literal 'create-issue'
+E     test/forge/forge_merge_steward.py:255: holds the literal 'create-pr'
+E     test/forge/forge_subcommands.py:55: holds the literal 'create-issue'
+E     test/forge/forge_subcommands.py:61: holds the literal 'create-pr'
+E   assert not ["test/forge/forge_claim_race.py:75: holds the literal 'create-issue'", "test/forge/forge_collaboration.py:38: holds t....py:159: holds the literal 'create-issue'", "test/forge/forge_issue_search.py:163: holds the literal 'create-pr'", ...]
+_ test_each_creation_site_calls_its_helper[forge_issue_search._pull_request->create_pull_request] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_issue_search._pull_request->create_pull_request does not go through its helper:
+E     test/forge/forge_issue_search.py:392: `_pull_request` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_issue_search.py:392: `_pull_request` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_issue_search._create_issue->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_issue_search._create_issue->create_issue does not go through its helper:
+E     test/forge/forge_issue_search.py:332: `_create_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_issue_search.py:332: `_create_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_issue_search._quote_bearing_issue->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_issue_search._quote_bearing_issue->create_issue does not go through its helper:
+E     test/forge/forge_issue_search.py:628: `_quote_bearing_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_issue_search.py:628: `_quote_bearing_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_merge_steward._create_change->create_pull_request] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_merge_steward._create_change->create_pull_request does not go through its helper:
+E     test/forge/forge_merge_steward.py:714: `_create_change` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_merge_steward.py:714: `_create_change` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_merge_steward._create_issue->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_merge_steward._create_issue->create_issue does not go through its helper:
+E     test/forge/forge_merge_steward.py:694: `_create_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_merge_steward.py:694: `_create_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_subcommands.test_a_pull_request_round_trip->create_pull_request] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_subcommands.test_a_pull_request_round_trip->create_pull_request does not go through its helper:
+E     test/forge/forge_subcommands.py:342: `test_a_pull_request_round_trip` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_subcommands.py:342: `test_a_pull_request_round_trip` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_subcommands.test_an_issue_round_trip->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_subcommands.test_an_issue_round_trip->create_issue does not go through its helper:
+E     test/forge/forge_subcommands.py:288: `test_an_issue_round_trip` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_subcommands.py:288: `test_an_issue_round_trip` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_framework_update_ask._create_update_pull->create_pull_request] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_framework_update_ask._create_update_pull->create_pull_request does not go through its helper:
+E     test/forge/forge_framework_update_ask.py:972: `_create_update_pull` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_framework_update_ask.py:972: `_create_update_pull` calls no `_support().create_pull_request(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_claim_race._fresh_issue->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_claim_race._fresh_issue->create_issue does not go through its helper:
+E     test/forge/forge_claim_race.py:237: `_fresh_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_claim_race.py:237: `_fresh_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_collaboration.test_issue_and_reaction_records->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_collaboration.test_issue_and_reaction_records->create_issue does not go through its helper:
+E     test/forge/forge_collaboration.py:93: `test_issue_and_reaction_records` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_collaboration.py:93: `test_issue_and_reaction_records` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+_ test_each_creation_site_calls_its_helper[forge_framework_update._create_issue->create_issue] _
+test\test_forge_suite_layout.py:1520: in test_each_creation_site_calls_its_helper
+    assert not problems, f"the creation site {site.row_id} does not go through its helper:\n" + "\n".join(problems)
+E   AssertionError: the creation site forge_framework_update._create_issue->create_issue does not go through its helper:
+E     test/forge/forge_framework_update.py:742: `_create_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`
+E   assert not ['test/forge/forge_framework_update.py:742: `_create_issue` calls no `_support().create_issue(...)`, directly or through a name bound to `_support()`']
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered[create_pull_request]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered[create_issue]
+FAILED test/test_forge_support.py::test_a_failed_or_ambiguous_read_back_raises[create_pull_request-a-failed-read-back]
+FAILED test/test_forge_support.py::test_a_failed_or_ambiguous_read_back_raises[create_pull_request-a-read-back-listing-two]
+FAILED test/test_forge_support.py::test_a_failed_or_ambiguous_read_back_raises[create_issue-a-failed-read-back]
+FAILED test/test_forge_support.py::test_a_failed_or_ambiguous_read_back_raises[create_issue-a-read-back-listing-two]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-500]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-502]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-503]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-504]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_pull_request-HTTP-599]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-500]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-502]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-503]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-504]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_and_listed_nowhere_is_resent[create_issue-HTTP-599]
+FAILED test/test_forge_support.py::test_a_pull_request_resend_answered_422_is_read_back_once_more[listed-by-the-second-read-back]
+FAILED test/test_forge_support.py::test_a_pull_request_resend_answered_422_is_read_back_once_more[listed-nowhere]
+FAILED test/test_forge_support.py::test_a_deletion_answered_5xx_is_resent[HTTP-500]
+FAILED test/test_forge_support.py::test_a_deletion_answered_5xx_is_resent[HTTP-502]
+FAILED test/test_forge_support.py::test_a_deletion_answered_5xx_is_resent[HTTP-503]
+FAILED test/test_forge_support.py::test_a_deletion_answered_5xx_is_resent[HTTP-504]
+FAILED test/test_forge_support.py::test_a_deletion_answered_5xx_is_resent[HTTP-599]
+FAILED test/test_forge_support.py::test_a_deletion_answered_404_counts_as_deleted[a-404]
+FAILED test/test_forge_support.py::test_a_deletion_answered_404_counts_as_deleted[a-5xx-then-a-404]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last[create_pull_request]
+FAILED test/test_forge_support.py::test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last[create_issue]
+FAILED test/test_forge_support.py::test_a_deletion_answered_5xx_at_every_attempt_raises_naming_the_last
+FAILED test/test_forge_support.py::test_a_creation_answered_422_raises_on_its_first_answer[create_pull_request]
+FAILED test/test_forge_support.py::test_a_creation_answered_422_raises_on_its_first_answer[create_issue]
+FAILED test/test_forge_suite_layout.py::test_no_forge_module_spells_a_creation_command
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_issue_search._pull_request->create_pull_request]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_issue_search._create_issue->create_issue]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_issue_search._quote_bearing_issue->create_issue]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_merge_steward._create_change->create_pull_request]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_merge_steward._create_issue->create_issue]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_subcommands.test_a_pull_request_round_trip->create_pull_request]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_subcommands.test_an_issue_round_trip->create_issue]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_framework_update_ask._create_update_pull->create_pull_request]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_claim_race._fresh_issue->create_issue]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_collaboration.test_issue_and_reaction_records->create_issue]
+FAILED test/test_forge_suite_layout.py::test_each_creation_site_calls_its_helper[forge_framework_update._create_issue->create_issue]
+================== 42 failed, 47 passed in 62.48s (0:01:02) ===================
+exit=1

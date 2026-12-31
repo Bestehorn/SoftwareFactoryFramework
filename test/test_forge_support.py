@@ -19,6 +19,12 @@ refuse a removal and note a pause without waiting. For issue #101 (D9 "Concurren
 kill and answer in one timeline and starts no process; so does ``_invoke_together`` given one working directory per
 process (issue #93 AC-10.1, DL-019). No test opens a connection or needs a test credential file (UB-1).
 
+For issue #215, ``create_pull_request``, ``create_issue`` and the teardown's ``delete_ephemeral`` meet a scripted GitHub
+5xx through ``RecordingWrapperRunner`` (``_ServerErrorScript``), each refusal's standard error the ``ERROR:`` line the
+product wrapper's ``_run_command`` writes from ``transport._failed``'s message, and ``_NotedPauses`` in place of the
+``time`` of ``ephemeral.py``: the read-back before anything else, the one it lists answered, the resend, the bound and
+its error, a 404 counted as deleted, and a 4xx raised on its first answer.
+
 ``ephemeral.py`` is loaded by path from inside each test body through ``_ephemeral``, never at import and never in a
 fixture, and nothing at this module's level names one of its symbols: this file collects whatever ``ephemeral.py``
 holds, and a test whose symbol does not exist yet fails in its own body (``_require``). The test doubles are built from
@@ -50,7 +56,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from urllib.parse import urlencode
 
 import pytest
 from hypothesis import given, settings
@@ -2180,3 +2187,719 @@ def test_each_process_started_together_runs_in_its_own_directory(tmp_path: Path)
 
     _assert_ran_in(answers=own, directories=directories)
     _assert_ran_in(answers=shared, directories=[directories[0]] * SHARED_DIRECTORY_PROCESSES)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# A GitHub 5xx to a creation or to the teardown's deletion (issue #215)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: Issue #215: the bound, the pause and the answer pattern of a 5xx, which every row of the recovery needs.
+SERVER_ERROR_SYMBOLS = (
+    "ForgeCommandError",
+    "SERVER_ERROR_ATTEMPTS",
+    "SERVER_ERROR_PAUSE_SECONDS",
+    "SERVER_ERROR_ANSWER",
+)
+TEARDOWN_RESEND_SYMBOLS = (*TEARDOWN_SYMBOLS, *SERVER_ERROR_SYMBOLS)
+PULL_REQUEST_HELPER = "create_pull_request"
+ISSUE_HELPER = "create_issue"
+
+#: The product wrapper's answer to a request GitHub refused: ``_run_command`` logs ``transport._failed``'s message
+#: under ``LOG_FORMAT`` (``%(levelname)s: %(message)s``), the URL rendered by ``render_url`` (``json.dumps``), then,
+#: for an error body, a ``Details:`` record of it indented as ``JSON_INDENT``; ``print_json`` prints a record the same.
+API_ROOT = "https://api.github.com"
+FAILED_REQUEST = "GitHub API {method} {url} failed: HTTP {status}"
+ERROR_PREFIX = "ERROR: "
+DETAILS_PREFIX = "Details: "
+JSON_INDENT = 2
+METHOD_GET = "GET"
+METHOD_POST = "POST"
+METHOD_DELETE = "DELETE"
+#: Issue #215 AC-3, AC-4: the 5xx statuses a creation or a deletion is answered with. 500 is what GitHub answered in CI
+#: runs 52869929623 and 52873764461; 502, 503 and 504 are the transport's ``TRANSIENT_STATUSES``, resent only for a
+#: GET, HEAD or PUT, so a POST or DELETE answered one reaches the fixture as it came; 599 is the class's last status, so
+#: an answer pattern that lists statuses rather than matching ``HTTP 5xx`` fails.
+SERVER_ERROR_STATUSES = (500, 502, 503, 504, 599)
+#: The 5xx of the single-value rows; AC-6's earlier attempts answer another, so its last ``ERROR:`` line is the one
+#: that differs.
+SERVER_ERROR_STATUS = 500
+EARLIER_SERVER_ERROR_STATUS = 503
+VALIDATION_STATUS = 422
+#: A call that sends more invocations than this fails the test, so one that never stops resending ends.
+SENT_CAP = 64
+
+# The repository the helpers' records belong to, the records' fields and the read-backs' queries (``list_prs.py``,
+# ``_issue_list.py``).
+FORGE_REPOSITORY = f"{TEST_ORGANIZATION}/{EPHEMERAL_PREFIX}forge-support"
+PULLS_PATH = f"/repos/{FORGE_REPOSITORY}/pulls"
+ISSUES_PATH = f"/repos/{FORGE_REPOSITORY}/issues"
+HTML_ROOT = "https://github.com"
+QUERY_HEAD = "head"
+QUERY_STATE = "state"
+QUERY_PER_PAGE = "per_page"
+PER_PAGE = 100
+QUERY_SEPARATOR = "?"
+HEAD_SEPARATOR = ":"
+FIELD_NUMBER = "number"
+FIELD_TITLE = "title"
+FIELD_BODY = "body"
+FIELD_STATE = "state"
+FIELD_HTML_URL = "html_url"
+FIELD_HEAD = "head"
+FIELD_BASE = "base"
+FIELD_REF = "ref"
+FIELD_SHA = "sha"
+FIELD_LABELS = "labels"
+FIELD_MESSAGE = "message"
+FIELD_ERRORS = "errors"
+FIELD_RESOURCE = "resource"
+FIELD_CODE = "code"
+FIELD_FIELD = "field"
+FIELD_STATUS = "status"
+STATE_OPEN = "open"
+STATE_ALL = "all"
+CREATED_NUMBER = 8
+OTHER_NUMBER = 7
+SECOND_NUMBER = 9
+
+# The commands the helpers send and the options of what a test gives them.
+CREATE_PR_COMMAND = "create-pr"
+LIST_PRS_COMMAND = "list-prs"
+CREATE_ISSUE_COMMAND = "create-issue"
+ISSUE_GROUP = "issue"
+ISSUE_LIST_VERB = "list"
+HEAD_OPTION = "--head"
+BASE_OPTION = "--base"
+TITLE_OPTION = "--title"
+BODY_OPTION = "--body"
+LABELS_OPTION = "--labels"
+STATE_OPTION = "--state"
+
+PULL_HEAD = "forge-support-head"
+PULL_BASE = DEFAULT_BRANCH
+PULL_TITLE = "The forge support test's pull request"
+PULL_BODY = "Opened by the forge support test of issue #215."
+PULL_HEAD_SHA = "4ead" * 10
+#: ``create_pull_request``'s creation, in the order of today's ``create-pr`` sites, and its read-back.
+CREATE_PR_ARGUMENTS = (
+    CREATE_PR_COMMAND,
+    HEAD_OPTION,
+    PULL_HEAD,
+    BASE_OPTION,
+    PULL_BASE,
+    TITLE_OPTION,
+    PULL_TITLE,
+    BODY_OPTION,
+    PULL_BODY,
+)
+LIST_PRS_ARGUMENTS = (LIST_PRS_COMMAND, HEAD_OPTION, PULL_HEAD)
+
+ISSUE_TITLE = "The forge support test's issue"
+OTHER_ISSUE_TITLE = "Another issue of the repository"
+ISSUE_BODY = "Opened by the forge support test of issue #215."
+ISSUE_LABEL = "forge-support"
+ISSUE_CREATED_AT = "2026-12-31T01:00:00Z"
+#: The options a ``create_issue`` caller gives; the helper sends ``create-issue`` and them, and reads back by its title.
+ISSUE_OPTIONS = (TITLE_OPTION, ISSUE_TITLE, BODY_OPTION, ISSUE_BODY, LABELS_OPTION, ISSUE_LABEL)
+CREATE_ISSUE_ARGUMENTS = (CREATE_ISSUE_COMMAND, *ISSUE_OPTIONS)
+ISSUE_LIST_ARGUMENTS = (ISSUE_GROUP, ISSUE_LIST_VERB, STATE_OPTION, STATE_ALL)
+
+# AC-2: how the read-back that follows a 5xx fails to name one record.
+READ_BACK_FAILED = "a-failed-read-back"
+READ_BACK_OF_TWO = "a-read-back-listing-two"
+
+
+@dataclass(frozen=True)
+class _Sent:
+    """One invocation a call sent, and how many pauses the module's ``time`` had noted before it."""
+
+    arguments: Tuple[str, ...]
+    pauses_before: int
+
+
+def _sent(*, arguments: Sequence[str], pauses_before: int) -> _Sent:
+    """The ``_Sent`` of ``arguments`` after ``pauses_before`` pauses."""
+    return _Sent(arguments=tuple(arguments), pauses_before=pauses_before)
+
+
+def _printed(*, value: Any) -> _Answer:
+    """A successful invocation printing ``value`` as the wrapper's ``print_json`` does: indented JSON and a line end."""
+    return _Answer(returncode=0, stdout=json.dumps(obj=value, indent=JSON_INDENT) + LINE_END)
+
+
+def _failed_request(*, method: str, path: str, status: int) -> str:
+    """``transport._failed``'s message for a ``method`` request of the API's ``path`` answered ``status``."""
+    return FAILED_REQUEST.format(method=method, url=json.dumps(obj=API_ROOT + path), status=status)
+
+
+def _refused(*, method: str, path: str, status: int, details: Optional[Mapping[str, Any]] = None) -> _Answer:
+    """The product wrapper's answer to a ``method`` request of ``path`` GitHub answered ``status``: exit 1, its
+    ``ERROR:`` line, and, for an error body ``details``, the ``ERROR: Details:`` record ``_run_command`` adds."""
+    stderr = ERROR_PREFIX + _failed_request(method=method, path=path, status=status) + LINE_END
+    if details is not None:
+        stderr += ERROR_PREFIX + DETAILS_PREFIX + json.dumps(obj=details, indent=JSON_INDENT) + LINE_END
+    return _Answer(returncode=WRAPPER_API_FAILURE, stderr=stderr)
+
+
+def _validation_error(*, resource: str, message: str) -> Dict[str, Any]:
+    """GitHub's ``validation-error`` body of a refused creation of ``resource``."""
+    return {
+        FIELD_MESSAGE: "Validation Failed",
+        FIELD_ERRORS: [{FIELD_RESOURCE: resource, FIELD_CODE: "custom", FIELD_MESSAGE: message}],
+        FIELD_STATUS: str(VALIDATION_STATUS),
+    }
+
+
+def _pull_record(*, number: int) -> Dict[str, Any]:
+    """Pull request ``number`` of ``PULL_HEAD`` into ``PULL_BASE`` as ``create-pr`` prints it and ``list-prs`` lists it
+    (``pull-request`` and ``pull-request-simple`` both hold these fields)."""
+    return {
+        FIELD_NUMBER: number,
+        FIELD_TITLE: PULL_TITLE,
+        FIELD_BODY: PULL_BODY,
+        FIELD_STATE: STATE_OPEN,
+        FIELD_HTML_URL: f"{HTML_ROOT}/{FORGE_REPOSITORY}/pull/{number}",
+        FIELD_HEAD: {FIELD_REF: PULL_HEAD, FIELD_SHA: PULL_HEAD_SHA},
+        FIELD_BASE: {FIELD_REF: PULL_BASE},
+    }
+
+
+def _issue_record(*, number: int, title: str) -> Dict[str, Any]:
+    """Issue ``number`` titled ``title`` as ``create-issue`` prints it and ``issue list`` lists it (``issue``)."""
+    return {
+        FIELD_NUMBER: number,
+        FIELD_TITLE: title,
+        FIELD_BODY: ISSUE_BODY,
+        FIELD_STATE: STATE_OPEN,
+        FIELD_LABELS: [{FIELD_NAME: ISSUE_LABEL}],
+        FIELD_HTML_URL: f"{HTML_ROOT}/{FORGE_REPOSITORY}/issues/{number}",
+        FIELD_CREATED_AT: ISSUE_CREATED_AT,
+    }
+
+
+def _send_pull_request(*, forge: ModuleType, wrapper: Any) -> Any:
+    """``create_pull_request`` of ``PULL_HEAD`` into ``PULL_BASE``, titled ``PULL_TITLE``, with ``PULL_BODY``."""
+    return forge.create_pull_request(wrapper=wrapper, head=PULL_HEAD, base=PULL_BASE, title=PULL_TITLE, body=PULL_BODY)
+
+
+def _send_issue(*, forge: ModuleType, wrapper: Any) -> Any:
+    """``create_issue`` of ``ISSUE_OPTIONS``, read back by ``ISSUE_TITLE``."""
+    return forge.create_issue(wrapper=wrapper, arguments=list(ISSUE_OPTIONS), title=ISSUE_TITLE)
+
+
+@dataclass(frozen=True)
+class _HelperCase:
+    """One creation helper of ``ephemeral.py`` as the issue #215 rows drive it: its name and how a test calls it
+    (``send``), the creation and the read-back it sends and the API paths they request, the record a successful
+    creation prints and the helper answers, the read-back listing none, exactly one and two of it (each beside a record
+    of another title where the helper keeps its caller's title), and GitHub's body of a refused creation."""
+
+    function: str
+    send: Callable[..., Any]
+    creation: Tuple[str, ...]
+    read_back: Tuple[str, ...]
+    creation_path: str
+    read_back_path: str
+    created: Mapping[str, Any]
+    listing_none: Tuple[Mapping[str, Any], ...]
+    listing_one: Tuple[Mapping[str, Any], ...]
+    listing_two: Tuple[Mapping[str, Any], ...]
+    refusal_details: Mapping[str, Any]
+
+
+PULL_REQUEST_CASE = _HelperCase(
+    function=PULL_REQUEST_HELPER,
+    send=_send_pull_request,
+    creation=CREATE_PR_ARGUMENTS,
+    read_back=LIST_PRS_ARGUMENTS,
+    creation_path=PULLS_PATH,
+    read_back_path=PULLS_PATH
+    + QUERY_SEPARATOR
+    + urlencode(
+        query={
+            QUERY_HEAD: TEST_ORGANIZATION + HEAD_SEPARATOR + PULL_HEAD,
+            QUERY_STATE: STATE_OPEN,
+            QUERY_PER_PAGE: PER_PAGE,
+        },
+        doseq=True,
+    ),
+    created=_pull_record(number=CREATED_NUMBER),
+    listing_none=(),
+    listing_one=(_pull_record(number=CREATED_NUMBER),),
+    listing_two=(_pull_record(number=CREATED_NUMBER), _pull_record(number=SECOND_NUMBER)),
+    refusal_details=_validation_error(
+        resource="PullRequest",
+        message=f"A pull request already exists for {TEST_ORGANIZATION}{HEAD_SEPARATOR}{PULL_HEAD}.",
+    ),
+)
+ISSUE_CASE = _HelperCase(
+    function=ISSUE_HELPER,
+    send=_send_issue,
+    creation=CREATE_ISSUE_ARGUMENTS,
+    read_back=ISSUE_LIST_ARGUMENTS,
+    creation_path=ISSUES_PATH,
+    read_back_path=ISSUES_PATH
+    + QUERY_SEPARATOR
+    + urlencode(query={QUERY_STATE: STATE_ALL, QUERY_PER_PAGE: PER_PAGE}, doseq=True),
+    created=_issue_record(number=CREATED_NUMBER, title=ISSUE_TITLE),
+    listing_none=(_issue_record(number=OTHER_NUMBER, title=OTHER_ISSUE_TITLE),),
+    listing_one=(
+        _issue_record(number=OTHER_NUMBER, title=OTHER_ISSUE_TITLE),
+        _issue_record(number=CREATED_NUMBER, title=ISSUE_TITLE),
+    ),
+    listing_two=(
+        _issue_record(number=OTHER_NUMBER, title=OTHER_ISSUE_TITLE),
+        _issue_record(number=CREATED_NUMBER, title=ISSUE_TITLE),
+        _issue_record(number=SECOND_NUMBER, title=ISSUE_TITLE),
+    ),
+    refusal_details=_validation_error(resource="Label", message=f"The label {ISSUE_LABEL} is invalid."),
+)
+HELPER_CASES = (
+    pytest.param(PULL_REQUEST_CASE, id=PULL_REQUEST_HELPER),
+    pytest.param(ISSUE_CASE, id=ISSUE_HELPER),
+)
+SERVER_ERROR_CASES = tuple(pytest.param(status, id=f"HTTP-{status}") for status in SERVER_ERROR_STATUSES)
+
+
+class _ServerErrorScript:
+    """The forge a helper or the teardown meets under a GitHub 5xx. Each invocation is answered by its command (its
+    first argument): the n-th invocation of a command gets the n-th of ``answers[<command>]``, the last one repeating
+    once they are spent, so a call that sends more than the row expects is seen in ``timeline``, where each invocation
+    is noted with the pauses ``pauses`` had noted before it. A command without answers, or more than ``SENT_CAP``
+    invocations, fails the test."""
+
+    def __init__(self, *, answers: Mapping[str, Sequence[_Answer]], pauses: _NotedPauses) -> None:
+        self.answers = {command: list(scripted) for command, scripted in answers.items()}
+        self.pauses = pauses
+        self.timeline: List[_Sent] = []
+
+    def answer(self, *, arguments: List[str]) -> _Answer:
+        """The script of the call's ``RecordingWrapperRunner``."""
+        self.timeline.append(_sent(arguments=arguments, pauses_before=len(self.pauses.pauses)))
+        assert len(self.timeline) <= SENT_CAP, f"the call sent more than {SENT_CAP} invocations: {self.timeline}"
+        command = arguments[0] if arguments else ""
+        scripted = self.answers.get(command)
+        assert scripted, f"the call sent an invocation the test scripted no answer for: {arguments}"
+        sent = sum(1 for entry in self.timeline if entry.arguments[:1] == (command,))
+        return scripted[min(sent, len(scripted)) - 1]
+
+
+@dataclass(frozen=True)
+class _ServerErrorForge:
+    """A ``RecordingWrapperRunner`` answered by a ``_ServerErrorScript``, and the ``_NotedPauses`` that stands in for
+    the ``time`` of ``ephemeral.py``."""
+
+    wrapper: Any
+    script: _ServerErrorScript
+    pauses: _NotedPauses
+
+
+def _server_error_forge(
+    *, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, answers: Mapping[str, Sequence[_Answer]]
+) -> _ServerErrorForge:
+    """``answers`` scripted (``_ServerErrorScript``) behind a ``RecordingWrapperRunner`` of ``forge``, with
+    ``_NotedPauses`` put in place of its ``time`` through ``monkeypatch``."""
+    pauses = _NotedPauses()
+    monkeypatch.setattr(target=forge, name=TIME_ATTRIBUTE, value=pauses)
+    script = _ServerErrorScript(answers=answers, pauses=pauses)
+    return _ServerErrorForge(wrapper=_recording_runner(forge=forge, script=script.answer), script=script, pauses=pauses)
+
+
+def _helper_answers(
+    *, case: _HelperCase, creations: Sequence[_Answer], read_backs: Sequence[_Answer]
+) -> Dict[str, List[_Answer]]:
+    """The script of ``case``'s helper: its creations answered with ``creations``, its read-backs with
+    ``read_backs``."""
+    return {case.creation[0]: list(creations), case.read_back[0]: list(read_backs)}
+
+
+def _assert_paused(*, forge: ModuleType, forged: _ServerErrorForge, count: int) -> None:
+    """The call paused exactly ``count`` times, each ``SERVER_ERROR_PAUSE_SECONDS``, through the module's ``time``."""
+    expected = [forge.SERVER_ERROR_PAUSE_SECONDS] * count
+    assert forged.pauses.pauses == expected, f"the call paused {forged.pauses.pauses}, not {expected}"
+
+
+def _assert_sent(*, forged: _ServerErrorForge, expected: Sequence[_Sent]) -> None:
+    """The call sent exactly ``expected``, in order, each after the pauses it names."""
+    assert forged.script.timeline == list(expected), f"the call sent {forged.script.timeline}, not {list(expected)}"
+
+
+def _this_runs_deletion(*, run_id: str) -> Tuple[str, List[str]]:
+    """This run's repository name and its ``call repos/delete``."""
+    name = EPHEMERAL_PREFIX + run_id
+    return name, _deletion(owner=TEST_ORGANIZATION, name=name)
+
+
+def _tear_down(*, forge: ModuleType, wrapper: Any, run_id: str) -> Optional[BaseException]:
+    """``delete_ephemeral`` of this run's created record through ``wrapper``: the ``ForgeSuiteError`` it raised, else
+    ``None``, so that a row expecting no raise fails on its own assertion."""
+    created = forge.CreatedRepository(
+        owner=TEST_ORGANIZATION, name=EPHEMERAL_PREFIX + run_id, default_branch=DEFAULT_BRANCH
+    )
+    try:
+        forge.delete_ephemeral(wrapper=wrapper, created=created, run_id=run_id)
+    except forge.ForgeSuiteError as raised:
+        return raised
+    return None
+
+
+def _repository_path(*, name: str) -> str:
+    """The API path of the test organization's repository ``name``, which ``call repos/delete`` requests."""
+    return f"/repos/{TEST_ORGANIZATION}/{name}"
+
+
+def _names_the_count(*, message: str, count: int) -> bool:
+    """Whether ``message`` holds ``count`` as a number of its own."""
+    return re.search(pattern=rf"\b{count}\b", string=message) is not None
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=HELPER_CASES)
+def test_a_creation_answered_5xx_is_read_back_and_the_one_listed_answered(
+    monkeypatch: pytest.MonkeyPatch, case: _HelperCase
+) -> None:
+    """Issue #215 AC-1, AC-2: a helper's creation answered HTTP 500 is followed, after one pause of
+    ``SERVER_ERROR_PAUSE_SECONDS``, by its read-back before anything else (``list-prs --head <head>``, ``issue list
+    --state all``); a read-back listing exactly one, for ``create_issue`` beside an issue of another title, is answered,
+    and no further creation is sent."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[_refused(method=METHOD_POST, path=case.creation_path, status=SERVER_ERROR_STATUS)],
+            read_backs=[_printed(value=list(case.listing_one))],
+        ),
+    )
+
+    answer = case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(
+        forged=forged,
+        expected=[_sent(arguments=case.creation, pauses_before=0), _sent(arguments=case.read_back, pauses_before=1)],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+    assert answer == case.created, f"{case.function} answered {answer!r}, not the one listed {case.created!r}"
+
+
+@pytest.mark.parametrize(argnames="outcome", argvalues=(READ_BACK_FAILED, READ_BACK_OF_TWO))
+@pytest.mark.parametrize(argnames="case", argvalues=HELPER_CASES)
+def test_a_failed_or_ambiguous_read_back_raises(
+    monkeypatch: pytest.MonkeyPatch, case: _HelperCase, outcome: str
+) -> None:
+    """Issue #215 AC-2: after a creation answered HTTP 500, a read-back that fails (its GET answered HTTP 500 too), or
+    that lists two (for ``create_issue``, two of its title), raises ``ForgeCommandError``, and nothing is sent after
+    it."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+    read_back = (
+        _refused(method=METHOD_GET, path=case.read_back_path, status=SERVER_ERROR_STATUS)
+        if outcome == READ_BACK_FAILED
+        else _printed(value=list(case.listing_two))
+    )
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[_refused(method=METHOD_POST, path=case.creation_path, status=SERVER_ERROR_STATUS)],
+            read_backs=[read_back],
+        ),
+    )
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError):
+        case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(
+        forged=forged,
+        expected=[_sent(arguments=case.creation, pauses_before=0), _sent(arguments=case.read_back, pauses_before=1)],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+
+
+@pytest.mark.parametrize(argnames="status", argvalues=SERVER_ERROR_CASES)
+@pytest.mark.parametrize(argnames="case", argvalues=HELPER_CASES)
+def test_a_creation_answered_5xx_and_listed_nowhere_is_resent(
+    monkeypatch: pytest.MonkeyPatch, case: _HelperCase, status: int
+) -> None:
+    """Issue #215 AC-3: a creation answered ``status``, a 5xx, whose read-back lists none (for ``create_issue``, only an
+    issue of another title), is resent as it was first sent, with the one pause before the read-back, and the helper
+    answers what the successful resend printed."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[
+                _refused(method=METHOD_POST, path=case.creation_path, status=status),
+                _printed(value=case.created),
+            ],
+            read_backs=[_printed(value=list(case.listing_none))],
+        ),
+    )
+
+    answer = case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(
+        forged=forged,
+        expected=[
+            _sent(arguments=case.creation, pauses_before=0),
+            _sent(arguments=case.read_back, pauses_before=1),
+            _sent(arguments=case.creation, pauses_before=1),
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+    assert answer == case.created, f"{case.function} answered {answer!r}, not the resend's {case.created!r}"
+
+
+@pytest.mark.parametrize(
+    argnames="listed_again",
+    argvalues=(pytest.param(True, id="listed-by-the-second-read-back"), pytest.param(False, id="listed-nowhere")),
+)
+def test_a_pull_request_resend_answered_422_is_read_back_once_more(
+    monkeypatch: pytest.MonkeyPatch, listed_again: bool
+) -> None:
+    """Issue #215 AC-3: a ``create-pr`` answered HTTP 500, read back as none, whose resend GitHub refuses with 422 (a
+    pull request of the head already exists), gets one more read-back after a second pause; listing exactly one, it is
+    answered; listing none, ``ForgeCommandError`` is raised; either way no third creation is sent."""
+    forge = _ephemeral()
+    case = PULL_REQUEST_CASE
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[
+                _refused(method=METHOD_POST, path=case.creation_path, status=SERVER_ERROR_STATUS),
+                _refused(
+                    method=METHOD_POST,
+                    path=case.creation_path,
+                    status=VALIDATION_STATUS,
+                    details=case.refusal_details,
+                ),
+            ],
+            read_backs=[
+                _printed(value=list(case.listing_none)),
+                _printed(value=list(case.listing_one if listed_again else case.listing_none)),
+            ],
+        ),
+    )
+
+    if listed_again:
+        answer = case.send(forge=forge, wrapper=forged.wrapper)
+        assert answer == case.created, f"{case.function} answered {answer!r}, not the one listed {case.created!r}"
+    else:
+        with pytest.raises(expected_exception=forge.ForgeCommandError):
+            case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(
+        forged=forged,
+        expected=[
+            _sent(arguments=case.creation, pauses_before=0),
+            _sent(arguments=case.read_back, pauses_before=1),
+            _sent(arguments=case.creation, pauses_before=1),
+            _sent(arguments=case.read_back, pauses_before=2),
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=2)
+
+
+@pytest.mark.parametrize(argnames="status", argvalues=SERVER_ERROR_CASES)
+def test_a_deletion_answered_5xx_is_resent(monkeypatch: pytest.MonkeyPatch, status: int) -> None:
+    """Issue #215 AC-4: the teardown's ``call repos/delete`` answered ``status``, a 5xx, is resent unchanged after one
+    pause of ``SERVER_ERROR_PAUSE_SECONDS``; the resend succeeds and nothing is raised."""
+    forge = _ephemeral()
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+    run_id = _run_id()
+    name, deletion = _this_runs_deletion(run_id=run_id)
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers={
+            CALL_SUBCOMMAND: [
+                _refused(method=METHOD_DELETE, path=_repository_path(name=name), status=status),
+                SUCCESS,
+            ]
+        },
+    )
+
+    raised = _tear_down(forge=forge, wrapper=forged.wrapper, run_id=run_id)
+
+    assert raised is None, f"the teardown whose deletion was answered HTTP {status} once raised {raised!r}"
+    _assert_sent(
+        forged=forged,
+        expected=[_sent(arguments=deletion, pauses_before=0), _sent(arguments=deletion, pauses_before=1)],
+    )
+    _assert_paused(forge=forge, forged=forged, count=1)
+
+
+@pytest.mark.parametrize(
+    argnames="statuses",
+    argvalues=(
+        pytest.param((NOT_FOUND_STATUS,), id="a-404"),
+        pytest.param((SERVER_ERROR_STATUS, NOT_FOUND_STATUS), id="a-5xx-then-a-404"),
+    ),
+)
+def test_a_deletion_answered_404_counts_as_deleted(monkeypatch: pytest.MonkeyPatch, statuses: Tuple[int, ...]) -> None:
+    """Issue #215 AC-5: a teardown deletion answered exit 1 with ``HTTP 404``, first or after a 5xx, counts the
+    repository deleted: nothing is raised and no deletion is sent after the 404."""
+    forge = _ephemeral()
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+    run_id = _run_id()
+    name, deletion = _this_runs_deletion(run_id=run_id)
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers={
+            CALL_SUBCOMMAND: [
+                _refused(method=METHOD_DELETE, path=_repository_path(name=name), status=status) for status in statuses
+            ]
+        },
+    )
+
+    raised = _tear_down(forge=forge, wrapper=forged.wrapper, run_id=run_id)
+
+    assert raised is None, f"the teardown whose deletion was answered {statuses} raised {raised!r}"
+    _assert_sent(
+        forged=forged,
+        expected=[_sent(arguments=deletion, pauses_before=sent) for sent in range(len(statuses))],
+    )
+    _assert_paused(forge=forge, forged=forged, count=len(statuses) - 1)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=HELPER_CASES)
+def test_a_creation_answered_5xx_at_every_attempt_raises_naming_the_last(
+    monkeypatch: pytest.MonkeyPatch, case: _HelperCase
+) -> None:
+    """Issue #215 AC-6: a helper whose every creation is answered a 5xx and every read-back lists none sends
+    ``SERVER_ERROR_ATTEMPTS`` creations, each followed by a pause and a read-back, then no further creation, and raises
+    ``ForgeCommandError`` naming the last ``ERROR:`` line (``POST``, the URL, the status) and that count. The earlier
+    creations are answered HTTP 503 and the last HTTP 500, so the last line is the one that differs."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*SERVER_ERROR_SYMBOLS, case.function))
+    attempts = forge.SERVER_ERROR_ATTEMPTS
+    assert isinstance(attempts, int) and attempts > 1, f"SERVER_ERROR_ATTEMPTS is {attempts!r}: a 5xx is never resent"
+    earlier = _refused(method=METHOD_POST, path=case.creation_path, status=EARLIER_SERVER_ERROR_STATUS)
+    last = _refused(method=METHOD_POST, path=case.creation_path, status=SERVER_ERROR_STATUS)
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[*([earlier] * (attempts - 1)), last],
+            read_backs=[_printed(value=list(case.listing_none))],
+        ),
+    )
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as raised:
+        case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(
+        forged=forged,
+        expected=[
+            sent
+            for attempt in range(attempts)
+            for sent in (
+                _sent(arguments=case.creation, pauses_before=attempt),
+                _sent(arguments=case.read_back, pauses_before=attempt + 1),
+            )
+        ],
+    )
+    _assert_paused(forge=forge, forged=forged, count=attempts)
+    message = str(raised.value)
+    last_line = _failed_request(method=METHOD_POST, path=case.creation_path, status=SERVER_ERROR_STATUS)
+    assert last_line in message, f"the error does not name the last ERROR: line {last_line!r}: {message}"
+    assert _names_the_count(message=message, count=attempts), f"the error does not name the {attempts} 5xx: {message}"
+
+
+def test_a_deletion_answered_5xx_at_every_attempt_raises_naming_the_last(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #215 AC-6: a teardown whose every deletion is answered a 5xx sends ``SERVER_ERROR_ATTEMPTS`` deletions, a
+    pause before each resend, then no further deletion, and raises ``ForgeCommandError`` naming the last ``ERROR:``
+    line (``DELETE``, the URL, the status) and that count. The earlier deletions are answered HTTP 503 and the last
+    HTTP 500, so the last line is the one that differs."""
+    forge = _ephemeral()
+    _require(module=forge, names=TEARDOWN_RESEND_SYMBOLS)
+    attempts = forge.SERVER_ERROR_ATTEMPTS
+    assert isinstance(attempts, int) and attempts > 1, f"SERVER_ERROR_ATTEMPTS is {attempts!r}: a 5xx is never resent"
+    run_id = _run_id()
+    name, deletion = _this_runs_deletion(run_id=run_id)
+    path = _repository_path(name=name)
+    earlier = _refused(method=METHOD_DELETE, path=path, status=EARLIER_SERVER_ERROR_STATUS)
+    last = _refused(method=METHOD_DELETE, path=path, status=SERVER_ERROR_STATUS)
+    forged = _server_error_forge(
+        forge=forge, monkeypatch=monkeypatch, answers={CALL_SUBCOMMAND: [*([earlier] * (attempts - 1)), last]}
+    )
+
+    raised = _tear_down(forge=forge, wrapper=forged.wrapper, run_id=run_id)
+
+    assert isinstance(raised, forge.ForgeCommandError), (
+        f"the teardown whose every deletion was answered a 5xx raised {raised!r}, not ForgeCommandError"
+    )
+    _assert_sent(forged=forged, expected=[_sent(arguments=deletion, pauses_before=sent) for sent in range(attempts)])
+    _assert_paused(forge=forge, forged=forged, count=attempts - 1)
+    message = str(raised)
+    last_line = _failed_request(method=METHOD_DELETE, path=path, status=SERVER_ERROR_STATUS)
+    assert last_line in message, f"the error does not name the last ERROR: line {last_line!r}: {message}"
+    assert _names_the_count(message=message, count=attempts), f"the error does not name the {attempts} 5xx: {message}"
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=HELPER_CASES)
+def test_a_creation_answered_422_raises_on_its_first_answer(monkeypatch: pytest.MonkeyPatch, case: _HelperCase) -> None:
+    """Issue #215 UB-3: a helper's first creation answered 422, a 4xx that is no rate limit, raises
+    ``ForgeCommandError`` after that one invocation, with no read-back (scripted to list the record, so one would be
+    answered) and no pause."""
+    forge = _ephemeral()
+    _require(module=forge, names=("ForgeCommandError", case.function))
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers=_helper_answers(
+            case=case,
+            creations=[
+                _refused(
+                    method=METHOD_POST,
+                    path=case.creation_path,
+                    status=VALIDATION_STATUS,
+                    details=case.refusal_details,
+                )
+            ],
+            read_backs=[_printed(value=list(case.listing_one))],
+        ),
+    )
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError):
+        case.send(forge=forge, wrapper=forged.wrapper)
+
+    _assert_sent(forged=forged, expected=[_sent(arguments=case.creation, pauses_before=0)])
+    assert forged.pauses.pauses == [], f"the helper refused with 422 paused {forged.pauses.pauses}"
+
+
+def test_a_deletion_answered_403_raises_after_one_invocation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #215 UB-3: a teardown deletion answered 403, a 4xx other than 404, raises ``ForgeCommandError`` after that
+    one invocation, with no pause and no resend (a resend is scripted to succeed)."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*TEARDOWN_SYMBOLS, "ForgeCommandError"))
+    run_id = _run_id()
+    name, deletion = _this_runs_deletion(run_id=run_id)
+    forged = _server_error_forge(
+        forge=forge,
+        monkeypatch=monkeypatch,
+        answers={
+            CALL_SUBCOMMAND: [
+                _refused(method=METHOD_DELETE, path=_repository_path(name=name), status=FORBIDDEN_STATUS),
+                SUCCESS,
+            ]
+        },
+    )
+
+    raised = _tear_down(forge=forge, wrapper=forged.wrapper, run_id=run_id)
+
+    assert isinstance(raised, forge.ForgeCommandError), (
+        f"the teardown whose deletion was answered 403 raised {raised!r}, not ForgeCommandError"
+    )
+    _assert_sent(forged=forged, expected=[_sent(arguments=deletion, pauses_before=0)])
+    assert forged.pauses.pauses == [], f"the teardown refused with 403 paused {forged.pauses.pauses}"

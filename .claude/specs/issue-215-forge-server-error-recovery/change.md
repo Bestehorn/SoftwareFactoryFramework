@@ -102,11 +102,11 @@ rows run for both helpers; the AC-3 and AC-4 rows run over every 5xx status, the
 
 Wave 1 (red: T-1, T-2; then green: T-3, T-4; one commit). Red: every T-1 and T-2 row but UB-3's deletion row.
 
-- [ ] T-1 TEST: the AC-1 to AC-6 and UB-3 rows. Files: `test/test_forge_support.py`. Validates: AC-1 to AC-6, UB-3.
-- [ ] T-2 TEST: the AC-7 row. Files: `test/test_forge_suite_layout.py`. Validates: AC-7.
-- [ ] T-3 IMPL: the two helpers and the teardown's resend. Files: `test/forge/ephemeral.py`. Validates: AC-1 to AC-6,
+- [x] T-1 TEST: the AC-1 to AC-6 and UB-3 rows. Files: `test/test_forge_support.py`. Validates: AC-1 to AC-6, UB-3.
+- [x] T-2 TEST: the AC-7 row. Files: `test/test_forge_suite_layout.py`. Validates: AC-7.
+- [x] T-3 IMPL: the two helpers and the teardown's resend. Files: `test/forge/ephemeral.py`. Validates: AC-1 to AC-6,
   UB-3, UB-4.
-- [ ] T-4 IMPL: the call sites. Files: `test/forge/forge_{issue_search, merge_steward, subcommands,
+- [x] T-4 IMPL: the call sites. Files: `test/forge/forge_{issue_search, merge_steward, subcommands,
   framework_update_ask, claim_race, collaboration, framework_update}.py`. Validates: AC-7.
 
 ## Residuals
