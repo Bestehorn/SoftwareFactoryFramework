@@ -34,7 +34,7 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `scripts/suite_semaphore.py` | Always (the host-wide cap on concurrent suites: `max(1, cores // 4)` slots per user, OS file locks the kernel releases on exit; `run_tests.py` takes a slot, a synth or `npm test` runs under `python scripts/suite_semaphore.py run -- <cmd>`; `selftest` proves it on the host) |
 | `scripts/run_checks.py` | Always (runs every check, reports every failure; CI calls this) |
 | `scripts/ci_outage_mode.py` | Always (declares/clears the CI-outage marker the pre-push hook reads) |
-| `scripts/setup_hooks.py` | Always (ENABLES the tracked hooks per clone: points the local `core.hooksPath` at `.githooks`; `framework_install.py install` and `apply`, the setup prompts' Part 2.3, `prompts/update.txt` step 3 and the session-start gate run it) |
+| `scripts/setup_hooks.py` | Always (ENABLES the git hooks per clone: in a committed install it points the local `core.hooksPath` at the tracked `.githooks`; in a no-commit install `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` copies the hook program into `<git common dir>/framework-hooks/` with its mirror copies, records the value it replaced in the chain record `framework-hooks-chain.json`, and points the local `core.hooksPath` at that absolute directory; `framework_install.py install` and `apply` (committed only), the setup prompts' Part 2.3, `prompts/update.txt` step 3 and the session-start gate run it) |
 | `scripts/framework_settings.py` | Always (the settings accessor; the hooks, the wrappers and the steward read through it) |
 | `scripts/install_mode.py` | Always (the install-mode record's reader, the no-commit path's local writes and the companion commands `companion bind`, `companion show` and `companion commit`, the setup prompt's Rules 6, 8 and 9) |
 | `scripts/github_wrapper.py` | GitHub-hosted projects (includes the REQUIRED blocking `wait-run`, and `enqueue-pr` / `dequeue-pr` / `queue-status` delegating to the merge steward) |
@@ -47,10 +47,11 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `test/test_merge_steward.py` | With the steward (drives it against a real bare git origin and a fake host) |
 | `test/test_wrapper_delivery.py` | With the steward (pins the wrapper's delivery verbs: the token on stdin, the exit code passed through, an archive host refusing) |
 
-Git hooks pattern: the hooks themselves are TRACKED files under the
-project's `.githooks/` directory (copied from `templates/githooks/`), so
-they are committed and shared with every clone. `templates/githooks/`
-holds the Python hook program: `pre-commit` and `pre-push` are the same
+Git hooks pattern: in a committed install the hooks themselves are TRACKED
+files under the project's `.githooks/` directory (copied from
+`templates/githooks/`), so they are committed and shared with every
+clone. `templates/githooks/` holds the Python hook program: `pre-commit`
+and `pre-push` are the same
 file, which takes its stage from its own name and runs the framework
 root's venv tools. The setup step, `scripts/setup_hooks.py` (from
 `src/payload/scripts/`), points `core.hooksPath` at `.githooks` once per
@@ -63,6 +64,24 @@ whose value does not resolve to `.githooks`. The setup prompt also
 MIGRATES any pre-existing customized `.git/hooks/*` into the tracked
 `.githooks/`.
 
+In a no-commit install nothing of this is committed or written in the work
+tree. From the target's top, `python scripts/setup_hooks.py --hook-source
+<staging>/templates/githooks` copies both files into
+`<git common dir>/framework-hooks/`, which every worktree of the clone
+shares, plus a mirror copy of `pre-commit` under each other hook name (such
+as `commit-msg`) that the target's own hook directory holds. It records the
+`core.hooksPath` value it replaced, with its scope, in the chain record
+`<git common dir>/framework-hooks-chain.json`, then points the local
+`core.hooksPath` at the absolute framework hook directory. Each framework
+hook first chains to the target's own hook of its name, in the recorded
+value's directory, else `.git/hooks`, with git's arguments and input, and
+fails with that hook's status. A commit runs nothing else. A push then runs
+the full checks, `scripts/run_checks.py --group lint --group types --group
+security` and then `scripts/run_tests.py`, as a local run: stage 1, until
+the companion CI of #175 runs them. The session-start gate replaces and
+chains a value that no longer names the framework hook directory (a husky
+`prepare` rewrite, say) and adds the mirror copies it lacks.
+
 ## Where checks run (the contract these templates implement)
 
 | Boundary | What runs | Cost |
@@ -70,12 +89,15 @@ MIGRATES any pre-existing customized `.git/hooks/*` into the tracked
 | `pre-commit` hook | ruff lint, ruff-format, bandit (staged), secret scan | < 2 s |
 | `pre-push` hook | mypy | seconds |
 | `pre-push` hook, **CI-outage marker declared** | mypy + full suite, bounded workers | the exception |
+| `pre-commit` hook (and every mirrored commit hook), **no-commit install** | only the target's own hook of that name; no framework check | the target's hook |
+| `pre-push` hook, **no-commit install** | the target's own `pre-push`, then the full checks EVERY time: `run_checks.py --group lint --group types --group security`, then `run_tests.py`, bounded workers (a local run: stage 1, until the companion CI of #175) | the full checks, on every push |
 | CI | every check + the full suite, **no fail-fast**, all failures reported together | authoritative |
 | local, on demand | `scripts/run_tests.py` on the affected tests; `run_checks.py` for everything | your call |
 
-Both git hooks run whole pre-commit *stages* rather than named hook ids, so
-`.pre-commit-config.yaml`'s `stages:` fields decide what runs when and adding a
-check needs no hook edit. The test suite is never a precondition for a commit;
+In a committed install both git hooks run whole pre-commit *stages* rather than
+named hook ids, so `.pre-commit-config.yaml`'s `stages:` fields decide what runs
+when and adding a check needs no hook edit; a no-commit install has no such file,
+and its push reads no CI-outage marker. The test suite is never a precondition for a commit;
 `scripts/run_checks.py` is the same command CI runs, which is what keeps a local
 pipeline run from drifting away from the real one during an outage.
 

@@ -1,8 +1,9 @@
-"""The texts of the install-mode question and the no-commit install (issues #177 and #180).
+"""The texts of the install-mode question and the no-commit install (issues #177, #179 and #180).
 
 AC-1.1, AC-1.2, AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1, AC-5.2 and UB-1 of #177, with the text oracles of its design's
-Correctness Properties and the rows of its D9, and AC-7.2 of #180, with the rows of Rule 8 its design D8 writes; every
-section is of ``prompts/setup-claude.txt`` unless named:
+Correctness Properties and the rows of its D9; AC-7.2 of #180, with the rows of Rule 8 its design D8 writes; and AC-7.1
+to AC-7.4 and UB-6 of #179, with the rows of Rule 8 and the Part 12.1 clause its design C7 writes, the messages naming
+these as ``#179 AC-7.n``. Every section is of ``prompts/setup-claude.txt`` unless named:
 
 - ``test_rule_6_asks_the_install_mode_question`` (AC-1.1, AC-1.2): Rule 6 holds exactly one question block, a fenced
   block whose first line asks a question; it is at most five lines, and its option lines are exactly
@@ -31,20 +32,29 @@ section is of ``prompts/setup-claude.txt`` unless named:
 - ``test_rule_8_defines_the_branches_and_the_entries`` (AC-2.3): one sentence of Rule 8 defines **untracked only**
   with ``does not track``, ``install_mode.py exclude`` and ``before``, and one names ``build/`` and ``/lib/`` with
   ``left out`` (design D4's entry rule).
-- ``test_every_row_of_rule_8_takes_one_branch`` (AC-2.3, AC-7.2): Rule 8's table, parsed row by row, has two cells a
-  row; each branch cell starts with exactly one of "untracked only", "shipped command:" and "skipped: #" and names no
-  other, and a skipped row names at least one issue and only issues of #172, #176, #178, #179 and #183, so no row
-  names #180 as a skipped step.
-- ``test_rule_8_has_a_row_for_each_diverging_step`` (AC-2.3, AC-3.1, AC-4.1, AC-7.2): for each diverging step design
-  #177 D7 lists, as #180 D8 changes them, exactly one row's step cell names the step's phrases, and its branch cell
-  starts with the step's branch and names the step's issues; the Part 8.1 row names ``CLAUDE.local.md``,
-  ``instructions --from`` and ``merging an existing``, the Part 11 marker row ``install_mode.py marker``, the hooks
-  row the shipped command of #181; the Part 4 row takes "untracked only" and names ``python -m pip install``,
-  ``"bandit[toml]"`` with its quotes and #180, the row of Part 11 checklist items 4, 5 takes "untracked only" and
-  names #180, ``bandit finding`` and ``addopts``, and the skipped Part 11 checklist row names #179 and #172. Issue
-  #209 deletes Part 2.2 item 5 (its design C5): the step cell of the hook files' row names ``items 1, 2, 4`` and
-  neither ``items 1, 2, 4, 5`` nor ``scripts/setup-hooks.sh``, and the Part 2.3 ``core.hooksPath`` row still holds
-  (UB-10).
+- ``test_every_row_of_rule_8_takes_one_branch`` (AC-2.3, AC-7.2, #179 AC-7.4): Rule 8's table, parsed row by row, has
+  two cells a row; each branch cell starts with exactly one of "untracked only", "shipped command:" and "skipped: #"
+  and names no other, and a skipped row names at least one issue and only issues of #172, #176, #178 and #183, so no
+  row names #180 or #179 as a skipped step.
+- ``test_rule_8_has_a_row_for_each_diverging_step`` (AC-2.3, AC-3.1, AC-4.1, AC-7.2, #179 AC-7.1 to AC-7.3, #179
+  UB-6): for each diverging step design #177 D7 lists, as #180 D8 and #179 C7 change them, exactly one row's step cell
+  names the step's phrases, and its branch cell starts with the step's branch and names the step's issues; the Part
+  8.1 row names ``CLAUDE.local.md``, ``instructions --from`` and ``merging an existing``, the Part 11 marker row
+  ``install_mode.py marker``, the hooks row the shipped command of #181; the Part 4 row takes "untracked only" and
+  names ``python -m pip install``, ``"bandit[toml]"`` with its quotes and #180, and the row of Part 11 checklist items
+  4, 5 takes "untracked only" and names #180, ``bandit finding`` and ``addopts``. The rows #179 C7 writes take
+  "shipped command": the hook files' row and the Part 2.3 ``core.hooksPath`` row name ``python scripts/setup_hooks.py
+  --hook-source <staging>/templates/githooks`` (#179 AC-7.1), the Part 2.3 row also ``absolute``,
+  ``framework-hooks``, ``.git/hooks``, ``Cowardly refusing``, ``husky`` and ``session start`` (#179 AC-7.2); the row
+  of Part 11 checklist items 3 and 5a's pre-push sentence names ``core.hooksPath``, ``framework-hooks``, ``own
+  pre-commit hook``, ``run_checks.py`` and ``local run``, its step cell neither ``5b`` nor ``14``, and the row of
+  items 5b, 14 is skipped naming #172, its step cell neither ``items 3`` nor ``5a`` (#179 AC-7.3). Every other step
+  holds as before (#179 UB-6). Issue #209 deletes Part 2.2 item 5 (its design C5): the step cell of the hook files'
+  row names ``items 1, 2, 4`` and neither ``items 1, 2, 4, 5`` nor ``scripts/setup-hooks.sh``, and the Part 2.3
+  ``core.hooksPath`` row still holds (UB-10).
+- ``test_no_cell_of_rule_8_names_issue_179`` (#179 AC-7.4): no cell of Rule 8's table names #179.
+- ``test_no_text_says_the_gate_skips_a_no_commit_install`` (#179 AC-7.4): no sentence of the prompt, prose, fenced
+  block or table line, names both ``gate_git_hooks.py`` and "no-commit install is skipped".
 - ``test_part_11_item_16_checks_the_status`` (AC-2.4): the one item ``16.`` of Part 11's Verification checklist names
   ``git status --porcelain --untracked-files=all``, "prints nothing", ``install_mode.py exclude``, ``.gitignore``,
   ``re-included``, ``deletes`` and "Files preserved / merged".
@@ -107,6 +117,11 @@ AC_5_1 = "AC-5.1"
 AC_5_2 = "AC-5.2"
 AC_7_2 = "AC-7.2"
 UB_1 = "UB-1"
+# Issue #179's own Requirement 7 (its design C7): its ids repeat those of #180, so each names its issue.
+AC_7_1_OF_179 = "#179 AC-7.1"
+AC_7_2_OF_179 = "#179 AC-7.2"
+AC_7_3_OF_179 = "#179 AC-7.3"
+AC_7_4_OF_179 = "#179 AC-7.4"
 
 # The headings and opening words each section starts at.
 RULE_6 = "### Rule 6:"
@@ -224,7 +239,8 @@ SKIPPED = "skipped: #"
 BRANCHES = (UNTRACKED_ONLY, SHIPPED_COMMAND, SKIPPED)
 UNTRACKED_ONLY_SENTENCE = (UNTRACKED_ONLY, "does not track", EXCLUDE_COMMAND, "before")
 LEFT_OUT_SENTENCE = ("build/", "/lib/", "left out")
-SKIP_ISSUES = frozenset({172, 176, 178, 179, 183})
+# #179 AC-7.4: issue #179 provides the hook steps, so no skipped row names it.
+SKIP_ISSUES = frozenset({172, 176, 178, 183})
 ISSUE_172 = "#172"
 ISSUE_179 = "#179"
 ISSUE_180 = "#180"
@@ -245,6 +261,28 @@ PIP_INSTALL = "python -m pip install"
 BANDIT_PACKAGE = '"bandit[toml]"'
 BANDIT_FINDING = "bandit finding"
 ADDOPTS = "addopts"
+# #179 AC-7.1 to AC-7.3: the no-commit hook steps' command and what their rows state (design #179 C7).
+HOOK_SOURCE = "--hook-source"
+SETUP_HOOKS_COMMAND = f"python scripts/setup_hooks.py {HOOK_SOURCE} <staging>/templates/githooks"
+FRAMEWORK_HOOKS = "framework-hooks"
+CORE_HOOKS_PATH = "core.hooksPath"
+HOOKS_PATH_ROW_PHRASES = (
+    SETUP_HOOKS_COMMAND,
+    "absolute",
+    FRAMEWORK_HOOKS,
+    ".git/hooks",
+    "Cowardly refusing",
+    "husky",
+    "session start",
+)
+NO_COMMIT_CHECKS_ROW_PHRASES = (CORE_HOOKS_PATH, FRAMEWORK_HOOKS, "own pre-commit hook", "run_checks.py", "local run")
+ITEM_3 = "items 3"
+ITEM_5A = "5a"
+ITEM_5B = "5b"
+ITEM_14 = "14"
+# #179 AC-7.4: Part 12.1's bullet for the session-start gate no longer says that it skips a no-commit install.
+GATE_GIT_HOOKS = "gate_git_hooks.py"
+NO_COMMIT_INSTALL_SKIPPED = "no-commit install is skipped"
 
 # AC-2.4: Part 11's checklist item 16 and the report's Situation (D8).
 ITEM_16_PHRASES = (
@@ -751,13 +789,18 @@ DIVERGING_STEPS = (
     DivergingStep(
         label="Part 2.2 items 1, 2, 4 the hook files",
         step=("Part 2.2", HOOK_FILES_ITEMS, ".pre-commit-config.yaml", ".githooks/", ".secrets.baseline"),
-        branch=SKIPPED,
-        names=(ISSUE_179,),
+        branch=SHIPPED_COMMAND,
+        names=(SETUP_HOOKS_COMMAND,),
+        criterion=AC_7_1_OF_179,
         absent=(DELETED_HOOK_FILES_ITEMS, DELETED_SETUP_SCRIPT),
     ),
     DivergingStep(label="Part 2.2 item 3 the check scripts", step=("Part 2.2", "item 3"), branch=UNTRACKED_ONLY),
     DivergingStep(
-        label="Part 2.3 core.hooksPath", step=("Part 2.3", "core.hooksPath"), branch=SKIPPED, names=(ISSUE_179,)
+        label="Part 2.3 core.hooksPath",
+        step=("Part 2.3", CORE_HOOKS_PATH),
+        branch=SHIPPED_COMMAND,
+        names=HOOKS_PATH_ROW_PHRASES,
+        criterion=CRITERIA_SEPARATOR.join((AC_7_1_OF_179, AC_7_2_OF_179)),
     ),
     DivergingStep(
         label="Parts 3, 12.4, 13.1 .gitignore lines", step=("12.4", "13.1", ".gitignore"), branch=UNTRACKED_ONLY
@@ -817,10 +860,20 @@ DIVERGING_STEPS = (
         criterion=AC_7_2,
     ),
     DivergingStep(
-        label="Part 11 checklist items 3, 5a, 5b, 14",
-        step=("Part 11", "5a", "5b"),
+        label="Part 11 checklist items 3, 5a",
+        step=("Part 11", ITEM_3, ITEM_5A, "pre-push sentence"),
+        branch=SHIPPED_COMMAND,
+        names=NO_COMMIT_CHECKS_ROW_PHRASES,
+        criterion=AC_7_3_OF_179,
+        absent=(ITEM_5B, ITEM_14),
+    ),
+    DivergingStep(
+        label="Part 11 checklist items 5b, 14",
+        step=("Part 11", ITEM_5B, ITEM_14),
         branch=SKIPPED,
-        names=(ISSUE_179, ISSUE_172),
+        names=(ISSUE_172,),
+        criterion=AC_7_3_OF_179,
+        absent=(ITEM_3, ITEM_5A),
     ),
 )
 
@@ -843,6 +896,47 @@ def test_rule_8_has_a_row_for_each_diverging_step(diverging: DivergingStep) -> N
     assert not gaps, (
         f"{diverging.criterion}: the row {step!r} of {RULE_8_SECTION.where}'s table has the branch cell {branch!r}:\n"
         + LINE_FEED.join(gaps)
+    )
+
+
+def test_no_cell_of_rule_8_names_issue_179() -> None:
+    naming = [
+        cell for row in _table_rows(section=RULE_8_SECTION) for cell in row if _names(text=cell, phrase=ISSUE_179)
+    ]
+    assert not naming, (
+        f"{AC_7_4_OF_179}: {len(naming)} cells of {RULE_8_SECTION.where}'s table name {ISSUE_179}, expected none:\n"
+        + LINE_FEED.join(repr(cell) for cell in naming)
+    )
+
+
+def _every_sentence(*, text: str) -> list[str]:
+    """The sentences of ``text`` in plain form: its prose sentences, then those of each paragraph of each fenced
+    block, then those of each table line, so a negative check reads every line of the text."""
+    fenced = [
+        sentence
+        for body in _fenced_bodies(text=text)
+        for block in BLOCK_BOUNDARY_RE.split(string=body)
+        for sentence in _sentences(text=block)
+    ]
+    tabled = [
+        sentence
+        for line in text.split(sep=LINE_FEED)
+        if line.lstrip().startswith(TABLE_MARK)
+        for sentence in _sentences(text=line)
+    ]
+    return _units(text=text) + fenced + tabled
+
+
+def test_no_text_says_the_gate_skips_a_no_commit_install() -> None:
+    phrases = (GATE_GIT_HOOKS, NO_COMMIT_INSTALL_SKIPPED)
+    holding = [
+        sentence
+        for sentence in _every_sentence(text=_read(path=ROOT / SETUP_CLAUDE))
+        if not _missing(text=sentence, phrases=phrases)
+    ]
+    assert not holding, (
+        f"{AC_7_4_OF_179}: {len(holding)} sentences of {SETUP_CLAUDE} hold all of {phrases}, expected none, since "
+        "design #179 C7 makes the statement false:\n" + LINE_FEED.join(repr(sentence) for sentence in holding)
     )
 
 
