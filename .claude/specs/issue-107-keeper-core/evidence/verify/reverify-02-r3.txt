@@ -1,0 +1,52 @@
+mutant: W4-m12 (verify-iteration-01 R3, AC-3.1, design D9, D10), re-applied in iteration 02, HEAD b444a1cdfd9ed9a3e9399c90e8d9c180ddcdb2a2, 2026-12-31T12:43:39Z
+file: src/payload/scripts/fleet_keeper/stages/project_state.py, symbol run
+original sha256: 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91
+mutated sha256: 395835b4f87f6c0a04083d1036f517b3814051ceb75b95d8ec0f7a3751726a12 *src/payload/scripts/fleet_keeper/stages/project_state.py
+## git diff -- src (the mutation)
+warning: in the working copy of 'src/payload/scripts/fleet_keeper/stages/project_state.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/fleet_keeper/stages/project_state.py b/src/payload/scripts/fleet_keeper/stages/project_state.py
+index aea5d83..41073d7 100644
+--- a/src/payload/scripts/fleet_keeper/stages/project_state.py
++++ b/src/payload/scripts/fleet_keeper/stages/project_state.py
+@@ -196,6 +196,6 @@ def run(*, tick: TickContext) -> None:
+             entry.reason = reason
+             logger.warning(LOG_PROJECT_FAILED, entry.directory, reason)
+             failures.append(FAILED_PROJECT.format(directory=entry.directory, reason=reason))
+-    if failures:
++    if False:  # MUTANT: a project's failure never fails the tick
+         message = STAGE_FAILED.format(count=len(failures), failures=FAILURE_SEPARATOR.join(failures))
+         raise StageError(message=message, details=failures)
+## python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 58 items
+
+src\payload\test\test_fleet_keeper.py .................................. [ 58%]
+..............F.........                                                 [100%]
+
+================================== FAILURES ===================================
+_____________ test_a_failed_project_fails_the_stage_and_the_tick ______________
+src\payload\test\test_fleet_keeper.py:6347: in test_a_failed_project_fails_the_stage_and_the_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the project-state stage in a tick: with the forge read failing for [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38251/test_a_failed_project_fails_th0/in-a-tick/a-outage'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38251/test_a_failed_project_fails_th0/in-a-tick/c-outage')] run_one answered 'healthy' and the snapshot's last tick is 'healthy', not 'failing' (AC-3.1, design D9)
+E     the project-state stage in a tick: with enter_after_failing_ticks 1 the snapshot's mode is 'running', not 'safe': the failing tick enters safe mode (AC-3.1)
+E     the project-state stage in a tick: the stages' results are {'project-state': ('observe', 'ran')}, not the project-state stage's error
+E     the project-state stage in a tick: the tick's errors are [], not one StageError naming each of [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38251/test_a_failed_project_fails_th0/in-a-tick/a-outage'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38251/test_a_failed_project_fails_th0/in-a-tick/c-outage')] (design D10)
+E     the project-state stage's exception: with the forge read failing for [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38251/test_a_failed_project_fails_th0/its-exception/a-outage'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38251/test_a_failed_project_fails_th0/its-exception/c-outage')] the stage raised [], not one StageError (design D10)
+E   assert not ["the project-state stage in a tick: with the forge read failing for [WindowsPath('D:/Users/bestem/AppData/Local/Temp/...-38251/test_a_failed_project_fails_th0/its-exception/c-outage')] the stage raised [], not one StageError (design D10)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.project_state:project_state.py:197 the project-state stage failed for D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38251\test_a_failed_project_fails_th0\in-a-tick\a-outage: ForgeCallError: the forge of the keeper suite is down
+WARNING  fleet_keeper.stages.project_state:project_state.py:197 the project-state stage failed for D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38251\test_a_failed_project_fails_th0\in-a-tick\c-outage: ForgeCallError: the forge of the keeper suite is down
+WARNING  fleet_keeper.stages.project_state:project_state.py:197 the project-state stage failed for D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38251\test_a_failed_project_fails_th0\its-exception\a-outage: ForgeCallError: the forge of the keeper suite is down
+WARNING  fleet_keeper.stages.project_state:project_state.py:197 the project-state stage failed for D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38251\test_a_failed_project_fails_th0\its-exception\c-outage: ForgeCallError: the forge of the keeper suite is down
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_a_failed_project_fails_the_stage_and_the_tick
+=================== 1 failed, 57 passed in 69.19s (0:01:09) ===================
+exit=1
+restored sha256: 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91 *src/payload/scripts/fleet_keeper/stages/project_state.py
+## git diff --stat -- src after restore (empty = restored)
+end
