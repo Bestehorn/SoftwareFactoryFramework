@@ -45,6 +45,9 @@ It runs from:
 - The fix batch for R1 (DL-025) adds rows to `src/hooks/tests/test_gate_git_hooks.py` for the gate's failure paths.
   Each row is shown red against a mutated gate (verify-fix-green.txt). The C items are applied: F.1 is ticked, and
   design deviation 5 names the gate's and the setup step's copied constants.
+- Iteration 02 (`fee74db..09ec236`), adversarial: VERIFIED. All 11 mutants of the paths R1 named are caught by the new
+  rows, and each restore is clean. The gate's coverage went from 19 missed lines to 1, which is a line no criterion
+  covers. No test was weakened.
 
 ## Operator note for the release
 
