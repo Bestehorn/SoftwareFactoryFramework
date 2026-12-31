@@ -1,0 +1,332 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py src/payload/test/test_install_mode.py src/payload/test/test_framework_settings.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_run_checks_no_commit_e2e.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [460 items]
+
+.........F.............F.....F...F...................................... [ 15%]
+.....................F.................................F..F.F..F........ [ 31%]
+....F.........................F...............F....F.................... [ 46%]
+...F........................................................F........... [ 62%]
+........................................................................ [ 78%]
+.FFFFFF.FF.............................................................. [ 93%]
+............................                                             [100%]
+================================== FAILURES ===================================
+_____________ test_show_prints_the_bound_checkout[main-checkout] ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:727: in test_show_prints_the_bound_checkout
+    assert (outcome.code, outcome.out) == (EXIT_OK, one_line(text=recorded)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (0, 'D:/Users...-companion\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_show_prints_the_bound_checkout[linked-worktree] _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:727: in test_show_prints_the_bound_checkout
+    assert (outcome.code, outcome.out) == (EXIT_OK, one_line(text=recorded)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (0, 'D:/Users...-companion\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________________ test_show_exits_10_with_no_record ______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:739: in test_show_exits_10_with_no_record
+    assert (outcome.code, outcome.out) == (EXIT_NOT_BOUND, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (10, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m10[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_show_exits_1_with_an_unusable_record[naming-a-missing-directory] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:761: in test_show_exits_1_with_an_unusable_record
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_show_exits_1_with_an_unusable_record[not-the-record-grammar] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:761: in test_show_exits_1_with_an_unusable_record
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_commit_holds_the_spec_and_the_changed_memory_files_only _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:794: in test_commit_holds_the_spec_and_the_changed_memory_files_only
+    assert (outcome.code, outcome.out) == (EXIT_OK, committed_and_pushed(commit=head)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (0, 'committe...ushed main\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_commit_records_the_origin_without_user_information[https-user-and-password] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:828: in test_commit_records_the_origin_without_user_information
+    assert (outcome.code, outcome.out) == (EXIT_OK, committed_and_pushed(commit=head)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (0, 'committe...ushed main\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_commit_records_the_origin_without_user_information[ssh-user] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:828: in test_commit_records_the_origin_without_user_information
+    assert (outcome.code, outcome.out) == (EXIT_OK, committed_and_pushed(commit=head)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (0, 'committe...ushed main\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_commit_records_the_origin_without_user_information[scp-like-user] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:828: in test_commit_records_the_origin_without_user_information
+    assert (outcome.code, outcome.out) == (EXIT_OK, committed_and_pushed(commit=head)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (0, 'committe...ushed main\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_commit_merges_a_teammates_ledger_row_by_union_and_pushes ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:855: in test_commit_merges_a_teammates_ledger_row_by_union_and_pushes
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)\n").code
+___________ test_commit_keeps_its_commit_when_a_map_edit_conflicts ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:882: in test_commit_keeps_its_commit_when_a_map_edit_conflicts
+    assert (outcome.code, outcome.out) == (EXIT_NOT_PUSHED, committed_only(commit=head)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (3, 'committe...c7de7e024c\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m3[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_commit_keeps_its_commit_and_the_staged_path_when_git_refuses_the_merge _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:910: in test_commit_keeps_its_commit_and_the_staged_path_when_git_refuses_the_merge
+    assert (outcome.code, outcome.out) == (EXIT_NOT_PUSHED, committed_only(commit=head)), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (3, 'committe...1cfb530b34\n')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m3[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_commit_refuses_a_spec_that_is_not_one_spec_directory[a-slash] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:948: in test_commit_refuses_a_spec_that_is_not_one_spec_directory
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_commit_refuses_a_spec_that_is_not_one_spec_directory[dot-dot] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:948: in test_commit_refuses_a_spec_that_is_not_one_spec_directory
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_commit_refuses_a_spec_that_is_not_one_spec_directory[workflow] _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:948: in test_commit_refuses_a_spec_that_is_not_one_spec_directory
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_commit_refuses_a_spec_that_is_not_one_spec_directory[a-drive] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:948: in test_commit_refuses_a_spec_that_is_not_one_spec_directory
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__ test_commit_refuses_a_spec_that_is_not_one_spec_directory[a-missing-spec] __
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:948: in test_commit_refuses_a_spec_that_is_not_one_spec_directory
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_commit_refuses_a_target_checkout[a-checkout-of-another-clone] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1009: in test_commit_refuses_a_target_checkout
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target, target))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_commit_refuses_a_target_checkout[a-detached-checkout] __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1009: in test_commit_refuses_a_target_checkout
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target, target))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_commit_refuses_a_target_checkout[a-clone-without-origin] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1009: in test_commit_refuses_a_target_checkout
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target, target))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________ test_commit_refuses_a_target_checkout[an-unbound-clone] ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1009: in test_commit_refuses_a_target_checkout
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target, target))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:705: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_commit_refuses_while_a_merge_is_in_progress _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1035: in test_commit_refuses_while_a_merge_is_in_progress
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'companion' (choose from get, set, exclude, marker, instructions)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________________ test_commit_exits_1_naming_a_held_lock ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_companion.py:1051: in test_commit_exits_1_naming_a_held_lock
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_LOCK_WAIT))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode_companion.py:608: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode_companion.py:602: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_install_mode_companion.py:589: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (issue #174 design D5)"
+E   AssertionError: install_mode_companion_under_test_44 defines no LOCK_WAIT_SECONDS (issue #174 design D5)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_companion_under_test_44' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\install_mode.py'>, 'LOCK_WAIT_SECONDS')
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_show_prints_the_bound_checkout[main-checkout]
+FAILED src/payload/test/test_install_mode_companion.py::test_show_prints_the_bound_checkout[linked-worktree]
+FAILED src/payload/test/test_install_mode_companion.py::test_show_exits_10_with_no_record
+FAILED src/payload/test/test_install_mode_companion.py::test_show_exits_1_with_an_unusable_record[naming-a-missing-directory]
+FAILED src/payload/test/test_install_mode_companion.py::test_show_exits_1_with_an_unusable_record[not-the-record-grammar]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_holds_the_spec_and_the_changed_memory_files_only
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[https-user-and-password]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[ssh-user]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[scp-like-user]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_merges_a_teammates_ledger_row_by_union_and_pushes
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_keeps_its_commit_when_a_map_edit_conflicts
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_keeps_its_commit_and_the_staged_path_when_git_refuses_the_merge
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_spec_that_is_not_one_spec_directory[a-slash]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_spec_that_is_not_one_spec_directory[dot-dot]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_spec_that_is_not_one_spec_directory[workflow]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_spec_that_is_not_one_spec_directory[a-drive]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_spec_that_is_not_one_spec_directory[a-missing-spec]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_target_checkout[a-checkout-of-another-clone]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_target_checkout[a-detached-checkout]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_target_checkout[a-clone-without-origin]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_target_checkout[an-unbound-clone]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_while_a_merge_is_in_progress
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_exits_1_naming_a_held_lock
+================= 23 failed, 437 passed in 187.86s (0:03:07) ==================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+test\e2e_installer\e2e_framework_root.py ....                            [ 16%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 75%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 24 passed in 131.17s (0:02:11) ========================
+exit=0
+capture=done

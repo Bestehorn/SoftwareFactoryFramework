@@ -99,7 +99,7 @@ python scripts/run_tests.py src/payload/test/test_install_mode_companion.py src/
 python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
-- [ ] 2.1 TEST: `…companion.py` (new), loading `install_mode.py` by path and running `main(argv=...)` as
+- [x] 2.1 TEST: `…companion.py` (new), loading `install_mode.py` by path and running `main(argv=...)` as
   `test_install_mode.py` `run_main` does, on a world of a target clone and a companion checkout, each with a bare
   `origin`: the clone bound by 1.4's `write_root_record`, the companion holding D6 step 4's `.gitignore` and
   `.gitattributes`, both written by the fixture. The **show** row and the **commit** row, each case of § Testing
@@ -107,7 +107,7 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
   (pins, not edited). — Files:
   src/payload/test/test_install_mode_companion.py — Validates: AC-1.3, AC-2.3, AC-3.1, AC-4.1, AC-4.2, UB-2, UB-4 —
   Pair: 2.2
-- [ ] 2.2 IMPL: `install_mode.py`: the `companion` command with `show` and `commit` — D5 (`EXIT_NOT_PUSHED`,
+- [x] 2.2 IMPL: `install_mode.py`: the `companion` command with `show` and `commit` — D5 (`EXIT_NOT_PUSHED`,
   `EXIT_NOT_BOUND`, `InstallModeError` subclasses with `details`, the output lines, `companion.lock`, the message
   file), D7 steps 1 to 6 with step 6 one function D6 steps 5 and 6 call, D8 (`FIELD_TARGET`, `FIELD_REF`,
   `FIELD_COMMIT`, the `<user>@` removal a step of its own, `framework_update_check.strip_user_information`
