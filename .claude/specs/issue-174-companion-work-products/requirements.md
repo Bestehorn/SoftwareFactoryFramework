@@ -63,9 +63,9 @@ work products have a versioned, shared home.
   from the target's main checkout or any of its linked worktrees, and SHALL exit with a status of its own where none
   is bound.
 - **AC-1.4** IF the install is not no-commit, or the path is not the top of a checkout of another clone, lies inside
-  the target's working tree or holds it, has no `origin` remote, cannot be held as usable by the root record, or its
-  ignore rules do not ignore the credentials, the machine settings and the agent state, THEN the bind SHALL exit
-  non-zero naming the reason and change nothing in the target or the companion.
+  the target's working tree or holds it, has no `origin` remote, cannot be held as usable by the root record, or holds
+  a `.gitignore` under which the credentials, the machine settings or the agent state are not ignored, THEN the bind
+  SHALL exit non-zero naming the reason and change nothing in the target or the companion.
 
 ### Requirement 2 — written and committed in the companion (issue AC-2)
 
@@ -146,9 +146,10 @@ As a maintainer, I want the pipeline to prove the companion path on real reposit
 E2E: `test/e2e_installer/e2e_companion.py`, collected by `test/e2e_installer/pytest.ini`, run by the CI job
 `installer-e2e` of `.github/workflows/ci.yml` on `ubuntu-latest` and `windows-latest`
 (`python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`). The target's and the companion's remotes
-are local bare repositories: no code this change adds calls a forge (design D11), and the one forge call of setup,
-the private creation, is a product-wrapper record whose private creation the forge suites already assert on ephemeral
-`sff-test-*` repositories. Child processes only; no session, no token, no human step.
+are local bare repositories: no code this change adds calls a forge (design D12), setup's forge calls (the private
+creation and the privacy read) are product-wrapper records, and the forge suites already assert the private creation
+of `repos/create-in-org` and `tenant-scale#create-a-project` on ephemeral `sff-test-*` repositories. Child processes
+only; no session, no token, no human step.
 
 ## Out of scope
 
@@ -165,3 +166,5 @@ The companion's CI (#175), its tracker and claims (#186), framework updates (#18
 - `test_instruction_corpus_budget.py` measures the map, lessons and ledger in the target, absent once bound.
 - Left from #182's residuals, being no work product: `gate_scoped_temp`, `hooks.installed_project_dir`, the installer.
 - No unbind: deleting the root record sends the readers back to the target, where the moved work products are not.
+- The companion's ignore rules live in its committed `.gitignore`, which a collaborator's push can change and
+  `companion commit` merges in.

@@ -116,3 +116,83 @@
 **Evidence:** requirements.md § Acceptance criteria (AC-1 to AC-6); design.md § Files.
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-014 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** After the bind, Rule 9 merges the checkout into the target's `.claude/settings.local.json` `permissions.additionalDirectories` and the absolute deny rule `Read(//<checkout>/credentials/**)`, written in the documentation's POSIX form (`//c/x` for `C:\x`), one text for best-practice B2 and security B1.
+**Driver:** best-practice B1, B2; security B1; AC-2.2; the relative `Read(./credentials/**)` of Part 5.1 matches only `<cwd>/credentials/**`.
+**Alternatives considered:** `--add-dir` at each launch — not taken, no file setup writes carries it.
+**Evidence:** code.claude.com/docs/en/permissions "Working directories", "Read and Edit" pattern table and its Windows normalisation sentence; code.claude.com/docs/en/settings (`permissions.additionalDirectories`); `prompts/setup-claude.txt` Part 5.1
+**Supersedes:** none
+**Artifacts touched:** design.md D10, Data flow, Security considerations, Testing strategy
+
+## DL-015 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** An existing companion is bound only when its clone URL names the host of the target's `origin` and the forge's read answer, named by `--path` values taken from that URL, gives `visibility` `private`; with no forge Rule 9 asks nothing.
+**Driver:** spec-review B2, C4; security B2, B3; test-architect B3; AC-1.1.
+**Alternatives considered:** GitHub's `private` — rejected, it is also true for an `internal` repository.
+**Evidence:** docs.github.com/en/enterprise-cloud@latest/rest/repos/repos (`visibility` public, private, internal); `src/payload/scripts/github_api/commands/call.py` `path_values` (owner and repo default to the target's origin); `src/payload/scripts/gitlab_api/commands/call.py` (`:id` one percent-encoded part)
+**Supersedes:** none
+**Artifacts touched:** design.md D10, Security considerations, Testing strategy
+
+## DL-016 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** `companion commit` leaves a merge refused while the index holds another path to git's own pre-merge check (exit 3, no `MERGE_HEAD`, not aborted), unstages its paths after a failed commit, aborts only with `MERGE_HEAD` present, exits 3 on a failed fetch, and runs `fetch --no-auto-gc` and `push` under `listing_env()` with standard input closed.
+**Driver:** best-practice B3; devops O2, O6, O7; standards B-01, C-03.
+**Alternatives considered:** a separate staged-path check before the merge — not taken, git's pre-merge check already refuses that merge.
+**Evidence:** git-scm.com/docs/git-merge PRE-MERGE CHECKS ("the index must match `HEAD`") and `--abort` ("when `MERGE_HEAD` is present"); `src/payload/scripts/framework_update_check.py` `listing_env`, `_run_listing`; `src/payload/scripts/framework_installer/git.py` `FETCH_OPTIONS`
+**Supersedes:** none
+**Artifacts touched:** design.md D5, D6 step 5, D7 step 6, Error handling, Security considerations
+
+## DL-017 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** After a stopped merge the agent texts run again the merge D5's standard error names, delegate its conflict to `code-merge-reviewer` and run `companion commit` again; a failed fetch or push still rides the next `companion commit`.
+**Driver:** spec-review B5; best-practice C1; devops O3 (one root cause, three proposals).
+**Alternatives considered:** devops O3's operator action quoted in the spec-approved note — not taken, Remote Sync already delegates every conflict; O3's standard-error content (the merge and the conflicting paths) is kept in D5.
+**Evidence:** `clients/claude/commands/work-issue.md` Remote Sync (`code-merge-reviewer`); `clients/claude/agents/issue-work-orchestrator.md` "Merging (mandatory delegation to code-merge-reviewer)"
+**Supersedes:** none
+**Artifacts touched:** design.md D5, D9
+
+## DL-018 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** A planned destination, or its nearest existing parent, must resolve to `P` or below it, correcting security B4's "strictly below `P`"; the source path passes `install_mode._is_under`.
+**Driver:** security B4.
+**Alternatives considered:** "strictly below `P`" as proposed — rejected, in an empty companion the nearest existing parent of `P/docs/forLLMConsumption.md` is `P` itself, so every move would be refused.
+**Evidence:** `src/payload/scripts/install_mode.py` `_is_under` (strictly below `base`, existing paths only)
+**Supersedes:** none
+**Artifacts touched:** design.md D6 step 3, Error handling, Testing strategy
+
+## DL-019 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** A `--path` that is not absolute is refused before it is resolved and its refusal row is kept (standards C-04); test-architect C1's deletion of the row is not applied.
+**Driver:** standards C-04; test-architect C1; AC-1.4 ("cannot be held as usable by the root record").
+**Alternatives considered:** delete the row as test-architect C1 proposes — rejected, the refusal is reachable once it precedes `resolve()`.
+**Evidence:** `src/payload/scripts/framework_settings.py` `_is_usable_root` (absolute paths only)
+**Supersedes:** none
+**Artifacts touched:** design.md D6 step 2, Security considerations
+
+## DL-020 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The ignore judgement runs per machine file of the plan and again after the seed where `P` had no `.gitignore`, a failure there being a step 4 failure (exit 1, no record), not an AC-1.4 refusal.
+**Driver:** security C1; spec-review B1 (AC-1.4 restated to a `.gitignore` the companion holds).
+**Alternatives considered:** an `info/exclude` copy of the rules in the companion — not taken, a new mechanism; recorded as a residual.
+**Evidence:** review/security/iteration-01.md#C1; requirements.md § Residuals
+**Supersedes:** none
+**Artifacts touched:** requirements.md AC-1.4, § Residuals; design.md D6 steps 2 and 4, Error handling
+
+## DL-021 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** Rule 8's reviewed text is pinned as `RULE_8_TEXT` in the new `test/test_companion_texts.py`, so `test/test_install_mode_texts.py` stays the unchanged guard of UB-5.
+**Driver:** test-architect B5; UB-5.
+**Alternatives considered:** a third row of `REVIEWED_RULES` in `test/test_install_mode_texts.py` — not taken, that file is cited unchanged.
+**Evidence:** `test/test_install_mode_texts.py` `REVIEWED_RULES`, `test_rules_6_and_7_keep_their_reviewed_text`
+**Supersedes:** none
+**Artifacts touched:** design.md Testing strategy, Acceptance criteria mapping
+
+## DL-022 — 2026-12-31T04:50:51Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** tier M stands as DL-013 decided; its evidence is requirements.md § Requirements (AC-1 to AC-6) and design.md § Components.
+**Driver:** standards C-07 (DL-013 cites headings the spec does not have).
+**Evidence:** requirements.md § Requirements; design.md § Components
+**Supersedes:** DL-013
+**Artifacts touched:** decisions/decision-log.md
