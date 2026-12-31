@@ -128,3 +128,20 @@
 **Alternatives considered:** widen D10 to every recurring difference (rejected: adds a mechanism under the scope freeze).
 **Evidence:** `design.md` D4, D7, D9, D10; `requirements.md` § Residuals.
 **Artifacts touched:** requirements.md
+
+## DL-017 — 2026-12-31T03:36:26Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** DL-014 replaces DL-007's clause putting the shared checks on `ReleaseCommand`: the checks belong to `NewLockCommand`.
+**Driver:** standards iteration-02 C2 (DL-014 carried no Supersedes line).
+**Alternatives considered:** none
+**Evidence:** review/standards/iteration-02.md#C2; DL-007, DL-014.
+**Supersedes:** DL-007 (the `ReleaseCommand` clause only)
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-018 — 2026-12-31T03:36:26Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The design is approved at iteration 02: every lane is READY with A+B = 0. The iteration-02 C findings are applied as restatements in the TASKS pass.
+**Driver:** spec-review, test-architect, standards and devops at iteration 02 are READY; best-practice and security were READY at iteration 01.
+**Alternatives considered:** a third design iteration for the C findings (rejected: C findings do not gate the loop).
+**Evidence:** review/spec-review/iteration-02.md, review/test-architect/iteration-02.md, review/standards/iteration-02.md, review/devops/iteration-02.md (each `Verdict: READY`).
+**Artifacts touched:** review/review-latest.md

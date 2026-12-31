@@ -1,22 +1,25 @@
-# Review — issue #169, design iteration 01 (commit ae96cbe)
+# Review — issue #169, design iteration 02 (commit 8776031)
 
-| Lane | Verdict | A | B |
-|---|---|---|---|
-| spec-review | NOT-READY | 0 | 1 |
-| test-architect | NOT-READY | 0 | 4 |
-| standards | NOT-READY | 0 | 3 |
-| devops | NOT-READY | 0 | 2 |
-| best-practice | READY | 0 | 0 |
-| security | READY | 0 | 0 |
+| Lane | Verdict | A | B | Iteration |
+|---|---|---|---|---|
+| spec-review | READY | 0 | 0 | 02 |
+| test-architect | READY | 0 | 0 | 02 |
+| standards | READY | 0 | 0 | 02 |
+| devops | READY | 0 | 0 | 02 |
+| best-practice | READY | 0 | 0 | 01 |
+| security | READY | 0 | 0 | 01 |
 
-The ten A/B findings come from seven root causes:
+All ten A/B findings from iteration 01 are resolved. The design is approved (DL-018).
 
-1. **D7 error mapping.** `UpdateCheckError` and `SettingsError` are not `InstallerError`s, and `set_value` does not write through `FileWriter`. Findings: standards B1; spec-review C2, C3; security SEC-C4.
-2. **D1 step 4 copies a private check.** It should reuse a public `refuse_beside_old_files`. Finding: standards B2.
-3. **D5 placement.** `with_bases` in `release.py` creates a circular import, and the marker-commit rule is written twice. Findings: standards B3; spec-review C1; security SEC-C2 (the `required_commit` output).
-4. **D12 step 3 records an overlay by hand.** That breaks offline verify and PR B. Finding: spec-review B1.
-5. **Test oracles and fixtures are too weak.** Findings: test-architect B1 (seeded and tolerant differ), B2 (side tag ordered before the target), B3 (the key is written, mode `off`), B4 (literal E2E oracles), and C1, C2.
-6. **The E2E misses the real path.** It does not run the engine from the checkout on a project without engine files, and it does not cover a PR B at the same release. Findings: devops B1, C1.
-7. **The undo order after PR B.** Finding: devops B2.
+The C findings from iteration 02 are applied as restatements in the TASKS pass, and none adds a requirement:
 
-The revision takes every A/B finding and the cheap C/D ones. It restates or removes text and adds no requirement. The scope is frozen at the issue's ACs.
+- **spec-review C1:** D3 on a marker that is a link. `marker_commit` returns None for the field, commit and containment failures; for a link, `project_copy` raises its `RefusedError`.
+- **test-architect:**
+  - **C1:** the E2E and the unit test use a `--source` that differs from the set URL, so a kept `update.source_url` can be told apart from an overwrite, and no "recorded" line is printed.
+  - **C2:** the fixture description says which files differ from the target's, and names the Kiro guide.
+  - **C3:** the git test asserts the given tag is excluded.
+  - **C4:** the AC-4 property's generated target may lack a replaced line.
+  - **Tasks note:** the adoption fixtures need their own builder or a side-tag parameter, because `make_framework` orders every release before its `SIDE_TAG`.
+- **standards:**
+  - **C1:** `refusals` is declared once, on `NewLockCommand`.
+  - **C2:** the missing Supersedes line is recorded as DL-017.
