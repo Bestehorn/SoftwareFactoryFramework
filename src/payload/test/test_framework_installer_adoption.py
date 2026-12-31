@@ -96,6 +96,14 @@ Rows:
   fails after the settings and the checksum file exits 1 and lists those two files, in that order.
 * ``test_adopt_reports_a_settings_error_as_its_reason`` (AC-3, D7 "Errors"): through the entry script, a
   ``config/framework.json`` that ``read_settings`` refuses exits 1, each problem a line of its own, with no traceback.
+* ``test_adopt_reports_a_source_it_cannot_record_as_its_reason`` (AC-3, D7 "Errors"): a ``set_value`` of a URL
+  source that raises ``SettingsError``, and a ``framework_update_check.record_source`` of a directory source that
+  raises ``UpdateCheckError``, each exit 1 with each detail a line of its own, no file listed and no file changed.
+* ``test_adopt_names_the_settings_file_after_a_failed_mode_write`` (AC-3, D7 "Errors"): a ``set_value`` of
+  ``update.mode`` that raises ``SettingsError`` after the source was written exits 1, prints the source's line alone
+  and lists ``config/framework.json`` alone.
+* ``test_adopt_runs_no_setup_step`` (AC-1, DL-026): in a project that holds ``.githooks/``, ``adopt`` starts no
+  ``git config`` that writes and leaves ``.git/config`` unchanged.
 * ``test_adopt_in_each_tree_combination`` (AC-4, D8): Claude-only, dual with the ``github`` group's file and Kiro-only,
   each with its markers naming the untagged commit and on another branch form, the Kiro-only one through the entry
   script.
@@ -1742,6 +1750,207 @@ def test_adopt_reports_a_settings_error_as_its_reason(tmp_path: Path) -> None:
         failures.append("the reasons hold a traceback: the settings error escaped as it was raised")
     failures.extend(written_failures(run=run, writes=()))
     assert failures == [], "adopt with refused settings (D7):\n" + "\n".join([*failures, outcome.described()])
+
+
+# --- AC-3, D7 "Errors": a source it cannot record, a failed mode write ----------------------------------------------
+NAME_SET_VALUE = "set_value"
+NAME_RECORD_SOURCE = "record_source"
+NAME_UPDATE_CHECK_ERROR = "UpdateCheckError"
+#: The problems of a source `adopt` cannot record, each a line of its reasons, since it raises the error again with its
+#: message and its details (D7 "Errors").
+SOURCE_FAILURE = f"{SETTINGS_PATH}: update.source_url cannot be recorded: the disk refused it"
+SOURCE_FAILURE_DETAILS: Tuple[str, ...] = (SOURCE_FAILURE, "update.source_url: a second problem of the same record")
+#: The reason the write of `update.mode` fails with after `update.source_url` was written.
+MODE_FAILURE = f"{SETTINGS_PATH}: update.mode cannot be written: the disk refused it"
+
+
+class SourceFailure(NamedTuple):
+    """One case of `test_adopt_reports_a_source_it_cannot_record_as_its_reason`: its name, and whether `--source` is
+    the framework's work repository, which `framework_update_check.record_source` records, rather than its URL, which
+    `framework_settings.set_value` writes (D7)."""
+
+    name: str
+    directory: bool
+
+
+SOURCE_FAILURES: Tuple[SourceFailure, ...] = (
+    SourceFailure(name="url-source", directory=False),
+    SourceFailure(name="directory-source", directory=True),
+)
+
+
+def escaped_adopt(
+    *, engine: Engine, project: Any, source: str, escaping: Tuple[Any, ...]
+) -> Tuple[Optional[AdoptRun], str]:
+    """`run_adopt` of the target from `project`'s root with `--source <source>`, and no escape; an error of `escaping`
+    that leaves `cli.main` as it was raised, past its `InstallerError` handler, gives no run and why (D7 "Errors")."""
+    try:
+        return run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=source), ""
+    except escaping as error:
+        return None, f"{type(error).__name__} left cli.main as it was raised, not as an InstallerError: {error}"
+
+
+def reason_failures(
+    *, outcome: Outcome, lines: Sequence[str], named: Sequence[str], listed: Sequence[str]
+) -> List[str]:
+    """Each way `outcome`'s reasons depart from D7 "Errors": a line of `lines` they lack, a text of `named` no reason
+    holds, or `written:` lines other than one per path of `listed`, in order."""
+    reasons = outcome.log.splitlines()
+    failures = [f"the reasons hold no line {line!r}" for line in lines if line not in reasons]
+    failures.extend(f"no reason names {text!r}" for text in named if not any(text in reason for reason in reasons))
+    written = [line for line in reasons if line.startswith(WRITTEN_PREFIX)]
+    expected = [WRITTEN_LINE.format(path=path) for path in listed]
+    if written != expected:
+        failures.append(f'the reasons list {written}, not {expected} (D7 "Errors")')
+    return failures
+
+
+def settings_error_failures(
+    *, run: AdoptRun, output: Sequence[str], lines: Sequence[str], named: Sequence[str], listed: Sequence[str]
+) -> List[str]:
+    """Each way an adoption whose settings record failed departs from D7 "Errors": an exit other than the error status,
+    standard output other than `output`, its `reason_failures`, a changed path other than those of `listed` (none at
+    all when `listed` is empty), or a moved ref."""
+    outcome = run.outcome
+    failures = [] if outcome.status == EXIT_ERROR else [f"exit {outcome.status}, not {EXIT_ERROR}"]
+    if outcome.lines() != list(output):
+        failures.append(f"adopt printed {outcome.lines()}, not {list(output)}")
+    failures.extend(reason_failures(outcome=outcome, lines=lines, named=named, listed=listed))
+    changed = changed_paths(before=run.before, after=run.after)
+    if listed:
+        failures.extend(written_failures(run=run, writes=listed))
+    elif changed:
+        failures.append(f"adopt changed {changed}, though its first write failed")
+    if run.state_before != run.state_after:
+        failures.append(f"adopt moved a ref or committed: {run.state_before!r} became {run.state_after!r}")
+    return failures
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=[pytest.param(case, id=case.name) for case in SOURCE_FAILURES])
+def test_adopt_reports_a_source_it_cannot_record_as_its_reason(tmp_path: Path, case: SourceFailure) -> None:
+    """Issue #169 AC-3, D7 "Errors": in a Claude-only project with neither update setting set, a `--source` URL whose
+    `framework_settings.set_value` raises a `SettingsError`, and a `--source` directory whose
+    `framework_update_check.record_source` raises an `UpdateCheckError`, each make `adopt` raise the error again as an
+    `InstallerError` with its message and its details: it exits with the error status, prints nothing, names each
+    detail on a line of its own, lists no file, since the source is its first write, and changes no file."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(tmp_path=tmp_path, name=case.name, trees=CLAUDE_ONLY)
+    source = str(framework.root) if case.directory else framework.url
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        settings = engine.sibling(
+            name=SETTINGS_MODULE, names=(NAME_SET_VALUE, NAME_SETTINGS_ERROR, NAME_KEY_UPDATE_SOURCE_URL)
+        )
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_RECORD_SOURCE, NAME_UPDATE_CHECK_ERROR))
+        set_value = settings.set_value
+
+        def set_all_but_the_source(*, root: Path, key: str, text: str) -> Any:
+            """`set_value`, failing as it does for a file it cannot write when `key` is `update.source_url`."""
+            if key == settings.KEY_UPDATE_SOURCE_URL:
+                raise settings.SettingsError(message=SOURCE_FAILURE, details=SOURCE_FAILURE_DETAILS)
+            return set_value(root=root, key=key, text=text)
+
+        def refuse_the_directory(*, root: Path, framework: Path) -> int:
+            """`record_source`, failing as it does when the `get-url` of the directory `framework` fails."""
+            raise check.UpdateCheckError(message=SOURCE_FAILURE, details=SOURCE_FAILURE_DETAILS)
+
+        if case.directory:
+            patch.setattr(target=check, name=NAME_RECORD_SOURCE, value=refuse_the_directory)
+        else:
+            patch.setattr(target=settings, name=NAME_SET_VALUE, value=set_all_but_the_source)
+        escaping = (settings.SettingsError, check.UpdateCheckError)
+        run, escaped = escaped_adopt(engine=engine, project=project, source=source, escaping=escaping)
+    assert run is not None, f'adopt with a source it cannot record (D7 "Errors"): {escaped}'
+    failures = settings_error_failures(run=run, output=(), lines=SOURCE_FAILURE_DETAILS, named=(), listed=())
+    assert failures == [], f"adopt with a {case.name} it cannot record (D7):\n" + "\n".join(
+        [*failures, run.outcome.described()]
+    )
+
+
+def test_adopt_names_the_settings_file_after_a_failed_mode_write(tmp_path: Path) -> None:
+    """Issue #169 AC-3, D7 "Errors": in a Claude-only project with neither update setting set, a
+    `framework_settings.set_value` of `update.mode` that raises a `SettingsError` after `update.source_url` was
+    written makes `adopt` raise a `WriteError`: it exits with the error status, prints the source's line alone, names
+    the failure and lists `config/framework.json` alone, the one file it changed, which holds the source and no
+    mode."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(tmp_path=tmp_path, name="failed-mode-write", trees=CLAUDE_ONLY)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        source_line = recorded_settings_lines(engine=engine)[0]
+        settings = engine.sibling(
+            name=SETTINGS_MODULE, names=(NAME_SET_VALUE, NAME_SETTINGS_ERROR, NAME_KEY_UPDATE_MODE)
+        )
+        set_value = settings.set_value
+
+        def set_all_but_the_mode(*, root: Path, key: str, text: str) -> Any:
+            """`set_value`, failing as it does for a file it cannot write when `key` is `update.mode`."""
+            if key == settings.KEY_UPDATE_MODE:
+                raise settings.SettingsError(message=MODE_FAILURE)
+            return set_value(root=root, key=key, text=text)
+
+        patch.setattr(target=settings, name=NAME_SET_VALUE, value=set_all_but_the_mode)
+        escaping = (settings.SettingsError,)
+        run, escaped = escaped_adopt(engine=engine, project=project, source=framework.url, escaping=escaping)
+    assert run is not None, f'adopt after a failed write of update.mode (D7 "Errors"): {escaped}'
+    failures = settings_error_failures(
+        run=run, output=(source_line,), lines=(), named=(MODE_FAILURE,), listed=(SETTINGS_PATH,)
+    )
+    written_settings = run.after.get(SETTINGS_PATH)
+    document = None if written_settings is None else json.loads(s=written_settings.decode(encoding=TEXT_ENCODING))
+    wanted = {SETTINGS_UPDATE_MEMBER: {SETTINGS_SOURCE_URL_MEMBER: framework.url}}
+    if document != wanted:
+        failures.append(f"{SETTINGS_PATH} holds {document!r}, not {wanted!r}: the source written, then no mode")
+    assert failures == [], "adopt after a failed write of update.mode (D7):\n" + "\n".join(
+        [*failures, run.outcome.described()]
+    )
+
+
+# --- AC-1, DL-026: adopt runs no setup step -------------------------------------------------------------------------
+#: The git subcommand of the setup step's one write, `git config --local core.hooksPath .githooks` (#209 design C2).
+GIT_CONFIG_COMMAND = "config"
+#: The arguments by which a recorded `git config` reads, as the commands suite's UB-12 row judges them; a `git config`
+#: that names none of them writes.
+GIT_CONFIG_READ_FORMS: FrozenSet[str] = frozenset(
+    {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"}
+)
+#: The project's own git configuration, which the setup step's write changes.
+GIT_CONFIG_FILE = f"{fx.GIT_DIR_NAME}/config"
+
+
+def git_config_writes(*, record: Any) -> List[List[str]]:
+    """Every recorded git process of the subcommand `config` that names none of `GIT_CONFIG_READ_FORMS`: a write."""
+    return [
+        call.argv
+        for call in record.git_commands(command=GIT_CONFIG_COMMAND)
+        if GIT_CONFIG_READ_FORMS.isdisjoint(call.git.arguments)
+    ]
+
+
+def test_adopt_runs_no_setup_step(tmp_path: Path) -> None:
+    """Issue #169 AC-1, DL-026, § Data flow step 8: in a Claude-only project that holds `.githooks/`, so that issue
+    #209's setup step would write rather than refuse, `adopt` in process exits 0, starts no `git config` that writes
+    and leaves the project's `.git/config` unchanged: it runs no setup step, which the first `apply` from its lock
+    runs (issue #209 design C3)."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(tmp_path=tmp_path, name="no-setup-step", trees=CLAUDE_ONLY)
+    assert (project.root / fx.GITHOOKS_TARGET).is_dir(), f"the premise: the project holds {fx.GITHOOKS_TARGET}"
+    config = project.root / GIT_CONFIG_FILE
+    before = config.read_bytes()
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        with fx.recording_processes() as record:
+            run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+        writes = git_config_writes(record=record)
+    after = config.read_bytes()
+    failures = [] if run.outcome.status == EXIT_SUCCESS else [f"exit {run.outcome.status}, not {EXIT_SUCCESS}"]
+    if writes:
+        failures.append(f"adopt started the git config writes {writes}, a setup step's (DL-026)")
+    if after != before:
+        failures.append(f"adopt changed {GIT_CONFIG_FILE}: {before!r} became {after!r} (DL-026)")
+    assert failures == [], "adopt and the setup step (AC-1, DL-026):\n" + "\n".join(
+        [*failures, run.outcome.described()]
+    )
 
 
 # --- AC-4, D8: every tree combination -------------------------------------------------------------------------------
