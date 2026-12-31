@@ -250,3 +250,19 @@
 **Evidence:** design.md § Testing strategy bind refusals and commit rows, `test/test_companion_texts.py` row, End-to-end step 7, D7 step 6, D9 Steps 5 and 6.
 **Supersedes:** DL-027 (its claim that the per-file check had a row)
 **Artifacts touched:** design.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-029 — 2026-12-31T05:30:45Z — spec-author — phase:TASKS
+
+**Decision:** Three waves: the record writer, the gates' first candidate and every operator text first; `companion show` and `commit` second; `companion bind`, the end-to-end check and the map last.
+**Driver:** `parallel-by-default.md` (independent work in one wave); D6 steps 5 and 6 call D7 step 6 and D8's writer and D6 step 7 calls D3's writer; the three commands share `install_mode.py`, so they cannot share a wave.
+**Alternatives considered:** the texts in a last wave, as issue-169's tasks place theirs — rejected, they import nothing and name no path this change creates; `bind` before `commit` — rejected, its commit and push are `commit`'s.
+**Evidence:** design.md D3, D6 steps 5 to 7, D7 step 6, D8, § Components; `test/test_layout.py` `test_every_framework_path_named_in_a_live_file_exists`
+**Artifacts touched:** tasks.md
+
+## DL-030 — 2026-12-31T05:30:45Z — spec-author — phase:TASKS
+
+**Decision:** Wave 2's commit and show rows bind their clone with `write_root_record` and seed the companion's `.gitignore` and `.gitattributes` in the fixture, so they depend on no wave-3 code.
+**Driver:** the wave rule (a wave depends only on earlier waves); the commit row's union merge needs D6 step 4's `.gitattributes`.
+**Alternatives considered:** binding through `companion bind` — rejected, it is built in wave 3.
+**Evidence:** design.md D3, D6 step 4, § Testing strategy (show and commit rows)
+**Artifacts touched:** tasks.md
