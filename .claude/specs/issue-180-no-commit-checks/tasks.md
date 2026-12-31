@@ -42,7 +42,7 @@ Every wave:
   `hidden: tuple[str, ...] | None = None` on `build_command` and `no_commit: bool = False` on `require_pytest`, both
   ignored, so each builds or writes today's text. — Files: `src/payload/scripts/run_tests.py` — Validates: UB-1 (0.4
   stays green)
-- [ ] 0.4 TEST (guard, no red run, no file written): green, assertions untouched, in every run from this wave on:
+- [x] 0.4 TEST (guard, no red run, no file written): green, assertions untouched, in every run from this wave on:
   `src/payload/test/test_run_checks.py` (`test_a_checkout_without_a_root_record_lists_todays_relative_text` and
   `test_configured_run_starts_every_check_on_the_framework_files_under_the_root` among them),
   `src/payload/test/test_install_mode.py`, `src/payload/test/test_suite_semaphore.py` (it imports `run_tests.py`),
