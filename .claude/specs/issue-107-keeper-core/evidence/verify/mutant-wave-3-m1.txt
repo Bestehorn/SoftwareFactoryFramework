@@ -1,0 +1,39 @@
+mutant: W3-m1
+file: src/payload/scripts/fleet_keeper/stage.py
+symbol: HOLDING_CONDITIONS
+claim attacked: AC-2.5: PAUSE does not hold admit
+original sha256: ccc131bc8a1c4ae3321a8c496e473ca73d87067d62bdf990ebc5d47395feb622
+mutation:
+-     CLASS_ADMIT: (CONDITION_SAFE_MODE, *FILE_CONDITIONS),
++     CLASS_ADMIT: (CONDITION_SAFE_MODE, CONDITION_STOP, CONDITION_DRAIN),
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_runnable_matches_the_table src/payload/test/test_fleet_keeper.py::test_a_host_condition_holds_admission ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_runnable_matches_the_table src/payload/test/test_fleet_keeper.py::test_a_host_condition_holds_admission
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+_______________________ test_runnable_matches_the_table _______________________
+src\payload\test\test_fleet_keeper.py:3274: in test_runnable_matches_the_table
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: runnable('admit', frozenset({'PAUSE'}), earlier failure False) answered True; the table says False (design D9)
+E     runnable('admit', ('PAUSE',), earlier failure False) answered True; the table says False (design D9)
+E   assert not ["runnable('admit', frozenset({'PAUSE'}), earlier failure False) answered True; the table says False (design D9)", "runnable('admit', ('PAUSE',), earlier failure False) answered True; the table says False (design D9)"]
+____________________ test_a_host_condition_holds_admission ____________________
+src\payload\test\test_fleet_keeper.py:5021: in test_a_host_condition_holds_admission
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: with PAUSE: the snapshot's stages are {'observer': ('observe', 'ran'), 'admitter': ('admit', 'ran')}, not {'observer': ('observe', 'ran'), 'admitter': ('admit', 'held')} (P-2.5)
+E     with PAUSE: the admit stage was called 1 times while held
+E   assert not ["with PAUSE: the snapshot's stages are {'observer': ('observe', 'ran'), 'admitter': ('admit', 'ran')}, not {'observer...observe', 'ran'), 'admitter': ('admit', 'held')} (P-2.5)", 'with PAUSE: the admit stage was called 1 times while held']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_runnable_matches_the_table
+FAILED src/payload/test/test_fleet_keeper.py::test_a_host_condition_holds_admission
+============================== 2 failed in 6.32s ==============================
+exit=1
+restored: sha256 ccc131bc8a1c4ae3321a8c496e473ca73d87067d62bdf990ebc5d47395feb622 equals the original's
+result: KILLED (exit codes [1])

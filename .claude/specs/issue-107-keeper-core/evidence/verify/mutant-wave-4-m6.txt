@@ -1,0 +1,40 @@
+mutant: W4-m6
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper.shut_down
+claim attacked: AC-2.8: the stop path records mode running
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-         self.write_snapshot(mode=snapshot.MODE_STOPPED)
++         self.write_snapshot(mode=snapshot.MODE_RUNNING)
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_keep_holds_the_lock_and_stops_cleanly __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6093: in test_keep_holds_the_lock_and_stops_cleanly
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the snapshot's mode is 'running' once keep stopped, not 'stopped' (design D14 step 9)
+E   assert not ["the snapshot's mode is 'running' once keep stopped, not 'stopped' (design D14 step 9)"]
+______________________ test_tick_exit_follows_its_health ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6285: in test_tick_exit_follows_its_health
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the healthy tick left {'adapter': None, 'conditions': [], 'copy': 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-107\\src\\payload', 'discovery_failures': [], 'failing_ticks': 0, 'format': 1, 'healthy_ticks': 0, 'idle': True, 'keeper_id': '945eb261ff794854ba05a24605bdbabf', 'last_forge_pass_at': '2026-12-31T12:00:31Z', 'last_tick': {'ended_at': '2026-12-31T12:00:31Z', 'errors': [], 'forge_pass': True, 'outcome': 'healthy', 'stages': [{'class': 'observe', 'result': 'ran', 'stage': 'project-state'}], 'started_at': '2026-12-31T12:00:31Z'}, 'legs': [], 'mode': 'running', 'pid': 23860, 'projects': [], 'release': None, 'skipped_records': [], 'started_at': '2026-12-31T12:00:31Z'}, not mode stopped and a forge pass (design D14, D15)
+E   assert not ["the healthy tick left {'adapter': None, 'conditions': [], 'copy': 'D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingP...ne, 'skipped_records': [], 'started_at': '2026-12-31T12:00:31Z'}, not mode stopped and a forge pass (design D14, D15)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 952adcb2f2154c5b958d5f0714e71a34: the tick started 2026-12-31T12:00:31Z was failing: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38199\test_tick_exit_follows_its_hea0\failing-host-root\fleet\host\heartbeat.json could not be written
+WARNING  fleet_keeper.loop:loop.py:657 keeper 952adcb2f2154c5b958d5f0714e71a34: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38199\test_tick_exit_follows_its_hea0\failing-host-root\fleet\host\heartbeat.json could not be removed: PermissionError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health
+============================== 2 failed in 8.40s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])

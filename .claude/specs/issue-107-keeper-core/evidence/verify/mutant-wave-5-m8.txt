@@ -1,0 +1,52 @@
+mutant: W5-m8
+file: src/payload/scripts/fleet_keeper/commands/_start.py
+symbol: start
+claim attacked: AC-1.1/AC-1.2: the host lock is never taken
+original sha256: dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd
+mutation:
+-             held.enter_context(cm=HostLock(path=context.host_paths.lock))
++             HostLock(path=context.host_paths.lock)  # MUTANT: the lock is never taken
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_keep_holds_the_lock_and_stops_cleanly __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6093: in test_keep_holds_the_lock_and_stops_cleanly
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: another process's try_lock while keep ran answered [True], not [False] (design P-1.2)
+E   assert not ["another process's try_lock while keep ran answered [True], not [False] (design P-1.2)"]
+___________________ test_a_busy_lock_refuses_keep_and_tick ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\fleet_keeper_fixtures.py:606: in run_helper
+    return REAL_RUN(
+D:\Users\bestem\AppData\Local\Programs\Python\Python314\Lib\subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\AppData\Local\Programs\Python\Python314\Lib\subprocess.py:1220: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\AppData\Local\Programs\Python\Python314\Lib\subprocess.py:1663: in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+E   subprocess.TimeoutExpired: Command '['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-107\\src\\payload\\scripts\\fleet.py', '--host-root', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38216\\test_a_busy_lock_refuses_keep_0\\host-root', 'keep']' timed out after 60 seconds
+
+The above exception was the direct cause of the following exception:
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6036: in test_a_busy_lock_refuses_keep_and_tick
+    completed = fx.run_helper(arguments=arguments, cwd=working)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\fleet_keeper_fixtures.py:617: in run_helper
+    raise AssertionError(HELPER_OVERRAN.format(argv=argv, cwd=cwd, seconds=CHILD_TIMEOUT_SECONDS)) from expired
+E   AssertionError: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-107\\src\\payload\\scripts\\fleet.py', '--host-root', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38216\\test_a_busy_lock_refuses_keep_0\\host-root', 'keep'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38216\test_a_busy_lock_refuses_keep_0\cwd did not end within 60 s
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+FAILED src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick
+======================== 2 failed in 67.57s (0:01:07) =========================
+exit=1
+restored: sha256 dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd equals the original's
+result: KILLED (exit codes [1])

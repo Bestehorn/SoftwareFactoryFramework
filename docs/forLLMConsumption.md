@@ -102,6 +102,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `test/e2e_installer/e2e_install_mode.py`; the `verify` job's `tests` leg runs
   `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs: `design.md` of
   `.claude/specs/issue-177-no-commit-install-question/` and `.claude/specs/issue-180-no-commit-checks/`.
+- `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
+  the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
+  tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last
+  tick and each project's state. Not installed into projects until issue #125 (S1) ships it. Suite:
+  `src/payload/test/test_fleet_keeper.py`; the `e2e` job of `.github/workflows/ci.yml` runs `test/e2e/e2e_keeper.py`.
+  Design: `.claude/specs/issue-107-keeper-core/design.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

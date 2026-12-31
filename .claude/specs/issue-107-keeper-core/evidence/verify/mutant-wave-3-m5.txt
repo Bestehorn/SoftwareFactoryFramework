@@ -1,0 +1,31 @@
+mutant: W3-m5
+file: src/payload/scripts/fleet_keeper/state.py
+symbol: fleet_runs
+claim attacked: AC-4.3: a run not in fleet mode is cached
+original sha256: 923a8492eef6e9115bd88d06392801f5e780d494c53b3e0612f44cdd4d339948
+mutation:
+-         if not hooklib.mode_is_fleet(mode=cache.field(path=path, name=hooklib.STATE_MODE)):
++         if False:  # MUTANT: every run is kept
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_cache_holds_only_the_named_fields ____________________
+src\payload\test\test_fleet_keeper.py:3703: in test_cache_holds_only_the_named_fields
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: one fleet run and one not: fleet_runs answered [('session-fleet', '107', 'PARKED', 'ci 4242'), ('session-other', '99', 'IMPLEMENT', 'answer')], not [('session-fleet', '107', 'PARKED', 'ci 4242')] (design D10 step 2)
+E   assert not ["one fleet run and one not: fleet_runs answered [('session-fleet', '107', 'PARKED', 'ci 4242'), ('session-other', '99', 'IMPLEMENT', 'answer')], not [('session-fleet', '107', 'PARKED', 'ci 4242')] (design D10 step 2)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields
+============================== 1 failed in 5.88s ==============================
+exit=1
+restored: sha256 923a8492eef6e9115bd88d06392801f5e780d494c53b3e0612f44cdd4d339948 equals the original's
+result: KILLED (exit codes [1])

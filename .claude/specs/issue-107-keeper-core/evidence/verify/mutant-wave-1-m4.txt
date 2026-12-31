@@ -1,0 +1,44 @@
+mutant: W1-m4
+file: src/payload/scripts/fleet_keeper/safe_mode.py
+symbol: SafeMode.record_normal
+claim attacked: AC-3.1: enters one failing tick late
+original sha256: a8209a60a3fa81a0ebbe59f7f33c21041ac0b2681961693f9445853a75848b4d
+mutation:
+-         if self.failing_streak >= self.enter_after:
++         if self.failing_streak > self.enter_after:
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_safe_mode_agrees_with_a_reference_model ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_safe_mode_agrees_with_a_reference_model
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+________________ test_safe_mode_agrees_with_a_reference_model _________________
+src\payload\test\test_fleet_keeper.py:913: in test_safe_mode_agrees_with_a_reference_model
+    the_model()
+src\payload\test\test_fleet_keeper.py:898: in the_model
+    @hypothesis.given(
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_fleet_keeper.py:911: in the_model
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: after [False, False, False] (enter_after 3, leave_after 3) SafeMode holds (active, failing_streak, healthy_streak) (False, 3, 0); the table says (True, 0, 0)
+E   assert not ['after [False, False, False] (enter_after 3, leave_after 3) SafeMode holds (active, failing_streak, healthy_streak) (False, 3, 0); the table says (True, 0, 0)']
+E   (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: the_model(
+E       enter_after=3,
+E       leave_after=3,
+E       ticks=[False, False, False],
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_safe_mode_agrees_with_a_reference_model
+============================== 1 failed in 5.07s ==============================
+exit=1
+restored: sha256 a8209a60a3fa81a0ebbe59f7f33c21041ac0b2681961693f9445853a75848b4d equals the original's
+result: KILLED (exit codes [1])

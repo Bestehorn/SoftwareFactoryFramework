@@ -1,0 +1,47 @@
+# Mutant ta-b1 (test-architect verify-01 B1): loop.Keeper._record_health 'healthy = outcome is TickOutcome.HEALTHY' replaced by 'healthy = outcome is not TickOutcome.FAILING'
+warning: in the working copy of 'src/payload/scripts/fleet_keeper/loop.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/fleet_keeper/loop.py b/src/payload/scripts/fleet_keeper/loop.py
+index eb4bcbc..41f000a 100644
+--- a/src/payload/scripts/fleet_keeper/loop.py
++++ b/src/payload/scripts/fleet_keeper/loop.py
+@@ -609,7 +609,7 @@ class Keeper:
+         """`outcome` counted by ``SafeMode`` (``healthy`` alone as healthy); a failing tick and each change of mode
+         logged at WARNING (design D9, § Operability)."""
+         was_safe = self.safe_mode.active
+-        healthy = outcome is TickOutcome.HEALTHY
++        healthy = outcome is not TickOutcome.FAILING
+         self.safe_mode.record(healthy=healthy)
+         if not healthy:
+             logger.warning(LOG_FAILING, self.keeper_id, started_at, outcome.value, ERROR_SEPARATOR.join(errors))
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 54 items
+
+src\payload\test\test_fleet_keeper.py ......................F........... [ 62%]
+..F.................                                                     [100%]
+
+================================== FAILURES ===================================
+_______ test_forge_contract_refuses_empty_names_and_an_abstract_client ________
+src\payload\test\test_fleet_keeper.py:3015: in test_forge_contract_refuses_empty_names_and_an_abstract_client
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: check_forge_module kept ['keeper_forge_text_probe.a_complete', 'keeper_forge_text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_forge_client'], not keeper_forge_text_probe.a_complete alone (design D2)
+E     check_forge_module failed ['keeper_forge_text_probe.c_wrong_wrapper'], not every module missing its contract, ['keeper_forge_text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_forge_client', 'keeper_forge_text_probe.c_wrong_wrapper']
+E     check_forge_module failed keeper_forge_text_probe.c_wrong_wrapper with "duplicate: the key '' is held by keeper_forge_text_probe.c_wrong_forge", which names not both it and WRAPPER
+E   assert not ["check_forge_module kept ['keeper_forge_text_probe.a_complete', 'keeper_forge_text_probe.c_wrong_forge', 'keeper_forg... with "duplicate: the key \'\' is held by keeper_forge_text_probe.c_wrong_forge", which names not both it and WRAPPER']
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_wrapper: duplicate: the key '' is held by keeper_forge_text_probe.c_wrong_forge
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_wrapper: duplicate: the key '' is held by keeper_forge_text_probe.c_wrong_forge
+______________________ test_an_overrun_tick_is_abandoned ______________________
+src\payload\test\test_fleet_keeper.py:5146: in test_an_overrun_tick_is_abandoned
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks' snapshots are in the modes ['running', 'running', 'running', 'running', 'running'], not ['running', 'running', 'safe', 'safe', 'safe']: an abandoned or skipped tick counts as failing (AC-2.6, AC-3.1, design D9)
+E   assert not ["the ticks' snapshots are in the modes ['running', 'running', 'running', 'running', 'running'], not ['running', 'running', 'safe', 'safe', 'safe']: an abandoned or skipped tick counts as failing (AC-2.6, AC-3.1, design D9)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_forge_contract_refuses_empty_names_and_an_abstract_client
+FAILED src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned
+======================== 2 failed, 52 passed in 37.00s ========================
+exit=1

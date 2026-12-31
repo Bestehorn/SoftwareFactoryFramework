@@ -1,0 +1,33 @@
+mutant: W4-m10
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper._record_health
+claim attacked: AC-2.6: a skipped tick counts healthy
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-         healthy = outcome is TickOutcome.HEALTHY
++         healthy = outcome in (TickOutcome.HEALTHY, TickOutcome.SKIPPED)
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_an_overrun_tick_is_abandoned ______________________
+src\payload\test\test_fleet_keeper.py:5146: in test_an_overrun_tick_is_abandoned
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks' snapshots are in the modes ['running', 'running', 'running', 'running', 'running'], not ['running', 'running', 'safe', 'safe', 'safe']: an abandoned or skipped tick counts as failing (AC-2.6, AC-3.1, design D9)
+E   assert not ["the ticks' snapshots are in the modes ['running', 'running', 'running', 'running', 'running'], not ['running', 'running', 'safe', 'safe', 'safe']: an abandoned or skipped tick counts as failing (AC-2.6, AC-3.1, design D9)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 70ad10ab03684f89b572dfa028b29286: the tick started 2026-12-31T12:00:00Z was abandoned: stage overruns was still running at the tick's deadline of 10 s; the tick ran past its deadline of 10 s and was abandoned
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_an_overrun_tick_is_abandoned
+============================== 1 failed in 4.81s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])

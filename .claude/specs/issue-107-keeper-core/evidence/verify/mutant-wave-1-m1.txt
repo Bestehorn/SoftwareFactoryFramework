@@ -1,0 +1,38 @@
+mutant: W1-m1
+file: src/payload/scripts/fleet_keeper/discovery.py
+symbol: discover
+claim attacked: AC-5.3: a module missing its contract is accepted
+original sha256: 08c7cbe5dd60c9b2cdfa311df946cfaced192b304445a8116da622f3be6ad51f
+mutation:
+-             keys = tuple(check(module=module))
++             keys = ()  # MUTANT: the module contract is never checked
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_discovery_imports_in_name_order_and_reports_failures ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_discovery_imports_in_name_order_and_reports_failures
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+__________ test_discovery_imports_in_name_order_and_reports_failures __________
+src\payload\test\test_fleet_keeper.py:688: in test_discovery_imports_in_name_order_and_reports_failures
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: first discover: discovery kept ['keeper_discovery_probe.a_first', 'keeper_discovery_probe.c_check_error', 'keeper_discovery_probe.d_duplicate', 'keeper_discovery_probe.e_last'], not ['keeper_discovery_probe.a_first', 'keeper_discovery_probe.e_last']
+E     first discover: the failures are [('b_import_error', 'keeper_discovery_probe', 'RuntimeError: b_import_error cannot be imported')], not of ['b_import_error', 'c_check_error', 'd_duplicate'] in order
+E     the check saw [], not ['a_first', 'c_check_error', 'd_duplicate', 'e_last'] in that order
+E     second discover: discovery kept ['keeper_discovery_probe.a_first', 'keeper_discovery_probe.c_check_error', 'keeper_discovery_probe.d_duplicate', 'keeper_discovery_probe.e_last', 'keeper_discovery_probe.f_later'], not ['keeper_discovery_probe.a_first', 'keeper_discovery_probe.e_last', 'keeper_discovery_probe.f_later']
+E     second discover: the failures are [('b_import_error', 'keeper_discovery_probe', 'RuntimeError: b_import_error cannot be imported')], not of ['b_import_error', 'c_check_error', 'd_duplicate'] in order
+E   assert not ["first discover: discovery kept ['keeper_discovery_probe.a_first', 'keeper_discovery_probe.c_check_error', 'keeper_di...untimeError: b_import_error cannot be imported')], not of ['b_import_error', 'c_check_error', 'd_duplicate'] in order"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_discovery_probe skipped keeper_discovery_probe.b_import_error: RuntimeError: b_import_error cannot be imported
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_discovery_probe skipped keeper_discovery_probe.b_import_error: RuntimeError: b_import_error cannot be imported
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_discovery_imports_in_name_order_and_reports_failures
+============================== 1 failed in 8.36s ==============================
+exit=1
+restored: sha256 08c7cbe5dd60c9b2cdfa311df946cfaced192b304445a8116da622f3be6ad51f equals the original's
+result: KILLED (exit codes [1])

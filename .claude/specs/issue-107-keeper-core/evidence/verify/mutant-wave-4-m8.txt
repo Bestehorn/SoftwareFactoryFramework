@@ -1,0 +1,38 @@
+mutant: W4-m8
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper._read_conditions
+claim attacked: AC-3.2: safe mode holds nothing
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-         return (*held, stage.CONDITION_SAFE_MODE) if self.safe_mode.active else held
++         return held
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_safe_mode_runs_only_observe _______________________
+src\payload\test\test_fleet_keeper.py:5348: in test_safe_mode_runs_only_observe
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks (started_at, outcome, stages) were [('2026-12-31T12:00:00Z', 'failing', {'fails-once': ('observe', 'error'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:01:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'ran'), 'admitter': ('admit', 'ran')}), ('2026-12-31T12:02:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'ran'), 'admitter': ('admit', 'ran')}), ('2026-12-31T12:03:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'ran'), 'admitter': ('admit', 'ran')})], not [('2026-12-31T12:00:00Z', 'failing', {'fails-once': ('observe', 'error'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:01:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:02:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:03:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'ran'), 'admitter': ('admit', 'ran')})] (design D9)
+E     the act stage was called at ['2026-12-31T12:01:00Z', '2026-12-31T12:02:00Z', '2026-12-31T12:03:00Z'], not once at 2026-12-31T12:03:00Z (+180 s)
+E     the admit stage was called at ['2026-12-31T12:01:00Z', '2026-12-31T12:02:00Z', '2026-12-31T12:03:00Z'], not once at 2026-12-31T12:03:00Z (+180 s)
+E   assert not ["the ticks (started_at, outcome, stages) were [('2026-12-31T12:00:00Z', 'failing', {'fails-once': ('observe', 'error'...t ['2026-12-31T12:01:00Z', '2026-12-31T12:02:00Z', '2026-12-31T12:03:00Z'], not once at 2026-12-31T12:03:00Z (+180 s)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper ea32ea16e71445fbb87b44baca100bd6: the tick started 2026-12-31T12:00:00Z was failing: stage fails-once: RuntimeError: the first tick of the safe-mode row fails here (design P-3.2)
+WARNING  fleet_keeper.loop:loop.py:619 keeper ea32ea16e71445fbb87b44baca100bd6 entered safe mode: 1 failing ticks in a row
+WARNING  fleet_keeper.loop:loop.py:621 keeper ea32ea16e71445fbb87b44baca100bd6 left safe mode: 2 healthy ticks in a row
+WARNING  fleet_keeper.loop:loop.py:617 keeper 2921a853137248f1a3e96d01b576629f: the tick started 2026-12-31T12:00:00Z was failing: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38201\test_safe_mode_runs_only_obser0\heartbeat-blocked-host-root\fleet\host\heartbeat.json could not be written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe
+============================== 1 failed in 3.96s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])
