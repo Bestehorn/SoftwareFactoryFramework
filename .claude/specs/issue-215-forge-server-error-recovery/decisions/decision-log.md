@@ -22,3 +22,19 @@
 **Driver:** review/spec-review/iteration-02.md, `Verdict: READY`; tier S allows at most 2 iterations.
 **Evidence:** review/spec-review/iteration-02.md C1, C2.
 **Artifacts touched:** `change.md`
+
+## DL-004 — 2026-12-31T03:55:06Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** origin/main d507b71 is merged into the branch, not rebased onto: the branch was already pushed. In the conflicting docstring hunk of `test/test_forge_suite_layout.py`, both paragraphs are kept, #103's before #215's.
+**Driver:** PR #217 went `dirty` after #213 and #216 merged. Both appended paragraphs after the #168 paragraph.
+**Alternatives considered:** rebase and force-push (rejected: it rewrites a pushed branch).
+**Evidence:** merge commit e34e0f0; the code-merge-reviewer report (247 passed on four files, 97 passed on four more).
+**Artifacts touched:** `test/test_forge_suite_layout.py`, `docs/findings-ledger.md`
+
+## DL-005 — 2026-12-31T03:55:06Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept the fix. The AC-2 refutation is answered with test rows only: the guard already existed and had no test.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md (REFUTED AC-2, M33) and verify-iteration-02.md (VERIFIED).
+**Alternatives considered:** none
+**Evidence:** evidence/verify-fix-green.txt (97 passed); CI run 52895580937 success on f05f555.
+**Artifacts touched:** `test/test_forge_support.py`, `evidence/REPORT.md`
