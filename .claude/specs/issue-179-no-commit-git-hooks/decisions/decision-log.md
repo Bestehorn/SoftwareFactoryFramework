@@ -152,3 +152,12 @@
 **Evidence:** `review/security/iteration-02.md` C1 (`git -c core.hooksPath= rev-parse --git-path hooks/pre-commit` printed `/pre-commit`), C2.
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md, docs/findings-ledger.md
+
+## DL-018 — 2026-12-31T18:30:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Iteration 04, the last design iteration of tier M, is reviewed by the test-architect and spec-review lanes only; AC-5.6's ordering clause is removed rather than given a Linux-only symlink row.
+**Driver:** iteration 03: four lanes CLEAN and the one B is test rows only (`review/review-latest.md`); `proportionality.md` (cap 4); test-architect iteration-03 note on AC-5.6 (`shutil.copy` copies into a directory, so no portable row fails on the order).
+**Alternatives considered:** the full panel again (refused: the delta touches no lane's concern but these two); a symlink row (refused: Linux-only for an order C5 still states).
+**Evidence:** `review/test-architect/iteration-03.md` B1 and its AC-5.6 note; the four CLEAN lane files of iteration 03.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
