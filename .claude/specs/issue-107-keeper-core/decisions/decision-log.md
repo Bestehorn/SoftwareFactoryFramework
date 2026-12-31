@@ -373,3 +373,12 @@
 **Evidence:** src/payload/scripts/fleet_keeper/commands/_start.py `start`; evidence/green/wave-5.txt (53 passed; 155 passed; e2e 1 passed).
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/fleet_keeper/commands/_start.py, decisions/decision-log.md
+
+## DL-044 — 2026-12-31T10:28:02Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** the trunk merge's one map conflict keeps issue 180's rewritten `install_mode.py` bullet verbatim and puts this change's fleet keeper bullet after it; the requirements', design's and security lane's residuals each take one ledger row.
+**Driver:** `git merge origin/main` (678a13c) conflict in docs/forLLMConsumption.md; tasks.md F.1; review/security/iteration-01.md Residuals.
+**Alternatives considered:** none (each side changed different text of one hunk).
+**Evidence:** merge 0e20fe9 (409 passed over the map-reading tests, 53 passed in test_fleet_keeper.py); docs/findings-ledger.md rows of 2026-12-31 citing issue-107.
+**Supersedes:** none
+**Artifacts touched:** docs/forLLMConsumption.md, docs/findings-ledger.md, decisions/decision-log.md
