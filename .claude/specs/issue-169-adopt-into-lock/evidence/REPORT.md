@@ -51,3 +51,6 @@ implementation.
 ## CI runs
 
 - `53031058558` on d6d3725, the first push: failure. All 32 failures were in `verify (tests)`, and `report` failed because of them. They had one root cause: `FrameworkFixture.set_modes` set the executable mode in the index only. On the Linux runner the work tree then disagreed with the index, so the adoption fixture's `git checkout --detach` of an older tag refused to overwrite `src/hooks/hooks.py`. `set_modes` now sets the work tree's execute bits as well (`green/ci-fix-1.txt`, 167 passed on Windows).
+- `53035129536` on c5b662a, the fix: success on every job, `installer-e2e` on both runners among them.
+- Merge of origin/main 59ac780 (#179, PR #221) into the branch: clean. `green/merge-59ac780.txt` holds the re-run on
+  the merged head: 599 passed, `test/e2e_installer` 46 passed, and `CHECK SUMMARY - 5 passed, 0 failed, 0 skipped`.
