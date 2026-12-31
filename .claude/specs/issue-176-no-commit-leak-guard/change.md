@@ -70,7 +70,7 @@ sets `push.default nothing` (#166 AC-4). Decisions: DL-001 to DL-008.
   `command_lines`, the docstring).
 - `prompts/setup-claude.txt` Rule 8: the Part 2.3 row names the setting and the guard, the Part 11 item 3 row checks
   `push.default`, the missing-capabilities sentence drops #176; `RULE_8_TEXT` in `test/test_companion_texts.py`
-  follows it. `docs/forLLMConsumption.md`: the hooks entry. The test files: the Tasks.
+  follows it. `docs/forLLMConsumption.md`: the hooks entry.
 
 ## Tests
 
@@ -110,7 +110,7 @@ One wave, TEST red before IMPL; each task owns its files.
 
 ## Residuals
 
-- Not covered, said in Rule 8: a person's `git push --no-verify`; a push from another clone; a moved `core.hooksPath`.
+- Not covered, said in Rule 8: a person's `push --no-verify`; a push from another clone; a moved `core.hooksPath`.
 - Ledger rows: `gate_tdd.py` refusing `push.default` overrides (DL-007); a new file the target means to track under a
   directory hidden whole is refused until the upstream holds it (DL-008); a file hidden only by an unanchored or glob
   line (`scripts/__pycache__/`) is not judged.
