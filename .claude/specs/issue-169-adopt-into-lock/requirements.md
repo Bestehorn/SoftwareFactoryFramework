@@ -21,7 +21,7 @@ operator owns (the operator document's Step 0a).
   ships `src/payload/scripts/framework_installer/layout.json`.
 - **Candidate** — a framework version a project file may have been installed from: each release tag of the framework
   source that orders before the target release and that the target's commit contains, and the commit a marker names
-  (DL-003).
+  (DL-003, narrowed by DL-006).
 - **Marker** — `.claude/FRAMEWORK_COMMIT` or `.kiro/FRAMEWORK_COMMIT` (`framework_update_check.MARKER_PATHS`), the
   line `<framework sha> <YYYY-MM-DD> <release tag>` an update writes.
 - **Base** — the candidate whose content a `merged` file equals at adoption, recorded per file in the lock (DL-002);
@@ -43,7 +43,7 @@ are, so that the next update can run from a lock without my re-installing anythi
   release (the class its layout row names, where the row names one, as `install` records it); a file whose content
   equals a candidate's file as `merged`, with that candidate recorded as its base; and any other file as `project`.
   A file at a path whose layout row names `seeded` or `tolerant` SHALL be recorded with that class, as `install`
-  records it.
+  records it, a differing `tolerant` file listed as left to the update run's merge.
 
 ### Requirement 2 — finding the base
 
@@ -52,8 +52,8 @@ check the adoption before I merge it.
 
 - **AC-2** WHEN the project holds no marker, `adopt` SHALL find the base of each file it records `merged` by comparing
   the file's content with the content of the release tags among the candidates, and SHALL print, for each such file,
-  the release it chose. WHEN the project holds a marker, the commit the marker names SHALL be a candidate beside those
-  release tags.
+  the release tag or the marker it chose. WHEN the project holds a marker, the commit the marker names SHALL be a
+  candidate beside those release tags.
 
 ### Requirement 3 — the update settings
 
@@ -61,16 +61,17 @@ check the adoption before I merge it.
 the daily update check and the update run know where the framework is.
 
 - **AC-3** WHEN the project's settings leave `update.mode` or `update.source_url` at its default, `adopt` SHALL
-  record `update.mode` as `ask` and `update.source_url` as the framework source it read, and SHALL keep each of the
-  two values the project's settings already set.
+  record `update.mode` as `ask` and `update.source_url` as the framework source's URL, a directory's `origin` URL,
+  and SHALL keep each of the two values the project's settings already set.
 
 ### Requirement 4 — every client tree, and overlays proposed
 
 **User story:** As an operator of a Claude Code, a Kiro or a dual project, I want adoption to work in my project and
 to show me which of my local changes recur, so that I can record them as overlays instead of owning whole files.
 
-- **AC-4** `adopt` SHALL complete in a Claude-only, a dual and a Kiro-only project, and SHALL print each difference
-  that recurs across the files it records `project` as a proposed overlay, without recording it.
+- **AC-4** `adopt` SHALL complete in a Claude-only, a dual and a Kiro-only project, and SHALL print each recurring
+  line replacement across the files it records `project`, whose text the target's file holds, as a proposed overlay,
+  without recording it.
 
 ### Requirement 5 — the first update after adoption
 

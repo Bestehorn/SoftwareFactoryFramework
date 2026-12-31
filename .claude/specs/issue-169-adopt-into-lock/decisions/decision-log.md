@@ -56,3 +56,75 @@
 **Alternatives considered:** per design.md, one per decision.
 **Evidence:** `design.md` D1 to D13.
 **Artifacts touched:** none
+
+## DL-008 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** D7: `adopt` raises each `UpdateCheckError` and `SettingsError` of `read_settings`, `record_source` and `set_value` again as `InstallerError` with its message and details; a failure after the first write is a `WriteError` naming each file written, `config/framework.json` included.
+**Driver:** standards B1; spec-review C2, C3; security SEC-C4 (review iteration 01, root cause 1).
+**Alternatives considered:** make the two sibling errors subclass `InstallerError` (rejected: the sibling scripts stand alone, and `recorded_source` already re-raises); catch them in `cli.main` (rejected: `errors.py` gives `cli.main` one handler).
+**Evidence:** `framework_update_check.UpdateCheckError(Exception)`; `framework_settings.SettingsError(Exception)`; `commands.ReleaseCommand.recorded_source`; `commands.naming_written` (`FileWriter.written` only); `errors.py` docstring.
+**Artifacts touched:** design.md
+
+## DL-009 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** `with_bases` and the new `marker_commit` live in `commands.py`; `marker_commit` is the one reading of a marker's commit and resolves through `IsolatedGit.resolve_commit`, None being D3's refusal and D5's unreadable base.
+**Driver:** standards B3; spec-review C1; security SEC-C1, SEC-C2(a) (root cause 3).
+**Alternatives considered:** `release.with_bases` (rejected: `commands.py` imports `release.py`, and `release.py` reads only the cache); `required_commit` (rejected: its `GitCallError` is the error status and names the field).
+**Evidence:** `commands.required_commit`, `commands.project_copy`, `commands.MERGE_ID_RE`; `git.IsolatedGit.resolve_commit`; review/standards/iteration-01.md#B3.
+**Artifacts touched:** design.md
+
+## DL-010 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** D1 step 4 calls a new public `framework_settings.refuse_beside_old_files(root=...)`, the check `set_value` makes, and re-raises its `SettingsError` as `RefusedError`.
+**Driver:** standards B2 (root cause 2).
+**Alternatives considered:** the check rebuilt in the engine from the public path constants (rejected: the migrate-first rule would live in two modules).
+**Evidence:** `framework_settings._refuse_beside_old_files`, `framework_settings.set_value`; precedent `framework_update_check.is_release_tag` beside `_is_release_tag`.
+**Artifacts touched:** design.md
+
+## DL-011 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The operator document no longer tells how to record a proposed overlay by hand; `adopt` prints proposals only, and recording one is a design residual.
+**Driver:** spec-review B1 (root cause 4).
+**Alternatives considered:** keep the hand procedure with a corrected digest (rejected: needs a recording procedure the ask does not cover, and #170 ships no verb that writes an overlay).
+**Evidence:** `verifying.check_offline`; `planning.ManagedRule`; `overlays.overlaid`; `lock.py` "Recording an overlay".
+**Artifacts touched:** design.md
+
+## DL-012 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The E2E runs `adopt`, `plan` and `apply` with this checkout's entry script on a project holding no engine files, runs PR B at the adopted release, judges literal oracles, and drops the third fixture release.
+**Driver:** devops B1, C1; test-architect B4 (root causes 5, 6).
+**Alternatives considered:** PR B at a later release in the E2E and the adopted release stated for the unit test (rejected: D13 pins PR B at PR A's release, the path every adoptee takes).
+**Evidence:** `e2e_installer.ProjectSequence.engine` (`script` parameter), `e2e_installer.ENTRY_SCRIPT`; `UpdateCommand` tag check refuses only an older tag (`MESSAGE_OLDER_TAG`); review/devops/iteration-01.md#B1.
+**Artifacts touched:** design.md
+
+## DL-013 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** Undo after PR B: PR B first (`rollback --merge` at a later release, `git revert -m 1` at the same release), then PR A's merge, a lock conflict resolved by deleting the file.
+**Driver:** devops B2 (root cause 7).
+**Alternatives considered:** revert PR A first (rejected: `held_lock` leaves a modify/delete conflict on the lock).
+**Evidence:** `commands.RollbackCommand.update_merge` (`merged_key <= parent_key` refused); `RollbackCommand.held_lock`.
+**Artifacts touched:** design.md
+
+## DL-014 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** `refuse_lock` and `checked_trees` move to a new `NewLockCommand(ReleaseCommand)`, the base of `InstallCommand` and `AdoptCommand`.
+**Driver:** standards C4.
+**Alternatives considered:** move them to `ReleaseCommand` (rejected: `plan`, `apply` and `verify` would inherit a lock refusal they never run).
+**Evidence:** `commands.UpdateCommand` (base of `PlanCommand`, `ApplyCommand`); `commands.InstallCommand.refuse_lock`, `checked_trees`.
+**Artifacts touched:** design.md
+
+## DL-015 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The candidate tags come from one `for-each-ref --merged=<target commit>` listing in `<oid> TAB <ref>` form, parsed by `framework_update_check.release_tags`, then filtered by order.
+**Driver:** best-practice C1, D1; standards C3.
+**Alternatives considered:** one `is_ancestor` call per tag with an own `%(refname:lstrip=2)` parser (rejected: one call does it, and the parser exists).
+**Evidence:** https://git-scm.com/docs/git-for-each-ref (`--merged`); `framework_update_check.release_tags`, `LISTING_FIELD_SEPARATOR`.
+**Artifacts touched:** design.md
+
+## DL-016 — 2026-12-31T03:21:27Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** AC-1 to AC-4 are restated to what the design builds: the differing tolerant file left to merge, the marker printed as a base, a directory's `origin` URL, and AC-4's proposals as recurring line replacements the target holds.
+**Driver:** spec-review C6, C7, D1, D2; the existing requirements residual on line-count changes.
+**Alternatives considered:** widen D10 to every recurring difference (rejected: adds a mechanism under the scope freeze).
+**Evidence:** `design.md` D4, D7, D9, D10; `requirements.md` § Residuals.
+**Artifacts touched:** requirements.md

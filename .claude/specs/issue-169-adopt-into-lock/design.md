@@ -9,10 +9,10 @@ new optional lock member `bases` (DL-002). The first update reads the base where
 content today (the merge base of `apply`, the release half of `verify`), and writes a lock without `bases` (AC-5).
 Everything else `plan`, `apply`, `verify`, `status`, `own` and `rollback` do is unchanged (UB-1).
 
-The decisions DL-001 to DL-005 bind this design: tier M; the base recorded per file in a new member of format 1, the
-lock's `release_tag` the one target release; candidates by content among the cache's release tags and a marker's
-commit; `adopt` after `migrate`, refusing beside an old settings file; the operator document under `templates/docs/`
-with an exact layout row.
+The decisions of `decisions/decision-log.md` bind this design: tier M; the base recorded per file in a new member of
+format 1, the lock's `release_tag` the one target release; candidates by content among the cache's release tags and
+a marker's commit; `adopt` after `migrate`, refusing beside an old settings file; the operator document under
+`templates/docs/` with an exact layout row.
 
 ## Design
 
@@ -20,14 +20,14 @@ with an exact layout row.
 
 #### D1 — The verb and its refusals
 
-`python scripts/framework_install.py adopt --release TAG [--source SOURCE]`. `AdoptCommand(ReleaseCommand)` lives
+`python scripts/framework_install.py adopt --release TAG [--source SOURCE]`. `AdoptCommand(NewLockCommand)` lives
 in a new module `framework_installer/adoption.py`; `cli.build_parser` adds it with `_add_verb` and `_add_release` (the
 options `install`, `plan` and `apply` share), and `cli.ENGINE_MODULES` lists the module. `refusals` is
 `(RefusedError, ReleaseError, NoLockError)`, `InstallCommand`'s, so a refusal exits with the refused status. There is
 no `--group` and no `--plan-only` (D8, D9).
 
-`InstallCommand.refuse_lock` and `InstallCommand.checked_trees` move unchanged to `ReleaseCommand`, so `install` and
-`adopt` share them.
+`InstallCommand.refuse_lock` and `InstallCommand.checked_trees` move unchanged to `NewLockCommand(ReleaseCommand)`,
+new, the base of `InstallCommand` and `AdoptCommand`, as `UpdateCommand` is of `PlanCommand` and `ApplyCommand`.
 
 Order, every refusal before the first write and the first four before any git process:
 
@@ -36,9 +36,10 @@ Order, every refusal before the first write and the first four before any git pr
    lock updates with plan and apply", UB-1).
 3. `checked_trees`: a project with neither `.claude/` nor `.kiro/` is refused.
 4. The old settings (DL-004): `config/framework.json` absent while `config/delivery.json` or `config/gitlab.json`
-   exists is refused with `framework_settings.MESSAGE_MIGRATE_FIRST`. The test is `_refuse_beside_old_files`'s, made
-   with the public constants `framework_settings.PROJECT_RELATIVE`, `DELIVERY_RELATIVE` and `GITLAB_RELATIVE`;
-   `framework_settings` is unchanged.
+   exists is refused with `framework_settings.MESSAGE_MIGRATE_FIRST`. `framework_settings` gains
+   `refuse_beside_old_files(*, root: Path) -> None`, the check `set_value` already makes (`_refuse_beside_old_files`
+   of `_Files(root=root, project_file=None)`); step 4 calls it and raises its `SettingsError` again as
+   `RefusedError(message=error.message)`.
 5. `framework_source`: `--source`, else `update.source_url`; an empty source and one `url_refusals` refuses are
    refused, never named.
 6. `checked_project_git`: a current directory that is not the top level is refused.
@@ -49,7 +50,8 @@ Order, every refusal before the first write and the first four before any git pr
 8. `release_cache`: a tag the source lacks or its `main` does not contain is refused, naming the tag.
 9. `release.read_layout`: a target without `layout.json` raises `ReleaseError` ("release {tag}: it holds no
    {LAYOUT_PATH}"), the refused status.
-10. The markers (D3): a present marker whose first field names no candidate commit is refused, naming the marker.
+10. The markers (D3): a present marker whose first field names no candidate commit is refused, naming the marker's
+    path and not the field.
 
 PR A is a framework update of the project in every respect, so it takes the update branch (`prompts/update.txt`
 step 3) and `apply`'s rule; the framework-paths gate already treats a `framework-update-*` branch as the place a
@@ -61,8 +63,9 @@ already holds).
 
 #### D2 — The lock member `bases`
 
-`lock.py` gains `FIELD_BASES = "bases"`, a frozen dataclass `Base` (`release: str = ""`, `marker: str = ""`, exactly
-one not empty) and the field `Lock.bases: Mapping[str, Base]`, empty by default, after `holds`. In the JSON:
+`lock.py` gains `FIELD_BASES = "bases"`, `FIELD_BASE_RELEASE = "release"`, `FIELD_BASE_MARKER = "marker"`, a frozen
+dataclass `Base` (`release: str = ""`, `marker: str = ""`, exactly one not empty) and the field
+`Lock.bases: Mapping[str, Base]`, empty by default, after `holds`. In the JSON:
 
 ```json
 "bases": {
@@ -73,19 +76,20 @@ one not empty) and the field `Lock.bases: Mapping[str, Base]`, empty by default,
 
 - A based path's `files` value is its source path in the base, not in the lock's release (D4), and its checksum line
   is the digest of the file at adoption, which is the digest of the unmodified base (#170 D1).
-- `release` is a release tag; `marker` is the install path of a marker, and the base is the commit that marker's
-  first field names when the base is read (D5). The lock holds no commit: `lock.py`'s docstring states the JSON "holds
+- `release` is a release tag; `marker` is the install path of a marker, and the base is that marker's `marker_commit`
+  when the base is read (D3, D5). The lock holds no commit: `lock.py`'s docstring states the JSON "holds
   the tag and paths only, no URL, no commit and no digest (AC-2.4)", and #168's design gives the reason
   ("detect-secrets flags quoted hex in JSON").
-- `_base_problems`, called from `_lock_problems` beside `_class_problems`, refuses: a member that is no object; a
-  value that is no object, or holds a member other than `release` or `marker`, both or neither, or a value that is no
-  string; a key that is no `files` key or whose class is not `merged`; a `release` that
-  `framework_update_check.is_release_tag` refuses or that does not order before `release_tag` by `release_key`; a
-  `marker` that is not one of `MARKER_PATHS` as a POSIX path. `read_lock` raises `InstallerError` listing each, like
-  every other malformed record.
-- `_lock_of` reads the member when present (absent is empty), so `read_lock` and `lock_from_bytes` give it.
-  `render_lock` writes it only when not empty, sorted by path, so a lock without bases renders the bytes it renders
-  today (UB-1). `LOCK_FORMAT` stays 1 (DL-002).
+- `_bases`, the reader `_lock_of` calls, refuses a member that is no object of paths to objects, as `_overlays`
+  refuses a member that is no list of objects, and a base object that holds a member other than `release` or
+  `marker` or a value that is no string. `_base_problems`, called from `_lock_problems` beside `_class_problems`,
+  refuses: a `Base` with both or neither; a key that is no `files` key or whose class is not `merged`; a `release`
+  that `framework_update_check.is_release_tag` refuses or that does not order before `release_tag` by `release_key`;
+  a `marker` that is not one of `MARKER_PATHS` as a POSIX path. `read_lock` raises `InstallerError` listing each,
+  like every other malformed record.
+- `_lock_of` reads the member through `_bases` when present (absent is empty), so `read_lock` and `lock_from_bytes`
+  give it. `render_lock` writes it only when not empty, sorted by path, so a lock without bases renders the bytes it
+  renders today (UB-1). `LOCK_FORMAT` stays 1 (DL-002).
 - `read_lock_listing` (`status`) does not read it.
 
 Alternatives: the base as a lock-wide release (refused by DL-002); the marker's commit id in the member (refused: no
@@ -97,22 +101,27 @@ reads by its first field, `prompts/update.txt` step 2).
 After `release_cache`, the cache holds every `v*` tag and `refs/remotes/framework/main`
 (`git.FETCH_REFSPECS`). The candidates are revisions of that cache:
 
-- **Release tags.** `CacheGit.release_tags()`, new: `for-each-ref --format=%(refname:strip=2) refs/tags/v*` in the
-  cache, each name `framework_update_check.release_tag_key` accepts, that orders before the target, and whose commit
-  the target's commit contains (`IsolatedGit.is_ancestor` of the two `tag_commit` revisions). A tag on a side branch
-  is no candidate.
-- **The markers.** Each marker of the present trees (`commands.marker_paths`) that exists. Its first field must match
-  `MERGE_ID_RE`; `required_commit` resolves `<field>^{commit}` in the cache, and the target's commit must contain
-  it. A marker that fails any of these is refused, naming its path (D1 step 10); the operator corrects or removes it,
-  and the adoption then runs as without a marker (AC-2).
+- **Release tags.** `CacheGit.release_tags(tag=...)`, new: `for-each-ref --merged=<tag_commit(TAG)>
+  --format=%(objectname)%09%(refname) refs/tags/v*` in the cache, which lists only the tags whose commit the
+  target's commit contains, its names given by `framework_update_check.release_tags(listing=...)`, each that orders
+  before the target by `release_tag_key`. A tag on a side branch is no candidate.
+- **The markers.** `commands.marker_commit(cache=..., root=..., marker=..., release=...)`, new, is the one reading
+  of a marker's commit: the marker read with `commands.project_copy`, which `target_on_disk` judges, so a link is
+  refused; its first field, which `MERGE_ID_RE.fullmatch` accepts; `<field>^{commit}` resolved in the cache by
+  `IsolatedGit.resolve_commit`; `release`'s commit containing it (`IsolatedGit.is_ancestor`). It gives None when the
+  marker is absent or any of these fails. Of the markers of the present trees (`commands.marker_paths`), one that
+  exists and whose `marker_commit` against the target is None is D1 step 10's `RefusedError`; the operator corrects
+  or removes it, and the adoption then runs as without a marker (AC-2). `with_bases` treats such a base as
+  unreadable (D5).
 
 Reading: one `ls-tree` per candidate. `CacheGit.list_revision(revision=...)`, new, lists any revision;
 `CacheGit.list_tree(tag=...)` becomes `list_revision` of `refs/tags/<tag>`, its result unchanged. `TreeEntry` gains
 `object_id`: `TREE_RECORD_RE` matches the object id and gains a group that keeps it. The file entries
-(`release.FILE_MODES`) of every candidate are read by object id, each distinct id once, in one `cat-file --batch`
-(`IsolatedGit.read_objects(names=...)`). `adoption.CandidateIndex` keeps each candidate's blobs by source path and, for
-no rewrite and for each rewrite the target's rows name (`Layout.rewrites`), the digest of `apply_rewrite` of each blob
-read with CR LF as LF, mapped to the candidates and source paths that hold it.
+(`release.FILE_MODES`) of every candidate whose paths `paths.checked_path` accepts are read by object id, each
+distinct id once, in one `cat-file --batch` (`IsolatedGit.read_objects(names=...)`). `adoption.CandidateIndex` keeps
+each candidate's blobs by source path and, for no rewrite and for each rewrite the target's rows name
+(`Layout.rewrites`), the digest of `apply_rewrite` of each blob read with CR LF as LF, mapped to the candidates and
+source paths that hold it.
 
 Alternatives: comparing only the blob at the target row's source path (refused: a moved source path would make every
 file of an older layout `project`); computing git object ids of the project's files (refused: a rewritten file has no
@@ -156,12 +165,12 @@ the marker preferred over a matching tag (refused: a tag base survives the first
 #### D5 — Reading a base
 
 `release.ReleaseFile` gains `rewrite: Tuple[Tuple[str, str], ...] = ()`, the pairs `release_file` applied.
-`release.with_bases(cache=..., lock=..., files=..., root=...)`, new, gives `files` with each based path's file
-replaced: the revision is `tag_commit(base.release)` or the commit the marker at `base.marker` names (read from the
-project, `MERGE_ID_RE`, resolved in the cache, contained in the lock release's commit); the object
-`<revision>:<files[P]>` of every based path is read in one `cat-file --batch`; the content is `apply_rewrite` of the
-blob, read with CR LF as LF, with `F.rewrite`; the result is `F` with that content and `source_path` `files[P]`. A
-base that cannot be read (no marker, a marker naming no such commit, no such blob) leaves no file at `P`.
+`commands.with_bases(cache=..., lock=..., files=..., root=...)`, new, beside `merge_bases`, gives `files` with each
+based path's file replaced: the revision is `tag_commit(base.release)` or `marker_commit` of the marker at
+`base.marker` against the lock's release (D3); the object `<revision>:<files[P]>` of every based path is read in one
+`cat-file --batch`; the content is `apply_rewrite` of the blob, read with CR LF as LF, with `F.rewrite`; the result
+is `F` with that content and `source_path` `files[P]`. A base that cannot be read (a `marker_commit` of None, no such
+blob) leaves no file at `P`.
 
 - `commands.merge_bases` applies `with_bases` to `read_target`'s files before `overlaid`. An unreadable base is no
   base, which `merged_content` makes a conflict; a base whose digest is not the recorded one is a conflict already
@@ -181,9 +190,9 @@ re-reading the base's own `layout.json` (refused: releases before the engine shi
 `framework_entries`; `bases` stays empty, so the lock of the first `apply` holds none, and every based path is
 recorded at the target's digest and class. That `apply` writes an unchanged adopted file (`replace`), merges an
 edited one against its base (`merge`, else `conflict`), writes each absent one (`add`), and leaves `project` paths
-alone. `RollbackCommand` writes `M^1`'s lock with `dataclasses.replace` (`held_lock`), so reverting the first update
-restores the adopted lock with its `bases`. `OwnCommand` drops `PATH`'s base when it records `PATH` `project`, since
-D2 allows a base on a `merged` path only.
+alone. `RollbackCommand` writes `M^1`'s lock with `dataclasses.replace` (`held_lock`), so rolling back a first update
+at a later release restores the adopted lock with its `bases`; one at the adopted release is refused (D12 item 6).
+`OwnCommand` drops `PATH`'s base when it records `PATH` `project`, since D2 allows a base on a `merged` path only.
 
 #### D7 — The update settings (AC-3)
 
@@ -198,9 +207,13 @@ namespaces=(NAMESPACE_UPDATE,))`; a key whose `Settings.origin` is `ORIGIN_DEFAU
 - `update.mode` unset: `set_value(key=KEY_UPDATE_MODE, text=UPDATE_MODE_ASK)`, and `adopt` prints
   `MODE_RECORDED_LINE` (`update.mode recorded`).
 - A set value is kept, and nothing is printed for it.
-- Write order: the source first (its git call fails before any write; an `UpdateCheckError` is an `InstallerError`,
-  the error status), then the mode, then the lock files, the checksum file first and the lock JSON last. A failure
-  after the first write is a `WriteError` naming the files written, as `apply`'s.
+- Write order: the source first (its git call fails before any write), then the mode, then the lock files, the
+  checksum file first and the lock JSON last.
+- Errors: `adopt` raises each `UpdateCheckError` and `framework_settings.SettingsError` of `read_settings`,
+  `record_source` and `set_value` again as `InstallerError(message=error.message, details=error.details)`, as
+  `ReleaseCommand.recorded_source` does, which gives the error status. A failure after the first write is a
+  `WriteError` whose details name each file written, `config/framework.json` among them, since `set_value` writes it
+  outside `FileWriter`.
 
 Alternatives: leaving `update.source_url` to `prompts/update.txt` step 7's `record-source` (refused: AC-3 makes it
 `adopt`'s); `adopt` reading the origin URL through its own git call (refused: `record_source` is the one reviewed
@@ -224,12 +237,14 @@ After the lock JSON is written, `adopt` prints one line per target path, sorted 
 `merged` line with a base adds a TAB and the base's release tag or marker path (AC-2); a `tolerant` line in
 `left_to_merge` adds a TAB and `left to merge`. Then each proposed overlay (D10): `overlay`, a TAB, the path, a TAB
 and the overlay as `json.dumps(sort_keys=True, separators=(",", ":"))` of its lock object, sorted by path and then by
-that text. The settings lines of D7 print as each is written, before these. `adopt` prints no URL and no commit.
+that text. The settings lines of D7 print as each is written, before these. `adopt` prints no URL and no commit read
+from the framework source, the cache or the project's git. An overlay line quotes project file text, and
+`json.dumps` escapes its control characters.
 
 #### D10 — Proposed overlays (AC-4)
 
-`adoption.proposed_overlays`, a pure function, takes each `project` path's file, its reference and the target's
-content, and gives `overlays.Overlay` items of the kind `replace`:
+`adoption.proposed_overlays`, a pure function, takes each `project` path's file, read with CR LF as LF, its reference
+and the target's content, and gives `overlays.Overlay` items of the kind `replace`:
 
 1. **Reference.** Among the target's content and each candidate's blob at `F.source_path` with `F.rewrite` applied,
    the one with the highest `difflib.SequenceMatcher(autojunk=False)` ratio over lines, the newest on a tie.
@@ -242,7 +257,7 @@ content, and gives `overlays.Overlay` items of the kind `replace`:
    `overlay_problems` accepts.
 
 `adopt` records no overlay: AC-1 decides the class of each file, and in #170 no verb writes an overlay (`lock.py`
-"Recording an overlay"). The operator document tells how a proposal is recorded by hand.
+"Recording an overlay").
 
 Alternatives: proposing `front-matter` and `parameter` items (refused: a front-matter difference is a line-count
 change, and a parameter needs a placeholder in the release); writing proposals into the lock (refused: a recorded
@@ -263,26 +278,31 @@ Alternative: writing the target's marker (refused for these three reasons).
 `codebuild-ci-backup-mechanism.md` row of `layout.json`: `{"source": "templates/docs/framework-adoption.md",
 "target": "docs/framework-adoption.md", "tree": "shared"}` (DL-005). The setup prompts' documentation `cp` blocks
 (`prompts/setup-claude.txt` PART 9, `prompts/setup-kiro.txt` PART 12, each "DOCUMENTATION") gain `cp
-templates/docs/framework-adoption.md docs/`, and `templates/docs/README.md`'s Contents gains its row. The document is project-agnostic: placeholders
-(`<tag>`, `<framework>`, `<staging>`), no repository, stack or issue number. Outline:
+templates/docs/framework-adoption.md docs/`, and `templates/docs/README.md`'s Contents gains its row. The document is
+project-agnostic: placeholders (`<tag>`, `<framework>`, `<staging>`), no repository, stack or issue number. Outline:
 
 1. **When.** A project with framework files and no `config/framework-lock.json`, adopted at a release that ships
    `layout.json`; one project at a time.
 2. **Preconditions.** Step 0a: the operator moves the project's local fixes that belong in the framework there first.
-   Old settings files are migrated first (`python scripts/framework_settings.py migrate`, or
+   Old settings files are migrated on step 3's update branch, and the migration committed, before `adopt` runs
+   (`python scripts/framework_settings.py migrate`, or
    `python <staging>/src/payload/scripts/framework_settings.py migrate` where the project holds none), the gitignored
    `config/gitlab.json` of the main checkout included, as `prompts/update.txt` step 5 copies it.
 3. **PR A.** Pin and export the release as `prompts/update.txt` step 1 does; a worktree on
    `framework-update-<YYYYMMDD>`; `python <staging>/src/payload/scripts/framework_install.py adopt --release <tag>
-   --source <framework>` from the worktree's root; read each line (D9); record a proposed overlay, if wanted, by
-   adding its object to the lock's `overlays` and removing the path's `classes` and `reasons` entries, so the next
-   update applies it; commit the lock files and the settings files, open the PR, merge it when CI is green.
+   --source <framework>` from the worktree's root; read each line (D9); commit `config/framework-lock.json`,
+   `config/framework-lock.sha256` and `config/framework.json`, and no gitignored file, open the PR, merge it when CI
+   is green. To run `adopt` again before the commit, first discard what it wrote (the files its `WriteError` names,
+   or the two lock files and the settings changes): a re-run beside them is refused.
 4. **PR B.** The next update by `prompts/update.txt`, from the lock: `plan` and `apply` name each path, the marker is
    written at step 7.
 5. **What PR B does.** An unchanged adopted file is replaced, an edited one merged against its base or left as a
    conflict, an absent one added; a `project` file is never touched.
-6. **Undo.** Revert PR A's merge, which removes the lock and the settings it recorded; PR B is rolled back as any
-   update (#171).
+6. **Undo.** Before PR B merged: revert PR A's merge, which removes the lock and the settings it recorded. After PR B
+   merged, undo PR B first: where PR B's release orders after PR A's, with `rollback --merge <PR B's merge>`; where
+   both are one release, the usual case under `prompts/update.txt`, `rollback` refuses the merge, so undo it with
+   `git revert -m 1 <PR B's merge>` on a `framework-update-<YYYYMMDD>` branch. Then revert PR A's merge; where git
+   reports a conflict on `config/framework-lock.json`, resolve it by deleting the file.
 
 Alternatives: a section of `prompts/update.txt` (refused by DL-005: the document ships to every project).
 
@@ -307,9 +327,10 @@ would read as the end of an item.
 |---|---|
 | `framework_installer/adoption.py` (new) | `AdoptCommand`, `ADOPT_TREE_TEXTS`, `ADOPT_REASON`, `MODE_RECORDED_LINE`, `CandidateIndex`, the classification, `proposed_overlays` |
 | `framework_installer/cli.py` | `adopt`'s subparser; the module in `ENGINE_MODULES` |
-| `framework_installer/commands.py` | `refuse_lock` and `checked_trees` move to `ReleaseCommand`; `merge_bases` and `VerifyCommand.release_report` apply `with_bases`; `OwnCommand` drops a base |
-| `framework_installer/lock.py` | `FIELD_BASES`, `Base`, `Lock.bases`, `_base_problems`, reading and rendering |
-| `framework_installer/release.py` | `ReleaseFile.rewrite`, set by `release_file`; `with_bases` |
+| `framework_installer/commands.py` | `NewLockCommand`, holding `refuse_lock` and `checked_trees`; `marker_commit`; `with_bases`, applied by `merge_bases` and `VerifyCommand.release_report`; `OwnCommand` drops a base |
+| `framework_installer/lock.py` | `FIELD_BASES`, `FIELD_BASE_RELEASE`, `FIELD_BASE_MARKER`, `Base`, `Lock.bases`, `_bases`, `_base_problems`, reading and rendering |
+| `framework_installer/release.py` | `ReleaseFile.rewrite`, set by `release_file` |
+| `framework_settings.py` | `refuse_beside_old_files`, public |
 | `framework_installer/git.py` | `TreeEntry.object_id`; `CacheGit.release_tags`, `CacheGit.list_revision` |
 | `framework_installer/layout.json` | the document's row |
 | `templates/docs/framework-adoption.md` (new), `templates/docs/README.md` | the operator document and its row |
@@ -323,7 +344,7 @@ would read as the end of an item.
 1. D1 steps 1 to 9: refusals, the cache holding the target, the target's layout.
 2. `list_tree(tag=TAG)` and `mapped_blobs` per group: the chosen groups (D8).
 3. `read_target` for the present trees and the chosen groups: the target's files.
-4. `release_tags`, `is_ancestor`, the markers: the candidates (D3, D1 step 10).
+4. `release_tags`, `marker_commit` of each marker: the candidates (D3, D1 step 10).
 5. One `ls-tree` per candidate, one `cat-file --batch` of the distinct blobs: the `CandidateIndex`.
 6. The project's file at each target path: the classification (D4); `proposed_overlays` for the `project` paths
    (D10).
@@ -350,29 +371,48 @@ the lock's release, `with_bases`, `overlaid`, merges each edited based path and 
 
 Every engine test runs offline through `src/payload/test/framework_installer_fixtures.py`: `make_framework` builds
 local fixture releases on fixture tags (`v2000.*`) in a bare repository reached by a file URI, `make_project` the
-project, `load_installer` the engine. New fixtures there: an adoption framework of its own tags, whose older release
-holds `TOOL_SOURCE`'s content at a moved source path, whose newer release is the target, and whose `main` holds an
-untagged commit between them; projects built from the older release's files, with one local edit, with and without a
-marker, in each tree combination. `…<module>.py` below is `src/payload/test/test_framework_installer_<module>.py`.
+project, `load_installer` the engine. New fixtures there, an adoption framework of its own tags:
 
-- **Lock** (`…lock.py`): a lock with `bases` of both kinds reads back as
-  itself; `_base_problems` refuses each malformed form of D2; `test_lock_without_class_records_renders_today` and
+- two older releases that ship no `layout.json`: the older holds `TOOL_SOURCE`'s content at a moved source path and
+  the newer other content for that file; both hold one shared file's content;
+- after them on `main`, an untagged commit that changes one file and leaves the shared file; the target release,
+  whose rows give `seeded` and `tolerant` as `classed_layout()` does; a release after the target; and a side-branch
+  tag that orders before the target;
+- projects in each tree combination, with and without a marker naming the untagged commit, holding the moved file
+  and the shared file at the older releases' content, the file the untagged commit changed at that commit's content,
+  one local edit of a managed file, the seeded and the tolerant file each differing from the target's, a file equal
+  only to the side-branch tag and one equal only to the release after the target.
+
+`…<module>.py` below is `src/payload/test/test_framework_installer_<module>.py`.
+
+- **Lock** (`…lock.py`): a lock with `bases` of both kinds reads back as itself; `_bases` and `_base_problems`
+  refuse each malformed form of D2; `test_lock_without_class_records_renders_today` and
   `test_lock_holds_no_url_or_hex` hold for a lock with `bases`, the first by rendering no `bases` member when empty.
-- **Git and cache** (`…cache.py`, `…git.py`): `release_tags` lists the fixture tags; `list_revision` lists a commit;
-  `TreeEntry.object_id` equals `rev-parse <tag>:<path>`; `list_tree`'s results are unchanged.
-- **Release** (`…release.py`): `ReleaseFile.rewrite` is the row's pairs; `with_bases` reads a tag base at a moved
-  source path with the Kiro rewrite, a marker base, and leaves no file for an unreadable base.
+- **Git and cache** (`…cache.py`, `…git.py`): `release_tags` lists the fixture tags the given tag's commit contains
+  and no side-branch tag; `list_revision` lists a commit; `TreeEntry.object_id` equals `rev-parse <tag>:<path>`;
+  `list_tree`'s results are unchanged.
+- **Release** (`…release.py`): `ReleaseFile.rewrite` is the row's pairs.
+- **Commands** (`…commands.py`): `with_bases` reads a tag base at a moved source path with the Kiro rewrite, a marker
+  base, and leaves no file for an unreadable base; `marker_commit` gives None for each failure D3 names.
 - **Adoption** (`…adoption.py`, new):
   - `test_adopt_records_each_class_and_changes_no_file` (AC-1): the snapshot after `adopt` equals the one before but
-    for the two lock files and the settings file; each path's class, source, digest and printed word are D4's table.
-  - `test_adopt_chooses_a_base_by_content` (AC-2): without a marker, the moved file's line names the older tag;
+    for the two lock files and the settings file; each path's class, source, digest and printed word are D4's table;
+    the differing seeded file is recorded `seeded` at the target's digest, the differing tolerant file `tolerant` and
+    in `left_to_merge`.
+  - `test_adopt_chooses_a_base_by_content` (AC-2): without a marker, the moved file's line names the older tag; a file
+    equal only to the side-branch tag, or only to the release after the target, is recorded `project`;
     `test_adopt_takes_the_marker_commit_as_candidate` (AC-2): a file equal only to the untagged commit's names the
-    marker; `test_adopt_prefers_the_newest_tag`.
+    marker; `test_adopt_prefers_the_newest_tag`: the shared file names the newer older tag, with and without the
+    marker.
   - `test_adopt_refusals` (D1, UB-1): each refusal of D1 exits with the refused status and writes nothing, the
     existing lock among them.
-  - `test_adopt_records_the_update_settings` (AC-3): unset values become `ask` and the source; set values are kept;
-    a directory source records its `origin` URL without user information, and no output line holds it.
-  - `test_adopt_in_each_tree_combination` (AC-4), parametrized: Claude-only, dual, Kiro-only.
+  - `test_adopt_records_the_update_settings` (AC-3): each unset value is written to `config/framework.json`, its
+    `Settings.origin` no longer `ORIGIN_DEFAULT`: `update.mode` `ask`, `update.source_url` the source; a set
+    `update.mode` of `off`, and a set `update.source_url`, each with the other unset, is kept; a directory source
+    records its `origin` URL without user information, and no output line holds it.
+  - `test_adopt_in_each_tree_combination` (AC-4), parametrized: Claude-only, dual, Kiro-only; each exits 0 and records
+    D4's table for its trees, the Kiro guide installed from an older release `merged` against that release's tag in
+    the Kiro-only and the dual project.
   - `test_adopt_proposes_recurring_overlays` (AC-4): two `project` files with one shared replacement give its lines;
     a difference in one file gives none; the lock holds no overlay.
   - `test_first_update_after_adopt_runs_from_the_lock` (AC-5): `plan` names `replace` for an unchanged adopted file,
@@ -385,13 +425,22 @@ marker, in each tree combination. `…<module>.py` below is `src/payload/test/te
 - **Layout** (`test/test_framework_install_layout.py::test_layout_matches_setup_prompts`): `D6_SHARED` gains the
   document's tuple.
 - **End-to-end** (E2E): `test/e2e_installer/e2e_adopt.py`, after `e2e_ownership_classes.py`'s pattern
-  (`e2e.FrameworkBuilder`, `e2e.ProjectSequence`, `run_step`, `project_snapshot`): fixture releases on fixture tags of
-  its own; a temporary project built from the oldest release's files with one local edit and a marker; `adopt` at the
-  middle release on `framework-update-<YYYYMMDD>`, committed and merged; then `plan` and `apply` at the newest release
-  on `framework-update-<tag>`, `verify --offline` clean. It runs in CI's existing `installer-e2e` job
-  (`.github/workflows/ci.yml`, both runners), which runs `python scripts/run_tests.py --workers 1 test/e2e_installer
-  -o addopts=` and collects `e2e_*.py` (`test/e2e_installer/pytest.ini`); the job's checkout fetches no tags, so only
-  fixture tags exist. It needs git, no network and no credential (UB-2).
+  (`e2e.FrameworkBuilder`, `e2e.ProjectSequence`, `run_step`, `project_snapshot`): an older and a target fixture
+  release on fixture tags of its own; a temporary project built from the older release's files with one local edit
+  and a marker. It holds none of the engine rows' files (`scripts/framework_install.py`,
+  `scripts/framework_installer/`), as no release before the engine ships them. `adopt` runs at the target release on
+  `framework-update-<YYYYMMDD>` as D12 item 3 runs it: with this checkout's entry script (the export's), from the
+  worktree's root; its result is committed and merged. Then `plan` and `apply` run at the same release, as D13 runs
+  PR B, on `framework-update-<tag>` with the same entry script; then `verify --offline` runs with the engine `apply`
+  installed. The oracles are the module's literals, as in `e2e_ownership_classes.py`: each step exits 0; `adopt`
+  changes no path but the two lock files and `config/framework.json`, and its lock records the edited file `project`
+  and a file the target release changed `merged` with the older tag as its base; `plan` names that file `replace` and
+  not the edited one; after `apply` that file holds the target release's bytes, the edited file its own, and the lock
+  holds no `bases`; `verify --offline` exits 0; and the `test_repositories_in_tmp_checkout_unchanged` row holds
+  (UB-2). It runs in CI's existing `installer-e2e` job (`.github/workflows/ci.yml`, both runners), which runs
+  `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` and collects `e2e_*.py`
+  (`test/e2e_installer/pytest.ini`); the job's checkout fetches no tags, so only fixture tags exist. It needs git, no
+  network and no credential (UB-2).
 
 ## Correctness Properties
 
@@ -409,10 +458,12 @@ marker, in each tree combination. `…<module>.py` below is `src/payload/test/te
 
 - **Credentials.** The origin URL is read only by `record_source`, which strips user information and prints no URL
   (D7); `--source` passes `url_refusals` before git sees it, and git messages are scrubbed of its forms
-  (`FrameworkSource.scrubbed`). No output line holds a URL or a commit.
-- **Input from the project.** A marker's first field reaches git only after `MERGE_ID_RE` matched it, as a
-  `<hex>^{commit}` revision, never an option. Project files are compared as bytes, never run. Every path `adopt`
-  writes passes `target_on_disk`.
+  (`FrameworkSource.scrubbed`). No output line holds a URL or a commit read from the framework source, the cache or
+  the project's git; an overlay line quotes project file text, and `json.dumps` escapes its control characters.
+- **Input from the project.** A marker's first field reaches git only after `MERGE_ID_RE.fullmatch` accepted it, as
+  a `<hex>^{commit}` revision, never an option. Project files are compared as bytes, never run. Every install path
+  `adopt` reads or writes, the markers included, passes `target_on_disk`; the settings file is read and written by
+  `framework_settings`.
 - **The lock** holds tags and paths only (D2), so detect-secrets has no hex to flag.
 - **Proposals** are printed, never written; an overlay is a literal replacement (#170 D7).
 
@@ -420,7 +471,8 @@ marker, in each tree combination. `…<module>.py` below is `src/payload/test/te
 
 - **Deployment.** The verb ships in the first release after this change, which is the first that `adopt` can target.
   A project adopts with that release's engine from the export, then updates.
-- **Rollback.** Reverting PR A's merge removes the lock and the settings `adopt` wrote; the project is as before.
+- **Rollback.** Before PR B, reverting PR A's merge removes the lock and the settings `adopt` wrote, and the project
+  is as before. After PR B, follow D12 item 6's order.
 - **Recovery.** A refusal names its reason and writes nothing; a malformed `bases` record exits with the error status
   naming each problem; an unreadable base makes its path a conflict for the update run's merge.
 - **Logs.** The engine reports through `logging` (`cli.report`).
@@ -430,16 +482,17 @@ marker, in each tree combination. `…<module>.py` below is `src/payload/test/te
 | Criterion | Component | Test |
 |---|---|---|
 | AC-1 | D4, `Lock.bases`, `render_lock` | `…adoption.py::test_adopt_records_each_class_and_changes_no_file`; lock tests; e2e |
-| AC-2 | `CandidateIndex`, D3, D9 | `…adoption.py::test_adopt_chooses_a_base_by_content`, `::test_adopt_takes_the_marker_commit_as_candidate`, `::test_adopt_prefers_the_newest_tag` |
+| AC-2 | `CandidateIndex`, `marker_commit`, D3, D9 | `…adoption.py::test_adopt_chooses_a_base_by_content`, `::test_adopt_takes_the_marker_commit_as_candidate`, `::test_adopt_prefers_the_newest_tag` |
 | AC-3 | D7 | `…adoption.py::test_adopt_records_the_update_settings` |
-| AC-4 | D8, `proposed_overlays` | `…adoption.py::test_adopt_in_each_tree_combination`, `::test_adopt_proposes_recurring_overlays`; e2e |
+| AC-4 | D8, `proposed_overlays` | `…adoption.py::test_adopt_in_each_tree_combination`, `::test_adopt_proposes_recurring_overlays` |
 | AC-5 | `with_bases`, `merge_bases`, `new_lock`, D13 | `…adoption.py::test_first_update_after_adopt_runs_from_the_lock`, `::test_apply_merges_an_edited_adopted_file_against_its_base`; texts rows; e2e |
 | UB-1 | `refuse_lock`, `_lock_problems`, `render_lock` | `…adoption.py::test_adopt_refusals`; lock tests; the existing engine suites unchanged |
 | UB-2 | fixtures | every test above runs on local fixture repositories; the `installer-e2e` job |
 
 ## Residuals
 
-The residuals of `requirements.md` stand; none adds to this design.
+The residuals of `requirements.md` stand. Recording a proposed overlay needs a verb that writes one, which #170 does
+not ship; the operator document reports proposals only.
 
 ## User Prompts
 
