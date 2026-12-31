@@ -1,0 +1,23 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_fake_claude.py test/test_e2e_layout.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_client_contract_layout.py test/test_installed_clone.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-103
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 379 items
+
+test\test_fake_claude.py ............................................... [ 12%]
+...................                                                      [ 17%]
+test\test_e2e_layout.py ..............                                   [ 21%]
+test\test_forge_suite_layout.py ...............                          [ 25%]
+test\test_forge_gitlab_layout.py ............                            [ 28%]
+test\test_client_contract_layout.py .................................... [ 37%]
+........................................                                 [ 48%]
+test\test_installed_clone.py ....                                        [ 49%]
+test\test_toolchain_integrity.py ....................................... [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 97%]
+.........                                                                [100%]
+
+======================= 379 passed in 156.92s (0:02:36) =======================
+exit=0

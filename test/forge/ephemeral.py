@@ -13,7 +13,9 @@ the product wrapper with the test marker, ``SubprocessGitRunner`` starts git, an
 product-wrapper processes at once, through ``_invoke_together``, for the claim race tests (issue #101 D9
 "Concurrency"), which can also give each process its own working directory (issue #93 DL-019). ``push_branch``
 pushes one branch of the clone with one new file for the pull-request tests, ``forge_subcommands.py`` and
-``forge_issue_search.py`` (issue #84 D10).
+``forge_issue_search.py`` (issue #84 D10). ``create_pull_request`` and ``create_issue`` are the suite's one way to open
+a pull request or an issue: a creation GitHub answers a 5xx is read back before it is resent, within
+``SERVER_ERROR_ATTEMPTS``, and the teardown resends its deletion the same way (issue #215).
 
 Loaded by path, never imported by name and never collected: its name matches neither the default ``python_files`` nor
 the suite's ``forge_*.py``, and under ``--import-mode=importlib`` a test directory's utility module is not importable.
@@ -23,6 +25,7 @@ on first use (``product_wrapper``). No function logs or prints a token.
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import json
 import logging
@@ -136,6 +139,32 @@ WRAPPER_EXIT_OK = 0
 #: no longer exists (``transport._http_failure``: ``... failed: HTTP <status>``).
 WRAPPER_API_FAILURE = 1
 NOT_FOUND_ANSWER = re.compile(r"\bHTTP 404\b")
+
+# Issue #215: a GitHub 5xx to a fixture's creation or to the teardown's deletion. The transport raises on the first
+# answer to a POST or a DELETE (#161 AC-3, AC-4), so the suite reads a creation back before it resends it, and resends
+# a deletion, each read-back and each resent deletion after a pause.
+#: The most invocations of one creation or deletion a call sends while each is answered a 5xx.
+SERVER_ERROR_ATTEMPTS = 3
+#: The pause before every read-back and every resent deletion; GitHub gives no figure for how soon a server error
+#: passes, so it is the suite's own bound, the list pause of ``forge_framework_update.py``.
+SERVER_ERROR_PAUSE_SECONDS = 5.0
+#: A 5xx of the product wrapper's ``ERROR:`` line (``transport._failed``: ``... failed: HTTP <status>``), any status of
+#: the class.
+SERVER_ERROR_ANSWER = re.compile(r"\bHTTP 5[0-9]{2}\b")
+#: The status GitHub refuses a ``create-pr`` with while a pull request of its head is open: a resend's answer when the
+#: first creation, answered a 5xx, did open it after all.
+VALIDATION_ANSWER = re.compile(r"\bHTTP 422\b")
+#: The commands the two creation helpers send and read back with (``pulls.py``, ``list_prs.py``, ``issues.py``,
+#: ``_issue_list.py``), and the field ``create_issue`` keeps its caller's records by.
+CREATE_PR_SUBCOMMAND = "create-pr"
+LIST_PRS_SUBCOMMAND = "list-prs"
+CREATE_ISSUE_SUBCOMMAND = "create-issue"
+HEAD_OPTION = "--head"
+BASE_OPTION = "--base"
+TITLE_OPTION = "--title"
+BODY_OPTION = "--body"
+ISSUE_LIST_ARGUMENTS = ("issue", "list", "--state", "all")
+FIELD_TITLE = "title"
 
 # D9 step 5: the creation (docs.github.com "Create an organization repository"), as ``call`` arguments, and the fields
 # of its answer the record is made of; ``details`` of the refusal of a public repository carries the kept record.
@@ -649,13 +678,45 @@ def _failure(*, action: str, invocation: Invocation) -> ForgeCommandError:
     )
 
 
+def _answered(*, invocation: Invocation, answer: re.Pattern[str]) -> bool:
+    """Whether ``invocation`` exited ``WRAPPER_API_FAILURE`` with ``answer`` on its standard error: a request GitHub
+    answered with the status ``answer`` matches."""
+    return invocation.returncode == WRAPPER_API_FAILURE and answer.search(string=invocation.stderr) is not None
+
+
+def _server_error(*, action: str, invocation: Invocation, sent: int) -> str:
+    """Issue #215: the last ``ERROR:`` line of ``invocation``, the ``sent``-th of ``action``, answered a 5xx
+    (``SERVER_ERROR_ANSWER``), its method, URL and status, logged as a warning; an invocation answered anything else
+    raises ``_failure`` of ``action`` on that first answer (UB-3: a 4xx that is no rate limit is never resent)."""
+    if not _answered(invocation=invocation, answer=SERVER_ERROR_ANSWER):
+        raise _failure(action=action, invocation=invocation)
+    lines = [line.strip() for line in invocation.stderr.splitlines() if SERVER_ERROR_ANSWER.search(string=line)]
+    last = lines[-1]
+    logger.warning(
+        "%s was answered a server error, invocation %d of at most %d: %s", action, sent, SERVER_ERROR_ATTEMPTS, last
+    )
+    return last
+
+
+def _server_errors_spent(*, action: str, sent: str, last: str) -> ForgeCommandError:
+    """Issue #215 AC-6: the error of ``action`` once ``SERVER_ERROR_ATTEMPTS`` invocations, ``sent``, were answered a
+    5xx: their count and ``last``, the last one's ``ERROR:`` line (method, URL, status)."""
+    return ForgeCommandError(
+        message=f"{action} failed: {SERVER_ERROR_ATTEMPTS} {sent} were answered a server error; the last: {last}"
+    )
+
+
 def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedRepository], run_id: str) -> None:
     """D9 step 7, the teardown guard: deletes the repository this run created, and only it.
 
     ``created`` is ``None`` when the creation never succeeded: nothing is sent (AC-2.3). A record that is not
     ``bestehorn-sff-test/<ephemeral_name(run_id)>`` raises ``ForgeTeardownRefusedError`` naming it and this run's
-    repository, nothing sent (AC-2.2). Otherwise one ``call repos/delete`` is sent; a failure raises
-    ``ForgeCommandError`` naming the target (AC-2.1).
+    repository, nothing sent (AC-2.2). Otherwise ``call repos/delete`` is sent (AC-2.1), and a success ends the
+    teardown. Issue #215: a deletion answered a 5xx is resent after a pause of ``SERVER_ERROR_PAUSE_SECONDS``, through
+    the module's ``time``, at most ``SERVER_ERROR_ATTEMPTS`` sent in all (AC-4); once every one was answered a 5xx,
+    ``ForgeCommandError`` names the last ``ERROR:`` line and their count (AC-6). A deletion answered ``HTTP 404``, the
+    first or a resend, counts the repository deleted, as ``delete_leftover`` counts it, and nothing more is sent (AC-5);
+    any other failure raises ``ForgeCommandError`` naming the target on its first answer (UB-3).
     """
     if created is None:
         logger.info("This run created no repository; the teardown deletes nothing")
@@ -669,10 +730,21 @@ def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedReposit
                 f"{TEST_ORGANIZATION}{FULL_NAME_SEPARATOR}{own}; nothing was sent"
             )
         )
-    invocation = wrapper.run(arguments=_deletion_arguments(owner=created.owner, name=created.name))
-    if invocation.returncode != WRAPPER_EXIT_OK:
-        raise _failure(action=f"Deleting this run's repository {target}", invocation=invocation)
-    logger.info("Deleted this run's repository %s", target)
+    arguments = _deletion_arguments(owner=created.owner, name=created.name)
+    action = f"Deleting this run's repository {target}"
+    last = ""
+    for sent in range(1, SERVER_ERROR_ATTEMPTS + 1):
+        if sent > 1:
+            time.sleep(SERVER_ERROR_PAUSE_SECONDS)
+        invocation = wrapper.run(arguments=arguments)
+        if invocation.returncode == WRAPPER_EXIT_OK:
+            logger.info("Deleted this run's repository %s", target)
+            return
+        if _answered(invocation=invocation, answer=NOT_FOUND_ANSWER):
+            logger.info("This run's repository %s was already deleted", target)
+            return
+        last = _server_error(action=action, invocation=invocation, sent=sent)
+    raise _server_errors_spent(action=action, sent="deletions", last=last)
 
 
 def is_leftover(*, record: RepositoryRecord, now: datetime) -> bool:
@@ -1086,3 +1158,120 @@ def push_branch(*, git: GitRunner, default_branch: str, branch: str) -> str:
         _run_git(git=git, arguments=[GIT_CHECKOUT, default_branch])
     logger.info("Pushed the branch %s at %s", branch, pushed)
     return pushed
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The creation of a pull request or an issue under a GitHub 5xx (issue #215)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _every_record(*, record: Mapping[str, Any]) -> bool:
+    """``create_pull_request``'s read-back filter: ``list-prs --head <head>`` lists the head's open pull requests
+    alone, so every ``record`` it lists counts."""
+    return True
+
+
+def _titled(*, record: Mapping[str, Any], title: str) -> bool:
+    """``create_issue``'s read-back filter, bound to its caller's ``title``: whether ``record``'s ``title`` is it."""
+    return record.get(FIELD_TITLE) == title
+
+
+def _read_back(
+    *, wrapper: WrapperRunner, read_back: Sequence[str], keep: Callable[..., bool], subject: str
+) -> List[Mapping[str, Any]]:
+    """Issue #215 AC-1: after a pause of ``SERVER_ERROR_PAUSE_SECONDS``, through the module's ``time``, the records
+    the ``read_back`` invocation lists that ``keep(record=<record>)`` keeps, in their order. A read-back that fails, or
+    prints anything but a JSON array of objects, raises ``ForgeCommandError`` naming ``subject`` (AC-2)."""
+    time.sleep(SERVER_ERROR_PAUSE_SECONDS)
+    command = " ".join(read_back)
+    invocation = wrapper.run(arguments=list(read_back))
+    if invocation.returncode != WRAPPER_EXIT_OK:
+        raise _failure(action=f"Reading {subject} back with `{command}`", invocation=invocation)
+    listed = invocation.json()
+    if not isinstance(listed, list) or not all(isinstance(item, Mapping) for item in listed):
+        raise ForgeCommandError(message=f"`{command}`, reading {subject} back, printed no array of records")
+    return [item for item in listed if keep(record=item)]
+
+
+def _the_one(*, listed: Sequence[Mapping[str, Any]], read_back: Sequence[str], subject: str) -> Mapping[str, Any]:
+    """Issue #215 AC-2: the one record of ``listed``, what the ``read_back`` invocation listed of ``subject``; any other
+    count raises ``ForgeCommandError`` naming it."""
+    if len(listed) != 1:
+        raise ForgeCommandError(
+            message=(
+                f"`{' '.join(read_back)}` listed {len(listed)} records of {subject} after a server error, not exactly "
+                "one"
+            )
+        )
+    logger.info("The read-back lists %s once; it is the answer", subject)
+    return listed[0]
+
+
+def _create_recovering(
+    *,
+    wrapper: WrapperRunner,
+    creation: Sequence[str],
+    read_back: Sequence[str],
+    keep: Callable[..., bool],
+    subject: str,
+    duplicate_answer: Optional[re.Pattern[str]] = None,
+) -> Any:
+    """Issue #215, the one recovery loop of ``create_pull_request`` and ``create_issue``: sends ``creation``, which
+    creates ``subject``, and answers the JSON record a successful one prints.
+
+    A creation answered a 5xx (``SERVER_ERROR_ANSWER``) is followed by ``_read_back`` of ``read_back``, kept by
+    ``keep``, before anything else (AC-1): exactly one listed is answered and no creation follows; more than one, or a
+    failed read-back, raises ``ForgeCommandError`` (AC-2); none, while fewer than ``SERVER_ERROR_ATTEMPTS`` creations
+    were sent, resends ``creation`` unchanged, with no pause of its own (AC-3). A resend answered ``duplicate_answer``,
+    the refusal of a record the earlier creation did create (``VALIDATION_ANSWER`` for a pull request, ``None`` where
+    there is none), gets one more ``_read_back``, which lists exactly one or raises ``ForgeCommandError`` (AC-3). Once
+    ``SERVER_ERROR_ATTEMPTS`` creations were answered a 5xx and each read-back listed none, ``ForgeCommandError`` names
+    the last ``ERROR:`` line and that count (AC-6). A first creation answered anything else raises ``ForgeCommandError``
+    on that answer, with no read-back and no pause (UB-3).
+    """
+    action = f"Creating {subject}"
+    last = ""
+    for sent in range(1, SERVER_ERROR_ATTEMPTS + 1):
+        invocation = wrapper.run(arguments=list(creation))
+        if invocation.returncode == WRAPPER_EXIT_OK:
+            return invocation.json()
+        if sent > 1 and duplicate_answer is not None and _answered(invocation=invocation, answer=duplicate_answer):
+            logger.warning("%s: the resend was refused as a duplicate; reading it back once more", action)
+            listed = _read_back(wrapper=wrapper, read_back=read_back, keep=keep, subject=subject)
+            return _the_one(listed=listed, read_back=read_back, subject=subject)
+        last = _server_error(action=action, invocation=invocation, sent=sent)
+        listed = _read_back(wrapper=wrapper, read_back=read_back, keep=keep, subject=subject)
+        if listed:
+            return _the_one(listed=listed, read_back=read_back, subject=subject)
+    raise _server_errors_spent(action=action, sent="creations, each read back as none,", last=last)
+
+
+def create_pull_request(*, wrapper: WrapperRunner, head: str, base: str, title: str, body: str) -> Any:
+    """Issue #215 AC-1 to AC-3, AC-6, AC-7: opens the pull request of ``head`` into ``base``, titled ``title`` with
+    ``body``, with ``create-pr --head <head> --base <base> --title <title> --body <body>``, and answers the record the
+    creation printed. A creation answered a 5xx is read back with ``list-prs --head <head>``, the head's open pull
+    requests, and a resend answered ``HTTP 422`` (a pull request of the head is open) is read back once more, so no
+    recovery leaves a second pull request (``_create_recovering``)."""
+    return _create_recovering(
+        wrapper=wrapper,
+        creation=[CREATE_PR_SUBCOMMAND, HEAD_OPTION, head, BASE_OPTION, base, TITLE_OPTION, title, BODY_OPTION, body],
+        read_back=[LIST_PRS_SUBCOMMAND, HEAD_OPTION, head],
+        keep=_every_record,
+        subject=f"the pull request of {head} into {base}",
+        duplicate_answer=VALIDATION_ANSWER,
+    )
+
+
+def create_issue(*, wrapper: WrapperRunner, arguments: Sequence[str], title: str) -> Any:
+    """Issue #215 AC-1 to AC-3, AC-6, AC-7: opens an issue with ``create-issue`` and its caller's ``arguments``, and
+    answers the record the creation printed. A creation answered a 5xx is read back with ``issue list --state all``,
+    which lists no pull request, kept to the issues whose ``title`` is ``title``: the title the arguments give, unique
+    in its repository (for ``--title-file``, the file's text), so an issue the 5xx did create is found rather than
+    opened twice (``_create_recovering``)."""
+    return _create_recovering(
+        wrapper=wrapper,
+        creation=[CREATE_ISSUE_SUBCOMMAND, *arguments],
+        read_back=list(ISSUE_LIST_ARGUMENTS),
+        keep=functools.partial(_titled, title=title),
+        subject=f"the issue {title!r}",
+    )

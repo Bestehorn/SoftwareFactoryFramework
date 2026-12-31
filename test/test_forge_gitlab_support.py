@@ -21,7 +21,8 @@ timeline, so nothing starts; the teardown, the sweep and a provision are given `
 ``ScriptedGitRunner``, a ``GitRunner`` that records each argv, hands ``init`` and ``remote`` to real local git in the
 clone and answers the rest (``fetch``, ``checkout``, the seed's reads) from the script without a process; so is
 ``fetch_seed`` alone, whose wait for a new project's repository (``issue-77-gitlab-seed-fetch-wait`` AC-1 to AC-3) runs
-on a fake clock that replaces the loaded module's ``time.sleep`` and ``time.monotonic``, so nothing waits. No test
+on a fake clock that replaces the loaded module's ``time.sleep`` and ``time.monotonic``, so nothing waits; so does the
+session fixture's ``wait_until_served``, given a ``RecordingWrapperRunner`` (run 52791989382). No test
 opens a connection or needs a test credential file (UB-1).
 
 ``ephemeral.py`` is loaded by path from inside each test body through ``_ephemeral``, under the ``sys.modules`` key its
@@ -2422,6 +2423,190 @@ def test_the_seed_fetch_raises_on_a_failed_checkout(monkeypatch: pytest.MonkeyPa
     expected = [AUTHENTICATED_FETCH, (list(CHECKOUT_ARGUMENTS), False)]
     assert seed.git.recorded == expected, f"fetch_seed ran {seed.git.recorded}, not {expected}"
     assert seed.clock.pauses == [], f"fetch_seed paused {seed.clock.pauses} around a fetch that exited 0"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The session fixture's wait for its new project to be served (run 52791989382)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: The symbols the served-wait tests need of ``ephemeral.py``: ``wait_until_served``, the reads it needs in a row, and
+#: the pause and deadline of its wait.
+SERVED_SYMBOLS = (
+    *RUNNER_SYMBOLS,
+    "ForgeCommandError",
+    "SERVED_READS_IN_A_ROW",
+    "SERVED_PAUSE_SECONDS",
+    "SERVED_DEADLINE_SECONDS",
+    "wait_until_served",
+)
+#: The project record as the wait reads it: ``call`` with no ``id``, so the wrapper sends the clone's ``project_id``.
+PROJECT_RECORD_ARGUMENTS = [CALL_SUBCOMMAND, "tenant-scale#retrieve-a-project"]
+SERVED_FULL_PATH = f"{TEST_GROUP}/{EPHEMERAL_PREFIX}served"
+#: ``Transport._send``'s line for a refused read of the project, as ``main`` ``_report`` logs it.
+READ_FAILURE = "GET https://gitlab.com/api/v4/projects/{encoded} answered {status}: {message}"
+UNAUTHORIZED_STATUS = 401
+UNAUTHORIZED_MESSAGE = "401 Unauthorized"
+#: The reads past a wait's ``deadline // pause`` the scripted wrapper still answers; one more fails the test, so a wait
+#: that never gives up ends.
+READ_MARGIN = 2
+
+
+def _read_failure(*, status: int, message: str) -> _Answer:
+    """The product GitLab wrapper's answer to a read of ``SERVED_FULL_PATH`` GitLab refused with ``status`` and
+    ``message``: exit 1, and on standard error the line ``main`` ``_report`` logs, then the body."""
+    line = READ_FAILURE.format(encoded=quote(string=SERVED_FULL_PATH, safe=""), status=status, message=message)
+    return _Answer(
+        returncode=WRAPPER_API_FAILURE, stderr=line + LINE_END + json.dumps(obj={FIELD_MESSAGE: message}) + LINE_END
+    )
+
+
+#: Run 52791989382: GitLab's answer to a request naming a project created seconds before, which it did not serve yet.
+NOT_SERVED_YET = _read_failure(status=NOT_FOUND_STATUS, message=NOT_FOUND_MESSAGE)
+#: The project record of a served read.
+SERVED_READ = _Answer(
+    returncode=0, stdout=json.dumps(obj={FIELD_PATH_WITH_NAMESPACE: SERVED_FULL_PATH}, indent=2) + LINE_END
+)
+#: A read refused for another reason: GitLab's answer to a revoked token, whose ``401`` is no 404.
+UNAUTHORIZED_READ = _read_failure(status=UNAUTHORIZED_STATUS, message=UNAUTHORIZED_MESSAGE)
+
+
+class _ServedScript:
+    """The wrapper ``wait_until_served`` meets, scripted: the n-th read answers ``reads[n]``, the last of them every
+    later one, or, with ``cycle``, ``reads[n % len(reads)]``; a read past ``read_limit``, or an invocation that is no
+    read of the project record, fails the test."""
+
+    def __init__(self, *, reads: Sequence[_Answer], read_limit: int, cycle: bool = False) -> None:
+        self.reads = tuple(reads)
+        self.read_limit = read_limit
+        self.cycle = cycle
+        self.read = 0
+
+    def wrapper(self, *, arguments: List[str]) -> _Answer:
+        """The script of the wait's ``RecordingWrapperRunner``."""
+        assert arguments == PROJECT_RECORD_ARGUMENTS, f"wait_until_served sent {arguments}, no read of the record"
+        assert self.read < self.read_limit, (
+            f"wait_until_served read more than {self.read_limit} times, more than a wait to its deadline reads"
+        )
+        index = self.read % len(self.reads) if self.cycle else min(self.read, len(self.reads) - 1)
+        self.read += 1
+        return self.reads[index]
+
+
+@dataclass(frozen=True)
+class _ServedWait:
+    """A scripted ``wait_until_served``'s doubles: the ``RecordingWrapperRunner`` over its ``_ServedScript`` and the
+    fake clock."""
+
+    wrapper: Any
+    clock: _FakeClock
+
+
+def _served_wait(
+    *, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, reads: Sequence[_Answer], cycle: bool = False
+) -> _ServedWait:
+    """``wait_until_served``'s doubles over ``reads`` (``_ServedScript``), the loaded module's ``time.sleep`` and
+    ``time.monotonic`` replaced by a ``_FakeClock`` through ``monkeypatch``. The wait's pause is positive and its
+    deadline leaves room for the reads it needs in a row; the scripted wrapper answers at most ``deadline // pause``
+    reads and ``READ_MARGIN`` more."""
+    _require(module=forge, names=SERVED_SYMBOLS)
+    pause = forge.SERVED_PAUSE_SECONDS
+    deadline = forge.SERVED_DEADLINE_SECONDS
+    in_a_row = forge.SERVED_READS_IN_A_ROW
+    assert in_a_row > 1 and 0 < pause and (in_a_row - 1) * pause < deadline, (
+        f"SERVED_READS_IN_A_ROW {in_a_row!r} reads SERVED_PAUSE_SECONDS {pause!r} apart do not fit within "
+        f"SERVED_DEADLINE_SECONDS {deadline!r}"
+    )
+    clock = _FakeClock()
+    monkeypatch.setattr(target=forge.time, name=SLEEP_ATTRIBUTE, value=clock.sleep)
+    monkeypatch.setattr(target=forge.time, name=MONOTONIC_ATTRIBUTE, value=clock.monotonic)
+    script = _ServedScript(reads=reads, read_limit=int(deadline // pause) + READ_MARGIN, cycle=cycle)
+    return _ServedWait(wrapper=_recording_runner(forge=forge, script=script.wrapper), clock=clock)
+
+
+#: The reads before GitLab serves the project steadily, and how many of them come before the last streak: served at
+#: once, and served twice between two 404s, which a count that is not started again would take for a streak.
+SERVED_CASES = [
+    pytest.param((SERVED_READ,), 0, id="served-at-once"),
+    pytest.param((NOT_SERVED_YET, SERVED_READ, SERVED_READ, NOT_SERVED_YET, SERVED_READ), 4, id="served-between-404s"),
+]
+
+
+@pytest.mark.parametrize(argnames=("reads", "before"), argvalues=SERVED_CASES)
+def test_the_served_wait_needs_its_reads_in_a_row(
+    reads: Sequence[_Answer], before: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Run 52791989382: ``wait_until_served`` reads the project record with no ``id`` until ``SERVED_READS_IN_A_ROW``
+    reads in a row exit 0; a read GitLab answered with a 404 starts the count again, so it reads ``before`` reads and
+    then the whole streak, pausing ``SERVED_PAUSE_SECONDS`` (``time.sleep``) after every read but the last."""
+    forge = _ephemeral()
+    wait = _served_wait(forge=forge, monkeypatch=monkeypatch, reads=reads)
+
+    forge.wait_until_served(wrapper=wait.wrapper, full_path=SERVED_FULL_PATH)
+
+    expected_reads = before + forge.SERVED_READS_IN_A_ROW
+    recorded = wait.wrapper.recorded
+    assert recorded == [PROJECT_RECORD_ARGUMENTS] * expected_reads, (
+        f"wait_until_served sent {len(recorded)} invocations {recorded}, not {expected_reads} reads of the record"
+    )
+    expected_pauses = [forge.SERVED_PAUSE_SECONDS] * (expected_reads - 1)
+    assert wait.clock.pauses == expected_pauses, f"wait_until_served paused {wait.clock.pauses}, not {expected_pauses}"
+
+
+#: GitLab's reads that never make the streak: a 404 every time, and a 404 after every served read.
+NEVER_SERVED_CASES = [
+    pytest.param((NOT_SERVED_YET,), False, id="never-served"),
+    pytest.param((SERVED_READ, NOT_SERVED_YET), True, id="served-and-not-in-turn"),
+]
+
+
+@pytest.mark.parametrize(argnames=("reads", "cycle"), argvalues=NEVER_SERVED_CASES)
+def test_the_served_wait_gives_up_at_its_deadline(
+    reads: Sequence[_Answer], cycle: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``wait_until_served``, whose reads never reach ``SERVED_READS_IN_A_ROW`` in a row, reads the record
+    ``SERVED_PAUSE_SECONDS`` apart until the fake clock is ``SERVED_DEADLINE_SECONDS`` past the first read, then raises
+    ``ForgeCommandError`` naming the project, the deadline (``:g`` seconds) and GitLab's last 404."""
+    forge = _ephemeral()
+    wait = _served_wait(forge=forge, monkeypatch=monkeypatch, reads=reads, cycle=cycle)
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as refused:
+        forge.wait_until_served(wrapper=wait.wrapper, full_path=SERVED_FULL_PATH)
+
+    message = str(refused.value)
+    deadline = f"{forge.SERVED_DEADLINE_SECONDS:g}"
+    names_the_deadline = re.search(pattern=rf"(?<![0-9.]){re.escape(deadline)} second", string=message)
+    assert names_the_deadline is not None, f"the error does not name the deadline of {deadline} seconds: {message}"
+    assert SERVED_FULL_PATH in message, f"the error does not name the project {SERVED_FULL_PATH}: {message}"
+    assert NOT_FOUND_MESSAGE in message, f"the error does not hold GitLab's {NOT_FOUND_MESSAGE!r}: {message}"
+    waited = wait.clock.now - CLOCK_START
+    assert waited >= forge.SERVED_DEADLINE_SECONDS, (
+        f"wait_until_served gave up {waited:g} seconds after the first read, before its deadline of {deadline} seconds"
+    )
+    recorded = wait.wrapper.recorded
+    assert len(recorded) > 1 and recorded == [PROJECT_RECORD_ARGUMENTS] * len(recorded), (
+        f"wait_until_served sent {recorded}, not reads of the record alone"
+    )
+    pause = forge.SERVED_PAUSE_SECONDS
+    assert wait.clock.pauses and all(seconds == pause for seconds in wait.clock.pauses), (
+        f"wait_until_served paused {wait.clock.pauses}, not {pause!r} each time"
+    )
+
+
+def test_the_served_wait_raises_at_once_on_another_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``wait_until_served``, whose read fails with GitLab's ``401 Unauthorized``, no 404, raises ``ForgeCommandError``
+    holding the wrapper's standard error after that one read, without a pause."""
+    forge = _ephemeral()
+    wait = _served_wait(forge=forge, monkeypatch=monkeypatch, reads=(UNAUTHORIZED_READ,))
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as refused:
+        forge.wait_until_served(wrapper=wait.wrapper, full_path=SERVED_FULL_PATH)
+
+    recorded = wait.wrapper.recorded
+    assert recorded == [PROJECT_RECORD_ARGUMENTS], f"wait_until_served sent {recorded}, not the one read"
+    assert wait.clock.pauses == [], f"wait_until_served paused {wait.clock.pauses} after a failure that is no 404"
+    assert UNAUTHORIZED_MESSAGE in str(refused.value), (
+        f"the error does not hold the wrapper's standard error: {refused.value}"
+    )
 
 
 # ---------------------------------------------------------------------------------------------------------------------

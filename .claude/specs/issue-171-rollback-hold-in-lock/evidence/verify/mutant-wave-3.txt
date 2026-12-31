@@ -1,0 +1,253 @@
+########## mutant w3-history-holds; paired tests ['src/payload/test/test_framework_installer_verifying.py'] -k 'check_history'
+mutant w3-history-holds applied to src/payload/scripts/framework_installer/verifying.py
+diff --git a/src/payload/scripts/framework_installer/verifying.py b/src/payload/scripts/framework_installer/verifying.py
+index 311afed..c6f6980 100644
+--- a/src/payload/scripts/framework_installer/verifying.py
++++ b/src/payload/scripts/framework_installer/verifying.py
+@@ -152,7 +152,7 @@ def check_history(*, lock: Lock, previous: Optional[str]) -> VerifyReport:
+     """The history half of `verify`: `unheld rollback` with `previous` as its path when `lock.release_tag` orders
+     before `previous` by `release_tag_key` and `lock.holds` does not hold `previous` as exact text; nothing otherwise,
+     and nothing when `previous` is None (#171 D7 "Nothing to compare")."""
+-    if previous is None or previous in lock.holds:
++    if previous is None:
+         return VerifyReport(entries=())
+     if history_key(tag=lock.release_tag) >= history_key(tag=previous):
+         return VerifyReport(entries=())
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_verifying.py -k check_history
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items / 3 deselected / 2 selected
+
+src\payload\test\test_framework_installer_verifying.py F.                [100%]
+
+================================== FAILURES ===================================
+_____________________________ test_check_history ______________________________
+src\payload\test\test_framework_installer_verifying.py:732: in test_check_history
+    assert broken == {}, f"check_history over the literal cases: {broken}"
+E   AssertionError: check_history over the literal cases: {'moved back and held': ["check_history of a lock of v2000.01.02 holding ['v2000.01.03'], the previous tag v2000.01.03: the report names [('unheld rollback', 'v2000.01.03')], not []", "check_history of a lock of v2000.01.02 holding ['v2000.01.03'], the previous tag v2000.01.03: the report's drift is True, not False", "check_history of a lock of v2000.01.02 holding ['v2000.01.03'], the previous tag v2000.01.03: the report's lines are ['unheld rollback\\tv2000.01.03'], not []"], 'moved back, held among other holds': ["check_history of a lock of v2000.01.02 holding ['v2000.01.03', 'v2000.01.04'], the previous tag v2000.01.03: the report names [('unheld rollback', 'v2000.01.03')], not []", "check_history of a lock of v2000.01.02 holding ['v2000.01.03', 'v2000.01.04'], the previous tag v2000.01.03: the report's drift is True, not False", "check_history of a lock of v2000.01.02 holding ['v2000.01.03', 'v2000.01.04'], the previous tag v2000.01.03: the report's lines are ['unheld rollback\\tv2000.01.03'], not []"]}
+E   assert {'moved back ...3'], not []"]} == {}
+E     
+E     Left contains 2 more items:
+E     {'moved back and held': ['check_history of a lock of v2000.01.02 holding '
+E                              "['v2000.01.03'], the previous tag v2000.01.03: the "
+E                              "report names [('unheld rollback', 'v2000.01.03')], "
+E                              'not []',
+E                              'check_history of a lock of v2000.01.02 holding '...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_verifying.py::test_check_history
+================== 1 failed, 1 passed, 3 deselected in 2.48s ==================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w3-new-holds; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'apply_rollback_writes_hold'
+mutant w3-new-holds applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..2876343 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -430,7 +430,7 @@ class UpdatePlan:
+     def new_holds(self) -> Tuple[str, ...]:
+         """The holds of the lock `apply` writes: `held_after` of the lock's holds, and for a rollback of the lock's
+         release tag too, against the target `tag`, the tags newer than it (#171 D5, D6; AC-3.2, AC-5.2)."""
+-        holds = [*self.lock.holds, self.lock.release_tag] if self.rollback else list(self.lock.holds)
++        holds = list(self.lock.holds)
+         return held_after(holds=holds, release=self.tag)
+ 
+     def new_lock(self) -> Lock:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k apply_rollback_writes_hold
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_apply_rollback_writes_hold _______________________
+src\payload\test\test_framework_installer_commands.py:2667: in test_apply_rollback_writes_hold
+    assert held == [fx.NEWER_TAG], f"the lock apply --rollback wrote holds {held!r}, not [{fx.NEWER_TAG!r}] (AC-3.2)"
+E   AssertionError: the lock apply --rollback wrote holds None, not ['v2000.01.03'] (AC-3.2)
+E   assert None == ['v2000.01.03']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_rollback_writes_hold
+====================== 1 failed, 42 deselected in 17.36s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w3-check-order; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback_option_refuses_a_tag_not_older'
+mutant w3-check-order applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..f70fd34 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -735,7 +735,7 @@ class UpdateCommand(ReleaseCommand):
+         if wanted is None:
+             raise RefusedError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
+         if self.rollback():
+-            if wanted >= locked:
++            if wanted > locked:
+                 raise RefusedError(message=MESSAGE_NOT_OLDER_TAG.format(tag=tag, locked=lock.release_tag))
+             return
+         if wanted < locked:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback_option_refuses_a_tag_not_older
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+________________ test_rollback_option_refuses_a_tag_not_older _________________
+src\payload\test\test_framework_installer_commands.py:2699: in test_rollback_option_refuses_a_tag_not_older
+    assert failures == {}, f"{OPTION_ROLLBACK} of a tag that does not order before the lock's (AC-3.4): {failures}"
+E   AssertionError: --rollback of a tag that does not order before the lock's (AC-3.4): {'plan --rollback of v2000.01.02': ['exit 0, not 22', 'no reason line', 'exit 0\n--- stdout\nhold\tv2000.01.02\n\n--- reasons\n'], 'apply --rollback of v2000.01.02': ['exit 0, not 22', 'no reason line', 'exit 0\n--- stdout\n\n--- reasons\n']}
+E   assert {'plan --roll...- reasons\n']} == {}
+E     
+E     Left contains 2 more items:
+E     {'apply --rollback of v2000.01.02': ['exit 0, not 22',
+E                                          'no reason line',
+E                                          'exit 0\n--- stdout\n\n--- reasons\n'],
+E      'plan --rollback of v2000.01.02': ['exit 0, not 22',
+E                                         'no reason line',...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 v2000.01.03 does not order before the lock's release tag v2000.01.02: --rollback installs a release before the lock's
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_option_refuses_a_tag_not_older
+====================== 1 failed, 42 deselected in 15.30s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w3-hold-line; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'plan_rollback_names_hold'
+mutant w3-hold-line applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..8d8c030 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -423,7 +423,7 @@ class UpdatePlan:
+         """What `plan` prints: one line per path the plan names, the category, a TAB and the path, in print order;
+         for a rollback one more line last, `hold`, a TAB and the lock's release tag (#171 D5, AC-3.2)."""
+         lines = [f"{entry.category.value}{LINE_SEPARATOR}{entry.path}" for entry in self.plan.entries]
+-        if self.rollback:
++        if False:
+             lines.append(f"{WORD_HOLD}{LINE_SEPARATOR}{self.lock.release_tag}")
+         return lines
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k plan_rollback_names_hold
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+________________________ test_plan_rollback_names_hold ________________________
+src\payload\test\test_framework_installer_commands.py:2638: in test_plan_rollback_names_hold
+    assert printed == dict.fromkeys(runs, expected), f"plan --rollback does not print {expected}: {details}"
+E   AssertionError: plan --rollback does not print ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py', 'add\t.claude/rules/dropped.md', 'remove\t.claude/rules/added.md', 'remove\t.kiro/agents/added.json', 'hold\tv2000.01.03']: {'in process': 'exit 0\n--- stdout\nreplace\t.claude/hooks/hooks.py\nreplace\t.kiro/docs/guide.md\nreplace\tscripts/tool.py\nadd\t.claude/rules/dropped.md\nremove\t.claude/rules/added.md\nremove\t.kiro/agents/added.json\n\n--- reasons\n', 'entry script': 'exit 0\n--- stdout\nreplace\t.claude/hooks/hooks.py\nreplace\t.kiro/docs/guide.md\nreplace\tscripts/tool.py\nadd\t.claude/rules/dropped.md\nremove\t.claude/rules/added.md\nremove\t.kiro/agents/added.json\n\n--- reasons\n'}
+E   assert {'in process'.../added.json']} == {'in process'...d.json', ...]}
+E     
+E     Differing items:
+E     {'entry script': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py', 'add\t.claude/rules/dropped.md', 'remove\t.claude/rules/added.md', 'remove\t.kiro/agents/added.json']} != {'entry script': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py', 'add\t.claude/rules/dropped.md', 'remove\t.claude/rules/added.md', 'remove\t.kiro/agents/added.json', ...]}
+E     {'in process': ['replace\t.claude/hooks/hooks.py', 'replace\t.kiro/docs/guide.md', 'replace\tscripts/tool.py', 'add\t.cla...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_rollback_names_hold
+====================== 1 failed, 42 deselected in 14.33s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant none; paired tests ['src/payload/test/test_framework_installer_verifying.py', 'src/payload/test/test_framework_installer_commands.py'] -k 'installer_verifying or plan_rollback_names_hold or apply_rollback_writes_hold or rollback_option_refuses or apply_keeps_newer_holds_only or plan_refuses_older_tag'
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_verifying.py src/payload/test/test_framework_installer_commands.py -k installer_verifying or plan_rollback_names_hold or apply_rollback_writes_hold or rollback_option_refuses or apply_keeps_newer_holds_only or plan_refuses_older_tag
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 48 items / 38 deselected / 10 selected
+
+src\payload\test\test_framework_installer_verifying.py .....             [ 50%]
+src\payload\test\test_framework_installer_commands.py .....              [100%]
+
+================ 10 passed, 38 deselected in 87.49s (0:01:27) =================
+exit=0
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w3-rollback-drops-holds; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'rollback or apply_keeps_newer_holds_only'
+mutant w3-rollback-drops-holds applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..b3120b2 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -430,7 +430,7 @@ class UpdatePlan:
+     def new_holds(self) -> Tuple[str, ...]:
+         """The holds of the lock `apply` writes: `held_after` of the lock's holds, and for a rollback of the lock's
+         release tag too, against the target `tag`, the tags newer than it (#171 D5, D6; AC-3.2, AC-5.2)."""
+-        holds = [*self.lock.holds, self.lock.release_tag] if self.rollback else list(self.lock.holds)
++        holds = [self.lock.release_tag] if self.rollback else list(self.lock.holds)
+         return held_after(holds=holds, release=self.tag)
+ 
+     def new_lock(self) -> Lock:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k rollback or apply_keeps_newer_holds_only
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 32 deselected / 11 selected
+
+src\payload\test\test_framework_installer_commands.py ...........        [100%]
+
+================ 11 passed, 32 deselected in 450.88s (0:07:30) ================
+exit=0
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w3-unfiltered-holds; paired tests ['src/payload/test/test_framework_installer_commands.py'] -k 'apply_keeps_newer_holds_only'
+mutant w3-unfiltered-holds applied to src/payload/scripts/framework_installer/commands.py
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..664a22b 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -431,7 +431,7 @@ class UpdatePlan:
+         """The holds of the lock `apply` writes: `held_after` of the lock's holds, and for a rollback of the lock's
+         release tag too, against the target `tag`, the tags newer than it (#171 D5, D6; AC-3.2, AC-5.2)."""
+         holds = [*self.lock.holds, self.lock.release_tag] if self.rollback else list(self.lock.holds)
+-        return held_after(holds=holds, release=self.tag)
++        return tuple(sorted(set(holds)))
+ 
+     def new_lock(self) -> Lock:
+         """The lock `apply` writes: every target file with its target digest, the lock's groups, the target paths the
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k apply_keeps_newer_holds_only
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 42 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_apply_keeps_newer_holds_only ______________________
+src\payload\test\test_framework_installer_commands.py:2727: in test_apply_keeps_newer_holds_only
+    assert held == expected, f"the lock apply of {fx.NEWER_TAG} wrote holds {held!r}, not {expected!r} (AC-5.2)"
+E   AssertionError: the lock apply of v2000.01.03 wrote holds ['v2000.01.01', 'v2000.01.03', 'v2000.01.05'], not ['v2000.01.05'] (AC-5.2)
+E   assert ['v2000.01.01...'v2000.01.05'] == ['v2000.01.05']
+E     
+E     At index 0 diff: 'v2000.01.01' != 'v2000.01.05'
+E     Left contains 2 more items, first extra item: 'v2000.01.03'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_keeps_newer_holds_only
+====================== 1 failed, 42 deselected in 37.07s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

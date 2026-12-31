@@ -1,0 +1,160 @@
+MUTANT M3S (wave 3, under-release, five sites at once; each is attributed by its direct test, which calls only that site): gate_no_idle_wait.run parked release disabled; gate_spec_stop.run parked release disabled; gate_session_verdict.run release test reverted to 'not lib.run_is_released(status, phase, awaiting, mode)'; gate_stop_failure.run released reverted to the four-argument run_is_released; supervisor.judge called without parked_on/session/project_dir/host_root
+diff --git a/src/hooks/gate_no_idle_wait.py b/src/hooks/gate_no_idle_wait.py
+index cb9c734..ffb1167 100644
+--- a/src/hooks/gate_no_idle_wait.py
++++ b/src/hooks/gate_no_idle_wait.py
+@@ -76,7 +76,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+     verdict, run_dir = ctx.resolve()
+     if verdict == lib.OWNED and run_dir is not None:
+         state = run_dir / lib.RESUME_FILENAME
+-        if ctx.owned_parked_leg(state=state):
++        if False and ctx.owned_parked_leg(state=state):
+             lib.counter_reset(counter=counter)
+             parked_on = ctx.field(path=state, name=lib.STATE_PARKED_ON)
+             ctx.log(
+diff --git a/src/hooks/gate_session_verdict.py b/src/hooks/gate_session_verdict.py
+index f248b10..185c276 100644
+--- a/src/hooks/gate_session_verdict.py
++++ b/src/hooks/gate_session_verdict.py
+@@ -79,7 +79,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 â€” one exemption per l
+     awaiting, mode = ctx.field(state, "AWAITING_USER"), ctx.field(state, "MODE")
+     if not lib.mode_is_work_run(mode):
+         return lib.allow()
+-    if ctx.release_of(state=state) is None:
++    if not lib.run_is_released(status, phase, awaiting, mode):
+         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} not released (Phase='{phase}'): the brake judges it")
+         return lib.allow()
+     turn = lib.transcript_current_turn(ctx.payload.transcript_path)
+diff --git a/src/hooks/gate_spec_stop.py b/src/hooks/gate_spec_stop.py
+index 7c22773..84c0897 100644
+--- a/src/hooks/gate_spec_stop.py
++++ b/src/hooks/gate_spec_stop.py
+@@ -87,7 +87,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 â€” the evidence gate:
+             )
+         # A PARKED fleet leg its live keeper owns is released whatever its workflow state records (#104 design D5).
+         # The leg records PARKED in the run's own resume_state.md, not in the workflow state the rules below read.
+-        if verdict == lib.OWNED and run_dir is not None and ctx.owned_parked_leg(state=run_dir / lib.RESUME_FILENAME):
++        if verdict == lib.OWNED and run_dir is not None and False and ctx.owned_parked_leg(state=run_dir / lib.RESUME_FILENAME):
+             return allow(detail=f"run={run_dir.name} Phase='PARKED': a parked fleet leg its live keeper owns")
+         if lib.owned_workflow_missing(base, sid):
+             if at_cap():
+diff --git a/src/hooks/gate_stop_failure.py b/src/hooks/gate_stop_failure.py
+index 7ef916e..055dd74 100644
+--- a/src/hooks/gate_stop_failure.py
++++ b/src/hooks/gate_stop_failure.py
+@@ -65,7 +65,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+     claimed = not lib.is_placeholder(issue) or (
+         not lib.is_placeholder(mode) and bool(lib.CLAIMING_MODE_RE.match(mode.replace("-", "_")))
+     )
+-    released = ctx.release_of(state=state) is not None
++    released = lib.run_is_released(ctx.field(state, "Status"), phase, ctx.field(state, "AWAITING_USER"), mode)
+     if error in NOT_RESUMABLE or not claimed or released:
+         why = "not resumable" if error in NOT_RESUMABLE else ("no claimed work" if not claimed else "run released")
+         ctx.log(HOOK, "RECORDED", f"run={run_dir.name} error={error} ({why})")
+diff --git a/src/hooks/supervisor.py b/src/hooks/supervisor.py
+index 3a0b037..d2ae3e1 100644
+--- a/src/hooks/supervisor.py
++++ b/src/hooks/supervisor.py
+@@ -111,10 +111,6 @@ def judge(
+         phase=phase,
+         awaiting=states.field(path=state, name=lib.STATE_AWAITING),
+         mode=states.field(path=state, name=lib.STATE_MODE),
+-        parked_on=states.field(path=state, name=lib.STATE_PARKED_ON),
+-        session=str(request.get(lib.RESUME_REQUEST_SESSION_ID) or ""),
+-        project_dir=project_dir,
+-        host_root=host_root,
+     )
+     if released:
+         verdict = "finished"
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_stop_gates.py src/hooks/tests/test_session_verdict.py src/hooks/tests/test_no_idle_wait.py src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 367 items
+
+src\hooks\tests\test_stop_gates.py ..................................FF. [ 10%]
+.........................                                                [ 16%]
+src\hooks\tests\test_session_verdict.py ................................ [ 25%]
+.............................................F.......................... [ 45%]
+............................................                             [ 57%]
+src\hooks\tests\test_no_idle_wait.py ................F........           [ 64%]
+src\hooks\tests\test_delivery_gates.py ................................. [ 73%]
+........................................................................ [ 92%]
+.................F...F.....                                              [100%]
+
+================================== FAILURES ===================================
+______ test_spec_fleet_owned_parked_leg_allows[implement-without-tasks] _______
+src\hooks\tests\test_stop_gates.py:617: in test_spec_fleet_owned_parked_leg_allows
+    assert decision.exit_code == 0, decision.stderr
+E   AssertionError: spec-stop-gate: REFUSING the stop — phase is 'IMPLEMENT' but the task list does not exist:
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36981\test_spec_fleet_owned_parked_l0\arena\.claude\specs\demo\tasks.md
+E     
+E     The spec workflow requires tasks.md BEFORE implementation, and this gate used to allow the stop
+E     when it was missing — switching itself off in exactly the condition that means the mandatory
+E     artifact has not been written. Write tasks.md (test-first, dependency-ordered, every acceptance
+E     criterion carrying a task), then continue implementing. Do not end the turn to report this.
+E     
+E     If this project does not use a task list at all, that is a configuration mismatch rather than
+E     unfinished work. Record a Phase OUTSIDE IMPLEMENT/VERIFY (for example 'Phase: FIX') by appending
+E     a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36981\test_spec_fleet_owned_parked_l0\arena\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\workflow_state.md
+E     and this gate will stand aside. Do NOT instead clear CURRENT_SPEC — at an implementation phase an
+E     absent spec is itself refused, for the same reason an absent task list is. A refusal whose escape
+E     is undiscoverable is indistinguishable from a wedge, so the escape is named here.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="spec-stop-gate: REFUSING the stop — phase is 'IMPLEMENT' but the task list do... list is. A refusal whose escape\nis undiscoverable is indistinguishable from a wedge, so the escape is named here.\n").exit_code
+_______ test_spec_fleet_owned_parked_leg_allows[without-workflow-state] _______
+src\hooks\tests\test_stop_gates.py:617: in test_spec_fleet_owned_parked_leg_allows
+    assert decision.exit_code == 0, decision.stderr
+E   AssertionError: spec-stop-gate (the EVIDENCE gate): REFUSING the stop — this run OWNS state but its workflow
+E     state file does not exist, so this gate cannot judge the implementation at all:
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36981\test_spec_fleet_owned_parked_l1\arena\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\workflow_state.md
+E     
+E     Create that exact path with plain `Name: value` lines carrying at least SESSION_ID, CURRENT_SPEC,
+E     Phase, Status and CURRENT_TASK, then CONTINUE. If this run has no spec workflow, record
+E     `CURRENT_SPEC: none` and `Phase: NOT_STARTED` and this gate will stand aside.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='spec-stop-gate (the EVIDENCE gate): REFUSING the stop — this run OWNS state b...his run has no spec workflow, record\n`CURRENT_SPEC: none` and `Phase: NOT_STARTED` and this gate will stand aside.\n').exit_code
+_________ test_an_owned_parked_leg_must_end_with_its_session_verdict __________
+src\hooks\tests\test_session_verdict.py:1131: in test_an_owned_parked_leg_must_end_with_its_session_verdict
+    assert prose.exit_code == 2 and NO_SESSION_LINE in prose.stderr, "the owned parked leg's prose ending is refused"
+E   AssertionError: the owned parked leg's prose ending is refused
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait ___
+src\hooks\tests\test_no_idle_wait.py:333: in test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 0, "an owned parked leg's wait is released (design D5)"
+E   AssertionError: an owned parked leg's wait is released (design D5)
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='no-idle-wait: this turn ends in order to WAIT ("I\'m waiting"). A turn that e...dict line. A person must act? Append an AWAITING_USER line naming the reason to resume_state.md. Then end the turn.\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='no-idle-wait: this turn ends in order to WAIT ("I\'m waiting"). A turn that e...dict line. A person must act? Append an AWAITING_USER line naming the reason to resume_state.md. Then end the turn.\n') = <function run at 0x0000018546553CC0>(ctx=<hooklib.Context object at 0x000001854661C890>)
+E    +      where <function run at 0x0000018546553CC0> = gate_no_idle_wait.run
+__________ test_an_api_error_on_an_owned_parked_leg_queues_no_resume __________
+src\hooks\tests\test_delivery_gates.py:906: in test_an_api_error_on_an_owned_parked_leg_queues_no_resume
+    assert found == (True, False), (
+E   AssertionError: (the failure recorded, a resume request queued) should be (True, False) for the owned leg; found (True, True)
+E   assert (True, True) == (True, False)
+E     
+E     At index 1 diff: True != False
+E     Use -v to get more diff
+_______ test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns ________
+src\hooks\tests\test_delivery_gates.py:957: in test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns
+    assert judged[JUDGED_VERDICT] == FINISHED_VERDICT, judged
+E   AssertionError: {'run_id': 'feed1234', 'session_id': 'feed1234-1111-2222-3333-444455556666', 'issue': '104', 'phase': 'PARKED', ...}
+E   assert 'waiting' == 'finished'
+E     
+E     - finished
+E     + waiting
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_owned_parked_leg_allows[implement-without-tasks]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_owned_parked_leg_allows[without-workflow-state]
+FAILED src\hooks\tests\test_session_verdict.py::test_an_owned_parked_leg_must_end_with_its_session_verdict
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait
+FAILED src\hooks\tests\test_delivery_gates.py::test_an_api_error_on_an_owned_parked_leg_queues_no_resume
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns
+================== 6 failed, 361 passed in 64.21s (0:01:04) ===================
+exit=1

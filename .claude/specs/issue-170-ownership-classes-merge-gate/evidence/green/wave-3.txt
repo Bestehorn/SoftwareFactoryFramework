@@ -1,0 +1,52 @@
+# tasks: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8
+# also: test/test_layout.py, the engine's other readers (test_framework_entries, test_gate_framework_paths_contract, test_installed_clone) and the installer end-to-end suite
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_framework_install_layout.py test/test_layout.py test/test_framework_entries.py test/test_gate_framework_paths_contract.py test/test_installed_clone.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 504 items
+
+src\payload\test\test_framework_installer_cache.py .....                 [  0%]
+src\payload\test\test_framework_installer_checksums.py ..                [  1%]
+src\payload\test\test_framework_installer_commands.py .................. [  4%]
+..................                                                       [  8%]
+src\payload\test\test_framework_installer_git.py .........               [ 10%]
+src\payload\test\test_framework_installer_layout.py .......              [ 11%]
+src\payload\test\test_framework_installer_lock.py ...............        [ 14%]
+src\payload\test\test_framework_installer_overlays.py ......             [ 15%]
+src\payload\test\test_framework_installer_paths.py ..                    [ 16%]
+src\payload\test\test_framework_installer_planning.py .................. [ 19%]
+........................................................................ [ 34%]
+........................................................................ [ 48%]
+........................................................................ [ 62%]
+........................................................................ [ 76%]
+...........                                                              [ 79%]
+src\payload\test\test_framework_installer_project.py .......             [ 80%]
+src\payload\test\test_framework_installer_release.py .....               [ 81%]
+src\payload\test\test_framework_installer_structured.py ................ [ 84%]
+......                                                                   [ 85%]
+src\payload\test\test_framework_installer_verifying.py ...               [ 86%]
+test\test_framework_install_layout.py .                                  [ 86%]
+test\test_layout.py .................................................... [ 97%]
+....                                                                     [ 97%]
+test\test_framework_entries.py .....                                     [ 98%]
+test\test_gate_framework_paths_contract.py ..                            [ 99%]
+test\test_installed_clone.py ....                                        [100%]
+
+======================= 504 passed in 730.73s (0:12:10) =======================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 8 items
+
+test\e2e_installer\e2e_installer.py ........                             [100%]
+
+======================== 8 passed in 141.64s (0:02:21) ========================
+exit=0
+done=1

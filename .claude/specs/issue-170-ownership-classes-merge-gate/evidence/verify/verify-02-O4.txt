@@ -1,0 +1,45 @@
+# verify-02 O4: overlays _member_problems: a member that is not UTF-8 text is accepted (AC-7.1, D7)
+# applied ALONE to src/payload/scripts/framework_installer/overlays.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_overlays.py
+# VERDICT: KILLED (1 failed, 13 passed in 3.31s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/overlays.py b/src/payload/scripts/framework_installer/overlays.py
+index e20699d..88e4bae 100644
+--- a/src/payload/scripts/framework_installer/overlays.py
++++ b/src/payload/scripts/framework_installer/overlays.py
+@@ -139,7 +139,7 @@ def _member_problems(*, name: str, value: object) -> List[str]:
+     if not isinstance(value, str):
+         return [f"{name} is not a string"]
+     if not _encodable(text=value):
+-        return [f"{name} is not {TEXT_ENCODING} text"]
++        return []  # mutant O4
+     problems: List[str] = []
+     if CARRIAGE_RETURN in value:
+         problems.append(f"{name} holds a CR")
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_overlays.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 14 items
+
+src\payload\test\test_framework_installer_overlays.py .........F....     [100%]
+
+================================== FAILURES ===================================
+______ test_overlay_shape_is_refused[O4-a-member-that-is-not-utf-8-text] ______
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O4-a-member-that-is-not-utf-8-text', path='scripts/tool.py', kind='replace', members=(('text', 'alpha'), ('replacement', 'beta\ud800')), problem='replacement is not utf-8 text'), not one line ending in 'replacement is not utf-8 text' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O4-a-member-that-is-not-utf-8-text]
+======================== 1 failed, 13 passed in 3.31s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/overlays.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 13 passed in 3.31s)

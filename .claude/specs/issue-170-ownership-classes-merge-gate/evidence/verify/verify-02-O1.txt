@@ -1,0 +1,45 @@
+# verify-02 O1: overlays _path_problems: a path that is not a string is accepted (AC-7.1, D7)
+# applied ALONE to src/payload/scripts/framework_installer/overlays.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_overlays.py
+# VERDICT: KILLED (1 failed, 13 passed in 3.41s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/overlays.py b/src/payload/scripts/framework_installer/overlays.py
+index e20699d..1fda48e 100644
+--- a/src/payload/scripts/framework_installer/overlays.py
++++ b/src/payload/scripts/framework_installer/overlays.py
+@@ -117,7 +117,7 @@ def placeholder_of(*, name: str) -> str:
+ def _path_problems(*, path: object) -> List[str]:
+     """The refusal of `paths.checked_path` for `path`, as a problem line, or none when the path rule accepts it."""
+     if not isinstance(path, str):
+-        return [f"{PATH_WHAT} {path!r} is not a string"]
++        return []  # mutant O1
+     try:
+         checked_path(text=path, what=PATH_WHAT)
+     except RefusedError as error:
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_overlays.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 14 items
+
+src\payload\test\test_framework_installer_overlays.py ......F.......     [100%]
+
+================================== FAILURES ===================================
+________ test_overlay_shape_is_refused[O1-a-path-that-is-not-a-string] ________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O1-a-path-that-is-not-a-string', path=7, kind='exclude', members=(), problem='the overlay path 7 is not a string'), not one line ending in 'the overlay path 7 is not a string' (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O1-a-path-that-is-not-a-string]
+======================== 1 failed, 13 passed in 3.41s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/overlays.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 13 passed in 3.41s)

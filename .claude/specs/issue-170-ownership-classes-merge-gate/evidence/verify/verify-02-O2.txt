@@ -1,0 +1,47 @@
+# verify-02 O2: overlays _path_problems: a path checked_path refuses is accepted (AC-7.1, D7)
+# applied ALONE to src/payload/scripts/framework_installer/overlays.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_overlays.py
+# VERDICT: KILLED (1 failed, 13 passed in 3.37s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/overlays.py b/src/payload/scripts/framework_installer/overlays.py
+index e20699d..7933174 100644
+--- a/src/payload/scripts/framework_installer/overlays.py
++++ b/src/payload/scripts/framework_installer/overlays.py
+@@ -120,8 +120,8 @@ def _path_problems(*, path: object) -> List[str]:
+         return [f"{PATH_WHAT} {path!r} is not a string"]
+     try:
+         checked_path(text=path, what=PATH_WHAT)
+-    except RefusedError as error:
+-        return [error.message]
++    except RefusedError:
++        return []  # mutant O2
+     return []
+ 
+ 
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_overlays.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 14 items
+
+src\payload\test\test_framework_installer_overlays.py .......F......     [100%]
+
+================================== FAILURES ===================================
+________ test_overlay_shape_is_refused[O2-a-path-checked-path-refuses] ________
+src\payload\test\test_framework_installer_overlays.py:832: in test_overlay_shape_is_refused
+    assert len(problems) == 1 and problems[0].endswith(case.problem), (
+E   AssertionError: overlay_problems gave [] for ShapeCase(case='O2-a-path-checked-path-refuses', path='scripts/../tool.py', kind='exclude', members=(), problem="the overlay path 'scripts/../tool.py' is refused: it has the component '..'"), not one line ending in "the overlay path 'scripts/../tool.py' is refused: it has the component '..'" (D7 'Shape')
+E   assert (0 == 1)
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_overlays.py::test_overlay_shape_is_refused[O2-a-path-checked-path-refuses]
+======================== 1 failed, 13 passed in 3.37s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/overlays.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 13 passed in 3.37s)

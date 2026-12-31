@@ -1,0 +1,36 @@
+## Always
+- The project venv for everything, recreated when broken (`use-venv.md`); never a shell
+  environment variable — profile and region passed explicitly, credentials read from
+  config/ and credentials/ (`no-environment-vars.md`).
+- JSON fields via constants, absolute imports, logging not print, named parameters,
+  exceptions with `details=None`, `pathlib`, 120 columns (`coding-standards.md`).
+- Every claim backed by output, a file, a test or a documentation lookup, no hedge words
+  (`no-guessing.md`); complete command output, never `tail`/`head` (`no-output-shortening.md`).
+- Tests pass; never skip, xfail or delete one to go green (`tests-must-not-fail.md`).
+- Pre-work: the `docs/forLLMConsumption.md` map, then grep the lessons and the ledger for the
+  component, never read whole (`pre-work.md`); post-work: affected tests, the map under its
+  cap, tmp/ empty — and the next step, not a stop (`post-activity.md`).
+- Documentation MCP servers before AWS/CDK/Strands/AgentCore APIs (`use-doc-mcp-servers.md`);
+  the end-to-end check is a script the pipeline runs after deploy (`always-test-e2e.md`).
+
+## Fleet conventions (all agents and the main session)
+- `continuous-work.md`: work until finished; only the four Proven Exceptions end a turn early;
+  a question is five lines, recommended option first, asked at the START in one batch.
+- `proportionality.md`: the ASK fixes the tier S/M/L and its byte caps; scope frozen at review.
+- `parallel-by-default.md`: independent work in ONE message; a wait runs in the foreground,
+  bounded, never by ending the turn; under the merge steward a green PR is enqueued and waited for
+  until it lands (`.claude/docs/delivery.md`).
+- `native-tools-over-shell.md`: Read/Grep/Glob/Write/Edit for files, one shell call per step,
+  suites through `scripts/run_tests.py`.
+- `ci-owns-the-test-suite.md`: affected tests locally, the full suite in CI; commit often,
+  push once; every failure of a red run fixed in one pass.
+- `agent-state-convention.md` + `.claude/docs/run-identity.md`: the registry's run id, plain
+  `Name: value` fields corrected by appending, the `DL-NNN` decision log.
+- `issue-tracking.md`: the issue is the live record; it closes only with every item ticked.
+- `issue-filing-discipline.md`: fix small observed defects; file only through issue-intake;
+  zero filings is normal; the rest is a findings-ledger row.
+- `keep-git-clean.md` and `no-ai-attribution.md`: no stale worktrees, branches or temp
+  files; descriptive names and messages, never an AI trailer.
+- Desktop app: the main session's title is `<subject> · <activity>`, renamed when either
+  changes (`.claude/docs/session-title.md`).
+- Memory is compiled (`/compile-memory`): `test/test_instruction_corpus_budget.py` caps it.

@@ -1,7 +1,8 @@
-"""The texts of the install-mode question and the no-commit install (issue #177).
+"""The texts of the install-mode question and the no-commit install (issues #177 and #180).
 
-AC-1.1, AC-1.2, AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1, AC-5.2 and UB-1, with the text oracles of the design's
-Correctness Properties and the rows of its D9; every section is of ``prompts/setup-claude.txt`` unless named:
+AC-1.1, AC-1.2, AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1, AC-5.2 and UB-1 of #177, with the text oracles of its design's
+Correctness Properties and the rows of its D9, and AC-7.2 of #180, with the rows of Rule 8 its design D8 writes; every
+section is of ``prompts/setup-claude.txt`` unless named:
 
 - ``test_rule_6_asks_the_install_mode_question`` (AC-1.1, AC-1.2): Rule 6 holds exactly one question block, a fenced
   block whose first line asks a question; it is at most five lines, and its option lines are exactly
@@ -30,15 +31,20 @@ Correctness Properties and the rows of its D9; every section is of ``prompts/set
 - ``test_rule_8_defines_the_branches_and_the_entries`` (AC-2.3): one sentence of Rule 8 defines **untracked only**
   with ``does not track``, ``install_mode.py exclude`` and ``before``, and one names ``build/`` and ``/lib/`` with
   ``left out`` (design D4's entry rule).
-- ``test_every_row_of_rule_8_takes_one_branch`` (AC-2.3): Rule 8's table, parsed row by row, has two cells a row;
-  each branch cell starts with exactly one of "untracked only", "shipped command:" and "skipped: #" and names no
-  other, and a skipped row names at least one issue and only issues of #172, #176, #178, #179, #180 and #183.
-- ``test_rule_8_has_a_row_for_each_diverging_step`` (AC-2.3, AC-3.1, AC-4.1): for each diverging step design D7
-  lists, exactly one row's step cell names the step's phrases, and its branch cell starts with D7's branch and names
-  D7's issues; the Part 8.1 row names ``CLAUDE.local.md``, ``instructions --from`` and ``merging an existing``, the
-  Part 11 marker row ``install_mode.py marker``, the hooks row the shipped command of #181. Issue #209 deletes Part
-  2.2 item 5 (its design C5): the step cell of the hook files' row names ``items 1, 2, 4`` and neither
-  ``items 1, 2, 4, 5`` nor ``scripts/setup-hooks.sh``, and the Part 2.3 ``core.hooksPath`` row still holds (UB-10).
+- ``test_every_row_of_rule_8_takes_one_branch`` (AC-2.3, AC-7.2): Rule 8's table, parsed row by row, has two cells a
+  row; each branch cell starts with exactly one of "untracked only", "shipped command:" and "skipped: #" and names no
+  other, and a skipped row names at least one issue and only issues of #172, #176, #178, #179 and #183, so no row
+  names #180 as a skipped step.
+- ``test_rule_8_has_a_row_for_each_diverging_step`` (AC-2.3, AC-3.1, AC-4.1, AC-7.2): for each diverging step design
+  #177 D7 lists, as #180 D8 changes them, exactly one row's step cell names the step's phrases, and its branch cell
+  starts with the step's branch and names the step's issues; the Part 8.1 row names ``CLAUDE.local.md``,
+  ``instructions --from`` and ``merging an existing``, the Part 11 marker row ``install_mode.py marker``, the hooks
+  row the shipped command of #181; the Part 4 row takes "untracked only" and names ``python -m pip install``,
+  ``"bandit[toml]"`` with its quotes and #180, the row of Part 11 checklist items 4, 5 takes "untracked only" and
+  names #180, ``bandit finding`` and ``addopts``, and the skipped Part 11 checklist row names #179 and #172. Issue
+  #209 deletes Part 2.2 item 5 (its design C5): the step cell of the hook files' row names ``items 1, 2, 4`` and
+  neither ``items 1, 2, 4, 5`` nor ``scripts/setup-hooks.sh``, and the Part 2.3 ``core.hooksPath`` row still holds
+  (UB-10).
 - ``test_part_11_item_16_checks_the_status`` (AC-2.4): the one item ``16.`` of Part 11's Verification checklist names
   ``git status --porcelain --untracked-files=all``, "prints nothing", ``install_mode.py exclude``, ``.gitignore``,
   ``re-included``, ``deletes`` and "Files preserved / merged".
@@ -99,6 +105,7 @@ AC_3_1 = "AC-3.1"
 AC_4_1 = "AC-4.1"
 AC_5_1 = "AC-5.1"
 AC_5_2 = "AC-5.2"
+AC_7_2 = "AC-7.2"
 UB_1 = "UB-1"
 
 # The headings and opening words each section starts at.
@@ -208,7 +215,8 @@ CRITERIA_SEPARATOR = ", "
 EQUAL_OPCODE = "equal"
 NO_SENTENCE = "(none)"
 
-# AC-2.3, AC-3.1, AC-4.1, UB-1: Rule 8 (D4, D7). The branch markers are lower case, as a branch cell is compared.
+# AC-2.3, AC-3.1, AC-4.1, UB-1: Rule 8 (D4, D7), and AC-7.2 (#180 D8). The branch markers are lower case, as a branch
+# cell is compared.
 NO_COMMIT_MODE = "no-commit mode"
 UNTRACKED_ONLY = "untracked only"
 SHIPPED_COMMAND = "shipped command:"
@@ -216,7 +224,7 @@ SKIPPED = "skipped: #"
 BRANCHES = (UNTRACKED_ONLY, SHIPPED_COMMAND, SKIPPED)
 UNTRACKED_ONLY_SENTENCE = (UNTRACKED_ONLY, "does not track", EXCLUDE_COMMAND, "before")
 LEFT_OUT_SENTENCE = ("build/", "/lib/", "left out")
-SKIP_ISSUES = frozenset({172, 176, 178, 179, 180, 183})
+SKIP_ISSUES = frozenset({172, 176, 178, 179, 183})
 ISSUE_172 = "#172"
 ISSUE_179 = "#179"
 ISSUE_180 = "#180"
@@ -231,6 +239,12 @@ DELETED_HOOK_FILES_ITEMS = "items 1, 2, 4, 5"
 DELETED_SETUP_SCRIPT = "scripts/setup-hooks.sh"
 SETTINGS_SOURCE = "src/payload/scripts/framework_settings.py"
 SETTINGS_INSTALLED = "scripts/framework_settings.py"
+# AC-7.2: what the untracked-only rows of Part 4 and of Part 11 checklist items 4, 5 name (design #180 D8); the
+# package keeps its double quotes, as Part 2.1 writes ".[dev,cdk]".
+PIP_INSTALL = "python -m pip install"
+BANDIT_PACKAGE = '"bandit[toml]"'
+BANDIT_FINDING = "bandit finding"
+ADDOPTS = "addopts"
 
 # AC-2.4: Part 11's checklist item 16 and the report's Situation (D8).
 ITEM_16_PHRASES = (
@@ -651,7 +665,7 @@ def test_rules_6_and_7_keep_their_reviewed_text(section: Section, reviewed: str,
     assert found == reviewed, _reviewed_text_report(section=section, constant=constant, reviewed=reviewed, found=found)
 
 
-# --- AC-2.3, AC-3.1, AC-4.1, UB-1: Rule 8 governs every diverging step in the no-commit mode -----------------------
+# --- AC-2.3, AC-3.1, AC-4.1, AC-7.2, UB-1: Rule 8 governs every diverging step in the no-commit mode ---------------
 
 
 def test_rule_8_is_the_no_commit_mode_only() -> None:
@@ -748,7 +762,13 @@ DIVERGING_STEPS = (
     DivergingStep(
         label="Parts 3, 12.4, 13.1 .gitignore lines", step=("12.4", "13.1", ".gitignore"), branch=UNTRACKED_ONLY
     ),
-    DivergingStep(label="Part 4 pyproject.toml", step=("Part 4", "pyproject.toml"), branch=SKIPPED, names=(ISSUE_180,)),
+    DivergingStep(
+        label="Part 4 pyproject.toml",
+        step=("Part 4", "pyproject.toml"),
+        branch=UNTRACKED_ONLY,
+        names=(PIP_INSTALL, BANDIT_PACKAGE, ISSUE_180),
+        criterion=AC_7_2,
+    ),
     DivergingStep(
         label="Part 5.3 the copies", step=("Part 5.3", SCRIPT_INSTALLED, SETTINGS_INSTALLED), branch=UNTRACKED_ONLY
     ),
@@ -790,10 +810,17 @@ DIVERGING_STEPS = (
     ),
     DivergingStep(label="Part 11 checklist items 6, 7", step=("Part 11", "6, 7"), branch=UNTRACKED_ONLY),
     DivergingStep(
-        label="Part 11 checklist items 3, 4, 5, 5a, 5b, 14",
+        label="Part 11 checklist items 4, 5",
+        step=("Part 11", "4, 5"),
+        branch=UNTRACKED_ONLY,
+        names=(ISSUE_180, BANDIT_FINDING, ADDOPTS),
+        criterion=AC_7_2,
+    ),
+    DivergingStep(
+        label="Part 11 checklist items 3, 5a, 5b, 14",
         step=("Part 11", "5a", "5b"),
         branch=SKIPPED,
-        names=(ISSUE_179, ISSUE_180, ISSUE_172),
+        names=(ISSUE_179, ISSUE_172),
     ),
 )
 

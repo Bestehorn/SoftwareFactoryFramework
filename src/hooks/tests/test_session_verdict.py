@@ -12,10 +12,14 @@ installed settings accessor, which the hooks read them through.
 
 from __future__ import annotations
 
+import datetime as dt
+import errno
 import json
+import os
 import shutil
+import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Protocol
 
 import pytest
 
@@ -122,11 +126,23 @@ def transcript(tmp_path: Path, *records: dict) -> Path:
     return path
 
 
-def context(arena: Path, path: Optional[Path], environ: Optional[dict] = None, **extra: object) -> lib.Context:
+def context(
+    arena: Path,
+    path: Optional[Path],
+    environ: Optional[dict] = None,
+    host_root: Optional[Path] = None,
+    **extra: object,
+) -> lib.Context:
     payload = {"session_id": SID, "cwd": arena.as_posix(), "hook_event_name": "Stop", **extra}
     if path is not None:
         payload["transcript_path"] = str(path)
-    return lib.Context(lib.Payload.parse(json.dumps(payload)), environ=environ or {}, hooks_dir=HOOKS_DIR, cwd=arena)
+    return lib.Context(
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        environ=environ or {},
+        hooks_dir=HOOKS_DIR,
+        cwd=arena,
+        host_root=host_root,
+    )
 
 
 def verdict(arena: Path, path: Optional[Path], environ: Optional[dict] = None) -> lib.Decision:
@@ -708,3 +724,532 @@ def test_the_new_gates_are_registered_where_they_belong() -> None:
     assert _names("stop").index("issue-loop-gate") < _names("stop").index("session-verdict")
     matcher = hooks.tool_matcher("pre-tool-use", HOOKS_DIR)
     assert matcher is None or gate_archive_verdict.ARCHIVE_TOOL in matcher.split("|")
+
+
+# ---------------------------------------------------------------- the parked fleet leg (issue #104, design D1 to D5)
+
+
+#: The fleet arena (#104 design § Testing Strategy): a leg the keeper started, its issue claimed, parked on CI run
+#: 123. The three lines the PARKED rule reads are named, so a case differs from the arena only in the line it names.
+FLEET_MODE_LINE = "MODE: SINGLE_ISSUE_FLEET\n"
+PARKED_LINE = "Phase: PARKED\n"
+PARKED_ON_LINE = "PARKED_ON: ci 123\n"
+FLEET_STATE = (
+    "Status: IN_PROGRESS\nAWAITING_USER: none\nCURRENT_ISSUE: 104\n" + FLEET_MODE_LINE + PARKED_LINE + PARKED_ON_LINE
+)
+PROJECT_DIRNAME = "arena"
+HOST_ROOT_DIRNAME = "host-root"
+#: What `Path.home` answers during a dispatcher case: a directory no test seeds, so a dispatch that fell back to the
+#: default host root finds no record there and never reaches the real home.
+DECOY_HOME_DIRNAME = "decoy-home"
+ELSEWHERE_DIRNAME = "elsewhere"
+KEEPER_ID = "keeper-5a1d"
+OTHER_KEEPER_ID = "keeper-9e07"
+OTHER_SID = "cafe4321-1111-2222-3333-444455556666"
+NON_STRING_FIELD = 7
+NUL = "\x00"
+#: A minute past the staleness bound, either way (#104 design D2 check 9).
+STALE_OFFSET_SECONDS = lib.FLEET_HEARTBEAT_STALE_SECONDS + 60
+#: The keys of a Stop payload, as the harness sends it.
+PAYLOAD_SESSION_ID = "session_id"
+PAYLOAD_CWD = "cwd"
+PAYLOAD_EVENT = "hook_event_name"
+PAYLOAD_TRANSCRIPT = "transcript_path"
+STOP_EVENT = "stop"
+STOP_EVENT_NAME = "Stop"
+#: hooklib.decision_log writes `<stamp>\t<hook>\t<decision>\t<detail>` lines, one `<UTC date>.log` per day.
+DECISIONS_DIRNAME = ".hook-decisions"
+LOG_FIELDS = 4
+ALLOW = "ALLOW"
+ABORTED = "ABORTED"
+NOT_RELEASED = "not released"
+BRAKE_REFUSAL = "records itself as UNFINISHED"
+NO_SESSION_LINE = "no `SESSION:"
+#: A parked leg's SESSION verdict; a sentence the no-idle-wait gate reads as the turn ending to wait; a prose ending.
+PARKED_VERDICT = lib.SESSION_TEMPLATE.replace(
+    "CAN CLOSE — 2/2 issues delivered", "NOT DONE — #104 waits for CI run 123; the keeper resumes this leg"
+)
+WAITING_SENTENCE = "I'm waiting for CI run 123 now; the keeper resumes this leg when the run finishes.\n\n"
+PARKED_PROSE = "CI run 123 is running; the keeper resumes this leg when it finishes."
+
+
+def beat_stamp(offset_seconds: float) -> str:
+    """The UTC time `offset_seconds` from now in `HEARTBEAT_FORMAT`, as the keeper stamps a heartbeat's `beat_at`."""
+    moment = dt.datetime.now(tz=dt.timezone.utc) + dt.timedelta(seconds=offset_seconds)
+    return moment.strftime(lib.HEARTBEAT_FORMAT)
+
+
+def write_host_file(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=text, encoding="utf-8")
+
+
+def edited(
+    fields: Dict[str, object], changes: Optional[Dict[str, object]], dropped: Iterable[str]
+) -> Dict[str, object]:
+    """`fields` with `changes` applied and the `dropped` fields removed."""
+    result = dict(fields)
+    result.update(changes or {})
+    for name in dropped:
+        del result[name]
+    return result
+
+
+class FleetLeg:
+    """The fleet arena under `root`: the project directory the keeper started the leg in, its run's state (`seed_run`:
+    the resume state, the seeded workflow state, the contract acknowledgement), and a host root beside it holding a
+    live heartbeat of KEEPER_ID and SID's valid ownership record for that project, seeded through the hooklib path
+    functions and the FLEET_FIELD_* constants. Each edit replaces one file."""
+
+    def __init__(self, root: Path, state: str = FLEET_STATE) -> None:
+        self.root = root
+        self.project = root / PROJECT_DIRNAME
+        (lib.agent_state_dir(directory=self.project) / lib.ORCHESTRATOR_DIRNAME).mkdir(parents=True)
+        self.host_root = root / HOST_ROOT_DIRNAME
+        self.decoy_home = root / DECOY_HOME_DIRNAME
+        self.record = lib.fleet_record_path(host_root=self.host_root, session=SID)
+        self.heartbeat = lib.fleet_heartbeat_path(host_root=self.host_root)
+        self.write_state(text=state)
+        self.write_record()
+        self.write_heartbeat()
+
+    def write_state(self, text: str) -> None:
+        seed_run(arena=self.project, body=text)
+
+    def record_fields(self, session: str = SID) -> Dict[str, object]:
+        """A valid ownership record of `session`: this project, as `Context.project_dir` reads it, and KEEPER_ID."""
+        return {
+            lib.FLEET_FIELD_SESSION_ID: session,
+            lib.FLEET_FIELD_PROJECT: str(self.project),
+            lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+        }
+
+    def write_record(self, changes: Optional[Dict[str, object]] = None, dropped: Iterable[str] = ()) -> None:
+        record = edited(fields=self.record_fields(), changes=changes, dropped=dropped)
+        write_host_file(path=self.record, text=json.dumps(obj=record))
+
+    def write_record_text(self, text: str) -> None:
+        write_host_file(path=self.record, text=text)
+
+    def write_record_as_array(self) -> None:
+        self.write_record_text(text=json.dumps(obj=list(self.record_fields().values())))
+
+    def remove_record(self) -> None:
+        self.record.unlink()
+
+    def leave_only_the_record_of(self, session: str) -> None:
+        """This session's record removed, and a valid record of `session`, at `session`'s path, left in its place."""
+        self.remove_record()
+        path = lib.fleet_record_path(host_root=self.host_root, session=session)
+        write_host_file(path=path, text=json.dumps(obj=self.record_fields(session=session)))
+
+    def write_heartbeat(self, changes: Optional[Dict[str, object]] = None, dropped: Iterable[str] = ()) -> None:
+        live: Dict[str, object] = {
+            lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+            lib.FLEET_FIELD_BEAT_AT: beat_stamp(offset_seconds=0),
+        }
+        heartbeat = edited(fields=live, changes=changes, dropped=dropped)
+        write_host_file(path=self.heartbeat, text=json.dumps(obj=heartbeat))
+
+    def write_heartbeat_text(self, text: str) -> None:
+        write_host_file(path=self.heartbeat, text=text)
+
+    def remove_heartbeat(self) -> None:
+        self.heartbeat.unlink()
+
+    def elsewhere(self) -> str:
+        """An absolute directory that exists and is not this project."""
+        other = self.root / ELSEWHERE_DIRNAME
+        other.mkdir(exist_ok=True)
+        return str(other)
+
+    def transcript_ending(self, text: str) -> Path:
+        """A transcript of one turn whose last text is `text`, under the leg's root and outside its host root."""
+        return transcript(self.root, prompt(text="go"), said(text=text))
+
+
+class Damage(Protocol):
+    """An edit that turns the fleet arena into one defect case."""
+
+    def __call__(self, leg: FleetLeg) -> None: ...
+
+
+def state_with(line: str, replacement: str) -> Damage:
+    """The damage that rewrites the run's state as FLEET_STATE with its `line` replaced by `replacement`."""
+
+    def damage(leg: FleetLeg) -> None:
+        assert line in FLEET_STATE, f"the fleet arena records {line!r}"
+        leg.write_state(text=FLEET_STATE.replace(line, replacement))
+
+    return damage
+
+
+def bold(line: str) -> str:
+    """`Name: value` spelled `**Name:** value`, which no hook reads."""
+    name, value = line.split(sep=":", maxsplit=1)
+    return f"**{name}:**{value}"
+
+
+def fenced(line: str) -> str:
+    """`line` inside a fenced code block, where no hook reads it."""
+    return f"```\n{line}```\n"
+
+
+#: AC-5.1: the ownership record is forged — not a JSON object, a field missing or not a non-empty string, another
+#: session's, or a project that is relative, another directory, or an absolute path holding a NUL character.
+FORGED_RECORDS = [
+    pytest.param(lambda leg: leg.write_record_text(text="{"), id="record-not-json"),
+    pytest.param(lambda leg: leg.write_record_as_array(), id="record-a-json-array"),
+    pytest.param(lambda leg: leg.write_record(dropped=(lib.FLEET_FIELD_KEEPER_ID,)), id="record-keeper-id-missing"),
+    pytest.param(lambda leg: leg.write_record(dropped=(lib.FLEET_FIELD_PROJECT,)), id="record-project-missing"),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_SESSION_ID: NON_STRING_FIELD}),
+        id="record-session-not-a-string",
+    ),
+    pytest.param(lambda leg: leg.write_record(changes={lib.FLEET_FIELD_PROJECT: ""}), id="record-project-empty"),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_SESSION_ID: OTHER_SID}), id="record-of-another-session"
+    ),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_PROJECT: PROJECT_DIRNAME}), id="record-project-relative"
+    ),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_PROJECT: leg.elsewhere()}),
+        id="record-project-another-directory",
+    ),
+    pytest.param(
+        lambda leg: leg.write_record(changes={lib.FLEET_FIELD_PROJECT: str(leg.project) + NUL}),
+        id="record-project-holding-a-nul",
+    ),
+]
+#: AC-5.2: the ownership record is stale — another keeper's, no heartbeat, a heartbeat that does not parse, or a beat
+#: outside the staleness bound, either way.
+STALE_RECORDS = [
+    pytest.param(
+        lambda leg: leg.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: OTHER_KEEPER_ID}),
+        id="heartbeat-of-another-keeper",
+    ),
+    pytest.param(lambda leg: leg.remove_heartbeat(), id="no-heartbeat"),
+    pytest.param(lambda leg: leg.write_heartbeat_text(text="{"), id="heartbeat-not-json"),
+    pytest.param(
+        lambda leg: leg.write_heartbeat(changes={lib.FLEET_FIELD_BEAT_AT: "yesterday"}), id="beat-unparseable"
+    ),
+    pytest.param(
+        lambda leg: leg.write_heartbeat(
+            changes={lib.FLEET_FIELD_BEAT_AT: beat_stamp(offset_seconds=-STALE_OFFSET_SECONDS)}
+        ),
+        id="beat-past-the-bound",
+    ),
+    pytest.param(
+        lambda leg: leg.write_heartbeat(
+            changes={lib.FLEET_FIELD_BEAT_AT: beat_stamp(offset_seconds=STALE_OFFSET_SECONDS)}
+        ),
+        id="beat-ahead-of-the-bound",
+    ),
+]
+#: AC-5.3: this session has no ownership record — none at all, or only another session's.
+MISSING_RECORDS = [
+    pytest.param(lambda leg: leg.remove_record(), id="no-record"),
+    pytest.param(lambda leg: leg.leave_only_the_record_of(session=OTHER_SID), id="only-another-sessions-record"),
+]
+#: AC-5.4: PARKED_ON is a placeholder — empty, `none`, `<run>`, `ci <run>`, a word without its number, or prose.
+PARKED_ON_PLACEHOLDERS = (
+    ("", "empty"),
+    ("none", "none"),
+    ("<run>", "a-template"),
+    ("ci <run>", "ci-and-a-template"),
+    ("ci", "a-word-without-its-number"),
+    ("landing #", "landing-without-its-number"),
+    ("landing 12", "landing-without-its-hash"),
+    ("waiting for CI", "prose"),
+)
+PLACEHOLDER_STATES = [
+    pytest.param(state_with(line=PARKED_ON_LINE, replacement=f"PARKED_ON: {value}\n"), id=f"parked-on-{name}")
+    for value, name in PARKED_ON_PLACEHOLDERS
+]
+#: AC-5.5, AC-5.6, UB-8: MODE, Phase or PARKED_ON written only bold, or only inside a fence.
+PARKED_RULE_LINES = (("mode", FLEET_MODE_LINE), ("phase", PARKED_LINE), ("parked-on", PARKED_ON_LINE))
+BOLD_FIELDS = [
+    pytest.param(state_with(line=line, replacement=bold(line=line)), id=f"bold-{name}")
+    for name, line in PARKED_RULE_LINES
+]
+FENCED_FIELDS = [
+    pytest.param(state_with(line=line, replacement=fenced(line=line)), id=f"fenced-{name}")
+    for name, line in PARKED_RULE_LINES
+]
+#: AC-2.1: a MODE that is a work run but not the fleet mode.
+NOT_FLEET_MODES = [
+    pytest.param(state_with(line=FLEET_MODE_LINE, replacement=f"MODE: {mode}\n"), id=f"mode-{mode}")
+    for mode in ("SINGLE_ISSUE", "SINGLE_ISSUE_574", "SINGLE_ISSUE_FLEET_2")
+]
+DISPATCHER_DEFECTS = FORGED_RECORDS + STALE_RECORDS + MISSING_RECORDS + PLACEHOLDER_STATES + BOLD_FIELDS + FENCED_FIELDS
+#: The not-owned causes of AC-2.1 under which the session-verdict gate still reads a work run.
+NOT_OWNED_CAUSES = NOT_FLEET_MODES + PLACEHOLDER_STATES + FORGED_RECORDS + STALE_RECORDS + MISSING_RECORDS
+
+
+class LogEntry(NamedTuple):
+    hook: str
+    decision: str
+    detail: str
+
+
+def log_entries(leg: FleetLeg) -> List[LogEntry]:
+    """Every line of the leg's decision log, in order."""
+    log_dir = lib.agent_state_dir(directory=leg.project) / lib.ORCHESTRATOR_DIRNAME / DECISIONS_DIRNAME
+    if not log_dir.is_dir():
+        return []
+    entries: List[LogEntry] = []
+    for log in sorted(log_dir.glob(pattern="*.log")):
+        for line in log.read_text(encoding="utf-8").splitlines():
+            fields = line.split(sep="\t", maxsplit=LOG_FIELDS - 1)
+            if len(fields) == LOG_FIELDS:
+                entries.append(LogEntry(hook=fields[1], decision=fields[2], detail=fields[3]))
+    return entries
+
+
+def left_to_the_brake(leg: FleetLeg) -> bool:
+    """True when the session-verdict gate logged the run as not released, leaving it to the brake (AC-2.1)."""
+    return any(
+        entry.hook == gate_session_verdict.HOOK and entry.decision == ALLOW and NOT_RELEASED in entry.detail
+        for entry in log_entries(leg=leg)
+    )
+
+
+def aborted(leg: FleetLeg) -> List[LogEntry]:
+    """The decision-log lines of a gate that ABORTED before reaching a decision."""
+    return [entry for entry in log_entries(leg=leg) if entry.decision == ABORTED]
+
+
+def host_files(host_root: Path) -> Dict[str, Optional[bytes]]:
+    """Every entry under `host_root` by its path relative to it: a file's bytes, None for a directory."""
+    if not host_root.is_dir():
+        return {}
+    return {
+        entry.relative_to(host_root).as_posix(): None if entry.is_dir() else entry.read_bytes()
+        for entry in host_root.rglob(pattern="*")
+    }
+
+
+def judge_leg(leg: FleetLeg, text: str) -> lib.Decision:
+    """The session-verdict gate, called directly with the leg's host root, on a turn ending in `text`."""
+    ctx = context(arena=leg.project, path=leg.transcript_ending(text=text), host_root=leg.host_root)
+    return gate_session_verdict.run(ctx=ctx)
+
+
+def home_at(home: Path) -> Callable[[], Path]:
+    """A replacement of `Path.home` answering `home`."""
+
+    def home_directory() -> Path:
+        return home
+
+    return home_directory
+
+
+def dispatch_stop(leg: FleetLeg, text: str) -> lib.Decision:
+    """The real Stop gates in their real order (`hooks.dispatch`), given the leg's host root, on a turn ending in
+    `text`; no environment variable is set, and `Path.home` answers the leg's decoy home throughout."""
+    payload = {
+        PAYLOAD_SESSION_ID: SID,
+        PAYLOAD_CWD: leg.project.as_posix(),
+        PAYLOAD_EVENT: STOP_EVENT_NAME,
+        PAYLOAD_TRANSCRIPT: str(leg.transcript_ending(text=text)),
+    }
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name="home", value=staticmethod(home_at(home=leg.decoy_home)))
+        return hooks.dispatch(
+            event=STOP_EVENT,
+            payload_text=json.dumps(obj=payload),
+            environ={},
+            cwd=leg.project,
+            hooks_dir=HOOKS_DIR,
+            host_root=leg.host_root,
+        )
+
+
+def stop(leg: FleetLeg, text: str) -> lib.Decision:
+    """`dispatch_stop`, asserting what every dispatcher case leaves: the host root holding only the files the test
+    seeded and nothing at the decoy home (UB-9), and no gate ABORTED (`fleet_ownership` never raises, design D2)."""
+    seeded = host_files(host_root=leg.host_root)
+    decision = dispatch_stop(leg=leg, text=text)
+    assert host_files(host_root=leg.host_root) == seeded, "UB-9: nothing writes under the host root"
+    assert not leg.decoy_home.exists(), "UB-9: nothing writes under the default host root"
+    assert not aborted(leg=leg) and ABORTED not in decision.stderr, decision.stderr
+    return decision
+
+
+def home_unresolvable() -> Path:
+    """A replacement of `Path.home` raising RuntimeError, as `Path.home` does when it cannot resolve the home."""
+    raise RuntimeError("no home directory under test")
+
+
+def is_file_refusing_under(host_root: Path) -> Callable[..., bool]:
+    """A replacement of `Path.is_file` raising PermissionError for every path under `host_root`, as `Path.is_file`
+    propagates a permission error (docs.python.org/3.9/library/pathlib.html, `Path.is_file`); every other path is
+    answered as `Path.is_file` answers it."""
+    real_is_file = Path.is_file
+
+    def is_file(self: Path, **kwargs: Any) -> bool:
+        if self == host_root or host_root in self.parents:
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(self))
+        return real_is_file(self=self, **kwargs)
+
+    return is_file
+
+
+class OwnershipCall(NamedTuple):
+    host_root: Optional[Path]
+    session: str
+    project_dir: Optional[Path]
+
+
+class OwnershipRecorder:
+    """A replacement of `hooklib.fleet_ownership` that records each call in `calls`, the name of the function that
+    made it in `callers` (the same order), and answers as the real check answers."""
+
+    def __init__(self) -> None:
+        self.real = lib.fleet_ownership
+        self.calls: List[OwnershipCall] = []
+        self.callers: List[str] = []
+
+    def __call__(
+        self, *, host_root: Optional[Path], session: str, project_dir: Optional[Path], now: Optional[float] = None
+    ) -> lib.FleetOwnership:
+        self.calls.append(OwnershipCall(host_root=host_root, session=session, project_dir=project_dir))
+        # `sys._getframe` takes its depth positionally only; depth 1 is the frame that called the recorder.
+        self.callers.append(sys._getframe(1).f_code.co_name)
+        return self.real(host_root=host_root, session=session, project_dir=project_dir, now=now)
+
+
+@pytest.fixture
+def ownership_calls(monkeypatch: pytest.MonkeyPatch) -> OwnershipRecorder:
+    """`hooklib.fleet_ownership` replaced by an OwnershipRecorder; -> the recorder."""
+    recorder = OwnershipRecorder()
+    monkeypatch.setattr(target=lib, name="fleet_ownership", value=recorder)
+    return recorder
+
+
+def test_an_owned_parked_leg_must_end_with_its_session_verdict(tmp_path: Path) -> None:
+    """AC-1.2: the session-verdict gate judges an owned parked fleet leg as released — its prose ending is refused,
+    the SESSION template ends the turn."""
+    leg = FleetLeg(root=tmp_path)
+    prose = judge_leg(leg=leg, text=PARKED_PROSE)
+    assert prose.exit_code == 2 and NO_SESSION_LINE in prose.stderr, "the owned parked leg's prose ending is refused"
+    assert judge_leg(leg=leg, text=lib.SESSION_TEMPLATE).exit_code == 0
+
+
+def test_the_record_less_twin_of_an_owned_parked_leg_is_left_to_the_brake(tmp_path: Path) -> None:
+    """AC-1.2: the same arena without its ownership record is not released — its prose ending exits 0."""
+    leg = FleetLeg(root=tmp_path)
+    leg.remove_record()
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+    assert left_to_the_brake(leg=leg), "the gate logs the run as not released"
+
+
+@pytest.mark.parametrize(argnames="damage", argvalues=NOT_OWNED_CAUSES)
+def test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake(tmp_path: Path, damage: Damage) -> None:
+    """AC-2.1: a run recording `Phase: PARKED` that is not an owned parked fleet leg — not the fleet mode, a
+    placeholder PARKED_ON, a forged, stale or missing record — is not released: its prose ending exits 0, logged as
+    not released."""
+    leg = FleetLeg(root=tmp_path)
+    damage(leg=leg)
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+    assert left_to_the_brake(leg=leg), "the gate logs the run as not released"
+
+
+def test_an_unresolvable_host_root_leaves_the_parked_leg_to_the_brake(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.1: given no host root, with `Path.home` raising RuntimeError, the context has no host root and the
+    otherwise owned parked leg is not released."""
+    leg = FleetLeg(root=tmp_path)
+    monkeypatch.setattr(target=Path, name="home", value=staticmethod(home_unresolvable))
+    ctx = context(arena=leg.project, path=leg.transcript_ending(text=PARKED_PROSE))
+    decision = gate_session_verdict.run(ctx=ctx)
+    assert ctx.host_root is None
+    assert decision.exit_code == 0
+    assert left_to_the_brake(leg=leg), "the gate logs the run as not released"
+
+
+@pytest.mark.parametrize(
+    argnames="text",
+    argvalues=[
+        pytest.param(PARKED_VERDICT, id="the-verdict"),
+        pytest.param(WAITING_SENTENCE + PARKED_VERDICT, id="a-waiting-sentence-then-the-verdict"),
+    ],
+)
+def test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher(tmp_path: Path, text: str) -> None:
+    """AC-1.5, AC-3.1: `hooks.dispatch`, given the host root, runs the real Stop gates on an owned parked fleet leg
+    whose last text is its SESSION verdict, also after a waiting sentence: exit 0. The record-less twin exits 2."""
+    assert gate_no_idle_wait.WAIT_RE.search(string=WAITING_SENTENCE), "the no-idle-wait gate reads it as a wait"
+    twin = FleetLeg(root=tmp_path / "record-less")
+    twin.remove_record()
+    assert stop(leg=twin, text=text).exit_code == 2, "the record-less twin is unfinished work"
+    owned = stop(leg=FleetLeg(root=tmp_path / "owned"), text=text)
+    assert owned.exit_code == 0, owned.stderr
+
+
+@pytest.mark.parametrize(argnames="damage", argvalues=DISPATCHER_DEFECTS)
+def test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher(tmp_path: Path, damage: Damage) -> None:
+    """AC-5.1 to AC-5.6, UB-8: each listed defect of an otherwise owned parked leg that claimed an issue exits 2 with
+    the brake's refusal, and the same arena without the defect exits 0, so the refusal is the defect's."""
+    leg = FleetLeg(root=tmp_path / "defect")
+    damage(leg=leg)
+    refused = stop(leg=leg, text=PARKED_VERDICT)
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+    control = stop(leg=FleetLeg(root=tmp_path / "control"), text=PARKED_VERDICT)
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+
+
+def test_a_host_root_is_file_refuses_is_refused_without_an_abort(tmp_path: Path) -> None:
+    """AC-2.1: with `Path.is_file` raising PermissionError under the host root, the owned parked leg exits 2 with the
+    brake's refusal, no gate ABORTED and nothing written under the host root; the same arena exits 0 once `is_file`
+    answers again."""
+    leg = FleetLeg(root=tmp_path)
+    seeded = host_files(host_root=leg.host_root)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name="is_file", value=is_file_refusing_under(host_root=leg.host_root))
+        refused = dispatch_stop(leg=leg, text=PARKED_VERDICT)
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+    assert not aborted(leg=leg) and ABORTED not in refused.stderr, refused.stderr
+    assert host_files(host_root=leg.host_root) == seeded
+    control = stop(leg=leg, text=PARKED_VERDICT)
+    assert control.exit_code == 0, f"the control, `is_file` answering: {control.stderr}"
+
+
+def test_the_fleet_arena_reaches_the_ownership_check_with_its_host_root(
+    tmp_path: Path, ownership_calls: OwnershipRecorder
+) -> None:
+    """UB-9, AC-3.1: through the dispatcher the fleet arena, whose three field tests hold, reaches the ownership check,
+    each call naming this session, this project directory and the host root `hooks.dispatch` was given."""
+    leg = FleetLeg(root=tmp_path)
+    stop(leg=leg, text=PARKED_VERDICT)
+    assert ownership_calls.calls, "the fleet arena's field tests hold, so the ownership check runs"
+    assert set(ownership_calls.calls) == {OwnershipCall(host_root=leg.host_root, session=SID, project_dir=leg.project)}
+
+
+@pytest.mark.parametrize(
+    argnames=("mode_line", "phase_line", "parked_on_line", "in_the_fleet_mode"),
+    argvalues=[
+        pytest.param("MODE: SINGLE_ISSUE\n", PARKED_LINE, "PARKED_ON: ci 1\n", False, id="not-the-fleet-mode"),
+        pytest.param(FLEET_MODE_LINE, "Phase: FIX\n", "PARKED_ON: ci 1\n", True, id="not-parked"),
+        pytest.param(FLEET_MODE_LINE, PARKED_LINE, "PARKED_ON: none\n", True, id="parked-on-a-placeholder"),
+    ],
+)
+def test_a_run_failing_one_field_test_never_reaches_the_ownership_check(
+    tmp_path: Path,
+    ownership_calls: OwnershipRecorder,
+    mode_line: str,
+    phase_line: str,
+    parked_on_line: str,
+    in_the_fleet_mode: bool,
+) -> None:
+    """UB-9 (#104), UB-4 (#106): a run failing exactly one of the three field tests never reaches the ownership check
+    through `owned_parked_leg`, and outside the fleet mode no Stop gate reaches it at all, the only step that reads
+    under the host root. A fleet-mode row may reach it from `live_fleet_leg`, the issue-loop gate's text choice (#106
+    design D3)."""
+    state = FLEET_STATE.replace(FLEET_MODE_LINE, mode_line).replace(PARKED_LINE, phase_line)
+    leg = FleetLeg(root=tmp_path, state=state.replace(PARKED_ON_LINE, parked_on_line))
+    stop(leg=leg, text=PARKED_VERDICT)
+    assert lib.owned_parked_leg.__name__ not in ownership_calls.callers, ownership_calls.callers
+    if not in_the_fleet_mode:
+        assert ownership_calls.calls == [], "UB-4: outside the fleet mode no Stop gate reads under the host root"

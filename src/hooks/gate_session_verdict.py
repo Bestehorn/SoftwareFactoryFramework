@@ -79,7 +79,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one exemption per l
     awaiting, mode = ctx.field(state, "AWAITING_USER"), ctx.field(state, "MODE")
     if not lib.mode_is_work_run(mode):
         return lib.allow()
-    if not lib.run_is_released(status, phase, awaiting, mode):
+    if ctx.release_of(state=state) is None:
         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} not released (Phase='{phase}'): the brake judges it")
         return lib.allow()
     turn = lib.transcript_current_turn(ctx.payload.transcript_path)

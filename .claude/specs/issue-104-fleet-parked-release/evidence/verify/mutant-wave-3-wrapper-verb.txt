@@ -1,0 +1,35 @@
+MUTANT M3VERB (wave 3, AC-1.1 'runs neither check-handoff nor check-landed'): src/hooks/gate_issue_loop.py run, PARKED branch first calls 'return checked_release(phase.strip().upper())' (asks check-handoff)
+diff --git a/src/hooks/gate_issue_loop.py b/src/hooks/gate_issue_loop.py
+index 71cfc98..52ec994 100644
+--- a/src/hooks/gate_issue_loop.py
++++ b/src/hooks/gate_issue_loop.py
+@@ -516,6 +516,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 â€” the brake: every re
+         return checked_release(phase.strip().upper())
+     if kind == lib.RELEASE_PARKED:
+         # A parked fleet leg its live keeper owns: the keeper resumes it, so no wrapper verb is asked (AC-1.1).
++        return checked_release(phase.strip().upper())
+         lib.counter_reset(counter=counter)
+         ctx.log(
+             hook=HOOK,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_stop_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 62 items
+
+src\hooks\tests\test_stop_gates.py .......................F............. [ 59%]
+.........................                                                [100%]
+
+================================== FAILURES ===================================
+___________________ test_loop_fleet_owned_parked_leg_allows ___________________
+src\hooks\tests\test_stop_gates.py:556: in test_loop_fleet_owned_parked_leg_allows
+    assert decision.stderr == ""
+E   assert "issue-loop-g...steward's).\n" == ''
+E     
+E     + issue-loop-gate: no verdict on the hand-off of issue 104 — no git wrapper under scripts/ to run check-handoff. Allowing it; the landing and the checklist are NOT verified. Give the wrapper a working `check-handoff` verb (the steward's).
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_owned_parked_leg_allows
+======================== 1 failed, 61 passed in 17.48s ========================
+exit=1

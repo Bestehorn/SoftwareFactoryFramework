@@ -1,0 +1,14 @@
+# Iteration 2: the five new tests, unmutated tree at ace7e192516d68e18eac994fc88cd183ba815c2e
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py -k test_apply_rollback_keeps_newer_holds or test_rollback_keeps_first_parent_holds or test_rollback_refuses_merges_without_lock_or_release or test_verify_history_with_unreadable_previous_lock or test_revert_merge_raises_on_other_exits
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 52 items / 47 deselected / 5 selected
+
+src\payload\test\test_framework_installer_commands.py ....               [ 80%]
+src\payload\test\test_framework_installer_git.py .                       [100%]
+
+================ 5 passed, 47 deselected in 133.86s (0:02:13) =================
+exit=0

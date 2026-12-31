@@ -1,0 +1,48 @@
+# Iteration 2, R-3 (AC-3.3): mutant r3-merge-no-lock, the MESSAGE_MERGE_NO_LOCK refusal stubbed out
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..0226eac 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -839,7 +839,7 @@ class RollbackCommand(Command):
+                 f"{first_parent}{OBJECT_SEPARATOR}{CHECKSUM_PATH}",
+             ]
+         )
+-        if merged is None:
++        if False:
+             raise RefusedError(message=MESSAGE_MERGE_NO_LOCK.format(merge=merge))
+         if document is None:
+             raise RefusedError(message=MESSAGE_PARENT_NO_LOCK.format(merge=merge, parent=commits.parent))
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_rollback_refuses_merges_without_lock_or_release
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________ test_rollback_refuses_merges_without_lock_or_release _____________
+src\payload\test\test_framework_installer_commands.py:3697: in test_rollback_refuses_merges_without_lock_or_release
+    assert shared == {}, f"refusals for different reasons with one wording (Correctness Properties AC-3.3): {shared}"
+E   AssertionError: refusals for different reasons with one wording (Correctness Properties AC-3.3): {'<commit> is not an update merge: its first parent <commit> holds no config/framework-lock.json': ['a merge that holds no lock', 'a merge whose first parent holds no lock']}
+E   assert {'<commit> is...lds no lock']} == {}
+E     
+E     Left contains 1 more item:
+E     {'<commit> is not an update merge: its first parent <commit> holds no config/framework-lock.json': ['a '
+E                                                                                                         'merge '
+E                                                                                                         'that '
+E                                                                                                         'holds '
+E                                                                                                         'no '...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:180 e98f69f3fcc381e1a96d2e1c11c051c63bd93aca is not an update merge: its first parent 9943a0b070bf3f02c5c2ada15a8e8408f983dbef holds no config/framework-lock.json
+ERROR    framework_installer:cli.py:180 6d328ff79bdb437ed0f81067166764a31302097f is not an update merge: its first parent e98f69f3fcc381e1a96d2e1c11c051c63bd93aca holds no config/framework-lock.json
+ERROR    framework_installer:cli.py:180 af883ca05148208236ff3abaad76e2141681166e is not an update merge: the release it records, v2000.01.02, does not order after its first parent's v2000.01.02
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_refuses_merges_without_lock_or_release
+====================== 1 failed, 46 deselected in 41.12s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

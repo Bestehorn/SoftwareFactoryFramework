@@ -1,0 +1,83 @@
+HIGHER-ORDER CHECK, run B (wave 1, hooks._selftest_checks): hooklib.session_run_id 'session[:8]' -> 'session[:7]' (simulated N1) AND hooks._selftest_checks run_dir and resume-request name 'lib.session_run_id(session=sid)' -> 'sid.split("-")[0]' (bypass, no [:8] slice). Expected: the self-test goes red.
+diff --git a/src/hooks/hooks.py b/src/hooks/hooks.py
+index 2b519db..7226171 100644
+--- a/src/hooks/hooks.py
++++ b/src/hooks/hooks.py
+@@ -1402,7 +1402,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
+         )
+ 
+         if "issue-loop-gate" not in off:
+-            run_dir = agent_state / lib.ORCHESTRATOR_DIRNAME / lib.RUNS_DIRNAME / lib.session_run_id(session=sid)
++            run_dir = agent_state / lib.ORCHESTRATOR_DIRNAME / lib.RUNS_DIRNAME / sid.split("-")[0]
+             # session-register seeded this directory at the SessionStart spawn above; the self-test must not
+             # depend on that (the gate may be disabled, or its seeding may be the defect under test).
+             run_dir.mkdir(parents=True, exist_ok=True)
+@@ -1434,7 +1434,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
+                 ),
+                 project,
+             )
+-            request = lib.resume_requests_dir(base=agent_state) / f"{lib.session_run_id(session=sid)}.json"
++            request = lib.resume_requests_dir(base=agent_state) / f"{sid.split('-')[0]}.json"
+             results.append(
+                 (
+                     "StopFailure exits 0 and queues a resume for unfinished work",
+diff --git a/src/hooks/hooklib.py b/src/hooks/hooklib.py
+index b4dcf9b..4f851c4 100644
+--- a/src/hooks/hooklib.py
++++ b/src/hooks/hooklib.py
+@@ -681 +681 @@ def session_run_id(session: str) -> str:
+-    return session[:8]
++    return session[:7]
+@@ -805 +805,3 @@ def default_host_root() -> Path:
+-    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source."""
++    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source. An
++    empty home answers a relative path, which would put the host root under the hook's working directory, so a
++    home that is not absolute resolves nothing either."""
+@@ -811,0 +814,2 @@ def default_host_root() -> Path:
++    if not home.is_absolute():
++        raise HostRootUnavailableError(message=f"the home directory {str(home)!r} is not absolute: no host root")
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\hooks\tests\test_dispatcher.py F                                     [100%]
+
+================================== FAILURES ===================================
+________________ test_the_selftest_judges_the_per_host_record _________________
+src\hooks\tests\test_dispatcher.py:1870: in test_the_selftest_judges_the_per_host_record
+    _assert_no_failure(lines=lines, report=report)
+src\hooks\tests\test_dispatcher.py:502: in _assert_no_failure
+    assert not failed and report.startswith("exit 0\n"), f"no self-test line may FAIL; got {failed}\n{report}"
+E   AssertionError: no self-test line may FAIL; got ['Stop refuses a run recording unfinished work', 'StopFailure exits 0 and queues a resume for unfinished work']
+E     exit 1
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       FAIL  Stop refuses a run recording unfinished work
+E             exit 0 
+E       FAIL  StopFailure exits 0 and queues a resume for unfinished work
+E             exit 0 request=False 
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       PASS  the registered hooks start on this host
+E       PASS  settings.json registers exactly what `hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 16 passed, 2 failed
+E     
+E   assert (not ['Stop refuses a run recording unfinished work', 'StopFailure exits 0 and queues a resume for unfinished work'])
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+============================= 1 failed in 42.19s ==============================
+exit=1

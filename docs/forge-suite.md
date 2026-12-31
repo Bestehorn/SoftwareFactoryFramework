@@ -17,7 +17,8 @@ The suite reads its token from `credentials/github-sff-testing-pat.txt`: one lin
 In a linked worktree, which has no git-ignored files, the suite uses the main working tree's copy. A file that is
 empty, holds more than one token or still holds the placeholder fails the run before any request.
 
-Only a machine that runs the forge suite locally needs the file; in CI, the `forge` job writes it from the secret.
+Only a machine that runs the forge suite or the e2e group locally needs the file; in CI, the `forge` job writes it
+from the secret, and the `e2e` job also writes it.
 
 ## The token
 
@@ -92,7 +93,7 @@ In a linked worktree, which has no git-ignored files, the suite uses the main wo
 missing or empty, or still holds the placeholder, fails the run before any request.
 
 Only a machine that runs the GitLab forge suite locally needs the file; in CI, the `forge-gitlab` job writes it from
-the secret.
+the secret, and the `e2e` job also writes it.
 
 ### The GitLab token
 

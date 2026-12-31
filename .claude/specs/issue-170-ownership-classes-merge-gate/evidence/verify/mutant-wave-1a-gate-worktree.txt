@@ -1,0 +1,82 @@
+# mutant W1-A (AC-8.2): src/hooks/gate_framework_paths.py run judges ctx.project_dir's worktree, not the target's
+# mutation: `root = containing_worktree(target=resolved)` -> `root = containing_worktree(target=ctx.project_dir.resolve())`
+# expected: red in test_judges_by_the_containing_worktree / test_reftable_head_is_asked_of_git
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0a74ec1..740ae96 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -199,7 +199,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+     try:
+         path = Path(target)
+         resolved = (path if path.is_absolute() else ctx.project_dir / path).resolve()
+-        root = containing_worktree(target=resolved)
++        root = containing_worktree(target=ctx.project_dir.resolve())
+         if root is None:
+             return lib.allow()
+         install_path = resolved.relative_to(root).as_posix()
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py -k containing_worktree or reftable
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 77 items / 67 deselected / 10 selected
+
+src\hooks\tests\test_gate_framework_paths.py FF...FFFFF                  [100%]
+
+================================== FAILURES ===================================
+_ test_judges_by_the_containing_worktree[project-in-main-target-in-linked-refused] _
+src\hooks\tests\test_gate_framework_paths.py:620: in test_judges_by_the_containing_worktree
+    assert decision.exit_code == case.expected, f"{case.case_id}: exit {decision.exit_code}: {decision.stderr}"
+E   AssertionError: project-in-main-target-in-linked-refused: exit 0: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +  and   2 = WorktreeCase(case_id='project-in-main-target-in-linked-refused', main_head='on-update-branch', linked_branch='issue-12-fix', main_locked=False, linked_locked=True, project_in_linked=False, target_in_linked=True, relative=False, expected=2).expected
+_ test_judges_by_the_containing_worktree[project-in-linked-target-in-main-refused] _
+src\hooks\tests\test_gate_framework_paths.py:620: in test_judges_by_the_containing_worktree
+    assert decision.exit_code == case.expected, f"{case.case_id}: exit {decision.exit_code}: {decision.stderr}"
+E   AssertionError: project-in-linked-target-in-main-refused: exit 0: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +  and   2 = WorktreeCase(case_id='project-in-linked-target-in-main-refused', main_head='on-main', linked_branch='framework-update-...01', main_locked=True, linked_locked=False, project_in_linked=True, target_in_linked=False, relative=False, expected=2).expected
+___________ test_reftable_head_is_asked_of_git[status-0-names-main] ___________
+src\hooks\tests\test_gate_framework_paths.py:694: in test_reftable_head_is_asked_of_git
+    assert recorder.calls != [], "the gate did not ask git about the reftable HEAD stub"
+E   AssertionError: the gate did not ask git about the reftable HEAD stub
+E   assert [] != []
+E    +  where [] = <test_gate_framework_paths.GitRecorder object at 0x000001D64C2D6F90>.calls
+_____ test_reftable_head_is_asked_of_git[status-0-names-an-update-branch] _____
+src\hooks\tests\test_gate_framework_paths.py:694: in test_reftable_head_is_asked_of_git
+    assert recorder.calls != [], "the gate did not ask git about the reftable HEAD stub"
+E   AssertionError: the gate did not ask git about the reftable HEAD stub
+E   assert [] != []
+E    +  where [] = <test_gate_framework_paths.GitRecorder object at 0x000001D64C4947D0>.calls
+_______ test_reftable_head_is_asked_of_git[status-1-is-a-detached-head] _______
+src\hooks\tests\test_gate_framework_paths.py:694: in test_reftable_head_is_asked_of_git
+    assert recorder.calls != [], "the gate did not ask git about the reftable HEAD stub"
+E   AssertionError: the gate did not ask git about the reftable HEAD stub
+E   assert [] != []
+E    +  where [] = <test_gate_framework_paths.GitRecorder object at 0x000001D64C494F50>.calls
+________ test_reftable_head_is_asked_of_git[status-128-is-unreadable] _________
+src\hooks\tests\test_gate_framework_paths.py:694: in test_reftable_head_is_asked_of_git
+    assert recorder.calls != [], "the gate did not ask git about the reftable HEAD stub"
+E   AssertionError: the gate did not ask git about the reftable HEAD stub
+E   assert [] != []
+E    +  where [] = <test_gate_framework_paths.GitRecorder object at 0x000001D64C4CE190>.calls
+______ test_reftable_head_is_asked_of_git[git-call-error-is-unreadable] _______
+src\hooks\tests\test_gate_framework_paths.py:694: in test_reftable_head_is_asked_of_git
+    assert recorder.calls != [], "the gate did not ask git about the reftable HEAD stub"
+E   AssertionError: the gate did not ask git about the reftable HEAD stub
+E   assert [] != []
+E    +  where [] = <test_gate_framework_paths.GitRecorder object at 0x000001D64C4CE650>.calls
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[project-in-main-target-in-linked-refused]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_judges_by_the_containing_worktree[project-in-linked-target-in-main-refused]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-0-names-main]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-0-names-an-update-branch]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-1-is-a-detached-head]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[status-128-is-unreadable]
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_is_asked_of_git[git-call-error-is-unreadable]
+================= 7 failed, 3 passed, 67 deselected in 12.47s =================
+exit=1
+--- restored; git status --porcelain:

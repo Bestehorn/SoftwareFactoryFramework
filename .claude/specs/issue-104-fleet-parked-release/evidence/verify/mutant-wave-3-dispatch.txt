@@ -1,0 +1,1161 @@
+MUTANT M3DISPATCH (wave 3, task 3.11, AC-1.5/AC-3.1): src/hooks/hooks.py dispatch no longer passes host_root to lib.Context (the gates fall back to the default host root)
+diff --git a/src/hooks/hooks.py b/src/hooks/hooks.py
+index 2b519db..2258d56 100644
+--- a/src/hooks/hooks.py
++++ b/src/hooks/hooks.py
+@@ -292,7 +292,7 @@ def dispatch(  # noqa: C901 â€” the per-event policy, in one place
+     directory = hooks_dir or HERE
+     payload = lib.Payload.parse(payload_text)
+     ctx = lib.Context(
+-        payload=payload, host=host or lib.CLAUDE, environ=environ, hooks_dir=directory, cwd=cwd, host_root=host_root
++        payload=payload, host=host or lib.CLAUDE, environ=environ, hooks_dir=directory, cwd=cwd
+     )
+     off = disabled_gates(directory)
+     gates = [g for g in discover_gates(event, directory) if g[0] not in off]
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_session_verdict.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 148 items
+
+src\hooks\tests\test_session_verdict.py ................................ [ 21%]
+........................................................................ [ 70%]
+.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...                             [100%]
+
+================================== FAILURES ===================================
+_ test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[the-verdict] __
+src\hooks\tests\test_session_verdict.py:1183: in test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher
+    assert owned.exit_code == 0, owned.stderr
+E   AssertionError: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_an_owned_parked_leg_ends_0\owned\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[a-waiting-sentence-then-the-verdict] _
+src\hooks\tests\test_session_verdict.py:1183: in test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher
+    assert owned.exit_code == 0, owned.stderr
+E   AssertionError: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_an_owned_parked_leg_ends_1\owned\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-not-json] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are0\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-a-json-array] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are1\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-keeper-id-missing] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are2\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-missing] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are3\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-session-not-a-string] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are4\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-empty] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are5\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-of-another-session] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are6\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-relative] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are7\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-another-directory] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are8\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-holding-a-nul] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are9\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-of-another-keeper] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are10\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-heartbeat] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are11\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-not-json] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are12\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-unparseable] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are13\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-past-the-bound] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are14\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-ahead-of-the-bound] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are15\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-record] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are16\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[only-another-sessions-record] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are17\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-empty] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are18\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-none] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are19\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-template] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are20\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-ci-and-a-template] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are21\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-word-without-its-number] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are22\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-number] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are23\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-hash] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are24\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-prose] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are25\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-mode] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are26\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-phase] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are27\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-parked-on] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are28\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-mode] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are29\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-phase] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are30\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-parked-on] _
+src\hooks\tests\test_session_verdict.py:1195: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert control.exit_code == 0, f"the control, the arena without the defect: {control.stderr}"
+E   AssertionError: the control, the arena without the defect: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_defect_of_the_fleet_are31\control\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+________ test_a_host_root_is_file_refuses_is_refused_without_an_abort _________
+src\hooks\tests\test_session_verdict.py:1211: in test_a_host_root_is_file_refuses_is_refused_without_an_abort
+    assert control.exit_code == 0, f"the control, `is_file` answering: {control.stderr}"
+E   AssertionError: the control, `is_file` answering: issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 records itself as UNFINISHED.
+E         Status: IN_PROGRESS
+E         Phase:  PARKED
+E         Claimed work: issue=104
+E     
+E     Your own state file says this run has claimed tracked work and has not recorded itself as idle,
+E     finished, or escalated — so by that record the work is not done. An unrequested summary, a progress
+E     report, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you
+E     dispatched — do the unblocked work while they run.
+E     
+E     WORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue 104 end to
+E     end — implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the
+E     trunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) — before any turn
+E     ends. That field selects this wording only; it does not and cannot release this gate.
+E     
+E     THE WAYS OUT, all by APPENDING a new block at the END of
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36985\test_a_host_root_is_file_refus0\arena\.claude\agent-state\issue-work-orchestrator\runs\beef5678\resume_state.md
+E     (hooks read the LAST occurrence of each field):
+E       * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)
+E       * handed off   -> 'Phase: HANDED_OFF' — a single-issue run whose PR has LANDED and whose open items are
+E                         all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest
+E                         (never in a loop run)
+E       * not begun    -> 'Status: NOT_STARTED'
+E       * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a
+E                         one-word token is rejected; write the reason you would give a person.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop — run beef5678 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+_____ test_the_fleet_arena_reaches_the_ownership_check_with_its_host_root _____
+src\hooks\tests\test_session_verdict.py:1222: in test_the_fleet_arena_reaches_the_ownership_check_with_its_host_root
+    assert set(ownership_calls.calls) == {OwnershipCall(host_root=leg.host_root, session=SID, project_dir=leg.project)}
+E   AssertionError: assert {OwnershipCal...s_t0/arena'))} == {OwnershipCal...s_t0/arena'))}
+E     
+E     Extra items in the left set:
+E     OwnershipCall(host_root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36985/test_the_fleet_a...=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36985/test_the_fleet_arena_reaches_t0/arena'))
+E     Extra items in the right set:
+E     OwnershipCall(host_root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36985/test_the_fleet_a...=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36985/test_the_fleet_arena_reaches_t0/arena'))
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_session_verdict.py::test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[the-verdict]
+FAILED src\hooks\tests\test_session_verdict.py::test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[a-waiting-sentence-then-the-verdict]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-not-json]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-a-json-array]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-keeper-id-missing]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-missing]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-session-not-a-string]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-empty]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-of-another-session]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-relative]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-another-directory]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-holding-a-nul]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-of-another-keeper]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-heartbeat]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-not-json]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-unparseable]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-past-the-bound]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-ahead-of-the-bound]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-record]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[only-another-sessions-record]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-empty]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-none]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-template]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-ci-and-a-template]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-word-without-its-number]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-number]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-hash]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-prose]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-mode]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-phase]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-parked-on]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-mode]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-phase]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-parked-on]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_host_root_is_file_refuses_is_refused_without_an_abort
+FAILED src\hooks\tests\test_session_verdict.py::test_the_fleet_arena_reaches_the_ownership_check_with_its_host_root
+======================= 36 failed, 112 passed in 41.84s =======================
+exit=1

@@ -1,0 +1,19 @@
+# verifier step 1: the whole-suite verdict for head a8f6016d4baed5a6b9efbd6e9ebddfd153cb21c7 (branch issue-170-ownership-classes-merge-gate)
+# tree: git status --porcelain empty at the start; HEAD a8f6016, origin/main fcbda63
+--- git ls-remote --heads origin issue-170-ownership-classes-merge-gate
+(no output, exit 0: the branch is not on the remote)
+--- python scripts/github_wrapper.py ci runs --sha a8f6016d4baed5a6b9efbd6e9ebddfd153cb21c7   (run from the main checkout, which holds the credential)
+{
+  "runs": [],
+  "cut": null
+}
+sha-exit=0
+--- python scripts/github_wrapper.py ci runs --branch issue-170-ownership-classes-merge-gate
+{
+  "runs": [],
+  "cut": null
+}
+branch-exit=0
+# verdict: NO CI RUN EXISTS for this SHA. The push is refused by a corporate push control pending the operator.
+# The launcher forbids a local full-suite run (memory-constrained host; ci-owns-the-test-suite.md), so the
+# whole-suite verdict is OWED BY CI on the pushed SHA and is not established here.

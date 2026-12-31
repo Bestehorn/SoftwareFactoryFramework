@@ -1,0 +1,52 @@
+# verify-02 S4: structured SettingsEntriesFormat.append: a member that is not a list is not checked (AC-4.1/4.2)
+# applied ALONE to src/payload/scripts/framework_installer/structured.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_structured.py
+# VERDICT: KILLED (1 failed, 39 passed in 5.64s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..8921216 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -301,7 +301,7 @@ class SettingsEntriesFormat(EntryFormat[SettingsDocument]):
+         holder = document[member]
+         if name not in holder:
+             holder[name] = []
+-        if not isinstance(holder[name], list):
++        if False:  # mutant S4
+             raise EntriesError(
+                 message=f"{self.path}: {member}.{name} is not a list, so {entry.identity!r} has no place"
+             )
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_structured.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 40 items
+
+src\payload\test\test_framework_installer_structured.py ................ [ 40%]
+.....F..................                                                 [100%]
+
+================================== FAILURES ===================================
+___ test_unparsable_copy_raises_entries_error[a target list held as a rule] ___
+src\payload\test\test_framework_installer_structured.py:1528: in test_unparsable_copy_raises_entries_error
+    engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
+src\payload\scripts\framework_installer\structured.py:491: in union
+    merged = form.merged(copy=copy_document, own=_identities(own=own), target=target_document)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\structured.py:279: in merged
+    self.append(document=union, entry=entry)
+src\payload\scripts\framework_installer\structured.py:308: in append
+    holder[name].append(entry.value)
+    ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'append'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_copy_raises_entries_error[a target list held as a rule]
+======================== 1 failed, 39 passed in 5.64s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/structured.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 39 passed in 5.64s)

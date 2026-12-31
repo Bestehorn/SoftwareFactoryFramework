@@ -1,0 +1,323 @@
+MUTANT M3 (wave 3, issue-loop gate over-release): src/hooks/gate_issue_loop.py run 'if kind == lib.RELEASE_PARKED:' -> 'if kind == lib.RELEASE_PARKED or lib.phase_is_parked(value=phase):' (every PARKED released, owned or not)
+diff --git a/src/hooks/gate_issue_loop.py b/src/hooks/gate_issue_loop.py
+index 71cfc98..d44d2a9 100644
+--- a/src/hooks/gate_issue_loop.py
++++ b/src/hooks/gate_issue_loop.py
+@@ -514,7 +514,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 â€” the brake: every re
+         return lib.allow()
+     if kind == lib.RELEASE_HANDOFF:
+         return checked_release(phase.strip().upper())
+-    if kind == lib.RELEASE_PARKED:
++    if kind == lib.RELEASE_PARKED or lib.phase_is_parked(value=phase):
+         # A parked fleet leg its live keeper owns: the keeper resumes it, so no wrapper verb is asked (AC-1.1).
+         lib.counter_reset(counter=counter)
+         ctx.log(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_stop_gates.py src/hooks/tests/test_session_verdict.py src/hooks/tests/test_no_idle_wait.py src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 367 items
+
+src\hooks\tests\test_stop_gates.py ........................FFFFFFFF.F... [ 10%]
+.........................                                                [ 16%]
+src\hooks\tests\test_session_verdict.py ................................ [ 25%]
+........................................................................ [ 45%]
+.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FF.FF....                             [ 57%]
+src\hooks\tests\test_no_idle_wait.py .........................           [ 64%]
+src\hooks\tests\test_delivery_gates.py ................................. [ 73%]
+........................................................................ [ 92%]
+...........................                                              [100%]
+
+================================== FAILURES ===================================
+______________ test_loop_fleet_parked_leg_without_record_blocks _______________
+src\hooks\tests\test_stop_gates.py:569: in test_loop_fleet_parked_leg_without_record_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________ test_loop_fleet_not_owned_parked_leg_blocks[malformed record] ________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_________ test_loop_fleet_not_owned_parked_leg_blocks[other session] __________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_________ test_loop_fleet_not_owned_parked_leg_blocks[other project] __________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__________ test_loop_fleet_not_owned_parked_leg_blocks[no heartbeat] __________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________ test_loop_fleet_not_owned_parked_leg_blocks[stale heartbeat] _________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__________ test_loop_fleet_not_owned_parked_leg_blocks[other keeper] __________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___________ test_loop_fleet_not_owned_parked_leg_blocks[no record] ____________
+src\hooks\tests\test_stop_gates.py:579: in test_loop_fleet_not_owned_parked_leg_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________________ test_loop_fleet_unresolvable_host_root_blocks ________________
+src\hooks\tests\test_stop_gates.py:604: in test_loop_fleet_unresolvable_host_root_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[the-verdict] __
+src\hooks\tests\test_session_verdict.py:1181: in test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher
+    assert stop(leg=twin, text=text).exit_code == 2, "the record-less twin is unfinished work"
+E   AssertionError: the record-less twin is unfinished work
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = stop(leg=<test_session_verdict.FleetLeg object at 0x000002195C77B050>, text='SESSION: NOT DONE — #104 waits for CI run 123; the keeper resumes this leg · tasks 8/8 (1 post-deploy) · 1 filed\n\n|...g | 4/4 | #1519 landed | watcher |\n| #1488 | closed | 4/4 | #1519 landed | — |\n| #1517 | filed | — | — | backlog |\n')
+_ test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[a-waiting-sentence-then-the-verdict] _
+src\hooks\tests\test_session_verdict.py:1181: in test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher
+    assert stop(leg=twin, text=text).exit_code == 2, "the record-less twin is unfinished work"
+E   AssertionError: the record-less twin is unfinished work
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = stop(leg=<test_session_verdict.FleetLeg object at 0x000002195DA42DD0>, text="I'm waiting for CI run 123 now; the keeper resumes this leg when the run finishes.\n\nSESSION: NOT DONE — #104 waits ...g | 4/4 | #1519 landed | watcher |\n| #1488 | closed | 4/4 | #1519 landed | — |\n| #1517 | filed | — | — | backlog |\n")
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-not-json] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-a-json-array] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-keeper-id-missing] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-missing] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-session-not-a-string] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-empty] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-of-another-session] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-relative] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-another-directory] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-holding-a-nul] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-of-another-keeper] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-heartbeat] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-not-json] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-unparseable] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-past-the-bound] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-ahead-of-the-bound] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-record] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[only-another-sessions-record] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-empty] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-none] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-template] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-ci-and-a-template] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-word-without-its-number] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-number] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-hash] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-prose] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-mode] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-parked-on] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-mode] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-parked-on] _
+src\hooks\tests\test_session_verdict.py:1193: in test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________ test_a_host_root_is_file_refuses_is_refused_without_an_abort _________
+src\hooks\tests\test_session_verdict.py:1207: in test_a_host_root_is_file_refuses_is_refused_without_an_abort
+    assert refused.exit_code == 2 and BRAKE_REFUSAL in refused.stderr, refused.stderr
+E   AssertionError: 
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_parked_leg_without_record_blocks
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[malformed record]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[other session]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[other project]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[no heartbeat]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[stale heartbeat]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[other keeper]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_not_owned_parked_leg_blocks[no record]
+FAILED src\hooks\tests\test_stop_gates.py::test_loop_fleet_unresolvable_host_root_blocks
+FAILED src\hooks\tests\test_session_verdict.py::test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[the-verdict]
+FAILED src\hooks\tests\test_session_verdict.py::test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher[a-waiting-sentence-then-the-verdict]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-not-json]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-a-json-array]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-keeper-id-missing]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-missing]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-session-not-a-string]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-empty]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-of-another-session]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-relative]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-another-directory]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[record-project-holding-a-nul]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-of-another-keeper]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-heartbeat]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[heartbeat-not-json]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-unparseable]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-past-the-bound]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[beat-ahead-of-the-bound]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[no-record]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[only-another-sessions-record]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-empty]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-none]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-template]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-ci-and-a-template]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-a-word-without-its-number]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-number]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-landing-without-its-hash]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[parked-on-prose]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-mode]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[bold-parked-on]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-mode]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher[fenced-parked-on]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_host_root_is_file_refuses_is_refused_without_an_abort
+================== 42 failed, 325 passed in 65.78s (0:01:05) ==================
+exit=1

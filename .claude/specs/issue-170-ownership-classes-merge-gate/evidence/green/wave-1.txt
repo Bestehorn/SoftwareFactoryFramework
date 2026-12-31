@@ -1,0 +1,34 @@
+# tasks: 1.1, 1.2, 1.3, 1.4, 1.6, 1.8, 1.9, 1.10, 1.11, 1.12, 1.13, 1.14, 1.15
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_framework_entries.py test/test_gate_framework_paths_contract.py test/test_kiro_hook_commands.py test/test_layout.py test/test_gate_toolchain_paths.py test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 172 items
+
+src\payload\test\test_framework_installer_cache.py .....                 [  2%]
+src\payload\test\test_framework_installer_checksums.py ..                [  4%]
+src\payload\test\test_framework_installer_commands.py .................. [ 14%]
+...........                                                              [ 20%]
+src\payload\test\test_framework_installer_git.py ........                [ 25%]
+src\payload\test\test_framework_installer_layout.py .......              [ 29%]
+src\payload\test\test_framework_installer_lock.py ....                   [ 31%]
+src\payload\test\test_framework_installer_overlays.py ......             [ 35%]
+src\payload\test\test_framework_installer_paths.py ..                    [ 36%]
+src\payload\test\test_framework_installer_planning.py ..                 [ 37%]
+src\payload\test\test_framework_installer_project.py .......             [ 41%]
+src\payload\test\test_framework_installer_release.py ....                [ 44%]
+src\payload\test\test_framework_installer_structured.py ................ [ 53%]
+......                                                                   [ 56%]
+src\payload\test\test_framework_installer_verifying.py ...               [ 58%]
+test\test_framework_entries.py .                                         [ 59%]
+test\test_gate_framework_paths_contract.py .                             [ 59%]
+test\test_kiro_hook_commands.py ....                                     [ 62%]
+test\test_layout.py .................................................... [ 92%]
+....                                                                     [ 94%]
+test\test_gate_toolchain_paths.py ........                               [ 99%]
+test\test_framework_install_layout.py .                                  [100%]
+
+======================= 172 passed in 746.11s (0:12:26) =======================
+exit=0

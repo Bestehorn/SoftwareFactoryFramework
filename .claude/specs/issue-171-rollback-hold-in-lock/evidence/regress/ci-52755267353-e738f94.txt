@@ -1,0 +1,13 @@
+# CI run for PR #208, head e738f94cbdc9fa7646ac97042952e84c1c46a21b (branch issue-171-rollback-hold-in-lock)
+# python scripts/github_wrapper.py wait-run 52755267353 --timeout-seconds 540
+{"run_id": 52755267353, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52755267353"}
+# python scripts/github_wrapper.py get-jobs 52755267353
+163282078569   completed    success      forge
+163282078964   completed    success      verify (types)
+163282078972   completed    success      verify (lint)
+163282079024   completed    success      verify (tests)
+163282079085   completed    success      installer-e2e (ubuntu-latest)
+163282079152   completed    success      installer-e2e (windows-latest)
+163282079162   completed    success      forge-gitlab
+163282079241   completed    success      verify (security)
+163288061459   completed    success      report

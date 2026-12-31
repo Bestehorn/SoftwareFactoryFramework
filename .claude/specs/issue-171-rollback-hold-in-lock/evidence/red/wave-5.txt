@@ -1,0 +1,67 @@
+# tasks: 5.1, 5.2
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py test/test_framework_update_command_texts.py test/test_framework_update_check_texts.py test/test_framework_update_issue_texts.py test/test_wrapper_verb_instructions.py test/test_instruction_corpus_budget.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 414 items
+
+src\payload\test\test_framework_installer_commands.py .................. [  4%]
+.....................FFFF                                                [ 10%]
+test\test_framework_update_command_texts.py ............................ [ 17%]
+...                                                                      [ 17%]
+test\test_framework_update_check_texts.py ..................             [ 22%]
+test\test_framework_update_issue_texts.py ....................           [ 27%]
+test\test_wrapper_verb_instructions.py ................................. [ 35%]
+........................................................................ [ 52%]
+........................................................................ [ 69%]
+........................................................................ [ 87%]
+............................................                             [ 97%]
+test\test_instruction_corpus_budget.py .........                         [100%]
+
+================================== FAILURES ===================================
+______________________ test_verify_names_unheld_rollback ______________________
+src\payload\test\test_framework_installer_commands.py:3746: in test_verify_names_unheld_rollback
+    assert_history_read(engine=engine)
+src\payload\test\test_framework_installer_commands.py:3601: in assert_history_read
+    assert callable(getattr(verify_command, NAME_PREVIOUS_RELEASE, None)), MISSING_HISTORY_READ
+E   AssertionError: commands.VerifyCommand defines no previous_release: verify's history read is not written yet (issue #171, design D7, § Components)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.commands.VerifyCommand'>, 'previous_release', None)
+_________________ test_verify_history_without_parent_or_lock __________________
+src\payload\test\test_framework_installer_commands.py:3784: in test_verify_history_without_parent_or_lock
+    assert_history_read(engine=engine)
+src\payload\test\test_framework_installer_commands.py:3601: in assert_history_read
+    assert callable(getattr(verify_command, NAME_PREVIOUS_RELEASE, None)), MISSING_HISTORY_READ
+E   AssertionError: commands.VerifyCommand defines no previous_release: verify's history read is not written yet (issue #171, design D7, § Components)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.commands.VerifyCommand'>, 'previous_release', None)
+_______________________ test_verify_history_is_isolated _______________________
+src\payload\test\test_framework_installer_commands.py:3811: in test_verify_history_is_isolated
+    assert_history_read(engine=engine)
+src\payload\test\test_framework_installer_commands.py:3601: in assert_history_read
+    assert callable(getattr(verify_command, NAME_PREVIOUS_RELEASE, None)), MISSING_HISTORY_READ
+E   AssertionError: commands.VerifyCommand defines no previous_release: verify's history read is not written yet (issue #171, design D7, § Components)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.commands.VerifyCommand'>, 'previous_release', None)
+____________________ test_verify_offline_reads_no_history _____________________
+src\payload\test\test_framework_installer_commands.py:3853: in test_verify_offline_reads_no_history
+    verify_command = assert_history_read(engine=engine)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:3601: in assert_history_read
+    assert callable(getattr(verify_command, NAME_PREVIOUS_RELEASE, None)), MISSING_HISTORY_READ
+E   AssertionError: commands.VerifyCommand defines no previous_release: verify's history read is not written yet (issue #171, design D7, § Components)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.commands.VerifyCommand'>, 'previous_release', None)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_names_unheld_rollback
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_without_parent_or_lock
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_history_is_isolated
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_offline_reads_no_history
+================== 4 failed, 410 passed in 779.39s (0:12:59) ==================
+exit=1

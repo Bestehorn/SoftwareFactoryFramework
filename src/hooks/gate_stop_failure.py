@@ -28,6 +28,8 @@ ORDER = 10  # framework gates 10..90; a project gate takes >100 (or <10 to run f
 HISTORY = 20
 #: Errors no retry can cure; recorded, never queued for a resume.
 NOT_RESUMABLE = {"billing_error", "account_on_hold", "oauth_org_not_allowed", "model_not_found"}
+#: Why a live fleet leg's failure is recorded and queued for no resume: its keeper resumes it (#106 design D4).
+KEEPER_OWNS = "the fleet keeper owns the run"
 
 
 def _load(path: Path) -> Dict[str, Any]:
@@ -59,25 +61,26 @@ def run(ctx: lib.Context) -> lib.Decision:
     lib.write_json_atomic(record_path, record)
 
     state = run_dir / lib.RESUME_FILENAME
-    status = ctx.field(state, "Status")
     phase = ctx.field(state, "Phase")
-    awaiting = ctx.field(state, "AWAITING_USER")
     mode = ctx.field(state, "MODE")
     issue = ctx.field(state, "CURRENT_ISSUE")
     claimed = not lib.is_placeholder(issue) or (
         not lib.is_placeholder(mode) and bool(lib.CLAIMING_MODE_RE.match(mode.replace("-", "_")))
     )
-    released = lib.run_is_released(status, phase, awaiting, mode)
+    released = ctx.release_of(state=state) is not None
     if error in NOT_RESUMABLE or not claimed or released:
         why = "not resumable" if error in NOT_RESUMABLE else ("no claimed work" if not claimed else "run released")
         ctx.log(HOOK, "RECORDED", f"run={run_dir.name} error={error} ({why})")
         return lib.allow()
-    requests = ctx.state_base / lib.ORCHESTRATOR_DIRNAME / lib.RESUME_REQUESTS_DIRNAME
+    if ctx.live_fleet_leg():
+        ctx.log(hook=HOOK, decision="RECORDED", detail=f"run={run_dir.name} error={error} ({KEEPER_OWNS})")
+        return lib.allow()
+    requests = lib.resume_requests_dir(base=ctx.state_base)
     request_path = requests / f"{run_dir.name}.json"
     request = _load(request_path)
     request.update(
         {
-            "session_id": sid,
+            lib.RESUME_REQUEST_SESSION_ID: sid,
             "run_id": run_dir.name,
             "state_file": str(state),
             "cwd": ctx.payload.cwd or str(ctx.project_dir),

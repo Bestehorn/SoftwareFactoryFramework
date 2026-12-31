@@ -1,0 +1,33 @@
+# mutant W1-B (DL-029 probe, the lazy branch read): src/hooks/gate_framework_paths.py run reads the branch BEFORE the lock
+# mutation: `branch = branch_of(root=root)` moved above the `lock_class(...) != CLASS_MANAGED` check
+# expected if laziness is tested: red; if every input gets the same decision (DL-029), green (decision-equivalent)
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0a74ec1..32b45cc 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -203,9 +203,9 @@ def run(ctx: lib.Context) -> lib.Decision:
+         if root is None:
+             return lib.allow()
+         install_path = resolved.relative_to(root).as_posix()
++        branch = branch_of(root=root)
+         if lock_class(root=root, install_path=install_path) != CLASS_MANAGED:
+             return lib.allow()
+-        branch = branch_of(root=root)
+     except (FrameworkPathsError, OSError, ValueError, RuntimeError):
+         return lib.allow()  # a read the gate cannot make: fail open (AC-8.5)
+     if branch is not None and branch.startswith(UPDATE_BRANCH_PREFIX):
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py test/test_gate_framework_paths_contract.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 79 items
+
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 34%]
+..................................................                       [ 97%]
+test\test_gate_framework_paths_contract.py ..                            [100%]
+
+============================= 79 passed in 30.77s =============================
+exit=0
+--- restored; git status --porcelain -- src:

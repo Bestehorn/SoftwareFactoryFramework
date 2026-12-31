@@ -345,7 +345,7 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Part 2.2 item 3: the check scripts | untracked only |
 | Part 2.3: `core.hooksPath` | skipped: #179 |
 | Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` |
-| Part 4: `pyproject.toml` | skipped: #180 |
+| Part 4: `pyproject.toml` | untracked only: `pyproject.toml` is not written; the check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest pytest-xdist`, with `pytest-cov` where the target's pytest `addopts` carries `--cov`, and `scripts/run_checks.py` and `scripts/run_tests.py` take the target's own configuration (#180) |
 | Part 5.3: the copies (`scripts/install_mode.py` and `scripts/framework_settings.py` among them), the credential stubs, `set update.mode`, `record-source` into `config/framework.json` | untracked only |
 | Part 5.3: `framework_update_issue.py labels` | skipped: #183 |
 | Part 5.4: the reaper and its test | untracked only |
@@ -358,7 +358,8 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Part 10: `.vscode/settings.json` | untracked only |
 | Part 11: the marker | untracked only: `install_mode.py marker --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` |
 | Part 11 checklist items 6, 7 | untracked only: `CLAUDE.local.md` and `.claude/settings.local.json` are checked in place of `CLAUDE.md` and `.claude/settings.json` |
-| Part 11 checklist items 3, 4, 5, 5b, 14 and item 5a's pre-push sentence | skipped: #179 (3, 5a), #180 (4, 5), #172 (5b, 14) |
+| Part 11 checklist items 4, 5 | untracked only: run as written on the target's own configuration (#180); item 4 seeds its two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item 5's `addopts` bullet is left out |
+| Part 11 checklist items 3, 5b, 14 and item 5a's pre-push sentence | skipped: #179 (3, 5a), #172 (5b, 14) |
 
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report
 names each as not yet available: the per-issue worktree's install (#178), the leak guard
@@ -1462,7 +1463,7 @@ could only request:
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|executeBash|execute_bash|execute_cmd|shell",
+        "matcher": "Bash|Edit|MultiEdit|NotebookEdit|Write|executeBash|execute_bash|execute_cmd|fs_write|mcp__ccd_session_mgmt__archive_session|shell|write",
         "hooks": [
           {
             "type": "command",
@@ -1539,6 +1540,15 @@ The gates the PreToolUse dispatcher runs (all ship in `src/hooks/`):
 - `no-env-vars` (`gate_no_env_vars.py`): if the Bash command sets AWS_*/GITHUB_TOKEN/
   GITLAB_TOKEN through `export`, `setx`, `set` or `$env:`, it blocks (exit 2) and prints
   why. This enforces `no-environment-vars.md`.
+- `fleet-stop` (`gate_fleet_stop.py`): the fleet keeper's cooperative stop channel. While the
+  keeper's stop file for this session, `~/.sff/fleet/stop/<session>`, exists and the session is
+  a live fleet leg (the live keeper's ownership record names it for this project), it refuses
+  every shell and file-write call with "park now" except two: a write of the run's state file
+  with the Edit or Write tool, and one shell command made only of `git add`, `git commit` and a
+  `git push` of the run's recorded `BRANCH`. The leg commits and pushes the work worth keeping,
+  appends `Phase: PARKED` and `PARKED_ON: drain`, and ends its turn; the keeper resumes it. It
+  is cooperative, not access control (the keeper's job kill is the hard stop), and it fails
+  OPEN, logging nothing, for every session that is not a stopped live fleet leg.
 - `no-foreground-sleep` (`gate_no_sleep.py`): if the Bash command waits in the FOREGROUND
   — `sleep N` with N at or above 10 s, PowerShell `Start-Sleep`, cmd.exe `timeout /t`, or
   any sleep inside a `while`/`until`/`for` loop — it blocks and names the sanctioned
@@ -1584,8 +1594,10 @@ The gates the PreToolUse dispatcher runs (all ship in `src/hooks/`):
 
 The StopFailure event — fired INSTEAD of Stop when an API error ends a turn, with no decision
 control — runs `stop-failure-recorder` (`gate_stop_failure.py`, Part 12.1): it records the
-failure in the run directory and leaves a resume request for `/supervise` (Part 6.1). It is
-registered by the same `hooks.py registration` block and can never block.
+failure in the run directory and leaves a resume request for `/supervise` (Part 6.1). No
+resume request is written while the fleet keeper owns the session: the failure is still
+recorded, and the keeper resumes the leg. It is registered by the same
+`hooks.py registration` block and can never block.
 
 These hooks are OPTIONAL. For a single trusted user the rule text in
 `.claude/rules/` is often enough; add hooks when you want hard enforcement.
@@ -2844,6 +2856,16 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     never read as a pass.
   - `gate_no_env_vars.py` — `no-env-vars` (PreToolUse/Bash): blocks setting
     AWS_*/GITHUB_TOKEN/GITLAB_TOKEN in the shell (Part 6).
+  - `gate_fleet_stop.py` — `fleet-stop` (PreToolUse on Bash and the write tools, ORDER 12): the
+    fleet keeper's cooperative stop channel. While the keeper's stop file for this session
+    (`~/.sff/fleet/stop/<session>`) exists and the session is a live fleet leg, it refuses every
+    shell and file-write call with "park now" except a write of the run's state file with the
+    Edit or Write tool and one command made only of `git add`, `git commit` and a `git push` of
+    the run's recorded `BRANCH` (Part 6.2). The command is scanned, never run: a backslash, a
+    backtick or `$` anywhere, or an unquoted redirection, subshell, comment, brace or glob
+    character, refuses it. Fails open, logging nothing, for every session that is not a stopped
+    live fleet leg; an allowed call still runs every later PreToolUse gate. Its tools lie inside
+    the union the other PreToolUse gates declare, so the derived matcher does not change.
   - `gate_no_sleep.py` — `no-foreground-sleep` (PreToolUse/Bash): blocks a foreground wait
     of 10 s or more and any sleep inside a loop, and names the sanctioned shapes — the
     wrapper's bounded foreground wait, the steward hand-off, and a background task collected
@@ -2869,11 +2891,24 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     `mcp__ccd_session_mgmt__archive_session`): refuses archiving in a turn that has not printed a
     `SESSION: CAN CLOSE` block, so a session that archives itself always shows its verdict first. The
     registration's PreToolUse matcher therefore also names that tool (derived — re-paste it).
+  - `gate_framework_paths.py` — `framework-paths` (PreToolUse on `Write`, `Edit`, `MultiEdit` and
+    `NotebookEdit`, ORDER 50): refuses an edit of a framework-managed file outside a
+    `framework-update-*` branch, a detached HEAD included. A managed file is one
+    `config/framework-lock.json` records with the class `managed` or with no class: the next update
+    replaces it, so a hand edit would not survive. The worktree that CONTAINS the target decides,
+    and the refusal names the path and both routes — an overlay recorded in the lock, which `apply`
+    applies on an update branch, or `python scripts/framework_install.py own <path> --reason <text>`,
+    which makes the file the project's own. Reads the file system, asks git only for a reftable
+    HEAD, and fails open on a lock or HEAD it cannot read, so a project without a lock never sees
+    it refuse. The registration's PreToolUse matcher therefore also names the write tools (derived
+    — re-paste it).
   - `gate_stop_failure.py` — `stop-failure-recorder` (StopFailure): writes
     `runs/<run-id>/stop_failure.json` (the last 20 failures: error class, details, time) and,
     for claimed, unreleased work with a resumable error class, a
     `.resume-requests/<run-id>.json` for `supervisor.py`. A billing, account-hold,
-    organisation or unknown-model error writes no request: a person has to act on those.
+    organisation or unknown-model error writes no request: a person has to act on those. No
+    resume request is written while the fleet keeper owns the session either: the failure is
+    still recorded, and the keeper resumes the leg.
   - `gate_filing.py` — `issue-filing-gate` (PreToolUse/Bash): blocks an issue-CREATE call whose
     body carries no `Origin:`/`Subject:`/`Filing-rationale:` lines: the mechanical enforcement
     of `issue-filing-discipline.md`. It FAILS OPEN when the body is unreadable — the opposite
@@ -3083,7 +3118,7 @@ copy the printed block, never a retyped one):
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|executeBash|execute_bash|execute_cmd|shell",
+        "matcher": "Bash|Edit|MultiEdit|NotebookEdit|Write|executeBash|execute_bash|execute_cmd|fs_write|mcp__ccd_session_mgmt__archive_session|shell|write",
         "hooks": [
           { "type": "command", "command": "python",
             "args": ["-I", "-X", "utf8", "-c", "<LAUNCHER>", "pre-tool-use"],

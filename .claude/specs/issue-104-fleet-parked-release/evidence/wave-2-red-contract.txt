@@ -1,0 +1,173 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_run_identity_parked.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 14 items
+
+test\test_run_identity_parked.py FFFFFFFFFF.FF.                          [100%]
+
+================================== FAILURES ===================================
+____________ test_the_parked_row_releases_only_an_owned_fleet_leg _____________
+test\test_run_identity_parked.py:405: in test_the_parked_row_releases_only_an_owned_fleet_leg
+    _, row = parked_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:334: in parked_row
+    return phase_row(lib=lib, phases=lib.PARKED_PHASES, what=f"for Phase {sorted(lib.PARKED_PHASES)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:330: in phase_row
+    return _the_one(found=found, what=what)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for Phase ['PARKED'], expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+_________ test_the_parked_row_names_exactly_the_phases_hooklib_parks __________
+test\test_run_identity_parked.py:435: in test_the_parked_row_names_exactly_the_phases_hooklib_parks
+    _, row = parked_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:334: in parked_row
+    return phase_row(lib=lib, phases=lib.PARKED_PHASES, what=f"for Phase {sorted(lib.PARKED_PHASES)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:330: in phase_row
+    return _the_one(found=found, what=what)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for Phase ['PARKED'], expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_the_parked_on_row_lists_the_six_forms_and_refuses_any_other_value ____
+test\test_run_identity_parked.py:450: in test_the_parked_on_row_lists_the_six_forms_and_refuses_any_other_value
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[ci-run] ____
+test\test_run_identity_parked.py:463: in test_each_parked_on_form_of_section_5_agrees_with_parked_on_re
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[landing-pr] __
+test\test_run_identity_parked.py:463: in test_each_parked_on_form_of_section_5_agrees_with_parked_on_re
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+__ test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[trunk-run] __
+test\test_run_identity_parked.py:463: in test_each_parked_on_form_of_section_5_agrees_with_parked_on_re
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[approval-pr] _
+test\test_run_identity_parked.py:463: in test_each_parked_on_form_of_section_5_agrees_with_parked_on_re
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[answer] ____
+test\test_run_identity_parked.py:463: in test_each_parked_on_form_of_section_5_agrees_with_parked_on_re
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+____ test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[drain] ____
+test\test_run_identity_parked.py:463: in test_each_parked_on_form_of_section_5_agrees_with_parked_on_re
+    _, row = parked_on_row(lib=lib)
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:344: in parked_on_row
+    return _the_one(found=found, what=f"for the field {lib.STATE_PARKED_ON}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for the field PARKED_ON, expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______________ test_the_parked_rows_follow_the_handed_off_row ________________
+test\test_run_identity_parked.py:483: in test_the_parked_rows_follow_the_handed_off_row
+    parked, _ = parked_row(lib=lib)
+                ^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:334: in parked_row
+    return phase_row(lib=lib, phases=lib.PARKED_PHASES, what=f"for Phase {sorted(lib.PARKED_PHASES)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:330: in phase_row
+    return _the_one(found=found, what=what)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:312: in _the_one
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 rows for Phase ['PARKED'], expected exactly one; its rows are: Status: NOT_STARTED; Phase or Status: DONE; Phase: HANDED_OFF; AWAITING_USER: (no code span); CURRENT_ISSUE, CURRENT_SPEC, BRANCH, WORKTREE, PR, MODE: <
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______________ test_a_consequence_states_the_parked_fleet_leg ________________
+test\test_run_identity_parked.py:518: in test_a_consequence_states_the_parked_fleet_leg
+    text = parked_consequence(lib=lib)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:390: in parked_consequence
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 consequences name ['PHASE: PARKED'], expected exactly one; the consequences open with: ['- **A terminal value must be the WHOLE value.** Phase: DONE releases; ', '- **AWAITING_USER must name a real reason.** It is a self-issued permi', '- **The placeholder list above is CLOSED and exact.** Two tests, in th', '- **Status: IN_PROGRESS alone does NOT hold a turn.** Every session is', '- **HANDED_OFF releases a single-issue run, after its PR LANDED, and n', '- **WORKABLE_ISSUES_REMAIN gates NOTHING.** It once WAS the block cond']
+E   assert 0 == 1
+E    +  where 0 = len([])
+______________ test_queued_stays_a_non_release_in_the_fleet_mode ______________
+test\test_run_identity_parked.py:544: in test_queued_stays_a_non_release_in_the_fleet_mode
+    text = parked_consequence(lib=lib)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_run_identity_parked.py:390: in parked_consequence
+    assert len(found) == 1, (
+E   AssertionError: section 5 of clients/claude/docs/run-identity.md: 0 consequences name ['PHASE: PARKED'], expected exactly one; the consequences open with: ['- **A terminal value must be the WHOLE value.** Phase: DONE releases; ', '- **AWAITING_USER must name a real reason.** It is a self-issued permi', '- **The placeholder list above is CLOSED and exact.** Two tests, in th', '- **Status: IN_PROGRESS alone does NOT hold a turn.** Every session is', '- **HANDED_OFF releases a single-issue run, after its PR LANDED, and n', '- **WORKABLE_ISSUES_REMAIN gates NOTHING.** It once WAS the block cond']
+E   assert 0 == 1
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED test/test_run_identity_parked.py::test_the_parked_row_releases_only_an_owned_fleet_leg
+FAILED test/test_run_identity_parked.py::test_the_parked_row_names_exactly_the_phases_hooklib_parks
+FAILED test/test_run_identity_parked.py::test_the_parked_on_row_lists_the_six_forms_and_refuses_any_other_value
+FAILED test/test_run_identity_parked.py::test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[ci-run]
+FAILED test/test_run_identity_parked.py::test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[landing-pr]
+FAILED test/test_run_identity_parked.py::test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[trunk-run]
+FAILED test/test_run_identity_parked.py::test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[approval-pr]
+FAILED test/test_run_identity_parked.py::test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[answer]
+FAILED test/test_run_identity_parked.py::test_each_parked_on_form_of_section_5_agrees_with_parked_on_re[drain]
+FAILED test/test_run_identity_parked.py::test_the_parked_rows_follow_the_handed_off_row
+FAILED test/test_run_identity_parked.py::test_a_consequence_states_the_parked_fleet_leg
+FAILED test/test_run_identity_parked.py::test_queued_stays_a_non_release_in_the_fleet_mode
+======================== 12 failed, 2 passed in 1.33s =========================
+exit=1

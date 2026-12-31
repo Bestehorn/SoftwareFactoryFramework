@@ -1,0 +1,52 @@
+# verify-02 G3: gate _reftable_branch: a non-UTF-8 branch name reads as a detached HEAD (AC-8.5 fail open)
+# applied ALONE to src/hooks/gate_framework_paths.py; test run: run_tests.py --workers 1 src/hooks/tests/test_gate_framework_paths.py
+# VERDICT: KILLED (1 failed, 109 passed in 20.02s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/hooks/gate_framework_paths.py b/src/hooks/gate_framework_paths.py
+index 0c69556..5b633b7 100644
+--- a/src/hooks/gate_framework_paths.py
++++ b/src/hooks/gate_framework_paths.py
+@@ -131,7 +131,7 @@ def _reftable_branch(root: Path) -> Optional[str]:
+     try:
+         refname = output.decode(encoding=TEXT_ENCODING).strip()
+     except UnicodeDecodeError as error:
+-        raise UnreadableHeadError(message=f"git named a HEAD of {root} that is not UTF-8", details=details) from error
++        return None  # mutant G3
+     return _branch_name(refname=refname)
+ 
+ 
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_gate_framework_paths.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 110 items
+
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 24%]
+........................................................................ [ 90%]
+.........F.                                                              [100%]
+
+================================== FAILURES ===================================
+_____________ test_reftable_head_named_not_in_utf_8_is_unreadable _____________
+src\hooks\tests\test_gate_framework_paths.py:815: in test_reftable_head_named_not_in_utf_8_is_unreadable
+    assert decision.exit_code == NON_UTF8_ANSWER.expected, f"exit {decision.exit_code}: {decision.stderr}"
+E   AssertionError: exit 2: framework-paths: REFUSED � `.claude/rules/no-guessing.md` is a managed framework file: config/framework-lock.json records it, and this worktree is not on a `framework-update-*` branch, so the next framework update would overwrite a hand edit of it.
+E     Make the change through one of two routes:
+E       * an overlay: record an overlay for `.claude/rules/no-guessing.md` in config/framework-lock.json, the record scripts/framework_installer/lock.py describes; `apply` applies it on a `framework-update-*` branch;
+E       * make it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="framework-paths: REFUSED � `.claude/rules/no-guessing.md` is a managed framew... it the project's own file: `python scripts/framework_install.py own .claude/rules/no-guessing.md --reason <text>`.\n").exit_code
+E    +  and   0 = GitAnswer(case_id='status-0-names-a-branch-not-in-utf-8', status=0, stdout=b'refs/heads/main-\xff\n', raises=False, expected=0).expected
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_framework_paths.py::test_reftable_head_named_not_in_utf_8_is_unreadable
+======================= 1 failed, 109 passed in 20.02s ========================
+run-exit=1
+--- restore: git checkout -- src/hooks/gate_framework_paths.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 109 passed in 20.02s)

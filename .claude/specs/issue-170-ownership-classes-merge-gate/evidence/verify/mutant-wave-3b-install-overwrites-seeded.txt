@@ -1,0 +1,41 @@
+# mutant W3-B (AC-5.1 "install ... SHALL write a seeded file only when no file is at its path"): commands.py
+# kept_seeded never keeps an existing seeded file, so install overwrites it
+# mutation: `return file.file_class == CLASS_SEEDED and target_on_disk(...).is_file()` -> `return False and ...`
+# expected: red in test_framework_installer_commands.py::test_install_keeps_an_existing_seeded_file
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index c92b410..94c46b5 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -301,7 +301,7 @@ def release_lock(
+ def kept_seeded(*, root: Path, file: ReleaseFile) -> bool:
+     """`file` is `seeded` and its install path below `root` holds a file already, so an install leaves it as it is
+     (issue #170 D9 "Seeded", AC-5.1); the target is judged by `target_on_disk`, so a link refuses here."""
+-    return file.file_class == CLASS_SEEDED and target_on_disk(root=root, path=file.install_path).is_file()
++    return False and file.file_class == CLASS_SEEDED and target_on_disk(root=root, path=file.install_path).is_file()
+ 
+ 
+ def install_writes(
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_install_keeps_an_existing_seeded_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_________________ test_install_keeps_an_existing_seeded_file __________________
+src\payload\test\test_framework_installer_commands.py:2796: in test_install_keeps_an_existing_seeded_file
+    assert kept == PROJECT_HOUSE_RULES, f"install wrote {kept!r} over the present seeded file (AC-5.1)"
+E   AssertionError: install wrote b'# House rules\n' over the present seeded file (AC-5.1)
+E   assert b'# House rules\n' == b"# The proje...house rules\n"
+E     
+E     At index 2 diff: b'H' != b'T'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_keeps_an_existing_seeded_file
+============================= 1 failed in 10.23s ==============================
+exit=1
+--- restored; git status --porcelain -- src:

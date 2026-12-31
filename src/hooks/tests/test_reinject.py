@@ -15,10 +15,14 @@ Conventions of the port:
   * Section 8 (issue #182, design D5) extends the arena into a target clone whose root record names a framework
     root: both are real repositories, because the suite's temporary directory can lie inside a repository whose
     status a stray git call would read.
+  * Section 9 (issue #106, design D2) gives the arena a host root under `tmp_path`, seeded as
+    `test_stop_gates.FleetArena` seeds one; every test there asserts afterwards that the root holds only the files it
+    seeded (UB-5).
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import shutil
@@ -26,7 +30,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 import pytest
 
@@ -122,15 +126,17 @@ def run_gate(arena: Path, payload_text: str, hooks_dir: Path = HOOKS) -> str:
     return decision.stdout + decision.stderr
 
 
-def dispatch(arena: Path, payload_text: str) -> lib.Decision:
-    """What the harness runs: every SessionStart gate through the one dispatcher."""
+def dispatch(arena: Path, payload_text: str, *, host_root: Optional[Path] = None) -> lib.Decision:
+    """What the harness runs: every SessionStart gate through the one dispatcher, with `host_root` injected when
+    given (#104 design D1; None leaves the context its default host root)."""
     return hooks.dispatch(
-        "session-start",
-        payload_text,
+        event="session-start",
+        payload_text=payload_text,
         host=lib.CLAUDE,
         environ={},
         cwd=arena,
         hooks_dir=HOOKS,
+        host_root=host_root,
     )
 
 
@@ -626,3 +632,409 @@ def test_rooted_session_start_runs_git_in_the_target(rooted_arena: RootedArena) 
     check(label="the follow command runs in the target", needle=follow, wanted=True, out=out)
     dirty = DIRTY_NOTE.format(count=TARGET_CHANGES)
     check(label="the target's uncommitted changes", needle=dirty, wanted=True, out=out)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# 9. A live fleet leg (issue #106, design D2): the live keeper's valid ownership record names this session for this
+#    project, so session start tells the leg to park, withholds the revision notice, asks for no watchdog and says
+#    that the keeper, not the leg, moves a stale checkout. Every other session gets today's text.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The desktop instructions (requirements Glossary): none may reach a live fleet leg (AC-1.1).
+WAIT_LANDED = "wait-landed"
+CRON_CREATE = "CronCreate"
+FF_ONLY = "merge --ff-only"
+DESKTOP_INSTRUCTIONS = (WAIT_LANDED, CRON_CREATE, FF_ONLY)
+#: What the leg's contract tells it at a wait it does not hold (AC-1.3), compared in any case.
+PARK_LITERALS = ("Phase: PARKED", "PARKED_ON:", "no run watchdog")
+#: What a live leg's stale framework report says in place of the follow verdict's lines (AC-4.1).
+KEEPER_MOVES_IT = "the fleet keeper, not this leg, fast-forwards the checkout"
+PARK_AT_NEXT_WAIT = "next wait and park"
+#: What a live leg's session start adds to its decision-log line (design D2): the leg's mark, then the trunk's release
+#: alone; the follow verdict's word, which only a session that is no live leg logs, never.
+FLEET_LOG = " fleet=leg"
+TRUNK_LOG = " trunk={key}"
+VERDICT_LOG = " framework="
+#: A single-run spec state at the shared location (`hooklib.resolve_owned_state_file`'s fixed fallback), what session
+#: start prints for it, and the decision its log line records.
+SINGLE_RUN_SPEC_STATE = "CURRENT_SPEC: issue-106-fleet-gate-branches\nPhase: IMPLEMENT\nStatus: IN_PROGRESS\n"
+SINGLETON_RECORDED = "A single-run spec workflow IS recorded at the shared location:"
+SINGLETON_DECISION = "UNREGISTERED_SINGLETON"
+#: The sources the dispatcher re-injects on (`hooks.REINJECT_SOURCES`) and the verdicts session start tells apart.
+SOURCES = (STARTUP, "resume", "compact", "")
+SOURCE_IDS = ("startup", "resume", "compact", "no-source")
+VERDICTS = (lib.OWNED, lib.BROKEN, lib.UNREGISTERED)
+#: The fleet arena (#104 design D2), as `test_stop_gates.FleetArena` writes it.
+LEG_HOST_DIRNAME = "host-root"
+EMPTY_HOST_DIRNAME = "empty-host-root"
+OTHER_PROJECT_DIRNAME = "other-project"
+KEEPER_ID = "keeper-7f3a"
+OTHER_KEEPER_ID = "keeper-0c41"
+OTHER_SID = "ffff9999-1111-2222-3333-444455556666"
+NOT_JSON = "{not json"
+#: A minute past the staleness bound, so the beat is stale however long the row takes.
+STALE_AGE_SECONDS = lib.FLEET_HEARTBEAT_STALE_SECONDS + 60
+#: The not-owned cause #104's seven do not cover: no host root given and `Path.home` raising.
+UNRESOLVABLE_ROOT = "unresolvable root"
+#: The decision log (`hooklib.decision_log`): one file per day under the orchestrator state, tab-separated columns
+#: (stamp, hook, decision, detail).
+DECISION_LOG_DIRNAME = ".hook-decisions"
+DECISION_LOG_GLOB = "*.log"
+DECISION_LOG_SEPARATOR = "\t"
+DECISION_LOG_HOOK_COLUMN = 1
+#: The stale framework the replaced `framework_stale_cached` answers: a contract change from the root's marker and
+#: contract to the trunk's, so the head is STALE_LINE; and the verdict the replaced `framework_follow_verdict` answers.
+STALE_TRUNK_REF = "origin/main"
+STALE = lib.FrameworkStale(
+    ref=STALE_TRUNK_REF,
+    trunk_contract=TRUNK_CONTRACT,
+    local_contract=ROOT_CONTRACT,
+    trunk_tag=TRUNK_TAG,
+    local_tag=INSTALLED_TAG,
+    contract_change=True,
+)
+FOLLOW_VERDICT = lib.FollowVerdict(verdict=lib.FOLLOW, paths=(), more=0, runs=())
+
+
+def stale_beat_at() -> str:
+    """A beat STALE_AGE_SECONDS before now, in `HEARTBEAT_FORMAT`."""
+    beat = dt.datetime.now(tz=dt.timezone.utc) - dt.timedelta(seconds=STALE_AGE_SECONDS)
+    return beat.strftime(lib.HEARTBEAT_FORMAT)  # positional-only in typeshed, as `test_stop_gates` calls it
+
+
+def home_unresolvable() -> Path:
+    """A replacement of `Path.home` raising RuntimeError, as `Path.home` does when no home can be resolved."""
+    raise RuntimeError("no home directory under test")
+
+
+def stale_framework(*args: object, **kwargs: object) -> lib.FrameworkStale:
+    """A replacement of `lib.framework_stale_cached`: the fetched trunk carries STALE."""
+    return STALE
+
+
+def main_checkout(*args: object, **kwargs: object) -> bool:
+    """A replacement of `lib.is_main_checkout`: the project directory is a main checkout."""
+    return True
+
+
+def follow_verdict(*args: object, **kwargs: object) -> lib.FollowVerdict:
+    """A replacement of `lib.framework_follow_verdict`: FOLLOW, so today's lines print the sanctioned move."""
+    return FOLLOW_VERDICT
+
+
+def follow_verdict_fails(*args: object, **kwargs: object) -> lib.FollowVerdict:
+    """A replacement of `lib.framework_follow_verdict` for a live leg, which computes no follow verdict (AC-4.1)."""
+    # Raised rather than `pytest.fail(...)`, so that the pre-push mypy, which runs without pytest's types, sees no
+    # missing return; `Failed` derives from BaseException, so no `except Exception` of the gate swallows it.
+    raise pytest.fail.Exception(msg="session start computed a follow verdict for a live fleet leg (AC-4.1)")
+
+
+def tree_files(*, root: Path) -> Dict[str, bytes]:
+    """Every file under `root`, keyed by its `/`-separated path relative to `root`, with its bytes."""
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in sorted(root.rglob(pattern="*"))
+        if path.is_file()
+    }
+
+
+class LegHost:
+    """A host root under `tmp_path`, seeded as `test_stop_gates.FleetArena` seeds one through the hooklib path
+    functions: a live heartbeat of KEEPER_ID and MINE's ownership record for `project` (#104 design D2)."""
+
+    def __init__(self, *, root: Path, project: Path, other_project: Path) -> None:
+        self.root = root
+        #: the payload's cwd, `environ` being empty: the directory the gates compare the record's `project` with
+        self.project = project
+        self.other_project = other_project
+        self.record = lib.fleet_record_path(host_root=root, session=MINE)
+        self.heartbeat = lib.fleet_heartbeat_path(host_root=root)
+
+    def record_fields(self, *, session: str = MINE) -> Dict[str, str]:
+        return {
+            lib.FLEET_FIELD_SESSION_ID: session,
+            lib.FLEET_FIELD_PROJECT: str(self.project),
+            lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
+        }
+
+    def write_record(self, *, changes: Optional[Dict[str, str]] = None) -> None:
+        fields = self.record_fields()
+        fields.update(changes or {})
+        write_file(path=self.record, text=json.dumps(obj=fields))
+
+    def write_record_text(self, *, text: str) -> None:
+        write_file(path=self.record, text=text)
+
+    def move_record_to(self, *, session: str) -> None:
+        """No record for MINE while `session`'s valid record exists (#104 design D2: a foreign session is check 4)."""
+        self.record.unlink()
+        write_file(
+            path=lib.fleet_record_path(host_root=self.root, session=session),
+            text=json.dumps(obj=self.record_fields(session=session)),
+        )
+
+    def write_heartbeat(self, *, changes: Optional[Dict[str, str]] = None) -> None:
+        fields = {lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID, lib.FLEET_FIELD_BEAT_AT: lib.utc_stamp()}
+        fields.update(changes or {})
+        write_file(path=self.heartbeat, text=json.dumps(obj=fields))
+
+    def remove_heartbeat(self) -> None:
+        self.heartbeat.unlink()
+
+    def seed(self) -> None:
+        """A live heartbeat and MINE's valid ownership record."""
+        self.write_heartbeat()
+        self.write_record()
+
+    def ownership_reason(self) -> str:
+        """`fleet_ownership`'s reason for this host root, MINE and the project."""
+        return lib.fleet_ownership(host_root=self.root, session=MINE, project_dir=self.project).reason
+
+    def files(self) -> Dict[str, bytes]:
+        """What the host root holds now (UB-5)."""
+        return tree_files(root=self.root)
+
+
+#: #104's seven not-owned causes, each keyed by the reason `fleet_ownership` answers for it: one edit of the seeded
+#: host root. `no record` is MINE's record absent while another session's valid record exists.
+HOST_ROOT_CAUSES: Dict[str, Callable[[LegHost], None]] = {
+    lib.OWNERSHIP_MALFORMED: lambda host: host.write_record_text(text=NOT_JSON),
+    lib.OWNERSHIP_OTHER_SESSION: lambda host: host.write_record(changes={lib.FLEET_FIELD_SESSION_ID: OTHER_SID}),
+    lib.OWNERSHIP_OTHER_PROJECT: lambda host: host.write_record(
+        changes={lib.FLEET_FIELD_PROJECT: str(host.other_project)}
+    ),
+    lib.OWNERSHIP_NO_HEARTBEAT: lambda host: host.remove_heartbeat(),
+    lib.OWNERSHIP_STALE: lambda host: host.write_heartbeat(changes={lib.FLEET_FIELD_BEAT_AT: stale_beat_at()}),
+    lib.OWNERSHIP_OTHER_KEEPER: lambda host: host.write_heartbeat(changes={lib.FLEET_FIELD_KEEPER_ID: OTHER_KEEPER_ID}),
+    lib.OWNERSHIP_NO_RECORD: lambda host: host.move_record_to(session=OTHER_SID),
+}
+#: The eight not-owned causes of design § Testing Strategy.
+NOT_OWNED_CAUSES = (*HOST_ROOT_CAUSES, UNRESOLVABLE_ROOT)
+
+
+def leg_context(*, arena: Path, payload_text: str, host_root: Optional[Path]) -> lib.Context:
+    """The re-inject gate's context for the arena, `environ={}`, with `host_root` injected (None: the default)."""
+    return lib.Context(
+        payload=lib.Payload.parse(text=payload_text), environ={}, hooks_dir=HOOKS, cwd=arena, host_root=host_root
+    )
+
+
+def leg_session_start(*, arena: Path, payload_text: str, host_root: Optional[Path]) -> lib.Decision:
+    """The re-inject gate ALONE for the arena, with `host_root` injected."""
+    return gate_reinject.run(ctx=leg_context(arena=arena, payload_text=payload_text, host_root=host_root))
+
+
+def seed_verdict(*, arena: Path, verdict: str) -> None:
+    """OWNED: MY_STATE, an unfinished run, at the registry-declared path; BROKEN: the declaration alone;
+    UNREGISTERED: neither."""
+    if verdict == lib.OWNED:
+        write_state(arena=arena, run_id=MY_RUN, text=MY_STATE)
+    if verdict in (lib.OWNED, lib.BROKEN):
+        register(arena=arena)
+
+
+def reinject_log(*, arena: Path) -> List[Tuple[str, ...]]:
+    """The hook, decision and detail of every decision-log line the re-inject gate wrote in the arena, in order."""
+    entries: List[Tuple[str, ...]] = []
+    for log in sorted((orch(arena=arena) / DECISION_LOG_DIRNAME).glob(pattern=DECISION_LOG_GLOB)):
+        for line in log.read_text(encoding="utf-8").splitlines():
+            cells = line.split(sep=DECISION_LOG_SEPARATOR)
+            if len(cells) > DECISION_LOG_HOOK_COLUMN and cells[DECISION_LOG_HOOK_COLUMN] == gate_reinject.HOOK:
+                entries.append(tuple(cells[DECISION_LOG_HOOK_COLUMN:]))
+    return entries
+
+
+@pytest.fixture
+def project(arena: Path) -> Path:
+    """The project directory the gates read for the arena: the payload's cwd, `environ` being empty."""
+    return leg_context(arena=arena, payload_text=payload(arena=arena), host_root=None).project_dir
+
+
+@pytest.fixture
+def leg_host(tmp_path: Path, project: Path) -> LegHost:
+    """An unseeded host root beside the arena, and the other project directory a record may name."""
+    other_project = tmp_path / OTHER_PROJECT_DIRNAME
+    other_project.mkdir()
+    return LegHost(root=tmp_path / LEG_HOST_DIRNAME, project=project, other_project=other_project)
+
+
+@pytest.fixture
+def stale_main_checkout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The first test's three replacements: the trunk carries STALE, the project is a main checkout, and the verdict
+    is FOLLOW, so today's report prints the sanctioned `merge --ff-only`."""
+    monkeypatch.setattr(target=lib, name="framework_stale_cached", value=stale_framework)
+    monkeypatch.setattr(target=lib, name="is_main_checkout", value=main_checkout)
+    monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=follow_verdict)
+
+
+@pytest.mark.parametrize(argnames="verdict", argvalues=VERDICTS)
+@pytest.mark.parametrize(argnames="source", argvalues=SOURCES, ids=SOURCE_IDS)
+def test_a_live_leg_is_given_no_desktop_instruction(
+    arena: Path, leg_host: LegHost, pinned_clock: str, stale_main_checkout: None, source: str, verdict: str
+) -> None:
+    """AC-1.1: for each source and verdict, with a stale framework the verdict would FOLLOW and the revision notice
+    inside its window, a live fleet leg's session start holds no desktop instruction and not the revision notice's
+    text. Its record-less control, the same row with the heartbeat alone, holds `wait-landed`, `merge --ff-only` and
+    the notice, and `CronCreate` when the run is OWNED at startup. Nothing is written under the host root (UB-5)."""
+    seed_verdict(arena=arena, verdict=verdict)
+    text = payload(arena=arena, source=source)
+    assert leg_context(arena=arena, payload_text=text, host_root=leg_host.root).resolve()[0] == verdict, (
+        "the arena resolves to the verdict the row names"
+    )
+    notice = lib.revision_notice(hooks_dir=HOOKS, today=pinned_clock)
+    assert notice is not None, "the revision notice is inside its window on the pinned date"
+    leg_host.write_heartbeat()
+    assert leg_host.ownership_reason() == lib.OWNERSHIP_NO_RECORD, "the control has no record"
+    seeded = leg_host.files()
+    control = leg_session_start(arena=arena, payload_text=text, host_root=leg_host.root).stdout
+    wanted = [WAIT_LANDED, FF_ONLY] + ([CRON_CREATE] if (verdict, source) == (lib.OWNED, STARTUP) else [])
+    missing = [instruction for instruction in wanted if instruction not in control]
+    assert missing == [], f"the record-less control lacks {missing}:\n{control}"
+    assert notice in control, f"the record-less control lacks the revision notice:\n{control}"
+    assert leg_host.files() == seeded, "the control wrote under the host root (UB-5)"
+
+    leg_host.write_record()
+    assert leg_host.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    seeded = leg_host.files()
+    out = leg_session_start(arena=arena, payload_text=text, host_root=leg_host.root).stdout
+    found = [instruction for instruction in DESKTOP_INSTRUCTIONS if instruction in out]
+    assert found == [], f"a live fleet leg was given the desktop instructions {found}:\n{out}"
+    assert notice not in out, f"a live fleet leg was given the revision notice (AC-1.1):\n{out}"
+    heading = notice.splitlines()[0]
+    assert heading not in out, f"a live fleet leg was given the revision notice's heading {heading!r} (AC-1.1):\n{out}"
+    assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"
+
+
+@pytest.mark.parametrize(argnames="source", argvalues=SOURCES, ids=SOURCE_IDS)
+def test_a_live_leg_is_told_to_park(arena: Path, leg_host: LegHost, pinned_clock: str, source: str) -> None:
+    """AC-1.3 (the SessionStart end-to-end check): through the dispatcher, with the host root injected, a live fleet
+    leg's context tells it to park (`Phase: PARKED`, `PARKED_ON:`) and to arm no run watchdog, and carries no
+    watchdog prompt; FLEET_CONTRACT starts with CONTRACT's text before its wait paragraph. Nothing is written under
+    the host root (UB-5)."""
+    leg_host.seed()
+    assert leg_host.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    seeded = leg_host.files()
+    decision = dispatch(arena=arena, payload_text=payload(arena=arena, source=source), host_root=leg_host.root)
+    assert decision.exit_code == 0, decision.stderr
+    told = decision.stdout.casefold()
+    missing = [literal for literal in PARK_LITERALS if literal.casefold() not in told]
+    assert missing == [], f"a live fleet leg was not told {missing}:\n{decision.stdout}"
+    assert lib.WATCHDOG_PROMPT not in decision.stdout, (
+        f"a live fleet leg was asked to arm a watchdog:\n{decision.stdout}"
+    )
+    assert leg_host.files() == seeded, "the dispatcher wrote under the host root (UB-5)"
+    assert gate_reinject.CONTRACT_WAITS_START in gate_reinject.CONTRACT, "CONTRACT holds its wait paragraph"
+    head = gate_reinject.CONTRACT[: gate_reinject.CONTRACT.index(gate_reinject.CONTRACT_WAITS_START)]
+    assert gate_reinject.FLEET_CONTRACT.startswith(head), "FLEET_CONTRACT keeps CONTRACT's text before the waits"
+
+
+@pytest.mark.parametrize(argnames="verdict", argvalues=VERDICTS)
+@pytest.mark.parametrize(argnames="source", argvalues=SOURCES, ids=SOURCE_IDS)
+def test_a_live_leg_with_a_stale_framework_is_told_the_keeper_moves_it(
+    arena: Path,
+    leg_host: LegHost,
+    pinned_clock: str,
+    stale_main_checkout: None,
+    monkeypatch: pytest.MonkeyPatch,
+    source: str,
+    verdict: str,
+) -> None:
+    """AC-4.1: the first test's rows, with `framework_follow_verdict` replaced by a function that fails the test: a
+    live fleet leg's session start prints the lag line and that the keeper, not the leg, fast-forwards the checkout
+    and the leg parks at its next wait, computes no follow verdict, and logs ` fleet=leg` followed by the trunk's
+    release alone, naming no follow verdict (design D2). Nothing is written under the host root (UB-5)."""
+    monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=follow_verdict_fails)
+    seed_verdict(arena=arena, verdict=verdict)
+    leg_host.seed()
+    assert leg_host.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    seeded = leg_host.files()
+    out = leg_session_start(arena=arena, payload_text=payload(arena=arena, source=source), host_root=leg_host.root)
+    missing = [literal for literal in (STALE_LINE, KEEPER_MOVES_IT, PARK_AT_NEXT_WAIT) if literal not in out.stdout]
+    assert missing == [], f"a live fleet leg's stale framework report lacks {missing}:\n{out.stdout}"
+    logged = reinject_log(arena=arena)
+    assert len(logged) == 1, f"one decision-log line per session start: {logged}"
+    assert FLEET_LOG in logged[0][-1], f"the decision-log line does not mark the leg: {logged}"
+    assert logged[0][-1].endswith(FLEET_LOG + TRUNK_LOG.format(key=TRUNK_TAG)), (
+        f"the leg's decision-log line does not end with ` fleet=leg` and the trunk's release: {logged}"
+    )
+    assert VERDICT_LOG not in logged[0][-1], f"the leg's decision-log line names a follow verdict: {logged}"
+    assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"
+
+
+def test_a_live_leg_beside_a_recorded_single_run_spec_logs_the_fleet_mark(
+    arena: Path, leg_host: LegHost, stale_main_checkout: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design D2 (verifier probe P11): a live fleet leg with no registered run, beside a recorded single-run spec
+    state, gets that state at session start and logs UNREGISTERED_SINGLETON, and that line, like every other line of a
+    leg, carries ` fleet=leg` before the trunk's release and names no follow verdict. Nothing is written under the host
+    root (UB-5)."""
+    monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=follow_verdict_fails)
+    write_file(path=orch(arena=arena).parent / lib.SINGLETON_DIRNAME / lib.STATE_FILENAME, text=SINGLE_RUN_SPEC_STATE)
+    leg_host.seed()
+    assert leg_host.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    text = payload(arena=arena)
+    assert leg_context(arena=arena, payload_text=text, host_root=leg_host.root).resolve()[0] == lib.UNREGISTERED, (
+        "the arena's leg has no registered run"
+    )
+    seeded = leg_host.files()
+    out = leg_session_start(arena=arena, payload_text=text, host_root=leg_host.root).stdout
+    assert SINGLETON_RECORDED in out, f"session start does not restore the single-run spec state:\n{out}"
+    logged = reinject_log(arena=arena)
+    assert [entry[-2] for entry in logged] == [SINGLETON_DECISION], f"one {SINGLETON_DECISION} line: {logged}"
+    assert logged[0][-1].endswith(FLEET_LOG + TRUNK_LOG.format(key=TRUNK_TAG)), (
+        f"the leg's {SINGLETON_DECISION} line does not end with ` fleet=leg` and the trunk's release: {logged}"
+    )
+    assert VERDICT_LOG not in logged[0][-1], f"the leg's decision-log line names a follow verdict: {logged}"
+    assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"
+
+
+@pytest.mark.parametrize(argnames="cause", argvalues=NOT_OWNED_CAUSES)
+def test_session_start_without_a_live_leg_is_today_s(
+    arena: Path,
+    leg_host: LegHost,
+    tmp_path: Path,
+    pinned_clock: str,
+    stale_main_checkout: None,
+    monkeypatch: pytest.MonkeyPatch,
+    cause: str,
+) -> None:
+    """AC-5.1, UB-1, UB-2: for each not-owned cause, an OWNED unfinished run's session start at startup equals, in
+    stdout and decision-log decisions, the same arena's under an empty host root, and holds CONTRACT, the revision
+    notice and the FOLLOW lines of `framework_follow_lines`. Neither host root is written (UB-5)."""
+    seed_verdict(arena=arena, verdict=lib.OWNED)
+    leg_host.seed()
+    injected: Optional[Path] = leg_host.root
+    if cause == UNRESOLVABLE_ROOT:
+        assert leg_host.ownership_reason() == lib.OWNERSHIP_OWNED, "the seeded root would own the leg"
+        monkeypatch.setattr(target=Path, name="home", value=staticmethod(home_unresolvable))
+        injected = None
+    else:
+        HOST_ROOT_CAUSES[cause](leg_host)
+        assert leg_host.ownership_reason() == cause, "the arena fails ownership for the cause the row names"
+    seeded = leg_host.files()
+    empty = tmp_path / EMPTY_HOST_DIRNAME
+    empty.mkdir()
+    text = payload(arena=arena, source=STARTUP)
+
+    ctx = leg_context(arena=arena, payload_text=text, host_root=injected)
+    not_owned = gate_reinject.run(ctx=ctx).stdout
+    assert ctx.host_root == injected, "the row's context has the host root the row names"
+    not_owned_log = reinject_log(arena=arena)
+    empty_root = leg_session_start(arena=arena, payload_text=text, host_root=empty).stdout
+    empty_root_log = reinject_log(arena=arena)[len(not_owned_log) :]
+
+    assert not_owned == empty_root, f"the stdout differs from the empty host root's:\n{not_owned}\n---\n{empty_root}"
+    assert not_owned_log == empty_root_log, "the decision-log decisions differ from the empty host root's"
+    notice = lib.revision_notice(hooks_dir=HOOKS, today=pinned_clock)
+    assert notice is not None, "the revision notice is inside its window on the pinned date"
+    follow = lib.framework_follow_lines(
+        project_dir=leg_host.project,
+        stale=STALE,
+        verdict=FOLLOW_VERDICT,
+        host=lib.CLAUDE,
+        wrapper=lib.wrapper_text(project_dir=leg_host.project),
+    )
+    missing = [part for part in (gate_reinject.CONTRACT, notice, *follow) if part not in not_owned]
+    assert missing == [], f"today's session start lacks {missing}:\n{not_owned}"
+    assert leg_host.files() == seeded, "session start wrote under the row's host root (UB-5)"
+    assert tree_files(root=empty) == {}, "session start wrote under the empty host root (UB-5)"

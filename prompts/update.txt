@@ -64,18 +64,22 @@ reason, not delegated to a person.
    longer has it). Keep the table; it goes into the PR. On a project with a lock
    (`config/framework-lock.json`), the paths the lock records are not inventoried by hand.
    Run `python scripts/framework_install.py plan --release <tag> --source <framework>` for the
-   tag step 1 pinned. Each line it prints is a category (`replace`, `add`, `remove` or
-   `changed since install`) and a path, and those lines are the table's rows for those paths.
-   The assets the lock does not record are inventoried as above. A refusal or error of `plan`
-   stops the update with the reason it printed.
+   tag step 1 pinned. Each line it prints is a category (`replace`, `add`, `remove`, `merge`
+   or `changed since install`) and a path, and those lines are the table's rows for those
+   paths. The assets the lock does not record are inventoried as above. A refusal or error
+   of `plan` stops the update with the reason it printed.
 5. First copy `config/gitlab.json` with one shell `cp` (it holds the token: never a Read and a
    Write) and hold every write of `config/framework.json` and `credentials/gitlab-pat.txt` until
    `migrate`, per the "Settings" section's item 1. On a project with a lock, the next write is
    `python scripts/framework_install.py apply --release <tag> --source <framework>` in the
    worktree. It writes every path the plan names `replace` or `add`, deletes every path it
-   names `remove` and writes the lock, so none of those paths is copied by hand. Each path the
-   plan names `changed since install` is merged as this step describes, and the setup prompt
-   is applied to the assets the lock does not record. Apply the
+   names `remove` and writes the lock, so none of those paths is copied by hand. It also
+   writes each path the plan names `merge` that it merges without a conflict, and prints
+   `conflict`, a TAB and the path for each one it leaves as it was. In this step a path
+   `apply` merged is not merged by hand; each path it prints as `conflict` is merged as a
+   `changed since install` path is. Each path the plan names `changed since install` is
+   merged as this step describes, and the setup prompt is applied to the assets the lock
+   does not record. Apply the
    setup prompt with the delta as your worklist. Its migration-aware merge rule is
    the update procedure: project-specific values and content are preserved, conflicts are
    flagged, relocated assets are installed at the new location before the old copy is

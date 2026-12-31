@@ -1,0 +1,14 @@
+# CI run for PR #210, head 3bc6b58c79b34c7381f9def2bd4bba861be89041 (branch issue-170-ownership-classes-merge-gate)
+# after merging issue 171's tip 226b795 (b7849de) and origin/main 8be0fa8
+# python scripts/github_wrapper.py wait-run 52781737441 --timeout-seconds 540
+{"run_id": 52781737441, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52781737441"}
+# python scripts/github_wrapper.py get-jobs 52781737441
+163372095186   completed    success      forge
+163372095740   completed    success      forge-gitlab
+163372095769   completed    success      installer-e2e (ubuntu-latest)
+163372095835   completed    success      installer-e2e (windows-latest)
+163372095972   completed    success      verify (security)
+163372096013   completed    success      verify (lint)
+163372096086   completed    success      verify (tests)
+163372096148   completed    success      verify (types)
+163379502754   completed    success      report

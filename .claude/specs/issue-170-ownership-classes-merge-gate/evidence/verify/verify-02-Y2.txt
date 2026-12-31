@@ -1,0 +1,47 @@
+# verify-02 Y2: layout _maps_target: a prefix row never maps a structured target (D3, DL-029)
+# applied ALONE to src/payload/scripts/framework_installer/layout.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_layout.py
+# VERDICT: KILLED (1 failed, 8 passed in 2.22s)
+# failing tests: 1
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/layout.py b/src/payload/scripts/framework_installer/layout.py
+index 5ab26e4..7714b91 100644
+--- a/src/payload/scripts/framework_installer/layout.py
++++ b/src/payload/scripts/framework_installer/layout.py
+@@ -397,7 +397,7 @@ def _maps_target(*, row: LayoutRow, target: str) -> bool:
+     if not folded.startswith(directory):
+         return False
+     relative = folded[len(directory) :]
+-    return bool(relative) and relative not in {name.casefold() for name in row.exclude}
++    return False  # mutant Y2
+ 
+ 
+ def _structured_target_problems(*, structured: Sequence[StructuredRow], rows: Sequence[LayoutRow]) -> List[str]:
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 9 items
+
+src\payload\test\test_framework_installer_layout.py ........F            [100%]
+
+================================== FAILURES ===================================
+_____________ test_prefix_row_onto_a_structured_target_is_refused _____________
+src\payload\test\test_framework_installer_layout.py:788: in test_prefix_row_onto_a_structured_target_is_refused
+    assert refused == [], f"a prefix row onto a structured target was not refused with a ReleaseError (D3): {refused}"
+E   AssertionError: a prefix row onto a structured target was not refused with a ReleaseError (D3): ['accepted']
+E   assert ['accepted'] == []
+E     
+E     Left contains one more item: 'accepted'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_layout.py::test_prefix_row_onto_a_structured_target_is_refused
+========================= 1 failed, 8 passed in 2.22s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/layout.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (1 failed, 8 passed in 2.22s)

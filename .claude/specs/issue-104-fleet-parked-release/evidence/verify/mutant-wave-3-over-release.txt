@@ -1,0 +1,597 @@
+MUTANT M3O (wave 3, over-release, five sites at once; each is attributed by its direct not-owned test): gate_no_idle_wait.run, gate_spec_stop.run, gate_session_verdict.run, gate_stop_failure.run and supervisor.judge treat every Phase PARKED as released, owned or not
+diff --git a/src/hooks/gate_no_idle_wait.py b/src/hooks/gate_no_idle_wait.py
+index cb9c734..26d640a 100644
+--- a/src/hooks/gate_no_idle_wait.py
++++ b/src/hooks/gate_no_idle_wait.py
+@@ -76,7 +76,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+     verdict, run_dir = ctx.resolve()
+     if verdict == lib.OWNED and run_dir is not None:
+         state = run_dir / lib.RESUME_FILENAME
+-        if ctx.owned_parked_leg(state=state):
++        if lib.phase_is_parked(value=ctx.field(path=state, name=lib.STATE_PHASE)):
+             lib.counter_reset(counter=counter)
+             parked_on = ctx.field(path=state, name=lib.STATE_PARKED_ON)
+             ctx.log(
+diff --git a/src/hooks/gate_session_verdict.py b/src/hooks/gate_session_verdict.py
+index f248b10..6efeaff 100644
+--- a/src/hooks/gate_session_verdict.py
++++ b/src/hooks/gate_session_verdict.py
+@@ -79,7 +79,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 â€” one exemption per l
+     awaiting, mode = ctx.field(state, "AWAITING_USER"), ctx.field(state, "MODE")
+     if not lib.mode_is_work_run(mode):
+         return lib.allow()
+-    if ctx.release_of(state=state) is None:
++    if ctx.release_of(state=state) is None and not lib.phase_is_parked(value=phase):
+         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} not released (Phase='{phase}'): the brake judges it")
+         return lib.allow()
+     turn = lib.transcript_current_turn(ctx.payload.transcript_path)
+diff --git a/src/hooks/gate_spec_stop.py b/src/hooks/gate_spec_stop.py
+index 7c22773..f494ee8 100644
+--- a/src/hooks/gate_spec_stop.py
++++ b/src/hooks/gate_spec_stop.py
+@@ -87,7 +87,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 â€” the evidence gate:
+             )
+         # A PARKED fleet leg its live keeper owns is released whatever its workflow state records (#104 design D5).
+         # The leg records PARKED in the run's own resume_state.md, not in the workflow state the rules below read.
+-        if verdict == lib.OWNED and run_dir is not None and ctx.owned_parked_leg(state=run_dir / lib.RESUME_FILENAME):
++        if verdict == lib.OWNED and run_dir is not None and lib.phase_is_parked(value=ctx.field(path=run_dir / lib.RESUME_FILENAME, name=lib.STATE_PHASE)):
+             return allow(detail=f"run={run_dir.name} Phase='PARKED': a parked fleet leg its live keeper owns")
+         if lib.owned_workflow_missing(base, sid):
+             if at_cap():
+diff --git a/src/hooks/gate_stop_failure.py b/src/hooks/gate_stop_failure.py
+index 7ef916e..bc1edd5 100644
+--- a/src/hooks/gate_stop_failure.py
++++ b/src/hooks/gate_stop_failure.py
+@@ -65,7 +65,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+     claimed = not lib.is_placeholder(issue) or (
+         not lib.is_placeholder(mode) and bool(lib.CLAIMING_MODE_RE.match(mode.replace("-", "_")))
+     )
+-    released = ctx.release_of(state=state) is not None
++    released = ctx.release_of(state=state) is not None or lib.phase_is_parked(value=phase)
+     if error in NOT_RESUMABLE or not claimed or released:
+         why = "not resumable" if error in NOT_RESUMABLE else ("no claimed work" if not claimed else "run released")
+         ctx.log(HOOK, "RECORDED", f"run={run_dir.name} error={error} ({why})")
+diff --git a/src/hooks/supervisor.py b/src/hooks/supervisor.py
+index 3a0b037..ca09a27 100644
+--- a/src/hooks/supervisor.py
++++ b/src/hooks/supervisor.py
+@@ -116,7 +116,7 @@ def judge(
+         project_dir=project_dir,
+         host_root=host_root,
+     )
+-    if released:
++    if released or lib.phase_is_parked(value=phase):
+         verdict = "finished"
+     elif model_replied_since(transcript, failed_at):
+         verdict = "recovered"
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_stop_gates.py src/hooks/tests/test_session_verdict.py src/hooks/tests/test_no_idle_wait.py src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 367 items
+
+src\hooks\tests\test_stop_gates.py ....................................F [ 10%]
+FFFFFFFFFFFFFFFFF........                                                [ 16%]
+src\hooks\tests\test_session_verdict.py ................................ [ 25%]
+..............................................FFFFFFFFFFFFFFFFFFFFFFFFFF [ 45%]
+FFFFF.......................................                             [ 57%]
+src\hooks\tests\test_no_idle_wait.py ................FFFFFFFFF           [ 64%]
+src\hooks\tests\test_delivery_gates.py ................................. [ 73%]
+........................................................................ [ 92%]
+..................FFFFF....                                              [100%]
+
+================================== FAILURES ===================================
+__ test_spec_fleet_parked_leg_without_record_blocks[implement-without-tasks] __
+src\hooks\tests\test_stop_gates.py:628: in test_spec_fleet_parked_leg_without_record_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F836FD90>.spec_on_host
+__ test_spec_fleet_parked_leg_without_record_blocks[without-workflow-state] ___
+src\hooks\tests\test_stop_gates.py:628: in test_spec_fleet_parked_leg_without_record_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F84FB520>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-malformed record] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F9711310>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-other session] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F9711550>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-other project] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F8336C50>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-no heartbeat] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F83373E0>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-stale heartbeat] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F98ABA70>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-other keeper] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F98AA710>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-no record] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F80316D0>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-malformed record] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F8106CD0>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-other session] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F97FD750>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-other project] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F98048D0>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-no heartbeat] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F97FCED0>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-stale heartbeat] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F983B350>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-other keeper] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F9805750>.spec_on_host
+_ test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-no record] _
+src\hooks\tests\test_stop_gates.py:638: in test_spec_fleet_not_owned_parked_leg_blocks
+    assert fleet.spec_on_host().exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = spec_on_host()
+E    +      where spec_on_host = <test_stop_gates.FleetArena object at 0x00000227F9804750>.spec_on_host
+___ test_spec_fleet_unresolvable_host_root_blocks[implement-without-tasks] ____
+src\hooks\tests\test_stop_gates.py:655: in test_spec_fleet_unresolvable_host_root_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+____ test_spec_fleet_unresolvable_host_root_blocks[without-workflow-state] ____
+src\hooks\tests\test_stop_gates.py:655: in test_spec_fleet_unresolvable_host_root_blocks
+    assert decision.exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+____ test_the_record_less_twin_of_an_owned_parked_leg_is_left_to_the_brake ____
+src\hooks\tests\test_session_verdict.py:1139: in test_the_record_less_twin_of_an_owned_parked_leg_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F97C5A90>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[mode-SINGLE_ISSUE] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F97C5E50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[mode-SINGLE_ISSUE_574] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9745BA0>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[mode-SINGLE_ISSUE_FLEET_2] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9745480>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-empty] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9765B50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-none] __
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9956BE0>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-a-template] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9954E20>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-ci-and-a-template] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F96B5950>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-a-word-without-its-number] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F96CE850>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-landing-without-its-number] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F972F980>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-landing-without-its-hash] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F972E990>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-prose] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F7E0B230>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-not-json] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F836F070>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-a-json-array] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F8381570>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-keeper-id-missing] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9712C90>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-missing] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9712450>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-session-not-a-string] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F80DF8B0>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-empty] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F7ABEFC0>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-of-another-session] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F96A7610>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-relative] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F96A7E30>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-another-directory] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F8031A30>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-holding-a-nul] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F994A950>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[heartbeat-of-another-keeper] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F99CC650>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+__ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[no-heartbeat] ___
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F8104BD0>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[heartbeat-not-json] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9948D50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[beat-unparseable] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F975DD50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[beat-past-the-bound] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9838F50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[beat-ahead-of-the-bound] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9695C50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+____ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[no-record] ____
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F9838B50>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+_ test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[only-another-sessions-record] _
+src\hooks\tests\test_session_verdict.py:1150: in test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake
+    assert judge_leg(leg=leg, text=PARKED_PROSE).exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n') = judge_leg(leg=<test_session_verdict.FleetLeg object at 0x00000227F96C2750>, text='CI run 123 is running; the keeper resumes this leg when it finishes.')
+______ test_an_unresolvable_host_root_leaves_the_parked_leg_to_the_brake ______
+src\hooks\tests\test_session_verdict.py:1164: in test_an_unresolvable_host_root_leaves_the_parked_leg_to_the_brake
+    assert decision.exit_code == 0
+E   AssertionError: assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+___ test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait ___
+src\hooks\tests\test_no_idle_wait.py:336: in test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait
+    assert twin.exit_code == 2, "the record-less twin is refused as today"
+E   AssertionError: the record-less twin is refused as today
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[malformed-record] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: malformed record
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9785910>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[other-session] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: other session
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9785A90>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[other-project] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: other project
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9786450>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[no-heartbeat] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: no heartbeat
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9784B90>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[stale-heartbeat] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: stale heartbeat
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F97865D0>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[other-keeper] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: other keeper
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9786810>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[no-record] _
+src\hooks\tests\test_no_idle_wait.py:349: in test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
+E   AssertionError: no record
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9786A50>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_____ test_a_parked_leg_with_no_resolvable_host_root_is_refused_its_wait ______
+src\hooks\tests\test_no_idle_wait.py:362: in test_a_parked_leg_with_no_resolvable_host_root_is_refused_its_wait
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+E    +    where Decision(exit_code=0, stdout='', stderr='') = <function run at 0x00000227F83BFCC0>(ctx=<hooklib.Context object at 0x00000227F9786B10>)
+E    +      where <function run at 0x00000227F83BFCC0> = gate_no_idle_wait.run
+_ test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume[no-record] _
+src\hooks\tests\test_delivery_gates.py:932: in test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume
+    request = queued_request(arena=arena)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_delivery_gates.py:876: in queued_request
+    loaded: Dict[str, Any] = json.loads(s=request_of(arena=arena).read_text(encoding="utf-8"))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-36982\\test_an_api_error_on_a_parked_0\\arena\\.claude\\agent-state\\issue-work-orchestrator\\.resume-requests\\feed1234.json'
+_ test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume[stale-heartbeat] _
+src\hooks\tests\test_delivery_gates.py:932: in test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume
+    request = queued_request(arena=arena)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_delivery_gates.py:876: in queued_request
+    loaded: Dict[str, Any] = json.loads(s=request_of(arena=arena).read_text(encoding="utf-8"))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-36982\\test_an_api_error_on_a_parked_1\\arena\\.claude\\agent-state\\issue-work-orchestrator\\.resume-requests\\feed1234.json'
+__________ test_an_unresolvable_home_leaves_a_parked_leg_unreleased ___________
+src\hooks\tests\test_delivery_gates.py:944: in test_an_unresolvable_home_leaves_a_parked_leg_unreleased
+    assert found == (None, True), (
+E   AssertionError: (the context's host root, a resume request queued) should be (None, True); found (None, False)
+E   assert (None, False) == (None, True)
+E     
+E     At index 1 diff: False != True
+E     Use -v to get more diff
+_______ test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns ________
+src\hooks\tests\test_delivery_gates.py:953: in test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns
+    request = queue_parked_leg_request(arena=arena, host_root=host)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_delivery_gates.py:885: in queue_parked_leg_request
+    request = queued_request(arena=arena)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_delivery_gates.py:876: in queued_request
+    loaded: Dict[str, Any] = json.loads(s=request_of(arena=arena).read_text(encoding="utf-8"))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-36982\\test_the_supervisor_finishes_a0\\arena\\.claude\\agent-state\\issue-work-orchestrator\\.resume-requests\\feed1234.json'
+______ test_without_the_fleet_arguments_the_supervisor_judges_as_before _______
+src\hooks\tests\test_delivery_gates.py:965: in test_without_the_fleet_arguments_the_supervisor_judges_as_before
+    request = queue_parked_leg_request(arena=arena, host_root=host)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_delivery_gates.py:885: in queue_parked_leg_request
+    request = queued_request(arena=arena)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_delivery_gates.py:876: in queued_request
+    loaded: Dict[str, Any] = json.loads(s=request_of(arena=arena).read_text(encoding="utf-8"))
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-36982\\test_without_the_fleet_argumen0\\arena\\.claude\\agent-state\\issue-work-orchestrator\\.resume-requests\\feed1234.json'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_parked_leg_without_record_blocks[implement-without-tasks]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_parked_leg_without_record_blocks[without-workflow-state]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-malformed record]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-other session]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-other project]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-no heartbeat]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-stale heartbeat]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-other keeper]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[implement-without-tasks-no record]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-malformed record]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-other session]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-other project]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-no heartbeat]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-stale heartbeat]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-other keeper]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_not_owned_parked_leg_blocks[without-workflow-state-no record]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_unresolvable_host_root_blocks[implement-without-tasks]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_fleet_unresolvable_host_root_blocks[without-workflow-state]
+FAILED src\hooks\tests\test_session_verdict.py::test_the_record_less_twin_of_an_owned_parked_leg_is_left_to_the_brake
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[mode-SINGLE_ISSUE]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[mode-SINGLE_ISSUE_574]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[mode-SINGLE_ISSUE_FLEET_2]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-empty]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-none]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-a-template]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-ci-and-a-template]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-a-word-without-its-number]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-landing-without-its-number]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-landing-without-its-hash]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[parked-on-prose]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-not-json]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-a-json-array]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-keeper-id-missing]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-missing]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-session-not-a-string]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-empty]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-of-another-session]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-relative]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-another-directory]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[record-project-holding-a-nul]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[heartbeat-of-another-keeper]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[no-heartbeat]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[heartbeat-not-json]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[beat-unparseable]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[beat-past-the-bound]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[beat-ahead-of-the-bound]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[no-record]
+FAILED src\hooks\tests\test_session_verdict.py::test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake[only-another-sessions-record]
+FAILED src\hooks\tests\test_session_verdict.py::test_an_unresolvable_host_root_leaves_the_parked_leg_to_the_brake
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[malformed-record]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[other-session]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[other-project]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[no-heartbeat]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[stale-heartbeat]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[other-keeper]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait[no-record]
+FAILED src\hooks\tests\test_no_idle_wait.py::test_a_parked_leg_with_no_resolvable_host_root_is_refused_its_wait
+FAILED src\hooks\tests\test_delivery_gates.py::test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume[no-record]
+FAILED src\hooks\tests\test_delivery_gates.py::test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume[stale-heartbeat]
+FAILED src\hooks\tests\test_delivery_gates.py::test_an_unresolvable_home_leaves_a_parked_leg_unreleased
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_supervisor_finishes_a_parked_leg_its_live_keeper_owns
+FAILED src\hooks\tests\test_delivery_gates.py::test_without_the_fleet_arguments_the_supervisor_judges_as_before
+================== 63 failed, 304 passed in 94.32s (0:01:34) ==================
+exit=1

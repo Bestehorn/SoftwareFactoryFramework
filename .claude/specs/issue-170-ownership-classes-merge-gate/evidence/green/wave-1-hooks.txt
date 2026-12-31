@@ -1,0 +1,54 @@
+# tasks: 1.5, 1.7, 1.14
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1356 items
+
+src\hooks\tests\test_bypass_spellings.py ............................... [  2%]
+..................................                                       [  4%]
+src\hooks\tests\test_crlf_hygiene.py ..................                  [  6%]
+src\hooks\tests\test_delivery_gates.py ................................. [  8%]
+........................................................................ [ 13%]
+..........                                                               [ 14%]
+src\hooks\tests\test_dispatcher.py ...........................           [ 16%]
+src\hooks\tests\test_framework_follow.py ............................... [ 18%]
+........................................................................ [ 24%]
+.....                                                                    [ 24%]
+src\hooks\tests\test_framework_follow_e2e.py .....                       [ 24%]
+src\hooks\tests\test_framework_update_line.py .......................... [ 26%]
+............                                                             [ 27%]
+src\hooks\tests\test_gate_filing.py .................................... [ 30%]
+.....................................................                    [ 34%]
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 36%]
+..................................................                       [ 39%]
+src\hooks\tests\test_gate_no_env_vars.py ............................... [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+....................................                                     [ 71%]
+src\hooks\tests\test_gate_overblock.py ................................. [ 73%]
+....                                                                     [ 74%]
+src\hooks\tests\test_hook_interpreter.py ......                          [ 74%]
+src\hooks\tests\test_hook_state_lib.py ................................. [ 77%]
+.....................                                                    [ 78%]
+src\hooks\tests\test_no_idle_wait.py ................                    [ 79%]
+src\hooks\tests\test_no_sleep.py ....................................... [ 82%]
+..                                                                       [ 82%]
+src\hooks\tests\test_red_for_right_reason.py ........................    [ 84%]
+src\hooks\tests\test_reinject.py ...............................         [ 86%]
+src\hooks\tests\test_reinject_resume.py ..                               [ 87%]
+src\hooks\tests\test_round3.py ..........                                [ 87%]
+src\hooks\tests\test_scoped_temp.py ..........                           [ 88%]
+src\hooks\tests\test_session_verdict.py ................................ [ 90%]
+.............................................                            [ 94%]
+src\hooks\tests\test_stop_gates.py ...............................       [ 96%]
+src\hooks\tests\test_tdd_gate.py ......................................  [ 99%]
+src\hooks\tests\test_unpinned_fixes.py ..........                        [100%]
+
+====================== 1356 passed in 682.00s (0:11:21) =======================
+exit=0

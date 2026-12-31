@@ -5,8 +5,12 @@ Usage (wired in an agent's JSON `hooks` as a command string, no bash involved). 
 descriptor carries the string `kiro_command(<event>)` builds; `<KIRO_LAUNCHER>` stands for the one-line program of
 `KIRO_LAUNCHER`, which runs `.kiro/hooks-bin/kiro_hooks.py` under the current directory and exits 0 without it:
     "agentSpawn": [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" agentSpawn" } ]
-    "preToolUse": [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" preToolUse", "matcher": "execute_bash" } ]
+    "preToolUse": [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" preToolUse", "matcher": "execute_bash" },
+                    { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" preToolUse", "matcher": "fs_write" } ]
     "stop":       [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" stop" } ]
+Every descriptor carries the `fs_write` entry, beside the `execute_bash` entry where it has one, so a call of the
+write tool (`fs_write`, which the descriptors' `tools` lists also name `write`) reaches the gates whose `TOOLS` name
+it, the `framework-paths` gate among them, as a shell call reaches the shell gates.
 The descriptors name the shared interpreter, `python`, so the host must resolve `python`: Kiro has no per-host layer
 for an agent's hooks, so on a host where only `python3` resolves no gate would start. `prompts/setup-kiro.txt` checks
 the host with `hooks.py interpreter` on macOS and Linux before it installs the descriptors.

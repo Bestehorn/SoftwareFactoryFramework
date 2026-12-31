@@ -1,0 +1,62 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests test/test_run_identity_parked.py
+suite_semaphore: all 2 slot(s) busy (slot 0: run_tests --no-cov test/ci/test_coach_seed_docs.py test/ci/test_deployed_harness_doc.py test/ci/test_doc_analysis_surfaces.py test/ci/test_doc_ci_artifacts_surfaces.py test/ci/test_doc_dev_deploy_surfaces.py test/ci/test_doc_engine_pools.py test/ci/test_doc_game_search_ui_surfaces.py test/ci/test_doc_games_api_web_app_surfaces.py test/ci/test_doc_local_mode_retired.py test/ci/test_doc_mobile_client_surfaces.py test/ci/test_doc_openings_postings_surfaces.py test/ci/test_doc_pattern_search_surfaces.py test/ci/test_doc_position_metrics_surfaces.py test/ci/test_doc_token_handler_surfaces.py test/ci/test_doc_trainer_data_portability.py test/ci/test_node_floor_pins.py test/ci/test_reason_code_docs.py test/ci/test_tracked_account_map.py test/cdk/api/test_problem_responses.py test/ci/test_api_contract_rules.py test/ci/test_symbol_citations.py test/ci/test_line_citations.py pid 27396 since 2026-12-30T18:20:51Z; slot 1: npm run typecheck pid 19328 since 2026-12-30T18:07:52Z); waiting for one [run_tests src/hooks/tests test/test_run_identity_parked.py]
+suite_semaphore: all 2 slot(s) busy (slot 0: run_tests --no-cov test/ci/test_coach_seed_docs.py test/ci/test_deployed_harness_doc.py test/ci/test_doc_analysis_surfaces.py test/ci/test_doc_ci_artifacts_surfaces.py test/ci/test_doc_dev_deploy_surfaces.py test/ci/test_doc_engine_pools.py test/ci/test_doc_game_search_ui_surfaces.py test/ci/test_doc_games_api_web_app_surfaces.py test/ci/test_doc_local_mode_retired.py test/ci/test_doc_mobile_client_surfaces.py test/ci/test_doc_openings_postings_surfaces.py test/ci/test_doc_pattern_search_surfaces.py test/ci/test_doc_position_metrics_surfaces.py test/ci/test_doc_token_handler_surfaces.py test/ci/test_doc_trainer_data_portability.py test/ci/test_node_floor_pins.py test/ci/test_reason_code_docs.py test/ci/test_tracked_account_map.py test/cdk/api/test_problem_responses.py test/ci/test_api_contract_rules.py test/ci/test_symbol_citations.py test/ci/test_line_citations.py pid 27396 since 2026-12-30T18:20:51Z; slot 1: npm run typecheck pid 19328 since 2026-12-30T18:07:52Z); waiting for one [run_tests src/hooks/tests test/test_run_identity_parked.py]
+suite_semaphore: all 2 slot(s) busy (slot 0: run_tests --no-cov test/ci/test_coach_seed_docs.py test/ci/test_deployed_harness_doc.py test/ci/test_doc_analysis_surfaces.py test/ci/test_doc_ci_artifacts_surfaces.py test/ci/test_doc_dev_deploy_surfaces.py test/ci/test_doc_engine_pools.py test/ci/test_doc_game_search_ui_surfaces.py test/ci/test_doc_games_api_web_app_surfaces.py test/ci/test_doc_local_mode_retired.py test/ci/test_doc_mobile_client_surfaces.py test/ci/test_doc_openings_postings_surfaces.py test/ci/test_doc_pattern_search_surfaces.py test/ci/test_doc_position_metrics_surfaces.py test/ci/test_doc_token_handler_surfaces.py test/ci/test_doc_trainer_data_portability.py test/ci/test_node_floor_pins.py test/ci/test_reason_code_docs.py test/ci/test_tracked_account_map.py test/cdk/api/test_problem_responses.py test/ci/test_api_contract_rules.py test/ci/test_symbol_citations.py test/ci/test_line_citations.py pid 27396 since 2026-12-30T18:20:51Z; slot 1: npm run typecheck pid 19328 since 2026-12-30T18:07:52Z); waiting for one [run_tests src/hooks/tests test/test_run_identity_parked.py]
+suite_semaphore: all 2 slot(s) busy (slot 0: run_tests --no-cov test/ci/test_coach_seed_docs.py test/ci/test_deployed_harness_doc.py test/ci/test_doc_analysis_surfaces.py test/ci/test_doc_ci_artifacts_surfaces.py test/ci/test_doc_dev_deploy_surfaces.py test/ci/test_doc_engine_pools.py test/ci/test_doc_game_search_ui_surfaces.py test/ci/test_doc_games_api_web_app_surfaces.py test/ci/test_doc_local_mode_retired.py test/ci/test_doc_mobile_client_surfaces.py test/ci/test_doc_openings_postings_surfaces.py test/ci/test_doc_pattern_search_surfaces.py test/ci/test_doc_position_metrics_surfaces.py test/ci/test_doc_token_handler_surfaces.py test/ci/test_doc_trainer_data_portability.py test/ci/test_node_floor_pins.py test/ci/test_reason_code_docs.py test/ci/test_tracked_account_map.py test/cdk/api/test_problem_responses.py test/ci/test_api_contract_rules.py test/ci/test_symbol_citations.py test/ci/test_line_citations.py pid 27396 since 2026-12-30T18:20:51Z; slot 1: npm run typecheck pid 19328 since 2026-12-30T18:07:52Z); waiting for one [run_tests src/hooks/tests test/test_run_identity_parked.py]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1662 items
+
+src\hooks\tests\test_bypass_spellings.py ............................... [  1%]
+..................................                                       [  3%]
+src\hooks\tests\test_crlf_hygiene.py ..................                  [  4%]
+src\hooks\tests\test_delivery_gates.py ................................. [  6%]
+........................................................................ [ 11%]
+.....................                                                    [ 12%]
+src\hooks\tests\test_dispatcher.py ................................      [ 14%]
+src\hooks\tests\test_framework_follow.py ............................... [ 16%]
+........................................................................ [ 20%]
+.......                                                                  [ 21%]
+src\hooks\tests\test_framework_follow_e2e.py .....                       [ 21%]
+src\hooks\tests\test_framework_root.py ................................. [ 23%]
+...........                                                              [ 24%]
+src\hooks\tests\test_framework_update_line.py .......................... [ 25%]
+............                                                             [ 26%]
+src\hooks\tests\test_gate_filing.py .................................... [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+...............................                                          [ 39%]
+src\hooks\tests\test_gate_no_env_vars.py ............................... [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+....................................                                     [ 64%]
+src\hooks\tests\test_gate_overblock.py ................................. [ 66%]
+....                                                                     [ 66%]
+src\hooks\tests\test_hook_interpreter.py ......                          [ 67%]
+src\hooks\tests\test_hook_state_lib.py ................................. [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 77%]
+..........................................................               [ 81%]
+src\hooks\tests\test_no_idle_wait.py ................                    [ 82%]
+src\hooks\tests\test_no_sleep.py ....................................... [ 84%]
+..                                                                       [ 84%]
+src\hooks\tests\test_red_for_right_reason.py ........................    [ 86%]
+src\hooks\tests\test_reinject.py ..................................      [ 88%]
+src\hooks\tests\test_reinject_resume.py ..                               [ 88%]
+src\hooks\tests\test_round3.py ...........                               [ 89%]
+src\hooks\tests\test_scoped_temp.py ..........                           [ 89%]
+src\hooks\tests\test_session_verdict.py ................................ [ 91%]
+.............................................                            [ 94%]
+src\hooks\tests\test_stop_gates.py ...............................       [ 96%]
+src\hooks\tests\test_tdd_gate.py ......................................  [ 98%]
+src\hooks\tests\test_unpinned_fixes.py ..........                        [ 99%]
+test\test_run_identity_parked.py ..............                          [100%]
+
+====================== 1662 passed in 590.83s (0:09:50) =======================
+exit=0

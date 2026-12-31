@@ -1,0 +1,519 @@
+# tasks: 2.1, 2.2, 2.3
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_issue.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 472 items
+
+src\payload\test\test_framework_installer_lock.py ....FFFFF              [  1%]
+src\payload\test\test_framework_update_check.py ........................ [  6%]
+........................................................................ [ 22%]
+........................................................................ [ 37%]
+..............................................FFFFFFFFFFFFFFFFFFFFFFFFFF [ 52%]
+FFFF                                                                     [ 53%]
+src\payload\test\test_framework_update_issue.py ............FFFF........ [ 58%]
+.F...................................................................... [ 73%]
+........................................................................ [ 89%]
+...................................................                      [100%]
+
+================================== FAILURES ===================================
+________ test_render_lock_writes_holds_sorted_once_and_only_when_held _________
+src\payload\test\test_framework_installer_lock.py:741: in test_render_lock_writes_holds_sorted_once_and_only_when_held
+    lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_FIELD_HELD_RELEASES))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no FIELD_HELD_RELEASES (design § Components)
+______________ test_render_lock_refuses_a_hold_the_check_refuses ______________
+src\payload\test\test_framework_installer_lock.py:780: in test_render_lock_refuses_a_hold_the_check_refuses
+    assert_lock_takes_holds(lock_module=lock_module)
+src\payload\test\test_framework_installer_lock.py:682: in assert_lock_takes_holds
+    assert LOCK_FIELD_HOLDS in names, f"Lock has no field {LOCK_FIELD_HOLDS} (#171 design D1); its fields are {names}"
+E   AssertionError: Lock has no field holds (#171 design D1); its fields are ['release_tag', 'groups', 'files', 'digests', 'left_to_merge']
+E   assert 'holds' in ['release_tag', 'groups', 'files', 'digests', 'left_to_merge']
+_____ test_read_lock_reads_holds_and_refuses_a_member_not_a_list_of_tags ______
+src\payload\test\test_framework_installer_lock.py:834: in test_read_lock_reads_holds_and_refuses_a_member_not_a_list_of_tags
+    assert_lock_takes_holds(lock_module=lock_module)
+src\payload\test\test_framework_installer_lock.py:682: in assert_lock_takes_holds
+    assert LOCK_FIELD_HOLDS in names, f"Lock has no field {LOCK_FIELD_HOLDS} (#171 design D1); its fields are {names}"
+E   AssertionError: Lock has no field holds (#171 design D1); its fields are ['release_tag', 'groups', 'files', 'digests', 'left_to_merge']
+E   assert 'holds' in ['release_tag', 'groups', 'files', 'digests', 'left_to_merge']
+_______________________________ test_held_after _______________________________
+src\payload\test\test_framework_installer_lock.py:861: in test_held_after
+    lock_module = installer.module(name=LOCK_MODULE, names=(NAME_HELD_AFTER,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:308: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:296: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no held_after (design § Components)
+_______________ test_lock_with_holds_keeps_format_and_checksums _______________
+src\payload\test\test_framework_installer_lock.py:884: in test_lock_with_holds_keeps_format_and_checksums
+    assert_lock_takes_holds(lock_module=lock_module)
+src\payload\test\test_framework_installer_lock.py:682: in assert_lock_takes_holds
+    assert LOCK_FIELD_HOLDS in names, f"Lock has no field {LOCK_FIELD_HOLDS} (#171 design D1); its fields are {names}"
+E   AssertionError: Lock has no field holds (#171 design D1); its fields are ['release_tag', 'groups', 'files', 'digests', 'left_to_merge']
+E   assert 'holds' in ['release_tag', 'groups', 'files', 'digests', 'left_to_merge']
+___ test_check_answers_held_from_the_working_tree_lock[available-throttled] ___
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_215 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_215' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+____ test_check_answers_held_from_the_working_tree_lock[available-listed] _____
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_216 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_216' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[available-with-no-installed-tag-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_217 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_217' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[available-with-no-installed-tag-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_218 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_218' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[held-cooldown-in-force-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_219 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_219' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[held-cooldown-in-force-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_220 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_220' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-skipped-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_221 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_221' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-skipped-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_222 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_222' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-hold-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_223 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_223' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-hold-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_224 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_224' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-waiting-for-approval-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_225 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_225' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-waiting-for-approval-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_226 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_226' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-in-progress-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_227 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_227' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[update-steps-in-progress-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_228 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_228' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[held-rolled-back-throttled] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_229 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_229' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_ test_check_answers_held_from_the_working_tree_lock[held-rolled-back-listed] _
+src\payload\test\test_framework_update_check.py:3070: in test_check_answers_held_from_the_working_tree_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_230 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_230' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+______________ test_listing_records_rolled_back[no-result-file] _______________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_231 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_231' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_____ test_listing_records_rolled_back[no-result-file-cooldown-in-force] ______
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_232 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_232' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+______ test_listing_records_rolled_back[no-result-file-no-installed-tag] ______
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_233 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_233' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+___ test_listing_records_rolled_back[update-steps-skipped-for-an-older-tag] ___
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_234 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_234' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_________________ test_listing_records_rolled_back[available] _________________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_235 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_235' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+______ test_listing_records_rolled_back[available-with-no-installed-tag] ______
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_236 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_236' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+__________ test_listing_records_rolled_back[held-cooldown-in-force] ___________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_237 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_237' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+___________ test_listing_records_rolled_back[update-steps-skipped] ____________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_238 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_238' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_____________ test_listing_records_rolled_back[update-steps-hold] _____________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_239 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_239' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_____ test_listing_records_rolled_back[update-steps-waiting-for-approval] _____
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_240 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_240' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_________ test_listing_records_rolled_back[update-steps-in-progress] __________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_241 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_241' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_____________ test_listing_records_rolled_back[held-rolled-back] ______________
+src\payload\test\test_framework_update_check.py:3109: in test_listing_records_rolled_back
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_242 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_242' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+_________________ test_hold_read_starts_no_process[throttled] _________________
+src\payload\test\test_framework_update_check.py:3137: in test_hold_read_starts_no_process
+    check = load_check(names=(NAME_RUN_CHECK, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_243 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_243' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+__________________ test_hold_read_starts_no_process[listed] ___________________
+src\payload\test\test_framework_update_check.py:3137: in test_hold_read_starts_no_process
+    check = load_check(names=(NAME_RUN_CHECK, NAME_WORKING_TREE_HOLDS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:744: in load_check
+    require(module=module, names=names)
+src\payload\test\test_framework_update_check.py:734: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_check_under_test_244 defines no working_tree_holds (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_244' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>, 'working_tree_holds')
+___ test_file_records_rolled_back_for_trunk_hold[trunk-lock-holds-the-tag] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2140: in test_file_records_rolled_back_for_trunk_hold
+    require_rolled_back(script=script)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2108: in require_rolled_back
+    require(module=script, names=(NAME_REASON_ROLLED_BACK, NAME_TRUNK_HOLDS))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:1242: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_12 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_12' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_issue.py'>, 'REASON_ROLLED_BACK')
+_ test_file_records_rolled_back_for_trunk_hold[trunk-lock-without-held-releases] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2140: in test_file_records_rolled_back_for_trunk_hold
+    require_rolled_back(script=script)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2108: in require_rolled_back
+    require(module=script, names=(NAME_REASON_ROLLED_BACK, NAME_TRUNK_HOLDS))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:1242: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_13 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_13' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_issue.py'>, 'REASON_ROLLED_BACK')
+_ test_file_records_rolled_back_for_trunk_hold[trunk-lock-holds-an-older-tag-only] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2140: in test_file_records_rolled_back_for_trunk_hold
+    require_rolled_back(script=script)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2108: in require_rolled_back
+    require(module=script, names=(NAME_REASON_ROLLED_BACK, NAME_TRUNK_HOLDS))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:1242: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_14 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_14' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_issue.py'>, 'REASON_ROLLED_BACK')
+_ test_file_records_rolled_back_for_trunk_hold[working-tree-lock-holds-the-tag-trunk-lock-not] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2140: in test_file_records_rolled_back_for_trunk_hold
+    require_rolled_back(script=script)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:2108: in require_rolled_back
+    require(module=script, names=(NAME_REASON_ROLLED_BACK, NAME_TRUNK_HOLDS))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py:1242: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_15 defines no REASON_ROLLED_BACK (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_15' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_issue.py'>, 'REASON_ROLLED_BACK')
+_______________ test_reconcile_keeps_lowest_and_closes_only_own _______________
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 2373, in test_reconcile_keeps_lowest_and_closes_only_own
+  |     the_reconcile_property()
+  |     ~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 2351, in the_reconcile_property
+  |     @hypothesis.given(concurrent=concurrent_creates())
+  |                ^^^
+  | hypothesis.errors.FlakyFailure: Hypothesis the_reconcile_property(concurrent=Concurrent(own=4, numbers=frozenset({4}))) produces unreliable results: Failed on the first call but did not on a subsequent one (1 sub-exception)
+  | Failing test case: the_reconcile_property(
+  |     concurrent=Concurrent(own=4, numbers=frozenset({4})),
+  | )
+  | Failed to reproduce exception. Expected: 
+  | Traceback (most recent call last):
+  |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 2360, in the_reconcile_property
+  |     assert_outcome(outcome=outcome, code=EXIT_DONE, line=in_progress_line(tag=TARGET_TAG, number=lowest, how=how))
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 1727, in assert_outcome
+  |     assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+  | AssertionError: exit 1, expected 0: ERROR    framework_update_issue:framework_update_issue.py:2319 git fetch of the release notes from update.source_url did not finish within 60 seconds
+  |   
+  | assert 1 == 0
+  |  +  where 1 = Outcome(code=1, out='', err='ERROR    framework_update_issue:framework_update_issue.py:2319 git fetch of the release notes from update.source_url did not finish within 60 seconds\n').code
+  | 
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 2351, in the_reconcile_property
+    |     @hypothesis.given(concurrent=concurrent_creates())
+    |                ^^^^^^^^^^^^^
+    |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Lib\site-packages\hypothesis\core.py", line 1028, in test
+    |     return self.test(*args, **kwargs)
+    |            ~~~~~~~~~^^^^^^^^^^^^^^^^^
+    |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 2360, in the_reconcile_property
+    |     assert_outcome(outcome=outcome, code=EXIT_DONE, line=in_progress_line(tag=TARGET_TAG, number=lowest, how=how))
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\test\test_framework_update_issue.py", line 1727, in assert_outcome
+    |     assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+    | AssertionError: exit 1, expected 0: ERROR    framework_update_issue:framework_update_issue.py:2319 git fetch of the release notes from update.source_url did not finish within 60 seconds
+    |   
+    | assert 1 == 0
+    |  +  where 1 = Outcome(code=1, out='', err='ERROR    framework_update_issue:framework_update_issue.py:2319 git fetch of the release notes from update.source_url did not finish within 60 seconds\n').code
+    +------------------------------------
+------------------------------ Captured log call ------------------------------
+ERROR    framework_update_issue:framework_update_issue.py:2319 git fetch of the release notes from update.source_url did not finish within 60 seconds
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_render_lock_writes_holds_sorted_once_and_only_when_held
+FAILED src/payload/test/test_framework_installer_lock.py::test_render_lock_refuses_a_hold_the_check_refuses
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_reads_holds_and_refuses_a_member_not_a_list_of_tags
+FAILED src/payload/test/test_framework_installer_lock.py::test_held_after - A...
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_with_holds_keeps_format_and_checksums
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[available-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[available-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[available-with-no-installed-tag-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[available-with-no-installed-tag-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[held-cooldown-in-force-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[held-cooldown-in-force-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-skipped-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-skipped-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-hold-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-hold-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-waiting-for-approval-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-waiting-for-approval-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-in-progress-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[update-steps-in-progress-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[held-rolled-back-throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_check_answers_held_from_the_working_tree_lock[held-rolled-back-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[no-result-file]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[no-result-file-cooldown-in-force]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[no-result-file-no-installed-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[update-steps-skipped-for-an-older-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[available]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[available-with-no-installed-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[held-cooldown-in-force]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[update-steps-skipped]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[update-steps-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[update-steps-waiting-for-approval]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[update-steps-in-progress]
+FAILED src/payload/test/test_framework_update_check.py::test_listing_records_rolled_back[held-rolled-back]
+FAILED src/payload/test/test_framework_update_check.py::test_hold_read_starts_no_process[throttled]
+FAILED src/payload/test/test_framework_update_check.py::test_hold_read_starts_no_process[listed]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_rolled_back_for_trunk_hold[trunk-lock-holds-the-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_rolled_back_for_trunk_hold[trunk-lock-without-held-releases]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_rolled_back_for_trunk_hold[trunk-lock-holds-an-older-tag-only]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_rolled_back_for_trunk_hold[working-tree-lock-holds-the-tag-trunk-lock-not]
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_keeps_lowest_and_closes_only_own
+================= 40 failed, 432 passed in 2297.01s (0:38:17) =================
+exit=1

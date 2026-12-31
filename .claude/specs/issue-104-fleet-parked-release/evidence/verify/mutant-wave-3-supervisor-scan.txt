@@ -1,0 +1,28 @@
+MUTANT M3SCAN (wave 3, task 3.10, supervisor.scan): src/hooks/supervisor.py scan 'judge(request=request, now=now, project_dir=project, host_root=host_root)' -> 'judge(request=request, now=now)' (the production caller of judge passes no fleet arguments, so an owned parked leg is never 'finished' in a real scan). Expected if the change's scan lines are tested: red.
+diff --git a/src/hooks/supervisor.py b/src/hooks/supervisor.py
+index 3a0b037..34c5135 100644
+--- a/src/hooks/supervisor.py
++++ b/src/hooks/supervisor.py
+@@ -160,7 +160,7 @@ def scan(project: Path, as_json: bool) -> int:
+     host_root = lib.host_root_or_none()
+     rows = []
+     for request in load_requests(project):
+-        row = judge(request=request, now=now, project_dir=project, host_root=host_root)
++        row = judge(request=request, now=now)
+         if row["verdict"] in ("finished", "recovered"):
+             _archive(Path(request["_path"]), row["verdict"])
+         rows.append(row)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_delivery_gates.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 132 items
+
+src\hooks\tests\test_delivery_gates.py ................................. [ 25%]
+........................................................................ [ 79%]
+...........................                                              [100%]
+
+============================ 132 passed in 42.57s =============================
+exit=0

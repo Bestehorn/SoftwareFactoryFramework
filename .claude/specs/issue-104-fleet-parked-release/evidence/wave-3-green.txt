@@ -1,0 +1,61 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests test/test_run_identity_parked.py
+suite_semaphore: all 2 slot(s) busy (slot 0: npm run typecheck pid 9836 since 2026-12-30T18:47:25Z; slot 1: npx vitest run --config vitest.config.ts test/state/structured-review-logic.test.ts test/analysis/review/structured-review-view.test.ts test/state/advisor-pass-logic.test.ts test/analysis/review/structured-review-steps.property.test.ts test/routes/analysis-view-coach.test.ts test/routes/analysis-view-structured-review.test.ts test/games/source-detectors.test.ts test/analysis/review/reveal-judgement.test.ts test/analysis/review/reveal-judgement.property.test.ts test/api/api-types.test.ts pid 16236 since 2026-12-30T18:43:21Z); waiting for one [run_tests src/hooks/tests test/test_run_identity_parked.py]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-104
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1779 items
+
+src\hooks\tests\test_bypass_spellings.py ............................... [  1%]
+..................................                                       [  3%]
+src\hooks\tests\test_crlf_hygiene.py ..................                  [  4%]
+src\hooks\tests\test_delivery_gates.py ................................. [  6%]
+........................................................................ [ 10%]
+...........................                                              [ 12%]
+src\hooks\tests\test_dispatcher.py ................................      [ 13%]
+src\hooks\tests\test_framework_follow.py ............................... [ 15%]
+........................................................................ [ 19%]
+.......                                                                  [ 20%]
+src\hooks\tests\test_framework_follow_e2e.py .....                       [ 20%]
+src\hooks\tests\test_framework_root.py ................................. [ 22%]
+...........                                                              [ 22%]
+src\hooks\tests\test_framework_update_line.py .......................... [ 24%]
+............                                                             [ 24%]
+src\hooks\tests\test_gate_filing.py .................................... [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+...............................                                          [ 36%]
+src\hooks\tests\test_gate_no_env_vars.py ............................... [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+....................................                                     [ 60%]
+src\hooks\tests\test_gate_overblock.py ................................. [ 62%]
+....                                                                     [ 62%]
+src\hooks\tests\test_hook_interpreter.py ......                          [ 63%]
+src\hooks\tests\test_hook_state_lib.py ................................. [ 65%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+..........................................................               [ 76%]
+src\hooks\tests\test_no_idle_wait.py .........................           [ 77%]
+src\hooks\tests\test_no_sleep.py ....................................... [ 80%]
+..                                                                       [ 80%]
+src\hooks\tests\test_red_for_right_reason.py ........................    [ 81%]
+src\hooks\tests\test_reinject.py ..................................      [ 83%]
+src\hooks\tests\test_reinject_resume.py ..                               [ 83%]
+src\hooks\tests\test_round3.py ...........                               [ 84%]
+src\hooks\tests\test_scoped_temp.py ..........                           [ 84%]
+src\hooks\tests\test_session_verdict.py ................................ [ 86%]
+........................................................................ [ 90%]
+............................................                             [ 93%]
+src\hooks\tests\test_stop_gates.py ..................................... [ 95%]
+.........................                                                [ 96%]
+src\hooks\tests\test_tdd_gate.py ......................................  [ 98%]
+src\hooks\tests\test_unpinned_fixes.py ..........                        [ 99%]
+test\test_run_identity_parked.py ..............                          [100%]
+
+====================== 1779 passed in 651.35s (0:10:51) =======================
+exit=0

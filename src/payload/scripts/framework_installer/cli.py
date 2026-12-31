@@ -7,8 +7,14 @@ by one line per path it names (AC-5.5). The entry script ``framework_install.py`
 ``__main__`` block of ``framework_update_check.py`` does and exits with ``main``'s status.
 
 The exit statuses (D10): ``EXIT_SUCCESS`` 0, ``EXIT_ERROR`` 1, ``EXIT_USAGE`` 2 (argparse's own exit), ``EXIT_DRIFT``
-20, ``EXIT_NO_LOCK`` 21 (``verify``, ``status``) and ``EXIT_REFUSED`` 22 (``install``, ``plan``, ``apply``), each the
-status of one ``commands.Outcome``.
+20, ``EXIT_NO_LOCK`` 21 (``verify``, ``status``) and ``EXIT_REFUSED`` 22 (``install``, ``plan``, ``apply``,
+``rollback``, and ``own``, issue #170 D9; for ``rollback`` and ``own`` a project without a lock is refused too), each
+the status of one ``commands.Outcome``.
+
+``plan`` and ``apply`` take ``--rollback`` (``OPTION_ROLLBACK``, a flag; issue #171, design D5): ``--release`` then
+names a release before the lock's, and the lock's release tag is held, named by ``plan`` and written by ``apply``.
+``rollback --merge COMMIT`` (``OPTION_MERGE``, required; #171 D4) is ``commands.RollbackCommand``: it reverts the
+update merge ``COMMIT`` and holds its release in the lock, in one commit; its statuses are 0, 1, 2 and 22.
 
 Importing this module imports every engine module (``ENGINE_MODULES``), so ``main`` holds them all before a verb's
 first write and ``apply`` can replace the engine's own files (D4). The pattern is ``framework_settings.py``'s
@@ -31,10 +37,13 @@ from framework_installer import (
     git,
     layout,
     lock,
+    overlays,
+    ownership,
     paths,
     planning,
     project,
     release,
+    structured,
     verifying,
 )
 from framework_installer.commands import (
@@ -42,7 +51,9 @@ from framework_installer.commands import (
     Command,
     InstallCommand,
     Outcome,
+    OwnCommand,
     PlanCommand,
+    RollbackCommand,
     StatusCommand,
     VerifyCommand,
 )
@@ -60,10 +71,13 @@ ENGINE_MODULES: Tuple[ModuleType, ...] = (
     git,
     layout,
     lock,
+    overlays,
+    ownership,
     paths,
     planning,
     project,
     release,
+    structured,
     verifying,
 )
 
@@ -93,15 +107,32 @@ OPTION_SOURCE = "--source"
 OPTION_GROUP = "--group"
 OPTION_PLAN_ONLY = "--plan-only"
 OPTION_OFFLINE = "--offline"
+OPTION_REASON = "--reason"
+#: `own`'s positional, read by `commands.OwnCommand` as `arguments.path`; its `--reason` as `arguments.reason`.
+ARGUMENT_PATH = "path"
+ARGUMENT_REASON = "reason"
+OPTION_ROLLBACK = "--rollback"
+OPTION_MERGE = "--merge"
+ARGUMENT_MERGE = "merge"
+MERGE_METAVAR = "COMMIT"
 TAG_METAVAR = "TAG"
 SOURCE_METAVAR = "SOURCE"
 GROUP_METAVAR = "NAME"
+PATH_METAVAR = "PATH"
+REASON_METAVAR = "TEXT"
 DESCRIPTION = "Install a framework release into this project, record it in a lock, and check the project against it."
 HELP_RELEASE = "the release tag, vYYYY.MM.DD or vYYYY.MM.DD.N"
 HELP_SOURCE = "the framework repository, a URL or a directory; update.source_url when not given"
 HELP_GROUP = "a group of project-dependent shared files to install (repeatable), such as github"
 HELP_PLAN_ONLY = "print each path install would write, write or overwrite, and write nothing"
 HELP_OFFLINE = "check the files against the lock only: no git process, no network"
+HELP_PATH = "the install path, below the project root and /-separated, of a framework file the lock records"
+HELP_REASON = "why the project keeps the file as its own; the lock records it, and it may not be blank"
+HELP_ROLLBACK = (
+    "roll back: --release names a release before the lock's, and the lock's release is held (plan names the hold, "
+    "apply writes it into the lock)"
+)
+HELP_MERGE = "the update merge to revert, its commit id in lower-case hexadecimal digits"
 WRITTEN_LINE = "written: {path}"
 
 
@@ -128,7 +159,9 @@ def _add_release(*, parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """The engine's parser: one subparser per verb, `install`, `plan`, `apply`, `verify` and `status`."""
+    """The engine's parser: one subparser per verb, `install`, `plan`, `apply`, `rollback`, `verify`, `status` and
+    `own`; `plan` and `apply` take `--rollback` (#171 D5), `rollback` takes `--merge COMMIT`, required (#171 D4), and
+    `own` is `own PATH --reason TEXT` (issue #170 D9)."""
     parser = argparse.ArgumentParser(prog=PROGRAM, description=DESCRIPTION)
     verbs = parser.add_subparsers(dest=ARGUMENT_VERB, required=True, metavar=VERB_METAVAR)
     install = _add_verb(verbs=verbs, command=InstallCommand)
@@ -138,11 +171,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     install.add_argument(OPTION_PLAN_ONLY, action="store_true", help=HELP_PLAN_ONLY)
     for command in (PlanCommand, ApplyCommand):
-        _add_release(parser=_add_verb(verbs=verbs, command=command))
+        update = _add_verb(verbs=verbs, command=command)
+        _add_release(parser=update)
+        update.add_argument(OPTION_ROLLBACK, action="store_true", help=HELP_ROLLBACK)
+    rollback = _add_verb(verbs=verbs, command=RollbackCommand)
+    rollback.add_argument(OPTION_MERGE, required=True, dest=ARGUMENT_MERGE, metavar=MERGE_METAVAR, help=HELP_MERGE)
     verify = _add_verb(verbs=verbs, command=VerifyCommand)
     verify.add_argument(OPTION_OFFLINE, action="store_true", help=HELP_OFFLINE)
     _add_source(parser=verify)
     _add_verb(verbs=verbs, command=StatusCommand)
+    own = _add_verb(verbs=verbs, command=OwnCommand)
+    own.add_argument(ARGUMENT_PATH, metavar=PATH_METAVAR, help=HELP_PATH)
+    own.add_argument(OPTION_REASON, required=True, dest=ARGUMENT_REASON, metavar=REASON_METAVAR, help=HELP_REASON)
     return parser
 
 

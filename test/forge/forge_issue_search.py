@@ -5,7 +5,9 @@ Everything goes through the product wrapper, which ``ephemeral_repository.wrappe
 fixture clone, so every record targets the clone's ``origin``, the run's ``sff-test-<run id>`` repository, and the
 verb's ``repo:`` qualifier confines every search to it. The one step that is not the wrapper is the branch push: git in
 the clone, through the support module's ``push_branch`` (``test/forge/ephemeral.py``), read from
-``sys.modules["forge_ephemeral"]`` inside the fixture's body (DL-005).
+``sys.modules["forge_ephemeral"]`` inside the fixture's body (DL-005). The support module's ``create_issue`` and
+``create_pull_request`` send every ``create-issue`` and ``create-pr`` of this module through the wrapper (issue #215
+AC-7).
 
 The module-scoped fixture ``search_backlog`` makes what the cases search, as ``forge_subcommands.py`` makes its round
 trips, and records what the cases know in advance:
@@ -156,11 +158,9 @@ SEARCH_DEADLINE_SECONDS = 600.0
 
 # The product wrapper's other subcommands and their options (src/payload/scripts/github_api/commands/).
 CMD_CALL = "call"
-CMD_CREATE_ISSUE = "create-issue"
 CMD_GET_ISSUE = "get-issue"
 CMD_COMMENT_ISSUE = "comment-issue"
 CMD_UPDATE_ISSUE = "update-issue"
-CMD_CREATE_PR = "create-pr"
 OPERATION_CREATE_LABEL = "issues/create-label"
 OPERATION_AUTHENTICATED_USER = "users/get-authenticated"
 OPERATION_GET_COMMIT = "repos/get-commit"
@@ -173,8 +173,6 @@ OPTION_TITLE_FILE = "--title-file"
 OPTION_BODY_FILE = "--body-file"
 OPTION_LABELS = "--labels"
 OPTION_STATE = "--state"
-OPTION_HEAD = "--head"
-OPTION_BASE = "--base"
 PARAMETER_REF = "ref"
 FIELD_ASSIGNMENT = "="
 #: ``--labels`` takes comma-separated label names (``github_api/commands/issues.py``).
@@ -330,12 +328,14 @@ def _hit(
 
 
 def _create_issue(*, repository: Any, title: str, body: str, labels: Sequence[str] = ()) -> Mapping[str, Any]:
-    """``create-issue --title <title> --body <body>``, with ``--labels`` when ``labels`` names any: the created issue,
-    asserted to hold ``title``, ``body``, the labels and an integer number."""
-    arguments = [CMD_CREATE_ISSUE, OPTION_TITLE, title, OPTION_BODY, body]
+    """``create-issue --title <title> --body <body>``, with ``--labels`` when ``labels`` names any, sent by the support
+    module's ``create_issue``: the created issue, asserted to hold ``title``, ``body``, the labels and an integer
+    number."""
+    arguments = [OPTION_TITLE, title, OPTION_BODY, body]
     if labels:
         arguments += [OPTION_LABELS, LABEL_SEPARATOR.join(labels)]
-    issue = _record(repository=repository, arguments=arguments)
+    issue = _support().create_issue(wrapper=repository.wrapper, arguments=arguments, title=title)
+    assert isinstance(issue, dict), f"the creation of the issue {title!r} answered no JSON object: {issue!r}"
     assert isinstance(issue[FIELD_NUMBER], int), f"the created issue has no number: {issue}"
     assert (issue[FIELD_TITLE], issue[FIELD_BODY]) == (title, body), f"the created issue is {issue}"
     names = [label[FIELD_NAME] for label in issue[FIELD_LABELS]]
@@ -391,27 +391,24 @@ def _closed_issue(*, repository: Any) -> Dict[str, Any]:
 
 def _pull_request(*, repository: Any) -> Dict[str, Any]:
     """The branch ``forge-search-pull-request`` pushed with the support module's ``push_branch``, the clone asserted
-    back on the seed, and the pull request from it, titled with the pull-request word and never merged: its item
-    hit."""
-    pushed = _support().push_branch(git=repository.git, default_branch=repository.default_branch, branch=BRANCH)
+    back on the seed, and the pull request from it, created by the support module's ``create_pull_request``, titled
+    with the pull-request word and never merged: its item hit."""
+    support = _support()
+    pushed = support.push_branch(git=repository.git, default_branch=repository.default_branch, branch=BRANCH)
     restored = _head(repository=repository)
     assert restored == repository.seed_sha, (
         f"the clone's {repository.default_branch} is at {restored} after the push, not at the seed "
         f"{repository.seed_sha}"
     )
-    pull = _record(
-        repository=repository,
-        arguments=[
-            CMD_CREATE_PR,
-            OPTION_HEAD,
-            BRANCH,
-            OPTION_BASE,
-            repository.default_branch,
-            OPTION_TITLE,
-            PULL_REQUEST_TITLE,
-            OPTION_BODY,
-            PULL_REQUEST_BODY,
-        ],
+    pull = support.create_pull_request(
+        wrapper=repository.wrapper,
+        head=BRANCH,
+        base=repository.default_branch,
+        title=PULL_REQUEST_TITLE,
+        body=PULL_REQUEST_BODY,
+    )
+    assert isinstance(pull, dict), (
+        f"the creation of the pull request {PULL_REQUEST_TITLE!r} answered no JSON object: {pull!r}"
     )
     number = pull[FIELD_NUMBER]
     assert isinstance(number, int), f"the created pull request has no number: {pull}"
@@ -627,16 +624,21 @@ def test_the_commit_kind_finds_the_seed_commit(ephemeral_repository: Any, search
 
 def _quote_bearing_issue(*, repository: Any, directory: Path) -> Dict[str, Any]:
     """Issue #187 steps 1 to 3: the title and body files written in ``directory`` with ``Path.write_bytes``, the issue
-    created from them with ``create-issue --title-file <title file> --body-file <body file>``, and its title and body
-    read back with ``get-issue <number>``, each asserted equal to ``QUOTED_TITLE`` and ``QUOTED_BODY`` character for
-    character (AC-2.1, AC-2.2): the new issue's item hit."""
+    created from them with ``create-issue --title-file <title file> --body-file <body file>``, sent by the support
+    module's ``create_issue`` with the title ``QUOTED_TITLE`` (issue #215 AC-7), and its title and body read back with
+    ``get-issue <number>``, each asserted equal to ``QUOTED_TITLE`` and ``QUOTED_BODY`` character for character
+    (AC-2.1, AC-2.2): the new issue's item hit."""
     title_file = directory / TITLE_FILE_NAME
     title_file.write_bytes(data=(BYTE_ORDER_MARK + QUOTED_TITLE + CR_LF).encode(encoding=TEXT_ENCODING))
     body_file = directory / BODY_FILE_NAME
     body_file.write_bytes(data=QUOTED_BODY.encode(encoding=TEXT_ENCODING))
-    created = _record(
-        repository=repository,
-        arguments=[CMD_CREATE_ISSUE, OPTION_TITLE_FILE, str(title_file), OPTION_BODY_FILE, str(body_file)],
+    created = _support().create_issue(
+        wrapper=repository.wrapper,
+        arguments=[OPTION_TITLE_FILE, str(title_file), OPTION_BODY_FILE, str(body_file)],
+        title=QUOTED_TITLE,
+    )
+    assert isinstance(created, dict), (
+        f"the creation of the issue from {TITLE_FILE_NAME} and {BODY_FILE_NAME} answered no JSON object: {created!r}"
     )
     number = created[FIELD_NUMBER]
     assert isinstance(number, int), (

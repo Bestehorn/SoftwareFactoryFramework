@@ -1,0 +1,15 @@
+# tasks: 4.1, 4.2, 4.3, 4.4 (the installer end-to-end suite, re-run)
+# why: the first run in wave-4.txt failed test_repositories_in_tmp_checkout_unchanged because the decision log was edited during it (DL-034 appended); nothing was edited during this run
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 8 items
+
+test\e2e_installer\e2e_installer.py ........                             [100%]
+
+======================== 8 passed in 105.17s (0:01:45) ========================
+exit=0
+done=1

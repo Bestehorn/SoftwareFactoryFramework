@@ -1,0 +1,89 @@
+# verify-02 S5: structured _target_document: an unparseable target source reads as an empty document (DL-029)
+# applied ALONE to src/payload/scripts/framework_installer/structured.py; test run: run_tests.py --workers 1 src/payload/test/test_framework_installer_structured.py
+# VERDICT: KILLED (8 failed, 32 passed in 6.00s)
+# failing tests: 8
+--- mutation (git diff of the production file)
+diff --git a/src/payload/scripts/framework_installer/structured.py b/src/payload/scripts/framework_installer/structured.py
+index 4a9ca9c..6a1aff4 100644
+--- a/src/payload/scripts/framework_installer/structured.py
++++ b/src/payload/scripts/framework_installer/structured.py
+@@ -477,8 +477,8 @@ def _target_document(*, form: EntryFormat[Any], data: Optional[bytes]) -> Any:
+     a release the engine refuses to read."""
+     try:
+         return form.read(data=data)
+-    except EntriesError as error:
+-        raise ReleaseError(message=f"the target release's entries of {form.path}: {error.message}") from error
++    except EntriesError:
++        return form.empty()  # mutant S5
+ 
+ 
+ def union(*, path: str, copy: Optional[bytes], own: Iterable[Sequence[str]], target: Optional[bytes]) -> bytes:
+--- test run on the mutated tree (complete output)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_structured.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 40 items
+
+src\payload\test\test_framework_installer_structured.py ................ [ 40%]
+............FFFFFFFF....                                                 [100%]
+
+================================== FAILURES ===================================
+___ test_unparsable_target_source_is_a_release_error[.gitignore not UTF-8] ____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+____ test_unparsable_target_source_is_a_release_error[CLAUDE.md not UTF-8] ____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_ test_unparsable_target_source_is_a_release_error[an event's groups not a list] _
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+__ test_unparsable_target_source_is_a_release_error[hooks not a JSON object] __
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_________ test_unparsable_target_source_is_a_release_error[not JSON] __________
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_____ test_unparsable_target_source_is_a_release_error[not a JSON object] _____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+_ test_unparsable_target_source_is_a_release_error[permissions not a JSON object] _
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+____ test_unparsable_target_source_is_a_release_error[settings not UTF-8] _____
+src\payload\test\test_framework_installer_structured.py:1547: in test_unparsable_target_source_is_a_release_error
+    with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ReleaseError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[.gitignore not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[CLAUDE.md not UTF-8]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[an event's groups not a list]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[hooks not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[not JSON]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[permissions not a JSON object]
+FAILED src/payload/test/test_framework_installer_structured.py::test_unparsable_target_source_is_a_release_error[settings not UTF-8]
+======================== 8 failed, 32 passed in 6.00s =========================
+run-exit=1
+--- restore: git checkout -- src/payload/scripts/framework_installer/structured.py (exit 0) 
+--- git status --porcelain -- src after restore (empty = restored):
+
+--- end of restore check
+VERDICT: KILLED (8 failed, 32 passed in 6.00s)
