@@ -1,0 +1,45 @@
+MUTANT S3-M2: commands.py OwnCommand.run writes through write_all again, which runs the setup step
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index 86366f3..92f665f 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -1460,7 +1460,7 @@ class OwnCommand(Command):
+         data = render_lock(lock=owned)[LOCK_PATH]
+         # One write and no setup step, so not `write_all`: `own` starts no process (D9 `own`), and issue #209 design C3
+         # runs the setup step after `install` and `apply` alone.
+-        FileWriter(root=self.root).write(path=LOCK_PATH, data=data, executable=False)
++        write_all(root=self.root, writes=[PendingWrite(path=LOCK_PATH, data=data, executable=False)])
+         return Outcome.SUCCESS
+ 
+     def recorded_path(self, *, lock: Lock) -> str:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_own_records_project_and_reason src/payload/test/test_framework_installer_commands.py::test_own_refusals src/payload/test/test_framework_installer_adoption.py::test_own_drops_the_base
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 3 items
+
+src\payload\test\test_framework_installer_commands.py F.                 [ 66%]
+src\payload\test\test_framework_installer_adoption.py .                  [100%]
+
+================================== FAILURES ===================================
+_____________________ test_own_records_project_and_reason _____________________
+src\payload\test\test_framework_installer_commands.py:3087: in test_own_records_project_and_reason
+    assert failures == {path: [] for path, _ in OWNED}, f"own (AC-5.3): {failures}"
+E   AssertionError: own (AC-5.3): {'.claude/rules/house rules.md': ["own started the processes [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--git-common-dir'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--local', 'core.hooksPath', '.githooks'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--git-common-dir'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--local', 'core.hooksPath', '.githooks'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath']]", 'exit 0\n--- stdout\n\n--- reasons\n'], '.gitignore': ["own started the processes [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--git-common-dir'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--local', 'core.hooksPath', '.githooks'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'rev-parse', '--git-common-dir'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--local', 'core.hooksPath', '.githooks'], ['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath']]", 'exit 0\n--- stdout\n\n--- reasons\n']}
+E   assert {'.claude/rul...- reasons\n']} == {'.claude/rul...itignore': []}
+E     
+E     Differing items:
+E     {'.gitignore': ["own started the processes [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', ...config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath']]", 'exit 0\n--- stdout\n\n--- reasons\n']} != {'.gitignore': []}
+E     {'.claude/rules/house rules.md': ["own started the processes [['git', '-c', 'credential.helper=', '-c', 'credential.in...config', '--type=path', '-z', '--show-scope', '--get-all', 'core.hooksPath']]", 'exit 0\n--- stdout\n\n--- reasons\n']} != {'.claude/rules/house rules.md': []}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_own_records_project_and_reason
+======================== 1 failed, 2 passed in 38.35s =========================
+exit=1
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/commands.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+restore-clean=True

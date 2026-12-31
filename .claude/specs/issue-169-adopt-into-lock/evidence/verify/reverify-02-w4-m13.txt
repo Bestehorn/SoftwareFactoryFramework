@@ -1,0 +1,44 @@
+MUTANT W4-M13: adoption.py held_pairs: the target's content alone as reference
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..b77dbee 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -483,7 +483,7 @@ def held_pairs(
+         lines = text_lines(content=content)
+         if lines is None:
+             continue
+-        reference = reference_lines(lines=lines, versions=(targets[path], *candidates[path]))
++        reference = reference_lines(lines=lines, versions=(targets[path],))
+         if reference is not None:
+             held[path] = line_pairs(reference=reference, lines=lines)
+     return held
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 21 items
+
+src\payload\test\test_framework_installer_adoption.py ...............F.. [ 85%]
+...                                                                      [100%]
+
+================================== FAILURES ===================================
+_________ test_proposed_overlays_by_example[a-candidate-as-reference] _________
+src\payload\test\test_framework_installer_adoption.py:2462: in test_proposed_overlays_by_example
+    assert given == expected, f"proposed_overlays of the {example.name} example (D10): {given}, not {expected}"
+E   AssertionError: proposed_overlays of the a-candidate-as-reference example (D10): [], not [('.githooks/project-0', 'replace', 'value-00', 'value-a'), ('.githooks/project-1', 'replace', 'value-00', 'value-a')]
+E   assert [] == [('.githooks/...', 'value-a')]
+E     
+E     Right contains 2 more items, first extra item: ('.githooks/project-0', 'replace', 'value-00', 'value-a')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_proposed_overlays_by_example[a-candidate-as-reference]
+================== 1 failed, 20 passed in 438.32s (0:07:18) ===================
+exit=1
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+restore-clean=True
