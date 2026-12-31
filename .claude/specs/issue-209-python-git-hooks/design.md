@@ -435,7 +435,8 @@ Every entry is an example test unless it says otherwise. "Listing" is
   unchanged, the gate's output is empty, and the Rule 8 Part 2.3 row is still present.
 - **UB-11:** In a directory that is not the top level of a work tree, including one outside git, with `which` giving
   None, the gate's output is empty. In the subdirectory row, the enclosing work tree's value is unset, and its
-  `<common>/config` bytes are unchanged. `hooks.py selftest` passes with the gate installed.
+  `<common>/config` bytes are unchanged; `session_start(cwd=<that subdirectory>)` also returns 3 with those bytes
+  unchanged. `hooks.py selftest` passes with the gate installed.
 - **UB-12:** After `plan` and `install --plan-only`, the bytes of `<common>/config` are unchanged, and no recorded git
   call is a `config` write.
 
