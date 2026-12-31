@@ -98,3 +98,30 @@
 **Evidence:** author's report on design.md; `prompts/setup-claude.txt` Part 12.1 `gate_git_hooks.py` bullet.
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-012 — 2026-12-31T16:10:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The framework hook directory holds, besides `pre-commit` and `pre-push`, a copy of the program under each githooks name the chained directory holds as a file; under such a name the no-commit program only chains. The setup step and the session-start repair (from the framework's own `pre-commit` copy) add the missing copies.
+**Driver:** security B2 of iteration 01 (a target's `commit-msg` stops running); the issue's Ask "They call the target's own hooks". This meets the ask rather than widening it: with only two names the design dropped the target's other hooks.
+**Alternatives considered:** state the loss in Rule 8 and the Residuals (refused: commitlint on husky's `commit-msg` would stop silently); copy under every githooks name (refused: a Python start on every ref update and index write).
+**Evidence:** `review/security/iteration-01.md` B2; husky `index.js` (14 hook stubs in `.husky/_`), research burst answer 5.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
+
+## DL-013 — 2026-12-31T16:10:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The full checks of the no-commit pre-push are `run_checks.py --group lint --group types --group security`, then `run_tests.py` with no argument; `run_checks.py` is not changed.
+**Driver:** devops B1 of iteration 01: the `tests` group runs `run_tests.py --workers auto` and an unslotted hook suite on a developer's host, against `ci-owns-the-test-suite.md`.
+**Alternatives considered:** change the no-commit inventory's test rows (refused: UB-6, and #180's ledger row "run_checks tests workers" owns it).
+**Evidence:** `review/devops/iteration-01.md` B1; `src/payload/scripts/run_checks.py` `pytest_argv`.
+**Supersedes:** DL-002 (the command; the refusal on red and the local-run wording stand)
+**Artifacts touched:** review/review-latest.md
+
+## DL-014 — 2026-12-31T16:10:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The setup step and the session-start repair refuse, before any write, an effective `core.hooksPath` of `worktree` scope, which a local value cannot outrank; the write order stays copies, chain record, local value, read-back.
+**Driver:** spec-review B1 of iteration 01 (the shared record overwritten by a value that then wins); test-architect B3 (the order).
+**Alternatives considered:** write the record after the read-back (refused: a failed record write would leave the hooks on, chaining the default directory instead of the replaced one).
+**Evidence:** `review/spec-review/iteration-01.md` B1; git-scm git-config FILES (the worktree scope is read last).
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
