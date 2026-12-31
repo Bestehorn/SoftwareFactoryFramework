@@ -8,9 +8,9 @@ Loading the engine: ``load_installer(monkeypatch=...)`` takes the ``pytest.Monke
 ``pytest.MonkeyPatch.context()`` the calling test opens in its own body (the ``tasks.md`` preamble). Through it, it
 prepends ``src/payload/scripts`` to ``sys.path`` and sets aside, until that context ends, every cached
 ``framework_installer`` module or sibling script (``framework_update_check``, ``framework_settings``,
-``suite_semaphore``) imported from another directory, then imports the package. A missing package fails the calling
-test on an assertion. ``Installer.module`` imports one engine module and ``Installer.sibling`` one sibling script the
-same way, asserting the file, the file it was imported from and each name the test reads.
+``suite_semaphore``, ``setup_hooks``) imported from another directory, then imports the package. A missing package
+fails the calling test on an assertion. ``Installer.module`` imports one engine module and ``Installer.sibling`` one
+sibling script the same way, asserting the file, the file it was imported from and each name the test reads.
 
 The framework: ``make_framework(tmp_path=..., releases=...)`` commits each ``Release`` on ``main`` of a work repository
 and tags it (annotated). It then commits ``SIDE_TAG`` on a detached side commit that ``main`` does not contain, and
@@ -68,8 +68,11 @@ PACKAGE_DIR = SCRIPTS_DIR / PACKAGE
 PACKAGE_INIT = PACKAGE_DIR / "__init__.py"
 MODULE_SEPARATOR = "."
 SCRIPT_SUFFIX = ".py"
-#: The scripts beside the package that the engine imports by name (design D9), and the one they import.
-SIBLING_MODULES: FrozenSet[str] = frozenset({"framework_update_check", "framework_settings", "suite_semaphore"})
+#: The scripts beside the package that the engine imports by name (design D9; `setup_hooks`, issue #209 design C3),
+#: and the one they import.
+SIBLING_MODULES: FrozenSet[str] = frozenset(
+    {"framework_update_check", "framework_settings", "suite_semaphore", "setup_hooks"}
+)
 MISSING_PACKAGE = f"{PACKAGE_INIT} is not a file: the installer engine package is not written yet (issue #168)"
 MISSING_MODULE = "{path} is not a file: {module} is not written yet (issue #168, design § Components)"
 FOREIGN_MODULE = "{module} was imported from {loaded}, not from {path}"

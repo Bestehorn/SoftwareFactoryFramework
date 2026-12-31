@@ -37,7 +37,7 @@ Tier: M.
 
 ## Wave 2 — The hook program, the session-start gate, the installer
 
-- [ ] 2.1 TEST: `test/test_git_hooks.py` (new): real `git commit` and `git push` with
+- [x] 2.1 TEST: `test/test_git_hooks.py` (new): real `git commit` and `git push` with
   `-c core.hooksPath=<copy of templates/githooks>`, tools from `git_hook_stubs.copy_tools`. Both templates are
   byte-identical, parse with `feature_version=(3, 9)` and import only the standard library; a copy under another name
   exits 1 naming itself (AC-3.1). Their first line equals `#!/usr/bin/env ` plus `GIT_HOOK_INTERPRETER`, read by path
@@ -48,11 +48,11 @@ Tier: M.
   (UB-2). No venv `pre-commit` fails the commit, no venv `python` the push; `python` alone warns, exits 0, records no
   stage call (UB-4). A linked worktree with no record runs the main checkout's venv (UB-6). — Files:
   test/test_git_hooks.py — Validates: AC-3.1, AC-3.4, UB-1, UB-2, UB-4, UB-6
-- [ ] 2.2 TEST: `test/test_framework_root_agreement.py`: stubs from `git_hook_stubs.copy_tools` replace the `#!/bin/sh`
+- [x] 2.2 TEST: `test/test_framework_root_agreement.py`: stubs from `git_hook_stubs.copy_tools` replace the `#!/bin/sh`
   stubs, and `hook_record_forms` drops the shell's `pwd` form; its rows and bounded Hypothesis property still hold the
   hooks to the launcher's and both resolvers' root, the work-tree config before the root's. — Files:
   test/test_framework_root_agreement.py — Validates: UB-3, UB-5
-- [ ] 2.3 TEST: `src/hooks/tests/test_gate_git_hooks.py` (new): a temp project holding, as `scripts/setup_hooks.py`,
+- [x] 2.3 TEST: `src/hooks/tests/test_gate_git_hooks.py` (new): a temp project holding, as `scripts/setup_hooks.py`,
   a copy of the first file that exists of `HOOKS_DIR.parent / "payload" / "scripts" / "setup_hooks.py"` and
   `HOOKS_DIR.parents[1] / "scripts" / "setup_hooks.py"`, as `test_delivery_gates.py` `ACCESSOR_SOURCES` picks its
   source; `which` patched; 1.2's git environment, the ceiling at `tmp_path.parent`. It loads `gate_git_hooks.py`, and
@@ -68,11 +68,11 @@ Tier: M.
   `hooks.py selftest` passes (UB-11). `SETUP_TIMEOUT_SECONDS` is below the session-start registration's timeout. —
   Files: src/hooks/tests/test_gate_git_hooks.py — Validates: AC-2.1, AC-2.2, AC-2.3, AC-3.4, AC-3.5, AC-3.6, UB-8,
   UB-10, UB-11
-- [ ] 2.4 TEST: `src/hooks/tests/test_dispatcher.py`: `_present_in_order("session-start", ...)` lists
+- [x] 2.4 TEST: `src/hooks/tests/test_dispatcher.py`: `_present_in_order("session-start", ...)` lists
   `git-hooks-path` after `continuous-work-reinject`. — Files: src/hooks/tests/test_dispatcher.py — Validates: AC-2.1
-- [ ] 2.5 TEST: `src/hooks/tests/test_bypass_spellings.py`: `python scripts/setup_hooks.py` joins the allowed commands;
+- [x] 2.5 TEST: `src/hooks/tests/test_bypass_spellings.py`: `python scripts/setup_hooks.py` joins the allowed commands;
   every refused spelling stays refused. — Files: src/hooks/tests/test_bypass_spellings.py — Validates: UB-9
-- [ ] 2.6 TEST: `src/payload/test/test_framework_installer_commands.py`; `framework_installer_fixtures.py`
+- [x] 2.6 TEST: `src/payload/test/test_framework_installer_commands.py`; `framework_installer_fixtures.py`
   `SIBLING_MODULES` adds `setup_hooks`. `install` with a foreign global value exits 0, the listing ending
   `local .githooks`; with `<common>/config.lock` it exits 1 naming every written path (AC-1.1). The same for `apply`
   in an update worktree (AC-1.2). A fixture release with bash hooks and a `scripts/setup-hooks.sh` row, whose source
@@ -84,14 +84,14 @@ Tier: M.
   recorded `config` write (UB-12); `test_install_git_calls_are_isolated` and `test_apply_commits_nothing` hold
   unchanged. — Files: src/payload/test/test_framework_installer_commands.py,
   src/payload/test/framework_installer_fixtures.py — Validates: AC-1.1, AC-1.2, AC-4.3, UB-12
-- [ ] 2.7 IMPL: the hook program of design C1 in both templates, `#!/usr/bin/env python` and LF. — Files:
+- [x] 2.7 IMPL: the hook program of design C1 in both templates, `#!/usr/bin/env python` and LF. — Files:
   templates/githooks/pre-commit, templates/githooks/pre-push — Validates: AC-3.1, UB-1, UB-2, UB-3, UB-4, UB-5, UB-6
-- [ ] 2.8 IMPL: `src/hooks/gate_git_hooks.py` per design C4: `HOOK`, `EVENT`, `ORDER`, `GIT_HOOK_INTERPRETER`,
+- [x] 2.8 IMPL: `src/hooks/gate_git_hooks.py` per design C4: `HOOK`, `EVENT`, `ORDER`, `GIT_HOOK_INTERPRETER`,
   `SETUP_TIMEOUT_SECONDS`, the module-level `which`; `run(ctx)` checks the top level, runs
   `<framework root>/scripts/setup_hooks.py --session-start` under `-I -X utf8`, maps its statuses, and adds the
   interpreter line from `lib.hook_interpreter(which=which, names=(GIT_HOOK_INTERPRETER,))`. — Files:
   src/hooks/gate_git_hooks.py — Validates: AC-2.1, AC-2.2, AC-2.3, AC-3.4, AC-3.5, AC-3.6, UB-8, UB-10, UB-11
-- [ ] 2.9 IMPL: `framework_installer/commands.py` `write_all` and `apply_changes` call `enable_tracked_hooks(root=root)`
+- [x] 2.9 IMPL: `framework_installer/commands.py` `write_all` and `apply_changes` call `enable_tracked_hooks(root=root)`
   after their last write inside `naming_written`; it calls `setup_hooks.enable(root=root, git=ProjectGit(root=root))`
   and re-raises a `SetupHooksError` as `InstallerError`. The `framework_install.py` docstring names `setup_hooks`. —
   Files: src/payload/scripts/framework_installer/commands.py, src/payload/scripts/framework_install.py — Validates:

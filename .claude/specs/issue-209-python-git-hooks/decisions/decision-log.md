@@ -143,3 +143,11 @@
 **Alternatives considered:** moving the hook sources under `src/payload/` with a `.py` suffix, which changes the installed `.githooks/` names git looks for
 **Evidence:** test/test_layout.py `test_python_lives_only_in_src_test_and_scripts`; docs/findings-ledger.md row "file-organization.md"
 **Artifacts touched:** design.md § Deviations flagged, docs/findings-ledger.md
+
+## DL-019 — 2026-12-31T10:14:56Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The installer update case `EACH_CATEGORY` deletes `.claude/hooks/lib/util.py` instead of `.githooks/pre-commit`; the code keeps refusing a tree without `.githooks/`.
+**Driver:** Task 2.9: `test_apply_follows_plan` and `test_apply_lock_records_target_and_left_to_merge` exited 1 because deleting the fixture's only hook leaves no `.githooks/`, which UB-8 makes an error.
+**Alternatives considered:** skip the setup step without `.githooks/` (breaks UB-8); ship a second fixture hook (rewrites the INSTALLED and plan literals of many rows).
+**Evidence:** src/payload/test/test_framework_installer_commands.py `EACH_CATEGORY`; evidence/green/wave-2.txt
+**Artifacts touched:** src/payload/test/test_framework_installer_commands.py

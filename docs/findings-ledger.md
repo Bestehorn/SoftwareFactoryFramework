@@ -146,3 +146,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-30 | file-organization.md | rule 3 (no Python in templates/) vs rule 2 (git hooks there): extensionless Python hooks | issue-209 review/standards/iteration-01.md S-C1 | rule file is toolchain; wording only | open |
 | 2026-12-30 | gate_git_hooks | concurrent session starts may print a false NOT ENABLED; a repair logs no .hook-decisions entry | issue-209 review/devops/iteration-01.md C6, C7 | command is idempotent; nothing observed | open |
 | 2026-12-30 | git hooks tests | test/ runs on Linux only in CI; on Windows the Python hooks are proven by the installer e2e alone | issue-209 review/test-architect/iteration-01.md C3 | the test/ job matrix is outside #209 | open |
+| 2026-12-31 | git hooks output encoding | Windows pipe output is cp1252, not UTF-8, for the em dash | #209 task 2.7; templates/githooks/pre-push | no garbled display observed | open |

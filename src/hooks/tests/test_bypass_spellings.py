@@ -32,6 +32,8 @@ BLOCKED = [
     "git config core.hooksPath /tmp/none",
     "git config --local core.hookspath .nohooks",
     "git config --unset core.hooksPath",
+    # the setup step's own write, spelled by an agent: the step runs it as its child, the agent runs the step
+    "git config --local core.hooksPath .githooks",
     "cd sub\ngit commit -n -m x",
     "echo a && git commit -n -m b",
     "echo a; git push --no-verify",
@@ -82,6 +84,9 @@ ALLOWED = [
     "git commit -m 'x' && git push origin main",
     "git rebase -n",
     "python scripts/run_tests.py -n 4",
+    # the setup step that points core.hooksPath at .githooks: the setup prompts' command and the update run's
+    "python scripts/setup_hooks.py",
+    "python ../staging/src/payload/scripts/setup_hooks.py",
 ]
 
 

@@ -153,6 +153,29 @@ worktree of it:
 * ``test_refusals_change_nothing`` (AC-10.3): every refusal of ``plan``, ``apply`` and ``install`` above leaves the
   ``snapshot``, both lock files and every marker as they were.
 
+The rows of issue #209's task 2.6 (its design C3 and § Operability "Release and promotion"; AC-1.1, AC-1.2, AC-4.3,
+UB-12) each own their git configuration through ``OwnedGitConfig``: ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at
+files under ``tmp_path``, the global one setting ``core.hooksPath`` to the absolute path of a foreign directory, and
+``GIT_CEILING_DIRECTORIES`` at ``tmp_path.parent``, set through ``pytest.MonkeyPatch`` for the engine in process and
+given to the test's own git calls as their child mapping. The listing is ``git config --show-scope --get-all
+core.hooksPath`` read that way, without the fixtures' ``-c core.hooksPath``. These rows run the engine in process only,
+since ``fx.run_bounded`` gives a child no ``GIT_`` variable:
+
+* ``test_install_enables_the_tracked_hooks`` (AC-1.1): ``install`` exits 0 and the listing is the foreign global value
+  with ``local .githooks`` last; with ``<common>/config.lock`` present it exits 1, the files it wrote standing and its
+  reasons naming every one.
+* ``test_apply_enables_the_tracked_hooks`` (AC-1.2): the same for ``apply`` in a ``framework-update-<tag>`` worktree of
+  a project whose local value is unset.
+* ``test_update_replaces_the_bash_hooks`` (AC-4.3): a release with bash hooks and a row that installs
+  ``scripts/setup-hooks.sh`` from ``setup-hooks.sh.template`` is installed and committed; once the local value
+  ``install`` set is unset, the listing holds no ``local`` entry;
+  ``python <checkout>/src/payload/scripts/setup_hooks.py`` in the update worktree ends it with ``local .githooks``;
+  ``apply`` of a release with this checkout's hooks leaves their bytes in ``.githooks/``, no
+  ``scripts/setup-hooks.sh``, and the listing still ending with ``local .githooks``.
+* ``test_plan_and_plan_only_write_no_git_config`` (UB-12): ``plan`` and ``install --plan-only`` leave
+  ``<common>/config`` unchanged with no recorded ``config`` write; a real ``install`` in a twin project shows that the
+  same oracle sees the write it makes.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -1458,13 +1481,14 @@ UNEDITED_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType(
     }
 )
 #: A state with a path in each category: a locked file edited that the target keeps and one it changes, a locked file
-#: deleted that the target keeps, and a project file where the target adds one.
+#: deleted that the target keeps (not the only git hook: `apply` refuses a tree without `.githooks/`, design UB-8),
+#: and a project file where the target adds one.
 EACH_CATEGORY = UpdateCase(
     name="each-category",
     edits=(
         Edit(path=fx.HOUSE_RULES_TARGET, data=fx.HOUSE_RULES + LOCAL_EDIT),
         Edit(path=fx.TOOL_TARGET, data=fx.TOOL_OLDER + LOCAL_EDIT),
-        Edit(path=fx.PRE_COMMIT_TARGET, data=None),
+        Edit(path=fx.UTIL_TARGET, data=None),
         Edit(path=fx.ADDED_AGENT_TARGET, data=PROJECT_AGENT),
     ),
     plan=MappingProxyType(
@@ -1472,10 +1496,10 @@ EACH_CATEGORY = UpdateCase(
             REPLACE: (fx.HOOKS_TARGET, fx.GUIDE_TARGET),
             ADD: (fx.ADDED_RULE_TARGET,),
             REMOVE: (fx.DROPPED_RULE_TARGET,),
-            CHANGED_SINCE_INSTALL: (fx.HOUSE_RULES_TARGET, fx.TOOL_TARGET, fx.PRE_COMMIT_TARGET, fx.ADDED_AGENT_TARGET),
+            CHANGED_SINCE_INSTALL: (fx.HOUSE_RULES_TARGET, fx.TOOL_TARGET, fx.UTIL_TARGET, fx.ADDED_AGENT_TARGET),
         }
     ),
-    left_to_merge=(fx.HOUSE_RULES_TARGET, fx.TOOL_TARGET, fx.PRE_COMMIT_TARGET, fx.ADDED_AGENT_TARGET),
+    left_to_merge=(fx.HOUSE_RULES_TARGET, fx.TOOL_TARGET, fx.UTIL_TARGET, fx.ADDED_AGENT_TARGET),
     child=True,
 )
 #: A state whose changed paths include one the target drops, which the new lock does not record.
@@ -2423,3 +2447,434 @@ def test_refusals_change_nothing(tmp_path: Path) -> None:
     failures = {name: problems for name, problems in results.items() if problems}
     assert failures == {}, f"refusals that exit otherwise or change a project file, the lock or a marker: {failures}"
     assert changed_paths(before=project_before, after=project_after) == [], "the refusals changed the main checkout"
+
+
+# ====================================================================================================================
+# Issue #209 task 2.6: the installer runs the setup step (design C3, § Operability; AC-1.1, AC-1.2, AC-4.3, UB-12)
+# ====================================================================================================================
+
+# --- The setup step (design C2, C3) ---------------------------------------------------------------------------------
+SETUP_HOOKS_MODULE = "setup_hooks"
+SETUP_HOOKS_SCRIPT = fx.SCRIPTS_DIR / f"{SETUP_HOOKS_MODULE}{fx.SCRIPT_SUFFIX}"
+MISSING_SETUP_HOOKS = f"{SETUP_HOOKS_SCRIPT} is not a file: the setup step is not written yet (issue #209, design C2)"
+#: The setup step's command line exits 0 when it is done or skipped (design C2, "The command line").
+SETUP_DONE = 0
+#: This checkout's root, whose hooks template directory holds the hooks AC-4.3's newer release ships.
+CHECKOUT_ROOT = fx.PAYLOAD_ROOT.parents[1]
+
+# --- The git configuration a row owns (issue #209 design § Testing Strategy) ----------------------------------------
+VARIABLE_CONFIG_SYSTEM = "GIT_CONFIG_SYSTEM"
+VARIABLE_CONFIG_GLOBAL = "GIT_CONFIG_GLOBAL"
+VARIABLE_CEILING_DIRECTORIES = "GIT_CEILING_DIRECTORIES"
+SYSTEM_CONFIG_NAME = "owned-system.gitconfig"
+GLOBAL_CONFIG_NAME = "owned-global.gitconfig"
+#: The directory the foreign global `core.hooksPath` names, outside every repository of the row.
+FOREIGN_HOOKS_NAME = "foreign-hooks"
+EMPTY = b""
+
+# --- core.hooksPath (git-scm.com git-config) ------------------------------------------------------------------------
+HOOKS_PATH_KEY = "core.hooksPath"
+TRACKED_HOOKS = ".githooks"
+SCOPE_GLOBAL = "global"
+SCOPE_LOCAL = "local"
+#: What `--show-scope` prints between an entry's scope and its value.
+SCOPE_SEPARATOR = "\t"
+CONFIG_COMMAND = "config"
+#: The listing: every value of `core.hooksPath` git reads, with its scope, in git's order.
+LISTING: Tuple[str, ...] = (CONFIG_COMMAND, "--show-scope", "--get-all", HOOKS_PATH_KEY)
+SET_IN_FILE: Tuple[str, ...] = (CONFIG_COMMAND, "--file")
+UNSET_LOCAL: Tuple[str, ...] = (CONFIG_COMMAND, "--local", "--unset", HOOKS_PATH_KEY)
+UNSET_ALL_LOCAL: Tuple[str, ...] = (CONFIG_COMMAND, "--local", "--unset-all", HOOKS_PATH_KEY)
+#: `git config --get-all` for a key that is not set: "Returns error code 1 if key is not present".
+CONFIG_KEY_ABSENT = 1
+#: `git config --unset-all` for a key that is not set: "you try to unset an option which does not exist (ret=5)".
+CONFIG_UNSET_ABSENT = 5
+#: The arguments by which a recorded `git config` reads; a `git config` that names none of them writes (UB-12).
+CONFIG_READ_FORMS: FrozenSet[str] = frozenset(
+    {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"}
+)
+CONFIG_FILE_NAME = "config"
+#: The lock git takes on `<common>/config` to write it; present, it fails the setup step's write (AC-1.1, AC-1.2).
+CONFIG_LOCK_NAME = "config.lock"
+
+# --- The projects of these rows -------------------------------------------------------------------------------------
+ENABLED = "enabled"
+CONFIG_LOCKED = "config-locked"
+PLAN_ONLY_PROJECT = "plan-only"
+PLANNED_PROJECT = "planned"
+TWIN_PROJECT = "installed-twin"
+RUN_PLAN_ONLY = "install --plan-only"
+RUN_PLAN = "plan"
+RUN_TWIN_INSTALL = "install in the twin project"
+#: The runs UB-12 holds to no git config write, and the control run that makes one (AC-1.1).
+QUIET_RUNS: Tuple[str, ...] = (RUN_PLAN_ONLY, RUN_PLAN)
+
+# --- AC-4.3's releases (issue #209 design § Operability, "a lock project") ------------------------------------------
+BASH_FRAMEWORK_NAME = "bash-hooks-framework"
+BASH_PROJECT_NAME = "bash-hooks"
+PRE_PUSH_NAME = "pre-push"
+PRE_PUSH_SOURCE = f"{fx.GITHOOKS_PREFIX}{PRE_PUSH_NAME}"
+#: The hooks every release of these rows ships, by file name.
+HOOK_NAMES: FrozenSet[str] = frozenset({Path(fx.PRE_COMMIT_SOURCE).name, PRE_PUSH_NAME})
+#: An earlier release's setup script and its source, joined from parts as `framework_installer_fixtures.py` joins its
+#: names: `test/test_layout.py` checks every framework path a live file names literally, and issue #209 deletes the
+#: template (design C6).
+TEMPLATES_PREFIX = "templates/"
+SETUP_SCRIPT_NAME = "setup-hooks.sh"
+TEMPLATE_SUFFIX = ".template"
+SETUP_SCRIPT_SOURCE = f"{TEMPLATES_PREFIX}{SETUP_SCRIPT_NAME}{TEMPLATE_SUFFIX}"
+SETUP_SCRIPT_TARGET = f"scripts/{SETUP_SCRIPT_NAME}"
+BASH_PRE_COMMIT = b"#!/usr/bin/env bash\n# the bash pre-commit hook of an earlier release\nexit 0\n"
+BASH_PRE_PUSH = b"#!/usr/bin/env bash\n# the bash pre-push hook of an earlier release\nexit 0\n"
+BASH_SETUP_SCRIPT = b"#!/usr/bin/env bash\ngit config --local core.hooksPath .githooks\n"
+CRLF = b"\r\n"
+
+
+class OwnedGitConfig:
+    """The git configuration of one row (issue #209 design § Testing Strategy): `GIT_CONFIG_SYSTEM` and
+    `GIT_CONFIG_GLOBAL` at files of its own under `tmp_path`, the global one setting `core.hooksPath` to the absolute
+    path, in forward slashes, of a directory outside every repository, and `GIT_CEILING_DIRECTORIES` at
+    `tmp_path.parent`, so git never leaves `tmp_path`. `isolate` sets the three for the engine run in process; the
+    row's own git calls get them as their child mapping, with no other `GIT_` variable."""
+
+    def __init__(self, *, tmp_path: Path) -> None:
+        self.directory = tmp_path
+        self.system = tmp_path / SYSTEM_CONFIG_NAME
+        self.global_config = tmp_path / GLOBAL_CONFIG_NAME
+        self.foreign_hooks = tmp_path / FOREIGN_HOOKS_NAME
+        self.foreign = self.foreign_hooks.as_posix()
+
+    def build(self) -> OwnedGitConfig:
+        """Both files written empty, the foreign directory made, and the foreign value set in the global file."""
+        fx.assert_git_on_path()
+        fx.write_bytes(path=self.system, data=EMPTY)
+        fx.write_bytes(path=self.global_config, data=EMPTY)
+        self.foreign_hooks.mkdir(parents=True, exist_ok=True)
+        arguments = [*SET_IN_FILE, str(self.global_config), HOOKS_PATH_KEY, self.foreign]
+        completed = self.git(args=arguments, cwd=self.directory)
+        assert completed.returncode == fx.GIT_SUCCESS, fx.outcome(completed=completed)
+        return self
+
+    def variables(self) -> Dict[str, str]:
+        """The three variables, name to value."""
+        return {
+            VARIABLE_CONFIG_SYSTEM: str(self.system),
+            VARIABLE_CONFIG_GLOBAL: str(self.global_config),
+            VARIABLE_CEILING_DIRECTORIES: str(self.directory.parent),
+        }
+
+    def isolate(self, *, patch: pytest.MonkeyPatch) -> None:
+        """The three variables set in this process until `patch` is undone, for the engine run in process."""
+        for name, value in self.variables().items():
+            patch.setenv(name=name, value=value)
+
+    def run(self, *, argv: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+        """`argv` from `cwd` through the real `subprocess.run`: bounded, no input, both streams captured as text, this
+        process's environment less every `GIT_` variable plus the three; an overrun fails the test on an assertion."""
+        try:
+            return fx.REAL_RUN(
+                args=list(argv),
+                cwd=str(cwd),
+                env={**fx.environment_without_git_variables(), **self.variables()},
+                capture_output=True,
+                encoding=fx.TEXT_ENCODING,
+                errors=fx.DECODE_ERRORS,
+                stdin=subprocess.DEVNULL,
+                timeout=fx.CHILD_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as expired:
+            raise AssertionError(f"{list(argv)} in {cwd} did not end within {fx.CHILD_TIMEOUT_SECONDS} s") from expired
+
+    def git(self, *, args: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+        """One git command of the row in `cwd`, with no `-c` of the fixtures; its status is the caller's to judge."""
+        return self.run(argv=[fx.GIT_PROGRAM, *args], cwd=cwd)
+
+    def listing(self, *, cwd: Path) -> List[Tuple[str, str]]:
+        """Each `core.hooksPath` git reads in `cwd` as its scope and its value, in git's order; [] when none is set."""
+        completed = self.git(args=LISTING, cwd=cwd)
+        if completed.returncode == CONFIG_KEY_ABSENT and not completed.stdout:
+            return []
+        assert completed.returncode == fx.GIT_SUCCESS, fx.outcome(completed=completed)
+        entries: List[Tuple[str, str]] = []
+        for line in completed.stdout.splitlines():
+            scope, separator, value = line.partition(SCOPE_SEPARATOR)  # str.partition takes its separator positionally
+            assert separator, f"{line!r} is not <scope> TAB <value>; {fx.outcome(completed=completed)}"
+            entries.append((scope, value))
+        return entries
+
+    def foreign_listing(self) -> List[Tuple[str, str]]:
+        """The listing of a work tree with no local value: the foreign global value alone."""
+        return [(SCOPE_GLOBAL, self.foreign)]
+
+    def enabled_listing(self) -> List[Tuple[str, str]]:
+        """The listing after the setup step: the foreign global value still listed, `local .githooks` last."""
+        return [*self.foreign_listing(), (SCOPE_LOCAL, TRACKED_HOOKS)]
+
+
+def common_config(*, project: Any) -> Path:
+    """`<common>/config` of `project`, whose git common directory is its `.git` (its linked worktrees share it)."""
+    return project.root / fx.GIT_DIR_NAME / CONFIG_FILE_NAME
+
+
+def lock_common_config(*, project: Any) -> None:
+    """`<common>/config.lock` of `project` made, the lock a concurrent writer of its configuration holds, so the next
+    write of its local configuration fails."""
+    fx.write_bytes(path=project.root / fx.GIT_DIR_NAME / CONFIG_LOCK_NAME, data=EMPTY)
+
+
+def enabled_problems(*, outcome: Outcome, listing: Sequence[Tuple[str, str]], world: OwnedGitConfig) -> List[str]:
+    """Each way a run that wrote a release departs from design C3: an exit other than 0, and a listing that is not the
+    foreign global value with `local .githooks` last."""
+    problems = [] if outcome.status == EXIT_SUCCESS else [f"exit {outcome.status}, not {EXIT_SUCCESS}"]
+    if list(listing) != world.enabled_listing():
+        problems.append(f"the listing is {list(listing)}, not {world.enabled_listing()}: no setup step ran")
+    return [*problems, outcome.described()] if problems else []
+
+
+def setup_failure_problems(*, outcome: Outcome, written: Sequence[str], expected: Sequence[str]) -> List[str]:
+    """Each way a run whose setup step meets `<common>/config.lock` departs from design C3 "Failure": an exit other
+    than 1, written files other than `expected`, which stand, and a written path its reasons do not name."""
+    problems = [] if outcome.status == EXIT_ERROR else [f"exit {outcome.status}, not {EXIT_ERROR}"]
+    if list(written) != list(expected):
+        problems.append(f"the files written are {list(written)}, not {list(expected)}")
+    unnamed = [path for path in expected if path not in outcome.log]
+    if unnamed:
+        problems.append(f"the reasons do not name the written paths {unnamed}")
+    return [*problems, outcome.described()] if problems else []
+
+
+# --- AC-1.1: install runs the setup step ----------------------------------------------------------------------------
+
+
+def test_install_enables_the_tracked_hooks(tmp_path: Path) -> None:
+    """AC-1.1, issue #209 design C3: with a foreign global `core.hooksPath`, `install` exits 0 and the listing ends with
+    `local .githooks`, the foreign value still listed; with `<common>/config.lock` present, the setup step's write fails
+    after the file writes, so `install` exits 1, the files it wrote standing and its reasons naming every one."""
+    world = OwnedGitConfig(tmp_path=tmp_path).build()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    projects = {name: fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name) for name in (ENABLED, CONFIG_LOCKED)}
+    locked = projects[CONFIG_LOCKED]
+    lock_common_config(project=locked)
+    listed = {name: world.listing(cwd=project.root) for name, project in projects.items()}
+    assert listed == dict.fromkeys(projects, world.foreign_listing()), f"the listing before install: {listed}"
+    before = fx.snapshot(root=locked.root)
+    arguments = install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+    with pytest.MonkeyPatch.context() as patch:
+        world.isolate(patch=patch)
+        engine = load_engine(patch=patch)
+        outcomes = {name: engine.run(root=project.root, arguments=arguments) for name, project in projects.items()}
+    files = expected_files(tag=fx.OLDER_TAG, trees=DUAL, groups=GITHUB_GROUP)
+    failures = {
+        ENABLED: enabled_problems(
+            outcome=outcomes[ENABLED], listing=world.listing(cwd=projects[ENABLED].root), world=world
+        ),
+        CONFIG_LOCKED: setup_failure_problems(
+            outcome=outcomes[CONFIG_LOCKED],
+            written=written_paths(before=before, after=fx.snapshot(root=locked.root)),
+            expected=sorted({*files, *LOCK_FILES, *marker_paths(trees=DUAL)}),
+        ),
+    }
+    assert failures == {ENABLED: [], CONFIG_LOCKED: []}, f"install does not run the setup step (AC-1.1): {failures}"
+
+
+# --- AC-1.2: apply runs the setup step ------------------------------------------------------------------------------
+
+
+def update_worktree_without_local_value(
+    *, engine: Engine, world: OwnedGitConfig, tmp_path: Path, framework: Any, name: str
+) -> Tuple[Any, Path]:
+    """`installed_project`'s project `name` with its local `core.hooksPath` unset where it holds one, and its new
+    worktree on `framework-update-<newer tag>`."""
+    project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name=name)
+    unset = world.git(args=UNSET_ALL_LOCAL, cwd=project.root)
+    assert unset.returncode in (fx.GIT_SUCCESS, CONFIG_UNSET_ABSENT), fx.outcome(completed=unset)
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=f"{name}-update", branch=UPDATE_BRANCH)
+    return project, worktree
+
+
+def test_apply_enables_the_tracked_hooks(tmp_path: Path) -> None:
+    """AC-1.2, issue #209 design C3: in an update worktree of a project whose local `core.hooksPath` is unset, with a
+    foreign global value, `apply` exits 0 and the listing ends with `local .githooks`, the foreign value still listed;
+    with `<common>/config.lock` present, `apply` exits 1, the files it wrote standing and its reasons naming every
+    one."""
+    world = OwnedGitConfig(tmp_path=tmp_path).build()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    arguments = apply_arguments(tag=fx.NEWER_TAG, source=framework.url)
+    with pytest.MonkeyPatch.context() as patch:
+        world.isolate(patch=patch)
+        engine = load_update_engine(patch=patch)
+        prepared = {
+            name: update_worktree_without_local_value(
+                engine=engine, world=world, tmp_path=tmp_path, framework=framework, name=name
+            )
+            for name in (ENABLED, CONFIG_LOCKED)
+        }
+        worktrees = {name: worktree for name, (_, worktree) in prepared.items()}
+        lock_common_config(project=prepared[CONFIG_LOCKED][0])
+        listed = {name: world.listing(cwd=worktree) for name, worktree in worktrees.items()}
+        assert listed == dict.fromkeys(worktrees, world.foreign_listing()), f"the listing before apply: {listed}"
+        before = fx.snapshot(root=worktrees[CONFIG_LOCKED])
+        outcomes = {name: engine.run(root=worktree, arguments=arguments) for name, worktree in worktrees.items()}
+    failures = {
+        ENABLED: enabled_problems(
+            outcome=outcomes[ENABLED], listing=world.listing(cwd=worktrees[ENABLED]), world=world
+        ),
+        CONFIG_LOCKED: setup_failure_problems(
+            outcome=outcomes[CONFIG_LOCKED],
+            written=written_paths(before=before, after=fx.snapshot(root=worktrees[CONFIG_LOCKED])),
+            expected=sorted({*UNEDITED_PLAN[REPLACE], *UNEDITED_PLAN[ADD], *LOCK_FILES}),
+        ),
+    }
+    assert failures == {ENABLED: [], CONFIG_LOCKED: []}, f"apply does not run the setup step (AC-1.2): {failures}"
+
+
+# --- AC-4.3: the update of a project installed with the bash hooks --------------------------------------------------
+
+BASH_WORKTREE_NAME = f"{BASH_PROJECT_NAME}-update"
+
+
+def files_by_name(*, directory: Path) -> Dict[str, bytes]:
+    """Each file directly in `directory`, by its name, to its bytes; {} when `directory` is not a directory."""
+    if not directory.is_dir():
+        return {}
+    return {path.name: path.read_bytes() for path in sorted(directory.iterdir()) if path.is_file()}
+
+
+def checkout_hooks() -> Dict[str, bytes]:
+    """This checkout's hooks template directory, file name to bytes: both hooks, neither holding CR LF, which a release
+    refuses (issue #168 design D11)."""
+    directory = CHECKOUT_ROOT / fx.GITHOOKS_PREFIX
+    hooks = files_by_name(directory=directory)
+    assert HOOK_NAMES <= set(hooks), f"{directory} holds {sorted(hooks)}, not every one of {sorted(HOOK_NAMES)}"
+    with_crlf = sorted(name for name, data in hooks.items() if CRLF in data)
+    assert with_crlf == [], f"{with_crlf} in {directory} hold CR LF, which a release refuses (design D11)"
+    return hooks
+
+
+def bash_hooks_release() -> Any:
+    """The older release as an earlier framework release shipped it: bash hooks in the hooks template directory and a
+    shared row that installs the setup script from its template."""
+    layout = fx.fixture_layout()
+    layout[fx.FIELD_ROWS].append(
+        {fx.FIELD_SOURCE: SETUP_SCRIPT_SOURCE, fx.FIELD_TARGET: SETUP_SCRIPT_TARGET, fx.FIELD_TREE: fx.TREE_SHARED}
+    )
+    files = {
+        **fx.OLDER_RELEASE.files,
+        fx.LAYOUT_PATH: fx.layout_bytes(layout=layout),
+        fx.PRE_COMMIT_SOURCE: BASH_PRE_COMMIT,
+        PRE_PUSH_SOURCE: BASH_PRE_PUSH,
+        SETUP_SCRIPT_SOURCE: BASH_SETUP_SCRIPT,
+    }
+    return fx.Release(tag=fx.OLDER_TAG, files=MappingProxyType(files), executable=fx.EXECUTABLE_SOURCES)
+
+
+def checkout_hooks_release(*, hooks: Mapping[str, bytes]) -> Any:
+    """The newer release, shipping `hooks` (file name to bytes) in the hooks template directory, with the fixture
+    layout, which has no row for the setup script."""
+    shipped = {f"{fx.GITHOOKS_PREFIX}{name}": data for name, data in hooks.items()}
+    files = {**fx.NEWER_RELEASE.files, **shipped}
+    return fx.Release(tag=fx.NEWER_TAG, files=MappingProxyType(files), executable=fx.EXECUTABLE_SOURCES)
+
+
+def test_update_replaces_the_bash_hooks(tmp_path: Path) -> None:
+    """AC-4.3, issue #209 design § Operability "Release and promotion": a project installed from a release with bash
+    hooks and a setup-script row, and committed, lists no `local` entry once the local value `install` set is unset;
+    `python <checkout>/src/payload/scripts/setup_hooks.py`, run in the update worktree as `prompts/update.txt` step 3
+    runs it, ends the listing with `local .githooks`; `apply` of a release with this checkout's hooks then leaves their
+    bytes in `.githooks/`, no `scripts/setup-hooks.sh`, and the listing still ending with `local .githooks`."""
+    hooks = checkout_hooks()
+    world = OwnedGitConfig(tmp_path=tmp_path).build()
+    releases = (bash_hooks_release(), checkout_hooks_release(hooks=hooks))
+    framework = fx.make_framework(tmp_path=tmp_path, releases=releases, name=BASH_FRAMEWORK_NAME)
+    with pytest.MonkeyPatch.context() as patch:
+        world.isolate(patch=patch)
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name=BASH_PROJECT_NAME)
+        assert (project.root / SETUP_SCRIPT_TARGET).is_file(), f"the earlier release installed no {SETUP_SCRIPT_TARGET}"
+        unset = world.git(args=UNSET_LOCAL, cwd=project.root)
+        assert unset.returncode == fx.GIT_SUCCESS, (
+            f"install set no local {HOOKS_PATH_KEY} to unset (AC-1.1): {fx.outcome(completed=unset)}"
+        )
+        unset_listing = world.listing(cwd=project.root)
+        assert [entry for entry in unset_listing if entry[0] == SCOPE_LOCAL] == [], f"after the unset: {unset_listing}"
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name=BASH_WORKTREE_NAME, branch=UPDATE_BRANCH)
+        assert SETUP_HOOKS_SCRIPT.is_file(), MISSING_SETUP_HOOKS
+        setup = world.run(argv=[sys.executable, str(SETUP_HOOKS_SCRIPT)], cwd=worktree)
+        set_listing = world.listing(cwd=worktree)
+        applied = engine.run(root=worktree, arguments=apply_arguments(tag=fx.NEWER_TAG, source=framework.url))
+    assert setup.returncode == SETUP_DONE, f"update.txt step 3's setup step: {fx.outcome(completed=setup)}"
+    assert set_listing == world.enabled_listing(), f"the listing after the setup step: {set_listing}"
+    assert applied.status == EXIT_SUCCESS, f"apply: {applied.described()}"
+    installed = files_by_name(directory=worktree / fx.GITHOOKS_TARGET)
+    different = sorted(name for name in {*installed, *hooks} if installed.get(name) != hooks.get(name))
+    assert different == [], f".githooks/ does not hold this checkout's hooks with their bytes: {different} differ"
+    assert not (worktree / SETUP_SCRIPT_TARGET).exists(), f"apply left {SETUP_SCRIPT_TARGET} in the worktree (AC-4.3)"
+    final = world.listing(cwd=worktree)
+    assert final == world.enabled_listing(), f"the listing after apply: {final}"
+
+
+# --- UB-12: plan and install --plan-only write no git config --------------------------------------------------------
+
+
+def config_writes(*, record: Any) -> List[List[str]]:
+    """Every recorded git process of the subcommand `config` that names none of `CONFIG_READ_FORMS`: a write."""
+    return [
+        call.argv
+        for call in record.git_commands(command=CONFIG_COMMAND)
+        if CONFIG_READ_FORMS.isdisjoint(call.git.arguments)
+    ]
+
+
+@dataclass(frozen=True)
+class ConfigRun:
+    """One run of UB-12's row: its outcome, whether it changed `<common>/config`, and each `config` write it
+    started."""
+
+    outcome: Outcome
+    changed: bool
+    writes: Tuple[Tuple[str, ...], ...]
+
+
+def config_run(*, engine: Engine, project: Any, arguments: Sequence[str]) -> ConfigRun:
+    """`arguments` run in process from `project`'s root, under the process recorder."""
+    config = common_config(project=project)
+    before = config.read_bytes()
+    with fx.recording_processes() as record:
+        outcome = engine.run(root=project.root, arguments=arguments)
+    writes = tuple(tuple(argv) for argv in config_writes(record=record))
+    return ConfigRun(outcome=outcome, changed=config.read_bytes() != before, writes=writes)
+
+
+def test_plan_and_plan_only_write_no_git_config(tmp_path: Path) -> None:
+    """UB-12, issue #209 design C3 "What stays clean": `install --plan-only` and `plan` leave `<common>/config`
+    unchanged and start no `git config` that writes; a real `install` in a twin project, the control, shows that the
+    same oracle sees the write the setup step makes (AC-1.1), so its silence for the other two is no blind spot."""
+    world = OwnedGitConfig(tmp_path=tmp_path).build()
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    fresh = {
+        name: fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name) for name in (PLAN_ONLY_PROJECT, TWIN_PROJECT)
+    }
+    with pytest.MonkeyPatch.context() as patch:
+        world.isolate(patch=patch)
+        engine = load_update_engine(patch=patch)
+        planned = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name=PLANNED_PROJECT)
+        install = install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+        runs = (
+            (RUN_PLAN_ONLY, fresh[PLAN_ONLY_PROJECT], [*install, OPTION_PLAN_ONLY]),
+            (RUN_PLAN, planned, plan_arguments(tag=fx.NEWER_TAG, source=framework.url)),
+            (RUN_TWIN_INSTALL, fresh[TWIN_PROJECT], install),
+        )
+        observed = {
+            name: config_run(engine=engine, project=project, arguments=arguments) for name, project, arguments in runs
+        }
+    details = {name: run.outcome.described() for name, run in observed.items()}
+    statuses = {name: run.outcome.status for name, run in observed.items()}
+    assert statuses == dict.fromkeys(observed, EXIT_SUCCESS), f"runs that did not succeed: {details}"
+    quiet = {name: (observed[name].changed, observed[name].writes) for name in QUIET_RUNS}
+    assert quiet == dict.fromkeys(QUIET_RUNS, (False, ())), f"git config written (UB-12), (changed, writes): {quiet}"
+    control = observed[RUN_TWIN_INSTALL]
+    assert control.changed and control.writes, (
+        "install in the twin project wrote no git config, so this oracle is not shown to see a write (AC-1.1): "
+        f"<common>/config changed {control.changed}, writes {list(control.writes)}"
+    )
