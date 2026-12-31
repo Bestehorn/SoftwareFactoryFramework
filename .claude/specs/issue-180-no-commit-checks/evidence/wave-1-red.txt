@@ -1,0 +1,92 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode.py test/test_check_profile_agreement.py test/test_install_mode_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 109 items
+
+src\payload\test\test_install_mode.py .................................. [ 31%]
+...........................F.F                                           [ 58%]
+test\test_check_profile_agreement.py FF                                  [ 60%]
+test\test_install_mode_texts.py ............F.......F............F...... [ 97%]
+...                                                                      [100%]
+
+================================== FAILURES ===================================
+_____________ test_hidden_paths_are_the_anchored_existing_entries _____________
+src\payload\test\test_install_mode.py:1192: in test_hidden_paths_are_the_anchored_existing_entries
+    @hypothesis.given(case=hidden_cases())
+                   ^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode.py:1211: in test_hidden_paths_are_the_anchored_existing_entries
+    assert hidden == expected, f"{case}: hidden_paths gave {hidden!r}, expected {expected!r}"
+E   AssertionError: HiddenCase(layout=Layout(directories=('gamma',), files=()), data=b'/gamma\r\n/gamma/\n/gamma'): hidden_paths gave (), expected ('gamma',)
+E   assert () == ('gamma',)
+E     
+E     Right contains one more item: 'gamma'
+E     Use -v to get more diff
+E   (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_hidden_paths_are_the_anchored_existing_entries(
+E       hidden_clone=PropertyClone(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37091/hidden-paths-property0/project'),
+E        exclude=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37091/hidden-paths-property0/project/.git/info/exclude')),
+E       case=HiddenCase(layout=Layout(directories=('gamma',), files=()),
+E        data=b'/gamma\r\n/gamma/\n/gamma'),
+E   )
+___ test_hidden_paths_from_a_linked_worktree_reads_the_common_exclude_file ____
+src\payload\test\test_install_mode.py:1255: in test_hidden_paths_from_a_linked_worktree_reads_the_common_exclude_file
+    assert hidden == LINKED_HIDDEN_PATHS, f"from {linked}, hidden_paths gave {hidden!r}"
+E   AssertionError: from D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37091\test_hidden_paths_from_a_linke0\linked-worktree, hidden_paths gave ()
+E   assert () == ('.claude', '...run_tests.py')
+E     
+E     Right contains 2 more items, first extra item: '.claude'
+E     Use -v to get more diff
+___________ test_the_framework_ruff_settings_are_the_hooks_profile ____________
+test\test_check_profile_agreement.py:131: in test_the_framework_ruff_settings_are_the_hooks_profile
+    assert sorted(actual) == sorted(expected), (
+E   AssertionError: FRAMEWORK_RUFF_SETTINGS [] does not hold, in any order, the settings of D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\hooks\ruff.toml: ['line-length = 120', 'target-version = "py39"', 'lint.select = ["E", "F", "W", "I", "C90", "PLR0912", "PLR0913", "PLR0915"]', 'lint.ignore = ["PLR0912", "PLR0913", "PLR0915"]', 'lint.mccabe.max-complexity = 10', 'lint.isort.known-first-party = ["hooklib", "hooks"]']
+E   assert [] == ['line-length...ion = "py39"']
+E     
+E     Right contains 6 more items, first extra item: 'line-length = 120'
+E     Use -v to get more diff
+___________ test_the_framework_bandit_skips_are_the_framework_skips ___________
+test\test_check_profile_agreement.py:147: in test_the_framework_bandit_skips_are_the_framework_skips
+    assert actual == expected, (
+E   AssertionError: FRAMEWORK_BANDIT_SKIPS () is not the skips of [tool.bandit] in D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\pyproject.toml: ('B101',)
+E   assert () == ('B101',)
+E     
+E     Right contains one more item: 'B101'
+E     Use -v to get more diff
+__________________ test_every_row_of_rule_8_takes_one_branch __________________
+test\test_install_mode_texts.py:718: in test_every_row_of_rule_8_takes_one_branch
+    assert not gaps, _gap_report(criterion=AC_2_3, section=RULE_8_SECTION, gaps=gaps)
+E   AssertionError: AC-2.3: prompts/setup-claude.txt Rule 8 does not state what design #177 states:
+E     'Part 4: pyproject.toml': the skipped branch 'skipped: #180' names the issues [180], expected at least one and only issues of [172, 176, 178, 179, 183]
+E     "Part 11 checklist items 3, 4, 5, 5b, 14 and item 5a's pre-push sentence": the skipped branch 'skipped: #179 (3, 5a), #180 (4, 5), #172 (5b, 14)' names the issues [179, 180, 172], expected at least one and only issues of [172, 176, 178, 179, 183]
+E   assert not ["'Part 4: pyproject.toml': the skipped branch 'skipped: #180' names the issues [180], expected at least one and only ... #172 (5b, 14)\' names the issues [179, 180, 172], expected at least one and only issues of [172, 176, 178, 179, 183]']
+____ test_rule_8_has_a_row_for_each_diverging_step[Part 4 pyproject.toml] _____
+test\test_install_mode_texts.py:825: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: AC-7.2: the branch cell of the row 'Part 4: pyproject.toml' is 'skipped: #180'; it:
+E     does not start with 'untracked only'
+E     does not name 'python -m pip install'
+E     does not name '"bandit[toml]"'
+E   assert not ["does not start with 'untracked only'", "does not name 'python -m pip install'", 'does not name \'"bandit[toml]"\'']
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 4, 5] _
+test\test_install_mode_texts.py:825: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: AC-7.2: the branch cell of the row "Part 11 checklist items 3, 4, 5, 5b, 14 and item 5a's pre-push sentence" is 'skipped: #179 (3, 5a), #180 (4, 5), #172 (5b, 14)'; it:
+E     does not start with 'untracked only'
+E     does not name 'bandit finding'
+E     does not name 'addopts'
+E   assert not ["does not start with 'untracked only'", "does not name 'bandit finding'", "does not name 'addopts'"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_hidden_paths_are_the_anchored_existing_entries
+FAILED src/payload/test/test_install_mode.py::test_hidden_paths_from_a_linked_worktree_reads_the_common_exclude_file
+FAILED test/test_check_profile_agreement.py::test_the_framework_ruff_settings_are_the_hooks_profile
+FAILED test/test_check_profile_agreement.py::test_the_framework_bandit_skips_are_the_framework_skips
+FAILED test/test_install_mode_texts.py::test_every_row_of_rule_8_takes_one_branch
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 4 pyproject.toml]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 4, 5]
+================== 7 failed, 102 passed in 68.18s (0:01:08) ===================
+exit=1

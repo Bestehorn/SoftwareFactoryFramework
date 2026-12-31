@@ -86,8 +86,16 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
   directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),
   `marker` (`.claude/FRAMEWORK_COMMIT`) and `instructions --from` (`CLAUDE.local.md`) are the no-commit path's local
-  writes. The setup prompt's Rule 6 asks the mode; Rule 8 is the no-commit path. The `installer-e2e` job runs
-  `test/e2e_installer/e2e_install_mode.py`. Design: `.claude/specs/issue-177-no-commit-install-question/design.md`.
+  writes, and `hidden_paths` reads the hidden install's paths back from that file. The setup prompt's Rule 6 asks the
+  mode; Rule 8 is the no-commit path. In the no-commit mode (issue #180) `run_checks.py` judges the target by its own
+  configuration with the hidden paths excluded (`ruff-check`, `ruff-format`, `mypy`, `bandit`; `detect-secrets` scans
+  the tracked files that are no framework file against a copy of `.secrets.baseline` in `reports/`) and the framework
+  files by the framework's profile passed by flag (`ruff-check-framework`, `ruff-format-framework`,
+  `bandit-framework`); a tool the target does not configure is a note, and `e2e` keeps the target's pytest options.
+  `run_tests.py` passes each hidden path as `--ignore` and adds no coverage option. The `installer-e2e` job runs
+  `test/e2e_installer/e2e_install_mode.py`; the `verify` job's `tests` leg runs
+  `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs: `design.md` of
+  `.claude/specs/issue-177-no-commit-install-question/` and `.claude/specs/issue-180-no-commit-checks/`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:
