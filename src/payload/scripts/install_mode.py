@@ -24,6 +24,18 @@ USAGE (from the project root)
       excludes /CLAUDE.local.md, then writes CLAUDE.local.md: the line @AGENTS.md and an empty line first where the
       root holds a file AGENTS.md and no line of FILE is exactly @AGENTS.md, then FILE's text with a final line feed;
       CLAUDE.md is never touched; prints "wrote CLAUDE.local.md"
+  python scripts/install_mode.py companion bind --path CHECKOUT
+      from the top of the main checkout of a no-commit install, CHECKOUT the absolute top of a checkout of another
+      clone, beside this one: under the lock, moves the hidden work products of the main checkout (the marker,
+      config/framework.json, config/delivery.json, the map, the lessons, the ledger, docs/archive/), every hidden
+      spec directory of every checkout of the clone (each with its target.json) and the machine files (credentials/,
+      config/framework.local.json) into CHECKOUT, and copies the hook runtime (.claude/hooks/ and the hidden files
+      under scripts/) where CHECKOUT holds no .claude/hooks/hooks.py; a file CHECKOUT already holds with the same
+      bytes is not copied again, one it holds with other bytes refuses the bind. It seeds CHECKOUT's .gitignore and
+      .gitattributes where it has none, commits there as companion commit does (never a machine file), merges and
+      pushes, writes framework-root.json, then deletes each moved file from this clone and every directory that
+      emptied; the runtime stays. Prints "moved <path>" per moved file (a spec directory once), "copied <path>" per
+      runtime file copied, "committed <commit>" or "nothing to commit", "pushed <branch>" and "bound <checkout>"
   python scripts/install_mode.py companion show
       from any checkout of the clone: prints one line, the companion checkout the clone's root record
       (framework-root.json, ``framework_settings.framework_roots``) names, with forward slashes; with no record, exit
@@ -55,12 +67,18 @@ same for the main checkout and every linked worktree)
                                a line's bytes, a last line with no line feed included, one carriage return at its end
                                dropped. Every byte it held is kept, a line feed added first where its last line has
                                none.
+  framework-root.json          the root record (issue #182 design D1) naming the companion checkout: written by
+                               companion bind, through ``framework_settings.write_root_record``, after its commit and
+                               before its deletes, so a bind that stops earlier leaves the stage-1 install working
 
 FILES OF THE COMPANION (the checkout the clone's root record names, issue #174)
-  companion.lock               in the companion's git common directory: it holds nothing. companion commit opens it as
-                               ``framework_update_check.open_lock`` opens its lock and takes it with
+  companion.lock               in the companion's git common directory: it holds nothing. companion bind and companion
+                               commit open it as ``framework_update_check.open_lock`` opens its lock and take it with
                                ``suite_semaphore.try_lock``, retried with a pause until LOCK_WAIT_SECONDS end, so one
                                command at a time commits in the checkout
+  .gitignore, .gitattributes   seeded by companion bind where the companion has none: the machine files, the agent
+                               state, the worktrees, venv/, tmp/, reports/ and the Python caches ignored; the ledger,
+                               the lessons and docs/archive/*.md merged with merge=union
   .claude/specs/<slug>/target.json
                                the spec's target record, committed with the spec: one JSON object, indent 2 and a line
                                feed, written atomically: "target", the target's origin URL without its user
@@ -84,12 +102,25 @@ REFUSALS (each before any write)
                 "_workflow", or names no directory directly under the companion's .claude/specs; FILE unreadable, not
                 UTF-8 or holding no text. Then, before any write: the lock not taken within the wait, and a merge in
                 progress in the companion (MERGE_HEAD)
+  companion bind
+                every reason listed: the working directory not the top of the main checkout of a no-commit install, of
+                a clone without origin, or whose root record names another checkout; CHECKOUT not absolute, holding a
+                part (but "..") that ends in a space or a period as given (Windows drops that ending on resolving it),
+                refused by ``framework_settings.refuse_root`` once resolved, not the top of a checkout, a checkout of
+                the target's own clone, inside a working tree of the clone or holding one, without origin, on no
+                branch, or holding a .gitignore under which credentials/<name>, config/framework.local.json,
+                .claude/agent-state/<name> or a machine file the bind moves is not ignored. Then, under the lock and
+                before any write: a file to take that CHECKOUT holds with other bytes, or that resolves out of its
+                checkout or of CHECKOUT (a conflict, named and never read), and a spec directory in a checkout on no
+                branch or on a branch with no commit
 
 EXIT CODES  0 done; 1 an install-mode error (each problem on standard error, no traceback): a refusal, a failed git
-add or commit (the paths the add staged unstaged unless MERGE_HEAD is present); 2 a usage error (argparse's own exit);
-3 companion commit committed, not pushed: a failed fetch or push, or a merge git refused or that stopped (aborted, and
-standard error names the merge to resolve and every conflicted path), the commit kept; 10 companion show found no
-companion bound.
+add or commit (the paths the add staged unstaged unless MERGE_HEAD is present); for companion bind also a copy that
+reads back other bytes, a machine file its seeded .gitignore does not ignore, the root record not written (nothing is
+deleted, the commit is kept) and a moved file left in the target; 2 a usage error (argparse's own exit); 3 companion
+commit or companion bind committed, not pushed: a failed fetch or push, or a merge git refused or that stopped
+(aborted, and standard error names the merge to resolve and every conflicted path), the commit kept, and companion
+bind still records and deletes; 10 companion show found no companion bound.
 """
 
 from __future__ import annotations
@@ -104,8 +135,8 @@ import subprocess  # nosec B404  # git with a fixed argv (rev-parse, ls-files, t
 import sys
 import time
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Callable, Iterator, List, Optional, Sequence, Tuple, TypeVar
+from pathlib import Path, PurePosixPath
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple, TypeVar
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/install_mode.py`, the interpreter already put this directory first; loaded by path, it
@@ -195,12 +226,17 @@ FIELD_COMMIT = "commit"
 SPECS_RELATIVE = f"{CLAUDE_DIR_NAME}/specs"
 #: Design D7 step 2: the one-part names a `--spec` may not be.
 REFUSED_SLUGS: Tuple[str, ...] = (".", "..", "_workflow")
+#: The memory files, relative to the checkout that holds them: the ledger, the lessons, the map and the archive.
+LEDGER_RELATIVE = "docs/findings-ledger.md"
+LESSONS_RELATIVE = "docs/lessons-learned.md"
+MAP_RELATIVE = "docs/forLLMConsumption.md"
+ARCHIVE_RELATIVE = "docs/archive"
 #: Design D7 step 5's `MEMORY_PATHS`: the ledger, the lessons, the map, the archive and the two settings files.
 MEMORY_PATHS: Tuple[str, ...] = (
-    "docs/findings-ledger.md",
-    "docs/lessons-learned.md",
-    "docs/forLLMConsumption.md",
-    "docs/archive",
+    LEDGER_RELATIVE,
+    LESSONS_RELATIVE,
+    MAP_RELATIVE,
+    ARCHIVE_RELATIVE,
     framework_settings.PROJECT_RELATIVE,
     framework_settings.DELIVERY_RELATIVE,
 )
@@ -240,6 +276,80 @@ MERGE_ABORT: Tuple[str, ...] = ("merge", "--abort")
 UNMERGED_PATHS: Tuple[str, ...] = ("diff", "--name-only", "--diff-filter=U", "-z")
 PUSH: Tuple[str, ...] = ("push", REMOTE_NAME)
 
+# --- companion bind (issue #174, design D6) -------------------------------------------------------------------------
+#: D6 step 3's sets in the main checkout: the work products (every file under the archive), the machine files (moved,
+#: never committed) and the hook runtime (`.claude/hooks/`, then each hidden path under `scripts/`).
+WORK_PRODUCT_ROOTS: Tuple[str, ...] = (
+    MARKER_RELATIVE,
+    framework_settings.PROJECT_RELATIVE,
+    framework_settings.DELIVERY_RELATIVE,
+    MAP_RELATIVE,
+    LESSONS_RELATIVE,
+    LEDGER_RELATIVE,
+    ARCHIVE_RELATIVE,
+)
+CREDENTIALS_RELATIVE = "credentials"
+MACHINE_SETTINGS_RELATIVE = (framework_settings.CONFIG_DIR / framework_settings.MACHINE_FILE_NAME).as_posix()
+MACHINE_ROOTS: Tuple[str, ...] = (CREDENTIALS_RELATIVE, MACHINE_SETTINGS_RELATIVE)
+HOOKS_RELATIVE = f"{CLAUDE_DIR_NAME}/hooks"
+#: The dispatcher whose presence in the companion means it holds its runtime, which the bind then never judges.
+DISPATCHER_RELATIVE = f"{HOOKS_RELATIVE}/hooks.py"
+SCRIPTS_RELATIVE = "scripts"
+WORKFLOW_SLUG = "_workflow"
+PYCACHE_DIR_NAME = "__pycache__"
+AGENT_STATE_RELATIVE = f"{CLAUDE_DIR_NAME}/agent-state"
+#: D6 step 2: a path the companion's own ignore rules must ignore under any name the target may hold there.
+IGNORE_PROBE_NAME = "any-name"
+IGNORE_PROBES: Tuple[str, ...] = (
+    f"{CREDENTIALS_RELATIVE}/{IGNORE_PROBE_NAME}",
+    MACHINE_SETTINGS_RELATIVE,
+    f"{AGENT_STATE_RELATIVE}/{IGNORE_PROBE_NAME}",
+)
+#: D6 step 4's seeds, each written where the companion has none: its `.gitignore`, and as its `.gitattributes` the
+#: `merge=union` lines of Part 9 of `prompts/setup-claude.txt`.
+GITIGNORE_FILENAME = ".gitignore"
+GITATTRIBUTES_FILENAME = ".gitattributes"
+#: The project's scratch directory, ignored at the companion's top (`file-organization.md`).
+SCRATCH_DIR_NAME = "tmp"
+SEEDED_IGNORES: Tuple[str, ...] = (
+    f"/{CREDENTIALS_RELATIVE}/",
+    f"/{MACHINE_SETTINGS_RELATIVE}",
+    f"/{AGENT_STATE_RELATIVE}/",
+    f"/{CLAUDE_DIR_NAME}/worktrees/",
+    "/venv/",
+    f"/{SCRATCH_DIR_NAME}/",
+    "/reports/",
+    f"{PYCACHE_DIR_NAME}/",
+    "*.py[cod]",
+)
+UNION_MERGE = "merge=union"
+SEEDED_ATTRIBUTES: Tuple[str, ...] = (
+    f"{LEDGER_RELATIVE} {UNION_MERGE}",
+    f"{LESSONS_RELATIVE} {UNION_MERGE}",
+    f"{ARCHIVE_RELATIVE}/*.md {UNION_MERGE}",
+)
+#: D6 step 2, judged on `--path` as given: a part (but `..`) ending in one of these, which Windows drops on resolving.
+GIVEN_PART_ENDINGS: Tuple[str, ...] = (" ", ".")
+PARENT_PART = ".."
+#: D6 step 5's commit message, `<target>` the target's `origin` as design D8 records it.
+BIND_MESSAGE = "Hold the work products of {target}"
+SHOW_TOPLEVEL: Tuple[str, ...] = ("rev-parse", "--show-toplevel")
+ABSOLUTE_GIT_DIR: Tuple[str, ...] = ("rev-parse", "--absolute-git-dir")
+WORKTREE_LIST: Tuple[str, ...] = ("worktree", "list", "--porcelain")
+WORKTREE_LINE_PREFIX = "worktree "
+LITERAL_PATHSPECS = "--literal-pathspecs"
+TRACKED_FILES: Tuple[str, ...] = (LITERAL_PATHSPECS, "ls-files", "-z", "--")
+#: `git check-ignore` reads its paths NUL-separated from standard input (`-z` needs `--stdin`) and prints each
+#: ignored one, NUL-terminated.
+CHECK_IGNORE: Tuple[str, ...] = ("check-ignore", "--stdin", "-z")
+STATUS_LISTED: Tuple[str, ...] = (LITERAL_PATHSPECS, "status", "--porcelain", "-z", "--untracked-files=all", "--")
+#: `git status --porcelain -z`: `XY <path>`, and after a rename or a copy the source path in the next field.
+STATUS_CODE_WIDTH = 2
+STATUS_PATH_START = 3
+STATUS_SOURCE_CODES = "RC"
+#: The most path characters one batched `git status` carries, far below Windows' command-line limit (32,767).
+ARGUMENT_BUDGET = 8000
+
 # --- The command line -----------------------------------------------------------------------------------------------
 CMD_GET = "get"
 CMD_SET = "set"
@@ -249,12 +359,14 @@ CMD_INSTRUCTIONS = "instructions"
 CMD_COMPANION = "companion"
 CMD_SHOW = "show"
 CMD_COMMIT = "commit"
+CMD_BIND = "bind"
 OPTION_MODE = "--mode"
 OPTION_LINE = "--line"
 OPTION_FROM = "--from"
 OPTION_MESSAGE_FILE = "--message-file"
 OPTION_SPEC = "--spec"
 OPTION_TARGET = "--target"
+OPTION_PATH = "--path"
 ARGUMENT_COMMAND = "command"
 ARGUMENT_COMPANION_COMMAND = "companion_command"
 ARGUMENT_ENTRIES = "entries"
@@ -262,6 +374,7 @@ DEST_SOURCE = "source"
 DEST_MESSAGE_FILE = "message_file"
 DEST_SPEC = "spec"
 DEST_TARGET = "target"
+DEST_PATH = "path"
 LINE_RECORDED = "recorded {mode}"
 LINE_EXCLUDED = "excluded {entry}"
 LINE_WROTE = "wrote {path}"
@@ -269,6 +382,9 @@ LINE_COMMITTED = "committed {commit}"
 LINE_NOTHING_TO_COMMIT = "nothing to commit"
 LINE_PUSHED = "pushed {branch}"
 LINE_CONFLICTED = "conflicted: {path}"
+LINE_MOVED = "moved {path}"
+LINE_COPIED = "copied {path}"
+LINE_BOUND = "bound {checkout}"
 
 
 # --- Errors ---------------------------------------------------------------------------------------------------------
@@ -357,6 +473,27 @@ class CompanionLockError(CompanionRefusalError):
 
 class CompanionMergeInProgressError(CompanionRefusalError):
     """D7 step 3: a merge is in progress in the companion (`MERGE_HEAD` exists)."""
+
+
+class CompanionBindError(CompanionError):
+    """A `companion bind` refused or failed (design D6 and § Error handling): the base of the bind's errors."""
+
+
+class CompanionBindRefusalError(CompanionBindError):
+    """D6 steps 1 to 3 refused before anything was copied, committed or recorded; ``details`` lists every reason, a
+    conflict naming its paths and never their contents."""
+
+
+class CompanionCopyError(CompanionBindError):
+    """D6 step 4: a copy that reads back other bytes, or a machine file the seeded `.gitignore` does not ignore."""
+
+
+class CompanionRecordWriteError(CompanionBindError):
+    """D6 step 7: `framework_settings.write_root_record` refused, so nothing was deleted from the target."""
+
+
+class CompanionDeleteError(CompanionBindError):
+    """D6 step 7: a moved file was left in the target; the record is written, and a second bind deletes it."""
 
 
 def _reason(*, error: OSError) -> str:
@@ -1198,6 +1335,693 @@ def _not_pushed_status(*, result: CompanionPush, companion: Path) -> int:
     return EXIT_NOT_PUSHED
 
 
+# --- companion bind: the target and the companion (issue #174, design D6 steps 1 and 2) -----------------------------
+
+
+def _holds(*, path: Path) -> bool:
+    """Whether anything is at `path`, a dangling link included (`Path.is_symlink`)."""
+    return path.is_symlink() or path.exists()
+
+
+def _named_directory(*, directory: Path, args: Sequence[str]) -> Optional[Path]:
+    """The directory one `git rev-parse` prints in `directory`, resolved; None where git names none."""
+    asked = run_git(directory=directory, args=args)
+    named = asked.first_line()
+    return _resolved(path=Path(named)) if asked.succeeded and named else None
+
+
+def _refuse_mode(*, clone: Clone) -> None:
+    """D6 step 1 (UB-1): the target's install state is no-commit."""
+    mode = read_mode(clone=clone)
+    if mode != MODE_NO_COMMIT:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: the install state of {clone.root} is {mode}, not {MODE_NO_COMMIT}: only a "
+            f"{MODE_NO_COMMIT} install moves its work products into a companion"
+        )
+
+
+def _refuse_not_main_top(*, clone: Clone) -> None:
+    """D6 step 1: the working directory is the top of the clone's main checkout, whose git directory is the clone's
+    common directory (a linked worktree's is not)."""
+    top = _named_directory(directory=clone.root, args=SHOW_TOPLEVEL)
+    git_directory = _named_directory(directory=clone.root, args=ABSOLUTE_GIT_DIR)
+    if top != _resolved(path=clone.root) or git_directory != clone.common:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: {clone.root} is not the top of the main checkout of its clone (git names the "
+            f"top {top} and the git directory {git_directory}; the common directory is {clone.common}): run it from "
+            "the main checkout"
+        )
+
+
+def _origin_url(*, checkout: Path, whose: str) -> str:
+    """D6 steps 1 and 2: `git remote get-url origin` in `checkout`, `whose` naming it; a clone without `origin` is
+    refused. The URL is never printed or logged."""
+    asked = run_git(directory=checkout, args=GET_ORIGIN_URL)
+    url = asked.first_line()
+    if not asked.succeeded or not url:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: {whose} {checkout} has no {REMOTE_NAME}: {asked.failure()}"
+        )
+    return url
+
+
+def _working_trees(*, clone: Clone) -> Tuple[Path, ...]:
+    """Every working tree of the clone (`git worktree list --porcelain`), resolved, the main checkout first."""
+    listed = run_git(directory=clone.root, args=WORKTREE_LIST)
+    if not listed.succeeded:
+        raise CompanionGitError(message=f"companion bind: {listed.failure()}")
+    lines = listed.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).splitlines()
+    named = (line[len(WORKTREE_LINE_PREFIX) :] for line in lines if line.startswith(WORKTREE_LINE_PREFIX))
+    return tuple(_resolved(path=Path(tree)) for tree in named)
+
+
+def _recorded_companion(*, working: Path) -> Optional[Path]:
+    """D6 step 1: the companion a root record of the clone already names (a re-run's), resolved; None with no record.
+    A record naming no usable root raises `CompanionRecordError`."""
+    roots = _roots(start=working)
+    return None if roots.record is None else _resolved(path=roots.framework)
+
+
+def _given_problem(*, given: str) -> Optional[str]:
+    """D6 step 2 on `--path` as given, before it is resolved: why a path that is not absolute, or that holds a part
+    (but `..`) ending in a space or a period, is refused; None for another. Windows drops such an ending when it
+    resolves a path, so the resolved path would name another directory than the one given."""
+    path = Path(given)
+    if not path.is_absolute():
+        return f"companion bind: {OPTION_PATH} {given!r} is not an absolute path"
+    ending = [part for part in path.parts[1:] if part != PARENT_PART and part.endswith(GIVEN_PART_ENDINGS)]
+    if not ending:
+        return None
+    parts = ", ".join(repr(part) for part in ending)
+    return (
+        f"companion bind: {OPTION_PATH} {given!r} has a part ending in a space or a period ({parts}), which Windows "
+        "drops when it resolves the path and the root record never holds"
+    )
+
+
+def _refuse_root(*, companion: Path) -> None:
+    """D6 step 2: `framework_settings.refuse_root` of the resolved `--path`, its error raised as a refusal."""
+    try:
+        framework_settings.refuse_root(root=companion)
+    except framework_settings.FrameworkRootError as error:
+        raise CompanionBindRefusalError(message=f"companion bind: {error.message}") from None
+
+
+def _refuse_no_branch(*, companion: Path) -> None:
+    """D6 step 2: the companion is on a branch, the one its pushes go to (an unborn branch is a branch)."""
+    if _branch_ref(checkout=companion) is None:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: the companion {companion} is on no branch (git symbolic-ref -q HEAD names none)"
+        )
+
+
+def _containment_problems(*, companion: Path, checkouts: Sequence[Path]) -> List[str]:
+    """D6 step 2: a reason for each working tree of the target clone that the companion lies in or holds."""
+    problems: List[str] = []
+    for tree in checkouts:
+        if tree == companion or tree in companion.parents:
+            problems.append(f"companion bind: {companion} lies inside the working tree {tree} of the target clone")
+        elif companion in tree.parents:
+            problems.append(f"companion bind: {companion} holds the working tree {tree} of the target clone")
+    return problems
+
+
+def ignore_problems(*, companion: Path, machine: Sequence[str]) -> List[str]:
+    """D6 step 2's ignore judgement: a reason for each of `IGNORE_PROBES` and of `machine`, the paths of the machine
+    files the bind moves, that `git -C <companion> check-ignore` does not report ignored (a path the companion tracks
+    is never reported, so it is refused too)."""
+    paths = list(dict.fromkeys((*IGNORE_PROBES, *machine)))
+    asked = "".join(relative + NUL for relative in paths).encode(encoding=TEXT_ENCODING)
+    checked = run_git(directory=companion, args=CHECK_IGNORE, message=asked)
+    if checked.code not in (GIT_SUCCESS, GIT_ANSWER_NO):
+        judged = ", ".join(paths)
+        return [f"companion bind: the ignore rules of {companion} cannot be judged for {judged}: {checked.failure()}"]
+    ignored = set(checked.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL))
+    return [
+        f"companion bind: the ignore rules of {companion} do not ignore {relative} (git check-ignore), so a machine "
+        "file moved there could be committed"
+        for relative in paths
+        if relative not in ignored
+    ]
+
+
+def _companion_problems(
+    *, companion: Path, clone: Optional[Clone], checkouts: Sequence[Path], machine: Sequence[str]
+) -> List[str]:
+    """D6 step 2 on the resolved `--path`, every reason listed: `refuse_root`; the top of a git checkout, of another
+    clone than the target's, outside every working tree of the target clone and holding none, with an `origin`, on a
+    branch; where it holds a `.gitignore`, the ignore judgement over the probes and `machine`."""
+    problems: List[str] = []
+    _collected(problems=problems, read=lambda: _refuse_root(companion=companion))
+    top = _named_directory(directory=companion, args=SHOW_TOPLEVEL) if companion.is_dir() else None
+    if top != companion:
+        named = "" if top is None else f" (git names the top {top})"
+        problems.append(f"companion bind: {OPTION_PATH} {companion} is not the top of a git checkout{named}")
+        return problems
+    common = _collected(problems=problems, read=lambda: Clone.at(root=companion).common)
+    if clone is not None and common == clone.common:
+        problems.append(
+            f"companion bind: {companion} is a checkout of the target clone itself (git common directory {common})"
+        )
+    problems.extend(_containment_problems(companion=companion, checkouts=checkouts))
+    _collected(problems=problems, read=lambda: _origin_url(checkout=companion, whose="the companion"))
+    _collected(problems=problems, read=lambda: _refuse_no_branch(companion=companion))
+    if _holds(path=companion / GITIGNORE_FILENAME):
+        problems.extend(ignore_problems(companion=companion, machine=machine))
+    return problems
+
+
+# --- companion bind: what the target holds (issue #174, design D6 step 3) -------------------------------------------
+
+
+class CheckoutWalk:
+    """D6 step 3's walk of one checkout: every file found under the paths it is given, relative to the checkout, in
+    the order found, and each found path that resolves out of the checkout's resolved top, which is a conflict, named
+    and never read. A `__pycache__` is never entered, a path is found once, and a directory a link reaches again is
+    walked once."""
+
+    def __init__(self, *, checkout: Path) -> None:
+        self.checkout = checkout
+        self.base = _resolved(path=checkout)
+        self.files: List[str] = []
+        self.escaped: List[str] = []
+        self._found: Set[str] = set()
+        self._walked: Set[Path] = set()
+
+    def add(self, *, relative: str) -> None:
+        """`relative`, a `/`-separated path under the checkout: a file is found, a directory walked, and anything
+        else (nothing there, a dangling link) is not found."""
+        path = self.checkout / relative
+        if relative in self._found or PYCACHE_DIR_NAME in PurePosixPath(relative).parts:
+            return
+        if not (path.is_file() or path.is_dir()):
+            return
+        self._found.add(relative)
+        resolved = _resolved(path=path)
+        if self.base not in resolved.parents:
+            self.escaped.append(relative)
+        elif path.is_file():
+            self.files.append(relative)
+        elif resolved not in self._walked:
+            self._walked.add(resolved)
+            for name in self._names(path=path, relative=relative):
+                self.add(relative=f"{relative}/{name}")
+
+    def _names(self, *, path: Path, relative: str) -> List[str]:
+        try:
+            return sorted(entry.name for entry in path.iterdir())
+        except OSError as error:
+            raise CompanionBindRefusalError(
+                message=f"companion bind: {relative} of {self.checkout} cannot be listed: {_reason(error=error)}"
+            ) from None
+
+
+@dataclass(frozen=True)
+class FoundSet:
+    """One set of D6 step 3 in one checkout: its hidden files (none `git ls-files` lists), relative to the checkout,
+    and its hidden paths that resolve out of the checkout."""
+
+    checkout: Path
+    files: Tuple[str, ...]
+    escaped: Tuple[str, ...]
+
+
+def _tracked(*, checkout: Path, roots: Sequence[str]) -> FrozenSet[str]:
+    """Every path `git ls-files` lists under `roots` in `checkout`, the roots read as literal pathspecs."""
+    listed = run_git(directory=checkout, args=(*TRACKED_FILES, *roots))
+    if not listed.succeeded:
+        raise CompanionGitError(message=f"companion bind: {listed.failure()}")
+    names = listed.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL)
+    return frozenset(name for name in names if name)
+
+
+def found_set(*, checkout: Path, roots: Sequence[str]) -> FoundSet:
+    """The `FoundSet` of `roots` in `checkout`: each root walked (`CheckoutWalk`), then every path the checkout
+    tracks dropped."""
+    walk = CheckoutWalk(checkout=checkout)
+    for relative in roots:
+        walk.add(relative=relative)
+    if not walk.files and not walk.escaped:
+        return FoundSet(checkout=checkout, files=(), escaped=())
+    tracked = _tracked(checkout=checkout, roots=roots)
+    return FoundSet(
+        checkout=checkout,
+        files=tuple(relative for relative in walk.files if relative not in tracked),
+        escaped=tuple(relative for relative in walk.escaped if relative not in tracked),
+    )
+
+
+@dataclass(frozen=True)
+class FoundSpec:
+    """One spec directory D6 step 3 finds: `.claude/specs/<name>`, relative to its checkout, and its hidden files."""
+
+    directory: str
+    found: FoundSet
+
+
+@dataclass(frozen=True)
+class Survey:
+    """Everything D6 step 3 finds in the target before it is judged against the companion: the main checkout's work
+    products, machine files and runtime, and the spec directories of every checkout of the clone."""
+
+    products: FoundSet
+    machine: FoundSet
+    runtime: FoundSet
+    specs: Tuple[FoundSpec, ...]
+
+
+def _spec_directories(*, checkout: Path) -> List[str]:
+    """Every directory `.claude/specs/<name>` of `checkout` but `_workflow`, sorted."""
+    specs = checkout / SPECS_RELATIVE
+    if not specs.is_dir():
+        return []
+    try:
+        names = sorted(entry.name for entry in specs.iterdir() if entry.is_dir())
+    except OSError as error:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: {SPECS_RELATIVE} of {checkout} cannot be listed: {_reason(error=error)}"
+        ) from None
+    return [f"{SPECS_RELATIVE}/{name}" for name in names if name != WORKFLOW_SLUG]
+
+
+def _runtime_roots(*, clone: Clone) -> Tuple[str, ...]:
+    """D6 step 3's runtime: `.claude/hooks`, then each `hidden_paths` entry that is `scripts` or lies under it."""
+    prefix = f"{SCRIPTS_RELATIVE}{PATH_SEPARATOR}"
+    hidden = hidden_paths(clone=clone)
+    return (HOOKS_RELATIVE, *(entry for entry in hidden if entry == SCRIPTS_RELATIVE or entry.startswith(prefix)))
+
+
+def survey(*, clone: Clone, checkouts: Sequence[Path]) -> Survey:
+    """D6 step 3's sets as the target holds them: the main checkout's (`clone.root`) work products, machine files and
+    runtime, and every hidden spec directory of the main checkout and of each linked worktree of `checkouts`."""
+    main = clone.root
+    base = _resolved(path=main)
+    specs: List[FoundSpec] = []
+    for checkout in (main, *(tree for tree in checkouts if tree != base and tree.is_dir())):
+        for directory in _spec_directories(checkout=checkout):
+            found = found_set(checkout=checkout, roots=(directory,))
+            if found.files or found.escaped:
+                specs.append(FoundSpec(directory=directory, found=found))
+    return Survey(
+        products=found_set(checkout=main, roots=WORK_PRODUCT_ROOTS),
+        machine=found_set(checkout=main, roots=MACHINE_ROOTS),
+        runtime=found_set(checkout=main, roots=_runtime_roots(clone=clone)),
+        specs=tuple(specs),
+    )
+
+
+# --- companion bind: the request (issue #174, design D6 steps 1 and 2) ----------------------------------------------
+
+
+@dataclass(frozen=True)
+class BindRequest:
+    """A `companion bind` whose refusals of D6 steps 1 and 2 passed: the target's clone (its root the main checkout),
+    its `origin` as design D8 records it, the companion resolved, and what step 3 found in the target."""
+
+    clone: Clone
+    url: str
+    companion: Path
+    found: Survey
+
+
+def bind_request(*, working: Path, given: str) -> BindRequest:
+    """D6 steps 1 and 2, judged before any write; every reason is listed in one `CompanionBindRefusalError`. The
+    target's sets are surveyed (read only) once step 1 passed, so step 2 judges the ignore rules over its machine
+    files; `--path` is judged as given before it is resolved, then resolved and judged again."""
+    problems: List[str] = []
+    clone = _collected(problems=problems, read=lambda: Clone.at(root=working))
+    url: Optional[str] = None
+    checkouts: Optional[Tuple[Path, ...]] = None
+    recorded: Optional[Path] = None
+    found: Optional[Survey] = None
+    if clone is not None:
+        _collected(problems=problems, read=lambda: _refuse_mode(clone=clone))
+        _collected(problems=problems, read=lambda: _refuse_not_main_top(clone=clone))
+        origin = _collected(problems=problems, read=lambda: _origin_url(checkout=clone.root, whose="the clone of"))
+        url = None if origin is None else target_url(url=origin)
+        checkouts = _collected(problems=problems, read=lambda: _working_trees(clone=clone))
+        recorded = _collected(problems=problems, read=lambda: _recorded_companion(working=clone.root))
+        if not problems and checkouts is not None:
+            found = _collected(problems=problems, read=lambda: survey(clone=clone, checkouts=checkouts))
+    companion: Optional[Path] = None
+    given_problem = _given_problem(given=given)
+    if given_problem is not None:
+        problems.append(given_problem)
+    else:
+        companion = _resolved(path=Path(given))
+        machine = () if found is None else found.machine.files
+        trees = () if checkouts is None else checkouts
+        problems.extend(_companion_problems(companion=companion, clone=clone, checkouts=trees, machine=machine))
+        if recorded is not None and recorded != companion:
+            problems.append(
+                f"companion bind: the root record of the clone already names the companion {recorded}, not "
+                f"{companion}: the clone is bound to another checkout"
+            )
+    if problems or clone is None or url is None or companion is None or found is None:
+        raise CompanionBindRefusalError(message="; ".join(problems), details=problems)
+    return BindRequest(clone=clone, url=url, companion=companion, found=found)
+
+
+# --- companion bind: the plan (issue #174, design D6 step 3) --------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PlannedFile:
+    """One file of D6 step 3's plan: its checkout, its path relative to that checkout and to the companion, and
+    whether it is copied (the companion has no file there) or already held with its bytes."""
+
+    checkout: Path
+    relative: str
+    copy: bool
+
+    @property
+    def source(self) -> Path:
+        return self.checkout / self.relative
+
+
+@dataclass(frozen=True)
+class SpecMove:
+    """A spec directory the bind moves: `.claude/specs/<name>`, its planned files, and the target record written for
+    the checkout it was found in (design D8)."""
+
+    directory: str
+    files: Tuple[PlannedFile, ...]
+    record: TargetRecord
+
+    @property
+    def record_path(self) -> str:
+        return f"{self.directory}/{TARGET_RECORD_FILENAME}"
+
+
+@dataclass(frozen=True)
+class BindPlan:
+    """D6 step 3's plan, judged against the companion: the work products, the machine files and the spec directories
+    (all moved), the runtime judged (none where the companion holds a dispatcher), and every runtime path the main
+    checkout holds, which step 5 commits wherever the companion's status lists it."""
+
+    products: Tuple[PlannedFile, ...]
+    machine: Tuple[PlannedFile, ...]
+    specs: Tuple[SpecMove, ...]
+    runtime: Tuple[PlannedFile, ...]
+    runtime_paths: Tuple[str, ...]
+
+    def moved(self) -> Tuple[PlannedFile, ...]:
+        """Every file the bind moves: copied or held, then deleted from the target (step 7)."""
+        return (*self.products, *self.machine, *(planned for spec in self.specs for planned in spec.files))
+
+    def commit_candidates(self) -> List[str]:
+        """D6 step 5's paths before the companion's status filters them, each once: every planned path but a machine
+        file, each moved spec's `target.json`, the runtime, `.gitignore` and `.gitattributes`."""
+        specs = (
+            path for spec in self.specs for path in (*(planned.relative for planned in spec.files), spec.record_path)
+        )
+        paths = (
+            *(planned.relative for planned in self.products),
+            *specs,
+            *self.runtime_paths,
+            GITIGNORE_FILENAME,
+            GITATTRIBUTES_FILENAME,
+        )
+        return list(dict.fromkeys(paths))
+
+
+def _read_bytes(*, path: Path) -> bytes:
+    """`path`'s bytes; a file that cannot be read raises `CompanionBindError` naming it, never its contents."""
+    try:
+        return path.read_bytes()
+    except OSError as error:
+        raise CompanionBindError(message=f"companion bind: {path} cannot be read: {_reason(error=error)}") from None
+
+
+def _nearest_existing(*, path: Path) -> Path:
+    """`path`, or its nearest parent where anything is (`_holds`)."""
+    while not _holds(path=path) and path.parent != path:
+        path = path.parent
+    return path
+
+
+def _planned(*, checkout: Path, relative: str, companion: Path, conflicts: List[str]) -> Optional[PlannedFile]:
+    """D6 step 3 for one hidden file, judged against the companion: absent there, its destination's nearest existing
+    parent a directory at or under the companion → copied; a file under the companion with its bytes → held; anything
+    else (other bytes, a path resolving out of the companion, no file) → a conflict naming both paths, appended."""
+    source = checkout / relative
+    destination = companion / relative
+    pair = f"{relative} ({source.as_posix()}, {destination.as_posix()})"
+    if not _holds(path=destination):
+        parent = _resolved(path=_nearest_existing(path=destination.parent))
+        if parent.is_dir() and (parent == companion or companion in parent.parents):
+            return PlannedFile(checkout=checkout, relative=relative, copy=True)
+        conflicts.append(f"companion bind: conflict: {pair}: {parent} is no directory under {companion}")
+        return None
+    held = _resolved(path=destination)
+    if companion not in held.parents or not held.is_file():
+        conflicts.append(f"companion bind: conflict: {pair}: the companion's path is no file under {companion}")
+        return None
+    if _read_bytes(path=source) != _read_bytes(path=held):
+        conflicts.append(f"companion bind: conflict: {pair}: the companion holds other bytes there")
+        return None
+    return PlannedFile(checkout=checkout, relative=relative, copy=False)
+
+
+def _judged(*, found: FoundSet, companion: Path, conflicts: List[str]) -> Tuple[PlannedFile, ...]:
+    """D6 step 3 for one `FoundSet`: each path resolving out of its checkout a conflict, never read; each file
+    `_planned`."""
+    for relative in found.escaped:
+        conflicts.append(
+            f"companion bind: conflict: {relative} of {found.checkout} resolves out of that checkout, so it is never "
+            "read"
+        )
+    judged = (
+        _planned(checkout=found.checkout, relative=relative, companion=companion, conflicts=conflicts)
+        for relative in found.files
+    )
+    return tuple(planned for planned in judged if planned is not None)
+
+
+def _spec_move(*, spec: FoundSpec, url: str, companion: Path, conflicts: List[str]) -> SpecMove:
+    """D6 step 3 for one spec directory: its checkout must be on a branch (AC-4.2) with a commit (design D8), whose
+    target record it gets; its files judged."""
+    checkout = spec.found.checkout
+    ref = _branch_ref(checkout=checkout)
+    if ref is None:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: the spec directory {spec.directory} of {checkout} lies in a checkout on no "
+            "branch, so it has no target ref to record"
+        )
+    asked = run_git(directory=checkout, args=REV_PARSE_HEAD)
+    commit = asked.first_line()
+    if not asked.succeeded or not commit:
+        raise CompanionBindRefusalError(
+            message=f"companion bind: the branch of {checkout}, which holds the spec directory {spec.directory}, has "
+            f"no commit: {asked.failure()}"
+        )
+    files = _judged(found=spec.found, companion=companion, conflicts=conflicts)
+    return SpecMove(directory=spec.directory, files=files, record=TargetRecord(target=url, ref=ref, commit=commit))
+
+
+def bind_plan(*, request: BindRequest) -> BindPlan:
+    """D6 step 3: every set judged against the companion, the runtime only where the companion holds no dispatcher,
+    and a spec directory found in two checkouts a conflict; one or more conflicts or refusals refuse the whole bind
+    before any write, naming every path and never its contents."""
+    companion = request.companion
+    found = request.found
+    conflicts: List[str] = []
+    refusals: List[str] = []
+    products = _judged(found=found.products, companion=companion, conflicts=conflicts)
+    machine = _judged(found=found.machine, companion=companion, conflicts=conflicts)
+    runtime: Tuple[PlannedFile, ...] = ()
+    if not _holds(path=companion / DISPATCHER_RELATIVE):
+        runtime = _judged(found=found.runtime, companion=companion, conflicts=conflicts)
+    owners: Dict[str, Path] = {}
+    specs: List[SpecMove] = []
+    for spec in found.specs:
+        owner = owners.setdefault(spec.directory, spec.found.checkout)
+        if owner != spec.found.checkout:
+            conflicts.append(
+                f"companion bind: conflict: {spec.directory} is found in {owner} and in {spec.found.checkout}, and "
+                "the companion holds one"
+            )
+            continue
+        move = _collected(
+            problems=refusals,
+            read=lambda: _spec_move(spec=spec, url=request.url, companion=companion, conflicts=conflicts),
+        )
+        if move is not None:
+            specs.append(move)
+    problems = [*refusals, *conflicts]
+    if problems:
+        details = (*problems, "companion bind: nothing was copied, committed or recorded")
+        raise CompanionBindRefusalError(message=problems[0], details=details)
+    return BindPlan(
+        products=products, machine=machine, specs=tuple(specs), runtime=runtime, runtime_paths=found.runtime.files
+    )
+
+
+# --- companion bind: the writes, the commit, the record and the deletes (issue #174, design D6 steps 4 to 7) --------
+
+
+def _lines_data(*, lines: Sequence[str]) -> bytes:
+    return "".join(line + LINE_END for line in lines).encode(encoding=TEXT_ENCODING)
+
+
+def seed_companion(*, companion: Path) -> bool:
+    """D6 step 4's seeds: `.gitignore` and `.gitattributes`, each written where the companion has none; whether
+    `.gitignore` was."""
+    ignore = companion / GITIGNORE_FILENAME
+    attributes = companion / GITATTRIBUTES_FILENAME
+    seeded = not _holds(path=ignore)
+    if seeded:
+        _write(path=ignore, data=_lines_data(lines=SEEDED_IGNORES), name=ignore.as_posix())
+    if not _holds(path=attributes):
+        _write(path=attributes, data=_lines_data(lines=SEEDED_ATTRIBUTES), name=attributes.as_posix())
+    return seeded
+
+
+def copy_planned(*, planned: PlannedFile, companion: Path) -> None:
+    """D6 step 4: `planned`'s bytes written into the companion atomically, then read back and compared."""
+    data = _read_bytes(path=planned.source)
+    destination = companion / planned.relative
+    _write(path=destination, data=data, name=destination.as_posix())
+    if _read_bytes(path=destination) != data:
+        raise CompanionCopyError(
+            message=f"companion bind: the copy {destination.as_posix()} of {planned.source.as_posix()} reads back "
+            "other bytes; nothing was committed, recorded or deleted"
+        )
+
+
+def write_into_companion(*, request: BindRequest, plan: BindPlan) -> None:
+    """D6 step 4: the seeds; where `.gitignore` was seeded, step 2's ignore judgement again, before any copy; every
+    file to take copied and read back, a `copied` line for each runtime file; then each moved spec's `target.json`."""
+    companion = request.companion
+    if seed_companion(companion=companion):
+        problems = ignore_problems(companion=companion, machine=request.found.machine.files)
+        if problems:
+            kept = f"companion bind: {companion} keeps the seeded {GITIGNORE_FILENAME}; nothing was copied or recorded"
+            raise CompanionCopyError(message=problems[0], details=(*problems, kept))
+    for planned in plan.moved():
+        if planned.copy:
+            copy_planned(planned=planned, companion=companion)
+    for planned in plan.runtime:
+        if planned.copy:
+            copy_planned(planned=planned, companion=companion)
+            _emit(text=LINE_COPIED.format(path=planned.relative))
+    for spec in plan.specs:
+        write_target_record(companion=companion, spec=spec.directory, record=spec.record)
+
+
+def _batches(*, paths: Sequence[str]) -> Iterator[List[str]]:
+    """`paths` in order, cut into lists of at most `ARGUMENT_BUDGET` characters (a longer path is a list of its own)."""
+    batch: List[str] = []
+    size = 0
+    for relative in paths:
+        if batch and size + len(relative) + 1 > ARGUMENT_BUDGET:
+            yield batch
+            batch, size = [], 0
+        batch.append(relative)
+        size += len(relative) + 1
+    if batch:
+        yield batch
+
+
+def _status_paths(*, data: bytes) -> Set[str]:
+    """Every path `git status --porcelain -z` names: each entry's path after its `XY ` code, and after a rename or a
+    copy the source path in the field that follows."""
+    named: Set[str] = set()
+    source_follows = False
+    for field in data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL):
+        if source_follows:
+            named.add(field)
+            source_follows = False
+        elif len(field) > STATUS_PATH_START:
+            named.add(field[STATUS_PATH_START:])
+            source_follows = any(code in STATUS_SOURCE_CODES for code in field[:STATUS_CODE_WIDTH])
+    return named
+
+
+def listed_paths(*, companion: Path, paths: Sequence[str]) -> List[str]:
+    """D6 step 5's filter, as `changed_paths` keeps a path, with one `git status --porcelain -z --untracked-files=all`
+    per batch of paths instead of one per path: each of `paths`, each a file's path, in the order given, that the
+    companion's status lists."""
+    listed: Set[str] = set()
+    for batch in _batches(paths=paths):
+        status = run_git(directory=companion, args=(*STATUS_LISTED, *batch))
+        if not status.succeeded:
+            raise CompanionGitError(message=status.failure())
+        listed.update(_status_paths(data=status.out))
+    return [relative for relative in paths if relative in listed]
+
+
+def _kept(*, result: CompanionPush) -> str:
+    return "nothing new was committed" if result.commit is None else f"the commit {result.commit} is kept"
+
+
+def write_record(*, request: BindRequest, result: CompanionPush) -> None:
+    """D6 step 7's record: `framework_settings.write_root_record(start=<main checkout>, root=<companion>)`, looked up on
+    the module when it is called; a refusal raises `CompanionRecordWriteError` and nothing is deleted."""
+    companion = request.companion
+    try:
+        framework_settings.write_root_record(start=request.clone.root, root=companion)
+    except framework_settings.SettingsError as error:
+        rerun = f"companion bind {OPTION_PATH} {companion}"
+        stopped = (
+            f"companion bind: the root record was not written, so nothing was deleted from the target and it stays a "
+            f"stage-1 install; {_kept(result=result)} in {companion}; run {rerun} again"
+        )
+        details = (*error.details, *result.problems, stopped)
+        raise CompanionRecordWriteError(message=error.message, details=details) from None
+
+
+def _delete_problem(*, planned: PlannedFile, companion: Path) -> Optional[str]:
+    """D6 step 7 for one moved file: deleted from its checkout where the companion holds its bytes; why it was left,
+    or None."""
+    source = planned.source
+    try:
+        if source.read_bytes() != (companion / planned.relative).read_bytes():
+            return f"companion bind: {source.as_posix()} was left: the companion holds other bytes there now"
+        source.unlink()
+    except OSError as error:
+        return f"companion bind: {source.as_posix()} was left: {_reason(error=error)}"
+    return None
+
+
+def _remove_emptied(*, deleted: Sequence[PlannedFile]) -> None:
+    """D6 step 7: every directory of a deleted file's path below its checkout that is now empty, deepest first; a
+    directory that cannot be removed stays, as one the deletes did not empty."""
+    directories = {
+        planned.checkout / parent
+        for planned in deleted
+        for parent in PurePosixPath(planned.relative).parents
+        if parent.parts  # the last parent, ".", is the checkout's top, which is never removed
+    }
+    for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
+        with contextlib.suppress(OSError):
+            if directory.is_dir() and not any(directory.iterdir()):
+                directory.rmdir()
+
+
+def delete_moved(*, plan: BindPlan, companion: Path) -> List[str]:
+    """D6 step 7's deletes: every moved file deleted from its checkout (`_delete_problem`), a `moved` line for each
+    work product and machine file deleted and for each spec directory whose files all were; then the directories those
+    deletes emptied (`_remove_emptied`). The runtime is never deleted. Returns why each file left was left."""
+    left: List[str] = []
+    deleted: List[PlannedFile] = []
+    for planned in plan.moved():
+        problem = _delete_problem(planned=planned, companion=companion)
+        if problem is None:
+            deleted.append(planned)
+        else:
+            left.append(problem)
+    gone = set(deleted)
+    for planned in (*plan.products, *plan.machine):
+        if planned in gone:
+            _emit(text=LINE_MOVED.format(path=planned.relative))
+    for spec in plan.specs:
+        if all(planned in gone for planned in spec.files):
+            _emit(text=LINE_MOVED.format(path=spec.directory))
+    _remove_emptied(deleted=deleted)
+    return left
+
+
 # --- The command line -----------------------------------------------------------------------------------------------
 
 
@@ -1257,6 +2081,29 @@ def _command_companion_commit(*, arguments: argparse.Namespace, root: Path) -> i
     return _not_pushed_status(result=result, companion=request.companion)
 
 
+def _command_companion_bind(*, arguments: argparse.Namespace, root: Path) -> int:
+    """Design D6: the refusals of steps 1 and 2; then under the lock the plan (step 3), the writes into the companion
+    (step 4), the commit, merge and push (steps 5 and 6, `commit_and_push`), the root record and the deletes (step 7),
+    and `bound <checkout>`. A failed fetch, merge or push is `EXIT_NOT_PUSHED` once the bind is recorded."""
+    request = bind_request(working=root, given=arguments.path)
+    companion = request.companion
+    with companion_lock(companion=companion):
+        plan = bind_plan(request=request)
+        write_into_companion(request=request, plan=plan)
+        paths = listed_paths(companion=companion, paths=plan.commit_candidates())
+        message = BIND_MESSAGE.format(target=request.url)
+        result = commit_and_push(companion=companion, paths=paths, message=message)
+        write_record(request=request, result=result)
+        left = delete_moved(plan=plan, companion=companion)
+    _emit(text=LINE_BOUND.format(checkout=companion.as_posix()))
+    if left:
+        rerun = f"companion bind {OPTION_PATH} {companion}"
+        again = f"companion bind: the companion holds the bytes of each file left; run {rerun} again to delete them"
+        details = (*left, *result.problems, again)
+        raise CompanionDeleteError(message=details[0], details=details)
+    return _not_pushed_status(result=result, companion=companion)
+
+
 def _add_command(*, commands: Any, name: str, help_text: str, handler: Callable[..., int]) -> argparse.ArgumentParser:
     parser: argparse.ArgumentParser = commands.add_parser(name=name, help=help_text, description=help_text)
     parser.set_defaults(handler=handler)
@@ -1306,13 +2153,26 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _add_companion_commands(*, commands: Any) -> None:
-    """`companion show` and `companion commit` (issue #174, design D5)."""
+    """`companion bind`, `companion show` and `companion commit` (issue #174, design D5)."""
     companion: argparse.ArgumentParser = commands.add_parser(
         name=CMD_COMPANION,
         help="the companion repository that holds the work products",
         description="The companion repository that holds the work products of this clone.",
     )
     subcommands = companion.add_subparsers(dest=ARGUMENT_COMPANION_COMMAND, required=True, metavar="COMPANION_COMMAND")
+    binder = _add_command(
+        commands=subcommands,
+        name=CMD_BIND,
+        help_text="move this no-commit install's work products into the companion checkout, commit, push and bind it",
+        handler=_command_companion_bind,
+    )
+    binder.add_argument(
+        OPTION_PATH,
+        dest=DEST_PATH,
+        required=True,
+        metavar="CHECKOUT",
+        help="the companion checkout: an absolute path, outside every working tree of this clone",
+    )
     _add_command(
         commands=subcommands,
         name=CMD_SHOW,
@@ -1345,8 +2205,8 @@ def _add_companion_commands(*, commands: Any) -> None:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run one subcommand from the working directory, the project root: 0 done, 1 an install-mode error (each problem
-    logged on its own line, no traceback), 2 a usage error (argparse's own exit), 3 `companion commit` committed and
-    not pushed, 10 `companion show` found no companion bound."""
+    logged on its own line, no traceback), 2 a usage error (argparse's own exit), 3 `companion commit` or `companion
+    bind` committed and not pushed, 10 `companion show` found no companion bound."""
     arguments = _parser().parse_args(args=None if argv is None else list(argv))
     try:
         return int(arguments.handler(arguments=arguments, root=Path.cwd()))

@@ -130,13 +130,13 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 
 The second command holds every `test/` module that reads the map.
 
-- [ ] 3.1 TEST: `…companion.py` gains the **bind refusals** row and the **move** row, each case of § Testing strategy
+- [x] 3.1 TEST: `…companion.py` gains the **bind refusals** row and the **move** row, each case of § Testing strategy
   with its oracle; the directory link made as
   `test_framework_installer_project.py` `make_directory_link` makes one, `write_root_record` replaced on
   `module.framework_settings`, as `test_install_mode.py` replaces
   `add_excludes`. — Files: src/payload/test/test_install_mode_companion.py — Validates: AC-1.2, AC-1.4, AC-3.1,
   AC-4.1, AC-4.2, AC-5.1, AC-5.2, UB-1, UB-4 — Pair: 3.3
-- [ ] 3.2 TEST: `test/e2e_installer/e2e_companion.py` (new), design § End-to-end check steps 1 to 8 with their
+- [x] 3.2 TEST: `test/e2e_installer/e2e_companion.py` (new), design § End-to-end check steps 1 to 8 with their
   oracles, loading `test_framework_update_check_e2e.py` by path for `run_bounded`, `child_environment` and
   `UpdateProject.identity` as `e2e_install_mode.py` does, every git call with an empty `core.excludesFile`
   (`FixtureGit`'s rule), every script a `sys.executable` child, no forge and no token; the comment of
@@ -145,14 +145,14 @@ The second command holds every `test/` module that reads the map.
   `windows-latest`, the workflow unchanged. Red: step 3's `companion bind` exits with the usage status. — Files:
   test/e2e_installer/e2e_companion.py, test/e2e_installer/pytest.ini — Validates: AC-1.2, AC-1.3, AC-2.1, AC-2.3,
   AC-2.4, AC-3.1, AC-3.3, AC-4.1, AC-5.1, AC-6.1, UB-4 — Pair: 3.3 (on 1.4, 2.2)
-- [ ] 3.3 IMPL: `install_mode.py`: `companion bind` — D6 steps 1 to 7 and "Order and recovery", § Error handling's
+- [x] 3.3 IMPL: `install_mode.py`: `companion bind` — D6 steps 1 to 7 and "Order and recovery", § Error handling's
   bind rows: the refusals through 1.4's `refuse_root`, the plan's four sets judged against `P`, the seeded
   `.gitignore` and `.gitattributes` and the second ignore judgement, the copies read back, each moved spec's
   `target.json`, 2.2's commit, fetch, merge and push, then `framework_settings.write_root_record`, called through the
   module attribute 3.1 replaces, and the deletes, deepest first; the `moved`, `copied` and `bound` lines; docstring
   USAGE and FILES (`framework-root.json` written). — Files: src/payload/scripts/install_mode.py — Validates: AC-1.2,
   AC-1.4, AC-3.1, AC-4.1, AC-4.2, AC-5.1, AC-5.2, UB-1, UB-4 — Pair: 3.1, 3.2
-- [ ] 3.4 IMPL: `docs/forLLMConsumption.md` (§ Documentation to update): the `install_mode.py` bullet names
+- [x] 3.4 IMPL: `docs/forLLMConsumption.md` (§ Documentation to update): the `install_mode.py` bullet names
   `companion bind`, `show`, `commit`, `target.json` and Rule 9, keeping the phrases `test/test_install_mode_texts.py`
   reads; the framework-root bullet's "Nothing writes the record yet (#174)" becomes "`install_mode.py companion bind`
   writes it"; the map under its cap. — Files: docs/forLLMConsumption.md — Validates: AC-1.2, AC-1.3, AC-2.3 — Pair:

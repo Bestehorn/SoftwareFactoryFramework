@@ -1,17 +1,21 @@
-"""Tests for ``companion show`` and ``companion commit`` of scripts/install_mode.py (issue #174, design D5, D7 and D8):
-the **show** and **commit** rows of design § Testing strategy, for AC-1.3, AC-2.3, AC-3.1, AC-4.1, AC-4.2 and UB-2.
+"""Tests for ``companion show``, ``companion commit`` and ``companion bind`` of scripts/install_mode.py (issue #174,
+design D5 to D8): the **show**, **commit**, **bind refusals** and **move** rows of design § Testing strategy, for
+AC-1.2, AC-1.3, AC-1.4, AC-2.3, AC-3.1, AC-4.1, AC-4.2, AC-5.1, AC-5.2, UB-1, UB-2 and UB-4.
 
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, under a name of its
 own that ``sys.modules`` holds until the test ends, as ``test_install_mode.py`` ``load_by_path`` does; that function
 and ``run_main`` are copied here, never imported by module name. A name this change adds is read only after an
 ``assert hasattr``. ``framework_settings.py`` (for ``write_root_record``, whose keywords are asserted with
-``inspect.signature``) and ``suite_semaphore.py`` (for the held lock) are loaded by path too, unregistered. Before the
-``companion`` command exists every command row exits with argparse's usage status, 2, and fails on its exit status.
+``inspect.signature``) and ``suite_semaphore.py`` (for the held lock) are loaded by path too, unregistered. Before a
+command exists (``companion bind``: task 3.3) its rows exit with argparse's usage status, 2, and fail on their exit
+status.
 
 Seams: ``main(argv=...)`` runs one command in-process from the working directory; its standard output and standard
 error are captured with ``contextlib.redirect_stdout`` and ``contextlib.redirect_stderr``, and what it logs is read
 through ``caplog``, so a problem is found on standard error or in the log. The held-lock row sets the module attribute
-``LOCK_WAIT_SECONDS``, the bounded wait of design D5, to one second.
+``LOCK_WAIT_SECONDS``, the bounded wait of design D5, to one second. The record-write row replaces ``write_root_record``
+on ``module.framework_settings``, the module the script imported, by a function raising ``FrameworkRootError``, as
+``test_install_mode.py`` replaces ``add_excludes``.
 
 The world: under ``tmp_path``, the bare ``target-origin.git`` and the target clone ``target`` whose ``main`` is pushed
 to it; the bare ``companion-origin.git`` and the companion checkout ``target-companion`` beside the target, whose first
@@ -21,6 +25,18 @@ lines of Part 9 of ``prompts/setup-claude.txt``), the map, the lessons, the ledg
 bound to the companion by ``framework_settings.write_root_record(start=<target>, root=<companion>)``. A teammate is a
 second checkout of ``companion-origin.git`` that commits and pushes.
 
+The bind world (``StageOneWorld``): the same repositories, nothing bound. The target is a stage-1 install of the
+no-commit mode (its mode record ``no-commit`` and Rule 8's lines appended to its exclude file, both written by the
+fixture), its main checkout holding, hidden, the marker, ``config/framework.json``, ``config/delivery.json``, the map,
+the lessons, the ledger, a ``docs/archive/`` file, a spec of two files, the machine files (``credentials/`` and
+``config/framework.local.json``), the runtime (two files under ``.claude/hooks/`` and the ``scripts/`` file an exclude
+line names) and what the bind never takes (``CLAUDE.local.md``, ``.claude/settings.local.json``,
+``.claude/specs/_workflow/``, a ``__pycache__`` file); a linked worktree on its own branch and commit holds a hidden
+spec. The companion checkout has no commit, its ``origin`` the empty ``companion-origin.git``. A row adds what its case
+needs: commits of the companion, a ``credentials`` directory link made as ``test_framework_installer_project.py``
+``make_directory_link`` makes one (copied here: a junction on Windows, a symlink elsewhere), a refusing ``pre-commit``
+hook in the directory the companion's ``core.hooksPath`` names.
+
 Git: every git call of a fixture runs ``-C`` its own temporary repository with the options of
 ``test_framework_update_check_e2e.py`` ``UpdateProject.identity`` (hooks off through an empty directory, a fixed
 user, no signing, no line-end conversion, ``main``), bounded, its environment without any ``GIT_`` variable. The
@@ -28,12 +44,20 @@ script's git keeps the host's configuration, so each companion checkout gets ``u
 ``commit.gpgSign false`` and ``core.hooksPath`` naming the empty directory by ``git config``, as
 ``test_framework_update_issue.py`` ``World.configure_identity`` configures its project clone. What a row reads after
 the script's git ran is read from git's objects and index (``git show <commit>:<path>``, ``git show :<path>``), never
-from a working tree the script's git may have written with the host's line-end conversion.
+from a working tree the script's git may have written with the host's line-end conversion. The bind copies with Python
+and no bind row merges, so a bind row reads the machine files, which no commit holds, and the target's files from disk.
 
 The expected values are this module's literals and what the fixture's git reports: the members of design D8's
 ``target.json`` (``target``, ``ref``, ``commit``), the exit statuses of design D5 (``EXIT_NOT_PUSHED`` 3 and
 ``EXIT_NOT_BOUND`` 10 are this module's own constants), and design D5's output lines, ``committed <commit>`` naming the
-full commit name and ``pushed <branch>``.
+full commit name and ``pushed <branch>``. The bind's lines are D5's ``moved <path>`` (a spec directory one line),
+``copied <path>``, ``committed <commit>``, ``nothing to commit``, ``pushed <branch>`` and ``bound <checkout>`` (the
+checkout as the root record holds it): D6 steps 5 to 7 print ``committed``, ``pushed`` and ``bound`` one after the
+other, so those lines are compared in their order, and the ``moved`` and ``copied`` lines, which the design places at
+no step, as sets, each line printed once. A refused bind exits 1 with a reason, prints nothing and changes nothing:
+every entry under the world's base outside a ``.git`` (a file's bytes, a directory, a link not followed), the target's
+git common directory but its ``index`` files (the target's ``git status`` is compared instead), and the ``HEAD`` and the
+status of the checkout the case names.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_install_mode_companion.py`` (needs git on PATH; no network).
 """
@@ -41,6 +65,7 @@ Run: ``python scripts/run_tests.py src/payload/test/test_install_mode_companion.
 from __future__ import annotations
 
 import contextlib
+import functools
 import importlib.util
 import inspect
 import io
@@ -48,12 +73,13 @@ import itertools
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterable, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
 import pytest
 
@@ -92,7 +118,9 @@ NAME_LOCK_WAIT = "LOCK_WAIT_SECONDS"
 SHORT_LOCK_WAIT_SECONDS = 1.0
 #: Issue #174 design D3 (task 1.4): the record writer and its keywords.
 NAME_WRITE_ROOT_RECORD = "write_root_record"
-WRITER_KEYWORDS = ("start", "root")
+KEYWORD_START = "start"
+KEYWORD_ROOT = "root"
+WRITER_KEYWORDS = (KEYWORD_START, KEYWORD_ROOT)
 NAME_TRY_LOCK = "try_lock"
 NAME_UNLOCK = "unlock"
 
@@ -164,11 +192,14 @@ REMOTE_ORIGIN = "origin"
 MERGE_TO_RESOLVE = f"merge --no-edit refs/remotes/{REMOTE_ORIGIN}/{TRUNK_BRANCH}"
 
 # --- Contents -------------------------------------------------------------------------------------------------------
+CREDENTIALS_IGNORE = "/credentials/"
+MACHINE_SETTINGS_IGNORE = "/config/framework.local.json"
+AGENT_STATE_IGNORE = "/.claude/agent-state/"
 #: Design D6 step 4: the companion's `.gitignore`.
 GITIGNORE_LINES = (
-    "/credentials/",
-    "/config/framework.local.json",
-    "/.claude/agent-state/",
+    CREDENTIALS_IGNORE,
+    MACHINE_SETTINGS_IGNORE,
+    AGENT_STATE_IGNORE,
     "/.claude/worktrees/",
     "/venv/",
     "/tmp/",
@@ -236,6 +267,102 @@ SLUG_REFUSALS: Tuple[Tuple[str, Tuple[str, ...], str], ...] = (
     ("C:", (), "a-drive"),
     ("absent-spec", (), "a-missing-spec"),
 )
+
+# --- companion bind (design D5 and D6) ------------------------------------------------------------------------------
+CMD_BIND = "bind"
+OPTION_PATH = "--path"
+WORD_MOVED = "moved"
+WORD_COPIED = "copied"
+WORD_BOUND = "bound"
+WORD_FETCH = "fetch"
+NOTHING_TO_COMMIT = "nothing to commit"
+PUSHED_LINE = f"{WORD_PUSHED} {TRUNK_BRANCH}"
+LINE_WORD_SEPARATOR = " "
+#: Design D6 step 5: the bind's commit message, `<target>` the target's `origin` as design D8 gives it.
+BIND_MESSAGE = "Hold the work products of {target}"
+NAME_FRAMEWORK_SETTINGS = "framework_settings"
+NAME_FRAMEWORK_ROOT_ERROR = "FrameworkRootError"
+RECORD_FAILURE_DETAIL = "the root record writer of the test refused to write the record"
+HOOK_REFUSAL = "the refusing pre-commit hook of the test stopped the commit"
+PRE_COMMIT_HOOK = "pre-commit"
+REFUSING_HOOK_TEXT = f'#!/bin/sh\necho "{HOOK_REFUSAL}" >&2\nexit 1\n'
+EXECUTABLE_MODE = 0o755
+WINDOWS_PLATFORM = "win32"
+KIND_JUNCTION = "junction"
+KIND_SYMLINK = "symlink"
+#: `tree_state`'s value of a link, which it never follows; a directory's value is None.
+LINK_MARK = b"\0a link, not followed\0"
+
+# --- The stage-1 install (issue #177 design D2 and D3) and what the bind takes of it (design D6 step 3) -------------
+MODE_RECORD_FILENAME = "framework-install-mode.json"
+MODE_NO_COMMIT = "no-commit"
+MODE_COMMITTED = "committed"
+INFO_DIR_NAME = "info"
+EXCLUDE_FILENAME = "exclude"
+GIT_DIR_NAME = ".git"
+INDEX_FILENAME = "index"
+GIT_SKIPPED: FrozenSet[str] = frozenset({GIT_DIR_NAME})
+INDEX_SKIPPED: FrozenSet[str] = frozenset({INDEX_FILENAME})
+MARKER = ".claude/FRAMEWORK_COMMIT"
+DOCS_DIR = "docs"
+ARCHIVE_DIR = "docs/archive"
+CONFIG_DIR = "config"
+CREDENTIALS_DIR = "credentials"
+CREDENTIAL = f"{CREDENTIALS_DIR}/github-pat.txt"
+TEAM_TOKEN = f"{CREDENTIALS_DIR}/team-token.txt"
+MACHINE_SETTINGS = "config/framework.local.json"
+AGENT_STATE_DIR = ".claude/agent-state"
+DISPATCHER = ".claude/hooks/hooks.py"
+CONTRACT = ".claude/hooks/CONTRACT_VERSION"
+RUNTIME_SCRIPT = "scripts/framework_settings.py"
+BYTECODE = ".claude/hooks/__pycache__/hooks.cpython-39.pyc"
+LOCAL_INSTRUCTIONS = "CLAUDE.local.md"
+LOCAL_SETTINGS = ".claude/settings.local.json"
+WORKFLOW_FILE = ".claude/specs/_workflow/phase.md"
+MAIN_SPEC_SLUG = "feature-a"
+DESIGN_FILENAME = "design.md"
+DETACHED_SPEC_SLUG = "issue-5-e"
+FIELD_CHECK_INTERVAL = "check_interval_hours"
+CHECK_INTERVAL_HOURS = 24
+#: Rule 8's exclude lines of the stage-1 install: every path above but the spec directories, which `/.claude` hides.
+STAGE_ONE_EXCLUDES = (
+    "/.claude",
+    f"/{LOCAL_INSTRUCTIONS}",
+    f"/{RUNTIME_SCRIPT}",
+    f"/{PROJECT_SETTINGS}",
+    f"/{DELIVERY_SETTINGS}",
+    f"/{MACHINE_SETTINGS}",
+    f"/{MAP}",
+    f"/{LESSONS}",
+    f"/{LEDGER}",
+    f"/{ARCHIVE_DIR}",
+    f"/{CREDENTIALS_DIR}",
+    "__pycache__/",
+)
+#: Part of each case's text: the path a refusal of an ignore rule names (design D6 step 2).
+CREDENTIALS_NAMED = f"{CREDENTIALS_DIR}/"
+AGENT_STATE_NAMED = f"{AGENT_STATE_DIR}/"
+TEAM_TOKEN_IGNORES = ("/credentials/*", f"!/{TEAM_TOKEN}")
+
+# --- The directories of a bind row -----------------------------------------------------------------------------------
+#: A part ending in a space: a real directory only where the host can make one (not Windows, whose path normalisation
+#: drops the space, so there the path names no directory once it is resolved).
+SPACED_COMPANION_DIR_NAME = "spaced-companion "
+PLAIN_DIR_NAME = "plain-directory"
+NOTE_FILENAME = "note.md"
+OTHER_COMPANION_DIR_NAME = "other-companion"
+SUBDIRECTORY_NAME = "sub"
+COMPANION_WORKTREE_DIR_NAME = "companion-worktree"
+COMPANION_WORKTREE_BRANCH = "companion-branch"
+NESTED_COMPANION_DIR_NAME = "nested-companion"
+OUTSIDE_CREDENTIALS_DIR_NAME = "outside-credentials"
+REFUSING_HOOKS_DIR_NAME = "refusing-hooks"
+MISSING_ORIGIN_DIR_NAME = "no-such-origin.git"
+NO_EXCLUDES_FILENAME = "no-excludes"
+NOTE_TEXT = "# A file of a directory the bind is pointed at\n"
+COMPANION_README_TEXT = "# The companion's own file\n"
+TEAM_TOKEN_TEXT = "not-a-real-team-token\n"
+DETACHED_SPEC_TEXT = "# Requirements of a checkout on no branch\n"
 
 
 # --- Values the test computes itself --------------------------------------------------------------------------------
@@ -306,6 +433,83 @@ MEMORY_CHANGES: Mapping[str, str] = {
     PROJECT_SETTINGS: PROJECT_SETTINGS_CHANGED,
     DELIVERY_SETTINGS: DELIVERY_SETTINGS_CHANGED,
 }
+
+
+def spec_dir(*, slug: str) -> str:
+    return f"{SPECS_DIR}/{slug}"
+
+
+def gitignore_text(*, without: str, added: Sequence[str] = ()) -> str:
+    """Design D6 step 4's `.gitignore` without the line `without`, then the lines `added`."""
+    return lines_text(lines=[*(line for line in GITIGNORE_LINES if line != without), *added])
+
+
+#: The work products of the main checkout (design D6 step 3: moved, committed).
+WORK_PRODUCTS: Mapping[str, str] = {
+    MARKER: "0123456789abcdef0123456789abcdef01234567 2026-12-01 v2026.12.01\n",
+    PROJECT_SETTINGS: PROJECT_SETTINGS_TEXT,
+    DELIVERY_SETTINGS: DELIVERY_SETTINGS_TEXT,
+    MAP: MAP_TEXT,
+    LESSONS: LESSONS_TEXT,
+    LEDGER: LEDGER_TEXT,
+    ARCHIVE_KEPT: ARCHIVE_TEXT,
+}
+#: The spec directory of the main checkout, two files (moved as one, with its `target.json`).
+MAIN_SPEC_FILES: Mapping[str, str] = {
+    spec_file(slug=MAIN_SPEC_SLUG): "# Requirements of feature-a\n",
+    f"{spec_dir(slug=MAIN_SPEC_SLUG)}/{DESIGN_FILENAME}": "# Design of feature-a\n",
+}
+#: The spec directory of the linked worktree on `FEATURE_BRANCH`.
+WORKTREE_SPEC_FILES: Mapping[str, str] = {spec_file(slug=SPEC_SLUG): SPEC_TEXT}
+#: The machine files (moved, ignored, never committed).
+MACHINE_FILES: Mapping[str, str] = {
+    CREDENTIAL: "not-a-real-token\n",
+    MACHINE_SETTINGS: json_text(document={FIELD_UPDATE: {FIELD_CHECK_INTERVAL: CHECK_INTERVAL_HOURS}}),
+}
+#: The runtime (copied where the companion holds no dispatcher, committed; the target keeps it).
+RUNTIME_FILES: Mapping[str, str] = {
+    DISPATCHER: "# the dispatcher of the target's stage-1 install\n",
+    CONTRACT: "7\n",
+    RUNTIME_SCRIPT: "# the settings accessor of the target's stage-1 install\n",
+}
+COMPANION_DISPATCHER_TEXT = "# the dispatcher the companion already holds\n"
+#: What the bind never takes: the stage-1 carrier, `_workflow` and a `__pycache__` file.
+STAYING_FILES: Mapping[str, str] = {
+    LOCAL_INSTRUCTIONS: "# The root instructions of the stage-1 install\n",
+    LOCAL_SETTINGS: json_text(document={}),
+    WORKFLOW_FILE: "# The workflow's own file\n",
+    BYTECODE: "not compiled code\n",
+}
+MOVED_FROM_MAIN: Mapping[str, str] = {**WORK_PRODUCTS, **MAIN_SPEC_FILES, **MACHINE_FILES}
+#: Every file the bind commits from the target into an empty companion, with its text.
+COMMITTED_FILES: Mapping[str, str] = {**WORK_PRODUCTS, **MAIN_SPEC_FILES, **WORKTREE_SPEC_FILES, **RUNTIME_FILES}
+#: The tree of the bind's commit in an empty companion: the files above, each moved spec's `target.json`, and the
+#: seeded `.gitignore` and `.gitattributes`.
+BIND_TREE: Tuple[str, ...] = tuple(
+    sorted(
+        (
+            *COMMITTED_FILES,
+            target_record_file(slug=MAIN_SPEC_SLUG),
+            target_record_file(slug=SPEC_SLUG),
+            GITIGNORE,
+            GITATTRIBUTES,
+        )
+    )
+)
+#: The `moved` lines of a bind of the whole stage-1 install: each work product and machine file, each spec directory.
+BIND_MOVED: FrozenSet[str] = frozenset(
+    (*WORK_PRODUCTS, *MACHINE_FILES, spec_dir(slug=MAIN_SPEC_SLUG), spec_dir(slug=SPEC_SLUG))
+)
+BIND_COPIED: FrozenSet[str] = frozenset(RUNTIME_FILES)
+NOTHING: FrozenSet[str] = frozenset()
+#: The directories of the main checkout the deletes empty (design D6 step 7).
+EMPTIED_DIRECTORIES = (DOCS_DIR, ARCHIVE_DIR, CONFIG_DIR, CREDENTIALS_DIR, spec_dir(slug=MAIN_SPEC_SLUG))
+CREDENTIALS_UNIGNORED = gitignore_text(without=CREDENTIALS_IGNORE)
+MACHINE_SETTINGS_UNIGNORED = gitignore_text(without=MACHINE_SETTINGS_IGNORE)
+AGENT_STATE_UNIGNORED = gitignore_text(without=AGENT_STATE_IGNORE)
+TEAM_TOKEN_NEGATED = gitignore_text(without=CREDENTIALS_IGNORE, added=TEAM_TOKEN_IGNORES)
+#: A line of the text of each of the two conflicting paths, in the target and in the companion: never printed (AC-5.2).
+CONFLICT_CONTENTS = (MAP_TEXT.splitlines()[-1], MAP_CHANGED.splitlines()[-1], LEDGER_TEXT.splitlines()[-2], OUR_ROW)
 
 
 # --- Files and the children -----------------------------------------------------------------------------------------
@@ -579,6 +783,38 @@ class World:
             f"{TARGET_RECORD_FILENAME} is not one JSON object, indent 2, and a line feed: {data!r}"
         )
         return document
+
+    def head_or_none(self, *, repository: Path) -> Optional[str]:
+        """The commit `HEAD` names in `repository`; None on an unborn branch."""
+        asked = self.git.run(repository=repository, args=["rev-parse", "-q", "--verify", "HEAD"])
+        if asked.returncode != GIT_SUCCESS:
+            return None
+        return asked.stdout.decode(encoding=TEXT_ENCODING).strip()
+
+    def tree(self, *, commit: str) -> List[str]:
+        """Every path of the tree of `commit` in the companion, sorted."""
+        return sorted(self.git.lines(repository=self.companion, args=["ls-tree", "-r", "--name-only", commit]))
+
+    def every_committed_path(self) -> Set[str]:
+        """Every path of the tree of every commit the companion's refs reach (its own and its origin's)."""
+        commits = self.git.lines(repository=self.companion, args=["rev-list", "--all"])
+        return {path for commit in commits for path in self.tree(commit=commit)}
+
+    def blob_differences(self, *, commit: str, files: Mapping[str, str]) -> List[str]:
+        """Each of `files` whose blob in `commit` of the companion is missing or is not exactly its text."""
+        differing: List[str] = []
+        for relative, text in files.items():
+            shown = self.git.run(repository=self.companion, args=["show", f"{commit}:{relative}"])
+            if shown.returncode != GIT_SUCCESS or shown.stdout != encoded(text=text):
+                differing.append(relative)
+        return differing
+
+    def status(self, *, repository: Path) -> str:
+        """`git status --porcelain --untracked-files=all` in `repository`, run with `--no-optional-locks`, so this
+        read never refreshes an index."""
+        return self.git.text(
+            repository=repository, args=["--no-optional-locks", "status", "--porcelain", "--untracked-files=all"]
+        )
 
 
 # --- Loading and running --------------------------------------------------------------------------------------------
@@ -1062,3 +1298,851 @@ def test_commit_exits_1_naming_a_held_lock(
 
     assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
     assert LOCK_FILENAME in said(outcome=outcome, caplog=caplog), "the refusal does not name the lock"
+
+
+# --- bind: the stage-1 world (design § Testing strategy) ------------------------------------------------------------
+
+
+class StageOneWorld(World):
+    """One bind row's repositories: the target a stage-1 install of the no-commit mode, every file of design D6 step
+    3's sets and what the bind never takes hidden in its main checkout, a spec hidden in a linked worktree on its own
+    branch and commit; the companion a checkout with no commit beside it, its `origin` the empty
+    `companion-origin.git`. Nothing is bound."""
+
+    def __init__(self, *, base: Path) -> None:
+        super().__init__(base=base)
+        self.worktree = self.base / LINKED_DIR_NAME
+        self.no_excludes = self.base / NO_EXCLUDES_FILENAME
+        write_text(path=self.no_excludes, text=NO_OUTPUT)
+
+    def build_stage_one(self) -> StageOneWorld:
+        self._bare(path=self.target_origin)
+        self._repository(path=self.target)
+        self.commit_in(checkout=self.target, files={README: README_TEXT}, message="the target's own files")
+        self._publish(checkout=self.target, origin=self.target_origin)
+        self.record_mode(mode=MODE_NO_COMMIT)
+        self.append_excludes(lines=STAGE_ONE_EXCLUDES)
+        write_files(root=self.target, files={**MOVED_FROM_MAIN, **RUNTIME_FILES, **STAYING_FILES})
+        self.linked_worktree(name=LINKED_DIR_NAME, branch=FEATURE_BRANCH)
+        self.commit_in(checkout=self.worktree, files={WORK_FILE: WORK_TEXT}, message="the feature's code")
+        write_files(root=self.worktree, files=WORKTREE_SPEC_FILES)
+        self._bare(path=self.companion_origin)
+        self.new_companion(path=self.companion)
+        return self
+
+    def new_companion(self, *, path: Path) -> Path:
+        """A checkout at `path` (made where missing) with no commit, configured as a companion checkout is, whose
+        `origin` is `companion-origin.git`."""
+        path.mkdir(parents=True, exist_ok=True)
+        self.git.text(repository=path, args=["init", "-q", "-b", TRUNK_BRANCH])
+        self.configure(checkout=path)
+        self.git.text(repository=path, args=["remote", "add", REMOTE_ORIGIN, self.companion_origin.as_posix()])
+        return path
+
+    def seed_companion(self, *, files: Mapping[str, str]) -> str:
+        """A commit of `files` in the companion, pushed to its origin's `main` (what an earlier bind committed)."""
+        return self.push_from(checkout=self.companion, files=files, message="what the companion already holds")
+
+    def record_mode(self, *, mode: str) -> None:
+        """The target's install-mode record (issue #177 design D2) holding `mode`."""
+        path = self.common(checkout=self.target) / MODE_RECORD_FILENAME
+        write_text(path=path, text=json_text(document={FIELD_MODE: mode}))
+
+    def exclude_path(self) -> Path:
+        return self.common(checkout=self.target) / INFO_DIR_NAME / EXCLUDE_FILENAME
+
+    def exclude_bytes(self) -> bytes:
+        return self.exclude_path().read_bytes()
+
+    def append_excludes(self, *, lines: Sequence[str]) -> None:
+        """`lines` appended to the target's exclude file, after a line feed where its last line has none."""
+        path = self.exclude_path()
+        prior = path.read_bytes() if path.is_file() else encoded(text=NO_OUTPUT)
+        ended = not prior or prior.endswith(encoded(text=LINE_FEED))
+        separator = NO_OUTPUT if ended else LINE_FEED
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data=prior + encoded(text=separator + lines_text(lines=lines)))
+
+    def remove_machine_files(self) -> None:
+        """The target holding neither machine file: both deleted, and the `credentials/` they emptied."""
+        for relative in MACHINE_FILES:
+            (self.target / relative).unlink()
+        (self.target / CREDENTIALS_DIR).rmdir()
+
+    def refusing_hooks(self) -> Path:
+        """The companion's `core.hooksPath` (by `git config`) naming a directory whose `pre-commit` prints
+        `HOOK_REFUSAL` on standard error and exits 1; the directory."""
+        directory = self.base / REFUSING_HOOKS_DIR_NAME
+        hook = directory / PRE_COMMIT_HOOK
+        write_text(path=hook, text=REFUSING_HOOK_TEXT)
+        hook.chmod(mode=EXECUTABLE_MODE)
+        self.git.text(repository=self.companion, args=["config", "core.hooksPath", directory.as_posix()])
+        return directory
+
+    def ignored(self, *, relative: str) -> bool:
+        """Whether the companion's own rules ignore `relative` (`git check-ignore -q`), its `core.excludesFile` an empty
+        file, so no global ignore list decides."""
+        option = f"core.excludesFile={self.no_excludes.as_posix()}"
+        args = [COMMAND_FLAG, option, "check-ignore", "-q", "--", relative]
+        return self.git.succeeds(repository=self.companion, args=args)
+
+    def tracked_in_target(self, *, relative: str) -> bool:
+        return self.git.lines(repository=self.target, args=["ls-files", "--", relative]) == [relative]
+
+
+def make_stage_one_world(*, base: Path) -> StageOneWorld:
+    return StageOneWorld(base=base).build_stage_one()
+
+
+def is_link(*, path: Path) -> bool:
+    """A symlink, or on Windows a junction (`Path.lstat()`'s `st_reparse_tag`); copied from
+    `framework_installer_fixtures.is_link`: the attribute and the constant exist only on Windows, so the check is
+    narrowed on `sys.platform`."""
+    if path.is_symlink():
+        return True
+    if sys.platform == "win32":
+        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    return False
+
+
+def make_directory_link(*, link: Path, target: Path) -> str:
+    """The host's kind of directory link at `link` to `target`, and its kind: a junction on Windows, which needs no
+    privilege, and a symlink elsewhere; copied from `test_framework_installer_project.py` `make_directory_link`."""
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":  # not os.name: mypy narrows on sys.platform, and CreateJunction is Windows-only
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))  # its parameters are positional-only
+        return KIND_JUNCTION
+    link.symlink_to(target=target, target_is_directory=True)
+    return KIND_SYMLINK
+
+
+def tree_state(*, root: Path, skipped: FrozenSet[str]) -> Dict[str, Optional[bytes]]:
+    """Every entry under `root`, but those named in `skipped` and what they hold, keyed by its path relative to `root`:
+    a file's bytes, None for a directory, `LINK_MARK` for a link, which is never followed."""
+    state: Dict[str, Optional[bytes]] = {}
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        for entry in directory.iterdir():
+            if entry.name in skipped:
+                continue
+            key = entry.relative_to(root).as_posix()
+            if is_link(path=entry):
+                state[key] = LINK_MARK
+            elif entry.is_dir():
+                state[key] = None
+                pending.append(entry)
+            else:
+                state[key] = entry.read_bytes()
+    return state
+
+
+def changed_entries(*, before: Mapping[str, Optional[bytes]], after: Mapping[str, Optional[bytes]]) -> List[str]:
+    """Each path that one state holds and the other does not, or that holds something else in each, sorted."""
+    keys = {*before, *after}
+    return sorted(key for key in keys if key not in before or key not in after or before[key] != after[key])
+
+
+def differing(*, root: Path, files: Mapping[str, str]) -> List[str]:
+    """Each of `files` that `root` does not hold as a file of exactly its text."""
+    return [
+        relative
+        for relative, text in files.items()
+        if not (root / relative).is_file() or (root / relative).read_bytes() != encoded(text=text)
+    ]
+
+
+def existing(*, root: Path, paths: Iterable[str]) -> List[str]:
+    """Each of `paths` that names anything under `root`, a dangling link included."""
+    return [relative for relative in paths if (root / relative).exists() or (root / relative).is_symlink()]
+
+
+# --- bind: running and reading ---------------------------------------------------------------------------------------
+
+
+def bind_argv(*, path: str) -> List[str]:
+    """`companion bind --path PATH` (design D5)."""
+    return [CMD_COMPANION, CMD_BIND, OPTION_PATH, path]
+
+
+def run_bind(*, module: ModuleType, world: StageOneWorld, monkeypatch: pytest.MonkeyPatch) -> Outcome:
+    """`companion bind --path <companion>` from the target's main checkout."""
+    argv = bind_argv(path=str(world.companion))
+    return run_main(module=module, root=world.target, argv=argv, monkeypatch=monkeypatch)
+
+
+def committed_line(*, commit: str) -> str:
+    return f"{WORD_COMMITTED} {commit}"
+
+
+def bound_line(*, world: World) -> str:
+    """Design D5's `bound <checkout>`: the checkout as the root record holds it (`Path.as_posix()`)."""
+    return f"{WORD_BOUND} {world.companion.as_posix()}"
+
+
+def bound_head(*, world: World, outcome: Outcome) -> str:
+    """The companion's `HEAD` after a bind that made a commit there."""
+    head = world.head_or_none(repository=world.companion)
+    assert head is not None, f"the companion has no commit after the bind: {outcome}"
+    return head
+
+
+@dataclass(frozen=True)
+class BindOutput:
+    """`companion bind`'s standard output as design D5's lines: the paths of the `moved` lines and of the `copied`
+    lines as sets, which the design places at no step, and every other line in its order."""
+
+    moved: FrozenSet[str]
+    copied: FrozenSet[str]
+    ordered: Tuple[str, ...]
+
+    @classmethod
+    def of(cls, *, out: str) -> BindOutput:
+        """`out` read as whole lines; a last line with no line feed, or a line printed twice, is an assertion."""
+        assert not out or out.endswith(LINE_FEED), f"the last line of the bind's output has no line feed: {out!r}"
+        lines = out.split(sep=LINE_FEED)[:-1] if out else []
+        assert len(set(lines)) == len(lines), f"the bind printed a line twice: {out!r}"
+        listed = (WORD_MOVED, WORD_COPIED)
+        return cls(
+            moved=cls._paths(lines=lines, word=WORD_MOVED),
+            copied=cls._paths(lines=lines, word=WORD_COPIED),
+            ordered=tuple(line for line in lines if cls._word(line=line) not in listed),
+        )
+
+    @staticmethod
+    def _word(*, line: str) -> str:
+        return line.partition(LINE_WORD_SEPARATOR)[0]
+
+    @classmethod
+    def _paths(cls, *, lines: Sequence[str], word: str) -> FrozenSet[str]:
+        return frozenset(line.partition(LINE_WORD_SEPARATOR)[2] for line in lines if cls._word(line=line) == word)
+
+
+def assert_seeded(*, world: World, commit: str) -> None:
+    """Design D6 step 4: the `.gitignore` of `commit` holds every line of `GITIGNORE_LINES` and its `.gitattributes`
+    every `merge=union` line of Part 9."""
+    for name, lines in ((GITIGNORE, GITIGNORE_LINES), (GITATTRIBUTES, GITATTRIBUTES_LINES)):
+        held = world.blob(repository=world.companion, name=f"{commit}:{name}").decode(encoding=TEXT_ENCODING)
+        assert [line for line in lines if line not in held.splitlines()] == [], f"the seeded {name}: {held!r}"
+
+
+# --- bind: the refusals (AC-1.4, UB-1, design D6 steps 1 and 2) ------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BindCall:
+    """One `companion bind --path PATH` of a refusal: the working directory it runs from, the `--path` text, and the
+    checkout whose `HEAD` and status it must leave (None where the path names no checkout)."""
+
+    working: Path
+    path: str
+    checkout: Optional[Path]
+
+
+@dataclass(frozen=True)
+class BindState:
+    """What a refused bind leaves as it was (design § Error handling, AC-1.4)."""
+
+    files: Dict[str, Optional[bytes]]
+    common: Dict[str, Optional[bytes]]
+    target_status: str
+    checkout: Optional[Tuple[Optional[str], str]]
+
+
+def bind_state(*, world: StageOneWorld, checkout: Optional[Path]) -> BindState:
+    """The `HEAD` and status of `checkout`, the target's status, every entry under the world's base outside a `.git`,
+    and the target's git common directory but its `index` files."""
+    named = None if checkout is None else (world.head_or_none(repository=checkout), world.status(repository=checkout))
+    return BindState(
+        files=tree_state(root=world.base, skipped=GIT_SKIPPED),
+        common=tree_state(root=world.common(checkout=world.target), skipped=INDEX_SKIPPED),
+        target_status=world.status(repository=world.target),
+        checkout=named,
+    )
+
+
+def assert_bind_refused(
+    *,
+    world: StageOneWorld,
+    outcome: Outcome,
+    before: BindState,
+    checkout: Optional[Path],
+    caplog: pytest.LogCaptureFixture,
+    named: Sequence[str] = (),
+    unnamed: Sequence[str] = (),
+) -> None:
+    """Design § Error handling's bind refusals: exit 1, a reason holding each of `named` and none of `unnamed` (a
+    file's contents), nothing on standard output, and `bind_state` as it was."""
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+    told = said(outcome=outcome, caplog=caplog)
+    assert told.strip(), "the refusal names no reason"
+    assert [text for text in named if text not in told] == [], f"the refusal does not name each of {named}: {told!r}"
+    assert [text for text in unnamed if text in told] == [], f"the refusal prints a file's contents: {told!r}"
+    after = bind_state(world=world, checkout=checkout)
+    assert changed_entries(before=before.files, after=after.files) == [], "a refused bind changed a file"
+    assert changed_entries(before=before.common, after=after.common) == [], (
+        "a refused bind changed the target's git common directory"
+    )
+    assert after.target_status == before.target_status, "a refused bind changed the target's status"
+    assert after.checkout == before.checkout, "a refused bind changed the HEAD or the status of the checkout"
+
+
+def default_call(*, world: StageOneWorld) -> BindCall:
+    return BindCall(working=world.target, path=str(world.companion), checkout=world.companion)
+
+
+def committed_install(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """UB-1, D6 step 1: the target's mode record holds `committed`."""
+    world.record_mode(mode=MODE_COMMITTED)
+    return default_call(world=world)
+
+
+def linked_worktree_as_working_directory(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 1: run from the target's linked worktree, not its main checkout."""
+    return BindCall(working=world.worktree, path=str(world.companion), checkout=world.companion)
+
+
+def target_without_origin(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 1: the target clone has no `origin`."""
+    world.git.text(repository=world.target, args=["remote", "remove", REMOTE_ORIGIN])
+    return default_call(world=world)
+
+
+def relative_path(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: `../target-companion` from the target, which names the companion once resolved."""
+    return BindCall(working=world.target, path=f"../{COMPANION_DIR_NAME}", checkout=world.companion)
+
+
+def part_ending_in_space(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2 (`refuse_root`): a companion checkout whose directory name ends in a space, where the host can make
+    one; on Windows the path, the space dropped by its resolution, names no directory."""
+    spaced = world.base / SPACED_COMPANION_DIR_NAME
+    if sys.platform == WINDOWS_PLATFORM:
+        return BindCall(working=world.target, path=spaced.as_posix(), checkout=None)
+    return BindCall(working=world.target, path=spaced.as_posix(), checkout=world.new_companion(path=spaced))
+
+
+def non_checkout(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: a directory that is no git checkout."""
+    plain = world.base / PLAIN_DIR_NAME
+    write_text(path=plain / NOTE_FILENAME, text=NOTE_TEXT)
+    return BindCall(working=world.target, path=str(plain), checkout=None)
+
+
+def subdirectory_of_another_clone(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: a subdirectory of another clone's checkout, not the top of a checkout."""
+    other = world.new_companion(path=world.base / OTHER_COMPANION_DIR_NAME)
+    write_text(path=other / SUBDIRECTORY_NAME / NOTE_FILENAME, text=NOTE_TEXT)
+    return BindCall(working=world.target, path=str(other / SUBDIRECTORY_NAME), checkout=other)
+
+
+def worktree_of_the_target(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: a linked worktree of the target clone, whose common directory is the target's."""
+    worktree = world.linked_worktree(name=COMPANION_WORKTREE_DIR_NAME, branch=COMPANION_WORKTREE_BRANCH)
+    return BindCall(working=world.target, path=str(worktree), checkout=worktree)
+
+
+def companion_inside_the_target(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: a companion checkout inside the target's main checkout."""
+    nested = world.new_companion(path=world.target / NESTED_COMPANION_DIR_NAME)
+    return BindCall(working=world.target, path=str(nested), checkout=nested)
+
+
+def target_inside_the_companion(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: the world's base, which holds the target's main checkout, made a companion checkout."""
+    holder = world.new_companion(path=world.base)
+    return BindCall(working=world.target, path=str(holder), checkout=holder)
+
+
+def companion_without_origin(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: the companion has no `origin`."""
+    world.git.text(repository=world.companion, args=["remote", "remove", REMOTE_ORIGIN])
+    return default_call(world=world)
+
+
+def companion_on_no_branch(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2: the companion's `HEAD` detached at its one commit."""
+    world.commit_in(checkout=world.companion, files={README: COMPANION_README_TEXT}, message="the companion's file")
+    world.git.text(repository=world.companion, args=["checkout", "-q", "--detach"])
+    return default_call(world=world)
+
+
+def companion_ignoring(*, world: StageOneWorld, settings: ModuleType, text: str, machine_files: bool) -> BindCall:
+    """D6 step 2: the companion's committed `.gitignore` holding `text`, the target holding both machine files or
+    neither."""
+    world.commit_in(checkout=world.companion, files={GITIGNORE: text}, message="the companion's own ignore rules")
+    if not machine_files:
+        world.remove_machine_files()
+    return default_call(world=world)
+
+
+def team_token_unignored(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2, a machine file by its own path: `/credentials/*` and `!/credentials/team-token.txt`, the target
+    holding `credentials/team-token.txt`."""
+    write_text(path=world.target / TEAM_TOKEN, text=TEAM_TOKEN_TEXT)
+    return companion_ignoring(world=world, settings=settings, text=TEAM_TOKEN_NEGATED, machine_files=True)
+
+
+def record_naming_another_checkout(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 1: the target's root record already names another companion checkout."""
+    other = world.new_companion(path=world.base / OTHER_COMPANION_DIR_NAME)
+    settings.write_root_record(start=world.target, root=other)
+    return default_call(world=world)
+
+
+#: Each refusal: its arrangement, the texts its reason must hold, and its id.
+BIND_REFUSALS: Tuple[Tuple[Callable[..., BindCall], Tuple[str, ...], str], ...] = (
+    (committed_install, (), "a-committed-install"),
+    (linked_worktree_as_working_directory, (), "a-linked-worktree-as-the-working-directory"),
+    (target_without_origin, (), "a-target-clone-without-origin"),
+    (relative_path, (), "a-relative-path"),
+    (part_ending_in_space, (), "a-part-ending-in-a-space"),
+    (non_checkout, (), "a-non-checkout"),
+    (subdirectory_of_another_clone, (), "a-subdirectory-of-another-clones-checkout"),
+    (worktree_of_the_target, (), "a-worktree-of-the-target"),
+    (companion_inside_the_target, (), "the-companion-inside-the-target"),
+    (target_inside_the_companion, (), "the-target-inside-the-companion"),
+    (companion_without_origin, (), "a-companion-without-origin"),
+    (companion_on_no_branch, (), "a-companion-on-no-branch"),
+    (
+        functools.partial(companion_ignoring, text=CREDENTIALS_UNIGNORED, machine_files=True),
+        (CREDENTIALS_NAMED,),
+        "credentials-not-ignored-the-target-holding-both",
+    ),
+    (
+        functools.partial(companion_ignoring, text=CREDENTIALS_UNIGNORED, machine_files=False),
+        (CREDENTIALS_NAMED,),
+        "credentials-not-ignored-the-target-holding-neither",
+    ),
+    (
+        functools.partial(companion_ignoring, text=MACHINE_SETTINGS_UNIGNORED, machine_files=True),
+        (MACHINE_SETTINGS,),
+        "machine-settings-not-ignored-the-target-holding-both",
+    ),
+    (
+        functools.partial(companion_ignoring, text=MACHINE_SETTINGS_UNIGNORED, machine_files=False),
+        (MACHINE_SETTINGS,),
+        "machine-settings-not-ignored-the-target-holding-neither",
+    ),
+    (team_token_unignored, (TEAM_TOKEN,), "a-negated-team-token"),
+    (
+        functools.partial(companion_ignoring, text=AGENT_STATE_UNIGNORED, machine_files=True),
+        (AGENT_STATE_NAMED,),
+        "agent-state-not-ignored",
+    ),
+    (record_naming_another_checkout, (), "a-record-naming-another-checkout"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("arrange", "named"),
+    argvalues=[(arrange, named) for arrange, named, _ in BIND_REFUSALS],
+    ids=[label for _, _, label in BIND_REFUSALS],
+)
+def test_bind_refuses(
+    arrange: Callable[..., BindCall],
+    named: Tuple[str, ...],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1.4, UB-1, design D6 steps 1 and 2 and § Error handling: `companion bind --path` refuses a committed install;
+    a linked worktree as the working directory; a target clone without `origin`; a relative path; a path with a part
+    ending in a space; a non-checkout; a subdirectory of another clone's checkout; a worktree of the target as the
+    companion; the companion inside the target and the target inside the companion; a companion without `origin` or
+    on no branch; a companion `.gitignore` that does not ignore `credentials/x` or `config/framework.local.json` (the
+    target holding both machine files, and neither), one of `/credentials/*` and `!/credentials/team-token.txt` with
+    the target holding that file, one that does not ignore `.claude/agent-state/x`; a root record naming another
+    checkout. Each case, otherwise a bind that completes, exits 1 naming the reason (an ignore refusal naming the path)
+    and changes nothing (`assert_bind_refused`)."""
+    module = load_script(monkeypatch=monkeypatch)
+    settings = load_settings()
+    world = make_stage_one_world(base=tmp_path)
+    call = arrange(world=world, settings=settings)
+    before = bind_state(world=world, checkout=call.checkout)
+    caplog.clear()
+
+    outcome = run_main(module=module, root=call.working, argv=bind_argv(path=call.path), monkeypatch=monkeypatch)
+
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+
+
+# --- bind: the move (AC-1.2, AC-3.1, AC-4.1, AC-5.1, UB-4) ------------------------------------------------------------
+
+
+def test_bind_moves_a_stage_one_install_into_an_empty_companion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.2, AC-3.1, AC-5.1, design D5 and D6: run from the target's main checkout into an empty companion,
+    `companion bind --path` exits 0 and prints `moved` for each work product, machine file and spec directory, `copied`
+    for each runtime file, then `committed <commit>`, `pushed main` and `bound <checkout>` in that order. The commit,
+    the companion's first, holds the work products, both specs with their `target.json`, the runtime and the seeded
+    `.gitignore` and `.gitattributes`, each with its bytes, under the message `Hold the work products of <target>`,
+    and is the origin's branch; the root record names the companion; every moved file is gone from the target, with
+    the directories the deletes emptied; the carrier, `_workflow` and `__pycache__` stay and never reach the
+    companion."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    head = bound_head(world=world, outcome=outcome)
+    ordered = (committed_line(commit=head), PUSHED_LINE, bound_line(world=world))
+    assert BindOutput.of(out=outcome.out) == BindOutput(moved=BIND_MOVED, copied=BIND_COPIED, ordered=ordered), outcome
+    assert world.tree(commit=head) == list(BIND_TREE)
+    assert world.blob_differences(commit=head, files=COMMITTED_FILES) == []
+    assert_seeded(world=world, commit=head)
+    assert world.commit_message(commit=head) == BIND_MESSAGE.format(target=world.origin_url(checkout=world.target))
+    assert world.tip() == head, "companion-origin.git's main is not the bind's commit"
+    assert world.recorded_root() == world.companion.as_posix()
+    assert existing(root=world.target, paths=(*MOVED_FROM_MAIN, *EMPTIED_DIRECTORIES)) == []
+    assert existing(root=world.worktree, paths=(spec_dir(slug=SPEC_SLUG),)) == []
+    assert differing(root=world.target, files=STAYING_FILES) == []
+    assert existing(root=world.companion, paths=STAYING_FILES) == []
+
+
+def test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.1, AC-5.1, design D6 step 4 and D8: in the bind's commit the main checkout's spec holds a `target.json`
+    naming the target's origin, `refs/heads/main` and the main checkout's commit, and the linked worktree's spec one
+    naming the origin, `refs/heads/<its branch>` and the worktree's commit; that spec is a `moved` line, committed with
+    its bytes and gone from the worktree."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    head = bound_head(world=world, outcome=outcome)
+    origin = world.origin_url(checkout=world.target)
+    assert world.read_target_record(commit=head, slug=MAIN_SPEC_SLUG) == {
+        FIELD_TARGET: origin,
+        FIELD_REF: f"{HEADS_PREFIX}{TRUNK_BRANCH}",
+        FIELD_COMMIT: world.head(repository=world.target),
+    }
+    assert world.read_target_record(commit=head, slug=SPEC_SLUG) == {
+        FIELD_TARGET: origin,
+        FIELD_REF: f"{HEADS_PREFIX}{FEATURE_BRANCH}",
+        FIELD_COMMIT: world.head(repository=world.worktree),
+    }
+    assert spec_dir(slug=SPEC_SLUG) in BindOutput.of(out=outcome.out).moved, outcome
+    assert world.blob_differences(commit=head, files=WORKTREE_SPEC_FILES) == []
+    assert existing(root=world.worktree, paths=WORKTREE_SPEC_FILES) == []
+
+
+def test_bind_moves_the_machine_files_ignored_and_never_committed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.1, design D1 and D6 steps 3 to 5 (DL-012): `credentials/github-pat.txt` and `config/framework.local.json`
+    are in the companion with their bytes, ignored by its own rules, in no commit its refs reach, and gone from the
+    target."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    assert differing(root=world.companion, files=MACHINE_FILES) == []
+    assert [relative for relative in MACHINE_FILES if not world.ignored(relative=relative)] == []
+    assert sorted(set(MACHINE_FILES) & world.every_committed_path()) == []
+    assert existing(root=world.target, paths=MACHINE_FILES) == []
+
+
+def test_bind_copies_the_runtime_into_a_companion_without_a_dispatcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design D1 and D6 step 3: the companion holding no `.claude/hooks/hooks.py`, the bind prints `copied` for each
+    file under `.claude/hooks/` (never one of `__pycache__`) and for the `scripts/` file the exclude file names,
+    commits each with its bytes, and the target keeps its copy."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    head = bound_head(world=world, outcome=outcome)
+    assert BindOutput.of(out=outcome.out).copied == BIND_COPIED, outcome
+    assert world.blob_differences(commit=head, files=RUNTIME_FILES) == []
+    assert differing(root=world.target, files=RUNTIME_FILES) == [], "the target did not keep its runtime"
+    assert existing(root=world.companion, paths=(BYTECODE,)) == []
+
+
+def test_bind_copies_no_runtime_into_a_companion_with_a_dispatcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design D6 step 3: the companion holding `.claude/hooks/hooks.py` (another bind's dispatcher, other bytes), the
+    bind copies no runtime: no `copied` line, the companion's dispatcher as it was in the bind's commit, neither other
+    runtime file in that commit or in the companion, and the target keeps its runtime."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    world.seed_companion(files={DISPATCHER: COMPANION_DISPATCHER_TEXT})
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    head = bound_head(world=world, outcome=outcome)
+    assert BindOutput.of(out=outcome.out).copied == NOTHING, outcome
+    assert world.blob_differences(commit=head, files={DISPATCHER: COMPANION_DISPATCHER_TEXT}) == []
+    others = (CONTRACT, RUNTIME_SCRIPT)
+    assert [relative for relative in others if relative in world.tree(commit=head)] == []
+    assert existing(root=world.companion, paths=others) == []
+    assert differing(root=world.target, files=RUNTIME_FILES) == [], "the target did not keep its runtime"
+
+
+def test_bind_leaves_the_exclude_file_unchanged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-4: after a completed bind the clone's exclude file holds exactly the bytes it held, so no line is removed."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    before = world.exclude_bytes()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    assert world.exclude_bytes() == before
+
+
+def test_bind_drops_work_products_the_companion_holds_with_the_same_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.1, design D6 step 3 (DL-007): the map and the lessons the companion already holds with the target's bytes
+    are still `moved` lines and deleted from the target, and the bind's commit, on the companion's own, leaves them as
+    they were."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    held = {MAP: MAP_TEXT, LESSONS: LESSONS_TEXT}
+    seeded = world.seed_companion(files=held)
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    head = bound_head(world=world, outcome=outcome)
+    assert BindOutput.of(out=outcome.out).moved == BIND_MOVED, outcome
+    assert world.parent(commit=head) == seeded, "the bind's commit is not on the companion's commit"
+    assert [relative for relative in held if relative in world.committed_paths(commit=head)] == []
+    assert world.blob_differences(commit=head, files=held) == []
+    assert existing(root=world.target, paths=held) == []
+
+
+def test_bind_refuses_work_products_the_companion_holds_with_other_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5.2, design D6 step 3 and § Error handling: the map and the ledger in the companion with other bytes than the
+    target's refuse the whole bind: exit 1 naming both paths and neither's contents, nothing moved, written or
+    recorded."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    world.seed_companion(files={MAP: MAP_CHANGED, LEDGER: LEDGER_OURS})
+    before = bind_state(world=world, checkout=world.companion)
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert_bind_refused(
+        world=world,
+        outcome=outcome,
+        before=before,
+        checkout=world.companion,
+        caplog=caplog,
+        named=(MAP, LEDGER),
+        unnamed=CONFLICT_CONTENTS,
+    )
+
+
+def test_bind_refuses_a_credentials_directory_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5.2, design D6 step 3 and § Error handling: `credentials` a directory link (a junction on Windows, a symlink
+    elsewhere) to a directory outside the target, so its file resolves out of the checkout, a conflict named and never
+    read: exit 1 naming `credentials` and not the token, nothing moved, written or recorded."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    outside = world.base / OUTSIDE_CREDENTIALS_DIR_NAME
+    write_text(path=outside / Path(CREDENTIAL).name, text=MACHINE_FILES[CREDENTIAL])
+    (world.target / CREDENTIAL).unlink()
+    (world.target / CREDENTIALS_DIR).rmdir()
+    kind = make_directory_link(link=world.target / CREDENTIALS_DIR, target=outside)
+    assert is_link(path=world.target / CREDENTIALS_DIR), f"the fixture's {kind} is not a link"
+    before = bind_state(world=world, checkout=world.companion)
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert_bind_refused(
+        world=world,
+        outcome=outcome,
+        before=before,
+        checkout=world.companion,
+        caplog=caplog,
+        named=(CREDENTIALS_DIR,),
+        unnamed=(MACHINE_FILES[CREDENTIAL].strip(),),
+    )
+
+
+def test_bind_refuses_a_spec_in_a_detached_worktree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-4.2, design D6 step 3: a spec directory in a linked worktree on no branch, which has no target ref, refuses
+    the bind: exit 1, nothing moved, written or recorded."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    detached = world.linked_worktree(name=DETACHED_DIR_NAME, branch=None)
+    write_files(root=detached, files={spec_file(slug=DETACHED_SPEC_SLUG): DETACHED_SPEC_TEXT})
+    before = bind_state(world=world, checkout=world.companion)
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=world.companion, caplog=caplog)
+
+
+def test_bind_leaves_a_tracked_map_of_the_target_untouched(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-5.1, design D6 step 3 (a planned path is one `git ls-files` does not list): the map the target tracks is no
+    `moved` line, stays tracked in the target with its bytes, and is neither in the bind's commit nor in the
+    companion."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    world.git.text(repository=world.target, args=["add", "-f", "--", MAP])
+    world.git.text(repository=world.target, args=["commit", "-q", "-m", "the target's own map"])
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_OK, outcome
+    head = bound_head(world=world, outcome=outcome)
+    assert BindOutput.of(out=outcome.out).moved == BIND_MOVED - {MAP}, outcome
+    assert differing(root=world.target, files={MAP: MAP_TEXT}) == []
+    assert world.tracked_in_target(relative=MAP), "the target no longer tracks its map"
+    assert MAP not in world.tree(commit=head)
+    assert existing(root=world.companion, paths=(MAP,)) == []
+
+
+# --- bind: recovery (design D6 "Order and recovery", § Error handling) ----------------------------------------------
+
+
+def test_a_second_bind_deletes_a_moved_file_left_in_the_target(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Design D6 "Order and recovery" and § Error handling's step-7 row: after a completed bind, a moved work product
+    put back in the target with its bytes (the state a failed step 7 leaves) is deleted by a second bind, which exits
+    0 printing `moved <it>`, `nothing to commit` and `bound <checkout>`, makes no commit, pushes nothing, and leaves the
+    root record's bytes as they were."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    first = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+    assert first.code == EXIT_OK, first
+    write_files(root=world.target, files={MAP: MAP_TEXT})
+    record = world.record_path(checkout=world.target).read_bytes()
+    before = world.snapshot()
+
+    second = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert second.code == EXIT_OK, second
+    ordered = (NOTHING_TO_COMMIT, bound_line(world=world))
+    assert BindOutput.of(out=second.out) == BindOutput(moved=frozenset({MAP}), copied=NOTHING, ordered=ordered), second
+    assert existing(root=world.target, paths=(MAP,)) == []
+    assert world.snapshot() == before, "the second bind made a commit or pushed"
+    assert world.record_path(checkout=world.target).read_bytes() == record
+
+
+def test_a_failed_bind_commit_writes_no_record_and_a_rerun_completes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """§ Error handling and design D6 "Order and recovery": a `pre-commit` hook of the companion that exits 1 fails the
+    bind's commit: exit 1 with git's standard error (the hook's words), no `bound` line, no record, no commit and
+    nothing staged in the companion, the target as it was. Once the hook is removed, a re-run commits the copies (the
+    runtime among them, which it does not copy again: no `copied` line), then records and deletes."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    hooks = world.refusing_hooks()
+    target_before = tree_state(root=world.target, skipped=GIT_SKIPPED)
+    worktree_before = tree_state(root=world.worktree, skipped=GIT_SKIPPED)
+    caplog.clear()
+
+    failed = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert failed.code == EXIT_ERROR, failed
+    assert HOOK_REFUSAL in said(outcome=failed, caplog=caplog), "git's standard error of the failed commit is not told"
+    assert bound_line(world=world) not in failed.out.splitlines(), failed
+    assert not world.record_path(checkout=world.target).exists(), "a failed commit wrote the root record"
+    assert world.head_or_none(repository=world.companion) is None, "the companion holds a commit"
+    assert world.git.lines(repository=world.companion, args=["ls-files"]) == [], "the add's paths stay staged"
+    assert changed_entries(before=target_before, after=tree_state(root=world.target, skipped=GIT_SKIPPED)) == []
+    assert changed_entries(before=worktree_before, after=tree_state(root=world.worktree, skipped=GIT_SKIPPED)) == []
+
+    (hooks / PRE_COMMIT_HOOK).unlink()
+    rerun = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert rerun.code == EXIT_OK, rerun
+    head = bound_head(world=world, outcome=rerun)
+    ordered = (committed_line(commit=head), PUSHED_LINE, bound_line(world=world))
+    assert BindOutput.of(out=rerun.out) == BindOutput(moved=BIND_MOVED, copied=NOTHING, ordered=ordered), rerun
+    assert world.tree(commit=head) == list(BIND_TREE)
+    assert world.recorded_root() == world.companion.as_posix()
+    assert existing(root=world.target, paths=MOVED_FROM_MAIN) == []
+    assert existing(root=world.worktree, paths=WORKTREE_SPEC_FILES) == []
+
+
+def test_a_bind_whose_record_write_raises_keeps_its_commit_and_the_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-1.2, design D6 step 7 and "Order and recovery": with `write_root_record` replaced on
+    `module.framework_settings` by a function raising `FrameworkRootError`, the bind calls it once, by keyword, with
+    `start` the main checkout and `root` the companion, and exits 1 naming the error: no record, every moved file still
+    in the target with its bytes, the companion's commit kept and pushed, no `bound` line."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_FRAMEWORK_SETTINGS))
+    settings = getattr(module, NAME_FRAMEWORK_SETTINGS)
+    for name in (NAME_WRITE_ROOT_RECORD, NAME_FRAMEWORK_ROOT_ERROR):
+        assert hasattr(settings, name), f"{settings.__name__} defines no {name}"
+    calls: List[Tuple[Tuple[Any, ...], Dict[str, Any]]] = []
+
+    def failing_write_root_record(*args: Any, **kwargs: Any) -> Path:
+        calls.append((args, kwargs))
+        raise settings.FrameworkRootError(message=RECORD_FAILURE_DETAIL)
+
+    monkeypatch.setattr(target=settings, name=NAME_WRITE_ROOT_RECORD, value=failing_write_root_record)
+    world = make_stage_one_world(base=tmp_path)
+    target_before = tree_state(root=world.target, skipped=GIT_SKIPPED)
+    worktree_before = tree_state(root=world.worktree, skipped=GIT_SKIPPED)
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_ERROR, outcome
+    assert [(args, sorted(kwargs)) for args, kwargs in calls] == [((), sorted(WRITER_KEYWORDS))], calls
+    keywords = calls[0][1]
+    assert Path(keywords[KEYWORD_START]).resolve() == world.target, keywords
+    assert Path(keywords[KEYWORD_ROOT]).resolve() == world.companion, keywords
+    assert RECORD_FAILURE_DETAIL in said(outcome=outcome, caplog=caplog), "the writer's error is not told"
+    assert not world.record_path(checkout=world.target).exists(), "a root record was written"
+    assert changed_entries(before=target_before, after=tree_state(root=world.target, skipped=GIT_SKIPPED)) == []
+    assert changed_entries(before=worktree_before, after=tree_state(root=world.worktree, skipped=GIT_SKIPPED)) == []
+    head = bound_head(world=world, outcome=outcome)
+    assert world.tree(commit=head) == list(BIND_TREE)
+    assert world.tip() == head, "companion-origin.git's main is not the kept commit"
+    lines = outcome.out.splitlines()
+    assert committed_line(commit=head) in lines and bound_line(world=world) not in lines, outcome
+
+
+def test_a_bind_whose_origin_is_unreachable_exits_3_and_binds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-3.1, design D5 and D6 step 6: the companion's `origin` naming a directory that does not exist, the fetch fails
+    and the bind goes on: exit 3 (`EXIT_NOT_PUSHED`), standard error naming the fetch, `committed <commit>` then
+    `bound <checkout>` with no `pushed` line, the commit kept, the record written, the moved files deleted."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    missing = (world.base / MISSING_ORIGIN_DIR_NAME).as_posix()
+    world.git.text(repository=world.companion, args=["remote", "set-url", REMOTE_ORIGIN, missing])
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    assert outcome.code == EXIT_NOT_PUSHED, outcome
+    head = bound_head(world=world, outcome=outcome)
+    ordered = (committed_line(commit=head), bound_line(world=world))
+    assert BindOutput.of(out=outcome.out) == BindOutput(moved=BIND_MOVED, copied=BIND_COPIED, ordered=ordered), outcome
+    assert WORD_FETCH in said(outcome=outcome, caplog=caplog), "standard error does not name the failed fetch"
+    assert world.tree(commit=head) == list(BIND_TREE)
+    assert world.recorded_root() == world.companion.as_posix()
+    assert existing(root=world.target, paths=MOVED_FROM_MAIN) == []

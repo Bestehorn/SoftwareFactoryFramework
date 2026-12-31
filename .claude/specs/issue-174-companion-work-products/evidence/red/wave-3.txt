@@ -1,0 +1,708 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py src/payload/test/test_install_mode.py src/payload/test/test_framework_settings.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_run_checks_no_commit_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [438 items]
+
+F.F.F................................................................... [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 49%]
+........................................................................ [ 65%]
+........................................................................ [ 82%]
+...............................................FFFFFFFFFFFFFFFFFFFFFFFFF [ 98%]
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+______ test_a_failed_bind_commit_writes_no_record_and_a_rerun_completes _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2064: in test_a_failed_bind_commit_writes_no_record_and_a_rerun_completes
+    assert failed.code == EXIT_ERROR, failed
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+____ test_a_bind_whose_record_write_raises_keeps_its_commit_and_the_target ____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2111: in test_a_bind_whose_record_write_raises_keeps_its_commit_and_the_target
+    assert outcome.code == EXIT_ERROR, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+__________ test_a_bind_whose_origin_is_unreachable_exits_3_and_binds __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2141: in test_a_bind_whose_origin_is_unreachable_exits_3_and_binds
+    assert outcome.code == EXIT_NOT_PUSHED, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 3
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+___________________ test_bind_refuses[a-committed-install] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_bind_refuses[a-linked-worktree-as-the-working-directory] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_bind_refuses[a-target-clone-without-origin] _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________________ test_bind_refuses[a-relative-path] ______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_bind_refuses[a-part-ending-in-a-space] _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________________ test_bind_refuses[a-non-checkout] ______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_bind_refuses[a-subdirectory-of-another-clones-checkout] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_bind_refuses[a-worktree-of-the-target] _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_bind_refuses[the-companion-inside-the-target] ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_bind_refuses[the-target-inside-the-companion] ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________ test_bind_refuses[a-companion-without-origin] ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_bind_refuses[a-companion-on-no-branch] _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_bind_refuses[credentials-not-ignored-the-target-holding-both] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_bind_refuses[credentials-not-ignored-the-target-holding-neither] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_bind_refuses[machine-settings-not-ignored-the-target-holding-both] ___
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_bind_refuses[machine-settings-not-ignored-the-target-holding-neither] __
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________________ test_bind_refuses[a-negated-team-token] ___________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_bind_refuses[agent-state-not-ignored] __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_bind_refuses[a-record-naming-another-checkout] _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_bind_moves_a_stage_one_install_into_an_empty_companion _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1791: in test_bind_moves_a_stage_one_install_into_an_empty_companion
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+_____ test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1819: in test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+________ test_bind_moves_the_machine_files_ignored_and_never_committed ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1848: in test_bind_moves_the_machine_files_ignored_and_never_committed
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+_____ test_bind_copies_the_runtime_into_a_companion_without_a_dispatcher ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1866: in test_bind_copies_the_runtime_into_a_companion_without_a_dispatcher
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+_______ test_bind_copies_no_runtime_into_a_companion_with_a_dispatcher ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1886: in test_bind_copies_no_runtime_into_a_companion_with_a_dispatcher
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+_________________ test_bind_leaves_the_exclude_file_unchanged _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1904: in test_bind_leaves_the_exclude_file_unchanged
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+____ test_bind_drops_work_products_the_companion_holds_with_the_same_bytes ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1921: in test_bind_drops_work_products_the_companion_holds_with_the_same_bytes
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+____ test_bind_refuses_work_products_the_companion_holds_with_other_bytes _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1944: in test_bind_refuses_work_products_the_companion_holds_with_other_bytes
+    assert_bind_refused(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_bind_refuses_a_credentials_directory_link ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1974: in test_bind_refuses_a_credentials_directory_link
+    assert_bind_refused(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_bind_refuses_a_spec_in_a_detached_worktree _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1999: in test_bind_refuses_a_spec_in_a_detached_worktree
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=world.companion, caplog=caplog)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert (2, '') == (1, '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________ test_bind_leaves_a_tracked_map_of_the_target_untouched ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2013: in test_bind_leaves_a_tracked_map_of_the_target_untouched
+    assert outcome.code == EXIT_OK, outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+_________ test_a_second_bind_deletes_a_moved_file_left_in_the_target __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2033: in test_a_second_bind_deletes_a_moved_file_left_in_the_target
+    assert first.code == EXIT_OK, first
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     ")
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py companion [-h] COMPANION_COMMAND ...\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_a_failed_bind_commit_writes_no_record_and_a_rerun_completes
+FAILED src/payload/test/test_install_mode_companion.py::test_a_bind_whose_record_write_raises_keeps_its_commit_and_the_target
+FAILED src/payload/test/test_install_mode_companion.py::test_a_bind_whose_origin_is_unreachable_exits_3_and_binds
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-committed-install]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-linked-worktree-as-the-working-directory]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-target-clone-without-origin]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-relative-path]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-part-ending-in-a-space]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-non-checkout]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-subdirectory-of-another-clones-checkout]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-worktree-of-the-target]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[the-companion-inside-the-target]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[the-target-inside-the-companion]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-companion-without-origin]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-companion-on-no-branch]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[credentials-not-ignored-the-target-holding-both]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[credentials-not-ignored-the-target-holding-neither]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[machine-settings-not-ignored-the-target-holding-both]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[machine-settings-not-ignored-the-target-holding-neither]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-negated-team-token]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[agent-state-not-ignored]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-record-naming-another-checkout]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_moves_a_stage_one_install_into_an_empty_companion
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_moves_the_machine_files_ignored_and_never_committed
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_copies_the_runtime_into_a_companion_without_a_dispatcher
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_copies_no_runtime_into_a_companion_with_a_dispatcher
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_leaves_the_exclude_file_unchanged
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_drops_work_products_the_companion_holds_with_the_same_bytes
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses_work_products_the_companion_holds_with_other_bytes
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses_a_credentials_directory_link
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses_a_spec_in_a_detached_worktree
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_leaves_a_tracked_map_of_the_target_untouched
+FAILED src/payload/test/test_install_mode_companion.py::test_a_second_bind_deletes_a_moved_file_left_in_the_target
+================= 34 failed, 404 passed in 375.87s (0:06:15) ==================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_install_mode_texts.py test/test_remote_sync_texts.py test/test_gate_framework_paths_contract.py test/test_github_graphql_contract.py test/test_github_wrapper_contract.py test/test_gitlab_graphql_contract.py test/test_gitlab_wrapper_contract.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_wrapper_verb_instructions.py test/test_release_install_instructions.py test/test_toolchain_manifest.py test/test_instruction_corpus_budget.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [903 items]
+
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+.......................................                                  [100%]
+======================= 903 passed in 468.62s (0:07:48) =======================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 31 items
+
+test\e2e_installer\e2e_companion.py .FFFFFF                              [ 22%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 35%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 54%]
+test\e2e_installer\e2e_installer.py ........                             [ 80%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+================================== FAILURES ===================================
+__________ test_the_bind_moves_the_work_products_into_the_companion ___________
+test\e2e_installer\e2e_companion.py:1445: in test_the_bind_moves_the_work_products_into_the_companion
+    assert failures == [], report(failures=failures)
+E   AssertionError: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E     install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E     
+E     the companion's HEAD after the bind is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E   assert ['companion b...\\n").status'] == []
+E     
+E     Left contains 2 more items, first extra item: "companion bind --path <target-companion> from target exits 2, not 0: ['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\Codi......\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n"
+E     Use -v to get more diff
+__________ test_bound_work_is_written_and_committed_in_the_companion __________
+test\e2e_installer\e2e_companion.py:1516: in test_bound_work_is_written_and_committed_in_the_companion
+    assert failures == [], report(failures=failures)
+E   AssertionError: ledger add from the bound target is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     lesson add from the bound target is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     framework_settings.py set update.mode off from the bound target is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     the companion's files after the bound work is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     companion commit --spec issue-2-b --target <issue-2-b worktree> from target is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     the companion's HEAD after the bound work's commit is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E   assert ['ledger add ...\\n").status'] == []
+E     
+E     Left contains 6 more items, first extra item: 'ledger add from the bound target is not recorded; the sequence stopped: companion bind --path <target-companion> from..._mode.py companion: error: argument COMPANION_COMMAND: invalid choice: \'bind\' (choose from show, commit)\\n").status'
+E     Use -v to get more diff
+________ test_a_gate_started_from_the_target_logs_under_the_companion _________
+test\e2e_installer\e2e_companion.py:1549: in test_a_gate_started_from_the_target_logs_under_the_companion
+    assert failures == [], report(failures=failures)
+E   AssertionError: a PreToolUse event through the launcher from target is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     the companion's decision log is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E   assert ['a PreToolUs...\\n").status'] == []
+E     
+E     Left contains 2 more items, first extra item: 'a PreToolUse event through the launcher from target is not recorded; the sequence stopped: companion bind --path <tar..._mode.py companion: error: argument COMPANION_COMMAND: invalid choice: \'bind\' (choose from show, commit)\\n").status'
+E     Use -v to get more diff
+________________ test_no_target_branch_carries_a_work_product _________________
+test\e2e_installer\e2e_companion.py:1574: in test_no_target_branch_carries_a_work_product
+    assert failures == [], report(failures=failures)
+E   AssertionError: the paths of target-origin.git's branches is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E   assert ['the paths o...\\n").status'] == []
+E     
+E     Left contains one more item: 'the paths of target-origin.git\'s branches is not recorded; the sequence stopped: companion bind --path <target-compa..._mode.py companion: error: argument COMPANION_COMMAND: invalid choice: \'bind\' (choose from show, commit)\\n").status'
+E     Use -v to get more diff
+____ test_a_teammate_binds_a_second_checkout_and_both_contributions_merge _____
+test\e2e_installer\e2e_companion.py:1682: in test_a_teammate_binds_a_second_checkout_and_both_contributions_merge
+    assert failures == [], report(failures=failures)
+E   AssertionError: companion bind --path <target-b-companion> from target-b is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     ledger add from target-b is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     companion commit --spec issue-3-c from target-b is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     target-b-companion's HEAD after its commit is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     ledger add from target after target-b's push is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     companion commit from target after target-b's push is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E     companion-origin.git's main after the last commit is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E   assert ['companion b....status', ...] == []
+E     
+E     Left contains 7 more items, first extra item: 'companion bind --path <target-b-companion> from target-b is not recorded; the sequence stopped: companion bind --path..._mode.py companion: error: argument COMPANION_COMMAND: invalid choice: \'bind\' (choose from show, commit)\\n").status'
+E     Use -v to get more diff
+_________________ test_every_checkout_is_clean_after_the_work _________________
+test\e2e_installer\e2e_companion.py:1700: in test_every_checkout_is_clean_after_the_work
+    assert failures == [], report(failures=failures)
+E   AssertionError: the status of every checkout after the work is not recorded; the sequence stopped: companion bind --path <target-companion> from target exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target\\scripts\\install_mode.py', 'companion', 'bind', '--path', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37985\\companion-e2e0\\target-companion'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37985\companion-e2e0\target: exit 2
+E       --- stdout
+E       
+E       --- stderr
+E       usage: install_mode.py companion [-h] COMPANION_COMMAND ...
+E       install_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)
+E       
+E     assert 2 == 0
+E      +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem.....\ninstall_mode.py companion: error: argument COMPANION_COMMAND: invalid choice: 'bind' (choose from show, commit)\n").status
+E   assert ['the status ...\\n").status'] == []
+E     
+E     Left contains one more item: 'the status of every checkout after the work is not recorded; the sequence stopped: companion bind --path <target-comp..._mode.py companion: error: argument COMPANION_COMMAND: invalid choice: \'bind\' (choose from show, commit)\\n").status'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_companion.py::test_the_bind_moves_the_work_products_into_the_companion
+FAILED test\e2e_installer\e2e_companion.py::test_bound_work_is_written_and_committed_in_the_companion
+FAILED test\e2e_installer\e2e_companion.py::test_a_gate_started_from_the_target_logs_under_the_companion
+FAILED test\e2e_installer\e2e_companion.py::test_no_target_branch_carries_a_work_product
+FAILED test\e2e_installer\e2e_companion.py::test_a_teammate_binds_a_second_checkout_and_both_contributions_merge
+FAILED test\e2e_installer\e2e_companion.py::test_every_checkout_is_clean_after_the_work
+================== 6 failed, 25 passed in 210.32s (0:03:30) ===================
+exit=1
+capture=done

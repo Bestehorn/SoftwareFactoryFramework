@@ -275,3 +275,12 @@
 **Evidence:** tasks.md 1.3 (the orchestrator's PREPARE and DOCUMENT phrases, the `Cut`/`_holds` matching) and wave 1's command note.
 **Supersedes:** DL-029 (its issue-169 citation only)
 **Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-032 — 2026-12-31T09:19:03Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `companion bind` judges `--path` as given before resolving it (a part ending in a space or a period is refused), takes `companion.lock` after steps 1 and 2, deletes a moved file only while P still holds its bytes, and refuses a spec name found in two checkouts.
+**Driver:** task 3.1's report: on Windows `Path.resolve()` drops a part's trailing space, so D6 step 2's resolve-then-judge order would accept such a path; task 3.3's report.
+**Alternatives considered:** `refuse_root` on the unresolved path (it judges the record text, not the argument's parts).
+**Evidence:** src/payload/scripts/install_mode.py `_given_problem`, `bind_request`, `delete_moved`; test_install_mode_companion.py `test_bind_refuses[a-part-ending-in-a-space]`.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/install_mode.py, decisions/decision-log.md
