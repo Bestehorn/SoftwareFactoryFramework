@@ -242,3 +242,12 @@
 **Evidence:** CI run 53021998196 success 10/10 on 9f54de8; the three verify-02 lane files; devops and security verify-02 CLEAN.
 **Supersedes:** DL-024 (its "list form for every other interpreter" part)
 **Artifacts touched:** design.md, templates/githooks/pre-commit, templates/githooks/pre-push, test/test_git_hooks.py, test/git_hook_stubs.py, docs/findings-ledger.md
+
+## DL-028 — 2026-12-31T20:50:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The proof gate passes at cycle 3: the verifier's VERIFIED, with surviving mutant R3-G1 (VT and FF in the whitespace set) as a ledger row; the standards D wording notes are not applied. T-14 is ticked on run 53028034269, and PR 221 merges once the report head's CI is green.
+**Driver:** review/adversarial-verifier/verify-iteration-03.md (19 of 20 killed; R3-G1 delivers the same arguments); review/best-practice/verify-03.md and review/standards/verify-03.md CLEAN.
+**Alternatives considered:** a fourth rework for R3-G1 (refused: no AC-visible difference, and the cap is three cycles).
+**Evidence:** evidence/verify/rework-2-mutants.txt; evidence/regress/ci-53028034269-cf65a6f.txt.
+**Supersedes:** none
+**Artifacts touched:** tasks.md, evidence/REPORT.md, docs/findings-ledger.md

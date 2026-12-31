@@ -143,7 +143,7 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
 
 ## Final
 
-- [ ] T-14 E2E: the PR head's CI run, read through `scripts/github_wrapper.py`. The `installer-e2e` job runs T-10's
+- [x] T-14 E2E: the PR head's CI run, read through `scripts/github_wrapper.py`. The `installer-e2e` job runs T-10's
   module on `ubuntu-latest` and `windows-latest`: the end-to-end verdict. The `verify` job's `tests` leg
   (`python scripts/run_checks.py --group tests`) is the whole-suite verdict. The merge condition is the `report` job
   of `ci.yml` green, which requires every job, `forge`, `forge-gitlab` and `e2e` included. — Files:
