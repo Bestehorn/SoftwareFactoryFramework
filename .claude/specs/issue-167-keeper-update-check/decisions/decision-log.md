@@ -116,3 +116,12 @@
 **Evidence:** `src/payload/scripts/fleet_keeper/forges/github.py`, `adapters/posix.py`, `release.py` (the same markers); evidence/green/wave-1.txt (`CHECK SUMMARY - 5 passed, 0 failed, 0 skipped`)
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/fleet_keeper/stages/framework_update.py
+
+## DL-014 — 2026-12-31T23:20:50Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The proof is rejected (verification iteration 01 REFUTED R1-R5); rework adds rows for R1-R3 and R5's `OSError` path and removes the unreachable `first_line` false path and `stream_text` `str` branch.
+**Driver:** surviving mutants 6, 10, 42, 47 and the uncovered lines in coverage.txt.
+**Alternatives considered:** keep the unreachable branches and accept mutant 42 as equivalent (code that cannot run is untestable).
+**Evidence:** review/adversarial-verifier/verify-iteration-01.md#Refutations; evidence/verify/coverage.txt
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md

@@ -118,24 +118,20 @@ class TimeLimit:
         return max(NO_TIME_LEFT, self.ends_at - self.tick.monotonic())
 
 
-def stream_text(*, stream: object) -> str:
-    """A captured stream as text, stripped: decoded when it is bytes, empty when nothing was captured (as
-    ``forges/github.py`` ``stream_text``)."""
-    if isinstance(stream, bytes):
-        return stream.decode(encoding=STREAM_ENCODING, errors=DECODE_ERRORS).strip()
-    if isinstance(stream, str):
-        return stream.strip()
-    return ""
+def stream_text(*, stream: Optional[bytes]) -> str:
+    """A captured stream as text, stripped: its bytes decoded as UTF-8 with replacement, as ``forges/github.py``
+    ``stream_text`` decodes them (DL-011); empty when nothing was captured. The steps capture both streams as bytes,
+    so a stream is bytes, or None for a step that raised."""
+    if stream is None:
+        return ""
+    return stream.decode(encoding=STREAM_ENCODING, errors=DECODE_ERRORS).strip()
 
 
-def first_line(*, stream: object) -> str:
+def first_line(*, stream: Optional[bytes]) -> str:
     """The first line of the captured standard output `stream` that holds more than white space, stripped; empty when
-    it holds none."""
-    for line in stream_text(stream=stream).splitlines():
-        stripped = line.strip()
-        if stripped:
-            return stripped
-    return ""
+    it holds none (DL-013). ``stream_text`` strips the stream before it is split, so its first line is that line."""
+    lines = stream_text(stream=stream).splitlines()
+    return lines[0].strip() if lines else ""
 
 
 def checkable(*, entry: ProjectEntry) -> bool:
@@ -157,7 +153,7 @@ def no_line(
     exit_status: Optional[int],
     line: str,
     cause: str,
-    stderr: object,
+    stderr: Optional[bytes],
 ) -> UpdateCheckOutcome:
     """The outcome of a step that printed no line, its line the stage's own text `line`, logged at WARNING naming the
     project, the step, its `cause` and its standard error `stderr` (AC-3)."""

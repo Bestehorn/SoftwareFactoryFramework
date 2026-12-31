@@ -1,5 +1,5 @@
 """Unit tests of the fleet keeper's framework-update stage (issue #167, tier S): ``change.md`` AC-1 to AC-5, UB-2 and
-UB-4, with DL-001, DL-003, DL-007, DL-008, DL-011 and DL-012 of its decision log.
+UB-4, with DL-001, DL-003, DL-007, DL-008, DL-011, DL-012 and DL-013 of its decision log.
 
 Loading, as ``test_fleet_keeper.py`` loads the keeper: ``fleet_keeper_fixtures.py`` is loaded by path at import, and
 each row loads the keeper with ``fx.load_package(monkeypatch=...)`` in its own body, then asserts each module it reads
@@ -28,14 +28,16 @@ The interface the rows hold (where ``change.md`` leaves a name or a shape open, 
   ``TIME_SHARE`` of ``tick.remaining()`` at the stage's start, the time read on ``tick.monotonic``.
 * The stage serves the tick's entries in the order of ``tick.projects`` (the registry's, by path): each entry that is
   ``available`` and whose framework root's ``scripts/`` holds the check script gets the check step, and the file step
-  after it in the same tick when the check exits ``EXIT_AVAILABLE``. No step starts once ``tick.expired`` is set or
-  nothing is left of the limit; an entry whose check did not start keeps ``update_check`` None.
+  after it in the same tick when the check exits ``EXIT_AVAILABLE``; a script whose ``Path.is_file`` raises
+  ``OSError`` counts as absent. No step starts once ``tick.expired`` is set or nothing is left of the limit; an entry
+  whose check did not start keeps ``update_check`` None. The stage itself writes no file.
 * ``stage.ProjectEntry.update_check`` is None until the stage serves the entry in its tick, then an object whose
   attributes ``step`` (``check`` or ``file``, the step that ran last), ``exit_status`` (an ``int``; None for a step
   that raised), ``line`` (a non-empty ``str``) and ``at`` (the tick's ``started_at``) are the entry's outcome.
-  ``line`` is the first line of the step's standard output, decoded as UTF-8 with replacement, without its line end;
-  for a step that printed none it is the stage's own text, which names the exit status as a whole number, or the
-  class name of the exception (``OSError``, ``TimeoutExpired``), and holds nothing of the standard error.
+  ``line`` is the first line of the step's standard output that holds more than white space (DL-013), decoded as
+  UTF-8 with replacement, stripped; for a step that printed none it is the stage's own text, which names the exit
+  status as a whole number, or the class name of the exception (``OSError``, ``TimeoutExpired``), and holds nothing
+  of the standard error.
 * ``ProjectEntry.snapshot_entry()`` holds the member ``update_check``: null for an entry the stage did not serve in the
   tick, else an object of exactly ``step``, ``exit_status``, ``line`` and ``at``.
 * A step that printed no line is logged at WARNING in one record whose message names the entry's directory, the step
@@ -52,6 +54,7 @@ Rows:
 * ``test_the_stage_meets_the_contract`` (AC-1, DL-001, DL-003).
 * ``test_exit_available_is_the_checks`` (AC-2, DL-008).
 * ``test_only_an_available_project_with_the_script_is_checked`` (AC-1, AC-5, DL-007).
+* ``test_a_script_whose_existence_cannot_be_told_is_not_checked`` (AC-1, DL-007).
 * ``test_every_tick_runs_the_check`` (AC-1).
 * ``test_the_stage_is_held_after_a_failure_and_in_safe_mode`` (AC-1).
 * ``test_available_files_the_update_issue_in_the_same_tick`` (AC-2, UB-2, DL-011).
@@ -59,11 +62,15 @@ Rows:
 * ``test_off_runs_no_file_step`` (AC-4).
 * ``test_a_failing_step_leaves_the_tick_healthy`` (AC-3, DL-011).
 * ``test_each_timeout_is_what_is_left_of_the_limit`` (AC-3, DL-003).
+* ``test_the_limit_is_a_share_of_what_remains_at_the_stage_start`` (AC-3, DL-003).
 * ``test_no_step_starts_once_the_limit_is_spent`` (AC-3, DL-012).
+* ``test_no_check_starts_once_an_earlier_check_spent_the_limit`` (AC-3, DL-012).
 * ``test_no_step_starts_once_the_tick_has_expired`` (AC-3, DL-012).
+* ``test_the_line_is_the_first_line_holding_more_than_white_space`` (AC-5, DL-013).
 * ``test_the_snapshot_and_status_show_the_outcome`` (AC-5).
 * ``test_status_writes_an_update_line_per_outcome`` (AC-5).
 * ``test_a_tick_writes_only_fleet_state`` (UB-4).
+* ``test_the_stage_writes_no_file`` (UB-4).
 
 Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py``.
 """
@@ -71,6 +78,7 @@ Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_frame
 from __future__ import annotations
 
 import ast
+import errno
 import importlib.util
 import json
 import logging
@@ -187,6 +195,10 @@ LINE_IN_PROGRESS = "in-progress v2026.12.31: issue #7 (created)"
 LINE_FILE_BUSY = "busy: another update step of this clone is running"
 LINE_FILE_NOT_CONFIGURED = "not configured: delivery.trunk"
 SECOND_LINE = "a second line, which the outcome does not keep"
+#: The lines that hold no more than white space before a step's first line in the first-line row (DL-013).
+BLANK_LINE = ""
+WHITE_SPACE_LINE = " \t "
+PADDING = "  "
 USAGE_STDERR = b"usage: framework_update_check.py [-h] {record-source} ...\n"
 USAGE_MARKER = "usage: framework_update_check.py"
 #: A check's standard error that is no UTF-8 (DL-011), and the text the WARNING record names, decoded and stripped.
@@ -216,6 +228,8 @@ KEYWORD_PROJECT_DIR = "project_dir"
 TEXT_KEYWORDS = ("text", "encoding", "errors", "universal_newlines")
 ATTRIBUTE_RUN = "run"
 ATTRIBUTE_XOPTIONS = "_xoptions"
+ATTRIBUTE_IS_FILE = "is_file"
+REFUSED_IS_FILE = "the framework-update rows refuse to tell whether this script exists"
 INTERPRETER_OPTION_FLAG = "-X"
 
 # --- The keeper, its snapshot (design D15 of #107) and its plain status (D14) ---------------------------------------
@@ -266,10 +280,16 @@ EXPECTED_FORGE_PASSES = [True, False]
 TIME_TOLERANCE = 1e-5
 #: The each-timeout row's clock moves on by an eighth of the stage's limit at each step.
 STEP_SHARES = 8
+#: The share row's earlier stage spends a quarter of the tick's deadline before the stage starts.
+SPENT_SHARES = 4
+NO_SECONDS_SPENT = 0.0
 EXIT_STOPPED = 0
 
 # --- The fake stages of the rows ------------------------------------------------------------------------------------
 OBSERVER_STAGE = "observer"
+SPENDER_STAGE = "spends-time"
+READ_BEFORE_STAGE = "reads-the-tree-before"
+READ_AFTER_STAGE = "reads-the-tree-after"
 FAILS_ONCE_STAGE = "fails-once"
 FAILS_ONCE_MESSAGE = "the first tick of the framework-update rows fails here"
 LEAVE_AFTER_HEALTHY_TICKS = 3
@@ -403,10 +423,11 @@ def deadline_of(*, kit: UpdateKit) -> float:
     return float(kit.hooklib.FLEET_TICK_DEADLINE_SECONDS)
 
 
-def limit_of(*, kit: UpdateKit) -> float:
-    """The stage's limit in a row whose clock has not moved before the stage starts: ``TIME_SHARE`` of the tick's
-    remaining time then, the whole deadline (DL-003)."""
-    return float(kit.update.TIME_SHARE) * deadline_of(kit=kit)
+def limit_of(*, kit: UpdateKit, spent: float = NO_SECONDS_SPENT) -> float:
+    """The stage's limit in a row whose clock moved on by `spent` seconds in the tick before the stage started:
+    ``TIME_SHARE`` of the tick's remaining time then, the deadline less `spent`; the whole deadline by default
+    (DL-003)."""
+    return float(kit.update.TIME_SHARE) * (deadline_of(kit=kit) - spent)
 
 
 def build_keeper(
@@ -695,6 +716,61 @@ class FailOnce:
         self.calls += 1
         if self.calls == 1:
             raise RuntimeError(FAILS_ONCE_MESSAGE)
+
+
+class SpendTime:
+    """A fake stage's action that takes `seconds` of the tick: the clock moved on by them at each call."""
+
+    def __init__(self, *, clock: Any, seconds: float) -> None:
+        self.clock = clock
+        self.seconds = seconds
+
+    def run(self, *, tick: Any) -> None:
+        """One call: the clock moved on."""
+        self.clock.advance(seconds=self.seconds)
+
+
+class TreeReading:
+    """A fake stage's action that reads every file under `root` with its bytes (``fx.tree_bytes``) at each call."""
+
+    def __init__(self, *, root: Path) -> None:
+        self.root = root
+        self.readings: List[Dict[str, bytes]] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One call: the tree read."""
+        self.readings.append(fx.tree_bytes(root=self.root))
+
+
+class IsFileRefusal:
+    """``Path.is_file`` as ``refuse_is_file`` replaces it: for `path` it raises ``PermissionError`` and counts the
+    refusal in ``refused``; for every other path it is `original`'s."""
+
+    def __init__(self, *, path: Path, original: Callable[..., bool]) -> None:
+        self.path = path
+        self.original = original
+        self.refused = 0
+
+    def answer(self, *, candidate: Path, keywords: Mapping[str, Any]) -> bool:
+        """``Path.is_file`` of `candidate`: refused when it is the path, else the real one."""
+        if candidate == self.path:
+            self.refused += 1
+            # OSError takes errno, strerror and filename positionally.
+            raise PermissionError(errno.EACCES, REFUSED_IS_FILE, str(candidate))
+        # The unbound method takes its path positionally.
+        return self.original(candidate, **keywords)
+
+
+def refuse_is_file(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> IsFileRefusal:
+    """``Path.is_file`` replaced until the row ends by an ``IsFileRefusal`` of `path` (precedent
+    ``fx.refuse_opening``)."""
+    refusal = IsFileRefusal(path=path, original=Path.is_file)
+
+    def refusing_is_file(self: Path, **keywords: Any) -> bool:
+        return refusal.answer(candidate=self, keywords=keywords)
+
+    monkeypatch.setattr(target=Path, name=ATTRIBUTE_IS_FILE, value=refusing_is_file)
+    return refusal
 
 
 # --- The steps a row expects (AC-1, AC-2, AC-3) ---------------------------------------------------------------------
@@ -1130,6 +1206,46 @@ def test_only_an_available_project_with_the_script_is_checked(monkeypatch: pytes
     assert not problems, LINE_FEED.join(problems)
 
 
+def test_a_script_whose_existence_cannot_be_told_is_not_checked(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """AC-1 (DL-007): of two available projects whose framework roots hold both scripts, the first's
+    ``Path.is_file`` of its check script raises ``PermissionError`` (an ``OSError``), every other ``is_file`` answering
+    as it does. A ``run_one`` tick asks that call at least once and counts the script as absent: one step runs, the
+    second project's check; the first's ``update_check`` is null, the second's its outcome; the stage ``ran`` and the
+    tick is healthy."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    marker = without_marker(monkeypatch=monkeypatch)
+    base = tmp_path.resolve()
+    untold = served_project(root=base / "a-untold")
+    served = served_project(root=base / "b-served")
+    current = StepAnswer(returncode=EXIT_CURRENT, stdout=printed(text=LINE_CURRENT))
+    answers = {(project, CHECK_SCRIPT): [current] for project in (untold, served)}
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers))
+    root = base / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(untold, served))
+    refusal = refuse_is_file(monkeypatch=monkeypatch, path=untold / SCRIPTS_DIRNAME / CHECK_SCRIPT)
+    clock = fx.FakeClock()
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(kit.update,))
+    outcome = run_tick(keeper=keeper, clock=clock)
+    snapshot = read_snapshot(kit=kit, root=root)
+    label = "the untold script"
+    problems = clock_problems(label=label, clock=clock) + healthy_problems(
+        label=label, outcome=outcome, snapshot=snapshot
+    )
+    if refusal.refused < 1:
+        problems.append(f"{label}: no Path.is_file of {str(refusal.path)!a} was asked, so no OSError was raised")
+    problems += stage_result_problems(label=label, snapshot=snapshot, result=RESULT_RAN)
+    problems += calls_problems(
+        label=label, calls=double.calls, expected=[check_step(project=served)], marker=marker, limit=limit_of(kit=kit)
+    )
+    expected = {untold: None, served: Outcome(step=STEP_CHECK, exit_status=EXIT_CURRENT, line=LINE_CURRENT)}
+    at = clock.stamp_at(offset=TICK_START)
+    problems += snapshot_outcome_problems(label=label, snapshot=snapshot, expected=expected, at=at)
+    assert not problems, LINE_FEED.join(problems)
+
+
 def test_every_tick_runs_the_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """AC-1, without the test marker: ``run()`` on a ``FakeClock`` stopped at +90 s ticks at +0 s, a forge pass, and at
     +60 s, not one; each tick runs the check of the one served project once, its argv holding no ``-X``, so the stage
@@ -1506,6 +1622,49 @@ def test_each_timeout_is_what_is_left_of_the_limit(monkeypatch: pytest.MonkeyPat
     assert not problems, LINE_FEED.join(problems)
 
 
+def test_the_limit_is_a_share_of_what_remains_at_the_stage_start(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """AC-3 (DL-003): an observe stage ordered before the stage takes a quarter of the tick's deadline, so the stage
+    starts with three quarters of it left; the check exits 10 and the file step 0, the clock moving on by an eighth of
+    the stage's limit at each step. The limit is ``TIME_SHARE`` of what remained at the stage's start, not of the whole
+    deadline: the two timeouts are that limit and that limit less an eighth of it; the outcome is the file step's and
+    the tick is healthy."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    marker = without_marker(monkeypatch=monkeypatch)
+    served = served_project(root=tmp_path.resolve() / "served")
+    clock = fx.FakeClock()
+    spent = deadline_of(kit=kit) / SPENT_SHARES
+    limit = limit_of(kit=kit, spent=spent)
+    answers = {(served, CHECK_SCRIPT): [AVAILABLE_ANSWER], (served, FILE_SCRIPT): [FILED_ANSWER]}
+    hook = ClockMove(clock=clock, seconds=limit / STEP_SHARES)
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers, hook=hook))
+    root = tmp_path.resolve() / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(served,))
+    spender = SpendTime(clock=clock, seconds=spent)
+    earlier = fx.fake_stage(name=SPENDER_STAGE, stage_class=CLASS_OBSERVE, order=kit.update.ORDER - 1, run=spender.run)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(earlier, kit.update))
+    outcome = run_tick(keeper=keeper, clock=clock)
+    snapshot = read_snapshot(kit=kit, root=root)
+    label = "the clock moved before the stage"
+    problems = clock_problems(label=label, clock=clock) + healthy_problems(
+        label=label, outcome=outcome, snapshot=snapshot
+    )
+    if len(earlier.TICKS) != 1:
+        problems.append(f"{label}: the earlier stage ran in {len(earlier.TICKS)} ticks, not one")
+    expected_steps = [check_step(project=served), file_step(project=served)]
+    problems += calls_problems(label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=limit)
+    problems += timeouts_problems(label=label, calls=double.calls, expected=[limit, limit - limit / STEP_SHARES])
+    problems += snapshot_outcome_problems(
+        label=label,
+        snapshot=snapshot,
+        expected={served: Outcome(step=STEP_FILE, exit_status=EXIT_FILED, line=LINE_IN_PROGRESS)},
+        at=clock.stamp_at(offset=TICK_START),
+    )
+    assert not problems, LINE_FEED.join(problems)
+
+
 def test_no_step_starts_once_the_limit_is_spent(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """AC-3 (DL-012): of two projects, the first's check exits 10 while the clock moves past the stage's limit, though
     not to the tick's deadline. No step starts after it: no file step for the first, nothing for the second. The first
@@ -1538,6 +1697,46 @@ def test_no_step_starts_once_the_limit_is_spent(monkeypatch: pytest.MonkeyPatch,
     problems += timeouts_problems(label=label, calls=double.calls, expected=[limit])
     expected = {first: Outcome(step=STEP_CHECK, exit_status=EXIT_AVAILABLE, line=LINE_AVAILABLE), second: None}
     at = clock.stamp_at(offset=TICK_START)
+    problems += snapshot_outcome_problems(label=label, snapshot=snapshot, expected=expected, at=at)
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_no_check_starts_once_an_earlier_check_spent_the_limit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """AC-3 (DL-012): of two projects, the first's check exits 0, so no file step follows, while the clock moves past
+    the stage's limit, though not to the tick's deadline. The second's check finds nothing left of the limit and does
+    not start: one step runs, the first keeps the check's outcome and the second, left without a step, has no outcome:
+    its ``update_check`` is None in the tick an observe stage ordered after the stage sees, and null in the snapshot.
+    The stage ``ran`` and the tick is healthy."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    marker = without_marker(monkeypatch=monkeypatch)
+    base = tmp_path.resolve()
+    first, second = served_project(root=base / "a-first"), served_project(root=base / "b-second")
+    clock = fx.FakeClock()
+    limit = limit_of(kit=kit)
+    past = limit + (deadline_of(kit=kit) - limit) / 2
+    current = StepAnswer(returncode=EXIT_CURRENT, stdout=printed(text=LINE_CURRENT))
+    answers = {(project, CHECK_SCRIPT): [current] for project in (first, second)}
+    hook = ClockMove(clock=clock, seconds=past, count=1)
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers, hook=hook))
+    root = base / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(first, second))
+    observer = fx.fake_stage(name=OBSERVER_STAGE, stage_class=CLASS_OBSERVE, order=kit.update.ORDER + 1)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(kit.update, observer))
+    outcome = run_tick(keeper=keeper, clock=clock)
+    snapshot = read_snapshot(kit=kit, root=root)
+    label = "the limit an earlier check spent"
+    problems = clock_problems(label=label, clock=clock) + healthy_problems(
+        label=label, outcome=outcome, snapshot=snapshot
+    )
+    problems += stage_result_problems(label=label, snapshot=snapshot, result=RESULT_RAN)
+    problems += calls_problems(
+        label=label, calls=double.calls, expected=[check_step(project=first)], marker=marker, limit=limit
+    )
+    problems += timeouts_problems(label=label, calls=double.calls, expected=[limit])
+    expected = {first: Outcome(step=STEP_CHECK, exit_status=EXIT_CURRENT, line=LINE_CURRENT), second: None}
+    at = clock.stamp_at(offset=TICK_START)
+    problems += tick_entry_problems(observer=observer, expected=expected, at=at)
     problems += snapshot_outcome_problems(label=label, snapshot=snapshot, expected=expected, at=at)
     assert not problems, LINE_FEED.join(problems)
 
@@ -1576,6 +1775,52 @@ def test_no_step_starts_once_the_tick_has_expired(monkeypatch: pytest.MonkeyPatc
 
 
 # --- AC-5: the outcome in the tick, the snapshot and plain status ---------------------------------------------------
+
+
+def test_the_line_is_the_first_line_holding_more_than_white_space(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """AC-5 (DL-013): one ``run_one`` tick over two projects whose check prints lines holding no more than white space
+    before its answer: the first's check exits 0 printing a blank line first, the second's exits 11 printing a line of
+    spaces and a tab, a blank line, then its answer padded with spaces, each line ending in CR LF. Each outcome's line
+    is the first line holding more than white space, stripped, never the stage's own text; the tick is healthy."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    marker = without_marker(monkeypatch=monkeypatch)
+    base = tmp_path.resolve()
+    blank_first = served_project(root=base / "a-blank-first")
+    white_space_first = served_project(root=base / "b-white-space-first")
+    blank_stdout = printed(text=BLANK_LINE) + printed(text=LINE_CURRENT) + printed(text=SECOND_LINE)
+    white_space_stdout = b"".join(
+        printed(text=text, end=CARRIAGE_RETURN_LINE_FEED)
+        for text in (WHITE_SPACE_LINE, BLANK_LINE, f"{PADDING}{LINE_HELD}{PADDING}", SECOND_LINE)
+    )
+    answers = {
+        (blank_first, CHECK_SCRIPT): [StepAnswer(returncode=EXIT_CURRENT, stdout=blank_stdout)],
+        (white_space_first, CHECK_SCRIPT): [StepAnswer(returncode=EXIT_HELD, stdout=white_space_stdout)],
+    }
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers))
+    root = base / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(blank_first, white_space_first))
+    clock = fx.FakeClock()
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=(kit.update,))
+    outcome = run_tick(keeper=keeper, clock=clock)
+    snapshot = read_snapshot(kit=kit, root=root)
+    label = "the white space before the first line"
+    problems = clock_problems(label=label, clock=clock) + healthy_problems(
+        label=label, outcome=outcome, snapshot=snapshot
+    )
+    expected_steps = [check_step(project=blank_first), check_step(project=white_space_first)]
+    problems += calls_problems(
+        label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=limit_of(kit=kit)
+    )
+    expected = {
+        blank_first: Outcome(step=STEP_CHECK, exit_status=EXIT_CURRENT, line=LINE_CURRENT),
+        white_space_first: Outcome(step=STEP_CHECK, exit_status=EXIT_HELD, line=LINE_HELD),
+    }
+    at = clock.stamp_at(offset=TICK_START)
+    problems += snapshot_outcome_problems(label=label, snapshot=snapshot, expected=expected, at=at)
+    assert not problems, LINE_FEED.join(problems)
 
 
 def test_the_snapshot_and_status_show_the_outcome(
@@ -1732,4 +1977,70 @@ def test_a_tick_writes_only_fleet_state(monkeypatch: pytest.MonkeyPatch, tmp_pat
     outside = [name for name in changed if not name.startswith(allowed)]
     if outside:
         problems.append(f"{label}: the ticks changed {outside!a} under {str(base)!a}, outside {list(allowed)!a} (UB-4)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def stage_write_problems(
+    *, label: str, before: TreeReading, after: TreeReading, base: Path, directories: Sequence[Path]
+) -> List[str]:
+    """Each reading was taken once; the one `before` the stage holds a file under each of `directories`, so it shows
+    them; and the one `after` it is the same, file for file and byte for byte (UB-4)."""
+    if len(before.readings) != 1 or len(after.readings) != 1:
+        return [f"{label}: the tree was read {len(before.readings)} and {len(after.readings)} times, not once each"]
+    first, last = before.readings[0], after.readings[0]
+    problems: List[str] = []
+    for directory in directories:
+        prefix = f"{directory.relative_to(base).as_posix()}/"
+        if not any(name.startswith(prefix) for name in first):
+            problems.append(f"{label}: the reading before the stage holds no file under {prefix!a}: {sorted(first)!a}")
+    rewritten = {name for name in set(first) & set(last) if first[name] != last[name]}
+    changed = sorted((set(first) ^ set(last)) | rewritten)
+    if changed:
+        problems.append(f"{label}: the stage changed {changed!a} under {str(base)!a}; it writes no file (UB-4)")
+    return problems
+
+
+def test_the_stage_writes_no_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """UB-4: one ``run_one`` tick of the project-state stage with a ``FakeForge``, an observe stage ordered right before
+    the stage, the stage, and an observe stage ordered right after it, over a checkout holding
+    ``scripts/github_wrapper.py`` and both scripts, its check exiting 10 and its file step 0. Each observe stage reads
+    every file under ``tmp_path`` (``fx.tree_bytes``), and the first reading holds files under the host root's
+    ``fleet/`` and the checkout's fleet state directory (``paths.project_state_dir``). Both steps run, the tick is
+    healthy, and the two readings are the same: the stage alone added, removed or rewrote no file anywhere, under
+    those two directories included."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = update_kit(package=package)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    forge_module = package.module(name=FORGE_MODULE, names=FORGE_NAMES)
+    marker = without_marker(monkeypatch=monkeypatch)
+    base = tmp_path.resolve()
+    checkout: Path = fx.project(root=base / "served", checkout=True, wrapper=GITHUB_WRAPPER)
+    write_scripts(framework_root=checkout)
+    answers = {(checkout, CHECK_SCRIPT): [AVAILABLE_ANSWER], (checkout, FILE_SCRIPT): [FILED_ANSWER]}
+    double = install_double(monkeypatch=monkeypatch, double=RunDouble(answers=answers))
+    root = base / HOST_ROOT_DIRNAME
+    register_projects(kit=kit, root=root, projects=(checkout,))
+    before, after = TreeReading(root=base), TreeReading(root=base)
+    reader_before = fx.fake_stage(
+        name=READ_BEFORE_STAGE, stage_class=CLASS_OBSERVE, order=kit.update.ORDER - 1, run=before.run
+    )
+    reader_after = fx.fake_stage(
+        name=READ_AFTER_STAGE, stage_class=CLASS_OBSERVE, order=kit.update.ORDER + 1, run=after.run
+    )
+    clock = fx.FakeClock()
+    forge = fx.fake_forge(forge=forge_module)
+    stages = (project_state, reader_before, kit.update, reader_after)
+    keeper = build_keeper(kit=kit, root=root, clock=clock, stages=stages, forges=(forge,))
+    outcome = run_tick(keeper=keeper, clock=clock)
+    snapshot = read_snapshot(kit=kit, root=root)
+    label = "the stage's own writes"
+    problems = clock_problems(label=label, clock=clock) + healthy_problems(
+        label=label, outcome=outcome, snapshot=snapshot
+    )
+    expected_steps = [check_step(project=checkout), file_step(project=checkout)]
+    problems += calls_problems(
+        label=label, calls=double.calls, expected=expected_steps, marker=marker, limit=limit_of(kit=kit)
+    )
+    directories = (root / kit.hooklib.FLEET_DIRNAME, kit.paths.project_state_dir(framework_root=checkout))
+    problems += stage_write_problems(label=label, before=before, after=after, base=base, directories=directories)
     assert not problems, LINE_FEED.join(problems)
