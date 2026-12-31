@@ -1,0 +1,58 @@
+# rework-2 R3b (AC-3.1, design D7 step 6): mutant R3b-M1, the on-no-branch refusal of _companion_branch removed, HEAD 9f937b6, the test file as in the working tree
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..c107645 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1231,7 +1231,7 @@ def _commit_paths(*, companion: Path, paths: Sequence[str], message: str) -> str
+ 
+ def _companion_branch(*, companion: Path) -> str:
+     ref = _branch_ref(checkout=companion)
+-    if ref is None:
++    if False:
+         raise CompanionNotPushedError(
+             message=f"companion: {companion} is on no branch, so nothing was merged or pushed"
+         )
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 64 items
+
+src\payload\test\test_install_mode_companion.py .............F.......... [ 37%]
+........................................                                 [100%]
+
+================================== FAILURES ===================================
+_ test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1278: in test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+    outcome = run_main(module=module, root=world.target, argv=argv, monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:966: in run_main
+    code = module.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\scripts\install_mode.py:2212: in main
+    return int(arguments.handler(arguments=arguments, root=Path.cwd()))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\scripts\install_mode.py:2080: in _command_companion_commit
+    result = commit_and_push(companion=request.companion, paths=kept, message=request.message)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\scripts\install_mode.py:1324: in commit_and_push
+    return CompanionPush(commit=commit, problems=_integrate_and_push(companion=companion))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\scripts\install_mode.py:1300: in _integrate_and_push
+    branch = _companion_branch(companion=companion)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\scripts\install_mode.py:1238: in _companion_branch
+    return ref[len(HEADS_PREFIX) :]
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+================== 1 failed, 63 passed in 611.40s (0:10:11) ===================
+exit=1
+## restore: git checkout -- src/payload/scripts/install_mode.py (exit=0)
+## git diff --stat -- src/payload/scripts (empty output = restored)
+restored-diff-stat-exit=0
+done=1

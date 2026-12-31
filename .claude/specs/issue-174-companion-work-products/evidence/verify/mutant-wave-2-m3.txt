@@ -1,0 +1,103 @@
+# mutant W2-M3: companion commit --spec skips the target.json write
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..36d2395 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2074,7 +2074,6 @@ def _command_companion_commit(*, arguments: argparse.Namespace, root: Path) -> i
+         _refuse_merge_in_progress(companion=request.companion)
+         paths = list(MEMORY_PATHS)
+         if request.spec is not None and request.record is not None:
+-            write_target_record(companion=request.companion, spec=request.spec, record=request.record)
+             paths.insert(0, request.spec)
+         kept = changed_paths(companion=request.companion, paths=paths)
+         result = commit_and_push(companion=request.companion, paths=kept, message=request.message)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_commit_holds or test_commit_records
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [4 items]
+
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+______ test_commit_records_the_origin_without_user_information[ssh-user] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1065: in test_commit_records_the_origin_without_user_information
+    assert world.read_target_record(commit=head, slug=SPEC_SLUG) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:779: in read_target_record
+    data = self.blob(repository=self.companion, name=f"{commit}:{target_record_file(slug=slug)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:760: in blob
+    return self.git.output(repository=repository, args=["show", name])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:577: in output
+    assert completed.returncode == GIT_SUCCESS, (
+E   AssertionError: the fixture's git failed in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38064\popen-gw1\test_commit_records_the_origin0\target-companion: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38064\\popen-gw1\\test_commit_records_the_origin0\\target-companion', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38064/popen-gw1/test_commit_records_the_origin0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', 'show', '911ee1865b8f2712cc5e5bb45487f64821548e35:.claude/specs/issue-1-a/target.json']: exit 128
+E     --- stdout
+E     
+E     --- stderr
+E     fatal: path '.claude/specs/issue-1-a/target.json' does not exist in '911ee1865b8f2712cc5e5bb45487f64821548e35'  # pragma: allowlist secret
+E     
+E   assert 128 == 0
+E    +  where 128 = CompletedProcess(args=['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38064\\popen-gw...rr=b"fatal: path '.claude/specs/issue-1-a/target.json' does not exist in '911ee1865b8f2712cc5e5bb45487f64821548e35'\n").returncode
+________ test_commit_holds_the_spec_and_the_changed_memory_files_only _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1033: in test_commit_holds_the_spec_and_the_changed_memory_files_only
+    assert world.committed_paths(commit=head) == expected
+E   AssertionError: assert ['.claude/spe...tion.md', ...] == ['.claude/spe...dger.md', ...]
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mconfig/delivery.json[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m.claude/specs/issue-1-a/target.json[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mdocs/lessons-learned.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_commit_records_the_origin_without_user_information[scp-like-user] ____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1065: in test_commit_records_the_origin_without_user_information
+    assert world.read_target_record(commit=head, slug=SPEC_SLUG) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:779: in read_target_record
+    data = self.blob(repository=self.companion, name=f"{commit}:{target_record_file(slug=slug)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:760: in blob
+    return self.git.output(repository=repository, args=["show", name])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:577: in output
+    assert completed.returncode == GIT_SUCCESS, (
+E   AssertionError: the fixture's git failed in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38064\popen-gw1\test_commit_records_the_origin1\target-companion: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38064\\popen-gw1\\test_commit_records_the_origin1\\target-companion', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38064/popen-gw1/test_commit_records_the_origin1/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', 'show', 'c3fa05525a7c54029773223d86b9adce72550a56:.claude/specs/issue-1-a/target.json']: exit 128
+E     --- stdout
+E     
+E     --- stderr
+E     fatal: path '.claude/specs/issue-1-a/target.json' does not exist in 'c3fa05525a7c54029773223d86b9adce72550a56'  # pragma: allowlist secret
+E     
+E   assert 128 == 0
+E    +  where 128 = CompletedProcess(args=['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38064\\popen-gw...rr=b"fatal: path '.claude/specs/issue-1-a/target.json' does not exist in 'c3fa05525a7c54029773223d86b9adce72550a56'\n").returncode
+_ test_commit_records_the_origin_without_user_information[https-user-and-password] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1065: in test_commit_records_the_origin_without_user_information
+    assert world.read_target_record(commit=head, slug=SPEC_SLUG) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:779: in read_target_record
+    data = self.blob(repository=self.companion, name=f"{commit}:{target_record_file(slug=slug)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:760: in blob
+    return self.git.output(repository=repository, args=["show", name])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:577: in output
+    assert completed.returncode == GIT_SUCCESS, (
+E   AssertionError: the fixture's git failed in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38064\popen-gw0\test_commit_records_the_origin0\target-companion: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38064\\popen-gw0\\test_commit_records_the_origin0\\target-companion', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38064/popen-gw0/test_commit_records_the_origin0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', 'show', '316bbd3f7fc83814b7bae33ac4520cc390a4fdef:.claude/specs/issue-1-a/target.json']: exit 128
+E     --- stdout
+E     
+E     --- stderr
+E     fatal: path '.claude/specs/issue-1-a/target.json' does not exist in '316bbd3f7fc83814b7bae33ac4520cc390a4fdef'  # pragma: allowlist secret
+E     
+E   assert 128 == 0
+E    +  where 128 = CompletedProcess(args=['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38064\\popen-gw...rr=b"fatal: path '.claude/specs/issue-1-a/target.json' does not exist in '316bbd3f7fc83814b7bae33ac4520cc390a4fdef'\n").returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[ssh-user]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_holds_the_spec_and_the_changed_memory_files_only
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[scp-like-user]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[https-user-and-password]
+============================= 4 failed in 39.40s ==============================
+exit=1

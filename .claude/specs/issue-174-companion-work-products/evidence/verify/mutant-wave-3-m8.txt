@@ -1,0 +1,38 @@
+# mutant W3-M8: companion bind removes no directory its deletes emptied (D6 step 7)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..e1ce2b3 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1995,7 +1995,7 @@ def _remove_emptied(*, deleted: Sequence[PlannedFile]) -> None:
+     }
+     for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
+         with contextlib.suppress(OSError):
+-            if directory.is_dir() and not any(directory.iterdir()):
++            if False:
+                 directory.rmdir()
+ 
+ 
+
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_bind_moves
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_bind_moves_a_stage_one_install_into_an_empty_companion _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1801: in test_bind_moves_a_stage_one_install_into_an_empty_companion
+    assert existing(root=world.target, paths=(*MOVED_FROM_MAIN, *EMPTIED_DIRECTORIES)) == []
+E   AssertionError: assert ['docs', 'doc...cs/feature-a'] == []
+E     
+E     Left contains 5 more items, first extra item: [0m[33m'[39;49;00m[33mdocs[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_moves_a_stage_one_install_into_an_empty_companion
+======================== 1 failed, 1 passed in 29.29s =========================
+exit=1

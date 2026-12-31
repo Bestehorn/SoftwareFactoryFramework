@@ -1,0 +1,49 @@
+# mutant W2-M2: _push prints 'pushed <branch>' without running git push
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..14a2126 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1286,9 +1286,6 @@ def _merge(*, companion: Path, remote: str) -> None:
+ 
+ 
+ def _push(*, companion: Path, branch: str) -> None:
+-    pushed = run_git(directory=companion, args=(*PUSH, f"{HEAD}:{HEADS_PREFIX}{branch}"), remote=True)
+-    if not pushed.succeeded:
+-        raise CompanionNotPushedError(message=pushed.failure())
+     _emit(text=LINE_PUSHED.format(branch=branch))
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_commit_holds or test_commit_merges or test_commit_records
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+.F..F                                                                    [100%]
+================================== FAILURES ===================================
+________ test_commit_holds_the_spec_and_the_changed_memory_files_only _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1036: in test_commit_holds_the_spec_and_the_changed_memory_files_only
+    assert world.tip() == head, "companion-origin.git's main is not the commit"
+E   AssertionError: companion-origin.git's main is not the commit
+E   assert 'b43f651b89a3...1bec68a1ab0a9' == '60728cab28d0...405a80d60c048'
+E     
+E     [0m[91m- 60728cab28d0fd011bcc2a36a48405a80d60c048[39;49;00m[90m[39;49;00m
+E     [92m+ b43f651b89a3f0605a9e988bffc1bec68a1ab0a9[39;49;00m[90m[39;49;00m
+________ test_commit_merges_a_teammates_ledger_row_by_union_and_pushes ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1094: in test_commit_merges_a_teammates_ledger_row_by_union_and_pushes
+    assert world.tip() == head, "companion-origin.git's main is not the companion's HEAD"
+E   AssertionError: companion-origin.git's main is not the companion's HEAD
+E   assert '8dd2f52ed600...d7c247e6eb010' == 'f8c45b771720...6820f75146354'
+E     
+E     [0m[91m- f8c45b77172012eb74a893aca6c6820f75146354[39;49;00m[90m[39;49;00m
+E     [92m+ 8dd2f52ed6004f9cc0e31b9cb00d7c247e6eb010[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_holds_the_spec_and_the_changed_memory_files_only
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_merges_a_teammates_ledger_row_by_union_and_pushes
+======================== 2 failed, 3 passed in 57.03s =========================
+exit=1

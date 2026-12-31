@@ -1,0 +1,59 @@
+# mutant W3-M7: companion bind's containment judgement (D6 step 2) iterates no checkout
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..711dcd6 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1438,7 +1438,7 @@ def _refuse_no_branch(*, companion: Path) -> None:
+ def _containment_problems(*, companion: Path, checkouts: Sequence[Path]) -> List[str]:
+     """D6 step 2: a reason for each working tree of the target clone that the companion lies in or holds."""
+     problems: List[str] = []
+-    for tree in checkouts:
++    for tree in ():
+         if tree == companion or tree in companion.parents:
+             problems.append(f"companion bind: {companion} lies inside the working tree {tree} of the target clone")
+         elif companion in tree.parents:
+
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_bind_refuses and inside
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____________ test_bind_refuses[the-target-inside-the-companion] ______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se... D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38085/popen-gw1/test_bind_refuses_the_target_i0
+E     ', err='')
+E   assert (0, 'copied ...._target_i0\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_bind_refuses[the-companion-inside-the-target] ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se.../Local/Temp/pytest-of-bestem/pytest-38085/popen-gw0/test_bind_refuses_the_companio0/target/nested-companion
+E     ', err='')
+E   assert (0, 'copied ....-companion\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[the-target-inside-the-companion]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[the-companion-inside-the-target]
+============================= 2 failed in 35.59s ==============================
+exit=1

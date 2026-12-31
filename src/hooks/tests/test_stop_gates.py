@@ -8,6 +8,9 @@ The bash suite is the SPECIFICATION: each test carries its bash label in the doc
 gate SCRIPT and asserted its exit code, this port calls that gate's `run(ctx)` directly and asserts
 `Decision.exit_code`. All state lives in a per-test `tmp_path` arena; the real checkout is never touched, and
 `environ={}` keeps the real CLAUDE_PROJECT_DIR out of every gate.
+
+The framework-root rows (issue #174, design D11) are not in the bash suite: under a root record a relative
+CURRENT_SPEC is judged under the framework root first, and under Kiro, as without a record, under the project.
 """
 
 from __future__ import annotations
@@ -733,6 +736,143 @@ def test_spec_fleet_unresolvable_host_root_blocks(
     decision = gate_spec_stop.run(ctx=ctx)
     assert ctx.host_root is None
     assert decision.exit_code == 2
+
+
+# =========================================================================================================
+# spec-stop-gate under a FRAMEWORK ROOT (issue #174, design D11) — a relative CURRENT_SPEC is judged under the root
+# =========================================================================================================
+# Not in the bash suite. The rooted arena: Arena's project tree as a target clone whose `.git` directory holds the root
+# record in issue #182 design D1's text, naming a framework root beside it (D1 reads `.git` as files; the stop gate
+# runs no git). SID's registered run is seeded where the context reads agent state — under the root for Claude Code,
+# under the project for Kiro, which never reads the record (#182 design D5, UB-4) — at FIX, its workflow state at
+# IMPLEMENT with a RELATIVE CURRENT_SPEC. A spec is one checked task with one capture: passing, or reporting failures
+# (red evidence). The process works in an empty directory, so the resolver's last candidate, the value as given, names
+# nothing. Without a record every spec-stop row above is today's verdict (UB-3).
+
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+ROOTED_TARGET_DIRNAME = "target"
+FRAMEWORK_ROOT_DIRNAME = "root"
+ELSEWHERE_DIRNAME = "elsewhere"
+ROOTED_SPEC_SLUG = "s"
+ROOTED_TASK_ID = "1.1"
+ROOTED_TASKS = f"- [x] {ROOTED_TASK_ID} TEST: the rooted row\n"
+PASSING_CAPTURE = "5 passed in 1.0s\n"
+FAILING_CAPTURE = "3 failed, 5 passed in 2.1s\n"
+
+
+class RootedArena(Arena):
+    """Arena's project tree as a target clone whose root record names `framework`, and SID's registered run at FIX,
+    its workflow state at IMPLEMENT recording the relative spec, where the context reads agent state under `host`."""
+
+    def __init__(self, root: Path, framework: Path, host: lib.Host) -> None:
+        super().__init__(root=root)
+        self.framework = framework
+        self.host = host
+        framework.mkdir(parents=True)
+        _write_file(
+            path=root / ".git" / ROOT_RECORD_NAME, text=json.dumps(obj={ROOT_MEMBER: framework.as_posix()}) + "\n"
+        )
+        self.state_base = lib.agent_state_dir(directory=root if host == lib.KIRO else framework, host=host)
+        self.orch = self.state_base / lib.ORCHESTRATOR_DIRNAME
+        self.orch.mkdir(parents=True, exist_ok=True)
+        self.spec_value = f"{host.config_dir}/specs/{ROOTED_SPEC_SLUG}"
+        self.register(state_dir=f"runs/{RUN8}/")
+        self.seed_state(run=RUN8, status="IN_PROGRESS", phase="FIX", awaiting="none", remain="no")
+        self.seed_workflow(run=RUN8, phase=PHASE_IMPLEMENT, spec=self.spec_value)
+
+    def seed_rooted_spec(self, *, home: Path, passing: bool) -> Path:
+        """The relative spec under `home`: one checked task and its capture, passing or reporting failures."""
+        spec_dir = home / self.spec_value
+        _write_file(path=spec_dir / "tasks.md", text=ROOTED_TASKS)
+        capture = PASSING_CAPTURE if passing else FAILING_CAPTURE
+        _write_file(path=spec_dir / "evidence" / "green" / f"{ROOTED_TASK_ID}.txt", text=capture)
+        return spec_dir
+
+    def ctx(
+        self,
+        payload: Optional[str] = None,
+        environ: Optional[Dict[str, str]] = None,
+        *,
+        host_root: Optional[Path] = None,
+    ) -> lib.Context:
+        return lib.Context(
+            payload=lib.Payload.parse(text=self.payload() if payload is None else payload),
+            host=self.host,
+            environ={} if environ is None else environ,
+            hooks_dir=HOOKS_DIR,
+            cwd=self.root,
+            host_root=host_root,
+        )
+
+
+@pytest.fixture
+def elsewhere(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The process's working directory an empty directory: the value as given resolves to nothing there."""
+    directory = tmp_path / ELSEWHERE_DIRNAME
+    directory.mkdir()
+    monkeypatch.chdir(path=directory)
+    return directory
+
+
+def _rooted_arena(*, tmp_path: Path, host: lib.Host) -> RootedArena:
+    return RootedArena(root=tmp_path / ROOTED_TARGET_DIRNAME, framework=tmp_path / FRAMEWORK_ROOT_DIRNAME, host=host)
+
+
+def _same_path(*, found: Path, expected: Path) -> bool:
+    return found.resolve() == expected.resolve()
+
+
+def _assert_rooted(*, rooted: RootedArena) -> None:
+    """The arena is as its row needs it: `hooklib.framework_root` reads the record as the framework root, the context
+    takes its framework root from it except under Kiro, and resolves SID's run where the arena seeded it."""
+    found = lib.framework_root(project_dir=rooted.root)
+    assert _same_path(found=found, expected=rooted.framework), f"the record names {rooted.framework}; read: {found}"
+    ctx = rooted.ctx()
+    reader = rooted.root if rooted.host == lib.KIRO else rooted.framework
+    assert _same_path(found=ctx.framework_root, expected=reader), f"framework root {ctx.framework_root}, not {reader}"
+    verdict, run_dir = ctx.resolve()
+    assert verdict == lib.OWNED, verdict
+    assert run_dir is not None and _same_path(found=run_dir, expected=rooted.orch / "runs" / RUN8), run_dir
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_spec_rooted_relative_spec_is_judged_under_the_root(tmp_path: Path) -> None:
+    """AC-2.2, D11: a root record naming a root whose `.claude/specs/s/` holds red evidence, the spec nowhere else,
+    and a relative CURRENT_SPEC -> the stop is judged on the root's spec and REFUSED, naming it"""
+    rooted = _rooted_arena(tmp_path=tmp_path, host=lib.CLAUDE)
+    spec_dir = rooted.seed_rooted_spec(home=rooted.framework, passing=False)
+    _assert_rooted(rooted=rooted)
+    decision = rooted.spec()
+    assert decision.exit_code == 2, decision.stderr
+    assert str(spec_dir) in decision.stderr, decision.stderr
+
+
+@pytest.mark.usefixtures("elsewhere")
+@pytest.mark.parametrize(argnames="root_passing", argvalues=(False, True), ids=("root-red", "root-green"))
+def test_spec_rooted_spec_in_both_roots_judges_the_roots(tmp_path: Path, root_passing: bool) -> None:
+    """AC-2.2, D11: the spec under the root and under the project directory, one red and the other green -> the
+    stop gate's verdict is the root's spec's"""
+    rooted = _rooted_arena(tmp_path=tmp_path, host=lib.CLAUDE)
+    rooted.seed_rooted_spec(home=rooted.framework, passing=root_passing)
+    rooted.seed_rooted_spec(home=rooted.root, passing=not root_passing)
+    _assert_rooted(rooted=rooted)
+    decision = rooted.spec()
+    assert decision.exit_code == (0 if root_passing else 2), decision.stderr
+
+
+@pytest.mark.usefixtures("elsewhere")
+@pytest.mark.parametrize(argnames="project_passing", argvalues=(False, True), ids=("project-red", "project-green"))
+def test_spec_rooted_spec_under_kiro_judges_the_project_directory(tmp_path: Path, project_passing: bool) -> None:
+    """UB-5 (pins): the same record under the Kiro host, the spec under the project directory and under the root,
+    one red and the other green -> the stop gate's verdict is the project directory's spec's: Kiro's framework root
+    is the project directory, so today's resolver and D11's give this answer alike"""
+    rooted = _rooted_arena(tmp_path=tmp_path, host=lib.KIRO)
+    rooted.seed_rooted_spec(home=rooted.root, passing=project_passing)
+    rooted.seed_rooted_spec(home=rooted.framework, passing=not project_passing)
+    _assert_rooted(rooted=rooted)
+    decision = rooted.spec()
+    assert decision.exit_code == (0 if project_passing else 2), decision.stderr
 
 
 # =========================================================================================================

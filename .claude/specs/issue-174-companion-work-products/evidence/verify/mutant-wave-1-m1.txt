@@ -1,0 +1,52 @@
+# mutant W1-M1: gate_tdd._resolve_spec_dir drops the ctx.framework_root candidate
+diff --git a/src/hooks/gate_tdd.py b/src/hooks/gate_tdd.py
+index a984dba..43b8ab8 100644
+--- a/src/hooks/gate_tdd.py
++++ b/src/hooks/gate_tdd.py
+@@ -324,7 +324,7 @@ def _judge_push(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one check p
+ def _resolve_spec_dir(ctx: lib.Context, state_file: Path, spec_value: str) -> Path:
+     # Same order as the Stop gate's resolver: framework root, project root, recorded worktree, the value as given.
+     # With no root record the framework root is the project root, and under Kiro it always is (issue #174, D11).
+-    candidates = [ctx.framework_root / spec_value, ctx.project_dir / spec_value]
++    candidates = [ctx.project_dir / spec_value]
+     worktree = ctx.field(state_file.parent / lib.RESUME_FILENAME, "WORKTREE")
+     if worktree and not lib.is_placeholder(worktree):
+         candidates.append(Path(worktree) / spec_value)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_tdd_gate.py -k rooted
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 43 items / 38 deselected / 5 selected
+
+src\hooks\tests\test_tdd_gate.py FFF..                                   [100%]
+
+================================== FAILURES ===================================
+_____________ test_rooted_relative_spec_is_judged_under_the_root ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:571: in test_rooted_relative_spec_is_judged_under_the_root
+    check("rooted: red evidence under the root, relative CURRENT_SPEC -> BLOCK push", BLOCK, decision.exit_code)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:43: in check
+    assert actual == expected, f"{label}: expected exit {expected}, got {actual}"
+E   AssertionError: rooted: red evidence under the root, relative CURRENT_SPEC -> BLOCK push: expected exit 2, got 0
+E   assert 0 == 2
+__________ test_rooted_spec_in_both_roots_judges_the_roots[root-red] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:584: in test_rooted_spec_in_both_roots_judges_the_roots
+    check(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:43: in check
+    assert actual == expected, f"{label}: expected exit {expected}, got {actual}"
+E   AssertionError: rooted: spec in both roots, the root's red -> the root's verdict: expected exit 2, got 0
+E   assert 0 == 2
+_________ test_rooted_spec_in_both_roots_judges_the_roots[root-green] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:584: in test_rooted_spec_in_both_roots_judges_the_roots
+    check(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:43: in check
+    assert actual == expected, f"{label}: expected exit {expected}, got {actual}"
+E   AssertionError: rooted: spec in both roots, the root's green -> the root's verdict: expected exit 0, got 2
+E   assert 2 == 0
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_tdd_gate.py::test_rooted_relative_spec_is_judged_under_the_root
+FAILED src\hooks\tests\test_tdd_gate.py::test_rooted_spec_in_both_roots_judges_the_roots[root-red]
+FAILED src\hooks\tests\test_tdd_gate.py::test_rooted_spec_in_both_roots_judges_the_roots[root-green]
+================= 3 failed, 2 passed, 38 deselected in 5.55s ==================
+exit=1

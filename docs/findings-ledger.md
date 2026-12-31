@@ -175,6 +175,13 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | installer adopt overlays | overlay proposals pair differing lines only; a change in the line count is not proposed | issue-169 requirements Residuals | the operator writes it by hand | open |
 | 2026-12-31 | installer adopt overlay verb | no verb records a proposed overlay; the adoption document reports proposals only | issue-169 design Residuals | no observed need | open |
 | 2026-12-31 | installer adopt undo | no test runs the rollback of a first update from an adopted lock, or PR A's revert after it | issue-169 review/devops/verify-iteration-01.md C1 | undo is not an acceptance criterion | open |
+| 2026-12-31 | companion bind | agent state of runs started before the bind stays in the target | issue-174 requirements.md Residuals | outside the ask | open |
+| 2026-12-31 | companion bind | a stage-1 install whose work products differ from the companion's is refused path by path, never merged | issue-174 requirements.md Residuals | no merge criterion in the ask | open |
+| 2026-12-31 | companion sibling specs | /work-issue Step 4 SIBLING SPECS finds no spec on a bound sibling's target branch | issue-174 requirements.md Residuals | the sibling read is outside the ask | open |
+| 2026-12-31 | corpus budget test | test_instruction_corpus_budget.py measures the map, lessons and ledger in the target, absent once bound | issue-174 requirements.md Residuals | a toolchain test; changes by promotion | open |
+| 2026-12-31 | framework root readers | gate_scoped_temp, hooks.installed_project_dir and the installer still read the target (left from #182) | issue-174 requirements.md Residuals | they read no work product | open |
+| 2026-12-31 | companion unbind | no unbind: deleting the root record sends the readers back to the target, where the moved work products are not | issue-174 requirements.md Residuals | unbind is not asked | open |
+| 2026-12-31 | companion ignore rules | the companion's committed .gitignore can change by a collaborator's push, which companion commit merges in | issue-174 requirements.md Residuals | no criterion pins it | open |
 | 2026-12-31 | fleet gates ownership | #104's residual: K1 named for FleetOwnership.reason in the gates' decision log, and no size bound on the gates' JSON reads | issue-107 requirements.md Residuals | not issue 107's ask | open |
 | 2026-12-31 | fleet keeper events log | events.jsonl has no retention bound; K1 appends only rebuilt records, the first stage appending per tick owns it | issue-107 design.md Residuals | no stage appends per tick yet | open |
 | 2026-12-31 | fleet keeper host dirs | no check of an existing host directory's mode, nor of who owns a registry record | issue-107 review/security/iteration-01.md C2, Residuals | outside the ask | open |
@@ -185,3 +192,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | git-hooks-path crash line | A setup-step crash exits 1 with a traceback on stderr; the gate hands on stdout only | #209 verify devops R1 | no crash observed | open |
 | 2026-12-31 | git hooks copied constants | No test holds the gate's failure-line copy or GIT_TIMEOUT_SECONDS equal to its source | #209 verify standards V-C1 | values equal today; named in the design | open |
 | 2026-12-31 | commit subject cap | No gate enforces the 72-character commit subject cap; PR 218 has three over it | #209 verify standards V-B1; DL-026 | rewrite needs a force-push; cosmetic | open |
+| 2026-12-31 | companion bind | A companion with a pre-#209 .claude/hooks/hooks.py gets no setup_hooks.py: session start would say GIT HOOKS NOT ENABLED | #174 DL-035 | not observed; no test reaches it | open |

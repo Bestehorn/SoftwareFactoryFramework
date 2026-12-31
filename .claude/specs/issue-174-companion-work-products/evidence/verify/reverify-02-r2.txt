@@ -1,0 +1,51 @@
+# reverify-02 R2 (AC-1.4 'cannot be held as usable by the root record'): iteration 01 mutant W3-M11 re-applied (_companion_problems skips _refuse_root of the resolved --path), HEAD 9f937b6
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..8a098aa 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1472,8 +1472,7 @@ def _companion_problems(
+     clone than the target's, outside every working tree of the target clone and holding none, with an `origin`, on a
+     branch; where it holds a `.gitignore`, the ignore judgement over the probes and `machine`."""
+     problems: List[str] = []
+-    _collected(problems=problems, read=lambda: _refuse_root(companion=companion))
+-    top = _named_directory(directory=companion, args=SHOW_TOPLEVEL) if companion.is_dir() else None
++    top =_named_directory(directory=companion, args=SHOW_TOPLEVEL) if companion.is_dir() else None
+     if top != companion:
+         named = "" if top is None else f" (git names the top {top})"
+         problems.append(f"companion bind: {OPTION_PATH} {companion} is not the top of a git checkout{named}")
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 61 items
+
+src\payload\test\test_install_mode_companion.py ........................ [ 39%]
+.....F...............................                                    [100%]
+
+================================== FAILURES ===================================
+____________ test_bind_refuses[a-path-holding-a-non-ascii-letter] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1856: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1655: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=1, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_settings.py
+E     committed c009bdd83f25cf97a9cc06cb295f085008f50378
+E     pushed main
+E     ', err='')
+E   assert (1, 'copied ....ushed main\n') == (1, '')
+E     
+E     At index 1 diff: 'copied .claude/hooks/CONTRACT_VERSION\ncopied .claude/hooks/hooks.py\ncopied scripts/framework_settings.py\ncommitted c009bdd83f25cf97a9cc06cb295f085008f50378\npushed main\n' != ''
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    install_mode:install_mode.py:2214 the framework root 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38162/test_bind_refuses_a_path_holdi0/café-companion' cannot be held by the root record: json.dumps escapes a character of it (one outside printable ASCII, a double quote or a backslash), so {"root": "<absolute path>"} would not read back as it
+ERROR    install_mode:install_mode.py:2214 companion bind: the root record was not written, so nothing was deleted from the target and it stays a stage-1 install; the commit c009bdd83f25cf97a9cc06cb295f085008f50378 is kept in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38162\test_bind_refuses_a_path_holdi0\café-companion; run companion bind --path D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38162\test_bind_refuses_a_path_holdi0\café-companion again
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[a-path-holding-a-non-ascii-letter]
+================== 1 failed, 60 passed in 512.34s (0:08:32) ===================
+exit=1
+restored=done (git checkout -- src/payload/scripts/install_mode.py; git diff --stat -- src test printed nothing)

@@ -1,0 +1,55 @@
+Merge of origin/main 32b910c into issue-174-companion-work-products (ours bb937ac, base 678a13c); test/test_companion_texts.py RULE_8_TEXT reconciled to the trunk's Rule 8.
+
+$ python scripts/run_tests.py src/payload/test/test_install_mode_companion.py src/payload/test/test_install_mode.py src/payload/test/test_framework_settings.py src/payload/test/test_run_checks_no_commit_e2e.py test/test_install_mode_texts.py test/test_companion_texts.py test/test_layout.py test/test_forge_suite_layout.py test/test_forge_support.py test/test_instruction_corpus_budget.py test/test_git_hooks_texts.py test/test_framework_root_agreement.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py src/payload/test/test_install_mode.py src/payload/test/test_framework_settings.py src/payload/test/test_run_checks_no_commit_e2e.py test/test_install_mode_texts.py test/test_companion_texts.py test/test_layout.py test/test_forge_suite_layout.py test/test_forge_support.py test/test_instruction_corpus_budget.py test/test_git_hooks_texts.py test/test_framework_root_agreement.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [596 items]
+
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 84%]
+........................................................................ [ 96%]
+....................                                                     [100%]
+======================= 596 passed in 737.24s (0:12:17) =======================
+exit=0
+
+$ python scripts/run_tests.py src/hooks/tests/test_tdd_gate.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_bypass_spellings.py src/hooks/tests/test_hook_interpreter.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_tdd_gate.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_bypass_spellings.py src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [337 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+.................................................                        [100%]
+======================= 337 passed in 215.63s (0:03:35) =======================
+exit=0
+
+$ python scripts/run_tests.py --workers 1 test/e2e_installer/e2e_companion.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_companion.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 7 items
+
+test\e2e_installer\e2e_companion.py .......                              [100%]
+
+======================== 7 passed in 128.43s (0:02:08) ========================
+exit=0

@@ -1,0 +1,86 @@
+# rework-2 R1b (AC-5.1, design D6 step 5): mutant R1b-M1, the cut of _batches at ARGUMENT_BUDGET disabled (one batch always), HEAD 9f937b6, the test file as in the working tree
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..24fe742 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1914,7 +1914,7 @@ def _batches(*, paths: Sequence[str]) -> Iterator[List[str]]:
+     batch: List[str] = []
+     size = 0
+     for relative in paths:
+-        if batch and size + len(relative) + 1 > ARGUMENT_BUDGET:
++        if False:
+             yield batch
+             batch, size = [], 0
+         batch.append(relative)
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 64 items
+
+src\payload\test\test_install_mode_companion.py ........................ [ 37%]
+................................F.......                                 [100%]
+
+================================== FAILURES ===================================
+__ test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2239: in test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status
+    assert problems == [], f"{problems}: {outcome}; the path characters of each git status {sizes}"
+E   AssertionError: ['more than one git status', 'each git status within 8000 characters of paths']: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION\ncopied .claude/hooks/hooks.py\ncopied scripts/framework_settings.py\ncommitted 17ae66aefcc7f10f0ac9d77051363207a3584873\npushed main\nmoved .claude/FRAMEWORK_COMMIT\nmoved config/framework.json\nmoved config/delivery.json\nmoved docs/forLLMConsumption.md\nmoved docs/lessons-learned.md\nmoved docs/findings-ledger.md\nmoved docs/archive/findings-ledger-2026-10.md\nmoved credentials/github-pat.txt\nmoved config/framework.local.json\nmoved .claude/specs/feature-a\nmoved .claude/specs/feature-of-many-files\nmoved .claude/specs/issue-1-a\nbound D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38238/test_bind_commits_every_path_o0/target-companion\n', err=''); the path characters of each git status [11686]
+E   assert ['more than o...ers of paths'] == []
+E     
+E     Left contains 2 more items, first extra item: 'more than one git status'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status
+================== 1 failed, 63 passed in 622.26s (0:10:22) ===================
+exit=1
+## restore: git checkout -- src/payload/scripts/install_mode.py (exit=0)
+## git diff --stat -- src/payload/scripts (empty output = restored)
+restored-diff-stat-exit=0
+done=1
+
+# rework-2 R1b (AC-5.1, design D6 step 5): mutant R1b-M2, the cut of _batches drops the batch it cuts (yield batch removed), HEAD 9f937b6, the test file as in the working tree
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..d8bc39c 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1915,7 +1915,6 @@ def _batches(*, paths: Sequence[str]) -> Iterator[List[str]]:
+     size = 0
+     for relative in paths:
+         if batch and size + len(relative) + 1 > ARGUMENT_BUDGET:
+-            yield batch
+             batch, size = [], 0
+         batch.append(relative)
+         size += len(relative) + 1
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 64 items
+
+src\payload\test\test_install_mode_companion.py ........................ [ 37%]
+................................F.......                                 [100%]
+
+================================== FAILURES ===================================
+__ test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2239: in test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status
+    assert problems == [], f"{problems}: {outcome}; the path characters of each git status {sizes}"
+E   AssertionError: ['the commit holds every path', 'each file of the spec committed with its bytes', 'more than one git status', 'the git status calls name each path to commit once']: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION\ncopied .claude/hooks/hooks.py\ncopied scripts/framework_settings.py\ncommitted fef11f387e9c272c60ef61b53f439934ed599b7f\npushed main\nmoved .claude/FRAMEWORK_COMMIT\nmoved config/framework.json\nmoved config/delivery.json\nmoved docs/forLLMConsumption.md\nmoved docs/lessons-learned.md\nmoved docs/findings-ledger.md\nmoved docs/archive/findings-ledger-2026-10.md\nmoved credentials/github-pat.txt\nmoved config/framework.local.json\nmoved .claude/specs/feature-a\nmoved .claude/specs/feature-of-many-files\nmoved .claude/specs/issue-1-a\nbound D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38247/test_bind_commits_every_path_o0/target-companion\n', err=''); the path characters of each git status [3768]
+E   assert ['the commit ... commit once'] == []
+E     
+E     Left contains 4 more items, first extra item: 'the commit holds every path'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_commits_every_path_of_a_move_whose_paths_outgrow_one_git_status
+================== 1 failed, 63 passed in 600.74s (0:10:00) ===================
+exit=1
+## restore: git checkout -- src/payload/scripts/install_mode.py (exit=0)
+## git diff --stat -- src/payload/scripts (empty output = restored)
+restored-diff-stat-exit=0
+done-m2=1

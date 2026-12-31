@@ -1,0 +1,14 @@
+# reverify-03 texts: test/test_companion_texts.py at HEAD 1bf09d6, the merge's RULE_8_TEXT against prompts/setup-claude.txt
+## python scripts/run_tests.py --workers 1 test/test_companion_texts.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 23 items
+
+test\test_companion_texts.py .......................                     [100%]
+
+============================= 23 passed in 0.55s ==============================
+exit=0

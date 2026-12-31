@@ -1,0 +1,49 @@
+# rework R3 (AC-3.1 'IF ... the push fails'): mutant W2-M10 applied (a failed or rejected git push is taken as pushed); the new rejected-push rows of companion commit and companion bind run against it
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..8643f36 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1287,7 +1287,7 @@ def _merge(*, companion: Path, remote: str) -> None:
+ 
+ def _push(*, companion: Path, branch: str) -> None:
+     pushed = run_git(directory=companion, args=(*PUSH, f"{HEAD}:{HEADS_PREFIX}{branch}"), remote=True)
+-    if not pushed.succeeded:
++    if False:
+         raise CompanionNotPushedError(message=pushed.failure())
+     _emit(text=LINE_PUSHED.format(branch=branch))
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k rejects_the_push or push_is_rejected
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+________ test_commit_keeps_its_commit_when_the_origin_rejects_the_push ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1229: in test_commit_keeps_its_commit_when_the_origin_rejects_the_push
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+E   AssertionError: ['exit 3', '`committed <commit>` alone on standard output', 'standard error names the push', "standard error holds git's standard error of the push"]: Outcome(code=0, out='committed 8f31b0571a21fa755ebbd726cfbccb4dc9cee41f\npushed main\n', err=''); told ''
+E   assert ['exit 3', '`... of the push'] == []
+E     
+E     Left contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mexit 3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_a_bind_whose_push_is_rejected_exits_3_and_binds _____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2326: in test_a_bind_whose_push_is_rejected_exits_3_and_binds
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+E   AssertionError: ['exit 3', '`committed <commit>` then `bound <checkout>`, no `pushed` line', 'standard error names the push', "standard error holds git's standard error of the push"]: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION\ncopied .claude/hooks/hooks.py\ncopied scripts/framework_settings.py\ncommitted f6aea13146b0ec5d76e7699088c334fdceef6389\npushed main\nmoved .claude/FRAMEWORK_COMMIT\nmoved config/framework.json\nmoved config/delivery.json\nmoved docs/forLLMConsumption.md\nmoved docs/lessons-learned.md\nmoved docs/findings-ledger.md\nmoved docs/archive/findings-ledger-2026-10.md\nmoved credentials/github-pat.txt\nmoved config/framework.local.json\nmoved .claude/specs/feature-a\nmoved .claude/specs/issue-1-a\nbound D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38104/popen-gw1/test_a_bind_whose_push_is_reje0/target-companion\n', err=''); told ''
+E   assert ['exit 3', '`... of the push'] == []
+E     
+E     Left contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mexit 3[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_keeps_its_commit_when_the_origin_rejects_the_push
+FAILED src/payload/test/test_install_mode_companion.py::test_a_bind_whose_push_is_rejected_exits_3_and_binds
+============================= 2 failed in 17.39s ==============================
+exit=1
+restored=done (git checkout -- src/payload/scripts/install_mode.py)

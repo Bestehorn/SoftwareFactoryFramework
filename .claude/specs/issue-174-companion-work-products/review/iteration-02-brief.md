@@ -1,0 +1,51 @@
+# Iteration 02 brief — what changed for each iteration-01 finding
+
+- SR-B1: requirements AC-1.4 refuses a held `.gitignore` that does not ignore the three sets.
+- SR-B2: D10 binds an existing companion only if the target's forge holds it and reports it private; no forge asks nothing; Security Privacy.
+- SR-B3: D10 item 12 judged after the bind; an unbound join makes Parts 5.3, 9, 11 files in the target.
+- SR-B4: D9 paragraph excepts `_workflow`.
+- SR-B5: D9 Steps 5, 6: stopped merge re-run, delegated to `code-merge-reviewer`, commit again (DL-017).
+- SR-C1: D10 "Why", D12, requirements E2E: suites send `repos/create-in-org`, `tenant-scale#create-a-project`.
+- SR-C2: D9 Step 6 "followed by".
+- SR-C3: D7 step 1 compares the records resolved.
+- SR-C4: D10 read records carry `--path` values from the clone URL.
+- SR-C5: D6 "Order and recovery", Error handling: a re-run completes while the files are unchanged.
+- SR-D1: requirements E2E cites D12. SR-D2: D9 orchestrator row "PREPARE step 4".
+- TA-A1: E2E step 6 writes two stray work-product files before `git add -A`.
+- TA-B1: move row adds a raising `write_root_record`.
+- TA-B2: refusals row adds another clone's subdirectory and three ignore cases (plus a target without `origin`, a companion on no branch).
+- TA-B3: texts row pins Rule 9's stops, the read records, `git clone` before the bind.
+- TA-B4: move row asserts the exclude file unchanged (the bind writes none); mapping UB-4.
+- TA-B5: texts row `RULE_8_TEXT` (DL-021); gate row Kiro host; mapping UB-5.
+- TA-B6: commit row asserts the origin's branch still the teammate's commit.
+- TA-C1: not applied; row kept, D6 step 2 refuses first (DL-019).
+- TA-C2: move row uses a refusing `pre-commit` hook; Error handling likewise.
+- TA-C3: move and commit rows name each work product.
+- TA-C4: commit row, E2E steps 3 and 4 read `target.json` with `git show`.
+- TA-C5: mapping UB-2 adds `test/test_remote_sync_texts.py`.
+- STD-B-01: D7 step 6 `fetch --no-auto-gc`.
+- STD-C-01: D3 `json.dumps(obj={ROOT_MEMBER: ...})`.
+- STD-C-02: D3 public `refuse_root`, called by D6 step 2; Components.
+- STD-C-03: D7 step 6 `commit -F -`; D6 step 5 uses it.
+- STD-C-04: D6 step 2 refuses a relative `--path` first; Security Input.
+- STD-C-05: D5 error-class bullet.
+- STD-C-06: Documentation and Components: both "Shipped Python" entries, docstring import sentence.
+- STD-C-07: DL-022 supersedes DL-013.
+- BP-B1: D10 bind adds `additionalDirectories`; item 17; texts row (DL-014).
+- BP-B2 / SEC-B1: D10 absolute credentials deny rule; Security Credentials (DL-014).
+- BP-B3: D7 step 6 unstages after a failed commit, git's pre-merge refusal; "Why" forms; commit row (DL-016).
+- BP-C1: D9 Step 5 (DL-017).
+- SEC-B2: D10 host check, no forge asks nothing (DL-015).
+- SEC-B3: D10 judges `visibility`; Security Privacy.
+- SEC-B4: D6 step 3 containment, destination rule corrected (DL-018); move row; Error handling.
+- SEC-C1: D6 steps 2, 4; Error handling; requirements residual (DL-020).
+- SEC-C2: D7 step 2 no drive or anchor; commit row `C:`; Security Input.
+- SEC-C3: D8 `target` drops an ssh or scp-like `<user>@`; commit row scp-like `origin`.
+- SEC-C4: Security "Who chooses the code" extended.
+- O1: D6 step 3 same bytes still planned; Runtime row; step 5 commits status-listed paths.
+- O2: D7 step 6 failed fetch exit 3; D5; Error handling.
+- O3: D5 exit 3 names the merge and conflicting paths; D9 (DL-017).
+- O4: D10 bind: a record present after a failure → re-run, then as exit 0; Error handling step 7.
+- O5: D10 item 17 excuses exit 3.
+- O6: D7 step 6 aborts only with `MERGE_HEAD`.
+- O7: D7 step 6, Security Input: `listing_env()`, standard input closed.

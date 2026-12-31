@@ -1,0 +1,54 @@
+# mutant W1-M2: gate_spec_stop._resolve_spec_root drops the ctx.framework_root candidate
+diff --git a/src/hooks/gate_spec_stop.py b/src/hooks/gate_spec_stop.py
+index 99fc1d8..8a4bacb 100644
+--- a/src/hooks/gate_spec_stop.py
++++ b/src/hooks/gate_spec_stop.py
+@@ -204,7 +204,7 @@ def _resolve_spec_root(ctx: lib.Context, spec_value: str, worktree: str) -> Opti
+     # The same ORDER as the push gate â€” framework root, project root, recorded worktree, then the value as given
+     # (which is how an absolute path resolves) â€” so the two gates never disagree about which directory a spec is.
+     # With no root record the framework root is the project root, and under Kiro it always is (issue #174, D11).
+-    candidates: List[Path] = [ctx.framework_root / spec_value, ctx.project_dir / spec_value]
++    candidates: List[Path] = [ctx.project_dir / spec_value]
+     if worktree and not lib.is_placeholder(worktree):
+         candidates.append(Path(worktree) / spec_value)
+     candidates.append(Path(spec_value))
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_stop_gates.py -k rooted
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 154 items / 149 deselected / 5 selected
+
+src\hooks\tests\test_stop_gates.py FFF..                                 [100%]
+
+================================== FAILURES ===================================
+___________ test_spec_rooted_relative_spec_is_judged_under_the_root ___________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_stop_gates.py:847: in test_spec_rooted_relative_spec_is_judged_under_the_root
+    assert decision.exit_code == 2, decision.stderr
+E   AssertionError: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_spec_rooted_spec_in_both_roots_judges_the_roots[root-red] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_stop_gates.py:861: in test_spec_rooted_spec_in_both_roots_judges_the_roots
+    assert decision.exit_code == (0 if root_passing else 2), decision.stderr
+E   AssertionError: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_spec_rooted_spec_in_both_roots_judges_the_roots[root-green] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_stop_gates.py:861: in test_spec_rooted_spec_in_both_roots_judges_the_roots
+    assert decision.exit_code == (0 if root_passing else 2), decision.stderr
+E   AssertionError: spec-stop-gate: REFUSING the stop — the implementation is not yet proven:
+E       - task 1.1's green capture reports failures/errors (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38054\test_spec_rooted_spec_in_both_1\target\.claude\specs\s\evidence\green\1.1.txt) — it is not a passing result.
+E       - latest paired-test capture (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38054\test_spec_rooted_spec_in_both_1\target\.claude\specs\s\evidence\green\1.1.txt) shows failures/errors — the tests are not green.
+E     Finish the task, run its tests, capture the evidence, and only mark it complete when green.
+E     Do not end the turn to report progress; continue working.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="spec-stop-gate: REFUSING the stop — the implementation is not yet proven:\n  ...ture the evidence, and only mark it complete when green.\nDo not end the turn to report progress; continue working.\n").exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_rooted_relative_spec_is_judged_under_the_root
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_rooted_spec_in_both_roots_judges_the_roots[root-red]
+FAILED src\hooks\tests\test_stop_gates.py::test_spec_rooted_spec_in_both_roots_judges_the_roots[root-green]
+================= 3 failed, 2 passed, 149 deselected in 3.78s =================
+exit=1

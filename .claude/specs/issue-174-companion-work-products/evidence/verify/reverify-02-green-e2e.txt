@@ -1,0 +1,15 @@
+# reverify-02 restored tree: the companion e2e check green, HEAD 9f937b6; diff of src and test:
+(end diff)
+## python scripts/run_tests.py --workers 1 test/e2e_installer/e2e_companion.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_companion.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 7 items
+
+test\e2e_installer\e2e_companion.py .......                              [100%]
+
+======================== 7 passed in 68.99s (0:01:08) =========================
+exit=0

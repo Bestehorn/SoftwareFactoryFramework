@@ -37,7 +37,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `test/test_framework_root_agreement.py`: `hooks.LAUNCHER`, before any library loads, and the git hooks
   (`templates/githooks/`) exit 1 naming an unusable record; `framework_settings.framework_roots`, the scripts'
   resolver, raises `FrameworkRootError` naming it; `hooklib.framework_root`, the hook runtime's, reads it as no record.
-  Nothing writes the record yet (#174). Design: `.claude/specs/issue-182-configurable-framework-root/design.md`.
+  `install_mode.py companion bind` writes it (#174).
+  Design: `.claude/specs/issue-182-configurable-framework-root/design.md`.
 - `src/payload/scripts/framework_update_check.py` — the daily framework update check (issue #90): at most about once
   a day per clone it lists the framework's release tags with one credential-free `git ls-remote` and records the
   answer in the shared git directory (`git rev-parse --git-common-dir`): `framework-update-stamp`,
@@ -93,15 +94,26 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),
   `marker` (`.claude/FRAMEWORK_COMMIT`) and `instructions --from` (`CLAUDE.local.md`) are the no-commit path's local
   writes, and `hidden_paths` reads the hidden install's paths back from that file. The setup prompt's Rule 6 asks the
-  mode; Rule 8 is the no-commit path. In the no-commit mode (issue #180) `run_checks.py` judges the target by its own
+  mode; Rule 8 is the no-commit path; Rule 9 creates or clones a private companion repository beside the clone and
+  binds it (issue #174). `companion bind --path CHECKOUT`, from the target's main checkout, moves the hidden work
+  products (the specs, the map, the lessons, the ledger, `docs/archive/`, `config/framework.json`,
+  `config/delivery.json`, the marker) and the machine files (`credentials/`, `config/framework.local.json`) into the
+  companion, copies the hook runtime where it holds none, commits and pushes, then writes the framework root record
+  and deletes what it moved; `companion show` prints the bound checkout (exit 10: none); `companion commit
+  --message-file FILE [--spec SLUG] [--target CHECKOUT]` commits the spec directory and the memory paths in the
+  companion under its `companion.lock`, merges the companion's `origin` branch and pushes (exit 3, as for `bind`:
+  committed, not pushed). A spec's `target.json`, written by the bind for each spec it moves and by every
+  `commit --spec`, records its target's `origin` URL, ref and commit. In the no-commit mode (issue #180)
+  `run_checks.py` judges the target by its own
   configuration with the hidden paths excluded (`ruff-check`, `ruff-format`, `mypy`, `bandit`; `detect-secrets` scans
   the tracked files that are no framework file against a copy of `.secrets.baseline` in `reports/`) and the framework
   files by the framework's profile passed by flag (`ruff-check-framework`, `ruff-format-framework`,
   `bandit-framework`); a tool the target does not configure is a note, and `e2e` keeps the target's pytest options.
   `run_tests.py` passes each hidden path as `--ignore` and adds no coverage option. The `installer-e2e` job runs
-  `test/e2e_installer/e2e_install_mode.py`; the `verify` job's `tests` leg runs
+  `test/e2e_installer/e2e_install_mode.py` and `e2e_companion.py`; the `verify` job's `tests` leg runs
   `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs: `design.md` of
-  `.claude/specs/issue-177-no-commit-install-question/` and `.claude/specs/issue-180-no-commit-checks/`.
+  `.claude/specs/issue-177-no-commit-install-question/`, `.claude/specs/issue-180-no-commit-checks/` and
+  `.claude/specs/issue-174-companion-work-products/`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last
