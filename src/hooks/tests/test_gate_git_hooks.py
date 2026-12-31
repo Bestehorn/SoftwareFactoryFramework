@@ -1124,7 +1124,7 @@ def test_the_gate_names_the_interpreter_for_a_no_commit_install(
 
     message = interpreter_line(name=gate.GIT_HOOK_INTERPRETER, resolution=NOT_FOUND)
     repaired = no_commit_repaired_lines(world=world, project=project, scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
-    heads = [(line,) for line in repaired] if repairs else [()]
+    heads: List[Tuple[str, ...]] = [(line,) for line in repaired] if repairs else [()]
     expected = {(*head, message) for head in heads}
     shown = "\n".join(repr(lines) for lines in sorted(expected))
     report = described_decision(decision=decision)
