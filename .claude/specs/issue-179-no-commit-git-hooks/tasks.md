@@ -34,7 +34,8 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   today's child exits 3 on a no-commit install, so the gate prints nothing, and the pin differs. — Files:
   src/hooks/tests/test_gate_git_hooks.py — Validates: AC-5.4, UB-8 — Pair: T-5, T-6
 - [ ] T-4 TEST: `src/hooks/tests/test_bypass_spellings.py`: `test_the_hooks_path_refusal_names_no_hooks_directory`
-  (the reason `run` gives for `git config core.hooksPath x` and for `-c core.hooksPath=x` holds no `.githooks`);
+  (for `git config core.hooksPath x` and for `git -c core.hooksPath=x commit -m x`, `run` first exits 2, and its
+  reason holds no `.githooks`);
   `ALLOWED` gains `python scripts/setup_hooks.py --hook-source ../staging/templates/githooks`; every refused spelling
   stays refused. Red: today's reason names `.githooks/`. — Files: src/hooks/tests/test_bypass_spellings.py —
   Validates: AC-7.5, UB-7 — Pair: T-7
@@ -65,21 +66,26 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   committed row (UB-1), and UB-4's two no-commit pre-push rows. Hook rows: real `git commit` and `git push`, the
   templates copied into `<common>/framework-hooks` and named by `-c core.hooksPath=`, a no-commit record, chained
   stubs, `World.run_fed` for a direct start. Pure rows: the template loaded with
-  `importlib.machinery.SourceFileLoader` under a module name of its own. The existing rows hold unchanged (UB-1), and
-  so does `test/test_framework_root_agreement.py` (UB-4); the module docstring names the no-commit rows. Red: today's
-  program reads no install-mode record and takes the committed branch, so a commit records a `pre-commit` call and no
-  stub logs; the pure rows first assert `chained_argv`, `path_lookup`, `first_line`, `lookup` and
-  `chained_directory`. CI runs this module on Linux; its Windows rows run in the local paired run on Windows. — Files:
+  `importlib.machinery.SourceFileLoader` under a module name of its own. The existing hook rows run with no record
+  and, parametrised, under a `committed` record, with their oracles unchanged (UB-1);
+  `test/test_framework_root_agreement.py` holds unchanged (UB-4); the module docstring names the no-commit rows. A
+  row whose oracle holds on one OS only (AC-2.7, AC-2.4's file without the execute bit) states its other-OS branch
+  under `ON_WINDOWS`, with no skip mark. The chained stub logs an empty top where `git rev-parse --show-toplevel`
+  fails (the direct start from `<common>`). AC-2.6's install-mode cases are `MALFORMED_RECORDS` of
+  `src/payload/test/test_setup_hooks.py`, loaded by path as `git_hook_stubs.py` is. Red: today's program reads no
+  install-mode record and takes the committed branch, so a commit records a `pre-commit` call and no stub logs; the
+  pure rows first assert `chained_argv`, `path_lookup`, `first_line`, `lookup` and `chained_directory`. CI runs this
+  module on Linux; its Windows rows run in the local paired run on Windows. — Files:
   test/test_git_hooks.py — Validates: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-3.1, AC-3.2,
   AC-3.3, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-6.1, UB-1, UB-4 — Pair: T-11
 - [ ] T-9 TEST: `test/test_install_mode_texts.py`: in `DIVERGING_STEPS` the hook files row and the Part 2.3 row take
-  `SHIPPED_COMMAND` and name `--hook-source`, and the Part 11 row splits into "items 3, 5a" (`SHIPPED_COMMAND`) and
-  "items 5b, 14" (`SKIPPED`, naming #172), with the phrases the AC-7.1 to AC-7.3 row names; `SKIP_ISSUES` drops 179;
-  a row that no cell of Rule 8 holds `#179`, and `test_no_text_says_the_gate_skips_a_no_commit_install`; the module
-  docstring follows. Every other `DIVERGING_STEPS` row holds unchanged (UB-6), as do `test/test_git_hooks_texts.py`
-  and `src/payload/test/test_run_checks.py`. Red: today's Rule 8 rows read "skipped: #179", and Part 12.1 says that a
-  no-commit install is skipped. — Files: test/test_install_mode_texts.py — Validates: AC-7.1, AC-7.2, AC-7.3, AC-7.4,
-  UB-6 — Pair: T-12
+  `SHIPPED_COMMAND` and name `--hook-source` (the hook files row keeps its `step` and `absent`), and the Part 11
+  row splits into "items 3, 5a" (`SHIPPED_COMMAND`) and "items 5b, 14" (`SKIPPED`, naming #172), with the phrases
+  the AC-7.1 to AC-7.3 row names; `SKIP_ISSUES` drops 179; a row that no cell of Rule 8 holds `#179`, and
+  `test_no_text_says_the_gate_skips_a_no_commit_install`; the module docstring follows. Every other `DIVERGING_STEPS`
+  row holds unchanged (UB-6), as do `test/test_git_hooks_texts.py` and `src/payload/test/test_run_checks.py`. Red:
+  today's Rule 8 rows read "skipped: #179", and Part 12.1 says that a no-commit install is skipped. — Files:
+  test/test_install_mode_texts.py — Validates: AC-7.1, AC-7.2, AC-7.3, AC-7.4, UB-6 — Pair: T-12
 - [ ] T-10 TEST: `test/e2e_installer/e2e_no_commit_git_hooks.py` (new): the world, the sequence and the six rows of
   design § Testing Strategy "End to end", modelled on `e2e_git_hooks.py`: `test_framework_update_check_e2e.py` and
   `git_hook_stubs.py` loaded by path, the world built once and lazily, every step recorded and judged in the rows,
@@ -109,9 +115,11 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
 
 - [ ] T-13 DOC: `templates/README.md`: the `scripts/setup_hooks.py` row and the "Git hooks pattern" paragraph name
   the no-commit mode (`--hook-source`, `<git common dir>/framework-hooks/`, the chain record, the chain to the
-  target's own hooks, the push's full checks as a local run). `docs/forLLMConsumption.md`: the `install_mode.py`
-  bullet names the no-commit hooks of #179 and `e2e_no_commit_git_hooks.py`, and points at this spec's `design.md`;
-  it keeps `MAP_BULLET_PHRASES`, and the map stays under its cap. `docs/findings-ledger.md`: one row for each finding
+  target's own hooks, the push's full checks as a local run), and the "Where checks run" table says a no-commit
+  commit runs only the target's hooks and a no-commit push runs the full checks every time.
+  `docs/forLLMConsumption.md`: the `install_mode.py` bullet names the no-commit hooks of #179 and
+  `e2e_no_commit_git_hooks.py`, and points at this spec's `design.md`; it keeps `MAP_BULLET_PHRASES`, and the map
+  stays under its cap. `docs/findings-ledger.md`: one row for each finding
   of design § Residuals' first bullet, written with `python scripts/memory_compile.py ledger add --subject <subject>
   --finding <finding> --evidence "#179 design.md § Residuals" --why "outside the frozen scope"` (the
   `no-commit hooksPath -c scope` and `spec-tdd-gate hooksPath env` rows exist and are not added again):
@@ -124,8 +132,8 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   - `no-commit push cost`: a push lasts as long as the full checks and may wait for a suite slot
   - `no-commit push testless`: in a target with no collectable test every push is refused (run_tests.py returns
     pytest's exit 5)
-  - `no-commit received push`: a received push's hooks chain a relative value from $GIT_DIR, but their mirror names
-    are judged from the top
+  - `no-commit received push`: a received push's hooks chain a relative value from the git directory (GIT_DIR), but
+    their mirror names are judged from the top
 
   — Files: templates/README.md, docs/forLLMConsumption.md, docs/findings-ledger.md — Validates: none of its own
   (`test/test_install_mode_texts.py`'s README and map rows and `test/test_instruction_corpus_budget.py` stay green) —
@@ -135,15 +143,17 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
 
 - [ ] T-14 E2E: the PR head's CI run, read through `scripts/github_wrapper.py`. The `installer-e2e` job runs T-10's
   module on `ubuntu-latest` and `windows-latest`: the end-to-end verdict. The `verify` job's `tests` leg
-  (`python scripts/run_checks.py --group tests`) is the whole-suite verdict. Both green, with the `lint`, `types` and
-  `security` legs, is the merge condition. — Files: test/e2e_installer/e2e_no_commit_git_hooks.py (run, not edited) —
-  Validates: the ids of T-10, and every id through the `tests` leg — Pair: T-10
+  (`python scripts/run_checks.py --group tests`) is the whole-suite verdict. The merge condition is the `report` job
+  of `ci.yml` green, which requires every job, `forge`, `forge-gitlab` and `e2e` included. — Files:
+  test/e2e_installer/e2e_no_commit_git_hooks.py (run, not edited) — Validates: the ids of T-10, and every id through
+  the `tests` leg — Pair: T-10
 
 ## Notes
 
 - Each wave's red and green runs name its TEST files and the unchanged modules its IMPL reaches: wave 1 also
-  `test/test_git_hooks.py`, `test/test_framework_root_agreement.py` (for T-1) and
-  `src/payload/test/test_framework_installer_commands.py` (UB-3); wave 2 also `test/test_framework_root_agreement.py`,
-  `test/test_git_hooks_texts.py` and `test/e2e_installer/e2e_git_hooks.py` (UB-1).
+  `test/test_git_hooks.py`, `test/test_framework_root_agreement.py`, `test/e2e_installer/e2e_git_hooks.py` (for T-1
+  and T-5) and `src/payload/test/test_framework_installer_commands.py` (UB-3); wave 2 also
+  `test/test_framework_root_agreement.py`, `test/test_git_hooks_texts.py` and `test/e2e_installer/e2e_git_hooks.py`
+  (UB-1).
 - No task edits a toolchain file of `config/toolchain.json` (`.githooks/`, the installed `scripts/`, `.claude/hooks/`,
   `.github/workflows/`); this repository's copies change at promotion (design § Operability).

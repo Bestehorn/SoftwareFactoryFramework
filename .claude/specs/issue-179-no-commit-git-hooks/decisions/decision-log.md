@@ -170,3 +170,12 @@
 **Evidence:** `review/test-architect/iteration-04.md`, `review/spec-review/iteration-04.md`.
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md
+
+## DL-020 — 2026-12-31T19:55:00Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** The tasks-01 findings are applied by the conductor in `tasks.md`; the confirming tasks-02 pass (test-architect only, on T-8) runs alongside wave 1, whose tasks it does not touch.
+**Driver:** tasks-01: one B, in T-8 (wave 2), with the lane's proposed edit applied verbatim; `parallel-by-default.md`.
+**Alternatives considered:** block wave 1 on tasks-02 (refused: no wave-1 task depends on T-8).
+**Evidence:** `review/test-architect/tasks-01.md` B1; `tasks.md` T-8.
+**Supersedes:** none
+**Artifacts touched:** tasks.md, review/review-latest.md
