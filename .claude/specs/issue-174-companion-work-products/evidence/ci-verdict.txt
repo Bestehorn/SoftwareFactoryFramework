@@ -1,0 +1,27 @@
+# CI verdict for PR #220, head 1068d7b6aed7ed4f2e1408d37727cd1e7829f761
+# python scripts/github_wrapper.py wait-run 52992709605 --timeout-seconds 540
+{"run_id": 52992709605, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52992709605"}
+exit=0
+
+# python scripts/github_wrapper.py get-run 52992709605
+1068d7b6aed7ed4f2e1408d37727cd1e7829f761 pull_request completed success
+
+# python scripts/github_wrapper.py get-jobs 52992709605
+164079086118   completed    success      forge-gitlab
+164079086550   completed    success      verify (types)
+164079086605   completed    success      installer-e2e (ubuntu-latest)
+164079086628   completed    success      installer-e2e (windows-latest)
+164079086684   completed    success      forge
+164079086715   completed    success      e2e
+164079086854   completed    success      verify (lint)
+164079086921   completed    success      verify (tests)
+164079087030   completed    success      verify (security)
+164084029110   completed    success      report
+
+# python scripts/github_wrapper.py get-logs 52992709605, installer-e2e (ubuntu-latest)
+test/e2e_installer/e2e_companion.py .......                              [ 20%]
+============================= 35 passed in 29.01s ==============================
+
+# python scripts/github_wrapper.py get-logs 52992709605, installer-e2e (windows-latest)
+test\e2e_installer\e2e_companion.py .......                              [ 20%]
+======================= 35 passed in 133.71s (0:02:13) ========================

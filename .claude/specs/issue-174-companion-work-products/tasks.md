@@ -160,7 +160,7 @@ The second command holds every `test/` module that reads the map.
 
 ## Final
 
-- [ ] F.1 VERIFY: `python scripts/run_checks.py --group lint --group types --group security` clean, every failure it
+- [x] F.1 VERIFY: `python scripts/run_checks.py --group lint --group types --group security` clean, every failure it
   lists fixed in one pass; each line of requirements § Residuals routed per `issue-filing-discipline.md`: a line
   naming an open issue a comment on that issue, every other line, where `python scripts/memory_compile.py search
   <terms>` finds no row, one row by `python scripts/memory_compile.py ledger add --subject S --finding F --evidence E

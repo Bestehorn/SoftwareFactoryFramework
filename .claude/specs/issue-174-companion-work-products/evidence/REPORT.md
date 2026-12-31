@@ -42,4 +42,8 @@ gate suites of D11 (`gate_tdd`, `gate_spec_stop` with a root record); T `test/te
 
 ## CI
 
-Pending: the first push of the branch.
+PR #220, `ci` run 52992709605 (`pull_request`) on head 1068d7b6aed7ed4f2e1408d37727cd1e7829f761, the merge of trunk
+e9e7367: completed, success (`evidence/ci-verdict.txt`). Every job succeeded: verify (lint, types, security, tests),
+e2e, forge, forge-gitlab, installer-e2e on ubuntu-latest and windows-latest, report. Both `installer-e2e` legs ran
+`test/e2e_installer/e2e_companion.py` with 7 passed and none skipped, 35 passed in `test/e2e_installer` each.
+`git diff origin/main --name-only` names no install path of `config/toolchain.json` `files`.
