@@ -140,6 +140,7 @@ CHECKOUT = ("checkout", "--quiet")
 CHECKOUT_DETACHED = ("checkout", "--quiet", "--detach")
 MAKE_EXECUTABLE = ("update-index", "--chmod=+x", "--")
 MAKE_PLAIN = ("update-index", "--chmod=-x", "--")
+EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 REV_PARSE_VERIFY = ("rev-parse", "--verify", "--quiet")
 PEEL_TO_COMMIT = "^{commit}"
 GIT_DIR_NAME = ".git"
@@ -1325,7 +1326,9 @@ class FrameworkFixture(GitFixture):
         self.git(args=[*TAG_ANNOTATED, TAG_MESSAGE.format(tag=release.tag), release.tag])
 
     def set_modes(self, *, release: Release) -> None:
-        """Mode `100755` in the index for `release.executable`, `100644` for every other file, on any host."""
+        """Mode `100755` in the index for `release.executable`, `100644` for every other file, on any host, and the
+        work tree's execute bits to match: on a POSIX host a work tree that disagrees with the index is a local
+        change, and a later checkout that rewrites the file refuses (CI run 53031058558, `commit_side`)."""
         unknown = sorted(release.executable - set(release.files))
         assert not unknown, f"{release.tag} marks {unknown} executable but holds no such file"
         executable = sorted(release.executable)
@@ -1334,6 +1337,12 @@ class FrameworkFixture(GitFixture):
             self.git(args=[*MAKE_EXECUTABLE, *executable])
         if plain:
             self.git(args=[*MAKE_PLAIN, *plain])
+        for relative in executable:
+            path = self.root / relative
+            path.chmod(mode=path.stat().st_mode | EXECUTE_BITS)
+        for relative in plain:
+            path = self.root / relative
+            path.chmod(mode=path.stat().st_mode & ~EXECUTE_BITS)
 
     def commit_side(self, *, base: str) -> None:
         """`SIDE_TAG` on a commit on top of `base` that `main` does not contain."""

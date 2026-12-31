@@ -47,3 +47,7 @@ implementation.
 - The CI verdict on the head SHA is recorded in `ci-verdict.txt` once the run is terminal. That file names the
   `installer-e2e` job on both runners, with every row of `e2e_adopt.py` passed.
 - The residuals of `requirements.md` are posted as a note on #169.
+
+## CI runs
+
+- `53031058558` on d6d3725, the first push: failure. All 32 failures were in `verify (tests)`, and `report` failed because of them. They had one root cause: `FrameworkFixture.set_modes` set the executable mode in the index only. On the Linux runner the work tree then disagreed with the index, so the adoption fixture's `git checkout --detach` of an older tag refused to overwrite `src/hooks/hooks.py`. `set_modes` now sets the work tree's execute bits as well (`green/ci-fix-1.txt`, 167 passed on Windows).
