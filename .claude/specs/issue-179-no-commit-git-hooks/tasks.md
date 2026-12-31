@@ -72,7 +72,9 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   row whose oracle holds on one OS only (AC-2.7, AC-2.4's file without the execute bit) states its other-OS branch
   under `ON_WINDOWS`, with no skip mark. The chained stub logs an empty top where `git rev-parse --show-toplevel`
   fails (the direct start from `<common>`). AC-2.6's install-mode cases are `MALFORMED_RECORDS` of
-  `src/payload/test/test_setup_hooks.py`, loaded by path as `git_hook_stubs.py` is. Red: today's program reads no
+  `src/payload/test/test_setup_hooks.py`, loaded by path under a `sys.modules` key of its own, registered before the
+  module runs, as `e2e_git_hooks.py` loads its helpers (the module's dataclasses need the entry); T-2 keeps
+  `MALFORMED_RECORDS` unchanged. Red: today's program reads no
   install-mode record and takes the committed branch, so a commit records a `pre-commit` call and no stub logs; the
   pure rows first assert `chained_argv`, `path_lookup`, `first_line`, `lookup` and `chained_directory`. CI runs this
   module on Linux; its Windows rows run in the local paired run on Windows. — Files:

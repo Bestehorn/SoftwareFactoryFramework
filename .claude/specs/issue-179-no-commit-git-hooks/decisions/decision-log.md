@@ -179,3 +179,12 @@
 **Evidence:** `review/test-architect/tasks-01.md` B1; `tasks.md` T-8.
 **Supersedes:** none
 **Artifacts touched:** tasks.md, review/review-latest.md
+
+## DL-021 — 2026-12-31T20:20:00Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** The tasks are approved as reviewed at tasks iteration 02 (the cap): its one B (T-8's by-path load of `MALFORMED_RECORDS` needs a `sys.modules` entry) is fixed with the lane's proposed edit, verbatim, and T-2's implementer was told to keep `MALFORMED_RECORDS` unchanged (its C1).
+**Driver:** `proportionality.md` (tier M: 2 tasks iterations); `review/test-architect/tasks-02.md` B1 (`AttributeError: 'NoneType' object has no attribute '__dict__'` without the entry).
+**Alternatives considered:** copy the cases into `test/test_git_hooks.py` (refused: two copies to keep equal).
+**Evidence:** `review/test-architect/tasks-02.md` B1, C1; `tasks.md` T-8.
+**Supersedes:** none
+**Artifacts touched:** tasks.md

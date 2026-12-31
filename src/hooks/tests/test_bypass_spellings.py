@@ -87,7 +87,16 @@ ALLOWED = [
     # the setup step that points core.hooksPath at .githooks: the setup prompts' command and the update run's
     "python scripts/setup_hooks.py",
     "python ../staging/src/payload/scripts/setup_hooks.py",
+    # the no-commit install's setup step: its hook source sits outside the tree, and the step's git calls are its own
+    "python scripts/setup_hooks.py --hook-source ../staging/templates/githooks",
 ]
+
+# One spelling of each `core.hooksPath` refusal arm: the `git config` write, and the `-c` option before a commit.
+HOOKS_PATH_BYPASSES = [
+    "git config core.hooksPath x",
+    "git -c core.hooksPath=x commit -m x",
+]
+HOOKS_DIRECTORY_NAME = ".githooks"
 
 
 def _ctx(tmp_path: Path, command: str) -> lib.Context:
@@ -106,6 +115,16 @@ def test_bypass_spelling_is_refused(tmp_path: Path, command: str) -> None:
 def test_non_bypass_is_allowed(tmp_path: Path, command: str) -> None:
     decision = gate_tdd.run(_ctx(tmp_path, command))
     assert decision.exit_code == 0, f"{command!r} was refused: {decision.stderr}"
+
+
+@pytest.mark.parametrize("command", HOOKS_PATH_BYPASSES)
+def test_the_hooks_path_refusal_names_no_hooks_directory(tmp_path: Path, command: str) -> None:
+    """A no-commit install keeps its hooks outside the tree, so the refusal may not name one directory as the only
+    hooks the project has (AC-7.5) — while it still refuses the spelling (UB-7)."""
+    decision = gate_tdd.run(_ctx(tmp_path, command))
+    assert decision.exit_code == 2, f"{command!r} was allowed"
+    assert "hooksPath" in decision.stderr, f"{command!r} was refused for another reason: {decision.stderr}"
+    assert HOOKS_DIRECTORY_NAME not in decision.stderr, f"the refusal of {command!r} names a hooks directory"
 
 
 def test_classification_sees_every_simple_command() -> None:
