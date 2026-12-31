@@ -167,3 +167,27 @@
 **Alternatives considered:** rebase (replays the conflicts once per branch commit that touches those files).
 **Evidence:** `git merge-tree --write-tree --name-only HEAD refs/remotes/origin/main` exit 1 with those four paths
 **Artifacts touched:** none yet (the merge commit)
+
+## DL-022 — 2026-12-31T11:06:22Z — code-merge-reviewer — phase:IMPLEMENT
+
+**Decision:** Resolve the four conflicts keeping both sides: the trunk's texts and rows of issues 170, 171 and 180, then this issue's setup step, task 2.6 rows and Rule 8 hook files row; our duplicate `HOOKS_PATH_KEY` and `CONFIG_COMMAND` give way to the trunk's identical ones.
+**Driver:** DL-021; `git merge --no-ff refs/remotes/origin/main` reported exactly the four conflicted paths; each hunk had both sides extend the same paragraph or append a section at one anchor.
+**Alternatives considered:** this issue's test section before the trunk's (rejected: the module docstring lists the rows in issue order 170, 171, 209).
+**Evidence:** merge commit 74f165c; src/payload/test/test_framework_installer_commands.py rollback rows' `HOOKS_PATH_KEY`; framework_installer/commands.py `ApplyCommand.run` (writes, then `conflict` lines)
+**Artifacts touched:** src/payload/scripts/framework_install.py, src/payload/scripts/framework_installer/commands.py, src/payload/test/test_framework_installer_commands.py, test/test_install_mode_texts.py
+
+## DL-023 — 2026-12-31T11:06:22Z — code-merge-reviewer — phase:IMPLEMENT
+
+**Decision:** `OwnCommand.run` writes the lock JSON through one `FileWriter`, not `write_all`, so `own` runs no setup step.
+**Driver:** after the merge `test_own_records_project_and_reason` (own started `git rev-parse` and `git config`), `test_lock_with_class_records_and_holds_round_trips` (own exit 1 outside a repository) and the e2e `own` step failed; issue 170 D9 says `own` starts no process and C3 names `install` and `apply` alone.
+**Alternatives considered:** a flag on `write_all` for its one other caller; no setup step without `.githooks/` (breaks UB-8, DL-019).
+**Evidence:** src/payload/scripts/framework_installer/commands.py `OwnCommand.run`; src/payload/test/test_framework_installer_commands.py `test_own_records_project_and_reason`
+**Artifacts touched:** src/payload/scripts/framework_installer/commands.py
+
+## DL-024 — 2026-12-31T11:06:22Z — code-merge-reviewer — phase:IMPLEMENT
+
+**Decision:** The issue 170 end-to-end fixture layout gains `e2e_installer`'s git hooks row, as every shipped release carries one; the engine keeps refusing a tree without `.githooks/`.
+**Driver:** after the merge e2e_ownership_classes.py `test_lock_records_every_class_before_the_update` and `test_apply_and_verify_by_class` failed: `install` and `apply` exit 1 with `<root>\.githooks is not a directory` (UB-8).
+**Alternatives considered:** no setup step without `.githooks/` (breaks UB-8, rejected in DL-019).
+**Evidence:** test/e2e_installer/e2e_ownership_classes.py `ENGINE_SOURCES`; test/e2e_installer/e2e_installer.py `FIXTURE_ROWS`; src/payload/scripts/framework_installer/layout.json row `templates/githooks/`
+**Artifacts touched:** test/e2e_installer/e2e_ownership_classes.py
