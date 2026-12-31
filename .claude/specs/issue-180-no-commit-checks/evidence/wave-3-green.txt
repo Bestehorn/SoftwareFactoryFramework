@@ -1,0 +1,42 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_run_checks.py src/payload/test/test_run_checks_no_commit_e2e.py src/payload/test/test_run_tests.py src/payload/test/test_install_mode.py src/payload/test/test_suite_semaphore.py test/test_install_mode_texts.py test/test_toolchain_integrity.py test/test_check_profile_agreement.py test/test_toolchain_manifest.py test/test_gate_toolchain_paths.py test/test_gate_framework_paths_contract.py test/test_framework_install_layout.py test/test_forge_gitlab_layout.py test/test_forge_suite_layout.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_github_graphql_contract.py test/test_github_wrapper_contract.py test/test_gitlab_graphql_contract.py test/test_gitlab_wrapper_contract.py test/test_instruction_corpus_budget.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 707 items
+
+src\payload\test\test_run_checks.py .................................... [  5%]
+..........................................................               [ 13%]
+src\payload\test\test_run_checks_no_commit_e2e.py .                      [ 13%]
+src\payload\test\test_run_tests.py ..................................... [ 18%]
+........................                                                 [ 22%]
+src\payload\test\test_install_mode.py .................................. [ 26%]
+..............................                                           [ 31%]
+src\payload\test\test_suite_semaphore.py ............................... [ 35%]
+...                                                                      [ 35%]
+test\test_install_mode_texts.py ........................................ [ 41%]
+...                                                                      [ 42%]
+test\test_toolchain_integrity.py ....................................... [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 67%]
+.........                                                                [ 69%]
+test\test_check_profile_agreement.py ..                                  [ 69%]
+test\test_toolchain_manifest.py .......................................  [ 74%]
+test\test_gate_toolchain_paths.py ........                               [ 76%]
+test\test_gate_framework_paths_contract.py ..                            [ 76%]
+test\test_framework_install_layout.py .                                  [ 76%]
+test\test_forge_gitlab_layout.py ...........                             [ 78%]
+test\test_forge_suite_layout.py .............                            [ 79%]
+test\test_framework_update_check_texts.py ..................             [ 82%]
+test\test_framework_update_command_texts.py ............................ [ 86%]
+...                                                                      [ 86%]
+test\test_framework_update_issue_texts.py ....................           [ 89%]
+test\test_github_graphql_contract.py ............                        [ 91%]
+test\test_github_wrapper_contract.py ...............                     [ 93%]
+test\test_gitlab_graphql_contract.py .................                   [ 95%]
+test\test_gitlab_wrapper_contract.py ....................                [ 98%]
+test\test_instruction_corpus_budget.py .........                         [100%]
+
+======================= 707 passed in 459.44s (0:07:39) =======================
+exit=0

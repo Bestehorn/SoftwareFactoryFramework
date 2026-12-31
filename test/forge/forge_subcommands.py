@@ -16,9 +16,10 @@ organization; no invocation names a repository. Each step's effect is read back 
 Each invocation's exit code and printed JSON are asserted against what the test knows in advance: the label, the
 titles, bodies and comment of this run (each naming the run id), the branches and the pushed commit. Everything is
 created inside the run's repository, which the session's teardown deletes. The token needs the repository permissions
-Issues (write), Pull requests (write) and Contents (write) of D6's table. ``push_branch`` is the support module's,
-``sys.modules["forge_ephemeral"]``, which ``conftest.py`` registers when it loads ``ephemeral.py`` by path; it is read
-inside the test body (DL-005; issue #84 D10).
+Issues (write), Pull requests (write) and Contents (write) of D6's table. ``push_branch``, and the creations
+``create_issue`` and ``create_pull_request`` that send ``create-issue`` and ``create-pr`` (issue #215 AC-7), are the
+support module's, ``sys.modules["forge_ephemeral"]``, which ``conftest.py`` registers when it loads ``ephemeral.py`` by
+path; it is read inside the test body (DL-005; issue #84 D10).
 
 The comment marker (issue #97 AC-4.1, AC-4.3): the comment ``comment-issue`` answers with and the one
 ``get-issue-comments`` reads back each have as their body the marked text of the given comment, which this module
@@ -52,13 +53,11 @@ ARGUMENT_SEPARATOR = " "
 
 # The product wrapper's subcommands and their options (src/payload/scripts/github_api/commands/).
 CMD_CALL = "call"
-CMD_CREATE_ISSUE = "create-issue"
 CMD_GET_ISSUE = "get-issue"
 CMD_COMMENT_ISSUE = "comment-issue"
 CMD_GET_ISSUE_COMMENTS = "get-issue-comments"
 CMD_LABEL_ADD = "label-add"
 CMD_UPDATE_ISSUE = "update-issue"
-CMD_CREATE_PR = "create-pr"
 CMD_GET_PR = "get-pr"
 CMD_MERGE_PR = "merge-pr"
 OPERATION_CREATE_LABEL = "issues/create-label"
@@ -67,8 +66,6 @@ OPTION_TITLE = "--title"
 OPTION_BODY = "--body"
 OPTION_LABELS = "--labels"
 OPTION_STATE = "--state"
-OPTION_HEAD = "--head"
-OPTION_BASE = "--base"
 FIELD_ASSIGNMENT = "="
 
 # The fields of the printed records: a label, an issue, an issue comment, a pull request and a merge result
@@ -297,7 +294,10 @@ def test_an_issue_round_trip(ephemeral_repository: Any) -> None:
     )
     assert label[FIELD_NAME] == LABEL, f"the created label is {label}"
 
-    created = _record(repository=repository, arguments=[CMD_CREATE_ISSUE, OPTION_TITLE, title, OPTION_BODY, body])
+    created = _support().create_issue(
+        wrapper=repository.wrapper, arguments=[OPTION_TITLE, title, OPTION_BODY, body], title=title
+    )
+    assert isinstance(created, dict), f"the creation of the issue {title!r} answered no JSON object: {created!r}"
     number = created[FIELD_NUMBER]
     assert isinstance(number, int), f"the created issue has no number: {created}"
     issue = str(number)
@@ -345,20 +345,10 @@ def test_a_pull_request_round_trip(ephemeral_repository: Any) -> None:
     body = PULL_REQUEST_BODY.format(run_id=repository.run_id)
     pushed = _push_branch(repository=repository)
 
-    created = _record(
-        repository=repository,
-        arguments=[
-            CMD_CREATE_PR,
-            OPTION_HEAD,
-            BRANCH,
-            OPTION_BASE,
-            repository.default_branch,
-            OPTION_TITLE,
-            title,
-            OPTION_BODY,
-            body,
-        ],
+    created = _support().create_pull_request(
+        wrapper=repository.wrapper, head=BRANCH, base=repository.default_branch, title=title, body=body
     )
+    assert isinstance(created, dict), f"the creation of the pull request {title!r} answered no JSON object: {created!r}"
     number = created[FIELD_NUMBER]
     assert isinstance(number, int), f"the created pull request has no number: {created}"
     pull = str(number)

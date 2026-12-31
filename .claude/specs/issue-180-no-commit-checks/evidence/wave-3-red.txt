@@ -1,0 +1,494 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_run_checks.py src/payload/test/test_run_checks_no_commit_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 95 items
+
+src\payload\test\test_run_checks.py .................................... [ 37%]
+.......F......FFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFF.F.F.F.F.FF               [ 98%]
+src\payload\test\test_run_checks_no_commit_e2e.py F                      [100%]
+
+================================== FAILURES ===================================
+_ test_an_unreadable_state_refuses_before_any_check[directory-named-pyproject-toml] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1424: in test_an_unreadable_state_refuses_before_any_check
+    assert code == MODE_REFUSAL_EXIT, (
+E   AssertionError: a run whose install mode state cannot be read exited 0, not 2, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 2
+_________________ test_no_commit_inventory_names_both_halves __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1968: in test_no_commit_inventory_names_both_halves
+    assert listed == expected, (
+E   AssertionError: `run_checks --list` in the no-commit mode lists {'lint': ['framework-verify', 'ruff-check', 'ruff-format'], 'types': ['mypy'], 'security': ['bandit', 'detect-secrets'], 'tests': ['hook-suite', 'pytest'], 'e2e': ['e2e']}, not D5's rows {'lint': ['framework-verify', 'ruff-check', 'ruff-check-framework', 'ruff-format', 'ruff-format-framework'], 'types': ['mypy'], 'security': ['bandit', 'bandit-framework', 'detect-secrets'], 'tests': ['hook-suite', 'pytest'], 'e2e': ['e2e']}
+E   assert {'lint': ['fr...pytest'], ...} == {'lint': ['fr...pytest'], ...}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Differing items:
+E     {'lint': ['framework-verify', 'ruff-check', 'ruff-format']} != {'lint': ['framework-verify', 'ruff-check', 'ruff-check-framework', 'ruff-format', 'ruff-format-framework']}
+E     {'security': ['bandit', 'detect-secrets']} != {'security': ['bandit', 'bandit-framework', 'detect-secrets']}
+E     Use -v to get more diff
+______________ test_no_commit_commands_name_no_framework_section ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1985: in test_no_commit_commands_name_no_framework_section
+    assert {name: found for name, found in carrying.items() if found} == {}, (
+E   AssertionError: commands on a pyproject.toml that declares no table carry a section setup writes: {'ruff-check': [], 'ruff-format': [], 'framework-verify': [], 'mypy': ['--ignore-missing-imports'], 'bandit': ['-c pyproject.toml', '-x src/_version.py'], 'detect-secrets': [], 'pytest': [], 'hook-suite': [], 'e2e': []}
+E   assert {'mypy': ['--..._version.py']} == {}
+E     
+E     Left contains 2 more items:
+E     {'bandit': ['-c pyproject.toml', '-x src/_version.py'],
+E      'mypy': ['--ignore-missing-imports']}
+E     Use -v to get more diff
+_______ test_target_halves_take_the_target_configuration[dot-ruff-toml] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: ruff-check on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--no-fix-only', '--extend-exclude=scripts/run_tests.py', 'src', 'test', 'scripts')
+E   assert ('D:\\Users\\..., 'test', ...) == ('D:\\Users\\...ix-only', ...)
+E     
+E     At index 4 diff: 'src' != '--no-fix'
+E     Right contains 3 more items, first extra item: 'src'
+E     Use -v to get more diff
+_________ test_target_halves_take_the_target_configuration[ruff-toml] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: ruff-check on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--no-fix-only', '--extend-exclude=scripts/run_tests.py', 'src', 'test', 'scripts')
+E   assert ('D:\\Users\\..., 'test', ...) == ('D:\\Users\\...ix-only', ...)
+E     
+E     At index 4 diff: 'src' != '--no-fix'
+E     Right contains 3 more items, first extra item: 'src'
+E     Use -v to get more diff
+____ test_target_halves_take_the_target_configuration[pyproject-tool-ruff] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: ruff-check on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--no-fix-only', '--extend-exclude=scripts/run_tests.py', 'src', 'test', 'scripts')
+E   assert ('D:\\Users\\..., 'test', ...) == ('D:\\Users\\...ix-only', ...)
+E     
+E     At index 4 diff: 'src' != '--no-fix'
+E     Right contains 3 more items, first extra item: 'src'
+E     Use -v to get more diff
+_ test_target_halves_take_the_target_configuration[pyproject-tool-ruff-lint-header-with-a-trailing-comment] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: ruff-check on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--no-fix-only', '--extend-exclude=scripts/run_tests.py', 'src', 'test', 'scripts')
+E   assert ('D:\\Users\\..., 'test', ...) == ('D:\\Users\\...ix-only', ...)
+E     
+E     At index 4 diff: 'src' != '--no-fix'
+E     Right contains 3 more items, first extra item: 'src'
+E     Use -v to get more diff
+_ test_target_halves_take_the_target_configuration[pyproject-tool-ruffx-configures-nothing] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2130: in test_target_halves_take_the_target_configuration
+    assert found is not None and note_message(argv=found) is not None, (
+E   AssertionError: ruff-check on a target that does not configure its tool ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not a note
+E   assert (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...) is not None and None is not None)
+E    +  where None = note_message(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...))
+_ test_target_halves_take_the_target_configuration[commented-tool-ruff-header-configures-nothing] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2130: in test_target_halves_take_the_target_configuration
+    assert found is not None and note_message(argv=found) is not None, (
+E   AssertionError: ruff-check on a target that does not configure its tool ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not a note
+E   assert (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...) is not None and None is not None)
+E    +  where None = note_message(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...))
+_________ test_target_halves_take_the_target_configuration[mypy-ini] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: mypy on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src')
+E   assert ('D:\\Users\\...sing-imports') == ('D:\\Users\\...'mypy', 'src')
+E     
+E     Left contains one more item: '--ignore-missing-imports'
+E     Use -v to get more diff
+_______ test_target_halves_take_the_target_configuration[dot-mypy-ini] ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: mypy on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src')
+E   assert ('D:\\Users\\...sing-imports') == ('D:\\Users\\...'mypy', 'src')
+E     
+E     Left contains one more item: '--ignore-missing-imports'
+E     Use -v to get more diff
+____ test_target_halves_take_the_target_configuration[pyproject-tool-mypy] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: mypy on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src')
+E   assert ('D:\\Users\\...sing-imports') == ('D:\\Users\\...'mypy', 'src')
+E     
+E     Left contains one more item: '--ignore-missing-imports'
+E     Use -v to get more diff
+_ test_target_halves_take_the_target_configuration[pyproject-tool-mypy-overrides-array-of-tables] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: mypy on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src')
+E   assert ('D:\\Users\\...sing-imports') == ('D:\\Users\\...'mypy', 'src')
+E     
+E     Left contains one more item: '--ignore-missing-imports'
+E     Use -v to get more diff
+______ test_target_halves_take_the_target_configuration[setup-cfg-mypy] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: mypy on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src')
+E   assert ('D:\\Users\\...sing-imports') == ('D:\\Users\\...'mypy', 'src')
+E     
+E     Left contains one more item: '--ignore-missing-imports'
+E     Use -v to get more diff
+___ test_target_halves_take_the_target_configuration[pyproject-tool-bandit] ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: bandit on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'scripts/run_tests.py', '-f', 'txt', '-o', 'reports/bandit.txt')
+E   assert ('D:\\Users\\...l', '-r', ...) == ('D:\\Users\\...l', '-r', ...)
+E     
+E     At index 9 diff: 'src/_version.py' != 'scripts/run_tests.py'
+E     Use -v to get more diff
+_ test_target_halves_take_the_target_configuration[dot-bandit-exclude-opens-the-x-list] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: bandit on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '--ini', '.bandit', '-r', 'src', 'scripts', '-x', './build,./dist,scripts/run_tests.py', '-f', 'txt', '-o', 'reports/bandit.txt')
+E   assert ('D:\\Users\\...l', '-r', ...) == ('D:\\Users\\...t', '-r', ...)
+E     
+E     At index 3 diff: '-c' != '--ini'
+E     Use -v to get more diff
+_ test_target_halves_take_the_target_configuration[dot-bandit-empty-exclude-gives-the-hidden-paths-alone] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: bandit on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '--ini', '.bandit', '-r', 'src', 'scripts', '-x', 'scripts/run_tests.py', '-f', 'txt', '-o', 'reports/bandit.txt')
+E   assert ('D:\\Users\\...l', '-r', ...) == ('D:\\Users\\...t', '-r', ...)
+E     
+E     At index 3 diff: '-c' != '--ini'
+E     Use -v to get more diff
+_ test_target_halves_take_the_target_configuration[pyproject-tool-bandit-and-dot-bandit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: bandit on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '--ini', '.bandit', '-r', 'src', 'scripts', '-x', './build,./dist,scripts/run_tests.py', '-f', 'txt', '-o', 'reports/bandit.txt')
+E   assert ('D:\\Users\\...l', '-r', ...) == ('D:\\Users\\... '--ini', ...)
+E     
+E     At index 5 diff: '-r' != '--ini'
+E     Right contains 2 more items, first extra item: '-o'
+E     Use -v to get more diff
+_____ test_target_halves_take_the_target_configuration[secrets-baseline] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2134: in test_target_halves_take_the_target_configuration
+    assert found == expected, f"{name} on the configured target ran {found}, not D5's command {expected}"
+E   AssertionError: detect-secrets on the configured target ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', 'pyproject.toml', 'src/payload/scripts/run_checks.py'), not D5's command ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', 'reports/secrets.baseline', 'README.md', 'pyproject.toml', 'src/payload/scripts/run_checks.py')
+E   assert ('D:\\Users\\...ADME.md', ...) == ('D:\\Users\\...ADME.md', ...)
+E     
+E     At index 4 diff: '.secrets.baseline' != 'reports/secrets.baseline'
+E     Use -v to get more diff
+_____________ test_an_unconfigured_tool_passes_with_a_note[ruff] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2185: in test_an_unconfigured_tool_passes_with_a_note
+    assert note_message(argv=commands.get(name, ())) is not None, f"{check} ran {commands.get(name)}, not a note"
+E   AssertionError: lint/ruff-check ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), not a note
+E   assert None is not None
+E    +  where None = note_message(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...))
+E    +    where ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...) = <built-in method get of dict object at 0x000002CC1686F1C0>('ruff-check', ())
+E    +      where <built-in method get of dict object at 0x000002CC1686F1C0> = {'ruff-check': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff',...orkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline')}.get
+_____________ test_an_unconfigured_tool_passes_with_a_note[mypy] ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2185: in test_an_unconfigured_tool_passes_with_a_note
+    assert note_message(argv=commands.get(name, ())) is not None, f"{check} ran {commands.get(name)}, not a note"
+E   AssertionError: types/mypy ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), not a note
+E   assert None is not None
+E    +  where None = note_message(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'))
+E    +    where ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports') = <built-in method get of dict object at 0x000002CC15383700>('mypy', ())
+E    +      where <built-in method get of dict object at 0x000002CC15383700> = {'mypy': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports')}.get
+____________ test_an_unconfigured_tool_passes_with_a_note[bandit] _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2185: in test_an_unconfigured_tool_passes_with_a_note
+    assert note_message(argv=commands.get(name, ())) is not None, f"{check} ran {commands.get(name)}, not a note"
+E   AssertionError: security/bandit ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), not a note
+E   assert None is not None
+E    +  where None = note_message(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', ...))
+E    +    where ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', ...) = <built-in method get of dict object at 0x000002CC15440780>('bandit', ())
+E    +      where <built-in method get of dict object at 0x000002CC15440780> = {'bandit': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '...nv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', ...)}.get
+________ test_an_unconfigured_tool_passes_with_a_note[detect-secrets] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2185: in test_an_unconfigured_tool_passes_with_a_note
+    assert note_message(argv=commands.get(name, ())) is not None, f"{check} ran {commands.get(name)}, not a note"
+E   AssertionError: security/detect-secrets ran ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', 'pyproject.toml', 'src/payload/scripts/run_checks.py'), not a note
+E   assert None is not None
+E    +  where None = note_message(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', ...))
+E    +    where ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', ...) = <built-in method get of dict object at 0x000002CC168435C0>('detect-secrets', ())
+E    +      where <built-in method get of dict object at 0x000002CC168435C0> = {'bandit': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '...nv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', ...)}.get
+_______ test_target_halves_exclude_every_hidden_path_under_their_paths ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2251: in test_target_halves_exclude_every_hidden_path_under_their_paths
+    assert sorted(excluded) == sorted(HIDDEN_UNDER_LINT_PATHS), (
+E   AssertionError: ruff-check excludes [], not each of ('scripts/run_tests.py', 'src/aws_config.py', 'src/fw', 'test/test_hidden_framework.py') in its own token: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts')
+E   assert [] == ['scripts/run...framework.py']
+E     
+E     Right contains 4 more items, first extra item: 'scripts/run_tests.py'
+E     Use -v to get more diff
+_______ test_framework_halves_judge_the_framework_files_by_the_profile ________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2330: in test_framework_halves_judge_the_framework_files_by_the_profile
+    assert ISOLATED in argv, f"{name} does not run {ISOLATED}: {argv}"
+E   AssertionError: ruff-check-framework does not run --isolated: ()
+E   assert '--isolated' in ()
+_______________ test_a_long_framework_file_list_runs_in_batches _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2372: in test_a_long_framework_file_list_runs_in_batches
+    assert len(batches) > 1, f"{name}: {len(files)} framework files ran as {len(batches)} command(s) of {head}"
+E   AssertionError: ruff-check-framework: 643 framework files ran as 0 command(s) of ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--isolated', '--config', 'line-length = 120', '--config', 'target-version = "py39"', '--config', 'lint.ignore = ["PLR0912", "PLR0913", "PLR0915"]', '--config', 'lint.select = ["E", "F", "W", "I", "C90", "PLR0912", "PLR0913", "PLR0915"]', '--config', 'lint.mccabe.max-complexity = 10', '--config', 'lint.isort.known-first-party = ["hooklib", "hooks"]')
+E   assert 0 > 1
+E    +  where 0 = len([])
+_____________________ test_target_ruff_halves_never_write _____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2396: in test_target_ruff_halves_never_write
+    assert NO_FIX in check and NO_FIX_ONLY in check, f"{CHECK_RUFF_CHECK} lacks {NO_FIX} or {NO_FIX_ONLY}: {check}"
+E   AssertionError: ruff-check lacks --no-fix or --no-fix-only: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts')
+E   assert ('--no-fix' in ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', ...))
+_ test_detect_secrets_scans_a_copy_of_the_target_baseline[no-commit-exit-3-passes] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2493: in test_detect_secrets_scans_a_copy_of_the_target_baseline
+    assert status_line_counts(output=run.out, check=check) == ((1, 1, 0) if passed else (1, 0, 1)), (
+E   AssertionError: security/detect-secrets answered (3,) then 0 did not end '--- PASS security/detect-secrets ' once:
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py config/.secrets.baseline
+E     --- FAIL security/detect-secrets (0.0s, exit 3)
+E     run_checks: wrote reports\checks-security.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 1 passed, 1 failed, 0 skipped
+E     ========================================================================
+E       [PASS] security/bandit  exit 0
+E       [FAIL] security/detect-secrets  exit 3
+E     
+E     === FAILED CHECKS (1) ===
+E       security/detect-secrets: exit 3
+E         'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py config/.secrets.baseline
+E     
+E     Fix ALL of the above in ONE pass before pushing again. Each additional CI run to discover the next failure is a run that did not need to happen.
+E     
+E   assert (1, 0, 1) == (1, 1, 0)
+E     
+E     At index 1 diff: 0 != 1
+E     Use -v to get more diff
+_ test_detect_secrets_scans_a_copy_of_the_target_baseline[no-commit-exit-1-fails] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2502: in test_detect_secrets_scans_a_copy_of_the_target_baseline
+    assert_scans_read_the_copy(recorder=recorder, original=original, scanned=scanned, target=target)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2430: in assert_scans_read_the_copy
+    assert named == {BASELINE_COPY_PATH}, f"the detect-secrets commands name {named}, not the copy {BASELINE_COPY_PATH}"
+E   AssertionError: the detect-secrets commands name {'.secrets.baseline'}, not the copy reports/secrets.baseline
+E   assert {'.secrets.baseline'} == {'reports/secrets.baseline'}
+E     
+E     Extra items in the left set:
+E     '.secrets.baseline'
+E     Extra items in the right set:
+E     'reports/secrets.baseline'
+E     Use -v to get more diff
+_ test_detect_secrets_scans_a_copy_of_the_target_baseline[no-commit-batches-answering-3-then-1-fail-with-1] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2497: in test_detect_secrets_scans_a_copy_of_the_target_baseline
+    assert verdicts[0].endswith(EXIT_SUFFIX.format(code=case.returncode)), (
+E   AssertionError: security/detect-secrets ended ['--- FAIL security/detect-secrets (0.0s, exit 3)'], not with exit 1
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000002CC16AD5B90>(', exit 1)')
+E    +    where <built-in method endswith of str object at 0x000002CC16AD5B90> = '--- FAIL security/detect-secrets (0.0s, exit 3)'.endswith
+E    +    and   ', exit 1)' = <built-in method format of str object at 0x000002CC152DAA70>(code=1)
+E    +      where <built-in method format of str object at 0x000002CC152DAA70> = ', exit {code})'.format
+E    +      and   1 = BaselineCase(no_commit=True, long_list=True, scan_exits=(3, 1), later_exit=3, returncode=1).returncode
+_______________ test_every_no_commit_report_lies_under_reports ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2532: in test_every_no_commit_report_lies_under_reports
+    assert found == expected, f"the no-commit commands name the reports {found}, not {expected}"
+E   AssertionError: the no-commit commands name the reports {'bandit': 'reports/bandit.txt', 'detect-secrets': '.secrets.baseline', 'pytest': 'reports/junit.xml'}, not {'bandit': 'reports/bandit.txt', 'bandit-framework': 'reports/bandit-framework.txt', 'detect-secrets': 'reports/secrets.baseline', 'pytest': 'reports/junit.xml'}
+E   assert {'bandit': 'r...ts/junit.xml'} == {'bandit': 'r...ts/junit.xml'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'detect-secrets': '.secrets.baseline'} != {'detect-secrets': 'reports/secrets.baseline'}
+E     Right contains 1 more item:
+E     {'bandit-framework': 'reports/bandit-framework.txt'}
+E     Use -v to get more diff
+_____________ test_no_commit_e2e_keeps_the_target_pytest_options ______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2549: in test_no_commit_e2e_keeps_the_target_pytest_options
+    assert run.calls == expected, f"the no-commit e2e group ran {run.calls}, not {expected}"
+E   AssertionError: the no-commit e2e group ran (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', 'test/e2e', '-o', 'addopts='),), not (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', 'test/e2e'),)
+E   assert (('D:\\Users\... 'addopts='),) == (('D:\\Users\... 'test/e2e'),)
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', 'test/e2e', '-o', 'addopts=') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', 'test/e2e')
+E     Use -v to get more diff
+__________ test_a_missing_tool_names_its_pip_command[ruff-no-commit] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2626: in test_a_missing_tool_names_its_pip_command
+    assert reasons[0].endswith(install), f"the no-commit SKIP reason of {check} does not end {install!r}: {reasons}"
+E   AssertionError: the no-commit SKIP reason of lint/ruff-check does not end 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "ruff"': ['neither `python -m ruff` nor a `ruff` executable is available']
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000002CC16B18650>('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "ruff"')
+E    +    where <built-in method endswith of str object at 0x000002CC16B18650> = 'neither `python -m ruff` nor a `ruff` executable is available'.endswith
+__________ test_a_missing_tool_names_its_pip_command[mypy-no-commit] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2626: in test_a_missing_tool_names_its_pip_command
+    assert reasons[0].endswith(install), f"the no-commit SKIP reason of {check} does not end {install!r}: {reasons}"
+E   AssertionError: the no-commit SKIP reason of types/mypy does not end 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "mypy"': ['neither `python -m mypy` nor a `mypy` executable is available']
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000002CC16B19370>('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "mypy"')
+E    +    where <built-in method endswith of str object at 0x000002CC16B19370> = 'neither `python -m mypy` nor a `mypy` executable is available'.endswith
+_________ test_a_missing_tool_names_its_pip_command[bandit-no-commit] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2626: in test_a_missing_tool_names_its_pip_command
+    assert reasons[0].endswith(install), f"the no-commit SKIP reason of {check} does not end {install!r}: {reasons}"
+E   AssertionError: the no-commit SKIP reason of security/bandit does not end 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "bandit[toml]"': ['neither `python -m bandit` nor a `bandit` executable is available']
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000002CC16B19F40>('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "bandit[toml]"')
+E    +    where <built-in method endswith of str object at 0x000002CC16B19F40> = 'neither `python -m bandit` nor a `bandit` executable is available'.endswith
+_ test_a_missing_tool_names_its_pip_command[detect_secrets.pre_commit_hook-no-commit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2626: in test_a_missing_tool_names_its_pip_command
+    assert reasons[0].endswith(install), f"the no-commit SKIP reason of {check} does not end {install!r}: {reasons}"
+E   AssertionError: the no-commit SKIP reason of security/detect-secrets does not end 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "detect-secrets"': ['neither `python -m detect_secrets.pre_commit_hook` nor a `detect-secrets-hook` executable is available']
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000002CC16A88300>('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "detect-secrets"')
+E    +    where <built-in method endswith of str object at 0x000002CC16A88300> = 'neither `python -m detect_secrets.pre_commit_hook` nor a `detect-secrets-hook` executable is available'.endswith
+_________ test_a_missing_tool_names_its_pip_command[pytest-no-commit] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2626: in test_a_missing_tool_names_its_pip_command
+    assert reasons[0].endswith(install), f"the no-commit SKIP reason of {check} does not end {install!r}: {reasons}"
+E   AssertionError: the no-commit SKIP reason of tests/hook-suite does not end 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "pytest"': ['neither `python -m pytest` nor a `pytest` executable is available']
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000002CC16B1B670>('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install "pytest"')
+E    +    where <built-in method endswith of str object at 0x000002CC16B1B670> = 'neither `python -m pytest` nor a `pytest` executable is available'.endswith
+__ test_a_root_record_keeps_the_framework_files_under_the_root_in_no_commit ___
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2649: in test_a_root_record_keeps_the_framework_files_under_the_root_in_no_commit
+    assert commands == expected, (
+E   AssertionError: a no-commit run from a checkout whose root record names D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root does not start D5's commands with the framework's files under that root; (started, expected) by check: {'bandit': (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root/reports/bandit.txt'), ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'scripts/framework_install.py,scripts/run_tests.py', '-f', 'txt', '-o', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root/reports/bandit.txt')), 'bandit-framework': (None, ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-s', 'B101', '-f', 'txt', '-o', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root/reports/bandit-framework.txt', 'scripts/framework_install.py', 'scripts/run_tests.py')), 'detect-secrets': (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', '.secrets.baseline', 'README.md', 'pyproject.toml', 'src/payload/scripts/run_checks.py'), ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'detect_secrets.pre_commit_hook', '--baseline', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root/reports/secrets.baseline', 'README.md', 'pyproject.toml', 'src/payload/scripts/run_checks.py')), 'e2e': (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root/scripts/run_tests.py', 'test/e2e', '-o', 'addopts='), ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37229/test_a_root_record_keeps_the_f0/framework-root/scripts/run_tests.py', 'test/e2e')), 'mypy': (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src', '--ignore-missing-imports'), ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'mypy', 'src')), 'ruff-check': (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', 'src', 'test', 'scripts'), ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--no-fix-only', '--extend-exclude=scripts/framework_install.py', '--extend-exclude=scripts/run_tests.py', 'src', 'test', 'scripts')), 'ruff-check-framework': (None, ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'check', '--no-fix', '--isolated', '--config', 'line-length = 120', '--config', 'target-version = "py39"', '--config', 'lint.ignore = ["PLR0912", "PLR0913", "PLR0915"]', '--config', 'lint.select = ["E", "F", "W", "I", "C90", "PLR0912", "PLR0913", "PLR0915"]', '--config', 'lint.mccabe.max-complexity = 10', '--config', 'lint.isort.known-first-party = ["hooklib", "hooks"]', 'scripts/framework_install.py', 'scripts/run_tests.py')), 'ruff-format': (('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', 'src', 'test', 'scripts'), ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', '--extend-exclude=scripts/framework_install.py', '--extend-exclude=scripts/run_tests.py', 'src', 'test', 'scripts')), 'ruff-format-framework': (None, ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', '--isolated', '--config', 'line-length = 120', '--config', 'target-version = "py39"', '--config', 'lint.ignore = ["PLR0912", "PLR0913", "PLR0915"]', '--config', 'lint.select = ["E", "F", "W", "I", "C90", "PLR0912", "PLR0913", "PLR0915"]', '--config', 'lint.mccabe.max-complexity = 10', '--config', 'lint.isort.known-first-party = ["hooklib", "hooks"]', 'scripts/framework_install.py', 'scripts/run_tests.py'))}
+E   assert {'ruff-check'...mports'), ...} == {'ruff-check'...d', ...), ...}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Differing items:
+E     {'ruff-format': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', 'src', ...)} != {'ruff-format': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'ruff', 'format', '--check', '--extend-exclude=scripts/framework_install.py', ...)}
+E     {'bandit': ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', ...)} != {'bandit'...
+E     
+E     ...Full output truncated, use '-vv' to show
+________________ test_a_failing_no_commit_check_stops_no_other ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:2673: in test_a_failing_no_commit_check_stops_no_other
+    assert missing == [], f"the run started no {missing} after the first command failed:\n{run.out}"
+E   AssertionError: the run started no ['ruff-check-framework', 'ruff-format-framework', 'bandit-framework'] after the first command failed:
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- FAIL lint/ruff-check (0.0s, exit 1)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     --- RUN  e2e/e2e: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py test/e2e -o addopts=
+E     --- PASS e2e/e2e (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     run_checks: wrote reports\checks-e2e.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 1 failed, 0 skipped
+E     ========================================================================
+E       [FAIL] lint/ruff-check  exit 1
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E       [PASS] e2e/e2e  exit 0
+E     
+E     === FAILED CHECKS (1) ===
+E       lint/ruff-check: exit 1
+E         'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     
+E     Fix ALL of the above in ONE pass before pushing again. Each additional CI run to discover the next failure is a run that did not need to happen.
+E     
+E   assert ['ruff-check-...it-framework'] == []
+E     
+E     Left contains 3 more items, first extra item: 'ruff-check-framework'
+E     Use -v to get more diff
+_______ test_a_hidden_install_judges_the_target_and_the_framework_apart _______
+src\payload\test\test_run_checks_no_commit_e2e.py:596: in test_a_hidden_install_judges_the_target_and_the_framework_apart
+    assert sorted(failed) == sorted(EXPECTED_FAILED), (
+E   AssertionError: the === FAILED CHECKS block lists ['lint/ruff-check', 'lint/ruff-check-framework'] and nothing else (UB-2), not ['lint/ruff-check', 'security/detect-secrets']:
+E     exit 1
+E     CHECK SUMMARY - 6 passed, 2 failed, 0 skipped
+E     ========================================================================
+E       [FAIL] lint/ruff-check  exit 1
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [FAIL] security/detect-secrets  exit 3
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E     === FAILED CHECKS (2) ===
+E       lint/ruff-check: exit 1
+E         'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E       security/detect-secrets: exit 3
+E         'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline .secrets.baseline config/app.ini pyproject.toml src/app/mod.py test/test_app.py
+E     
+E     Fix ALL of the above in ONE pass before pushing again. Each additional CI run to discover the next failure is a run that did not need to happen.
+E   assert ['lint/ruff-c...tect-secrets'] == ['lint/ruff-c...ck-framework']
+E     
+E     At index 1 diff: 'security/detect-secrets' != 'lint/ruff-check-framework'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_run_checks.py::test_an_unreadable_state_refuses_before_any_check[directory-named-pyproject-toml]
+FAILED src/payload/test/test_run_checks.py::test_no_commit_inventory_names_both_halves
+FAILED src/payload/test/test_run_checks.py::test_no_commit_commands_name_no_framework_section
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[dot-ruff-toml]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[ruff-toml]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-ruff]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-ruff-lint-header-with-a-trailing-comment]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-ruffx-configures-nothing]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[commented-tool-ruff-header-configures-nothing]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[mypy-ini]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[dot-mypy-ini]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-mypy]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-mypy-overrides-array-of-tables]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[setup-cfg-mypy]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-bandit]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[dot-bandit-exclude-opens-the-x-list]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[dot-bandit-empty-exclude-gives-the-hidden-paths-alone]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[pyproject-tool-bandit-and-dot-bandit]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_take_the_target_configuration[secrets-baseline]
+FAILED src/payload/test/test_run_checks.py::test_an_unconfigured_tool_passes_with_a_note[ruff]
+FAILED src/payload/test/test_run_checks.py::test_an_unconfigured_tool_passes_with_a_note[mypy]
+FAILED src/payload/test/test_run_checks.py::test_an_unconfigured_tool_passes_with_a_note[bandit]
+FAILED src/payload/test/test_run_checks.py::test_an_unconfigured_tool_passes_with_a_note[detect-secrets]
+FAILED src/payload/test/test_run_checks.py::test_target_halves_exclude_every_hidden_path_under_their_paths
+FAILED src/payload/test/test_run_checks.py::test_framework_halves_judge_the_framework_files_by_the_profile
+FAILED src/payload/test/test_run_checks.py::test_a_long_framework_file_list_runs_in_batches
+FAILED src/payload/test/test_run_checks.py::test_target_ruff_halves_never_write
+FAILED src/payload/test/test_run_checks.py::test_detect_secrets_scans_a_copy_of_the_target_baseline[no-commit-exit-3-passes]
+FAILED src/payload/test/test_run_checks.py::test_detect_secrets_scans_a_copy_of_the_target_baseline[no-commit-exit-1-fails]
+FAILED src/payload/test/test_run_checks.py::test_detect_secrets_scans_a_copy_of_the_target_baseline[no-commit-batches-answering-3-then-1-fail-with-1]
+FAILED src/payload/test/test_run_checks.py::test_every_no_commit_report_lies_under_reports
+FAILED src/payload/test/test_run_checks.py::test_no_commit_e2e_keeps_the_target_pytest_options
+FAILED src/payload/test/test_run_checks.py::test_a_missing_tool_names_its_pip_command[ruff-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_a_missing_tool_names_its_pip_command[mypy-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_a_missing_tool_names_its_pip_command[bandit-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_a_missing_tool_names_its_pip_command[detect_secrets.pre_commit_hook-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_a_missing_tool_names_its_pip_command[pytest-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_a_root_record_keeps_the_framework_files_under_the_root_in_no_commit
+FAILED src/payload/test/test_run_checks.py::test_a_failing_no_commit_check_stops_no_other
+FAILED src/payload/test/test_run_checks_no_commit_e2e.py::test_a_hidden_install_judges_the_target_and_the_framework_apart
+================== 40 failed, 55 passed in 66.17s (0:01:06) ===================
+exit=1

@@ -1,0 +1,30 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_install_mode.py src/payload/test/test_suite_semaphore.py test/test_install_mode_texts.py test/test_toolchain_integrity.py test/test_check_profile_agreement.py test/test_toolchain_manifest.py test/test_gate_toolchain_paths.py test/test_gate_framework_paths_contract.py test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 495 items
+
+src\payload\test\test_run_checks.py .................................... [  7%]
+.............                                                            [  9%]
+src\payload\test\test_run_tests.py ..................................... [ 17%]
+........................                                                 [ 22%]
+src\payload\test\test_install_mode.py .................................. [ 29%]
+..............................                                           [ 35%]
+src\payload\test\test_suite_semaphore.py ............................... [ 41%]
+...                                                                      [ 42%]
+test\test_install_mode_texts.py ........................................ [ 50%]
+...                                                                      [ 50%]
+test\test_toolchain_integrity.py ....................................... [ 58%]
+........................................................................ [ 73%]
+........................................................................ [ 87%]
+.........                                                                [ 89%]
+test\test_check_profile_agreement.py ..                                  [ 89%]
+test\test_toolchain_manifest.py .......................................  [ 97%]
+test\test_gate_toolchain_paths.py ........                               [ 99%]
+test\test_gate_framework_paths_contract.py ..                            [ 99%]
+test\test_framework_install_layout.py .                                  [100%]
+
+======================= 495 passed in 116.57s (0:01:56) =======================
+exit=0

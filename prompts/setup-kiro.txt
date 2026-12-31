@@ -4126,7 +4126,14 @@ What each event runs (`python .kiro/hooks-bin/kiro_hooks.py <event>`):
   `issue-filing-gate` blocks an issue-CREATE call (`create-issue`, `issue create`) whose
   body is provably missing the provenance lines of steering 8.32 (`Origin:`, `Subject:`,
   `Spawned-from:` for spawned issues, `Filing-rationale:`) and hands the agent the fix-first
-  evaluation instead, failing OPEN whenever the body cannot be read. The first block wins.
+  evaluation instead, failing OPEN whenever the body cannot be read. On both kinds of call
+  the `fleet-stop` gate, the fleet keeper's cooperative stop channel, runs after `no-env-vars`
+  and before every other gate: while the keeper's stop file for this session
+  (`~/.sff/fleet/stop/<session>`) exists and the session is a live fleet leg, it refuses every
+  shell and write call with "park now" except a write of the run's state file and one shell
+  command made only of `git add`, `git commit` and a `git push` of the run's recorded
+  `BRANCH`, and it fails OPEN, logging nothing, for every session that is not a stopped live
+  fleet leg. The first block wins.
   RESIDUAL: of the shell tools only the `execute_bash` matcher is wired; a create call
   issued through `executePwsh` is not seen (that matcher value is unverified against the
   Kiro docs, and an invalid matcher would be a worse failure than the gap). The steering

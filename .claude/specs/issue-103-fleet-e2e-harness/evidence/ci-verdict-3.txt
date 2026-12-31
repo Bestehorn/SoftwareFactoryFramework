@@ -1,0 +1,28 @@
+$ python scripts/github_wrapper.py wait-run 52873764461 --timeout-seconds 540
+{"run_id": 52873764461, "status": "completed", "conclusion": "failure", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52873764461"}
+exit=10
+
+$ python scripts/github_wrapper.py get-run 52873764461
+head_sha: cd0cc2406e8ac21c76c5d7ad706ac2c30d993dc9  event: pull_request  head_branch: issue-103-fleet-e2e-harness  run_number: 316  run_attempt: 3
+
+$ python scripts/github_wrapper.py get-jobs 52873764461
+163695915109   completed    failure      forge
+163695917179   completed    success      verify (lint)
+163695917429   completed    success      installer-e2e (windows-latest)
+163695917813   completed    success      installer-e2e (ubuntu-latest)
+163695918572   completed    success      verify (tests)
+163695962927   completed    success      verify (security)
+163695963889   completed    success      e2e
+163695989081   completed    success      forge-gitlab
+163695992072   completed    success      verify (types)
+163700927267   completed    failure      report
+
+Attempt 1: forge 47 passed, 11 errors (10 setup errors in test/forge/forge_issue_search.py, `create-pr` answered
+HTTP 500; 1 teardown error in test/forge/forge_subcommands.py, the ephemeral repository DELETE answered HTTP 500).
+Attempt 2 (failed jobs rerun): forge 57 passed, 1 error (test/forge/forge_merge_steward.py
+test_two_stacked_batches_land teardown, DELETE answered HTTP 500).
+Attempt 3 (failed jobs rerun): forge 56 passed, 1 failed (test/forge/forge_claim_race.py
+test_concurrent_claimers_leave_one_holder, `create-issue` POST .../issues answered HTTP 500).
+Every failure is a GitHub HTTP 500 to a forge fixture's write; no file of this change is under test/forge/ or the
+wrapper (`git diff --name-only origin/main...HEAD -- test/forge src/payload/scripts scripts` is empty). Issue #215
+is the recovery; e2e and verify (tests) are green on this head in every attempt.
