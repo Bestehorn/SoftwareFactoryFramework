@@ -161,3 +161,12 @@
 **Evidence:** `review/test-architect/iteration-03.md` B1 and its AC-5.6 note; the four CLEAN lane files of iteration 03.
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md
+
+## DL-019 — 2026-12-31T19:00:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The design is approved at iteration 04 (A+B 0, TEST-READY); its two non-gating items (test-architect C1, spec-review D1) are carried into the TASKS pass.
+**Driver:** `proportionality.md` tier M readiness gate; iteration-04 verdicts.
+**Alternatives considered:** none
+**Evidence:** `review/test-architect/iteration-04.md`, `review/spec-review/iteration-04.md`.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
