@@ -247,3 +247,12 @@
 **Evidence:** design.md P-4.1 Test, P-2.6 property, P-5.2, D10 step 6, D9 last paragraph.
 **Supersedes:** none
 **Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-030 — 2026-12-31T04:40:58Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** design approved at iteration 04: every lane READY with 0 A and 0 B; test-architect iteration-04 C1 and C2 applied as proposed (P-4.1 oracle "exactly one line", P-5.2 restores an absent `sys.modules` name).
+**Driver:** review/test-architect/iteration-04.md (READY, 36 COVERED, 0 GAP); review/spec-review/iteration-03.md (READY); standards, best-practice, security, devops READY at iteration 01.
+**Alternatives considered:** none
+**Evidence:** review/review-latest.md (iteration 04); design.md P-4.1, P-5.2.
+**Supersedes:** none
+**Artifacts touched:** design.md, review/review-latest.md, decisions/decision-log.md
