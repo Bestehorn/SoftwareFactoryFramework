@@ -319,3 +319,12 @@
 **Evidence:** tasks.md 5.3 `Validates:` at 52d5de6 (no AC-5.1).
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-038 — 2026-12-31T05:29:46Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** tasks approved at tasks iteration 02 (both lanes READY, 0 A, 0 B; 36 COVERED); test-architect C1 and C2 applied as proposed, spec-review D1's reflow left to the wave that next edits those lines.
+**Driver:** review/spec-review/tasks-iteration-02.md (READY, D1); review/test-architect/tasks-iteration-02.md#C1,C2 (READY).
+**Alternatives considered:** a tasks iteration 03 (nothing gating; both edits are the lane's own wording; L cap is 3).
+**Evidence:** tasks.md § Every wave "Layered", 4.1 `test_a_rebuild_caches_the_runs_and_the_answer`; `hooklib.agent_state_dir`, `hooklib.ORCHESTRATOR_DIRNAME`, `hooklib.FLEET_MODE` exist in src/hooks/hooklib.py.
+**Supersedes:** none
+**Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md

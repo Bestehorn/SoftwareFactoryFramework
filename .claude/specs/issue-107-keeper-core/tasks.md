@@ -14,8 +14,9 @@ Every wave:
   § Files does not name. The one workflow edited, `.github/workflows/client-contract.yml` (D16), is a project file
   that `config/toolchain.json` does not list (DL-032).
 - **Layered.** A module imports only modules of earlier waves or of its own task; a task that owns a chain
-  (`adapter.py` before `legs.py` and `runtime.py`) owns every file of it (DL-031). No file of waves 1 and 2 names the
-  path `src/payload/scripts/fleet.py`, which 3.3 creates (`test/test_layout.py`
+  (`adapter.py` before `legs.py` and `runtime.py`) owns every file of it (DL-031). No file names a `src/payload/`
+  path that a later wave creates: no file of waves 1 and 2 names `src/payload/scripts/fleet.py`, which 3.3 creates,
+  and no docstring names a later wave's `fleet_keeper` module by its `src/payload/scripts/` path (`test/test_layout.py`
   `test_every_framework_path_named_in_a_live_file_exists` reads untracked files too).
 - **Red on an assertion.** `…keeper.py` loads `…fixtures.py` by path at import, as `test_framework_installer_lock.py`
   `_load_fixtures` does; the fixtures import only the standard library, pytest and Hypothesis at module level. Each
@@ -217,9 +218,11 @@ Red: the new rows fail on `Package.module`'s assertion for `loop` or `stages.pro
   with and without SIGBREAK); `test_safe_mode_runs_only_observe` (P-3.2);
   `test_a_skipped_stage_module_fails_every_tick` (P-5.3: a stages `Discovered` holding a failure);
   `test_each_cause_rebuilds_once` (P-4.1, one case per cause); `test_a_rebuild_caches_the_runs_and_the_answer`
-  (P-4.3's stage part: the project holds one `write_run` in fleet `MODE` and one not, and the rebuilt `issues.json`
-  holds in `runs` exactly the first's `SESSION_ID`, `CURRENT_ISSUE`, `PHASE`, `PARKED_ON`, and in `issues` exactly
-  the four fields of `FakeForge`'s answer); `test_a_rebuild_changes_no_claim` (P-4.2);
+  (P-4.3's stage part: the project holds, with `base` = `hooklib.agent_state_dir(directory=<checkout>) /
+  hooklib.ORCHESTRATOR_DIRNAME` (where D10 step 2 reads), one `write_run` whose `MODE` is `hooklib.FLEET_MODE` and
+  one whose `MODE` is not, and the rebuilt `issues.json` holds in `runs` exactly the first's `SESSION_ID`,
+  `CURRENT_ISSUE`, `PHASE`, `PARKED_ON`, and in `issues` exactly the four fields of `FakeForge`'s answer, sorted as
+  D10 states); `test_a_rebuild_changes_no_claim` (P-4.2);
   `test_unserved_projects_leave_the_tick_healthy` (P-4.4: a project without `.git` and one without a wrapper shown
   `unavailable` and `unsupported`, the tick `healthy`). — Files: src/payload/test/fleet_keeper_fixtures.py,
   src/payload/test/test_fleet_keeper.py — Validates: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1 to AC-4.4,
