@@ -266,3 +266,12 @@
 **Alternatives considered:** binding through `companion bind` — rejected, it is built in wave 3.
 **Evidence:** design.md D3, D6 step 4, § Testing strategy (show and commit rows)
 **Artifacts touched:** tasks.md
+
+## DL-031 — 2026-12-31T06:40:00Z — issue-work-orchestrator — phase:TASKS_REVIEW
+
+**Decision:** tasks approved at iteration 02, the M tasks cap, after applying test-architect iteration-02 B2 and C3 and spec-review iteration-02's D line verbatim; DL-029's "issue-169's tasks" means issue-177's tasks (spec-review iteration-01 D1).
+**Driver:** review/test-architect/tasks-iteration-02.md#B2,C3 ("With B2's edit applied, both GAPs close and the lane is READY"); review/spec-review/tasks-iteration-02.md (READY).
+**Alternatives considered:** a third tasks iteration (over the M cap of 2; the edits are the lanes' own text).
+**Evidence:** tasks.md 1.3 (the orchestrator's PREPARE and DOCUMENT phrases, the `Cut`/`_holds` matching) and wave 1's command note.
+**Supersedes:** DL-029 (its issue-169 citation only)
+**Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md
