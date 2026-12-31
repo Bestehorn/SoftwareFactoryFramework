@@ -1,0 +1,49 @@
+# reverify-03 r3b-m2: R3b variant, no crash: the refusal removed, a companion on no branch pushes to main; HEAD 1bf09d6
+## git apply (the mutant) exit=0
+## git diff -- src/payload/scripts/install_mode.py
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..f735ada 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1231,11 +1231,11 @@ def _commit_paths(*, companion: Path, paths: Sequence[str], message: str) -> str
+ 
+ def _companion_branch(*, companion: Path) -> str:
+     ref = _branch_ref(checkout=companion)
+-    if ref is None:
++    if False:
+         raise CompanionNotPushedError(
+             message=f"companion: {companion} is on no branch, so nothing was merged or pushed"
+         )
+-    return ref[len(HEADS_PREFIX) :]
++    return (ref or f"{HEADS_PREFIX}main")[len(HEADS_PREFIX) :]
+ 
+ 
+ def _fetch(*, companion: Path) -> None:
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_install_mode_companion.py F                        [100%]
+
+================================== FAILURES ===================================
+_ test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1302: in test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+E   AssertionError: ['exit 3', '`committed <commit>` alone on standard output', "companion-origin.git's main as it was", 'standard error names the companion on no branch', 'standard error names the kept commit']: Outcome(code=0, out='committed 6f4abed9ed4fae4946ccf55fd896aecd705739f2\npushed main\n', err=''); told ''
+E   assert ['exit 3', '`... kept commit'] == []
+E     
+E     Left contains 5 more items, first extra item: 'exit 3'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+============================= 1 failed in 25.95s ==============================
+exit=1
+## restore: git -c core.autocrlf=false checkout -- src/payload/scripts/install_mode.py (exit=0)
+## git diff --stat -- src test (empty output = restored)
+restored-diff-stat-exit=0
+restored=done

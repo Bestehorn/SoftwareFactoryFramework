@@ -180,3 +180,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | git-hooks-path crash line | A setup-step crash exits 1 with a traceback on stderr; the gate hands on stdout only | #209 verify devops R1 | no crash observed | open |
 | 2026-12-31 | git hooks copied constants | No test holds the gate's failure-line copy or GIT_TIMEOUT_SECONDS equal to its source | #209 verify standards V-C1 | values equal today; named in the design | open |
 | 2026-12-31 | commit subject cap | No gate enforces the 72-character commit subject cap; PR 218 has three over it | #209 verify standards V-B1; DL-026 | rewrite needs a force-push; cosmetic | open |
+| 2026-12-31 | companion bind | A companion with a pre-#209 .claude/hooks/hooks.py gets no setup_hooks.py: session start would say GIT HOOKS NOT ENABLED | #174 DL-035 | not observed; no test reaches it | open |

@@ -1,0 +1,52 @@
+# reverify-03 r3b-m3: R3b variant, no crash: the refusal removed, a companion on no branch pushes to an empty branch; HEAD 1bf09d6
+## git apply (the mutant) exit=0
+## git diff -- src/payload/scripts/install_mode.py
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..64f4ce0 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1231,11 +1231,11 @@ def _commit_paths(*, companion: Path, paths: Sequence[str], message: str) -> str
+ 
+ def _companion_branch(*, companion: Path) -> str:
+     ref = _branch_ref(checkout=companion)
+-    if ref is None:
++    if False:
+         raise CompanionNotPushedError(
+             message=f"companion: {companion} is on no branch, so nothing was merged or pushed"
+         )
+-    return ref[len(HEADS_PREFIX) :]
++    return (ref or HEADS_PREFIX)[len(HEADS_PREFIX) :]
+ 
+ 
+ def _fetch(*, companion: Path) -> None:
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_install_mode_companion.py F                        [100%]
+
+================================== FAILURES ===================================
+_ test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1302: in test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+E   AssertionError: ['standard error names the companion on no branch']: Outcome(code=3, out='committed 7f8cd6935479f736d07f502498dff2621eb2bb46\n', err=''); told "ERROR    install_mode:install_mode.py:1332 git -C D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38281\\test_commit_in_a_companion_on_0\\target-companion push origin HEAD:refs/heads/ exited 128: fatal: invalid refspec 'HEAD:refs/heads/'\nERROR    install_mode:install_mode.py:1334 companion: the commit 7f8cd6935479f736d07f502498dff2621eb2bb46 is kept in D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38281\\test_commit_in_a_companion_on_0\\target-companion, not pushed; run companion commit again to push it\n"
+E   assert ['standard er...on no branch'] == []
+E     
+E     Left contains one more item: 'standard error names the companion on no branch'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    install_mode:install_mode.py:1332 git -C D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38281\test_commit_in_a_companion_on_0\target-companion push origin HEAD:refs/heads/ exited 128: fatal: invalid refspec 'HEAD:refs/heads/'
+ERROR    install_mode:install_mode.py:1334 companion: the commit 7f8cd6935479f736d07f502498dff2621eb2bb46 is kept in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38281\test_commit_in_a_companion_on_0\target-companion, not pushed; run companion commit again to push it
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_in_a_companion_on_no_branch_keeps_its_commit_and_pushes_nothing
+============================= 1 failed in 30.06s ==============================
+exit=1
+## restore: git -c core.autocrlf=false checkout -- src/payload/scripts/install_mode.py (exit=0)
+## git diff --stat -- src test (empty output = restored)
+restored-diff-stat-exit=0
+restored=done
