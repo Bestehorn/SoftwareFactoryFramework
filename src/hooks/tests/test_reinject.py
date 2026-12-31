@@ -716,7 +716,9 @@ def follow_verdict(*args: object, **kwargs: object) -> lib.FollowVerdict:
 
 def follow_verdict_fails(*args: object, **kwargs: object) -> lib.FollowVerdict:
     """A replacement of `lib.framework_follow_verdict` for a live leg, which computes no follow verdict (AC-4.1)."""
-    pytest.fail(reason="session start computed a follow verdict for a live fleet leg (AC-4.1)")
+    # Raised rather than `pytest.fail(...)`, so that the pre-push mypy, which runs without pytest's types, sees no
+    # missing return; `Failed` derives from BaseException, so no `except Exception` of the gate swallows it.
+    raise pytest.fail.Exception(msg="session start computed a follow verdict for a live fleet leg (AC-4.1)")
 
 
 def tree_files(*, root: Path) -> Dict[str, bytes]:
