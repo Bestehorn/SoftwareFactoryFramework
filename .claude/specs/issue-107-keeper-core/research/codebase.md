@@ -97,5 +97,5 @@ Each fact names the file and the symbol it was read from (worktree at origin/mai
 - Same report §2 "host lock `~/.claude/fleet/host/keeper.lock`" against `hooklib.HOST_ROOT_DIRNAME` `.sff`.
 - `docs/reports/fleet-implementation-plan-2026-12-20.md` §5 K1 AC-5 "stop on an empty backlog" against the issue's
   "idle on an empty backlog until stopped".
-- `.claude/rules/project-specific.md` table lists `.github/workflows/` as toolchain; `config/toolchain.json` lists
-  none and calls `ci.yml` the project's own.
+- `.claude/rules/project-specific.md` rule 1: this repository's own `.github/workflows/` are project files changed
+  by ordinary PRs; `config/toolchain.json` lists no workflow.

@@ -33,7 +33,8 @@ rebuild. OS work, the client and the forge sit behind discovered modules, and th
   release.
 - **Registered project** — a project whose record lies under `<host root>/fleet/projects/`; it is **available**
   while its directory exists and is the top of a git checkout.
-- **Tick** — one run of the discovered stages in order. A **forge pass** is a tick whose stages read the tracker.
+- **Tick** — one run of the discovered stages in order. A **forge pass** is a tick `schedule.next_tick` marks as
+  one (design D7); a rebuild (AC-4.1) also reads the tracker and is not a forge pass.
 - **Stage class** — `observe` (changes nothing outside the keeper's own state), `act` (changes work in flight: a
   run, a leg or a label) or `admit` (starts or resumes a leg).
 - **Host condition** — the existence of `<host root>/fleet/host/STOP`, `DRAIN` or `PAUSE`, or safe mode.
@@ -81,8 +82,8 @@ it is alive and obey the host files, so that work is picked up promptly and stop
   none of its remaining stages, count it as a failing tick, and start no further tick while the abandoned
   tick's stage is still running.
 - **AC-2.7** When `fleet.py status` runs, it shall print whether a keeper is live, its mode, the host conditions,
-  its last tick and each registered project's state, without taking the host lock, starting a process or writing
-  a file.
+  its last tick and the state of each project that tick served, without taking the host lock, starting a process
+  or writing a file.
 - **AC-2.8** When the keeper receives an interrupt or termination signal, it shall start no further stage, remove
   its heartbeat, record that it stopped in its status snapshot, release the host lock and exit with success.
 - **AC-2.9** When `fleet.py tick` runs, it shall run one forge-pass tick under the host lock, then stop as in
@@ -125,9 +126,9 @@ forge client as a module of its own, so that I edit no module another open issue
   `supervisor` and `suite_semaphore`; shall import no network module; shall read or set no
   environment variable; and shall start a process only through the OS adapter, the forge client or the release
   delegation.
-- **AC-5.2** When `fleet.py` starts, it shall import `hooklib` and `supervisor` from the hooks directory installed
-  beside its own copy and, if that directory lacks either or a module loads from elsewhere, exit with failure
-  naming the directory.
+- **AC-5.2** When `fleet.py` starts, it shall import `hooklib` and `supervisor` from the first hooks directory of
+  its own copy that holds both (design D3's order) and, when none does or a module loads from elsewhere, exit with
+  failure naming the directories.
 - **AC-5.3** The keeper shall discover its subcommands, tick stages, OS adapters, forge clients and worker runtimes
   as the non-private modules of their packages, report a module that fails to import or to meet its contract and
   skip it, and count every tick as failing while a stage module is skipped.

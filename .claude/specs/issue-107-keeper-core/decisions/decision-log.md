@@ -143,3 +143,58 @@
 **Evidence:** `hooklib.write_json_atomic`; `hooklib.FLEET_HEARTBEAT_STALE_SECONDS`, `HEARTBEAT_FORMAT`.
 **Supersedes:** none
 **Artifacts touched:** design.md D14, D15
+
+## DL-017 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** A skipped tick sets `last_tick_started` and leaves queued exits for the first tick that runs, so skipped ticks come one per interval.
+**Driver:** review/spec-review/iteration-01.md#B1; AC-2.6, AC-3.1.
+**Alternatives considered:** `exit_pending` true while abandoned — every loop pass would be due again.
+**Evidence:** design.md D7 `next_tick` table.
+**Artifacts touched:** design.md D7, D8, P-2.6
+
+## DL-018 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The deadline join slices `Thread.join` by `WAIT_SLICE_SECONDS` and judges the deadline by the injected `clock.monotonic()`; `FakeClock` time moves only in `wait` and `advance`.
+**Driver:** review/test-architect/iteration-01.md#B3, #B4; AC-2.2, AC-2.6.
+**Alternatives considered:** joining through `Clock.wait` — fake time passes a fast stage's deadline before its thread runs.
+**Evidence:** docs.python.org/3.9/library/threading.html `Thread.join`.
+**Artifacts touched:** design.md D8, Testing Strategy, P-2.2, P-2.6
+
+## DL-019 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** `request_stop` only sets a stop flag, read by the loop after each slice and by the tick runner before each stage.
+**Driver:** review/best-practice/iteration-01.md#C1; review/test-architect/iteration-01.md#B5; AC-2.8.
+**Alternatives considered:** setting the wake event or `tick.expired` in the handler — both take a lock the main thread can hold.
+**Evidence:** docs.python.org/3/library/signal.html "Signals and threads".
+**Artifacts touched:** design.md D7, D8, P-2.8
+
+## DL-020 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** An `events.jsonl` that cannot be opened for reading is the rebuild cause `events-unreadable`, and that rebuild writes the log anew.
+**Driver:** review/test-architect/iteration-01.md#B6; review/devops/iteration-01.md#C6; AC-4.1.
+**Alternatives considered:** appending to the unreadable file — its cause never clears and every tick rebuilds.
+**Evidence:** design.md D10 steps 3 and 6.
+**Artifacts touched:** design.md D10, P-4.1
+
+## DL-021 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** `keep` and `tick` create the host directories one level at a time with `mode=0o700`; `status` creates none.
+**Driver:** review/security/iteration-01.md#C2.
+**Alternatives considered:** `write_json_atomic`'s `mkdir(parents=True)` — parents get the umask's mode.
+**Evidence:** docs.python.org/3.9/library/pathlib.html `Path.mkdir`; `hooklib.write_json_atomic`.
+**Artifacts touched:** design.md D4, D5, D14
+
+## DL-022 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** devops C5 is applied as its outage statement only; how an acting stage judges `read_at` goes to Residuals for X3 #119.
+**Driver:** review/devops/iteration-01.md#C5; proportionality.md scope freeze (K1 ships no acting stage).
+**Evidence:** design.md D9, Residuals.
+**Artifacts touched:** design.md D9, Residuals
+
+## DL-023 — 2026-12-31T04:07:57Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** AC-2.7 reports the projects the last tick served; AC-5.2 loads from the first hooks directory holding both modules.
+**Driver:** review/spec-review/iteration-01.md#C2, #C3.
+**Alternatives considered:** `status` reading the registry — it would list projects no tick has judged.
+**Evidence:** design.md D3 candidate order; D14 `status.py` inputs.
+**Artifacts touched:** requirements.md AC-2.7, AC-5.2
