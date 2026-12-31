@@ -28,6 +28,8 @@ ORDER = 10  # framework gates 10..90; a project gate takes >100 (or <10 to run f
 HISTORY = 20
 #: Errors no retry can cure; recorded, never queued for a resume.
 NOT_RESUMABLE = {"billing_error", "account_on_hold", "oauth_org_not_allowed", "model_not_found"}
+#: Why a live fleet leg's failure is recorded and queued for no resume: its keeper resumes it (#106 design D4).
+KEEPER_OWNS = "the fleet keeper owns the run"
 
 
 def _load(path: Path) -> Dict[str, Any]:
@@ -69,6 +71,9 @@ def run(ctx: lib.Context) -> lib.Decision:
     if error in NOT_RESUMABLE or not claimed or released:
         why = "not resumable" if error in NOT_RESUMABLE else ("no claimed work" if not claimed else "run released")
         ctx.log(HOOK, "RECORDED", f"run={run_dir.name} error={error} ({why})")
+        return lib.allow()
+    if ctx.live_fleet_leg():
+        ctx.log(hook=HOOK, decision="RECORDED", detail=f"run={run_dir.name} error={error} ({KEEPER_OWNS})")
         return lib.allow()
     requests = lib.resume_requests_dir(base=ctx.state_base)
     request_path = requests / f"{run_dir.name}.json"
