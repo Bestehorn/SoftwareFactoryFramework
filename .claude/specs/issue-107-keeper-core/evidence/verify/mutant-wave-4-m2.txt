@@ -1,0 +1,32 @@
+mutant: W4-m2
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper._run_stages
+claim attacked: AC-2.8: a stop request does not stop the next stage
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-             if tick.expired.is_set() or self.stop_requested:
++             if tick.expired.is_set():
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_request_stop_ends_the_loop ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_request_stop_ends_the_loop
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_request_stop_ends_the_loop _______________________
+src\payload\test\test_fleet_keeper.py:5191: in test_request_stop_ends_the_loop
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the stages were called 1 and 1 times, not once and never
+E     the snapshot's stages are {'asks-to-stop': ('observe', 'ran'), 'after-the-stop': ('observe', 'ran')}, the second not 'not-started' (design D8)
+E   assert not ['the stages were called 1 and 1 times, not once and never', "the snapshot's stages are {'asks-to-stop': ('observe', 'ran'), 'after-the-stop': ('observe', 'ran')}, the second not 'not-started' (design D8)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_request_stop_ends_the_loop
+============================== 1 failed in 6.84s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])

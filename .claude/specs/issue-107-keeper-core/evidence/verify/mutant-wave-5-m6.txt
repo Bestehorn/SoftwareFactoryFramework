@@ -1,0 +1,187 @@
+mutant: W5-m6
+file: src/payload/scripts/fleet_keeper/commands/_start.py
+symbol: run_keeper
+claim attacked: AC-2.8: no stop handler installed
+original sha256: dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd
+mutation:
+-     loop.install_stop_handlers(keeper=keeper, signal_module=signal)
++     pass  # MUTANT: no stop handler
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_________________ test_keep_holds_the_lock_and_stops_cleanly __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6093: in test_keep_holds_the_lock_and_stops_cleanly
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: keep, stopped by SIGTERM: cli.main exited 1, not 0; standard error ''
+E     keep: FakeClock: the run went past +3600.0 s, the end of every row's timeline: nothing stopped the loop
+E     start-up registered no SIGTERM handler: [] (D14 step 7)
+E   assert not ["keep, stopped by SIGTERM: cli.main exited 1, not 0; standard error ''", "keep: FakeClock: the run went past +3600.0 s, the end of every row's timeline: nothing stopped the loop", 'start-up registered no SIGTERM handler: [] (D14 step 7)']
+------------------------------ Captured log call ------------------------------
+ERROR    fleet_keeper.commands._start:_start.py:177 keeper 3ce7d407e9654e218feea7d3df19a79c: ClockStalledError escaped the loop: FakeClock: the run went past +3600.0 s, the end of every row's timeline: nothing stopped the loop
+Traceback (most recent call last):
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\_start.py", line 175, in run_keeper
+    code = verb(keeper=keeper)
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\keep.py", line 31, in keep_running
+    return keeper.run()
+           ~~~~~~~~~~^^
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py", line 397, in run
+    self._wait(seconds=decision.wait_seconds)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\loop.py", line 471, in _wait
+    if self.clock.wait(event=self._wake, timeout=min(seconds, WAIT_SLICE_SECONDS)):
+       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\fleet_keeper_fixtures.py", line 889, in wait
+    self._move(to=target if next_due is None else min(target, next_due))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\fleet_keeper_fixtures.py", line 916, in _move
+    self._halt_with(reason=CLOCK_PAST_LIMIT.format(limit=self.limit_seconds))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\fleet_keeper_fixtures.py", line 903, in _halt_with
+    raise ClockStalledError(reason)
+fleet_keeper_fixtures.ClockStalledError: FakeClock: the run went past +3600.0 s, the end of every row's timeline: nothing stopped the loop
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+============================== 1 failed in 6.71s ==============================
+exit=1
+=== python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper.py -o addopts= ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper.py F                                                 [100%]
+
+================================== FAILURES ===================================
+_______________ test_the_keeper_starts_ticks_reports_and_stops ________________
+test\e2e\e2e_keeper.py:534: in test_the_keeper_starts_ticks_reports_and_stops
+    assert not problems, _failure_message(
+E   AssertionError: the keeper's end-to-end check found these problems:
+E     - the keeper exited 3221225786, not 0
+E     - D:\Users\bestem\AppData\Local\Temp\sff-e2e-y33kkb8j\host-root\fleet\host\status.json shows the mode 'running', not 'stopped'
+E     - the heartbeat D:\Users\bestem\AppData\Local\Temp\sff-e2e-y33kkb8j\host-root\fleet\host\heartbeat.json is left after the stop
+E     --- the keeper's log D:\Users\bestem\AppData\Local\Temp\sff-e2e-y33kkb8j\keeper.log ---
+E     INFO: keeper 5a522b02d05242dab225ef3c5ed8331f started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-y33kkb8j\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-y33kkb8j\clone, release None, adapter None
+E     
+E     --- the last D:\Users\bestem\AppData\Local\Temp\sff-e2e-y33kkb8j\host-root\fleet\host\status.json ---
+E     {
+E       "adapter": null,
+E       "conditions": [],
+E       "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\clone",
+E       "discovery_failures": [],
+E       "failing_ticks": 0,
+E       "format": 1,
+E       "healthy_ticks": 0,
+E       "idle": true,
+E       "keeper_id": "5a522b02d05242dab225ef3c5ed8331f",
+E       "last_forge_pass_at": "2026-12-31T12:03:19Z",
+E       "last_tick": {
+E         "ended_at": "2026-12-31T12:03:21Z",
+E         "errors": [],
+E         "forge_pass": true,
+E         "outcome": "healthy",
+E         "stages": [
+E           {
+E             "class": "observe",
+E             "result": "ran",
+E             "stage": "project-state"
+E           }
+E         ],
+E         "started_at": "2026-12-31T12:03:19Z"
+E       },
+E       "legs": [],
+E       "mode": "running",
+E       "pid": 12380,
+E       "projects": [
+E         {
+E           "available": true,
+E           "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\clone",
+E           "fleet_runs": 0,
+E           "forge": "github",
+E           "open_issues": 0,
+E           "reason": "missing",
+E           "state": "rebuilt"
+E         }
+E       ],
+E       "release": null,
+E       "skipped_records": [],
+E       "started_at": "2026-12-31T12:03:19Z"
+E     }
+E     
+E     --- `fleet.py status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "running",
+E       "heartbeat": {
+E         "beat_at": "2026-12-31T12:03:19Z",
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\clone",
+E         "keeper_id": "5a522b02d05242dab225ef3c5ed8331f",
+E         "pid": 12380,
+E         "release": null
+E       },
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 0,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "5a522b02d05242dab225ef3c5ed8331f",
+E         "last_forge_pass_at": "2026-12-31T12:03:19Z",
+E         "last_tick": {
+E           "ended_at": "2026-12-31T12:03:21Z",
+E           "errors": [],
+E           "forge_pass": true,
+E           "outcome": "healthy",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             }
+E           ],
+E           "started_at": "2026-12-31T12:03:19Z"
+E         },
+E         "legs": [],
+E         "mode": "running",
+E         "pid": 12380,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "missing",
+E             "state": "rebuilt"
+E           }
+E         ],
+E         "release": null,
+E         "skipped_records": [],
+E         "started_at": "2026-12-31T12:03:19Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E   assert not ['the keeper exited 3221225786, not 0', "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\host-root\\fleet\\...\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-y33kkb8j\\host-root\\fleet\\host\\heartbeat.json is left after the stop']
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_keeper.py::test_the_keeper_starts_ticks_reports_and_stops
+============================= 1 failed in 17.42s ==============================
+exit=1
+restored: sha256 dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd equals the original's
+result: KILLED (exit codes [1, 1])

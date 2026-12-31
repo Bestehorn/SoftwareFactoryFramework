@@ -1,0 +1,59 @@
+mutant: W2-m7
+file: src/payload/scripts/fleet_keeper/forge.py
+symbol: check_forge_module
+claim attacked: AC-5.3: a forge module missing FORGE_CLIENT is accepted
+original sha256: 216b14074453a2bfb57fc5558c1b2d03c173ae9ad70108052396567911c2865c
+mutation:
+-     class_member(module=module, member=MEMBER_FORGE_CLIENT, base=ForgeClient)
++     pass  # MUTANT: FORGE_CLIENT is never checked
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_package_contracts_refuse_a_miss src/payload/test/test_fleet_keeper.py::test_forge_contract_refuses_empty_names_and_an_abstract_client ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_package_contracts_refuse_a_miss src/payload/test/test_fleet_keeper.py::test_forge_contract_refuses_empty_names_and_an_abstract_client
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+____________________ test_package_contracts_refuse_a_miss _____________________
+src\payload\test\test_fleet_keeper.py:2943: in test_package_contracts_refuse_a_miss
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: check_forge_module kept ['keeper_forge_probe.a_complete', 'keeper_forge_probe.b_lacks_forge_client', 'keeper_forge_probe.c_wrong_forge_client'], not keeper_forge_probe.a_complete alone (design D2)
+E     check_forge_module failed ['keeper_forge_probe.b_lacks_forge', 'keeper_forge_probe.b_lacks_wrapper', 'keeper_forge_probe.c_wrong_forge', 'keeper_forge_probe.c_wrong_wrapper'], not every module missing its contract, ['keeper_forge_probe.b_lacks_forge', 'keeper_forge_probe.b_lacks_forge_client', 'keeper_forge_probe.b_lacks_wrapper', 'keeper_forge_probe.c_wrong_forge', 'keeper_forge_probe.c_wrong_forge_client', 'keeper_forge_probe.c_wrong_wrapper']
+E   assert not ["check_forge_module kept ['keeper_forge_probe.a_complete', 'keeper_forge_probe.b_lacks_forge_client', 'keeper_forge_p... 'keeper_forge_probe.c_wrong_forge', 'keeper_forge_probe.c_wrong_forge_client', 'keeper_forge_probe.c_wrong_wrapper']"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_adapter_probe skipped keeper_adapter_probe.b_lacks_adapter: KeeperError: keeper_adapter_probe.b_lacks_adapter defines no ADAPTER
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_adapter_probe skipped keeper_adapter_probe.b_lacks_os_names: KeeperError: keeper_adapter_probe.b_lacks_os_names defines no OS_NAMES
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_adapter_probe skipped keeper_adapter_probe.b_lacks_platforms: KeeperError: keeper_adapter_probe.b_lacks_platforms defines no PLATFORMS
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_adapter_probe skipped keeper_adapter_probe.c_wrong_adapter: KeeperError: keeper_adapter_probe.c_wrong_adapter.ADAPTER is <class 'keeper_adapter_probe.c_wrong_adapter.NotAnAdapter'>, no subclass of OsAdapter
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_adapter_probe skipped keeper_adapter_probe.c_wrong_os_names: KeeperError: keeper_adapter_probe.c_wrong_os_names.OS_NAMES is no tuple of strings
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_adapter_probe skipped keeper_adapter_probe.c_wrong_platforms: KeeperError: keeper_adapter_probe.c_wrong_platforms.PLATFORMS is no tuple of strings
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_probe skipped keeper_forge_probe.b_lacks_forge: KeeperError: keeper_forge_probe.b_lacks_forge defines no FORGE
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_probe skipped keeper_forge_probe.b_lacks_wrapper: KeeperError: keeper_forge_probe.b_lacks_wrapper defines no WRAPPER
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_probe skipped keeper_forge_probe.c_wrong_forge: KeeperError: keeper_forge_probe.c_wrong_forge.FORGE is no non-empty string
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_probe skipped keeper_forge_probe.c_wrong_wrapper: KeeperError: keeper_forge_probe.c_wrong_wrapper.WRAPPER is no non-empty string
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_runtime_probe skipped keeper_runtime_probe.b_lacks_client: KeeperError: keeper_runtime_probe.b_lacks_client defines no CLIENT
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_runtime_probe skipped keeper_runtime_probe.b_lacks_runtime: KeeperError: keeper_runtime_probe.b_lacks_runtime defines no RUNTIME
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_runtime_probe skipped keeper_runtime_probe.c_wrong_client: KeeperError: keeper_runtime_probe.c_wrong_client.CLIENT is no non-empty string
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_runtime_probe skipped keeper_runtime_probe.c_wrong_runtime: KeeperError: keeper_runtime_probe.c_wrong_runtime.RUNTIME is <class 'keeper_runtime_probe.c_wrong_runtime.NotARuntime'>, no subclass of WorkerRuntime
+_______ test_forge_contract_refuses_empty_names_and_an_abstract_client ________
+src\payload\test\test_fleet_keeper.py:3015: in test_forge_contract_refuses_empty_names_and_an_abstract_client
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: check_forge_module kept ['keeper_forge_text_probe.a_complete', 'keeper_forge_text_probe.c_wrong_forge_client'], not keeper_forge_text_probe.a_complete alone (design D2)
+E     check_forge_module failed ['keeper_forge_text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_wrapper'], not every module missing its contract, ['keeper_forge_text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_forge_client', 'keeper_forge_text_probe.c_wrong_wrapper']
+E   assert not ["check_forge_module kept ['keeper_forge_text_probe.a_complete', 'keeper_forge_text_probe.c_wrong_forge_client'], not ...text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_forge_client', 'keeper_forge_text_probe.c_wrong_wrapper']"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_forge: KeeperError: keeper_forge_text_probe.c_wrong_forge.FORGE is no non-empty string
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_wrapper: KeeperError: keeper_forge_text_probe.c_wrong_wrapper.WRAPPER is no non-empty string
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_forge: KeeperError: keeper_forge_text_probe.c_wrong_forge.FORGE is no non-empty string
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_wrapper: KeeperError: keeper_forge_text_probe.c_wrong_wrapper.WRAPPER is no non-empty string
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_package_contracts_refuse_a_miss
+FAILED src/payload/test/test_fleet_keeper.py::test_forge_contract_refuses_empty_names_and_an_abstract_client
+============================== 2 failed in 5.76s ==============================
+exit=1
+restored: sha256 216b14074453a2bfb57fc5558c1b2d03c173ae9ad70108052396567911c2865c equals the original's
+result: KILLED (exit codes [1])

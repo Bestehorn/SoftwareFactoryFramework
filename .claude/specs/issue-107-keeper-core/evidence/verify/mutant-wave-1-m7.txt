@@ -1,0 +1,48 @@
+mutant: W1-m7
+file: src/payload/scripts/fleet_keeper/installed_hooks.py
+symbol: is_complete
+claim attacked: AC-5.2: a directory holding one module is complete
+original sha256: fe2996837204617a9c3f2714f0c24efb4442d6e1233c04e8ce4325e828123b75
+mutation:
+-     return all((directory / name).is_file() for name in HOOKS_FILES)
++     return any((directory / name).is_file() for name in HOOKS_FILES)
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_hooks_load_from_the_first_complete_candidate src/payload/test/test_fleet_keeper.py::test_fleet_py_refuses_incomplete_hooks ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_hooks_load_from_the_first_complete_candidate src/payload/test/test_fleet_keeper.py::test_fleet_py_refuses_incomplete_hooks
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+______________ test_hooks_load_from_the_first_complete_candidate ______________
+src\payload\test\test_fleet_keeper.py:568: in test_hooks_load_from_the_first_complete_candidate
+    hooks = load_hooks(installed_hooks=installed_hooks, scripts_dir=root / fx.COPY_SCRIPTS_DIRNAME)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:520: in load_hooks
+    return installed_hooks.load(scripts_dir=scripts_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\fleet_keeper\installed_hooks.py:206: in load
+    hooks = load_from(candidate=candidate, scripts_dir=scripts_dir)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\fleet_keeper\installed_hooks.py:192: in load_from
+    supervisor = import_checked(module_name=SUPERVISOR_MODULE, candidate=candidate, directory=directory)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\fleet_keeper\installed_hooks.py:162: in import_checked
+    raise HooksImportError(message=message)
+E   fleet_keeper.errors.HooksImportError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38170\test_hooks_load_from_the_first0\claude-hooks-lack-supervisor\.claude\hooks: supervisor was imported from D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\hooks\supervisor.py, not from this directory
+___________________ test_fleet_py_refuses_incomplete_hooks ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:4457: in test_fleet_py_refuses_incomplete_hooks
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the refusal "ERROR: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38170\\test_fleet_py_refuses_incomple0\\copy-root\\.claude\\hooks: importing supervisor failed with ModuleNotFoundError: No module named 'supervisor'\n" does not name the candidates ['.kiro/hooks-bin'] under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38170\test_fleet_py_refuses_incomple0\copy-root
+E   assert not ['the refusal "ERROR: D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-38170\\\\test_fl...r D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38170\\test_fleet_py_refuses_incomple0\\copy-root']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_hooks_load_from_the_first_complete_candidate
+FAILED src/payload/test/test_fleet_keeper.py::test_fleet_py_refuses_incomplete_hooks
+============================== 2 failed in 6.80s ==============================
+exit=1
+restored: sha256 fe2996837204617a9c3f2714f0c24efb4442d6e1233c04e8ce4325e828123b75 equals the original's
+result: KILLED (exit codes [1])

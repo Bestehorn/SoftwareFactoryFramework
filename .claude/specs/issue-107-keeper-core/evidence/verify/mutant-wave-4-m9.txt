@@ -1,0 +1,31 @@
+mutant: W4-m9
+file: src/payload/scripts/fleet_keeper/loop.py
+symbol: Keeper._standing_errors
+claim attacked: AC-5.3: a skipped stage module fails no tick
+original sha256: 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233
+mutation:
+-             ERROR_DISCOVERY.format(module=failure.module, reason=failure.reason) for failure in self.stage_failures
++             ERROR_DISCOVERY.format(module=failure.module, reason=failure.reason) for failure in ()
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_a_skipped_stage_module_fails_every_tick ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_a_skipped_stage_module_fails_every_tick
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+________________ test_a_skipped_stage_module_fails_every_tick _________________
+src\payload\test\test_fleet_keeper.py:5395: in test_a_skipped_stage_module_fails_every_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks (started_at, outcome, stages) were [('2026-12-31T12:00:00Z', 'healthy', {'observer': ('observe', 'ran')}), ('2026-12-31T12:01:00Z', 'healthy', {'observer': ('observe', 'ran')}), ('2026-12-31T12:02:00Z', 'healthy', {'observer': ('observe', 'ran')})], not [('2026-12-31T12:00:00Z', 'failing', {'observer': ('observe', 'ran')}), ('2026-12-31T12:01:00Z', 'failing', {'observer': ('observe', 'ran')}), ('2026-12-31T12:02:00Z', 'failing', {'observer': ('observe', 'ran')})] (AC-5.3, design D9)
+E   assert not ["the ticks (started_at, outcome, stages) were [('2026-12-31T12:00:00Z', 'healthy', {'observer': ('observe', 'ran')}),...er': ('observe', 'ran')}), ('2026-12-31T12:02:00Z', 'failing', {'observer': ('observe', 'ran')})] (AC-5.3, design D9)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_a_skipped_stage_module_fails_every_tick
+============================== 1 failed in 4.86s ==============================
+exit=1
+restored: sha256 0e73c375320c4da1f18cfbce83f26104fecaf8652562388dfc69fb95704fa233 equals the original's
+result: KILLED (exit codes [1])

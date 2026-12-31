@@ -5,7 +5,8 @@ D4 to D6, D11 to D15 and P-1.2, P-1.4, P-2.7, P-3.4, P-5.3 to P-5.6. Wave 3, tas
 to AC-4.3, AC-5.2, AC-5.3; design D1, D2, D7, D9, D10, D14 and P-2.5, P-2.7, P-4.1, P-4.3, P-5.2, P-5.3. Wave 4, task
 4.1: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1 to AC-4.4, AC-5.3; design D7 to D10, D12, D14 step 7, D15 and
 P-2.1, P-2.2, P-2.4 to P-2.6, P-2.8, P-3.2, P-4.1 to P-4.4, P-5.3. Wave 5, task 5.1: AC-1.1 to AC-1.5, AC-2.8, AC-2.9,
-AC-3.4, AC-5.1, UB-5; design D4 to D6, D14 and P-1.1 to P-1.5, P-2.8, P-2.9, P-3.4, P-5.1, P-UB-5.
+AC-3.4, AC-5.1, UB-5; design D4 to D6, D14 and P-1.1 to P-1.5, P-2.8, P-2.9, P-3.4, P-5.1, P-UB-5. The second rework
+(``review/adversarial-verifier/verify-iteration-01.md`` R1 to R3): AC-5.2, AC-1.4, AC-3.1; design D3, D6, D9, D10.
 
 Loading (``tasks.md`` § Every wave): ``fleet_keeper_fixtures.py`` is loaded by path at import, as
 ``test_framework_installer_lock.py`` ``_load_fixtures`` loads its fixtures, and each row loads the keeper with
@@ -14,8 +15,9 @@ never in a ``@given`` function. Until ``fleet_keeper/__init__.py`` exists under 
 on that assertion; each module a row reads is then asserted by ``Package.module``, with each name it reads, before the
 row reads anything else of it. Every host root and copy root lies under ``tmp_path``. The real-process rows
 (``test_host_lock_excludes_another_process``, ``test_delegate_runs_the_copy``,
-``test_fleet_py_refuses_incomplete_hooks``, and of wave 5 ``test_a_busy_lock_refuses_keep_and_tick`` and
-``test_tick_exit_follows_its_health``) run with their working directory under ``tmp_path``; their helpers
+``test_fleet_py_refuses_incomplete_hooks``, ``test_fleet_py_refuses_shadowed_hooks``, and of wave 5
+``test_a_busy_lock_refuses_keep_and_tick`` and ``test_tick_exit_follows_its_health``) run with their working directory
+under ``tmp_path``; their helpers
 (``fx.lock_attempt``, ``fx.holding_lock``, the ``fx.stub_copy`` that ``delegate`` runs, the ``fleet.py`` of an
 ``fx.copy_root`` or of this checkout) run in a directory under it, each bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or
 ending by itself. No other row of waves 1 to 4 starts a process: ``subprocess.run``, ``subprocess.Popen`` and
@@ -24,7 +26,10 @@ process from a project directory under ``tmp_path``; it reaches no start-up, so 
 rows build ``loop.Keeper`` directly, with their stages, a ``NullAdapter`` and an ``fx.FakeClock``; each ``run()`` and
 ``run_one()`` runs through ``fx.bounded_call``, bounded by ``fx.CHILD_TIMEOUT_SECONDS``. None reaches start-up or starts
 a process, so none replaces ``signal``: ``test_stop_handlers_register`` hands ``install_stop_handlers`` the
-``fx.RecordingSignal`` itself.
+``fx.RecordingSignal`` itself. ``test_a_delegation_ignores_interrupts_and_forwards_sigterm`` runs ``release.delegate``
+with ``subprocess.Popen`` a double, so it starts no process and sends no signal: in three cases ``release``'s ``signal``
+and ``os`` are an ``fx.RecordingSignal`` and an ``os`` double through ``monkeypatch``, and in a fourth ``delegate``
+replaces this platform's real handlers on the row's thread and puts them back, as in ``test_delegate_runs_the_copy``.
 
 Every wave-5 row that runs ``keep`` or ``tick`` start-up in process (``cli.main``) first asserts the verb's module, runs
 from a directory under ``tmp_path`` and replaces start-up's ``signal`` (``commands._start.signal``) with an
@@ -205,6 +210,7 @@ Rows:
 * ``test_highest_copy`` (Hypothesis over tag sets, P-1.4, AC-1.4, AC-1.5, D6).
 * ``test_copy_of_reads_the_markers`` (AC-1.4, D6).
 * ``test_delegate_runs_the_copy`` (P-1.4, AC-1.4, D6; a real stub copy).
+* ``test_a_delegation_ignores_interrupts_and_forwards_sigterm`` (AC-1.4, D6; verify-iteration-01 R2).
 * ``test_adapter_selection`` (P-5.4, AC-5.4, D12).
 * ``test_posix_adapter_starts_a_group_and_kills_it`` (P-5.4, AC-5.4, D12).
 * ``test_null_adapter_starts_nothing`` (P-5.4, AC-5.4, D12).
@@ -223,6 +229,8 @@ Rows:
 * ``test_load_cache_refuses`` (AC-4.1, D10 step 3).
 * ``test_status_reports_and_writes_nothing`` (P-2.7, AC-2.7, D4, D14).
 * ``test_fleet_py_refuses_incomplete_hooks`` (P-5.2, AC-5.2, D1, D3; a real process).
+* ``test_hooks_from_another_location_are_refused`` (AC-5.2, D3; verify-iteration-01 R1).
+* ``test_fleet_py_refuses_shadowed_hooks`` (AC-5.2, D1, D3; a real process; verify-iteration-01 R1).
 * ``test_ticks_start_one_interval_apart`` (P-2.1, the loop example; AC-2.1, AC-2.3; D7, D8).
 * ``test_a_leg_exit_starts_a_forge_pass`` (P-2.2, AC-2.2, D7, D12).
 * ``test_heartbeat_is_the_gates`` (P-2.4, AC-2.4, D7).
@@ -236,6 +244,7 @@ Rows:
 * ``test_a_rebuild_caches_the_runs_and_the_answer`` (P-4.3's stage part, AC-4.3, D10).
 * ``test_a_rebuild_changes_no_claim`` (P-4.2, AC-4.2, D10).
 * ``test_unserved_projects_leave_the_tick_healthy`` (P-4.4, AC-4.4, D10, D15).
+* ``test_a_failed_project_fails_the_stage_and_the_tick`` (AC-3.1, D9, D10; verify-iteration-01 R3).
 * ``test_a_busy_lock_refuses_keep_and_tick`` (P-1.1, AC-1.1, D5, D14; real processes).
 * ``test_keep_holds_the_lock_and_stops_cleanly`` (P-1.2, P-2.8, AC-1.1, AC-1.2, AC-2.8, D5, D14).
 * ``test_tick_registers_only_a_main_checkout`` (P-1.3, AC-1.3, D4, D14).
@@ -1678,6 +1687,176 @@ def test_delegate_runs_the_copy(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
         problems += delegation_problems(
             case=case, answer=answer, exit_code=exit_code, root=root, arguments=arguments, marker=marker, marked=marked
         )
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D6: the signals while a delegation waits, no signal sent (AC-1.4, verify-iteration-01 R2) --------------
+#: The members of ``release`` the double cases replace: the ``signal`` module and the ``os`` module, of which
+#: ``handed_over`` reads ``name`` alone.
+ATTRIBUTE_SIGNAL_MODULE = "signal"
+ATTRIBUTE_OS_MODULE = "os"
+OS_NAME_POSIX = "posix"
+OS_NAME_WINDOWS = "nt"
+NAME_SIGTERM = "SIGTERM"
+#: The signals ``delegate`` ignores while it waits, where the ``signal`` module defines them (design D6).
+IGNORED_WHILE_DELEGATING = ("SIGINT", "SIGBREAK")
+DELEGATED_CHILD_EXIT_CODE = 41
+#: Each case run with an ``fx.RecordingSignal``: whether it defines SIGBREAK, and the ``os.name`` ``release`` reads.
+SIGNAL_DOUBLE_CASES: Mapping[str, Tuple[bool, str]] = {
+    "posix, SIGBREAK defined": (True, OS_NAME_POSIX),
+    "posix, SIGBREAK undefined": (False, OS_NAME_POSIX),
+    "windows": (True, OS_NAME_WINDOWS),
+}
+REAL_SIGNAL_CASE = "this platform's signal module"
+DELEGATION_SIGNALS_DIRNAME = "delegation-signals"
+
+
+class OsNameDouble(ModuleType):
+    """An ``os`` module double holding ``name`` alone, all that ``release`` reads of ``os`` (design D6)."""
+
+    def __init__(self, *, os_name: str) -> None:
+        super().__init__(name=ATTRIBUTE_OS_MODULE)
+        self.name = os_name
+
+
+def previous_handler(signum: int, frame: Any) -> None:
+    """The handler a signal double holds for each signal before a delegation; nothing may call it."""
+    raise AssertionError(f"the handler held before the delegation was called for signal {signum} (design D6)")
+
+
+class DelegatedChild:
+    """``subprocess.Popen`` as the signals row replaces it, so no process starts: building it records the arguments
+    and answers the child itself. ``wait``, which ``delegate`` calls while it hands the run over, records the handler
+    each signal of `signals` has then (``seen``) and, when ``delegate`` installed a SIGTERM handler other than the one
+    held before (``before``), calls it as a signal calls it; ``send_signal`` records each signal sent on (``sent``)."""
+
+    def __init__(self, *, signals: Any, exit_code: int, before: Mapping[int, Any]) -> None:
+        self.signals = signals
+        self.exit_code = exit_code
+        self.before: Dict[int, Any] = dict(before)
+        self.started: List[Tuple[Tuple[Any, ...], Dict[str, Any]]] = []
+        self.seen: Dict[int, Any] = {}
+        self.sent: List[int] = []
+
+    def popen(self, *arguments: Any, **keywords: Any) -> DelegatedChild:
+        """``Popen(...)``: the call recorded, the child answered."""
+        self.started.append((arguments, keywords))
+        return self
+
+    def wait(self, timeout: Optional[float] = None) -> int:
+        """``Popen.wait``: the handlers in force recorded, the SIGTERM handler ``delegate`` installed called."""
+        terminate = int(self.signals.SIGTERM)
+        # getsignal takes the signal number positionally (it is positional-only in the signal module).
+        self.seen = {number: self.signals.getsignal(number) for number in self.before}
+        handler = self.seen.get(terminate)
+        if handler is not self.before.get(terminate) and callable(handler):
+            handler(terminate, None)  # a signal handler is called positionally, with the signal and the frame
+        return self.exit_code
+
+    def send_signal(self, sig: int) -> None:
+        """``Popen.send_signal``: the signal recorded, nothing sent."""
+        self.sent.append(sig)
+
+
+def defined_numbers(*, signals: Any) -> Dict[str, int]:
+    """The number of each of ``DELEGATION_SIGNALS`` that `signals` defines, by name."""
+    return {name: int(getattr(signals, name)) for name in DELEGATION_SIGNALS if hasattr(signals, name)}
+
+
+def handled_signal_problems(*, case: str, signals: Any, child: DelegatedChild, os_name: str) -> List[str]:
+    """How the handlers ``delegate`` had in force while it waited differ from design D6's: SIGINT and SIGBREAK, where
+    `signals` defines them, ``SIG_IGN``; on POSIX a new SIGTERM handler that forwards SIGTERM to the child, elsewhere
+    the SIGTERM handler held before and nothing forwarded."""
+    numbers = defined_numbers(signals=signals)
+    problems = [
+        f"{case}: while delegate waited, {name} was handled by {child.seen.get(numbers[name])!r}, not SIG_IGN "
+        f"(AC-1.4, design D6)"
+        for name in IGNORED_WHILE_DELEGATING
+        if name in numbers and child.seen.get(numbers[name]) != signals.SIG_IGN
+    ]
+    terminate = numbers[NAME_SIGTERM]
+    installed = child.seen.get(terminate)
+    forwards = os_name == OS_NAME_POSIX
+    if forwards and (installed is child.before.get(terminate) or not callable(installed)):
+        problems.append(f"{case}: while delegate waited on POSIX, SIGTERM was handled by {installed!r}, no forwarder")
+    if not forwards and installed is not child.before.get(terminate):
+        problems.append(f"{case}: delegate replaced the SIGTERM handler by {installed!r} on os.name {os_name!r}")
+    expected_sent = [terminate] if forwards else []
+    if child.sent != expected_sent:
+        problems.append(
+            f"{case}: SIGTERM, received while delegate waited, was sent on to the child as {child.sent}, not "
+            f"{expected_sent} (AC-1.4, design D6: forwarded on POSIX alone)"
+        )
+    return problems
+
+
+def delegation_signal_problems(
+    *, case: str, release: ModuleType, signals: Any, os_name: str, doubled: bool, root: Path
+) -> List[str]:
+    """One case of the signals row: ``delegate`` run with a ``DelegatedChild`` for ``subprocess.Popen`` and, when
+    `doubled`, `signals` and an ``OsNameDouble`` of `os_name` for ``release``'s ``signal`` and ``os``; how what it did
+    differs from design D6, and whether every handler is back as it was once it returned."""
+    numbers = defined_numbers(signals=signals)
+    if doubled:
+        for number in numbers.values():
+            signals.handlers[number] = previous_handler
+    # getsignal takes the signal number positionally (it is positional-only in the signal module).
+    before = {number: signals.getsignal(number) for number in numbers.values()}
+    child = DelegatedChild(signals=signals, exit_code=DELEGATED_CHILD_EXIT_CODE, before=before)
+    copy = release.Copy(root=root, scripts_dir=root / fx.COPY_SCRIPTS_DIRNAME, release=None)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=subprocess, name=ATTRIBUTE_POPEN, value=child.popen)
+        if doubled:
+            patch.setattr(target=release, name=ATTRIBUTE_SIGNAL_MODULE, value=signals)
+            patch.setattr(target=release, name=ATTRIBUTE_OS_MODULE, value=OsNameDouble(os_name=os_name))
+        answer = release.delegate(copy=copy, argv=[VERB_TICK])
+    problems: List[str] = []
+    if len(child.started) != 1 or answer != DELEGATED_CHILD_EXIT_CODE:
+        problems.append(
+            f"{case}: delegate started {len(child.started)} children and answered {answer!r}, not one child and its "
+            f"exit code {DELEGATED_CHILD_EXIT_CODE}"
+        )
+    problems += handled_signal_problems(case=case, signals=signals, child=child, os_name=os_name)
+    if doubled:
+        changed = sorted({number for number, _ in signals.registered})
+        ignored = [numbers[name] for name in IGNORED_WHILE_DELEGATING if name in numbers]
+        expected = sorted([*ignored, *([numbers[NAME_SIGTERM]] if os_name == OS_NAME_POSIX else [])])
+        if changed != expected:
+            problems.append(f"{case}: delegate changed the handlers of {changed}, not of exactly {expected} (D6)")
+    after = {number: signals.getsignal(number) for number in numbers.values()}
+    if after != before:
+        problems.append(f"{case}: delegate left the handlers {after}, not {before} as it found them (design D6)")
+    return problems
+
+
+def test_a_delegation_ignores_interrupts_and_forwards_sigterm(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """AC-1.4 through design D6 (verify-iteration-01 R2), with no process started and no signal sent: ``delegate``
+    runs with ``subprocess.Popen`` a ``DelegatedChild``, whose ``wait`` records the handlers in force while
+    ``delegate`` waits and calls the SIGTERM handler it installed as a signal calls it. With an ``fx.RecordingSignal``
+    and an ``os`` double for ``release``'s ``signal`` and ``os``, on every platform: SIGINT and, where defined,
+    SIGBREAK are ``SIG_IGN`` while it waits; with ``os.name`` ``posix`` SIGTERM's handler sends SIGTERM on to the child
+    with ``send_signal``, with ``nt`` SIGTERM's handler is untouched and nothing is sent on; it changes no other
+    handler. With this platform's own ``signal`` module the same holds for the signals it defines and its ``os.name``.
+    In every case ``delegate`` answers the child's exit code and leaves each handler as it found it."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    release = package.module(name=RELEASE_MODULE, names=(NAME_COPY, "delegate", "handed_over", "forwarder"))
+    working = tmp_path / WORKING_DIRNAME
+    working.mkdir()
+    monkeypatch.chdir(path=working)
+    root = tmp_path / DELEGATION_SIGNALS_DIRNAME
+    problems: List[str] = []
+    for case, (sigbreak, os_name) in SIGNAL_DOUBLE_CASES.items():
+        problems += delegation_signal_problems(
+            case=case,
+            release=release,
+            signals=fx.RecordingSignal(sigbreak=sigbreak),
+            os_name=os_name,
+            doubled=True,
+            root=root,
+        )
+    problems += delegation_signal_problems(
+        case=REAL_SIGNAL_CASE, release=release, signals=signal, os_name=os.name, doubled=False, root=root
+    )
     assert not problems, LINE_FEED.join(problems)
 
 
@@ -4457,6 +4636,118 @@ def test_fleet_py_refuses_incomplete_hooks(monkeypatch: pytest.MonkeyPatch, tmp_
     assert not problems, LINE_FEED.join(problems)
 
 
+# --- Design D3: a hooks module imported from elsewhere is refused (AC-5.2, verify-iteration-01 R1) -----------------
+NAME_REQUIRED_HOOKLIB_NAMES = "REQUIRED_HOOKLIB_NAMES"
+NAME_REQUIRED_SUPERVISOR_NAMES = "REQUIRED_SUPERVISOR_NAMES"
+#: Each copy whose ``scripts`` directory, which comes before the chosen candidate on ``sys.path`` (design D3: the
+#: candidate goes right after it), holds a byte copy of this checkout's hooks module beside a complete
+#: ``.claude/hooks``: the module, and the directories with their files. The import finds the copy in ``scripts``.
+SHADOW_CASES: Mapping[str, Tuple[str, Mapping[str, Tuple[str, ...]]]] = {
+    "hooklib-in-scripts": (
+        fx.HOOKLIB,
+        {fx.CLAUDE_HOOKS: fx.COMPLETE_HOOKS, fx.COPY_SCRIPTS_DIRNAME: (fx.HOOKLIB_FILE,)},
+    ),
+    "supervisor-in-scripts": (
+        fx.SUPERVISOR,
+        {fx.CLAUDE_HOOKS: fx.COMPLETE_HOOKS, fx.COPY_SCRIPTS_DIRNAME: (fx.SUPERVISOR_FILE,)},
+    ),
+}
+SHADOWED_ROOT_DIRNAME = "shadowed-copy-root"
+
+
+def shadowed_load(*, installed_hooks: ModuleType, refusal: Type[BaseException], scripts_dir: Path) -> Tuple[str, Any]:
+    """``installed_hooks.load`` for `scripts_dir`, run as `load_hooks` runs it: the message of the `refusal` it
+    raised and None, or no message and the hooks it answered."""
+    try:
+        return "", load_hooks(installed_hooks=installed_hooks, scripts_dir=scripts_dir)
+    except refusal as error:
+        return str(error), None
+
+
+def shadow_problems(*, case: str, module: str, message: str, hooks: Any, root: Path) -> List[str]:
+    """How the outcome of loading the copy `root`, whose ``scripts`` holds `module`, differs from design D3's
+    refusal: a ``HooksImportError`` whose message names the candidate ``.claude/hooks`` and the file `module` was
+    imported from, in ``scripts``."""
+    candidate = root / fx.CLAUDE_HOOKS
+    shadow = root / fx.COPY_SCRIPTS_DIRNAME / f"{module}{fx.SCRIPT_SUFFIX}"
+    if hooks is not None:
+        location = getattr(getattr(hooks, module, None), ATTRIBUTE_FILE, None)
+        return [
+            f"{case}: load accepted {module} from {location}, which is not the chosen {candidate} (AC-5.2, design D3: "
+            f"each module's __file__ must resolve into that directory)"
+        ]
+    unnamed = [str(path) for path in (candidate, shadow) if not names_path(text=message, path=path)]
+    if unnamed:
+        return [f"{case}: the refusal {message!r} does not name {unnamed} (AC-5.2: naming the directories)"]
+    return []
+
+
+def test_hooks_from_another_location_are_refused(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """AC-5.2 through design D3 (verify-iteration-01 R1), in process: a copy whose ``.claude/hooks`` is complete and
+    whose ``scripts`` holds a byte copy of this checkout's ``hooklib.py``, which defines every name of
+    ``REQUIRED_HOOKLIB_NAMES``, is refused with a ``HooksImportError`` naming ``.claude/hooks`` and the ``hooklib.py``
+    the import found in ``scripts``; so is one whose ``scripts`` holds a byte copy of ``supervisor.py``, which defines
+    every name of ``REQUIRED_SUPERVISOR_NAMES``. The modules are refused for where they load from alone."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    errors = package.module(name=ERRORS_MODULE, names=ERROR_NAMES)
+    installed_hooks = package.module(
+        name=INSTALLED_HOOKS_MODULE,
+        names=(*INSTALLED_HOOKS_NAMES, NAME_REQUIRED_HOOKLIB_NAMES, NAME_REQUIRED_SUPERVISOR_NAMES),
+    )
+    package.hooks_module(name=fx.HOOKLIB, names=installed_hooks.REQUIRED_HOOKLIB_NAMES)
+    package.hooks_module(name=fx.SUPERVISOR, names=installed_hooks.REQUIRED_SUPERVISOR_NAMES)
+    problems: List[str] = []
+    for case, (module, directories) in SHADOW_CASES.items():
+        root = fx.hooks_copy(root=tmp_path / case, directories=directories)
+        message, hooks = shadowed_load(
+            installed_hooks=installed_hooks,
+            refusal=errors.HooksImportError,
+            scripts_dir=root / fx.COPY_SCRIPTS_DIRNAME,
+        )
+        problems += shadow_problems(case=case, module=module, message=message, hooks=hooks, root=root)
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_fleet_py_refuses_shadowed_hooks(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """AC-5.2 through design D1 and D3 (verify-iteration-01 R1), a real process: ``fleet.py status`` run from a copy
+    root whose ``.claude/hooks`` is complete and whose ``scripts`` holds a byte copy of this checkout's ``hooklib.py``,
+    which defines every name of ``REQUIRED_HOOKLIB_NAMES`` and which the import finds first, exits ``EXIT_FAILED``,
+    its standard error naming ``.claude/hooks`` and that ``hooklib.py`` as a logged refusal, not a traceback, and it
+    creates no host root. It runs this interpreter from a working directory under ``tmp_path``, bounded by
+    ``fx.CHILD_TIMEOUT_SECONDS``."""
+    assert fx.ENTRY_SCRIPT.is_file(), fx.MISSING_ENTRY
+    package = fx.load_package(monkeypatch=monkeypatch)
+    cli = package.module(name=CLI_MODULE, names=(NAME_EXIT_FAILED,))
+    installed_hooks = package.module(name=INSTALLED_HOOKS_MODULE, names=(NAME_REQUIRED_HOOKLIB_NAMES,))
+    package.hooks_module(name=fx.HOOKLIB, names=installed_hooks.REQUIRED_HOOKLIB_NAMES)
+    module, directories = SHADOW_CASES["hooklib-in-scripts"]
+    root = fx.copy_root(root=tmp_path / SHADOWED_ROOT_DIRNAME)
+    fx.hooks_copy(root=root, directories=directories)
+    working = tmp_path / WORKING_DIRNAME
+    working.mkdir()
+    monkeypatch.chdir(path=working)
+    host_root = tmp_path / HOST_ROOT_DIRNAME
+    script = root / fx.COPY_SCRIPTS_DIRNAME / fx.FLEET_SCRIPT
+    completed = fx.run_helper(arguments=(str(script), HOST_ROOT_OPTION, str(host_root), VERB_STATUS), cwd=working)
+    problems: List[str] = []
+    if completed.returncode != cli.EXIT_FAILED:
+        problems.append(
+            f"fleet.py exited {completed.returncode}, not EXIT_FAILED {cli.EXIT_FAILED}, with {module} imported from "
+            f"its scripts directory; standard error {completed.stderr!r} (AC-5.2, design D1, D3)"
+        )
+    shadow = root / fx.COPY_SCRIPTS_DIRNAME / fx.HOOKLIB_FILE
+    unnamed = [
+        str(path) for path in (root / fx.CLAUDE_HOOKS, shadow) if not names_path(text=completed.stderr, path=path)
+    ]
+    if unnamed:
+        problems.append(f"the refusal {completed.stderr!r} does not name {unnamed} (AC-5.2: naming the directories)")
+    if TRACEBACK_MARKER in completed.stderr:
+        problems.append(f"fleet.py ended in a traceback, not a logged HooksImportError: {completed.stderr!r}")
+    if host_root.exists():
+        problems.append(f"fleet.py created {host_root} although its hooklib loaded from elsewhere (design D1)")
+    assert not problems, LINE_FEED.join(problems)
+
+
 # --- Design D7 to D10, D12, D14 step 7, D15: the tick loop and the project-state stage (wave 4) --------------------
 LOOP_MODULE = "loop"
 NAME_WAIT_SLICE = "WAIT_SLICE_SECONDS"
@@ -5878,6 +6169,181 @@ def test_unserved_projects_leave_the_tick_healthy(monkeypatch: pytest.MonkeyPatc
         written = fx.tree_bytes(root=kit.paths.project_state_dir(framework_root=directory))
         if written:
             problems.append(f"the unserved project {directory} got fleet state {sorted(written)} (AC-4.4)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D9, D10: a project whose forge read fails fails the stage and the tick (AC-3.1, verify-01 R3) ----------
+NAME_STAGE_ERROR = "StageError"
+#: The checkouts of the row, in the registry's order by path: the forge read fails for the first and the third, so the
+#: second is served between two failures.
+OUTAGE_DIRNAMES = ("a-outage", "c-outage")
+SERVED_DIRNAME = "b-served"
+FORGE_OUTAGE_MESSAGE = "the forge of the keeper suite is down"
+STATE_ERROR = "error"
+#: The snapshot's ``last_tick`` member listing the tick's errors (design D15).
+FIELD_TICK_ERRORS = "errors"
+CASE_IN_A_TICK = "the project-state stage in a tick"
+CASE_ITS_EXCEPTION = "the project-state stage's exception"
+IN_A_TICK_DIRNAME = "in-a-tick"
+ITS_EXCEPTION_DIRNAME = "its-exception"
+#: The failing ticks that enter safe mode in the row: one, so that the failing tick's snapshot shows safe mode.
+ENTER_AFTER_ONE = 1
+
+
+@dataclass(frozen=True)
+class OutageHost:
+    """A host root of the row: its registered checkouts whose forge read fails, the one served, and the forge."""
+
+    root: Path
+    failing: Tuple[Path, ...]
+    served: Path
+    forge: Any
+
+
+def outage_host(*, kit: KeeperKit, modules: RebuildModules, failure: Exception, base: Path) -> OutageHost:
+    """Under `base`: three main checkouts holding ``scripts/github_wrapper.py``, registered with the host root
+    ``<base>/host-root``, and a ``FakeForge`` that raises `failure` for the checkouts of ``OUTAGE_DIRNAMES`` and answers
+    one issue for the other."""
+    failing = tuple(fx.project(root=base / name, checkout=True, wrapper=GITHUB_WRAPPER) for name in OUTAGE_DIRNAMES)
+    served = fx.project(root=base / SERVED_DIRNAME, checkout=True, wrapper=GITHUB_WRAPPER)
+    root = base / HOST_ROOT_DIRNAME
+    host_paths = host_paths_of(kit=kit, root=root)
+    for directory in (*failing, served):
+        kit.registry.register(paths=host_paths, directory=directory)
+    issue = modules.forge.IssueRecord(
+        number=CAUSE_ISSUE_NUMBER, labels=(CAUSE_ISSUE_LABEL,), assignees=(), updated_at=CAUSE_ISSUE_UPDATED_AT
+    )
+    forge = fx.fake_forge(forge=modules.forge, answer=(issue,), failure=failure, failing=failing)
+    return OutageHost(root=root, failing=failing, served=served, forge=forge)
+
+
+class RaisedRecorder:
+    """A fake stage's action: the project-state stage's ``run`` called with the tick, each exception it raised
+    recorded in ``raised`` and raised on."""
+
+    def __init__(self, *, stage: ModuleType) -> None:
+        self.stage = stage
+        self.raised: List[BaseException] = []
+
+    def run(self, *, tick: Any) -> None:
+        """One tick of the project-state stage."""
+        try:
+            self.stage.run(tick=tick)
+        except Exception as error:  # recorded for the row, then raised on to the loop as the stage raised it
+            self.raised.append(error)
+            raise
+
+
+def failed_tick_problems(*, kit: KeeperKit, modules: RebuildModules, failure: Exception, base: Path) -> List[str]:
+    """The tick part: a ``run_one`` with the project-state stage, ``enter_after_failing_ticks`` 1, is ``failing``, its
+    snapshot in safe mode with the stage's result ``error`` and one tick error, of the ``StageError``, that names each
+    failed checkout and not the served one; the failed checkouts are ``error`` and the served one ``rebuilt``, each
+    read from the forge once, in the registry's order (design D9, D10)."""
+    host = outage_host(kit=kit, modules=modules, failure=failure, base=base)
+    clock = fx.FakeClock()
+    config = kit.config.KeeperConfig(enter_after_failing_ticks=ENTER_AFTER_ONE)
+    keeper = build_keeper(
+        kit=kit, root=host.root, clock=clock, stages=(modules.project_state,), forges=(host.forge,), config=config
+    )
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    snapshot = read_snapshot(kit=kit, root=host.root)
+    last = last_tick_of(snapshot=snapshot)
+    problems = clock_problems(label=CASE_IN_A_TICK, clock=clock)
+    if outcome != OUTCOME_FAILING or last.get(FIELD_OUTCOME) != OUTCOME_FAILING:
+        problems.append(
+            f"{CASE_IN_A_TICK}: with the forge read failing for {list(host.failing)} run_one answered {outcome!r} and "
+            f"the snapshot's last tick is {last.get(FIELD_OUTCOME)!r}, not {OUTCOME_FAILING!r} (AC-3.1, design D9)"
+        )
+    if snapshot.get(FIELD_MODE) != MODE_SAFE:
+        problems.append(
+            f"{CASE_IN_A_TICK}: with enter_after_failing_ticks {ENTER_AFTER_ONE} the snapshot's mode is "
+            f"{snapshot.get(FIELD_MODE)!r}, not {MODE_SAFE!r}: the failing tick enters safe mode (AC-3.1)"
+        )
+    results = stage_results(snapshot=snapshot)
+    if results != {PROJECT_STATE_STAGE: (CLASS_OBSERVE, RESULT_ERROR)}:
+        problems.append(f"{CASE_IN_A_TICK}: the stages' results are {results}, not the project-state stage's error")
+    listed = last.get(FIELD_TICK_ERRORS)
+    tick_errors = [str(error) for error in listed] if isinstance(listed, list) else []
+    named = len(tick_errors) == 1 and NAME_STAGE_ERROR in tick_errors[0]
+    if not named or not all(names_path(text=tick_errors[0], path=path) for path in host.failing):
+        problems.append(
+            f"{CASE_IN_A_TICK}: the tick's errors are {listed!r}, not one {NAME_STAGE_ERROR} naming each of "
+            f"{list(host.failing)} (design D10)"
+        )
+    elif names_path(text=tick_errors[0], path=host.served):
+        problems.append(f"{CASE_IN_A_TICK}: the tick's error {tick_errors[0]!r} names the served {host.served}")
+    expected: Dict[Path, Mapping[str, Any]] = {directory: {FIELD_STATE: STATE_ERROR} for directory in host.failing}
+    expected[host.served] = {FIELD_STATE: STATE_REBUILT}
+    problems += project_entry_problems(snapshot=snapshot, expected=expected)
+    called = [call.project for call in host.forge.SCRIPT.calls]
+    order = [host.failing[0], host.served, host.failing[1]]
+    if called != order:
+        problems.append(f"{CASE_IN_A_TICK}: the forge was read for {called}, not once each for {order} (design D10)")
+    return problems
+
+
+def stage_error_problems(
+    *, kit: KeeperKit, modules: RebuildModules, failure: Exception, stage_error: type, base: Path
+) -> List[str]:
+    """The exception part: the project-state stage's ``run``, called by a fake stage of its name in a ``run_one``,
+    raises once, a `stage_error` whose message names each failed checkout and whose ``details`` hold one line per
+    failed checkout, in the registry's order, naming it; neither names the served checkout (design D10)."""
+    host = outage_host(kit=kit, modules=modules, failure=failure, base=base)
+    clock = fx.FakeClock()
+    recorder = RaisedRecorder(stage=modules.project_state)
+    wrapped = fx.fake_stage(
+        name=PROJECT_STATE_STAGE, stage_class=CLASS_OBSERVE, order=modules.project_state.ORDER, run=recorder.run
+    )
+    keeper = build_keeper(kit=kit, root=host.root, clock=clock, stages=(wrapped,), forges=(host.forge,))
+    outcome = outcome_of(outcome=run_tick(keeper=keeper, clock=clock))
+    problems = clock_problems(label=CASE_ITS_EXCEPTION, clock=clock)
+    if len(recorder.raised) != 1 or not isinstance(recorder.raised[0], stage_error):
+        return problems + [
+            f"{CASE_ITS_EXCEPTION}: with the forge read failing for {list(host.failing)} the stage raised "
+            f"{recorder.raised!r}, not one {NAME_STAGE_ERROR} (design D10)"
+        ]
+    error = recorder.raised[0]
+    details = [str(detail) for detail in getattr(error, ATTRIBUTE_DETAILS, None) or ()]
+    paired = len(details) == len(host.failing) and all(
+        names_path(text=detail, path=path) for detail, path in zip(details, host.failing)
+    )
+    if not paired:
+        problems.append(
+            f"{CASE_ITS_EXCEPTION}: the {NAME_STAGE_ERROR}'s details are {details}, not one line per failed checkout "
+            f"{list(host.failing)}, in order (design D10)"
+        )
+    unnamed = [str(path) for path in host.failing if not names_path(text=str(error), path=path)]
+    if unnamed:
+        problems.append(f"{CASE_ITS_EXCEPTION}: the {NAME_STAGE_ERROR} {str(error)!r} does not name {unnamed}")
+    if names_path(text=error_text(error=error), path=host.served):
+        problems.append(f"{CASE_ITS_EXCEPTION}: the {NAME_STAGE_ERROR} names the served checkout {host.served}")
+    if outcome != OUTCOME_FAILING:
+        problems.append(f"{CASE_ITS_EXCEPTION}: the tick whose stage raised answered {outcome!r}, not failing (D9)")
+    return problems
+
+
+def test_a_failed_project_fails_the_stage_and_the_tick(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """AC-3.1 through design D9 and D10 (verify-iteration-01 R3: "a forge outage fails the ticks that call the
+    forge"): of three registered checkouts served by a ``FakeForge`` whose read raises ``ForgeCallError`` for the
+    first and the third, the project-state stage serves all three in order and then raises one ``StageError``, its
+    message naming both failed checkouts and its ``details`` one line per failed checkout, in order; neither names the
+    served one. In a ``run_one`` with ``enter_after_failing_ticks`` 1 that tick is ``failing`` and enters safe mode, its
+    snapshot showing the stage's ``error``, the one tick error naming both failed checkouts, the failed checkouts in
+    state ``error`` and the served one ``rebuilt``."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    loop = package.module(name=LOOP_MODULE, names=LOOP_NAMES)
+    project_state = package.module(name=PROJECT_STATE_MODULE, names=PROJECT_STATE_NAMES)
+    kit = keeper_kit(package=package, loop=loop)
+    errors = package.module(name=ERRORS_MODULE, names=(NAME_KEEPER_ERROR, NAME_STAGE_ERROR, NAME_FORGE_CALL_ERROR))
+    modules = RebuildModules(
+        project_state=project_state, forge=package.module(name=FORGE_MODULE, names=FORGE_DOUBLE_NAMES)
+    )
+    problems = subclass_problems(errors=errors, names=(NAME_STAGE_ERROR,))
+    failure = errors.ForgeCallError(message=FORGE_OUTAGE_MESSAGE)
+    problems += failed_tick_problems(kit=kit, modules=modules, failure=failure, base=tmp_path / IN_A_TICK_DIRNAME)
+    problems += stage_error_problems(
+        kit=kit, modules=modules, failure=failure, stage_error=errors.StageError, base=tmp_path / ITS_EXCEPTION_DIRNAME
+    )
     assert not problems, LINE_FEED.join(problems)
 
 

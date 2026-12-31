@@ -1,0 +1,10 @@
+HEAD: 1c73bbefa17810c0322cf84975a74476eecb9594
+branch: issue-107-keeper-core
+--- git ls-remote --heads origin issue-107-keeper-core (empty output: the branch is not on the remote) ---
+exit=0
+--- the worktree holds no credentials/github-pat.txt; the main checkout's wrapper, read-only: list-runs --limit 30 ---
+ERROR: Missing credentials file: credentials\github-pat.txt. Create it and paste your GitHub PAT (one line).
+exit=2
+--- verdict ---
+No CI run exists for 1c73bbefa17810c0322cf84975a74476eecb9594: the branch is not on the remote (ls-remote above).
+Whole-suite verdict: PENDING the push (dispatch instruction: no local full-suite run).

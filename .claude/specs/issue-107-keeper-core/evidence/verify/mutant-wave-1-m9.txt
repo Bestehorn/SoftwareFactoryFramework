@@ -1,0 +1,34 @@
+mutant: W1-m9
+file: src/payload/scripts/fleet_keeper/interpreter.py
+symbol: marker_options
+claim attacked: AC-5.5: the test marker never passed on
+original sha256: 09c0560cd34eb630c3a050ad7dfb142b2696277deb0e0ab2b3e5e74b8198685e
+mutation:
+-     if TEST_MARKER_OPTION in getattr(sys, XOPTIONS_ATTRIBUTE, {}):
++     if False:  # MUTANT: the marker is never passed on
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_marker_option_is_the_wrappers ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_marker_option_is_the_wrappers
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_____________________ test_marker_option_is_the_wrappers ______________________
+src\payload\test\test_fleet_keeper.py:960: in test_marker_option_is_the_wrappers
+    assert (unset, held) == expected, f"marker_options() answers {unset} without the marker and {held} with it"
+E   AssertionError: marker_options() answers () without the marker and () with it
+E   assert ((), ()) == ((), ('-X', '...test_marker'))
+E     
+E     At index 1 diff: () != ('-X', 'sff_test_marker')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_marker_option_is_the_wrappers
+============================== 1 failed in 4.60s ==============================
+exit=1
+restored: sha256 09c0560cd34eb630c3a050ad7dfb142b2696277deb0e0ab2b3e5e74b8198685e equals the original's
+result: KILLED (exit codes [1])

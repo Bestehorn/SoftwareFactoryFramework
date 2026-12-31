@@ -391,3 +391,12 @@
 **Evidence:** evidence/verify/rework-1-ta-b1.txt, rework-1-ta-b2.txt (each mutant now fails 2 rows); issue 111 comment 8252392065; docs/findings-ledger.md rows "client-contract concurrency", "fleet keeper posix stream".
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/fleet_keeper/forge.py, forges/github.py, installed_hooks.py, snapshot.py, paths.py, loop.py, src/payload/test/test_fleet_keeper.py, test/e2e/e2e_keeper.py, design.md, docs/findings-ledger.md, decisions/decision-log.md
+
+## DL-046 — 2026-12-31T12:14:51Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** verification iteration 01's R1 to R3 (54 of 58 mutants killed) are accepted as test gaps and closed by test rows only — a fully named hooks module from another location, the hand-over's ignored and forwarded signals, a project failing inside the project-state stage — each proven to kill its mutant; PROOF_GATE cycle 1 of 3.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md R1 (AC-5.2), R2 (AC-1.4, D6), R3 (AC-3.1, D9/D10).
+**Alternatives considered:** none (each surviving mutant also passed the whole keeper module).
+**Evidence:** evidence/verify/mutant-wave-1-m6.txt, mutant-wave-2-m5.txt, mutant-wave-2-m6.txt, mutant-wave-4-m12.txt.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_fleet_keeper.py, src/payload/test/fleet_keeper_fixtures.py, decisions/decision-log.md

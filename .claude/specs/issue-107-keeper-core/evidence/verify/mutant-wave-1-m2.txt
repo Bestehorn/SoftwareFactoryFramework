@@ -1,0 +1,65 @@
+mutant: W1-m2
+file: src/payload/scripts/fleet_keeper/schedule.py
+symbol: next_tick
+claim attacked: AC-2.1: due one step late (> instead of >=)
+original sha256: 256862780e0decb7db7b78f2924a15738d908ed296745ac9b3a58f03161828e4
+mutation:
+-     if elapsed >= TICK_INTERVAL_SECONDS:
++     if elapsed > TICK_INTERVAL_SECONDS:
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table src/payload/test/test_fleet_keeper.py::test_ticks_start_one_interval_apart ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table src/payload/test/test_fleet_keeper.py::test_ticks_start_one_interval_apart
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_fleet_keeper.py FF                                 [100%]
+
+================================== FAILURES ===================================
+______________________ test_next_tick_follows_the_table _______________________
+src\payload\test\test_fleet_keeper.py:815: in test_next_tick_follows_the_table
+    the_table()
+src\payload\test\test_fleet_keeper.py:807: in the_table
+    @hypothesis.given(steps=timelines())
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_fleet_keeper.py:813: in the_table
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: step 2 at 1060.0 after Timeline(last_tick_started=1030.0, last_forge_pass_started=1030.0), exit pending False, asked again at 1090.0: due is False, the table says True
+E   assert not ['step 2 at 1060.0 after Timeline(last_tick_started=1030.0, last_forge_pass_started=1030.0), exit pending False, asked again at 1090.0: due is False, the table says True']
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: the_table(
+E       steps=[(0, False), (30, True), (30, False), (30, False)],
+E   )
+_____________________ test_ticks_start_one_interval_apart _____________________
+src\payload\test\test_fleet_keeper.py:4765: in test_ticks_start_one_interval_apart
+    code = run_loop(keeper=keeper, clock=clock)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:4608: in run_loop
+    return fx.bounded_call(call=keeper.run, on_overrun=clock.halt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:1259: in bounded_call
+    raise raised[0]
+src\payload\test\fleet_keeper_fixtures.py:1247: in target
+    answers.append(call())
+                   ^^^^^^
+src\payload\scripts\fleet_keeper\loop.py:387: in run
+    now = self.clock.monotonic()
+          ^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:844: in monotonic
+    self._count_idle()
+src\payload\test\fleet_keeper_fixtures.py:909: in _count_idle
+    self._halt_with(reason=CLOCK_STALLED.format(count=self._idle, offset=self._now - self.start))
+src\payload\test\fleet_keeper_fixtures.py:903: in _halt_with
+    raise ClockStalledError(reason)
+E   fleet_keeper_fixtures.ClockStalledError: FakeClock: 1001 monotonic reads and wait calls passed without its time moving, at +60.0 s: the loop under test stopped waiting (design � Testing Strategy)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table
+FAILED src/payload/test/test_fleet_keeper.py::test_ticks_start_one_interval_apart
+============================== 2 failed in 8.01s ==============================
+exit=1
+restored: sha256 256862780e0decb7db7b78f2924a15738d908ed296745ac9b3a58f03161828e4 equals the original's
+result: KILLED (exit codes [1])

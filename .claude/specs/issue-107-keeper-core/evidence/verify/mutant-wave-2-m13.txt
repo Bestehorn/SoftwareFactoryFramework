@@ -1,0 +1,31 @@
+mutant: W2-m13
+file: src/payload/scripts/fleet_keeper/legs.py
+symbol: LegTable._watch
+claim attacked: AC-2.2 (D12): an exited leg stays listed as running
+original sha256: 11898481ba502763d62a6591bb857cf15fb31a783f38a0b851095ef5b3963b56
+mutation:
+-             self._legs = [entry for entry in self._legs if entry is not leg]
++             pass  # MUTANT: the exited leg stays listed
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_leg_table_reports_each_exit ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_leg_table_reports_each_exit
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_leg_table_reports_each_exit _______________________
+src\payload\test\test_fleet_keeper.py:2211: in test_leg_table_reports_each_exit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: exited: running() lists [('leg-session-1', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38182/test_leg_table_reports_each_ex0/project'))], not []
+E   assert not ["exited: running() lists [('leg-session-1', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38182/test_leg_table_reports_each_ex0/project'))], not []"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_leg_table_reports_each_exit
+============================== 1 failed in 4.66s ==============================
+exit=1
+restored: sha256 11898481ba502763d62a6591bb857cf15fb31a783f38a0b851095ef5b3963b56 equals the original's
+result: KILLED (exit codes [1])

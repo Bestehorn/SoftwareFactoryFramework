@@ -1,0 +1,35 @@
+mutant: W2-m3
+file: src/payload/scripts/fleet_keeper/config.py
+symbol: DEFAULT_LEAVE_AFTER_HEALTHY_TICKS
+claim attacked: AC-3.4: the leave default changed
+original sha256: 11ed512f6ee986ab3debf3f3fa2c7da8f3539b0c97676cbaf245161d7879793d
+mutation:
+- DEFAULT_LEAVE_AFTER_HEALTHY_TICKS = 3
++ DEFAULT_LEAVE_AFTER_HEALTHY_TICKS = 2
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_config_defaults_and_refusals ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_config_defaults_and_refusals
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_config_defaults_and_refusals ______________________
+src\payload\test\test_fleet_keeper.py:1256: in test_config_defaults_and_refusals
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the defaults are (3, 2), not three failing and three healthy ticks (design D4)
+E     no file: (enter, leave) is (3, 2), not (3, 3) (design D4)
+E     an empty object: (enter, leave) is (3, 2), not (3, 3) (design D4)
+E     an empty safe_mode: (enter, leave) is (3, 2), not (3, 3) (design D4)
+E     enter alone: (enter, leave) is (5, 2), not (5, 3) (design D4)
+E   assert not ['the defaults are (3, 2), not three failing and three healthy ticks (design D4)', 'no file: (enter, leave) is (3, 2),...de: (enter, leave) is (3, 2), not (3, 3) (design D4)', 'enter alone: (enter, leave) is (5, 2), not (5, 3) (design D4)']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_config_defaults_and_refusals
+============================== 1 failed in 5.49s ==============================
+exit=1
+restored: sha256 11ed512f6ee986ab3debf3f3fa2c7da8f3539b0c97676cbaf245161d7879793d equals the original's
+result: KILLED (exit codes [1])

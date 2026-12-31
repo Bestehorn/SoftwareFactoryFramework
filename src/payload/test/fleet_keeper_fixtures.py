@@ -80,10 +80,11 @@ Strategy, D7 to D12):
 * ``fake_stage(name=..., stage_class=..., order=..., run=...)``: a ``FakeStage`` module meeting design D2's stage
   contract (``STAGE`` `name`, ``CLASS``, ``ORDER``, ``run(tick=...)``), recording each ``TickContext`` in ``TICKS`` and
   the thread of each call in ``THREADS`` before it calls `run` (None: nothing).
-* ``fake_forge(forge=..., answer=..., failure=...)``: a ``FakeForgeModule`` meeting design D2's forges contract,
-  ``FORGE`` ``FAKE_FORGE``, ``WRAPPER`` ``github_wrapper.py`` and ``FORGE_CLIENT`` a subclass of the loaded
+* ``fake_forge(forge=..., answer=..., failure=..., failing=...)``: a ``FakeForgeModule`` meeting design D2's forges
+  contract, ``FORGE`` ``FAKE_FORGE``, ``WRAPPER`` ``github_wrapper.py`` and ``FORGE_CLIENT`` a subclass of the loaded
   ``forge.ForgeClient`` built in the calling row; its ``open_issues`` records each call in ``SCRIPT.calls`` (a
-  ``ForgeCall`` of the wrapper, the project and the timeout) and answers ``SCRIPT.answer`` or raises ``SCRIPT.failure``.
+  ``ForgeCall`` of the wrapper, the project and the timeout) and answers ``SCRIPT.answer`` or raises ``SCRIPT.failure``,
+  for every project or, with `failing` (project directories), for those alone (design D10's failed project).
 * ``project(root=..., checkout=..., wrapper=...)``: the project directory `root`, with ``.git/`` when `checkout` and
   ``scripts/<wrapper>`` when `wrapper` names one, answered resolved as ``registry.register`` records it.
 * ``refuse_opening(monkeypatch=..., path=...)``: ``Path.open`` replaced until the monkeypatch is undone (precedent
@@ -92,7 +93,9 @@ Strategy, D7 to D12):
   ``PermissionError`` as a mode-0 file does on POSIX, each refused mode listed in ``refused`` (design P-4.1).
   ``Path.read_bytes`` and ``Path.read_text`` open through ``Path.open``, so they are refused too.
 * ``RecordingSignal(sigbreak=...)``: a ``signal`` module double with ``SIGINT``, ``SIGTERM`` and, with `sigbreak`,
-  ``SIGBREAK``; ``signal(signalnum, handler)`` records each registration in ``registered`` (design D14 step 7).
+  ``SIGBREAK``; ``signal(signalnum, handler)`` records each registration in ``registered`` (design D14 step 7), and
+  ``default_int_handler`` is the module's (it raises ``KeyboardInterrupt``), so a row hands it to ``release`` too
+  (design D6).
 * ``HostWatch(clock=..., status=..., heartbeat=...)``: an observer of `clock` recording, at each ``wait``, the offset
   and the bytes of the status snapshot and of the heartbeat (``observations``); ``snapshots()`` answers each distinct
   snapshot, parsed, in the order first seen.
@@ -1031,17 +1034,25 @@ class ForgeCall:
 
 class ForgeScript:
     """What a fake forge client answers (`answer`, a sequence of ``forge.IssueRecord``) or raises (`failure`), and
-    each call it was made (``calls``)."""
+    each call it was made (``calls``). With `failing`, `failure` is raised for those project directories alone and
+    every other project is answered; without it, for every project."""
 
-    def __init__(self, *, answer: Sequence[Any], failure: Optional[Exception]) -> None:
+    def __init__(
+        self, *, answer: Sequence[Any], failure: Optional[Exception], failing: Optional[Collection[Path]] = None
+    ) -> None:
         self.answer: Tuple[Any, ...] = tuple(answer)
         self.failure = failure
+        self.failing: Optional[Tuple[Path, ...]] = None if failing is None else tuple(Path(path) for path in failing)
         self.calls: List[ForgeCall] = []
+
+    def refuses(self, *, project: Path) -> bool:
+        """Whether the call for `project` raises `failure`."""
+        return self.failure is not None and (self.failing is None or Path(project) in self.failing)
 
     def call(self, *, wrapper: Path, project: Path, timeout: float) -> Tuple[Any, ...]:
         """One ``open_issues`` call: recorded, then answered or refused."""
         self.calls.append(ForgeCall(wrapper=Path(wrapper), project=Path(project), timeout=timeout))
-        if self.failure is not None:
+        if self.failure is not None and self.refuses(project=project):
             raise self.failure
         return self.answer
 
@@ -1059,12 +1070,16 @@ class FakeForgeModule(ModuleType):
 
 
 def fake_forge(
-    *, forge: ModuleType, answer: Sequence[Any] = (), failure: Optional[Exception] = None
+    *,
+    forge: ModuleType,
+    answer: Sequence[Any] = (),
+    failure: Optional[Exception] = None,
+    failing: Optional[Collection[Path]] = None,
 ) -> FakeForgeModule:
     """A forges module whose ``FORGE_CLIENT`` subclasses `forge`'s ``ForgeClient`` (the loaded ``fleet_keeper.forge``)
-    and serves ``github_wrapper.py``: each ``open_issues`` call is recorded and answers `answer`, or raises `failure`
-    (design § Testing Strategy, D11)."""
-    script = ForgeScript(answer=answer, failure=failure)
+    and serves ``github_wrapper.py``: each ``open_issues`` call is recorded and answers `answer`, or raises `failure`,
+    for every project or, with `failing`, for those project directories alone (design § Testing Strategy, D11)."""
+    script = ForgeScript(answer=answer, failure=failure, failing=failing)
 
     def open_issues(self: Any, *, project: Path, timeout: float) -> Tuple[Any, ...]:
         """The script's answer for `project`, the call recorded."""
@@ -1148,7 +1163,8 @@ def refuse_opening(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> OpeningRef
 class RecordingSignal(ModuleType):
     """A ``signal`` module double: ``SIGINT``, ``SIGTERM`` and, with `sigbreak`, ``SIGBREAK`` (Windows defines it,
     POSIX does not); ``signal(signalnum, handler)`` records each registration in ``registered`` and answers the
-    handler it replaced, ``getsignal(signalnum)`` the one registered."""
+    handler it replaced, ``getsignal(signalnum)`` the one registered; ``default_int_handler`` raises
+    ``KeyboardInterrupt``, as the module's does."""
 
     def __init__(self, *, sigbreak: bool) -> None:
         super().__init__(name=SIGNAL_MODULE)
@@ -1171,6 +1187,10 @@ class RecordingSignal(ModuleType):
     def getsignal(self, signalnum: int) -> Any:
         """The handler registered for `signalnum`, else ``SIG_DFL``."""
         return self.handlers.get(signalnum, self.SIG_DFL)
+
+    def default_int_handler(self, signalnum: int, frame: Any) -> None:
+        """``signal.default_int_handler``'s behaviour: ``KeyboardInterrupt`` raised."""
+        raise KeyboardInterrupt
 
 
 # --- Watching the host root and bounding a call ---------------------------------------------------------------------

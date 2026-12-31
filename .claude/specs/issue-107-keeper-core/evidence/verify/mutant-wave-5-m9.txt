@@ -1,0 +1,32 @@
+mutant: W5-m9
+file: src/payload/scripts/fleet_keeper/commands/keep.py
+symbol: keep_running
+claim attacked: AC-2.1: keep runs one tick and exits
+original sha256: 81b725314939f4200654be85abb70b4927898ab5d91a2b80bd9e091bd7b6547d
+mutation:
+-     return keeper.run()
++     keeper.run_one()
+    return 0  # MUTANT: one tick only
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_________________ test_keep_holds_the_lock_and_stops_cleanly __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6093: in test_keep_holds_the_lock_and_stops_cleanly
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: another process's try_lock while keep ran answered [], not [False] (design P-1.2)
+E   assert not ["another process's try_lock while keep ran answered [], not [False] (design P-1.2)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+============================== 1 failed in 5.98s ==============================
+exit=1
+restored: sha256 81b725314939f4200654be85abb70b4927898ab5d91a2b80bd9e091bd7b6547d equals the original's
+result: KILLED (exit codes [1])
