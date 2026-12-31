@@ -58,7 +58,7 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
 
 ## Wave 2 — The hook program, the setup prompt and the end-to-end module
 
-- [ ] T-8 TEST: `test/test_git_hooks.py`: the rows for AC-2.1 (with the row that starts the `commit-msg` mirror copy
+- [x] T-8 TEST: `test/test_git_hooks.py`: the rows for AC-2.1 (with the row that starts the `commit-msg` mirror copy
   from `<common>`, and `test_both_chained_directory_rules_agree`, which loads `setup_hooks.py` by path), AC-2.2 to
   AC-2.8 (`test_the_copied_record_constants_equal_their_sources` reads `install_mode.py`, `setup_hooks.py` and the
   template with `ast`), AC-3.1 to AC-3.3, AC-4.1 to AC-4.5 (AC-4.2's statuses set through the
@@ -80,7 +80,7 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   module on Linux; its Windows rows run in the local paired run on Windows. — Files:
   test/test_git_hooks.py — Validates: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-3.1, AC-3.2,
   AC-3.3, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-6.1, UB-1, UB-4 — Pair: T-11
-- [ ] T-9 TEST: `test/test_install_mode_texts.py`: in `DIVERGING_STEPS` the hook files row and the Part 2.3 row take
+- [x] T-9 TEST: `test/test_install_mode_texts.py`: in `DIVERGING_STEPS` the hook files row and the Part 2.3 row take
   `SHIPPED_COMMAND` and name `--hook-source` (the hook files row keeps its `step` and `absent`), and the Part 11
   row splits into "items 3, 5a" (`SHIPPED_COMMAND`) and "items 5b, 14" (`SKIPPED`, naming #172), with the phrases
   the AC-7.1 to AC-7.3 row names; `SKIP_ISSUES` drops 179; a row that no cell of Rule 8 holds `#179`, and
@@ -88,7 +88,7 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   row holds unchanged (UB-6), as do `test/test_git_hooks_texts.py` and `src/payload/test/test_run_checks.py`. Red:
   today's Rule 8 rows read "skipped: #179", and Part 12.1 says that a no-commit install is skipped. — Files:
   test/test_install_mode_texts.py — Validates: AC-7.1, AC-7.2, AC-7.3, AC-7.4, UB-6 — Pair: T-12
-- [ ] T-10 TEST: `test/e2e_installer/e2e_no_commit_git_hooks.py` (new): the world, the sequence and the six rows of
+- [x] T-10 TEST: `test/e2e_installer/e2e_no_commit_git_hooks.py` (new): the world, the sequence and the six rows of
   design § Testing Strategy "End to end", modelled on `e2e_git_hooks.py`: `test_framework_update_check_e2e.py` and
   `git_hook_stubs.py` loaded by path, the world built once and lazily, every step recorded and judged in the rows,
   every judged command a literal with no `-c` option and no `--no-verify`. `test/e2e_installer/pytest.ini` collects
@@ -98,7 +98,7 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   which takes the committed branch and finds no venv `pre-commit`, so step 3's commit exits 1. — Files:
   test/e2e_installer/e2e_no_commit_git_hooks.py — Validates: AC-1.3, AC-1.6, AC-1.9, AC-2.1, AC-2.2, AC-2.3, AC-2.8,
   AC-3.1, AC-3.2, AC-4.1, AC-4.3, AC-5.2, AC-6.1 — Pair: T-11
-- [ ] T-11 IMPL: the hook program of design C1 to C3 in both templates, byte-identical, `#!/usr/bin/env python`, LF,
+- [x] T-11 IMPL: the hook program of design C1 to C3 in both templates, byte-identical, `#!/usr/bin/env python`, LF,
   Python 3.9 and standard library only: `GitHook.run`'s order; `main` handing on `program` and `sys.argv[1:]`;
   `PrePushHook.read_input` keeping `pushed`; `GITHOOKS_NAMES` and `HOOKS` with `ChainHook`; the copied record
   constants and both record readers with `ModeRecordError` and `ChainRecordError`; `chain` with `chained_directory`,
@@ -108,14 +108,14 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   docstring's first sentence and its "THE NO-COMMIT MODE" paragraph. — Files: templates/githooks/pre-commit,
   templates/githooks/pre-push — Validates: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-2.8, AC-3.1,
   AC-3.2, AC-3.3, AC-4.1, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-6.1, UB-1, UB-4 — Pair: T-8, T-10
-- [ ] T-12 IMPL: `prompts/setup-claude.txt` per design C7: Rule 8's rows for Part 2.2 items 1, 2, 4, for Part 2.3, for
+- [x] T-12 IMPL: `prompts/setup-claude.txt` per design C7: Rule 8's rows for Part 2.2 items 1, 2, 4, for Part 2.3, for
   Part 11 items 3 and 5a's pre-push sentence, and for items 5b and 14; Part 12.1's `gate_git_hooks.py` bullet loses
   "; a no-commit install is skipped". No other text changes. — Files: prompts/setup-claude.txt — Validates: AC-7.1,
   AC-7.2, AC-7.3, AC-7.4, UB-6 — Pair: T-9
 
 ## Wave 3 — Docs and the findings ledger
 
-- [ ] T-13 DOC: `templates/README.md`: the `scripts/setup_hooks.py` row and the "Git hooks pattern" paragraph name
+- [x] T-13 DOC: `templates/README.md`: the `scripts/setup_hooks.py` row and the "Git hooks pattern" paragraph name
   the no-commit mode (`--hook-source`, `<git common dir>/framework-hooks/`, the chain record, the chain to the
   target's own hooks, the push's full checks as a local run), and the "Where checks run" table says a no-commit
   commit runs only the target's hooks and a no-commit push runs the full checks every time.
