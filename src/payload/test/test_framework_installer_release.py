@@ -850,7 +850,7 @@ def cr_lf_outcome(*, release_module: ModuleType, errors: ModuleType, cache: Any,
 
 def require_rewrite(*, release_file: type) -> None:
     """`ReleaseFile` has the dataclass field `rewrite` (issue #169 design D5)."""
-    names = [field.name for field in dataclasses.fields(release_file)]
+    names = [field.name for field in dataclasses.fields(class_or_instance=release_file)]
     assert ATTRIBUTE_REWRITE in names, f"ReleaseFile has no field {ATTRIBUTE_REWRITE} (issue #169 design D5): {names}"
 
 

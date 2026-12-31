@@ -1,0 +1,66 @@
+MUTANT W3-M7: adoption.py settings_writes: update.mode written even when the project's settings set it (mode=True)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..d684a5a 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -624,7 +624,7 @@ class AdoptCommand(NewLockCommand):
+         default = framework_settings.ORIGIN_DEFAULT
+         return SettingsWrites(
+             source=settings.origin(key=framework_settings.KEY_UPDATE_SOURCE_URL) == default,
+-            mode=settings.origin(key=framework_settings.KEY_UPDATE_MODE) == default,
++            mode=True,
+         )
+ 
+     def write_adoption(self, *, source: str, settings: SettingsWrites, writes: Sequence[PendingWrite]) -> None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_records_the_update_settings
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_adopt_records_the_update_settings ____________________
+src\payload\test\test_framework_installer_adoption.py:1569: in test_adopt_records_the_update_settings
+    assert failures == {}, "adopt's settings (AC-3, D7):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+E   AssertionError: adopt's settings (AC-3, D7):
+E     {
+E       "update.mode set to off": [
+E         "the class lines are ['update.mode recorded', 'absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged'], not ['absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged', 'merged\\tscripts/tool.py\\tv2000.02.01']; differing: ['merged\\tscripts/tool.py\\tv2000.02.01', 'update.mode recorded']",
+E         "after the class lines the output holds ['merged\\tscripts/tool.py\\tv2000.02.01'], which are no overlay lines",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n",
+E         "update.mode is 'ask', not 'off'",
+E         "config/framework.json holds {'update': {'mode': 'ask', 'source_url': 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38140/test_adopt_records_the_update_0/framework.git'}}, not {'update': {'mode': 'off', 'source_url': 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38140/test_adopt_records_the_update_0/framework.git'}}"
+E       ],
+E       "both set": [
+E         "the class lines are ['update.mode recorded', 'absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged'], not ['absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged', 'merged\\tscripts/tool.py\\tv2000.02.01']; differing: ['merged\\tscripts/tool.py\\tv2000.02.01', 'update.mode recorded']",
+E         "after the class lines the output holds ['merged\\tscripts/tool.py\\tv2000.02.01'], which are no overlay lines",
+E         "adopt changed ['config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'], not ['config/framework-lock.json', 'config/framework-lock.sha256'] (AC-1)",
+E         "exit 0\n--- stdout\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n",
+E         "update.mode is 'ask', not 'off'",
+E         "config/framework.json holds {'update': {'mode': 'ask', 'source_url': 'https://example.invalid/the-recorded-framework.git'}}, not {'update': {'mode': 'off', 'source_url': 'https://example.invalid/the-recorded-framework.git'}}"
+E       ]
+E     }
+E   assert {'update.mode...work.git'}}"]} == {}
+E     
+E     Left contains 2 more items:
+E     {'both set': ["the class lines are ['update.mode recorded', "
+E                   "'absent\\t.claude/hooks/hooks.py', "
+E                   "'absent\\t.claude/hooks/lib/util.py', "
+E                   "'absent\\t.claude/rules/added.md', "
+E                   "'seeded\\t.claude/rules/house rules.md', "...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_records_the_update_settings
+============================= 1 failed in 40.25s ==============================
+exit=1

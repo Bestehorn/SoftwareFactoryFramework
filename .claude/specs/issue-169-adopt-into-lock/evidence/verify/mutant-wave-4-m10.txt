@@ -1,0 +1,48 @@
+MUTANT W4-M10: prompts/update.txt step 4: the D13 sentence naming the adoption PR removed
+diff --git a/prompts/update.txt b/prompts/update.txt
+index 9b8cf54..82e6316 100644
+--- a/prompts/update.txt
++++ b/prompts/update.txt
+@@ -64,10 +64,7 @@ reason, not delegated to a person.
+    tag step 1 pinned. Each line it prints is a category (`replace`, `add`, `remove`, `merge`
+    or `changed since install`) and a path, and those lines are the table's rows for those
+    paths. The assets the lock does not record are inventoried as above. A refusal or error
+-   of `plan` stops the update with the reason it printed. A project with no lock whose
+-   pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted
+-   first, in a PR of its own, as the export's `templates/docs/framework-adoption.md`
+-   describes, and this update runs after that PR merged. Where the project holds no
++   of `plan` stops the update with the reason it printed. Where the project holds no
+    `scripts/framework_install.py`, each `framework_install.py` command of steps 4 and 5 runs
+    as `python <staging>/src/payload/scripts/framework_install.py` from the worktree's root.
+ 5. First copy `config/gitlab.json` with one shell `cp` (it holds the token: never a Read and a
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_framework_install_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 48 items
+
+test\test_framework_install_texts.py ................................... [ 72%]
+...FF........                                                            [100%]
+
+================================== FAILURES ===================================
+_ test_step_4_adopts_a_project_without_a_lock[#169 AC-5 prompts/update.txt Task step 4: A project with no lock whose pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted first, in a PR of its own, as the export's `templates/docs/framework-adoption.md` describes, and this update runs after that PR merged.] _
+test\test_framework_install_texts.py:558: in test_step_4_adopts_a_project_without_a_lock
+    row.check()
+test\test_framework_install_texts.py:321: in check
+    assert found is not None, f"{self.where} does not name {self.phrase!r}"
+E   AssertionError: #169 AC-5: prompts/update.txt (Task step 4) does not name "A project with no lock whose pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted first, in a PR of its own, as the export's `templates/docs/framework-adoption.md` describes, and this update runs after that PR merged."
+E   assert None is not None
+_ test_step_4_adopts_a_project_without_a_lock[#169 AC-5 prompts/update.txt Task step 4: A refusal or error of `plan` stops the update with the reason it printed. before A project with no lock whose pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted first, in a PR of its own, as the export's `templates/docs/framework-adoption.md` describes, and this update runs after that PR merged.] _
+test\test_framework_install_texts.py:558: in test_step_4_adopts_a_project_without_a_lock
+    row.check()
+test\test_framework_install_texts.py:340: in check
+    assert second is not None, f"{self.where} does not name {self.second!r} after {self.first!r}"
+E   AssertionError: #169 AC-5: prompts/update.txt (Task step 4) does not name "A project with no lock whose pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted first, in a PR of its own, as the export's `templates/docs/framework-adoption.md` describes, and this update runs after that PR merged." after 'A refusal or error of `plan` stops the update with the reason it printed.'
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED test/test_framework_install_texts.py::test_step_4_adopts_a_project_without_a_lock[#169 AC-5 prompts/update.txt Task step 4: A project with no lock whose pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted first, in a PR of its own, as the export's `templates/docs/framework-adoption.md` describes, and this update runs after that PR merged.]
+FAILED test/test_framework_install_texts.py::test_step_4_adopts_a_project_without_a_lock[#169 AC-5 prompts/update.txt Task step 4: A refusal or error of `plan` stops the update with the reason it printed. before A project with no lock whose pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted first, in a PR of its own, as the export's `templates/docs/framework-adoption.md` describes, and this update runs after that PR merged.]
+======================== 2 failed, 46 passed in 0.70s =========================
+exit=1

@@ -1,0 +1,60 @@
+MUTANT W3-M19, its write_adoption hunk alone (rework 1, R3b): adoption.py AdoptCommand.write_adoption re-raises instead of the WriteError naming the paths written
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..10408eb 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -650,7 +650,7 @@ class AdoptCommand(NewLockCommand):
+             written = [*(settings_paths if recorded else []), *writer.written]
+             if not written:
+                 raise
+-            raise WriteError(message=MESSAGE_WRITTEN_BEFORE.format(reason=error.message), details=written) from error
++            raise
+ 
+     def record_source(self, *, source: str) -> None:
+         """`update.source_url` (D7): a `source` that is an existing directory through `record_source`, which writes its
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 21 items
+
+src\payload\test\test_framework_installer_adoption.py .......F.......... [ 85%]
+...                                                                      [100%]
+
+================================== FAILURES ===================================
+__________ test_adopt_names_the_files_written_before_a_failed_write ___________
+src\payload\test\test_framework_installer_adoption.py:1712: in test_adopt_names_the_files_written_before_a_failed_write
+    assert failures == [], "adopt after a failed write (D7):\n" + "\n".join([*failures, outcome.described()])
+E   AssertionError: adopt after a failed write (D7):
+E     the reasons list [], not ['written: config/framework.json', 'written: config/framework-lock.sha256'] (D7 "Errors")
+E     exit 1
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     
+E     --- reasons
+E     adopt: 2 candidate versions, 17 distinct files read
+E     config/framework-lock.json: cannot be written: the disk refused it
+E     
+E   assert ['the reasons...D7 "Errors")'] == []
+E     
+E     Left contains one more item: 'the reasons list [], not [\'written: config/framework.json\', \'written: config/framework-lock.sha256\'] (D7 "Errors")'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+ERROR    framework_installer:cli.py:211 config/framework-lock.json: cannot be written: the disk refused it
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_names_the_files_written_before_a_failed_write
+================== 1 failed, 20 passed in 378.27s (0:06:18) ===================
+exit=1
+=== restore ===
+1	1	src/payload/scripts/framework_installer/adoption.py
+git checkout -- src/payload/scripts/framework_installer/adoption.py
+restore=0
+--- git diff --stat -- src/payload/scripts
+--- git diff --stat -- templates prompts (the wave's documentation edit, present before this rework's first mutant)
+warning: in the working copy of 'templates/docs/framework-adoption.md', LF will be replaced by CRLF the next time Git touches it
+ templates/docs/framework-adoption.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)

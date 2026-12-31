@@ -2310,7 +2310,7 @@ def assert_lock_takes_bases(*, lock_module: ModuleType) -> None:
     assert default is not None and len(default) == 0, (
         f"Lock's field {LOCK_FIELD_BASES} has the default {default!r}, not an empty one (#169 design D2)"
     )
-    assert dataclasses.is_dataclass(lock_module.Base), f"{lock_module.Base!r} is not a dataclass (#169 design D2)"
+    assert dataclasses.is_dataclass(obj=lock_module.Base), f"{lock_module.Base!r} is not a dataclass (#169 design D2)"
     base_fields = [(field.name, field.default) for field in fields(class_or_instance=lock_module.Base)]
     expected = [(name, NO_TEXT) for name in BASE_FIELDS]
     assert base_fields == expected, f"Base's fields and defaults are {base_fields}, not {expected} (#169 design D2)"

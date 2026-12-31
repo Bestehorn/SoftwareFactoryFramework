@@ -1,0 +1,40 @@
+MUTANT W4-M13 (whole paired file and e2e): adoption.py held_pairs: the target's content alone as reference
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..7642bd8 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -481,7 +481,7 @@ def held_pairs(
+         lines = text_lines(content=content)
+         if lines is None:
+             continue
+-        reference = reference_lines(lines=lines, versions=(targets[path], *candidates[path]))
++        reference = reference_lines(lines=lines, versions=(targets[path],))
+         if reference is not None:
+             held[path] = line_pairs(reference=reference, lines=lines)
+     return held
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 16 items
+
+src\payload\test\test_framework_installer_adoption.py ................   [100%]
+
+======================= 16 passed in 336.67s (0:05:36) ========================
+exit=0
+=== e2e ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 28.26s ==============================
+exit=0
+done=1

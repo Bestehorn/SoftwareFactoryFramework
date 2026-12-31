@@ -1,0 +1,40 @@
+MUTANT W2-M9 (UB-1): commands.py NewLockCommand.refuse_lock: an existing lock JSON no longer refused
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..2cf36c6 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -1037,8 +1037,7 @@ class NewLockCommand(ReleaseCommand):
+     def refuse_lock(self) -> None:
+         """Refuse a project that holds the lock JSON (AC-1.5); a checksum file alone is a failed install's, and is
+         written again."""
+-        if (self.root / LOCK_PATH).exists():
+-            raise RefusedError(message=MESSAGE_LOCK_EXISTS)
++        return
+ 
+     def checked_trees(self) -> Tuple[str, ...]:
+         """The present client trees, refused when there is none (AC-1.5)."""
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_install_refuses_lock_or_no_tree
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+____________________ test_install_refuses_lock_or_no_tree _____________________
+src\payload\test\test_framework_installer_commands.py:1159: in test_install_refuses_lock_or_no_tree
+    assert again.status == EXIT_REFUSED, f"install over a lock: {again.described()}"
+E   AssertionError: install over a lock: exit 0
+E     --- stdout
+E     
+E     --- reasons
+E     
+E   assert 0 == 22
+E    +  where 0 = Outcome(status=0, output='', log='').status
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_refuses_lock_or_no_tree
+============================= 1 failed in 15.11s ==============================
+exit=1

@@ -195,3 +195,12 @@
 **Evidence:** src/payload/scripts/framework_installer/adoption.py `proposed_overlays`, commands.py `merge_bases`; evidence/wave-4-green.txt (1919 passed; 29 passed).
 **Supersedes:** none
 **Artifacts touched:** adoption.py, commands.py, decisions/decision-log.md
+
+## DL-025 — 2026-12-31T12:25:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** verification iteration 01's R1 to R3 (46 of 49 mutants killed) and standards B1 are closed by test rows and named arguments only (PROOF_GATE cycle 1 of 3); security D1's document sentence and the test-architect C1 check are applied; devops C1 takes a Residuals line and a ledger row; standards C1 (shared settings read) and D1 (a dataclass `CandidateIndex`) and verifier F1 (the e2e's one based file never edited) are not taken.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md R1 (AC-4), R2 (AC-4), R3 (AC-2, AC-3), F1, F2; review/standards B1, C1, D1; review/security SEC-V-D1; review/test-architect C1; review/devops C1.
+**Alternatives considered:** a shared `ReleaseCommand.update_settings()` now — not material, two readers; editing the e2e's based file — the unit rows already kill W4-M1 and W3-M18.
+**Evidence:** evidence/verify/mutant-wave-4-m12-full.txt, mutant-wave-4-m13-full.txt, mutant-wave-3-m19-full.txt; docs/findings-ledger.md row "installer adopt undo".
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_framework_installer_adoption.py, test_framework_installer_lock.py, test_framework_installer_release.py, templates/docs/framework-adoption.md, design.md, docs/findings-ledger.md, decisions/decision-log.md

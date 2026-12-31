@@ -1,0 +1,56 @@
+MUTANT W3-M1: adoption.py adopted_lock: the base record of each merged path dropped (bases={})
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..3b3f962 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -398,7 +398,7 @@ def adopted_lock(*, tag: str, groups: Collection[str], classified: Sequence[Clas
+         left_to_merge=tuple(sorted(item.install_path for item in recorded if item.left_to_merge)),
+         classes={item.install_path: item.word for item in recorded},
+         reasons={item.install_path: ADOPT_REASON for item in recorded if item.word == CLASS_PROJECT},
+-        bases={item.install_path: item.base for item in recorded if item.base is not None},
++        bases={},
+     )
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_chooses_a_base_by_content
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+____________________ test_adopt_chooses_a_base_by_content _____________________
+src\payload\test\test_framework_installer_adoption.py:1036: in test_adopt_chooses_a_base_by_content
+    assert {name: problems for name, problems in failures.items() if problems} == {}, "adopt (AC-2):\n" + json.dumps(
+E   AssertionError: adopt (AC-2):
+E     {
+E       "by content": [
+E         "config/framework-lock.json bases is None, not {'scripts/tool.py': {'release': 'v2000.02.01'}, '.githooks/shared': {'release': 'v2000.02.02'}}",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "the source-path ties": [
+E         "config/framework-lock.json bases is None, not {'scripts/tool.py': {'release': 'v2000.01.01'}, '.githooks/shared': {'release': 'v2000.01.01'}}",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nabsent\t.claude/rules/house rules.md\nabsent\t.githooks/edited\nabsent\t.githooks/later\nabsent\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.01.01\nabsent\t.githooks/side\nabsent\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.01.01\n\n--- reasons\nadopt: 1 candidate versions, 21 distinct files read\n"
+E       ]
+E     }
+E   assert {'by content'...iles read\n']} == {}
+E     
+E     Left contains 2 more items:
+E     {'by content': ['config/framework-lock.json bases is None, not '
+E                     "{'scripts/tool.py': {'release': 'v2000.02.01'}, "
+E                     "'.githooks/shared': {'release': 'v2000.02.02'}}",
+E                     'exit 0\n'
+E                     '--- stdout\n'...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 1 candidate versions, 21 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_chooses_a_base_by_content
+============================= 1 failed in 25.63s ==============================
+exit=1

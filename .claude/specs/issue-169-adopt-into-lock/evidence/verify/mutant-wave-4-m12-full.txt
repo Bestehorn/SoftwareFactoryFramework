@@ -1,0 +1,39 @@
+MUTANT W4-M12 (whole paired file and e2e): adoption.py line_pairs: replace opcodes of unequal line counts paired too
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..569038d 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -462,7 +462,7 @@ def line_pairs(*, reference: Sequence[str], lines: Sequence[str]) -> Set[Pair]:
+     counts, the `differing_words` of each line and the file's line at its place."""
+     pairs: Set[Pair] = set()
+     for opcode, low, high, start, end in SequenceMatcher(a=reference, b=lines, autojunk=False).get_opcodes():
+-        if opcode != OPCODE_REPLACE or high - low != end - start:
++        if opcode != OPCODE_REPLACE:
+             continue
+         for old, new in zip(reference[low:high], lines[start:end]):  # zip takes them positionally
+             pair = differing_words(old=old, new=new)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 16 items
+
+src\payload\test\test_framework_installer_adoption.py ................   [100%]
+
+======================= 16 passed in 333.91s (0:05:33) ========================
+exit=0
+=== e2e ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 50.43s ==============================
+exit=0

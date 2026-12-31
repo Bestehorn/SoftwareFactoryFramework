@@ -1,0 +1,59 @@
+MUTANT W3-M14: adoption.py CandidateIndex.read: digests indexed for no rewrite only (the Kiro rewrite ignored)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..0385937 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -256,7 +256,7 @@ class CandidateIndex:
+                 raise InstallerError(message=MESSAGE_NO_BLOB.format(path=path, candidate=candidate.name()))
+             blobs[object_id] = normalised(data=blob)
+         matches: Dict[IndexKey, Dict[Candidate, List[str]]] = {}
+-        for rewrite in sorted({NO_REWRITE, *rewrites}):
++        for rewrite in [NO_REWRITE]:
+             digests = {
+                 object_id: digest(data=apply_rewrite(content=blob, replacements=rewrite))
+                 for object_id, blob in blobs.items()
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[kiro-only]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+_______________ test_adopt_in_each_tree_combination[kiro-only] ________________
+src\payload\test\test_framework_installer_adoption.py:1626: in test_adopt_in_each_tree_combination
+    assert failures == [], f"adopt in the {case.name} project (AC-4, D8):\n" + "\n".join(failures)
+E   AssertionError: adopt in the kiro-only project (AC-4, D8):
+E     the class lines are ['project\t.githooks/edited', 'project\t.githooks/later', 'managed\t.githooks/pre-commit', 'merged\t.githooks/shared\tv2000.02.02', 'project\t.githooks/side', 'merged\t.githooks/untagged\t.kiro/FRAMEWORK_COMMIT', 'absent\t.kiro/agents/added.json', 'tolerant\t.kiro/agents/agent.json\tleft to merge', 'project\t.kiro/docs/guide.md', 'merged\tscripts/tool.py\tv2000.02.01'], not ['project\t.githooks/edited', 'project\t.githooks/later', 'managed\t.githooks/pre-commit', 'merged\t.githooks/shared\tv2000.02.02', 'project\t.githooks/side', 'merged\t.githooks/untagged\t.kiro/FRAMEWORK_COMMIT', 'absent\t.kiro/agents/added.json', 'tolerant\t.kiro/agents/agent.json\tleft to merge', 'merged\t.kiro/docs/guide.md\tv2000.02.02', 'merged\tscripts/tool.py\tv2000.02.01']; differing: ['merged\t.kiro/docs/guide.md\tv2000.02.02', 'project\t.kiro/docs/guide.md']
+E     config/framework-lock.sha256 holds b'50bc5eb7b3c307bc6440b95b9d892199de339f74ca5bd63020292f00892e167c  .githooks/edited\nf482e9d60a723948a62daaa56dd075be7332016fdfeac31b52f99baa83081b64  .githooks/later\n306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb  .githooks/pre-commit\n1bebbcd2ebbefa830379e71a71ddf7279244deb5be5ee97578a5d795704d6d65  .githooks/shared\nb629d58224843215b011d120565401370ee7a3c0e9c2e8defbdfb0b6d56ec332  .githooks/side\n1e743dfbad4e18cf87671fe058f8ca831bc23de152529f5cc08cae2b961aff5d  .githooks/untagged\nb9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a  .kiro/agents/agent.json\ne362cd00bd0776482dc77288b0580c0e7048c0b3eba51e489221b669ee043cea  .kiro/docs/guide.md\n3c36fe64e626de3aed2ad52be3e0faa871c85d90ab2fd37ea5ed9199429e1561  scripts/tool.py\n', not b'50bc5eb7b3c307bc6440b95b9d892199de339f74ca5bd63020292f00892e167c  .githooks/edited\nf482e9d60a723948a62daaa56dd075be7332016fdfeac31b52f99baa83081b64  .githooks/later\n306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb  .githooks/pre-commit\n1bebbcd2ebbefa830379e71a71ddf7279244deb5be5ee97578a5d795704d6d65  .githooks/shared\nb629d58224843215b011d120565401370ee7a3c0e9c2e8defbdfb0b6d56ec332  .githooks/side\n1e743dfbad4e18cf87671fe058f8ca831bc23de152529f5cc08cae2b961aff5d  .githooks/untagged\nb9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a  .kiro/agents/agent.json\nd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f  .kiro/docs/guide.md\n3c36fe64e626de3aed2ad52be3e0faa871c85d90ab2fd37ea5ed9199429e1561  scripts/tool.py\n'
+E     config/framework-lock.json bases is {'.githooks/shared': {'release': 'v2000.02.02'}, '.githooks/untagged': {'marker': '.kiro/FRAMEWORK_COMMIT'}, 'scripts/tool.py': {'release': 'v2000.02.01'}}, not {'scripts/tool.py': {'release': 'v2000.02.01'}, '.githooks/shared': {'release': 'v2000.02.02'}, '.githooks/untagged': {'marker': '.kiro/FRAMEWORK_COMMIT'}, '.kiro/docs/guide.md': {'release': 'v2000.02.02'}}
+E     config/framework-lock.json classes is {'.githooks/edited': 'project', '.githooks/later': 'project', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/side': 'project', '.githooks/untagged': 'merged', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'project', 'scripts/tool.py': 'merged'}, not {'scripts/tool.py': 'merged', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/untagged': 'merged', '.githooks/edited': 'project', '.githooks/side': 'project', '.githooks/later': 'project', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged'}
+E     config/framework-lock.json reasons is {'.githooks/edited': 'differed from every framework version at adoption', '.githooks/later': 'differed from every framework version at adoption', '.githooks/side': 'differed from every framework version at adoption', '.kiro/docs/guide.md': 'differed from every framework version at adoption'}, not {'.githooks/edited': 'differed from every framework version at adoption', '.githooks/side': 'differed from every framework version at adoption', '.githooks/later': 'differed from every framework version at adoption'}
+E     exit 0
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     project	.githooks/edited
+E     project	.githooks/later
+E     managed	.githooks/pre-commit
+E     merged	.githooks/shared	v2000.02.02
+E     project	.githooks/side
+E     merged	.githooks/untagged	.kiro/FRAMEWORK_COMMIT
+E     absent	.kiro/agents/added.json
+E     tolerant	.kiro/agents/agent.json	left to merge
+E     project	.kiro/docs/guide.md
+E     merged	scripts/tool.py	v2000.02.01
+E     
+E     --- reasons
+E     
+E   assert ["the class l...-- reasons\n'] == []
+E     
+E     Left contains 6 more items, first extra item: "the class lines are ['project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'me...ts/tool.py\\tv2000.02.01']; differing: ['merged\\t.kiro/docs/guide.md\\tv2000.02.02', 'project\\t.kiro/docs/guide.md']"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[kiro-only]
+============================= 1 failed in 15.85s ==============================
+exit=1

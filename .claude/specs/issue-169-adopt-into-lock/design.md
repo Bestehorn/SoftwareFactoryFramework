@@ -497,7 +497,8 @@ project, `load_installer` the engine. New fixtures there, an adoption framework 
 ## Residuals
 
 The residuals of `requirements.md` stand. Recording a proposed overlay needs a verb that writes one, which #170 does
-not ship; the operator document reports proposals only.
+not ship; the operator document reports proposals only. No test runs the rollback of a first update from an adopted
+lock or the revert of PR A after it; the undo is not an acceptance criterion: a findings-ledger row.
 
 ## User Prompts
 

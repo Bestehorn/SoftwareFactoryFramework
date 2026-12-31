@@ -1,0 +1,55 @@
+MUTANT W4-M6: adoption.py proposed_overlays: the 'target content holds the text' check dropped
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..f0a81a0 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -509,8 +509,6 @@ def proposed_overlays(
+     proposals: List[Overlay] = []
+     for path in sorted(held):
+         for text, replacement in sorted(held[path] & recurring):
+-            if text.encode(encoding=TEXT_ENCODING) not in targets[path]:
+-                continue
+             overlay = Overlay(path=path, kind=KIND_REPLACE, members={FIELD_TEXT: text, FIELD_REPLACEMENT: replacement})
+             if not overlay_problems(overlay=overlay):
+                 proposals.append(overlay)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_proposed_overlays_recur_and_apply
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_proposed_overlays_recur_and_apply ____________________
+src\payload\test\test_framework_installer_adoption.py:2163: in test_proposed_overlays_recur_and_apply
+    proposals_recur_and_apply()
+src\payload\test\test_framework_installer_adoption.py:2147: in proposals_recur_and_apply
+    @hypothesis.given(case=overlay_cases())
+           ^^^
+src\payload\test\test_framework_installer_adoption.py:2161: in proposals_recur_and_apply
+    assert failures == [], f"proposed_overlays of {case} (D10):\n" + "\n".join(failures)
+E   AssertionError: proposed_overlays of OverlayCase(slots=2, replaced=(('a', None), ('a', None)), kept=((False, False), (False, False))) (D10):
+E     the proposal Overlay(path='.githooks/project-0', kind='replace', members={'text': 'old-00', 'replacement': 'new-a'}) does not apply to its path's target content
+E     the proposal Overlay(path='.githooks/project-1', kind='replace', members={'text': 'old-00', 'replacement': 'new-a'}) does not apply to its path's target content
+E     ('.githooks/project-0', 0, 'a') is proposed, though fewer than two paths hold its pair or its target content lacks its line
+E     ('.githooks/project-1', 0, 'a') is proposed, though fewer than two paths hold its pair or its target content lacks its line
+E   assert ['the proposa...cks its line"] == []
+E     
+E     Left contains 4 more items, first extra item: "the proposal Overlay(path='.githooks/project-0', kind='replace', members={'text': 'old-00', 'replacement': 'new-a'}) does not apply to its path's target content"
+E     Use -v to get more diff
+E   Failing test case: proposals_recur_and_apply(
+E       case=OverlayCase(slots=2,
+E        replaced=(('a', None), ('a', None)),
+E        kept=((False, False), (False, False))),
+E   )
+E   Explanation:
+E       This is the first line which was always and only run by failing test cases:
+E           D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\overlays.py:182
+E       (and 3 more with settings.verbosity >= verbose)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_proposed_overlays_recur_and_apply
+============================== 1 failed in 3.82s ==============================
+exit=1

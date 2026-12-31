@@ -1,0 +1,51 @@
+MUTANT W4-M3: commands.py VerifyCommand.release_report: with_bases not applied (verify compares based paths with the lock release's files)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..9dbf33c 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -1402,7 +1402,7 @@ class VerifyCommand(ReleaseCommand):
+         source = self.framework_source()
+         cache = self.release_cache(project_git=ProjectGit(root=self.root), tag=lock.release_tag, source=source)
+         target = read_target(cache=cache, tag=lock.release_tag, trees=project.present_trees(), groups=lock.groups)
+-        based = with_bases(cache=cache, lock=lock, files=target.files, root=self.root)
++        based = target.files
+         files = overlaid(files=based, overlays=lock.overlays).files
+         return check_release(lock=lock, release_files=files)
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_verify_reads_the_bases
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+_________________________ test_verify_reads_the_bases _________________________
+src\payload\test\test_framework_installer_adoption.py:2354: in test_verify_reads_the_bases
+    assert failures == [], "verify of an adopted lock (AC-5, D5):\n" + "\n".join(failures)
+E   AssertionError: verify of an adopted lock (AC-5, D5):
+E     verify exited 20, not 0
+E     verify printed ['left to merge\t.kiro/agents/agent.json', 'release differs\t.githooks/shared', 'release differs\t.githooks/untagged', 'release differs\t.kiro/docs/guide.md', 'release differs\tscripts/tool.py'], not ['left to merge\t.kiro/agents/agent.json']
+E     verify: exit 20
+E     --- stdout
+E     left to merge	.kiro/agents/agent.json
+E     release differs	.githooks/shared
+E     release differs	.githooks/untagged
+E     release differs	.kiro/docs/guide.md
+E     release differs	scripts/tool.py
+E     
+E     --- reasons
+E     
+E   assert ['verify exit...-- reasons\n'] == []
+E     
+E     Left contains 3 more items, first extra item: 'verify exited 20, not 0'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 4 candidate versions, 18 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_verify_reads_the_bases
+============================= 1 failed in 20.80s ==============================
+exit=1

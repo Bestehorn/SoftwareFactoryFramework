@@ -84,11 +84,18 @@ Rows:
   ``.kiro/FRAMEWORK_COMMIT``.
 * ``test_adopt_prefers_the_newest_tag`` (AC-2): the shared hook, and in a dual project the Kiro guide under its
   rewrite, name the newer of the two older tags, with and without a marker that also holds them.
+* ``test_candidate_index_names_a_blob_the_cache_lacks`` (AC-2, D3 "Reading"): ``CandidateIndex.read`` of a candidate
+  whose tree lists a blob the cache lacks raises an ``InstallerError`` that is none of ``adopt``'s refusals, naming the
+  path and the candidate and no commit.
 * ``test_adopt_refusals`` (D1, UB-1): every refusal of D1, the existing lock and both old settings files among them,
   and ``--group`` and ``--plan-only``.
 * ``test_adopt_records_the_update_settings`` (AC-3): both values unset, ``update.mode`` set to ``off``,
   ``update.source_url`` set beside a ``--source`` naming another source, both set, and a directory source whose
   ``origin`` holds user information.
+* ``test_adopt_names_the_files_written_before_a_failed_write`` (AC-3, D7 "Errors"): a write of the lock JSON that
+  fails after the settings and the checksum file exits 1 and lists those two files, in that order.
+* ``test_adopt_reports_a_settings_error_as_its_reason`` (AC-3, D7 "Errors"): through the entry script, a
+  ``config/framework.json`` that ``read_settings`` refuses exits 1, each problem a line of its own, with no traceback.
 * ``test_adopt_in_each_tree_combination`` (AC-4, D8): Claude-only, dual with the ``github`` group's file and Kiro-only,
   each with its markers naming the untagged commit and on another branch form, the Kiro-only one through the entry
   script.
@@ -98,6 +105,9 @@ Rows:
   line replacements, each with a target content that holds or lacks each replaced line, every proposal is a ``replace``
   ``overlay_problems`` accepts, ``overlaid`` applies to its path's target content and two or more paths hold; and every
   pair two paths hold beside a target content that holds its line is proposed.
+* ``test_proposed_overlays_by_example`` (AC-4, D10 steps 1 and 2): a line replaced by a block of another line count is
+  not proposed (requirements § Residuals), and a candidate closer to the file than the target content is the
+  reference.
 * ``test_first_update_after_adopt_runs_from_the_lock`` (AC-5, D6): after the adoption is committed, ``verify`` is
   clean; ``plan`` names each unchanged based file ``replace``, each absent one ``add`` and no ``project`` path;
   ``apply`` writes them and a lock without ``bases``; ``verify`` is clean again.
@@ -444,7 +454,7 @@ def load_adoption_engine(*, patch: pytest.MonkeyPatch) -> Engine:
     commands = installer.module(name=COMMANDS_MODULE, names=(NAME_NEW_LOCK_COMMAND, NAME_TREE_TEXTS))
     assert adoption in cli.ENGINE_MODULES, "cli.ENGINE_MODULES does not hold framework_installer.adoption (D1)"
     command = adoption.AdoptCommand
-    assert inspect.isclass(command) and issubclass(command, commands.NewLockCommand), (
+    assert inspect.isclass(object=command) and issubclass(command, commands.NewLockCommand), (
         f"adoption.AdoptCommand is {command!r}, not a commands.NewLockCommand (D1)"
     )
     verb = getattr(command, ATTRIBUTE_VERB, None)
@@ -1120,6 +1130,83 @@ def test_adopt_prefers_the_newest_tag(tmp_path: Path) -> None:
     assert failures == {}, "adopt (AC-2, the newest tag):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
 
 
+# --- AC-2, D3 "Reading": a blob the cache lacks ---------------------------------------------------------------------
+GIT_MODULE = "git"
+LOCK_MODULE = "lock"
+ERRORS_MODULE = "errors"
+NAME_CANDIDATE = "Candidate"
+NAME_CANDIDATE_INDEX = "CandidateIndex"
+NAME_TREE_ENTRY = "TreeEntry"
+NAME_BASE = "Base"
+NAME_INSTALLER_ERROR = "InstallerError"
+#: A file's entry as `ls-tree` prints it (`release.FILE_MODES`).
+FILE_ENTRY_MODE = "100644"
+BLOB_KIND = "blob"
+#: The two candidates' revisions, commit ids no reason names (D9), and the object ids their trees list.
+TAG_REVISION = "1" * 40
+MARKER_REVISION = "2" * 40
+HELD_OBJECT_ID = "3" * 40
+LACKING_OBJECT_ID = "4" * 40
+HELD_BLOB = b"a blob the cache holds\n"
+#: The release path whose blob only the marker's tree lists, and which the cache lacks.
+LACKING_PATH = fx.ADOPTION_SHARED_HOOK_SOURCE
+
+
+class PartialCache:
+    """A release cache whose revision `R` lists the entries `trees[R]` and which holds the blobs `blobs` alone:
+    `read_objects` gives None for any other object id, as `git.parse_batch` reads git's `missing` answer (D3
+    "Reading")."""
+
+    def __init__(self, *, trees: Mapping[str, Sequence[Any]], blobs: Mapping[str, bytes]) -> None:
+        self.trees = trees
+        self.blobs = blobs
+
+    def list_revision(self, *, revision: str) -> List[Any]:
+        return list(self.trees[revision])
+
+    def read_objects(self, *, names: Sequence[str]) -> List[Optional[bytes]]:
+        return [self.blobs.get(name) for name in names]  # dict.get takes its key positionally
+
+
+def test_candidate_index_names_a_blob_the_cache_lacks() -> None:
+    """Issue #169 AC-2, D3 "Reading": with a tag candidate whose tree lists `tool.py`'s source, whose blob the cache
+    holds, and the Claude marker's candidate whose tree lists that file and the shared hook's source, whose blob the
+    cache lacks, `CandidateIndex.read` raises an `InstallerError` that is none of `adopt`'s refusals, so `adopt` exits
+    with the error status, naming the shared hook's source and the marker's path, the candidate that lists it, and
+    neither commit."""
+    raised: Optional[Any] = None
+    read: Any = None
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        adoption = engine.module(name=ADOPTION_MODULE, names=(NAME_CANDIDATE, NAME_CANDIDATE_INDEX))
+        entry = engine.module(name=GIT_MODULE, names=(NAME_TREE_ENTRY,)).TreeEntry
+        base = engine.module(name=LOCK_MODULE, names=(NAME_BASE,)).Base
+        errors = engine.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR,))
+        held = entry(mode=FILE_ENTRY_MODE, kind=BLOB_KIND, path=fx.TOOL_SOURCE, object_id=HELD_OBJECT_ID)
+        lacking = entry(mode=FILE_ENTRY_MODE, kind=BLOB_KIND, path=LACKING_PATH, object_id=LACKING_OBJECT_ID)
+        cache = PartialCache(
+            trees={TAG_REVISION: (held,), MARKER_REVISION: (held, lacking)}, blobs={HELD_OBJECT_ID: HELD_BLOB}
+        )
+        candidates = (
+            adoption.Candidate(base=base(release=fx.ADOPTION_NEWER_TAG), revision=TAG_REVISION),
+            adoption.Candidate(base=base(marker=CLAUDE_MARKER), revision=MARKER_REVISION),
+        )
+        try:
+            read = adoption.CandidateIndex.read(cache=cache, candidates=candidates, rewrites=())
+        except errors.InstallerError as error:
+            raised = error
+        refusals = adoption.AdoptCommand.refusals
+    assert raised is not None, (
+        f'CandidateIndex.read read {LACKING_PATH!r}, whose blob the cache lacks, into {read.blobs!r} (D3 "Reading")'
+    )
+    message = str(raised.message)
+    problems = [f"it names no {text!r}" for text in (LACKING_PATH, CLAUDE_MARKER) if text not in message]
+    problems.extend(f"it names the commit {commit}" for commit in (TAG_REVISION, MARKER_REVISION) if commit in message)
+    if isinstance(raised, refusals):
+        problems.append("it is one of adopt's refusals, the refused status, not the error status")
+    assert problems == [], f"CandidateIndex.read raised {raised!r} for a blob the cache lacks: {problems}"
+
+
 # --- D1, UB-1: the refusals -----------------------------------------------------------------------------------------
 
 
@@ -1536,6 +1623,8 @@ def test_adopt_records_the_update_settings(tmp_path: Path) -> None:
     secrets = [
         *framework_secrets(framework=framework),
         framework.root.resolve().as_uri(),
+        str(framework.root),
+        framework.root.as_posix(),
         SOURCE_WITH_USER_INFORMATION,
         SOURCE_USER_INFORMATION,
         SOURCE_WITHOUT_USER_INFORMATION,
@@ -1567,6 +1656,92 @@ def test_adopt_records_the_update_settings(tmp_path: Path) -> None:
             if problems:
                 failures[case.name] = problems
     assert failures == {}, "adopt's settings (AC-3, D7):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+
+
+# --- AC-3, D7 "Errors": a failed write and a settings error ---------------------------------------------------------
+NAME_WRITE_ATOMICALLY = "write_atomically"
+#: The reason a write of the lock JSON fails with in `test_adopt_names_the_files_written_before_a_failed_write`.
+LOCK_WRITE_FAILURE = f"{LOCK_PATH}: cannot be written: the disk refused it"
+#: How `adopt`'s reasons name each file a `WriteError` lists (#168 AC-5.5, `cli.report`).
+WRITTEN_LINE = "written: {path}"
+WRITTEN_PREFIX = WRITTEN_LINE.format(path="")
+#: The files written before the lock JSON, in D7's write order: the settings, then the checksum file.
+WRITTEN_BEFORE_THE_LOCK: Tuple[str, ...] = (SETTINGS_PATH, CHECKSUM_PATH)
+#: An `update.mode` that is none of the modes, which `read_settings` refuses.
+UNKNOWN_UPDATE_MODE = "sometimes"
+#: The first line Python prints for an exception no handler caught.
+TRACEBACK_HEAD = "Traceback (most recent call last):"
+
+
+def test_adopt_names_the_files_written_before_a_failed_write(tmp_path: Path) -> None:
+    """Issue #169 AC-3, D7 "Errors", the operator document's "When adopt stops": in a Claude-only project with neither
+    update setting set, a write of the lock JSON that fails after the settings and the checksum file are written
+    makes `adopt` exit with the error status, print the two settings lines and no class line, name the failure, and
+    list `config/framework.json` and then `config/framework-lock.sha256`, the files it wrote, and no other; those two
+    files are all it changed."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = adoption_project(tmp_path=tmp_path, name="failed-write", trees=CLAUDE_ONLY)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        settings = engine.sibling(name=SETTINGS_MODULE, names=(NAME_WRITE_ATOMICALLY, NAME_SETTINGS_ERROR))
+        write = settings.write_atomically
+
+        def write_all_but_the_lock(*, path: Path, data: bytes, name: str) -> None:
+            """`write_atomically`, failing as it does for a file it cannot write when `name` is the lock JSON."""
+            if name == LOCK_PATH:
+                raise settings.SettingsError(message=LOCK_WRITE_FAILURE)
+            write(path=path, data=data, name=name)
+
+        patch.setattr(target=settings, name=NAME_WRITE_ATOMICALLY, value=write_all_but_the_lock)
+        run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+    outcome = run.outcome
+    reasons = outcome.log.splitlines()
+    listed = [line for line in reasons if line.startswith(WRITTEN_PREFIX)]
+    expected = [WRITTEN_LINE.format(path=path) for path in WRITTEN_BEFORE_THE_LOCK]
+    failures = [] if outcome.status == EXIT_ERROR else [f"exit {outcome.status}, not {EXIT_ERROR}"]
+    if outcome.lines() != lines:
+        failures.append(f"adopt printed {outcome.lines()}, not the settings lines {lines} alone")
+    if listed != expected:
+        failures.append(f'the reasons list {listed}, not {expected} (D7 "Errors")')
+    if not any(LOCK_WRITE_FAILURE in line for line in reasons):
+        failures.append(f"the reasons do not name the failure {LOCK_WRITE_FAILURE!r}")
+    failures.extend(written_failures(run=run, writes=WRITTEN_BEFORE_THE_LOCK))
+    if run.state_before != run.state_after:
+        failures.append(f"adopt moved a ref or committed: {run.state_before!r} became {run.state_after!r}")
+    assert failures == [], "adopt after a failed write (D7):\n" + "\n".join([*failures, outcome.described()])
+
+
+def test_adopt_reports_a_settings_error_as_its_reason(tmp_path: Path) -> None:
+    """Issue #169 AC-3, D7 "Errors", the operator document's "When adopt stops": in a Claude-only project whose
+    committed `config/framework.json` holds an `update.mode` that `read_settings` refuses, `adopt` run as the entry
+    script exits with the error status, prints nothing, changes no file, and names each problem `read_settings` names
+    on a line of its own, with no traceback."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    broken = settings_bytes(members={SETTINGS_MODE_MEMBER: UNKNOWN_UPDATE_MODE})
+    project = adoption_project(
+        tmp_path=tmp_path, name="broken-settings", trees=CLAUDE_ONLY, files={SETTINGS_PATH: broken}
+    )
+    details: List[str] = []
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        settings = engine.sibling(name=SETTINGS_MODULE, names=SETTINGS_NAMES)
+        try:
+            settings.read_settings(root=project.root, namespaces=(settings.NAMESPACE_UPDATE,))
+        except settings.SettingsError as error:
+            details = list(error.details)
+        assert details, f"the premise: read_settings refuses {SETTINGS_PATH} with update.mode {UNKNOWN_UPDATE_MODE!r}"
+        run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url, child=True)
+    outcome = run.outcome
+    reasons = outcome.log.splitlines()
+    failures = [] if outcome.status == EXIT_ERROR else [f"exit {outcome.status}, not {EXIT_ERROR}"]
+    if outcome.output:
+        failures.append(f"adopt printed {outcome.lines()} before it read the settings")
+    failures.extend(f"the reasons hold no line {detail!r}" for detail in details if detail not in reasons)
+    if TRACEBACK_HEAD in reasons:
+        failures.append("the reasons hold a traceback: the settings error escaped as it was raised")
+    failures.extend(written_failures(run=run, writes=()))
+    assert failures == [], "adopt with refused settings (D7):\n" + "\n".join([*failures, outcome.described()])
 
 
 # --- AC-4, D8: every tree combination -------------------------------------------------------------------------------
@@ -1842,9 +2017,11 @@ def printed_overlay_lines(
 
 
 #: Two `project` hooks of a Claude-only adoption project, each the target's but for the shebang, which the project
-#: replaced alike in both: the shebang is a whole line without white space, so the pair is the two lines whatever D10
-#: step 2's boundaries do. Each hook's reference is the target's content, which shares its second line; no other
-#: `project` hook of that project replaced its shebang. Then the same replacement in one hook alone.
+#: replaced alike in both. The two shebangs share the prefix `#!/` and the suffix `sh`, and `#!/bin/sh` holds no white
+#: space, so D10 step 2's boundaries, moved outward to the line's edges, make the pair the two whole lines; unmoved, the
+#: pair would be `bin/` for `usr/bin/env ba` (W4-M7). Each hook's reference is the target's content, which shares its
+#: second line; no other `project` hook of that project replaced its shebang. Then the same replacement in one hook
+#: alone.
 SHEBANG_HOOKS: Tuple[str, ...] = (fx.ADOPTION_EDITED_HOOK_TARGET, fx.ADOPTION_SIDE_HOOK_TARGET)
 SHARED_SHEBANG_FILES: Mapping[str, bytes] = MappingProxyType(
     {path: with_project_shebang(content=TARGET_CONTENT[path]) for path in SHEBANG_HOOKS}
@@ -1931,8 +2108,10 @@ REPLACEMENT_NAMES: Tuple[str, ...] = ("a", "b")
 ANCHOR_LINE = "anchor {index:02d}, which every version keeps"
 #: A line a file may replace and a target may lack: its token between words every version keeps.
 SLOT_LINE = "slot {index:02d} = {token} ;"
-REFERENCE_TOKEN = "old-{index:02d}"
-REPLACEMENT_TOKEN = "new-{name}"
+#: Both tokens open with `value-`, so a slot line and its replacement share a prefix that runs into the token: only
+#: D10 step 2's boundary, moved outward to the white space before the token, gives the whole tokens `pair_of` reads.
+REFERENCE_TOKEN = "value-{index:02d}"
+REPLACEMENT_TOKEN = "value-{name}"
 PROPERTY_PATH = f"{fx.GITHOOKS_TARGET}project-{{index}}"
 PROPERTY_SOURCE = f"{fx.GITHOOKS_PREFIX}project"
 #: A proposal as the property names it: its path, the slot its pair replaces and the replacement's name.
@@ -2161,6 +2340,126 @@ def test_proposed_overlays_recur_and_apply() -> None:
             assert failures == [], f"proposed_overlays of {case} (D10):\n" + "\n".join(failures)
 
         proposals_recur_and_apply()
+
+
+# --- AC-4: D10 steps 1 and 2 by example -----------------------------------------------------------------------------
+#: The two `project` paths of each example, which hold the same file, candidate and target content, so a pair recurs.
+EXAMPLE_PATHS: Tuple[str, ...] = tuple(PROPERTY_PATH.format(index=position) for position in range(RECURRING))
+#: A line a file adds after a replaced slot line, so that the `replace` block's two sides differ in line count.
+ADDED_LINE = "a line this file added after the slot"
+#: A line the target content holds before the slot line and the candidate does not, so that the candidate is closer to
+#: the file than the target content is.
+TARGET_ONLY_LINE = "a line the target content added before the slot"
+
+
+def anchor_line(*, index: int) -> str:
+    return ANCHOR_LINE.format(index=index)
+
+
+def reference_slot(*, index: int) -> str:
+    """The slot line `index` as the reference holds it."""
+    return slot_line(index=index, token=reference_token(index=index))
+
+
+def replaced_slot(*, index: int, name: str) -> str:
+    """The slot line `index` with its token replaced by the replacement `name`."""
+    return slot_line(index=index, token=replacement_token(name=name))
+
+
+def content_of(*, lines: Sequence[str]) -> bytes:
+    """`lines`, each with its LF, as UTF-8."""
+    return "".join(f"{line}{LINE_FEED}" for line in lines).encode(encoding=TEXT_ENCODING)
+
+
+class ProposalExample(NamedTuple):
+    """One example of `test_proposed_overlays_by_example`: its name, the lines of the file, of the one candidate and of
+    the target content each of `EXAMPLE_PATHS` holds, and the `(text, replacement)` pairs proposed for each path."""
+
+    name: str
+    file: Tuple[str, ...]
+    candidate: Tuple[str, ...]
+    target: Tuple[str, ...]
+    proposed: Tuple[Tuple[str, str], ...]
+
+
+#: Two slots, each with its anchors: the reference both examples' files depart from.
+TWO_SLOTS: Tuple[str, ...] = (
+    anchor_line(index=0),
+    reference_slot(index=0),
+    anchor_line(index=1),
+    reference_slot(index=1),
+    anchor_line(index=2),
+)
+ONE_SLOT: Tuple[str, ...] = (anchor_line(index=0), reference_slot(index=0), anchor_line(index=1))
+#: The pair of slot 0 replaced by the replacement `a`, after D10 step 2's boundaries.
+SLOT_0_PAIR: Tuple[str, str] = (reference_token(index=0), replacement_token(name=REPLACEMENT_NAMES[0]))
+PROPOSAL_EXAMPLES: Tuple[ProposalExample, ...] = (
+    # requirements § Residuals, D10 step 2: slot 0 is replaced line for line and proposed; slot 1 is replaced by two
+    # lines, its own and `ADDED_LINE`, a difference that changes the number of lines, so its pair is not (W4-M12).
+    ProposalExample(
+        name="unequal-line-counts",
+        file=(
+            anchor_line(index=0),
+            replaced_slot(index=0, name=REPLACEMENT_NAMES[0]),
+            anchor_line(index=1),
+            replaced_slot(index=1, name=REPLACEMENT_NAMES[1]),
+            ADDED_LINE,
+            anchor_line(index=2),
+        ),
+        candidate=TWO_SLOTS,
+        target=TWO_SLOTS,
+        proposed=(SLOT_0_PAIR,),
+    ),
+    # D10 step 1: the candidate and the target content each match the file's two anchor lines, the candidate in three
+    # lines and the target content in four, so the candidate's ratio is the higher and it is the reference, against
+    # which slot 0 pairs line for line; against the target content, `TARGET_ONLY_LINE` and the slot line form one
+    # block of two lines against the file's one, which gives no pair (W4-M13).
+    ProposalExample(
+        name="a-candidate-as-reference",
+        file=(anchor_line(index=0), replaced_slot(index=0, name=REPLACEMENT_NAMES[0]), anchor_line(index=1)),
+        candidate=ONE_SLOT,
+        target=(anchor_line(index=0), TARGET_ONLY_LINE, reference_slot(index=0), anchor_line(index=1)),
+        proposed=(SLOT_0_PAIR,),
+    ),
+)
+
+
+def proposal_keys(*, proposed: Sequence[Any], overlays_module: ModuleType) -> List[Tuple[str, ...]]:
+    """Each proposal as its path, its kind, its `text` and its `replacement`, sorted; an item that is no
+    `overlays.Overlay` with exactly those members as its `repr`."""
+    keys: List[Tuple[str, ...]] = []
+    for item in proposed:
+        if isinstance(item, overlays_module.Overlay) and set(item.members) == OVERLAY_MEMBERS:
+            members = item.members
+            keys.append((item.path, item.kind, members[FIELD_OVERLAY_TEXT], members[FIELD_OVERLAY_REPLACEMENT]))
+        else:
+            keys.append((repr(item),))
+    return sorted(keys)
+
+
+@pytest.mark.parametrize(
+    argnames="example", argvalues=[pytest.param(example, id=example.name) for example in PROPOSAL_EXAMPLES]
+)
+def test_proposed_overlays_by_example(example: ProposalExample) -> None:
+    """Issue #169 AC-4, D10 steps 1 and 2, requirements § Residuals: for two `project` paths that hold the same file,
+    the same one candidate and the same target content, `adoption.proposed_overlays` proposes for each path exactly a
+    `replace` overlay of each pair `example.proposed` names: a slot replaced line for line is proposed, one replaced by
+    a block of another line count is not, and the reference is the candidate where the candidate's lines are closer to
+    the file's than the target content's are."""
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        adoption = engine.module(name=ADOPTION_MODULE, names=(NAME_PROPOSED_OVERLAYS,))
+        overlays_module = engine.module(name=OVERLAYS_MODULE, names=OVERLAYS_NAMES)
+        proposed = adoption.proposed_overlays(
+            files=dict.fromkeys(EXAMPLE_PATHS, content_of(lines=example.file)),
+            candidates=dict.fromkeys(EXAMPLE_PATHS, (content_of(lines=example.candidate),)),
+            targets=dict.fromkeys(EXAMPLE_PATHS, content_of(lines=example.target)),
+        )
+        given = proposal_keys(proposed=list(proposed), overlays_module=overlays_module)
+    expected = sorted(
+        (path, KIND_REPLACE, text, replacement) for path in EXAMPLE_PATHS for text, replacement in example.proposed
+    )
+    assert given == expected, f"proposed_overlays of the {example.name} example (D10): {given}, not {expected}"
 
 
 # --- AC-5, D5, D6: the first update from the lock -------------------------------------------------------------------

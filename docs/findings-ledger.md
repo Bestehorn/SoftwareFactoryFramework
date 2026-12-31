@@ -167,3 +167,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | installer adopt old engine | an engine older than adopt drops the lock's base records, so an edited merged file conflicts | issue-169 requirements Residuals | update the engine first | open |
 | 2026-12-31 | installer adopt overlays | overlay proposals pair differing lines only; a change in the line count is not proposed | issue-169 requirements Residuals | the operator writes it by hand | open |
 | 2026-12-31 | installer adopt overlay verb | no verb records a proposed overlay; the adoption document reports proposals only | issue-169 design Residuals | no observed need | open |
+| 2026-12-31 | installer adopt undo | no test runs the rollback of a first update from an adopted lock, or PR A's revert after it | issue-169 review/devops/verify-iteration-01.md C1 | undo is not an acceptance criterion | open |

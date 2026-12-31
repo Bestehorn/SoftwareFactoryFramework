@@ -107,7 +107,9 @@ Then one line for each proposed overlay: `overlay`, a TAB, the path, a TAB and a
 line replacement that two or more `project` files share and whose text the release's file at that
 path holds. A proposal is printed for review; `adopt` records no overlay.
 
-No line names a URL or a commit. Results go to standard output, reasons to standard error.
+No line names the source, a commit, or a URL read from the settings or the framework clone; an
+overlay line quotes the project's file text, escaped as JSON. Results go to standard output, reasons
+to standard error.
 
 ### When adopt stops
 

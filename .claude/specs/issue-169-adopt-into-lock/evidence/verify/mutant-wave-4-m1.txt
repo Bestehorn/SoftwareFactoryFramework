@@ -1,0 +1,72 @@
+MUTANT W4-M1: commands.py UpdatePlan.new_lock: the replaced lock's bases of paths still 'merged' carried into the lock apply writes
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..41d966f 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -618,6 +618,7 @@ class UpdatePlan:
+             reasons={path: self.lock.reasons[path] for path in sorted({*owned, *owned_entries})},
+             overlays=tuple(self.lock.overlays),
+             framework_entries={path: entries[path] for path in sorted(entries)},
++            bases={path: base for path, base in self.lock.bases.items() if classes.get(path) == "merged"},
+         )
+ 
+     def writes(self, *, merged: Sequence[PendingWrite] = (), conflicts: Collection[str] = ()) -> List[PendingWrite]:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_first_update_after_adopt_runs_from_the_lock src/payload/test/test_framework_installer_adoption.py::test_apply_merges_an_edited_adopted_file_against_its_base
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_adoption.py FF                 [100%]
+
+================================== FAILURES ===================================
+______________ test_first_update_after_adopt_runs_from_the_lock _______________
+src\payload\test\test_framework_installer_adoption.py:2216: in test_first_update_after_adopt_runs_from_the_lock
+    assert failures == [], "the first update after adopt (AC-5, D5, D6):\n" + "\n".join(failures)
+E   AssertionError: the first update after adopt (AC-5, D5, D6):
+E     the lock holds bases {'scripts/tool.py': {'release': 'v2000.02.01'}} after apply (D6)
+E     verify after apply exited 20, not 0
+E     verify after apply printed ['release differs\tscripts/tool.py'], not []
+E     verify after apply: exit 20
+E     --- stdout
+E     release differs	scripts/tool.py
+E     
+E     --- reasons
+E     
+E   assert ['the lock ho...-- reasons\n'] == []
+E     
+E     Left contains 4 more items, first extra item: "the lock holds bases {'scripts/tool.py': {'release': 'v2000.02.01'}} after apply (D6)"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+__________ test_apply_merges_an_edited_adopted_file_against_its_base __________
+src\payload\test\test_framework_installer_adoption.py:2322: in test_apply_merges_an_edited_adopted_file_against_its_base
+    assert failures == [], "apply of an edited adopted file (AC-5, D5):\n" + "\n".join(failures)
+E   AssertionError: apply of an edited adopted file (AC-5, D5):
+E     the lock holds bases {'scripts/tool.py': {'release': 'v2000.02.01'}} after apply (D6)
+E   assert ['the lock ho...r apply (D6)'] == []
+E     
+E     Left contains one more item: "the lock holds bases {'scripts/tool.py': {'release': 'v2000.02.01'}} after apply (D6)"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_first_update_after_adopt_runs_from_the_lock
+FAILED src/payload/test/test_framework_installer_adoption.py::test_apply_merges_an_edited_adopted_file_against_its_base
+============================= 2 failed in 42.73s ==============================
+exit=1
+=== e2e ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 27.07s ==============================
+exit=0
