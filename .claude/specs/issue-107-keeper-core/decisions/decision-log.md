@@ -1,0 +1,145 @@
+# Decision Log
+
+## DL-001 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The keeper package is `src/payload/scripts/fleet_keeper/` beside the entry `fleet.py`, with sub-packages `commands`, `stages`, `adapters`, `forges`, `runtimes`.
+**Driver:** issue #107 Where ("new keeper package: named by the spec"); AC-5.3.
+**Alternatives considered:** `fleet/` (report §5.7) — a regular package beats `fleet.py` in one directory, so `import fleet` would name the package; one file (report §8) — the Ask requires discovered modules.
+**Evidence:** peps.python.org/pep-0420 Specification; `github_wrapper.py` + `github_api/`, `framework_install.py` + `framework_installer/`.
+**Supersedes:** none
+**Artifacts touched:** design.md D1
+
+## DL-002 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** Discovery imports every non-`_` module of a package in name order, reports and skips a module that fails to import, to meet its contract or to hold a unique key, and makes every tick failing while a stage module is skipped.
+**Driver:** AC-5.3; Ask "as `hooks.py` `discover_gates` discovers gate_*.py".
+**Alternatives considered:** a registry module each issue edits — breaks "edits no module another open issue owns"; aborting start on any failure — one bad adapter would stop every host.
+**Evidence:** `src/hooks/hooks.py` `discover_gates`; `src/payload/scripts/github_wrapper.py` `_discover_command_modules`, `PRIVATE_MODULE_PREFIX`.
+**Supersedes:** none
+**Artifacts touched:** design.md D2
+
+## DL-003 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** `fleet.py` imports `hooklib` and `supervisor` from its own copy's hooks directory (`.claude/hooks`, `.kiro/hooks-bin`, or `src/hooks` in the product layout) and verifies both loaded from there.
+**Driver:** issue #107 Ask "how it imports hooklib and supervisor from the installed hooks"; AC-5.2.
+**Alternatives considered:** each project's hooks — one process holds one `hooklib`; a fixed host-wide hooks copy — none exists and it would drift from the keeper's code.
+**Evidence:** `src/hooks/hooklib.py` `CLAUDE`, `KIRO` `hooks_dir`; `src/hooks/supervisor.py` module head (own directory on `sys.path`, `import hooklib as lib`).
+**Supersedes:** none
+**Artifacts touched:** design.md D3
+
+## DL-004 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The host lock is `<host root>/fleet/host/keeper.lock` under H1's `.sff` host root, taken with `suite_semaphore.try_lock`; a busy lock exits 75 before any tick.
+**Driver:** AC-1.1; Ask "behind the host lock (F1's primitive, at H1's host root)".
+**Alternatives considered:** `~/.claude/fleet/host/keeper.lock` (report §2) — H1 moved the host root to `~/.sff`.
+**Evidence:** `hooklib.HOST_ROOT_DIRNAME`, `FLEET_HOST_DIRNAME`; `suite_semaphore.try_lock`, `EXIT_BUSY`, module docstring (kernel releases on exit).
+**Supersedes:** none
+**Artifacts touched:** design.md D5
+
+## DL-005 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The host's keeper is the highest-release copy among the registered projects' copies; `keep` or `tick` from a lower copy runs that copy with `--delegated` and exits with its code; the own copy wins ties and a copy without a marker is lowest.
+**Driver:** issue #107 Ask "which installed copy is the host's keeper when projects sit on different releases"; AC-1.4, AC-1.5.
+**Alternatives considered:** a fixed keeper home — stays on whatever release installed it; the first copy to take the lock — the winner depends on start order.
+**Evidence:** `hooklib.release_tag_key`, `marker_tag`, `local_marker`, `HOSTS`; `framework_update_check.installed_tag`.
+**Supersedes:** none
+**Artifacts touched:** design.md D6
+
+## DL-006 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** Each tick's stages run on a daemon worker thread; at the deadline the main thread sets `expired`, records the tick abandoned, and records every tick that falls due while that thread lives as skipped, with no stage and no heartbeat.
+**Driver:** AC-2.6; Ask "an internal deadline".
+**Alternatives considered:** a subprocess per tick — legs must stay children of the keeper and the leg table, streaks and exits live in its memory; starting new ticks beside a live abandoned one — two ticks would act on the same state.
+**Evidence:** docs.python.org/3.9/library/threading.html ("threads cannot be destroyed, stopped…"; daemon threads); docs.python.org/3.9/library/subprocess.html (`run` timeout kills the child).
+**Supersedes:** none
+**Artifacts touched:** design.md D8
+
+## DL-007 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** Stages declare a class `observe`, `act` or `admit`; safe mode holds `act` and `admit`, STOP, DRAIN and PAUSE hold `admit`, an earlier failure in the tick holds `act` and `admit`; what each file does beyond that is the reading stage's.
+**Driver:** AC-2.5, AC-3.2 ("safe mode (status only)").
+**Alternatives considered:** a per-stage `HELD_BY` set — every later stage would set its own policy and could forget admission; the core acting on the files itself — that is K5 #115's and K6 #117's work.
+**Evidence:** docs/reports/fleet-keeper-design-2026-12-04.md §3 (DRAIN "no admissions"; PAUSE and STOP kinds).
+**Supersedes:** none
+**Artifacts touched:** design.md D9
+
+## DL-008 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The safe-mode thresholds are read at start from `<host root>/fleet/host/config.json` `safe_mode`, defaulting to three failing ticks to enter and three healthy ticks to leave.
+**Driver:** AC-3.1, AC-3.3, AC-3.4 ("the configured number").
+**Alternatives considered:** `framework_settings.py` — its settings are per project, the keeper is per host; constants only — not configured.
+**Evidence:** `src/payload/scripts/framework_settings.py` (`config/framework.json` per project); report §2 Tick row ("three failing ticks"); the leave default is an assumption for X3 #119.
+**Supersedes:** none
+**Artifacts touched:** design.md D4, D9
+
+## DL-009 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The host's projects are records under `<host root>/fleet/projects/`, one per path, which `keep` and `tick` write for the main checkout they start in (K9 #114 can add more); the registry is re-read every tick.
+**Driver:** Ask "one keeper per host for all its projects"; AC-1.3, AC-4.4.
+**Alternatives considered:** one list file — concurrent writers would race on it; scanning the disk — unbounded and guesses.
+**Evidence:** `hooklib.write_json_atomic`; `hooklib.framework_root`.
+**Supersedes:** none
+**Artifacts touched:** design.md D4
+
+## DL-010 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** Per-project state is `issues.json` (open issues' numbers, labels, assignees, update times and the fleet runs) and `events.jsonl` under `agent_state_dir(framework_root)/fleet`; either missing or unreadable rebuilds the cache from one `issue list` and the run files and appends a `rebuilt` record; no decision reads the event log.
+**Driver:** AC-4.1 to AC-4.3; report D7 (deterministic patrol, rebuildable log).
+**Alternatives considered:** caching issue text — not needed and untrusted; rebuilding only on a forge pass — AC-4.1 says the next tick.
+**Evidence:** `hooklib.agent_state_dir`, `Context.state_base`, `StateCache.field`, `mode_is_fleet`.
+**Supersedes:** none
+**Artifacts touched:** design.md D10
+
+## DL-011 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The GitHub forge client runs the project's own wrapper (`hooklib.project_wrapper`) with `issue list --state open` in the project directory, bounded by the tick's remaining deadline.
+**Driver:** AC-5.5; conductor brief "through the product wrapper's transport or subcommands — never a direct API call, never an environment variable".
+**Alternatives considered:** importing `github_api.transport.Transport` — the keeper would read the token, one process cannot hold two releases' `github_api`, and GitLab-only projects install none.
+**Evidence:** `github_api/commands/_issue_list.py` `cmd_issue_list`; `github_wrapper.py` `_load_token`, `_detect_repo`; `layout.json` `group`.
+**Supersedes:** none
+**Artifacts touched:** design.md D11
+
+## DL-012 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The adapter is chosen by an exact `sys.platform` in `PLATFORMS`, else `os.name` in `OS_NAMES`; K1's POSIX baseline names `posix` and puts each leg in a new session; the null adapter names neither and tests build it directly.
+**Driver:** AC-5.4; Ask "an OS adapter chosen by `sys.platform` (a POSIX process-group baseline and a null adapter for tests)".
+**Alternatives considered:** a `sys.platform` table in the core — A1 #111 would edit a core module.
+**Evidence:** docs.python.org/3.9/library/subprocess.html (`start_new_session`); man7.org setsid(2); docs.python.org/3.9/library/os.html `killpg`.
+**Supersedes:** none
+**Artifacts touched:** design.md D12
+
+## DL-013 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The keeper defines its own `TEST_MARKER_OPTION` in `fleet_keeper/interpreter.py`, pinned equal to both wrapper families' by a unit test, and imports no `github_api`.
+**Driver:** AC-5.1; a GitLab-only copy has no `github_api/`.
+**Alternatives considered:** importing `github_api.commands._common` — fails on GitLab-only copies.
+**Evidence:** `github_api/commands/_common.py`, `gitlab_api/commands/_common.py` `TEST_MARKER_OPTION`; `layout.json` `group`.
+**Supersedes:** none
+**Artifacts touched:** design.md D11, Components
+
+## DL-014 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** SIGINT, SIGTERM and SIGBREAK stop the keeper cleanly: no further stage, heartbeat removed, snapshot `stopped`, lock released, exit 0.
+**Driver:** AC-2.8; issue E2E "idles on an empty backlog until stopped".
+**Alternatives considered:** leaving the heartbeat to go stale — the gates would see a live keeper after it stopped.
+**Evidence:** docs.python.org/3.9/library/signal.html (Windows `signal()` signals; handlers in the main thread).
+**Supersedes:** none
+**Artifacts touched:** design.md D14
+
+## DL-015 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** The e2e scenario copies the keeper and GitHub wrapper scripts into the installed clone itself; the shared fixture `installed_clone.py` stays unchanged.
+**Driver:** AC-5.7; UB-4; `hooklib.project_wrapper` prefers `gitlab_wrapper.py` when both exist and no host is set.
+**Alternatives considered:** adding scripts to `installed_clone.py` — changes the fixture the client-contract suite also uses.
+**Evidence:** `test/fleet_support/installed_clone.py` (installs `src/hooks/` only); `hooklib.project_wrapper`; `test/test_e2e_layout.py`.
+**Supersedes:** none
+**Artifacts touched:** design.md Testing Strategy
+
+## DL-016 — 2026-12-31T03:33:22Z — spec-author — phase:DESIGN
+
+**Decision:** `fleet.py status` reads the heartbeat, a status snapshot the keeper writes after every tick, and the condition files; it talks to no running keeper.
+**Driver:** AC-2.7 (no lock, no process, no write).
+**Alternatives considered:** a socket or pipe to the keeper — a network module (AC-5.1) and a second channel to secure.
+**Evidence:** `hooklib.write_json_atomic`; `hooklib.FLEET_HEARTBEAT_STALE_SECONDS`, `HEARTBEAT_FORMAT`.
+**Supersedes:** none
+**Artifacts touched:** design.md D14, D15
