@@ -1,0 +1,35 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_framework_install_layout.py test/test_framework_entries.py test/test_gate_framework_paths_contract.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [542 items]
+
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+........................................................................ [ 92%]
+......................................                                   [100%]
+======================= 542 passed in 907.56s (0:15:07) =======================
+exit_engine=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+test\e2e_installer\e2e_framework_root.py ....                            [ 16%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 75%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 24 passed in 206.40s (0:03:26) ========================
+exit_e2e=0
+capture=done

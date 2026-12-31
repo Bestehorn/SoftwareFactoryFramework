@@ -22,7 +22,9 @@ accepted, never fetching, in three git processes (AC-3.1):
    holds CR LF is refused too, so an LF checkout's raw ``sha256sum`` matches every recorded digest (AC-2.3).
 
 A file is executable when its ``ls-tree`` mode is ``100755`` or its row is an ``executable`` row (D12); its class is its
-row's ``file_class``, so a prefix row gives its class to every file it maps (issue #170 D2). Every refusal of the
+row's ``file_class``, so a prefix row gives its class to every file it maps (issue #170 D2); its ``rewrite`` is the
+``(old, new)`` pairs ``release_file`` applied, its row's rewrite in the layout's order or ``()`` for a row that names
+none, so a base read later is rewritten as its file was (issue #169 D5 "Reading a base"). Every refusal of the
 release's content raises ``ReleaseError`` naming the tag and the release path or the install path at fault; a path the
 path rule refuses keeps ``checked_path``'s reason, chained. Standard library only.
 """
@@ -71,14 +73,16 @@ WHAT_TARGET = "the install path"
 class ReleaseFile:
     """One framework file of a release as the engine installs it: its `install_path` below the project root, its
     `source_path` in the release, its `content` (the blob with its row's rewrite applied), whether it is
-    `executable` (an `ls-tree` mode `100755` or an `executable` row, D12) and its `file_class`, its row's class
-    (issue #170 D2)."""
+    `executable` (an `ls-tree` mode `100755` or an `executable` row, D12), its `file_class`, its row's class
+    (issue #170 D2), and its `rewrite`, the `(old, new)` pairs applied to its content, `()` when its row names no
+    rewrite (issue #169 D5)."""
 
     install_path: str
     source_path: str
     content: bytes
     executable: bool
     file_class: str = CLASS_MANAGED
+    rewrite: Tuple[Tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -251,10 +255,13 @@ def read_contents(*, cache: CacheGit, tag: str, paths: Collection[str]) -> Dict[
 
 def release_file(*, tag: str, layout: Layout, blob: MappedBlob, content: bytes) -> ReleaseFile:
     """`blob` as installed: `content` with its row's rewrite applied, executable for a `100755` mode or an
-    `executable` row; a rewritten content that holds CR LF raises (AC-2.3)."""
+    `executable` row, recording the pairs it applied (issue #169 D5); a rewritten content that holds CR LF raises
+    (AC-2.3)."""
     row = blob.row
+    rewrite: Tuple[Tuple[str, str], ...] = ()
     if row.rewrite is not None:
-        content = apply_rewrite(content=content, replacements=layout.rewrites[row.rewrite])
+        rewrite = tuple(layout.rewrites[row.rewrite])
+        content = apply_rewrite(content=content, replacements=rewrite)
         if CRLF in content:
             raise ReleaseError(
                 message=f"release {tag}: {WHAT_TARGET} {blob.install_path!r} holds CR LF after the rewrite "
@@ -266,6 +273,7 @@ def release_file(*, tag: str, layout: Layout, blob: MappedBlob, content: bytes) 
         content=content,
         executable=blob.entry.mode == MODE_EXECUTABLE or row.executable,
         file_class=row.file_class,
+        rewrite=rewrite,
     )
 
 
