@@ -400,3 +400,12 @@
 **Evidence:** evidence/verify/mutant-wave-1-m6.txt, mutant-wave-2-m5.txt, mutant-wave-2-m6.txt, mutant-wave-4-m12.txt.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_fleet_keeper.py, src/payload/test/fleet_keeper_fixtures.py, decisions/decision-log.md
+
+## DL-047 — 2026-12-31T13:07:33Z — code-merge-reviewer — phase:VERIFY
+
+**Decision:** the merge of origin/main 32b910c (issue 209, base 678a13c) has no textual conflict; docs/findings-ledger.md, the one file both sides changed, keeps the union driver's result: all 170 rows (153 base, 5 ours, 12 theirs), no duplicate, no row moved, and every other trunk change is taken as merged.
+**Driver:** `git merge --no-commit origin/main` exit 0, "Auto-merging docs/findings-ledger.md"; .gitattributes `docs/findings-ledger.md merge=union`; the caller's merge brief for PR 219.
+**Alternatives considered:** re-sorting the ledger by date was rejected: its five date inversions are the trunk's own rows, also on origin/main, and moving them invites duplicate rows in later union merges.
+**Evidence:** `memory_compile.py reconcile` dry run moves 0 rows (36,993 B, cap 60,000 B); 58 passed in test_fleet_keeper.py; 409 passed over the layout, map- and ledger-reading tests; 1 passed in e2e_keeper.py; 93 passed in the trunk's test_hook_interpreter.py, test_setup_hooks.py and test_git_hooks_texts.py.
+**Supersedes:** none
+**Artifacts touched:** docs/findings-ledger.md, decisions/decision-log.md

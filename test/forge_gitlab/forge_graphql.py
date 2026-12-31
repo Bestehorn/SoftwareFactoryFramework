@@ -18,6 +18,12 @@ what the test knows in advance (AC-8.1, AC-8.4). ``<hex>`` is a fresh ``uuid.uui
   ``Issue``: the reference types ``WorkItem.iid`` ``String!`` and ``WorkItem.state`` ``WorkItemState!``, whose values
   are ``CLOSED`` and ``OPEN`` (``docs/api-reference/gitlab/graphql/objects-p-x.md``, ``enums.md``).
 
+GitLab can serve the listing before it holds an issue made a moment earlier: in run 52964366107 the listing read about
+a second after ``issue create`` held every earlier work item of the run and not the new one, as the session fixture
+already meets for a new project (``ephemeral.wait_until_served``). The listing is therefore read again,
+``LISTED_PAUSE_SECONDS`` apart, until a node is titled ``forge-<hex>`` or ``LISTED_DEADLINE_SECONDS`` after the first
+read began (``time.monotonic``); the assertions then judge the last listing. A failed read fails at once.
+
 The variable ``fullPath`` names a project itself, which the wrapper's project guard does not judge (design.md Security
 Considerations, "The guard's bound"), so it is the fixture's ``full_path`` and nothing else (AC-8.7).
 ``Project.workItems`` is an experiment since 15.1 (the "**deprecated** in 15.9" of the reference's Notes belongs to its
@@ -29,8 +35,9 @@ Run: ``python scripts/run_tests.py --workers 1 test/forge_gitlab``.
 
 from __future__ import annotations
 
+import time
 import uuid
-from typing import Any, Mapping, Sequence
+from typing import Any, List, Mapping, Sequence
 
 # The product GitLab wrapper's subcommands and the options this slice gives (``gitlab_api/commands/issue.py``,
 # ``gitlab_api/commands/call.py``).
@@ -61,6 +68,11 @@ TITLE_PREFIX = "forge-"
 
 WRAPPER_EXIT_OK = 0
 
+#: The listing is read again this far apart while it holds no node of the new title.
+LISTED_PAUSE_SECONDS = 2.0
+#: How long after the first read the listing may still lack the new issue before the assertions judge it.
+LISTED_DEADLINE_SECONDS = 60.0
+
 
 def _answer(*, project: Any, arguments: Sequence[str]) -> Any:
     """The JSON the product GitLab wrapper printed for ``arguments``, after asserting that it exited 0."""
@@ -69,6 +81,25 @@ def _answer(*, project: Any, arguments: Sequence[str]) -> Any:
         f"`{' '.join(arguments)}` exited {invocation.returncode}, not {WRAPPER_EXIT_OK}: {invocation.stderr}"
     )
     return invocation.json()
+
+
+def _titled(*, nodes: Any, title: str) -> List[Mapping[str, Any]]:
+    """The nodes of ``nodes`` titled ``title``, after asserting that ``nodes`` is an array of objects."""
+    assert isinstance(nodes, list) and all(isinstance(node, Mapping) for node in nodes), (
+        f"`{CALL} {WORK_ITEM_LIST}` printed {nodes!r}, not an array of work-item nodes"
+    )
+    return [node for node in nodes if node.get(FIELD_TITLE) == title]
+
+
+def _listing_holding(*, project: Any, arguments: Sequence[str], title: str) -> List[Mapping[str, Any]]:
+    """The listing ``arguments`` print, read again ``LISTED_PAUSE_SECONDS`` apart until a node is titled ``title`` or
+    ``LISTED_DEADLINE_SECONDS`` have passed since the first read began; the last listing either way."""
+    deadline = time.monotonic() + LISTED_DEADLINE_SECONDS
+    while True:
+        nodes = _answer(project=project, arguments=arguments)
+        if _titled(nodes=nodes, title=title) or time.monotonic() >= deadline:
+            return list(nodes)
+        time.sleep(LISTED_PAUSE_SECONDS)
 
 
 def test_the_work_items_of_the_project(ephemeral_project: Any) -> None:
@@ -84,11 +115,10 @@ def test_the_work_items_of_the_project(ephemeral_project: Any) -> None:
 
     listing = f"{CALL} {WORK_ITEM_LIST}"
     full_path = FULL_PATH_VARIABLE + ASSIGNMENT + ephemeral_project.full_path
-    nodes = _answer(project=ephemeral_project, arguments=[CALL, WORK_ITEM_LIST, RAW_FIELD_OPTION, full_path])
-    assert isinstance(nodes, list) and all(isinstance(node, Mapping) for node in nodes), (
-        f"`{listing}` printed {nodes!r}, not an array of work-item nodes"
+    nodes = _listing_holding(
+        project=ephemeral_project, arguments=[CALL, WORK_ITEM_LIST, RAW_FIELD_OPTION, full_path], title=title
     )
-    titled = [node for node in nodes if node.get(FIELD_TITLE) == title]
+    titled = _titled(nodes=nodes, title=title)
     assert len(titled) == 1, (
         f"`{listing}` listed {len(titled)} nodes titled {title}, not one; it listed the titles "
         f"{[node.get(FIELD_TITLE) for node in nodes]}"

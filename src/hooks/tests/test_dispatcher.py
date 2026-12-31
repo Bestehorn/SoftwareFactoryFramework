@@ -570,6 +570,14 @@ def test_framework_gates_are_discovered_in_order() -> None:
     _present_in_order("session-start", ["session-register", "scoped-temp-init", "continuous-work-reinject"])
 
 
+def test_the_git_hooks_gate_runs_after_the_work_contract_is_reinjected() -> None:
+    """The session-start gate that points `core.hooksPath` at the tracked `.githooks` is a framework gate, and it
+    runs after the re-injection of the work contract: it shares no state with the gates before it."""
+    _present_in_order(
+        "session-start", ["session-register", "scoped-temp-init", "continuous-work-reinject", "git-hooks-path"]
+    )
+
+
 def test_registration_matcher_is_the_union_of_the_gates_tools(tmp_path: Path) -> None:
     """A project gate on WebFetch, a tool no framework gate names, joins the PreToolUse matcher without a
     hand-edited block."""

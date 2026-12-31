@@ -1,23 +1,27 @@
 """framework_install.py - the framework's installer engine: install a release into a project and check it (issue #168).
 
 Installed from ``src/payload/scripts/framework_install.py`` to ``scripts/framework_install.py``, beside its package
-``framework_installer/`` and the scripts ``framework_settings.py``, ``framework_update_check.py`` and
-``suite_semaphore.py``, which the package imports from this directory. Standard library only, Python 3.9+.
+``framework_installer/`` and the scripts ``framework_settings.py``, ``framework_update_check.py``,
+``suite_semaphore.py`` and ``setup_hooks.py``, which the package imports from this directory. Standard library only,
+Python 3.9+.
 
 USAGE (from the project root)
   python scripts/framework_install.py install --release TAG [--source SOURCE] [--group NAME]... [--plan-only]
       installs the release TAG into a project that holds no lock: the shared files, the layout of each present client
       tree (.claude/, .kiro/), the chosen groups' files, one marker per present tree and the lock
-      (config/framework-lock.json with config/framework-lock.sha256); --plan-only prints each path it would write
+      (config/framework-lock.json with config/framework-lock.sha256), then runs the setup step of setup_hooks.py,
+      which points the local core.hooksPath at .githooks; --plan-only prints each path it would write
   python scripts/framework_install.py plan --release TAG [--source SOURCE] [--rollback]
       prints each path an update of this project to TAG replaces, adds, removes, merges or leaves to the update run:
       the category (replace, add, remove, merge, changed since install, in that order), a TAB and the path; writes
       nothing outside the bare cache; with --rollback, TAG orders before the lock's release and one more line, hold,
       a TAB and the lock's tag, names the release the lock would hold
   python scripts/framework_install.py apply --release TAG [--source SOURCE] [--rollback]
-      on a framework-update-* branch with a clean working tree, writes the plan's files and the lock, and prints
-      conflict, a TAB and the path for each merge path it leaves as it was; commits nothing; with --rollback, the lock
-      it writes holds the release it rolls back (held_releases)
+      on a framework-update-* branch with a clean working tree, writes the plan's files and the lock, then runs the
+      setup step of setup_hooks.py, and prints conflict, a TAB and the path for each merge path it leaves as it was;
+      commits nothing; with --rollback, the lock it writes holds the release it rolls back (held_releases)
+  When the setup step fails after the writes, the written files stand and the remedy is python scripts/setup_hooks.py
+  once the named cause is gone, never a second install or apply.
   python scripts/framework_install.py rollback --merge COMMIT
       on a framework-update-* branch with a clean working tree, reverts the update merge COMMIT (a lower-case
       hexadecimal commit id), writes its first parent's lock holding the merge's release (held_releases) and commits

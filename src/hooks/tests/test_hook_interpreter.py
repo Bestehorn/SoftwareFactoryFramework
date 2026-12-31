@@ -11,6 +11,10 @@ behaviour of `write_json_atomic` are pinned as they are.
 A name this issue adds to hooklib is read only after an `assert hasattr(...)` naming it, and the new `sort_keys`
 keyword of `write_json_atomic` only after an assertion on its signature, so before the implementation lands the
 module collects and each new case fails on an assertion, never on an import or attribute error.
+
+Issue #209 (design C4) adds the `names` keyword of `hook_interpreter`, so the git-hook gate asks for its one
+interpreter through the same resolver; each case that passes it asserts the keyword on the signature first, the same
+way.
 """
 
 from __future__ import annotations
@@ -56,6 +60,8 @@ VENV_WINDOWS = Path("venv") / "Scripts" / "python.exe"
 VENV_POSIX = Path("venv") / "bin" / "python"
 UNSORTED = {"zeta": 1, "alpha": {"yankee": 2, "bravo": 3}}
 ORIGINAL_JSON = '{"kept": true}\n'
+#: the keyword of `hook_interpreter` that limits the names it resolves (issue #209, design C4)
+NAMES_KEYWORD = "names"
 
 
 def lookup(name: str) -> str:
@@ -156,6 +162,120 @@ def test_the_resolver_prefers_python_then_python3() -> None:
     }
     for label, (answers, details) in missing.items():
         _check_missing(label=label, answers=answers, details=details)
+
+
+# =========================================================================================================
+# The `names` keyword: the git-hook gate asks for its one interpreter (issue #209, design C4; AC-3.4, AC-3.5)
+# =========================================================================================================
+
+BOTH_REAL = {lookup(name=PYTHON): REAL_PYTHON, lookup(name=PYTHON3): REAL_PYTHON3}
+
+
+def _assert_names_keyword() -> None:
+    parameters = inspect.signature(lib.hook_interpreter).parameters
+    assert NAMES_KEYWORD in parameters, "hook_interpreter takes a `names` keyword (issue #209, design C4)"
+
+
+def test_the_resolver_resolves_only_the_names_given() -> None:
+    """With `names` the resolver looks up those names only, first to last; a name not given is never asked, and never
+    the answer, even where it resolves to a real executable."""
+    _assert_names_keyword()
+    found: Dict[str, Tuple[Tuple[str, ...], Dict[str, str], str, str]] = {
+        "python alone, both resolve": ((PYTHON,), BOTH_REAL, PYTHON, REAL_PYTHON),
+        "python3 alone, both resolve": ((PYTHON3,), BOTH_REAL, PYTHON3, REAL_PYTHON3),
+        "python3 before python, both resolve": ((PYTHON3, PYTHON), BOTH_REAL, PYTHON3, REAL_PYTHON3),
+        "python3 before python, python3 is the Store alias": (
+            (PYTHON3, PYTHON),
+            {lookup(name=PYTHON): REAL_PYTHON, lookup(name=PYTHON3): STORE_PYTHON3},
+            PYTHON,
+            REAL_PYTHON,
+        ),
+    }
+    for label, (names, answers, name, path) in found.items():
+        fake = RecordingWhich(answers=answers)
+        answer = lib.hook_interpreter(which=fake, names=names)
+        assert answer.name == name, f"{label}: the hook interpreter is `{name}`, got `{answer.name}`"
+        assert answer.path == path, f"{label}: the path is what `which` answered for `{name}`, got {answer.path!r}"
+        given = {lookup(name=given_name) for given_name in names}
+        assert fake.asked, f"{label}: the resolver looks the names up through the `which` it is given"
+        assert fake.asked[0] == lookup(name=names[0]), f"{label}: `{names[0]}` is asked first, asked {fake.asked}"
+        assert set(fake.asked) <= given, f"{label}: only {sorted(given)} are asked, asked {fake.asked}"
+
+
+def test_the_resolver_keys_the_error_details_by_the_names_given() -> None:
+    """When no name given resolves to an executable other than the Store alias, `details` maps exactly those names
+    to what each resolved to; a name not given is neither asked nor a key, even where it would resolve."""
+    _assert_names_keyword()
+    missing: Dict[str, Tuple[Tuple[str, ...], Dict[str, str], Dict[str, Optional[str]]]] = {
+        "python alone resolves to nothing, python3 is real": (
+            (PYTHON,),
+            {lookup(name=PYTHON3): REAL_PYTHON3},
+            {PYTHON: None},
+        ),
+        "python alone is the Store alias, python3 is real": (
+            (PYTHON,),
+            {lookup(name=PYTHON): STORE_PYTHON, lookup(name=PYTHON3): REAL_PYTHON3},
+            {PYTHON: STORE_PYTHON},
+        ),
+        "python3 alone resolves to nothing, python is real": (
+            (PYTHON3,),
+            {lookup(name=PYTHON): REAL_PYTHON},
+            {PYTHON3: None},
+        ),
+        "python3 before python, neither resolves": ((PYTHON3, PYTHON), {}, {PYTHON3: None, PYTHON: None}),
+    }
+    for label, (names, answers, details) in missing.items():
+        fake = RecordingWhich(answers=answers)
+        with pytest.raises(lib.HookInterpreterNotFoundError) as caught:
+            lib.hook_interpreter(which=fake, names=names)
+        error = caught.value
+        assert error.details == details, f"{label}: `details` is keyed by the names given, got {error.details}"
+        expected = [lookup(name=given_name) for given_name in names]
+        assert fake.asked == expected, f"{label}: each name given is asked once, in order, asked {fake.asked}"
+
+
+def test_the_resolver_without_names_resolves_hook_interpreters() -> None:
+    """The keyword's default is HOOK_INTERPRETERS, so a call without it is the call every existing caller makes: the
+    same answer, the same names asked, the same error and details as passing HOOK_INTERPRETERS explicitly."""
+    parameters = inspect.signature(lib.hook_interpreter).parameters
+    assert NAMES_KEYWORD in parameters, "hook_interpreter takes a `names` keyword (issue #209, design C4)"
+    default = parameters[NAMES_KEYWORD].default
+    assert default == lib.HOOK_INTERPRETERS, f"`names` defaults to HOOK_INTERPRETERS, got {default!r}"
+
+    found: Dict[str, Tuple[Dict[str, str], List[str]]] = {
+        "both resolve": (BOTH_REAL, [lookup(name=PYTHON)]),
+        "only python3 resolves": ({lookup(name=PYTHON3): REAL_PYTHON3}, [lookup(name=PYTHON), lookup(name=PYTHON3)]),
+        "python is the Store alias": (
+            {lookup(name=PYTHON): STORE_PYTHON, lookup(name=PYTHON3): REAL_PYTHON3},
+            [lookup(name=PYTHON), lookup(name=PYTHON3)],
+        ),
+    }
+    for label, (answers, asked) in found.items():
+        implicit = RecordingWhich(answers=answers)
+        explicit = RecordingWhich(answers=answers)
+        without = lib.hook_interpreter(which=implicit)
+        passed = lib.hook_interpreter(which=explicit, names=lib.HOOK_INTERPRETERS)
+        assert without == passed, f"{label}: the same answer without `names`, got {without} and {passed}"
+        assert implicit.asked == asked, f"{label}: the names asked are as before, asked {implicit.asked}"
+        assert explicit.asked == asked, f"{label}: passing the default asks the same, asked {explicit.asked}"
+
+    missing: Dict[str, Dict[str, str]] = {
+        "neither resolves": {},
+        "both are Store aliases": {lookup(name=PYTHON): STORE_PYTHON, lookup(name=PYTHON3): STORE_PYTHON3},
+    }
+    for label, answers in missing.items():
+        with pytest.raises(lib.HookInterpreterNotFoundError) as implicit_caught:
+            lib.hook_interpreter(which=RecordingWhich(answers=answers))
+        with pytest.raises(lib.HookInterpreterNotFoundError) as explicit_caught:
+            lib.hook_interpreter(which=RecordingWhich(answers=answers), names=lib.HOOK_INTERPRETERS)
+        implicit_error = implicit_caught.value
+        explicit_error = explicit_caught.value
+        assert implicit_error.details == explicit_error.details, f"{label}: the same details without `names`"
+        assert implicit_error.details is not None, f"{label}: the error carries `details`"
+        assert set(implicit_error.details) == set(lib.HOOK_INTERPRETERS), (
+            f"{label}: without `names` the details are keyed by HOOK_INTERPRETERS, got {implicit_error.details}"
+        )
+        assert str(implicit_error) == str(explicit_error), f"{label}: the same message without `names`"
 
 
 # =========================================================================================================
