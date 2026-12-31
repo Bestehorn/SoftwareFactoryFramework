@@ -37,7 +37,9 @@ member the schema does not know is skipped and listed in ``Settings.ignored``. A
 old file of the other. The GitLab token comes from credentials/gitlab-pat.txt when that file holds one, else from the
 ``token`` of config/gitlab.json, and only while ``git check-ignore`` reports that file ignored. ``migrate`` writes the
 new files and the token file from the old files, checks that every value and the token resolve as before, and only
-then deletes the old files.
+then deletes the old files. ``set`` of a project key is refused beside an old file while config/framework.json does
+not exist (``MESSAGE_MIGRATE_FIRST``); ``refuse_beside_old_files`` is that refusal alone, for the installer's
+``adopt``, which writes project keys after its other refusals (issue #169).
 
 USAGE (from the project root, or from a checkout whose root record names the framework root)
   python scripts/framework_settings.py schema [--json]          every key: type, default, allowed values, meaning, scope
@@ -1426,6 +1428,14 @@ def _refuse_beside_old_files(*, files: _Files) -> None:
     switch every key off the old files at once."""
     if not files.project.exists() and (files.delivery.exists() or files.gitlab.exists()):
         raise SettingsError(message=MESSAGE_MIGRATE_FIRST)
+
+
+def refuse_beside_old_files(*, root: Path) -> None:
+    """The check `set_value` makes before it writes a project key, for a caller that writes one later: a
+    `SettingsError` whose message is `MESSAGE_MIGRATE_FIRST` while the project file below `root` is absent and an old
+    file exists beside it, and nothing otherwise (issue #169 design D1 step 4). It reads no file and starts no
+    process."""
+    _refuse_beside_old_files(files=_Files(root=root, project_file=None))
 
 
 def set_value(*, root: Path, key: str, text: str) -> Path:

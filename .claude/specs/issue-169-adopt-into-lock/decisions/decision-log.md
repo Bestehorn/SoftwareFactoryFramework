@@ -177,3 +177,12 @@
 **Alternatives considered:** a second tasks iteration (rejected: A1's fix is the reviewer's own text, and a mechanical one).
 **Evidence:** tasks.md "Every wave" bullet 4 and the wave 1 and 2 command blocks; tasks.md is under its 15,000 B cap (`wc -c`).
 **Artifacts touched:** tasks.md, design.md (rewrapped lines)
+
+## DL-023 — 2026-12-31T07:55:56Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** fix the test logic of `e2e_adopt.py`: its expected changed sets gain the directories a verb creates to hold a new file (`with_new_parents`), as a snapshot records each directory; no expected file is removed.
+**Driver:** task 3.3 report: `adopt did not change exactly the lock files and the settings: [] missing, [config] not expected` and the same for `apply` and `scripts/framework_installer`.
+**Alternatives considered:** compare file paths only (a stray new directory would pass unseen).
+**Evidence:** `framework_installer_fixtures.collect` (None for a directory); design § Data flow (adopt writes the lock files and `config/framework.json`, creating `config/` when absent).
+**Supersedes:** none
+**Artifacts touched:** test/e2e_installer/e2e_adopt.py, decisions/decision-log.md

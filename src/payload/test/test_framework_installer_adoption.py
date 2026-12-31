@@ -1,0 +1,1584 @@
+"""Tests of the installer engine's ``adopt`` verb, ``framework_installer.adoption`` with ``framework_installer.cli``
+(issue #169, ``tasks.md`` task 3.1; AC-1 to AC-4, UB-1; design D1, D3, D4, D7, D8, D9, § Testing Strategy "Adoption"
+and § Correctness Properties "AC-1, AC-2": D4's rules and the ties of D4 "The base" as exhaustive examples).
+
+Loading: the shared ``framework_installer_fixtures.py`` is loaded by path at import, as the other engine suites load
+it. The engine is loaded by ``load_adoption_engine(patch=...)`` in each test's own body, inside its
+``pytest.MonkeyPatch.context()`` (the ``tasks.md`` preamble): ``cli`` first, then ``adoption`` through
+``Installer.module``, which asserts the file and each name, so a checkout without task 3.3's module fails every row on
+that assertion. Every fixture is built before the engine runs, and every repository lies under the test's
+``tmp_path``.
+
+How the tests drive the engine (``Engine.run``): in process, ``cli.main(argv=[...])`` from the project root with
+``sys.stdout`` and ``sys.stderr`` replaced and a handler on the root logger for the reasons; as a child,
+``sys.executable`` runs the entry script ``framework_install.py`` beside the package from the project root through
+``fx.run_bounded``. A valid adoption runs from a project on a branch D1 step 7 accepts, ``framework-update-<YYYYMMDD>``
+by default, with the install committed.
+
+The interface these rows fix for task 3.3:
+
+* ``framework_install.py adopt --release TAG [--source SOURCE]``, the subparser of ``AdoptCommand``; it takes no
+  ``--group`` and no ``--plan-only``, each the usage status 2 (D1).
+* ``framework_installer.adoption`` defines ``AdoptCommand``, a subclass of ``commands.NewLockCommand`` whose ``verb``
+  is ``adopt``; ``ADOPT_TREE_TEXTS``, a ``commands.TreeTexts`` whose three texts each hold the word ``adopt``;
+  ``ADOPT_REASON``, the text "differed from every framework version at adoption"; and ``MODE_RECORDED_LINE``, the text
+  "update.mode recorded" (D4, D7). ``cli.ENGINE_MODULES`` holds the module (D1).
+* Exit statuses: 0 for an adoption, 22 for each refusal of D1 steps 1 to 10, before any write and, for steps 1 to 4,
+  before any process; a refusal names what D1 says it names: the tag (steps 1, 8, 9, with ``layout.json``'s path for
+  step 9), ``commands.MESSAGE_LOCK_EXISTS`` (step 2), ``framework_settings.MESSAGE_MIGRATE_FIRST`` (step 4), the word
+  ``adopt`` (step 7) and the marker's path (step 10); it never names a refused source (step 5) or a marker's field
+  (step 10).
+* ``framework_settings.refuse_beside_old_files(*, root)`` raises ``SettingsError`` whose ``message`` is
+  ``MESSAGE_MIGRATE_FIRST`` while ``config/framework.json`` is absent beside ``config/delivery.json`` or
+  ``config/gitlab.json``, and returns otherwise (D1 step 4).
+* Standard output (D9): the settings lines first, ``framework_update_check.SOURCE_RECORDED_LINE`` then
+  ``MODE_RECORDED_LINE``, each only when that value is written (D7); then one line per target path, sorted by path:
+  the word (``managed``, ``merged``, ``seeded``, ``tolerant``, ``project`` or ``absent``), a TAB and the path, a
+  ``merged`` line with a base adding a TAB and the base's release tag or marker path, a ``tolerant`` line left to the
+  merge adding a TAB and ``left to merge``; after them only ``overlay`` lines (task 4.1's). No line, and no reason,
+  holds the framework source's URL or path, a commit, or a URL of the settings.
+* The lock JSON is exactly D4's table: ``format`` 1, ``release_tag`` the target, ``groups`` the chosen groups (D8),
+  ``files`` each recorded path's source (a based path's in its base), ``left_to_merge`` the differing tolerant paths,
+  ``classes`` every recorded path's class, ``reasons`` ``ADOPT_REASON`` for each ``project`` path, and ``bases``
+  ``{"release": <tag>}`` or ``{"marker": <marker path>}`` per based path; no other member. The checksum file holds one
+  line per recorded path: the file's digest for a based path, the target's for every other.
+* ``adopt`` changes no file but ``config/framework-lock.json``, ``config/framework-lock.sha256`` and, when it records
+  a value, ``config/framework.json``; it moves no ref and commits nothing (§ Data flow step 9).
+  ``config/framework.json`` then holds ``update.mode`` ``ask`` and ``update.source_url`` the ``--source`` URL, or a
+  directory source's ``origin`` URL without its user information, for each value that was at its default, and keeps
+  each set one (D7).
+
+Rows:
+
+* ``test_adopt_records_each_class_and_changes_no_file`` (AC-1): the dual fixture project, and a dual project whose
+  merged-class, managed, seeded and tolerant files equal the target's: every path's word, class, source, digest and
+  base are D4's table, each rule's precedence included (a seeded and a tolerant file equal to a candidate stay
+  ``seeded`` and ``tolerant``; a file equal to the target and to a candidate takes the target's class).
+* ``test_adopt_chooses_a_base_by_content`` (AC-2): without a marker the moved ``tool.py`` names the older tag at its
+  moved source path, and the files equal only to the side-branch tag, the release after the target or the untagged
+  commit are ``project``; on a framework of the test's own, a base's source path is the target row's source where the
+  base holds the content there, else the first matching path in sorted order.
+* ``test_adopt_takes_the_marker_commit_as_candidate`` (AC-2): with both markers naming the untagged commit, its hook
+  names ``.claude/FRAMEWORK_COMMIT``; with the Claude marker naming the older release's commit,
+  ``.kiro/FRAMEWORK_COMMIT``.
+* ``test_adopt_prefers_the_newest_tag`` (AC-2): the shared hook, and in a dual project the Kiro guide under its
+  rewrite, name the newer of the two older tags, with and without a marker that also holds them.
+* ``test_adopt_refusals`` (D1, UB-1): every refusal of D1, the existing lock and both old settings files among them,
+  and ``--group`` and ``--plan-only``.
+* ``test_adopt_records_the_update_settings`` (AC-3): both values unset, ``update.mode`` set to ``off``,
+  ``update.source_url`` set beside a ``--source`` naming another source, both set, and a directory source whose
+  ``origin`` holds user information.
+* ``test_adopt_in_each_tree_combination`` (AC-4, D8): Claude-only, dual with the ``github`` group's file and Kiro-only,
+  each with its markers naming the untagged commit and on another branch form, the Kiro-only one through the entry
+  script.
+
+Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_adoption.py`` (needs git on PATH; no
+network).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import importlib.util
+import inspect
+import io
+import json
+import logging
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from types import MappingProxyType, ModuleType
+from typing import Any, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Tuple
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+FIXTURES_PATH = HERE / "framework_installer_fixtures.py"
+FIXTURES_MODULE = "framework_installer_fixtures"
+
+
+def _load_fixtures() -> ModuleType:
+    """The shared fixtures, loaded by path once per process; ``sys.modules`` holds them for their dataclasses."""
+    loaded = sys.modules.get(FIXTURES_MODULE)
+    if loaded is not None and Path(str(loaded.__file__)).resolve() == FIXTURES_PATH:
+        return loaded
+    spec = importlib.util.spec_from_file_location(name=FIXTURES_MODULE, location=FIXTURES_PATH)
+    assert spec is not None and spec.loader is not None, f"cannot load {FIXTURES_PATH}"
+    module = importlib.util.module_from_spec(spec=spec)
+    sys.modules[FIXTURES_MODULE] = module
+    spec.loader.exec_module(module=module)
+    return module
+
+
+fx = _load_fixtures()
+
+# --- The engine's names (design § Components, D1, D7) ---------------------------------------------------------------
+CLI_MODULE = "cli"
+COMMANDS_MODULE = "commands"
+ADOPTION_MODULE = "adoption"
+SETTINGS_MODULE = "framework_settings"
+CHECK_MODULE = "framework_update_check"
+NAME_MAIN = "main"
+NAME_ENGINE_MODULES = "ENGINE_MODULES"
+NAME_ADOPT_COMMAND = "AdoptCommand"
+NAME_ADOPT_TREE_TEXTS = "ADOPT_TREE_TEXTS"
+NAME_ADOPT_REASON = "ADOPT_REASON"
+NAME_MODE_RECORDED_LINE = "MODE_RECORDED_LINE"
+ADOPTION_NAMES: Tuple[str, ...] = (
+    NAME_ADOPT_COMMAND,
+    NAME_ADOPT_TREE_TEXTS,
+    NAME_ADOPT_REASON,
+    NAME_MODE_RECORDED_LINE,
+)
+NAME_NEW_LOCK_COMMAND = "NewLockCommand"
+NAME_TREE_TEXTS = "TreeTexts"
+NAME_MESSAGE_LOCK_EXISTS = "MESSAGE_LOCK_EXISTS"
+NAME_SOURCE_RECORDED_LINE = "SOURCE_RECORDED_LINE"
+NAME_READ_SETTINGS = "read_settings"
+NAME_REFUSE_BESIDE_OLD_FILES = "refuse_beside_old_files"
+NAME_SETTINGS_ERROR = "SettingsError"
+NAME_MESSAGE_MIGRATE_FIRST = "MESSAGE_MIGRATE_FIRST"
+NAME_NAMESPACE_UPDATE = "NAMESPACE_UPDATE"
+NAME_KEY_UPDATE_MODE = "KEY_UPDATE_MODE"
+NAME_KEY_UPDATE_SOURCE_URL = "KEY_UPDATE_SOURCE_URL"
+SETTINGS_NAMES: Tuple[str, ...] = (
+    NAME_READ_SETTINGS,
+    NAME_SETTINGS_ERROR,
+    NAME_MESSAGE_MIGRATE_FIRST,
+    NAME_NAMESPACE_UPDATE,
+    NAME_KEY_UPDATE_MODE,
+    NAME_KEY_UPDATE_SOURCE_URL,
+)
+#: D1 step 4's keyword of `framework_settings.refuse_beside_old_files`.
+REFUSE_BESIDE_OLD_FILES_KEYWORDS: Tuple[str, ...] = ("root",)
+ENTRY_SCRIPT = fx.SCRIPTS_DIR / "framework_install.py"
+MISSING_ENTRY_SCRIPT = f"{ENTRY_SCRIPT} is not a file: the entry script is not written yet"
+
+# --- The design's literals (D4 `ADOPT_REASON`, D7 `MODE_RECORDED_LINE`) ---------------------------------------------
+ADOPT_REASON_TEXT = "differed from every framework version at adoption"
+MODE_RECORDED_TEXT = "update.mode recorded"
+
+# --- Exit statuses (#168 design D10; issue #169 D1) -----------------------------------------------------------------
+EXIT_SUCCESS = 0
+EXIT_ERROR = 1
+EXIT_USAGE = 2
+EXIT_REFUSED = 22
+
+# --- The command line (D1) ------------------------------------------------------------------------------------------
+VERB_ADOPT = "adopt"
+#: The verb as a word of a reason, so a temporary directory named after a test (`test_adopt_...`) does not count.
+VERB_WORD_RE = re.compile(pattern=rf"\b{VERB_ADOPT}\b")
+OPTION_RELEASE = "--release"
+OPTION_SOURCE = "--source"
+OPTION_GROUP = "--group"
+OPTION_PLAN_ONLY = "--plan-only"
+LOG_FORMAT = "%(message)s"
+ATTRIBUTE_VERB = "verb"
+ATTRIBUTE_STDOUT = "stdout"
+ATTRIBUTE_STDERR = "stderr"
+
+# --- What `adopt` prints (D9) ---------------------------------------------------------------------------------------
+LINE_SEPARATOR = "\t"
+LINE_FEED = "\n"
+WORD_ABSENT = "absent"
+WORD_MANAGED = fx.CLASS_MANAGED
+WORD_MERGED = fx.CLASS_MERGED
+WORD_SEEDED = fx.CLASS_SEEDED
+WORD_TOLERANT = fx.CLASS_TOLERANT
+WORD_PROJECT = fx.CLASS_PROJECT
+LEFT_TO_MERGE = "left to merge"
+#: Task 4.1's proposed overlay lines, which follow the class lines (D9, D10).
+OVERLAY_PREFIX = f"overlay{LINE_SEPARATOR}"
+
+# --- The lock (#168 D1; issue #169 D2) ------------------------------------------------------------------------------
+LOCK_PATH = "config/framework-lock.json"
+CHECKSUM_PATH = "config/framework-lock.sha256"
+FIELD_FORMAT = "format"
+FIELD_RELEASE_TAG = "release_tag"
+FIELD_GROUPS = "groups"
+FIELD_FILES = "files"
+FIELD_LEFT_TO_MERGE = "left_to_merge"
+FIELD_CLASSES = "classes"
+FIELD_REASONS = "reasons"
+FIELD_BASES = "bases"
+FIELD_BASE_RELEASE = "release"
+FIELD_BASE_MARKER = "marker"
+LOCK_FORMAT = 1
+CHECKSUM_LINE = "{digest}  {path}\n"
+TEXT_ENCODING = "utf-8"
+
+# --- The settings (D1 step 4, D7) -----------------------------------------------------------------------------------
+CONFIG_DIR = "config"
+SETTINGS_PATH = f"{CONFIG_DIR}/framework.json"
+DELIVERY_PATH = f"{CONFIG_DIR}/delivery.json"
+GITLAB_PATH = f"{CONFIG_DIR}/gitlab.json"
+SETTINGS_UPDATE_MEMBER = "update"
+SETTINGS_MODE_MEMBER = "mode"
+SETTINGS_SOURCE_URL_MEMBER = "source_url"
+UPDATE_MODE_ASK = "ask"
+UPDATE_MODE_OFF = "off"
+JSON_INDENT = 2
+#: An old settings file's content: `refuse_beside_old_files` judges only that the file exists.
+OLD_SETTINGS = b"{}\n"
+#: A source URL the project's settings already record, which `adopt` keeps.
+RECORDED_SOURCE_URL = "https://example.invalid/the-recorded-framework.git"
+#: A URL with user information: a directory source's `origin`, recorded without it, and a refused `--source` (D1 5).
+SOURCE_WITH_USER_INFORMATION = "https://user:token@example.invalid/framework.git"  # pragma: allowlist secret
+SOURCE_USER_INFORMATION = "user:token"  # pragma: allowlist secret
+SOURCE_WITHOUT_USER_INFORMATION = "https://example.invalid/framework.git"
+#: The `<transport>::<address>` form `url_refusals` refuses.
+TRANSPORT_SOURCE = "ext::git-remote-that-never-runs"
+#: The commit of the files a test adds to an install before it adopts.
+EXTRA_FILES_COMMIT = "Add the files this adoption needs"
+
+# --- The trees, the markers and the branches (D1 step 7, D3, D8) ----------------------------------------------------
+CLAUDE_ONLY: Tuple[str, ...] = (fx.TREE_CLAUDE,)
+KIRO_ONLY: Tuple[str, ...] = (fx.TREE_KIRO,)
+DUAL: Tuple[str, ...] = (fx.TREE_CLAUDE, fx.TREE_KIRO)
+NO_TREE: Tuple[str, ...] = ()
+NO_GROUP: Tuple[str, ...] = ()
+GITHUB_GROUP: Tuple[str, ...] = (fx.GROUP_GITHUB,)
+CLAUDE_MARKER = fx.MARKER_TARGETS[fx.TREE_CLAUDE]
+KIRO_MARKER = fx.MARKER_TARGETS[fx.TREE_KIRO]
+MARKER_PATHS: FrozenSet[str] = frozenset(fx.MARKER_TARGETS.values())
+BRANCH_PREFIX = "framework-update-"
+DATED_BRANCH = f"{BRANCH_PREFIX}20261231"
+SECOND_DATED_BRANCH = f"{DATED_BRANCH}-2"
+THIRD_DATED_BRANCH = f"{DATED_BRANCH}-3"
+TARGET_BRANCH = f"{BRANCH_PREFIX}{fx.ADOPTION_TARGET_TAG}"
+OTHER_RELEASE_BRANCH = f"{BRANCH_PREFIX}{fx.ADOPTION_NEWER_TAG}"
+
+# --- The fixture's own git calls ------------------------------------------------------------------------------------
+CHECKOUT_NEW_BRANCH: Tuple[str, ...] = ("checkout", "--quiet", "-b")
+WORKTREE_ADD: Tuple[str, ...] = ("worktree", "add", "--quiet")
+NEW_BRANCH_FLAG = "-b"
+DETACH_FLAG = "--detach"
+EVERY_REF: Tuple[str, ...] = ("for-each-ref", "--format=%(refname) %(objectname)")
+REV_PARSE_HEAD: Tuple[str, ...] = ("rev-parse", "HEAD")
+HEAD_REF_NAME: Tuple[str, ...] = ("rev-parse", "--symbolic-full-name", "HEAD")
+SET_ORIGIN: Tuple[str, ...] = ("remote", "set-url", fx.ORIGIN)
+
+# --- The refusals (D1) ----------------------------------------------------------------------------------------------
+NO_CALENDAR_DATE = "v2026.13.01"
+#: A lock JSON a project already holds: `refuse_lock` judges only that it exists.
+EXISTING_LOCK = b'{"format": 1, "release_tag": "v2000.02.02"}\n'
+#: A directory below a project's root that holds a client tree of its own, so the top-level check refuses it (step 6).
+NESTED_DIR = "nested"
+NESTED_TREE_FILE = f"{NESTED_DIR}/{fx.TREE_PROJECT_FILES[fx.TREE_CLAUDE][0]}"
+NESTED_TREE_BYTES = b"{}\n"
+UNTRACKED_NOTE = "notes.txt"
+UNTRACKED_BYTES = b"An untracked note\n"
+LOCAL_EDIT = b"A local edit\n"
+#: A marker's first field that is a release tag, which `MERGE_ID_RE` refuses (D3).
+TAG_FIELD = fx.ADOPTION_NEWER_TAG
+
+# --- A framework of the test's own for D4's source-path ties (D4 "The base") ----------------------------------------
+#: Both before `fx.SIDE_TAG`, which `make_framework` tags on top of the last release.
+TIES_OLDER_TAG = "v2000.01.01"
+TIES_TARGET_TAG = "v2000.01.02"
+TIES_FRAMEWORK_NAME = "ties-framework"
+TIES_PROJECT_NAME = "ties-project"
+TIES_TOOL = b"TOOL = 'at two paths of the older release, neither the target row's source'\n"
+TIES_HOOK = b"#!/bin/sh\necho 'at the target row's source and at one more path'\n"
+#: The two paths of the older release that hold `TIES_TOOL`, joined from this repository's real directories as the
+#: fixtures' own paths are (`test/test_layout.py`); the first in sorted order is the base's source.
+TIES_TOOL_SOURCES: Tuple[str, ...] = (
+    f"{fx.SCRIPTS_SOURCE_PREFIX}zeta/tool.py",
+    f"{fx.SCRIPTS_SOURCE_PREFIX}alpha/tool.py",
+)
+TIES_TOOL_FIRST = f"{fx.SCRIPTS_SOURCE_PREFIX}alpha/tool.py"
+#: One more path of the older release that holds `TIES_HOOK`, sorting before the shared hook's source.
+TIES_HOOK_COPY = f"{fx.HOOKS_PREFIX}shared-copy"
+
+
+def ties_older_files() -> Dict[str, bytes]:
+    """The older release of the ties framework, which ships no `layout.json`: the target's files with `TIES_TOOL` at
+    both `TIES_TOOL_SOURCES` and other content at `tool.py`'s source, and `TIES_HOOK` at the shared hook's source and at
+    `TIES_HOOK_COPY`."""
+    files = dict(fx.ADOPTION_TARGET_RELEASE.files)
+    del files[fx.LAYOUT_PATH]
+    files.update(dict.fromkeys(TIES_TOOL_SOURCES, TIES_TOOL))
+    files.update({fx.TOOL_SOURCE: fx.TOOL_OLDER, fx.ADOPTION_SHARED_HOOK_SOURCE: TIES_HOOK, TIES_HOOK_COPY: TIES_HOOK})
+    return files
+
+
+TIES_RELEASES: Tuple[Any, ...] = (
+    fx.Release(tag=TIES_OLDER_TAG, files=MappingProxyType(ties_older_files()), executable=fx.EXECUTABLE_SOURCES),
+    fx.Release(tag=TIES_TARGET_TAG, files=fx.ADOPTION_TARGET_RELEASE.files, executable=fx.EXECUTABLE_SOURCES),
+)
+
+
+# --- Running the engine ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """One run of the engine: its exit status, its standard output, and its reasons (the log records in process,
+    standard error for the entry script)."""
+
+    status: int
+    output: str
+    log: str
+
+    def lines(self) -> List[str]:
+        return self.output.splitlines()
+
+    def text(self) -> str:
+        """Standard output and the reasons together, for a check that a run names something."""
+        return f"{self.output}{LINE_FEED}{self.log}"
+
+    def described(self) -> str:
+        return f"exit {self.status}\n--- stdout\n{self.output}\n--- reasons\n{self.log}"
+
+
+def exit_status(*, code: object) -> int:
+    """The status a `SystemExit` code stands for (argparse raises one for a usage error)."""
+    if code is None:
+        return EXIT_SUCCESS
+    return code if isinstance(code, int) else EXIT_ERROR
+
+
+class Engine:
+    """The engine loaded from this checkout: `cli` in process, and the entry script beside the package."""
+
+    def __init__(self, *, installer: Any, cli: ModuleType) -> None:
+        self.installer = installer
+        self.cli = cli
+
+    def module(self, *, name: str, names: Sequence[str] = ()) -> ModuleType:
+        return self.installer.module(name=name, names=names)
+
+    def sibling(self, *, name: str, names: Sequence[str] = ()) -> ModuleType:
+        return self.installer.sibling(name=name, names=names)
+
+    def run(self, *, root: Path, arguments: Sequence[str], child: bool = False) -> Outcome:
+        """One verb from the project root `root`: through `cli.main` in process, or the entry script as a child."""
+        if child:
+            return self.run_child(root=root, arguments=arguments)
+        return self.run_in_process(root=root, arguments=arguments)
+
+    def run_in_process(self, *, root: Path, arguments: Sequence[str]) -> Outcome:
+        """`cli.main(argv=arguments)` with `root` as the current directory, its standard streams and its log captured;
+        a returned status that is not an `int` fails on an assertion."""
+        output = io.StringIO()
+        errors = io.StringIO()
+        handler = logging.StreamHandler(stream=errors)
+        handler.setFormatter(fmt=logging.Formatter(fmt=LOG_FORMAT))
+        logger = logging.getLogger()
+        level = logger.level
+        with pytest.MonkeyPatch.context() as patch:
+            patch.chdir(path=root)
+            patch.setattr(target=sys, name=ATTRIBUTE_STDOUT, value=output)
+            patch.setattr(target=sys, name=ATTRIBUTE_STDERR, value=errors)
+            logger.addHandler(hdlr=handler)
+            logger.setLevel(level=logging.DEBUG)
+            try:
+                status: object = self.cli.main(argv=list(arguments))
+            except SystemExit as stopped:
+                status = exit_status(code=stopped.code)
+            finally:
+                logger.removeHandler(hdlr=handler)
+                logger.setLevel(level=level)
+        assert isinstance(status, int) and not isinstance(status, bool), f"cli.main returned {status!r}, not a status"
+        return Outcome(status=status, output=output.getvalue(), log=errors.getvalue())
+
+    def run_child(self, *, root: Path, arguments: Sequence[str]) -> Outcome:
+        """`python framework_install.py <arguments>` from `root`, bounded, through `fx.run_bounded`."""
+        assert ENTRY_SCRIPT.is_file(), MISSING_ENTRY_SCRIPT
+        completed = fx.run_bounded(argv=[sys.executable, str(ENTRY_SCRIPT), *arguments], cwd=root)
+        return Outcome(status=completed.returncode, output=completed.stdout, log=completed.stderr)
+
+
+def load_adoption_engine(*, patch: pytest.MonkeyPatch) -> Engine:
+    """The engine of this checkout through `load_installer`: `cli` with `main` and `ENGINE_MODULES`, then the module
+    `adoption` with D1's, D4's and D7's names, asserted as task 3.3 builds them (design § Components): `AdoptCommand`
+    a `commands.NewLockCommand` of the verb `adopt`, `ADOPT_TREE_TEXTS` a `commands.TreeTexts`, the two texts the
+    design gives, and the module among `cli.ENGINE_MODULES`."""
+    installer = fx.load_installer(monkeypatch=patch)
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, NAME_ENGINE_MODULES))
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+    commands = installer.module(name=COMMANDS_MODULE, names=(NAME_NEW_LOCK_COMMAND, NAME_TREE_TEXTS))
+    assert adoption in cli.ENGINE_MODULES, "cli.ENGINE_MODULES does not hold framework_installer.adoption (D1)"
+    command = adoption.AdoptCommand
+    assert inspect.isclass(command) and issubclass(command, commands.NewLockCommand), (
+        f"adoption.AdoptCommand is {command!r}, not a commands.NewLockCommand (D1)"
+    )
+    verb = getattr(command, ATTRIBUTE_VERB, None)
+    assert verb == VERB_ADOPT, f"adoption.AdoptCommand.verb is {verb!r}, not {VERB_ADOPT!r} (D1)"
+    assert isinstance(adoption.ADOPT_TREE_TEXTS, commands.TreeTexts), "ADOPT_TREE_TEXTS is no commands.TreeTexts (D1)"
+    assert adoption.ADOPT_REASON == ADOPT_REASON_TEXT, f"ADOPT_REASON is {adoption.ADOPT_REASON!r} (D4)"
+    assert adoption.MODE_RECORDED_LINE == MODE_RECORDED_TEXT, f"MODE_RECORDED_LINE is {adoption.MODE_RECORDED_LINE!r}"
+    assert callable(cli.main), "framework_installer.cli.main is not callable"
+    return Engine(installer=installer, cli=cli)
+
+
+def recorded_settings_lines(*, engine: Engine) -> List[str]:
+    """The two settings lines of an adoption that records both values, in D7's write order: the source, then the
+    mode."""
+    check = engine.sibling(name=CHECK_MODULE, names=(NAME_SOURCE_RECORDED_LINE,))
+    return [check.SOURCE_RECORDED_LINE, MODE_RECORDED_TEXT]
+
+
+def adopt_arguments(*, tag: str, source: Optional[str], extra: Sequence[str] = ()) -> List[str]:
+    """`adopt --release <tag>`, then `--source <source>` unless `source` is None, then `extra`."""
+    arguments = [VERB_ADOPT, OPTION_RELEASE, tag]
+    if source is not None:
+        arguments.extend((OPTION_SOURCE, source))
+    arguments.extend(extra)
+    return arguments
+
+
+# --- The projects ---------------------------------------------------------------------------------------------------
+
+
+def adoption_project(
+    *,
+    tmp_path: Path,
+    name: str,
+    trees: Sequence[str],
+    marker_commit: Optional[str] = None,
+    files: Optional[Mapping[str, bytes]] = None,
+    branch: Optional[str] = DATED_BRANCH,
+) -> Any:
+    """`fx.make_adoption_project`'s install without a lock, then `files` written and committed, then the new branch
+    `branch` checked out in place (None: the project stays on `main`)."""
+    project = fx.make_adoption_project(tmp_path=tmp_path, trees=trees, marker_commit=marker_commit, name=name)
+    if files:
+        for relative, data in files.items():
+            fx.write_bytes(path=project.root / relative, data=data)
+        project.commit_all(message=EXTRA_FILES_COMMIT)
+    if branch is not None:
+        project.git(args=(*CHECKOUT_NEW_BRANCH, branch))
+    return project
+
+
+def ties_project(*, tmp_path: Path) -> Any:
+    """A Claude-only project of the ties framework that holds `tool.py` at `TIES_TOOL` and the shared hook at
+    `TIES_HOOK`, committed, on `DATED_BRANCH`."""
+    project = fx.make_project(tmp_path=tmp_path, trees=CLAUDE_ONLY, name=TIES_PROJECT_NAME)
+    fx.write_bytes(path=project.root / fx.TOOL_TARGET, data=TIES_TOOL)
+    fx.write_bytes(path=project.root / fx.ADOPTION_SHARED_HOOK_TARGET, data=TIES_HOOK)
+    project.commit_all(message=EXTRA_FILES_COMMIT)
+    project.git(args=(*CHECKOUT_NEW_BRANCH, DATED_BRANCH))
+    return project
+
+
+def add_worktree(*, project: Any, tmp_path: Path, name: str, branch: Optional[str]) -> Path:
+    """A linked worktree of `project` at `tmp_path / name`, on the new branch `branch`, or on a detached HEAD for
+    None."""
+    path = tmp_path / name
+    head = [DETACH_FLAG] if branch is None else [NEW_BRANCH_FLAG, branch]
+    project.git(args=[*WORKTREE_ADD, *head, path.as_posix()])
+    return path
+
+
+def settings_bytes(*, members: Mapping[str, str]) -> bytes:
+    """A `config/framework.json` whose `update` object holds `members`."""
+    document = {SETTINGS_UPDATE_MEMBER: dict(members)}
+    return (json.dumps(obj=document, indent=JSON_INDENT) + LINE_FEED).encode(encoding=TEXT_ENCODING)
+
+
+# --- One adoption ---------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AdoptRun:
+    """One `adopt` run: its outcome, the `snapshot` of its root before and after, and the project's refs and `HEAD`
+    before and after."""
+
+    outcome: Outcome
+    before: Mapping[str, Optional[bytes]]
+    after: Mapping[str, Optional[bytes]]
+    state_before: str
+    state_after: str
+
+
+def repository_state(*, project: Any, root: Path) -> str:
+    """Every ref of the project with its object, its `HEAD` commit and the ref `HEAD` names, read from `root`."""
+    return "".join(project.git(args=arguments, cwd=root) for arguments in (EVERY_REF, REV_PARSE_HEAD, HEAD_REF_NAME))
+
+
+def run_adopt(
+    *, engine: Engine, project: Any, tag: str, source: Optional[str], child: bool = False, root: Optional[Path] = None
+) -> AdoptRun:
+    """`adopt --release <tag> --source <source>` from `root`, the project's root by default."""
+    where = project.root if root is None else root
+    before = fx.snapshot(root=where)
+    state_before = repository_state(project=project, root=where)
+    outcome = engine.run(root=where, arguments=adopt_arguments(tag=tag, source=source), child=child)
+    return AdoptRun(
+        outcome=outcome,
+        before=before,
+        after=fx.snapshot(root=where),
+        state_before=state_before,
+        state_after=repository_state(project=project, root=where),
+    )
+
+
+def framework_secrets(*, framework: Any) -> List[str]:
+    """What no output line or reason may hold (D9): each form of the framework source and every commit it names."""
+    untagged = getattr(framework, "untagged_commit", "")
+    commits = [*framework.commits.values(), *([untagged] if untagged else [])]
+    return [framework.url, str(framework.bare), framework.bare.as_posix(), *commits]
+
+
+# --- D4's table as literal expectations -----------------------------------------------------------------------------
+
+
+class Expect(NamedTuple):
+    """What `adopt` records and prints for one target path (D4's table, D9): the printed `word`, which is the recorded
+    class or `absent`; the `source` its `files` record holds; the `content` whose digest its checksum line holds; its
+    `base`, a release tag or a marker path ("" for none); and whether it is left to the update run's merge."""
+
+    word: str
+    source: str = ""
+    content: bytes = b""
+    base: str = ""
+    left_to_merge: bool = False
+
+
+ABSENT = Expect(word=WORD_ABSENT)
+#: What the target installs at each install path, for every part.
+TARGET_CONTENT: Mapping[str, bytes] = MappingProxyType(
+    fx.adoption_installed_files(parts=(fx.TREE_SHARED, fx.GROUP_GITHUB, fx.TREE_CLAUDE, fx.TREE_KIRO))
+)
+
+
+def at_target(*, word: str, path: str, left_to_merge: bool = False) -> Expect:
+    """A path recorded at the target's source and the target's digest, with the class `word`."""
+    return Expect(
+        word=word,
+        source=fx.ADOPTION_INSTALL_SOURCES[path],
+        content=TARGET_CONTENT[path],
+        left_to_merge=left_to_merge,
+    )
+
+
+def shared_expectations(*, marker: Optional[str]) -> Dict[str, Expect]:
+    """D4's table for the shared paths of an adoption project, whose markers name the untagged commit when `marker`,
+    the first present one in `MARKER_PATHS` order, is given: the moved `tool.py` based on the older tag at its moved
+    source, the pre-commit hook equal to the target's `managed`, the shared hook based on the newer of the two tags
+    that hold it, the untagged hook `project` or based on the marker, and the edited hook, the side-branch tag's hook
+    and the later release's hook `project`."""
+    untagged = (
+        at_target(word=WORD_PROJECT, path=fx.ADOPTION_UNTAGGED_HOOK_TARGET)
+        if marker is None
+        else Expect(
+            word=WORD_MERGED,
+            source=fx.ADOPTION_UNTAGGED_HOOK_SOURCE,
+            content=fx.ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED,
+            base=marker,
+        )
+    )
+    return {
+        fx.TOOL_TARGET: Expect(
+            word=WORD_MERGED, source=fx.MOVED_TOOL_SOURCE, content=fx.ADOPTION_TOOL_OLDER, base=fx.ADOPTION_OLDER_TAG
+        ),
+        fx.PRE_COMMIT_TARGET: at_target(word=WORD_MANAGED, path=fx.PRE_COMMIT_TARGET),
+        fx.ADOPTION_SHARED_HOOK_TARGET: Expect(
+            word=WORD_MERGED,
+            source=fx.ADOPTION_SHARED_HOOK_SOURCE,
+            content=fx.ADOPTION_SHARED_HOOK_BEFORE,
+            base=fx.ADOPTION_NEWER_TAG,
+        ),
+        fx.ADOPTION_UNTAGGED_HOOK_TARGET: untagged,
+        fx.ADOPTION_EDITED_HOOK_TARGET: at_target(word=WORD_PROJECT, path=fx.ADOPTION_EDITED_HOOK_TARGET),
+        fx.ADOPTION_SIDE_HOOK_TARGET: at_target(word=WORD_PROJECT, path=fx.ADOPTION_SIDE_HOOK_TARGET),
+        fx.ADOPTION_LATER_HOOK_TARGET: at_target(word=WORD_PROJECT, path=fx.ADOPTION_LATER_HOOK_TARGET),
+    }
+
+
+#: The Claude paths of an adoption project: three absent, and the seeded rule, which differs from the target's and
+#: equals both older releases', `seeded` at the target's digest.
+CLAUDE_EXPECTATIONS: Mapping[str, Expect] = MappingProxyType(
+    {
+        fx.HOOKS_TARGET: ABSENT,
+        fx.UTIL_TARGET: ABSENT,
+        fx.ADDED_RULE_TARGET: ABSENT,
+        fx.HOUSE_RULES_TARGET: at_target(word=WORD_SEEDED, path=fx.HOUSE_RULES_TARGET),
+    }
+)
+#: The Kiro paths: one absent; the tolerant agent, which differs from the target's and equals both older releases',
+#: `tolerant` and left to the merge; and the guide, at both older releases' content under the Kiro rewrite, based on the
+#: newer of them.
+KIRO_EXPECTATIONS: Mapping[str, Expect] = MappingProxyType(
+    {
+        fx.ADDED_AGENT_TARGET: ABSENT,
+        fx.AGENT_TARGET: at_target(word=WORD_TOLERANT, path=fx.AGENT_TARGET, left_to_merge=True),
+        fx.GUIDE_TARGET: Expect(
+            word=WORD_MERGED, source=fx.GUIDE_SOURCE, content=fx.GUIDE_OLDER_KIRO, base=fx.ADOPTION_NEWER_TAG
+        ),
+    }
+)
+TREE_EXPECTATIONS: Mapping[str, Mapping[str, Expect]] = MappingProxyType(
+    {fx.TREE_CLAUDE: CLAUDE_EXPECTATIONS, fx.TREE_KIRO: KIRO_EXPECTATIONS}
+)
+#: The `github` group's file, equal to the target's, when the project holds it (D8).
+GITHUB_EXPECTATIONS: Mapping[str, Expect] = MappingProxyType(
+    {fx.GITHUB_TOOL_TARGET: at_target(word=WORD_MANAGED, path=fx.GITHUB_TOOL_TARGET)}
+)
+NO_OVERRIDES: Mapping[str, Expect] = MappingProxyType({})
+
+
+def expectations_for(
+    *,
+    trees: Sequence[str],
+    groups: Sequence[str] = NO_GROUP,
+    marker: Optional[str] = None,
+    overrides: Mapping[str, Expect] = NO_OVERRIDES,
+) -> Dict[str, Expect]:
+    """D4's table for every target path of an adoption project with `trees` and `groups`, its markers naming the
+    untagged commit when `marker` is given, with `overrides` for the paths a test rewrote."""
+    found = shared_expectations(marker=marker)
+    for tree in trees:
+        found.update(TREE_EXPECTATIONS[tree])
+    if fx.GROUP_GITHUB in groups:
+        found.update(GITHUB_EXPECTATIONS)
+    target_paths = sorted(fx.adoption_installed_files(parts=(fx.TREE_SHARED, *trees, *groups)))
+    assert sorted(found) == target_paths, f"the table of {list(trees)} {list(groups)} is not {target_paths}"
+    unknown = sorted(set(overrides) - set(found))
+    assert unknown == [], f"the overrides {unknown} are no target path of {list(trees)}"
+    found.update(overrides)
+    return found
+
+
+#: The paths of the edge project, a dual adoption project with these files rewritten, and D4's table for them: the
+#: merged-class `tool.py`, the seeded and the tolerant file each equal to the target's, and `lib/util.py`, equal to the
+#: target's and to both older releases', which takes the target's class and no base.
+EDGE_FILES: Mapping[str, bytes] = MappingProxyType(
+    {
+        fx.TOOL_TARGET: fx.TOOL_NEWER,
+        fx.UTIL_TARGET: fx.UTIL,
+        fx.ADDED_RULE_TARGET: fx.ADDED_RULE,
+        fx.ADDED_AGENT_TARGET: fx.ADDED_AGENT,
+    }
+)
+EDGE_OVERRIDES: Mapping[str, Expect] = MappingProxyType(
+    {
+        fx.TOOL_TARGET: at_target(word=WORD_MERGED, path=fx.TOOL_TARGET),
+        fx.UTIL_TARGET: at_target(word=WORD_MANAGED, path=fx.UTIL_TARGET),
+        fx.ADDED_RULE_TARGET: at_target(word=WORD_SEEDED, path=fx.ADDED_RULE_TARGET),
+        fx.ADDED_AGENT_TARGET: at_target(word=WORD_TOLERANT, path=fx.ADDED_AGENT_TARGET),
+    }
+)
+
+
+def ties_expectations() -> Dict[str, Expect]:
+    """D4's table for the ties project: `tool.py` based on the older tag at the first of its two paths in sorted
+    order, the shared hook based on it at the target row's source though another path sorts first, every other
+    Claude-only target path absent."""
+    found = dict.fromkeys(expectations_for(trees=CLAUDE_ONLY), ABSENT)
+    found[fx.TOOL_TARGET] = Expect(word=WORD_MERGED, source=TIES_TOOL_FIRST, content=TIES_TOOL, base=TIES_OLDER_TAG)
+    found[fx.ADOPTION_SHARED_HOOK_TARGET] = Expect(
+        word=WORD_MERGED, source=fx.ADOPTION_SHARED_HOOK_SOURCE, content=TIES_HOOK, base=TIES_OLDER_TAG
+    )
+    return found
+
+
+# --- What an adoption must give -------------------------------------------------------------------------------------
+
+
+def sha256_hex(*, data: bytes) -> str:
+    """The SHA-256 of `data` as lower-case hexadecimal digits (every fixture file is LF only)."""
+    hasher = hashlib.sha256()
+    hasher.update(data)
+    return hasher.hexdigest()
+
+
+def class_line(*, path: str, expect: Expect) -> str:
+    """D9's line of one target path: the word, a TAB and the path, then a TAB and the base, then a TAB and
+    `left to merge`, each when it applies."""
+    parts = [expect.word, path]
+    if expect.base:
+        parts.append(expect.base)
+    if expect.left_to_merge:
+        parts.append(LEFT_TO_MERGE)
+    return LINE_SEPARATOR.join(parts)
+
+
+def class_lines(*, expectations: Mapping[str, Expect]) -> List[str]:
+    """D9's class lines, one per target path, sorted by path."""
+    return [class_line(path=path, expect=expectations[path]) for path in sorted(expectations)]
+
+
+def recorded(*, expectations: Mapping[str, Expect]) -> Dict[str, Expect]:
+    """The paths the lock records: every target path but the absent ones (D4 "Not recorded")."""
+    return {path: expect for path, expect in expectations.items() if expect.word != WORD_ABSENT}
+
+
+def base_record(*, base: str) -> Dict[str, str]:
+    """D2's object of a base: `{"marker": <path>}` for a marker path, `{"release": <tag>}` for a release tag."""
+    member = FIELD_BASE_MARKER if base in MARKER_PATHS else FIELD_BASE_RELEASE
+    return {member: base}
+
+
+def expected_document(*, expectations: Mapping[str, Expect], tag: str, groups: Sequence[str]) -> Dict[str, Any]:
+    """The lock JSON `adopt` writes for `expectations` (D2, D4): the five members, `classes` of every recorded path,
+    `reasons` of each `project` path and `bases` of each based path, each of the three only when not empty, and no
+    hold, overlay or framework entry."""
+    paths = recorded(expectations=expectations)
+    document: Dict[str, Any] = {
+        FIELD_FORMAT: LOCK_FORMAT,
+        FIELD_RELEASE_TAG: tag,
+        FIELD_GROUPS: sorted(groups),
+        FIELD_FILES: {path: expect.source for path, expect in paths.items()},
+        FIELD_LEFT_TO_MERGE: sorted(path for path, expect in paths.items() if expect.left_to_merge),
+    }
+    members: Dict[str, Dict[str, Any]] = {
+        FIELD_CLASSES: {path: expect.word for path, expect in paths.items()},
+        FIELD_REASONS: {path: ADOPT_REASON_TEXT for path, expect in paths.items() if expect.word == WORD_PROJECT},
+        FIELD_BASES: {path: base_record(base=expect.base) for path, expect in paths.items() if expect.base},
+    }
+    document.update({name: value for name, value in members.items() if value})
+    return document
+
+
+def expected_checksums(*, expectations: Mapping[str, Expect]) -> bytes:
+    """The checksum file `adopt` writes: one `<sha256>␠␠<path>` LF line per recorded path, sorted by path."""
+    paths = recorded(expectations=expectations)
+    text = "".join(
+        CHECKSUM_LINE.format(digest=sha256_hex(data=paths[path].content), path=path) for path in sorted(paths)
+    )
+    return text.encode(encoding=TEXT_ENCODING)
+
+
+def changed_paths(*, before: Mapping[str, Optional[bytes]], after: Mapping[str, Optional[bytes]]) -> List[str]:
+    """Every path a snapshot gained, lost or changed between `before` and `after`, directories included."""
+    missing = object()
+    return sorted(path for path in {*before, *after} if before.get(path, missing) != after.get(path, missing))
+
+
+def lock_document(*, data: Optional[bytes]) -> Tuple[Optional[Dict[str, Any]], str]:
+    """The lock JSON `data` as an object, or None and why it is not one."""
+    if data is None:
+        return None, f"{LOCK_PATH} is not written"
+    try:
+        document = json.loads(s=data.decode(encoding=TEXT_ENCODING))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        return None, f"{LOCK_PATH} is not UTF-8 JSON: {error}"
+    if not isinstance(document, dict):
+        return None, f"{LOCK_PATH} is not a JSON object: {document!r}"
+    return document, ""
+
+
+def output_failures(
+    *, outcome: Outcome, settings_lines: Sequence[str], expectations: Mapping[str, Expect]
+) -> List[str]:
+    """Each way `outcome`'s standard output departs from D9: the settings lines first, then the class lines, then
+    nothing but overlay lines."""
+    lines = outcome.lines()
+    failures: List[str] = []
+    head = lines[: len(settings_lines)]
+    if head != list(settings_lines):
+        failures.append(f"the output opens with {head}, not the settings lines {list(settings_lines)}")
+    rest = lines[len(settings_lines) :]
+    expected = class_lines(expectations=expectations)
+    printed = rest[: len(expected)]
+    if printed != expected:
+        wrong = sorted(set(printed) ^ set(expected))
+        failures.append(f"the class lines are {printed}, not {expected}; differing: {wrong}")
+    tail = [line for line in rest[len(expected) :] if not line.startswith(OVERLAY_PREFIX)]
+    if tail:
+        failures.append(f"after the class lines the output holds {tail}, which are no overlay lines")
+    return failures
+
+
+def written_failures(*, run: AdoptRun, writes: Sequence[str]) -> List[str]:
+    """Each way the paths `run` changed depart from `writes` (and the `config` directory when it was not there)."""
+    changed = changed_paths(before=run.before, after=run.after)
+    expected = sorted({*writes, *([CONFIG_DIR] if CONFIG_DIR not in run.before else [])})
+    if changed != expected:
+        return [f"adopt changed {changed}, not {expected} (AC-1)"]
+    return []
+
+
+def lock_failures(
+    *, after: Mapping[str, Optional[bytes]], expectations: Mapping[str, Expect], tag: str, groups: Sequence[str]
+) -> List[str]:
+    """Each way the lock files in `after` depart from D4's table for `expectations`, member by member."""
+    failures: List[str] = []
+    checksums = expected_checksums(expectations=expectations)
+    if after.get(CHECKSUM_PATH) != checksums:
+        failures.append(f"{CHECKSUM_PATH} holds {after.get(CHECKSUM_PATH)!r}, not {checksums!r}")
+    document, problem = lock_document(data=after.get(LOCK_PATH))
+    if document is None:
+        return [*failures, problem]
+    expected = expected_document(expectations=expectations, tag=tag, groups=groups)
+    failures.extend(
+        f"{LOCK_PATH} {name} is {document.get(name)!r}, not {expected.get(name)!r}"
+        for name in sorted({*document, *expected})
+        if document.get(name) != expected.get(name)
+    )
+    return failures
+
+
+def leak_failures(*, outcome: Outcome, secrets: Sequence[str]) -> List[str]:
+    """Each of `secrets` that `outcome`'s output or reasons hold (D9, § Security Considerations "Credentials")."""
+    printed = outcome.text()
+    return [f"the output or the reasons hold {secret!r}" for secret in secrets if secret and secret in printed]
+
+
+def adopt_failures(
+    *,
+    run: AdoptRun,
+    expectations: Mapping[str, Expect],
+    tag: str,
+    groups: Sequence[str],
+    settings_lines: Sequence[str],
+    writes: Sequence[str],
+    secrets: Sequence[str],
+) -> List[str]:
+    """Each way one adoption departs from AC-1 to AC-4 and D9: its exit, its lines, the paths it changed, its lock,
+    the refs it left and what its output holds."""
+    failures = [] if run.outcome.status == EXIT_SUCCESS else [f"exit {run.outcome.status}, not {EXIT_SUCCESS}"]
+    failures.extend(output_failures(outcome=run.outcome, settings_lines=settings_lines, expectations=expectations))
+    failures.extend(written_failures(run=run, writes=writes))
+    failures.extend(lock_failures(after=run.after, expectations=expectations, tag=tag, groups=groups))
+    if run.state_before != run.state_after:
+        failures.append(f"adopt moved a ref or committed: {run.state_before!r} became {run.state_after!r}")
+    failures.extend(leak_failures(outcome=run.outcome, secrets=secrets))
+    return [*failures, run.outcome.described()] if failures else []
+
+
+#: What an adoption that records both settings writes, and what one that records neither writes.
+WRITES_WITH_SETTINGS: Tuple[str, ...] = (CHECKSUM_PATH, LOCK_PATH, SETTINGS_PATH)
+LOCK_WRITES: Tuple[str, ...] = (CHECKSUM_PATH, LOCK_PATH)
+
+
+# --- The premises the fixtures give the oracles ---------------------------------------------------------------------
+
+
+def holders(*, releases: Sequence[Any], content: bytes) -> List[Tuple[str, str]]:
+    """Each release tag and release path of `releases` that holds `content`, in order."""
+    return [
+        (release.tag, path) for release in releases for path in sorted(release.files) if release.files[path] == content
+    ]
+
+
+def premise_failures(*, premises: Mapping[bytes, Sequence[Tuple[str, str]]], releases: Sequence[Any]) -> List[str]:
+    """Each content of `premises` that `releases` hold elsewhere than at the tags and paths it names."""
+    return [
+        f"{content!r} is held at {holders(releases=releases, content=content)}, not {list(expected)}"
+        for content, expected in premises.items()
+        if holders(releases=releases, content=content) != list(expected)
+    ]
+
+
+OLDER_TWO: Tuple[str, str] = (fx.ADOPTION_OLDER_TAG, fx.ADOPTION_NEWER_TAG)
+EVERY_ADOPTION_TAG: Tuple[str, ...] = tuple(release.tag for release in fx.ADOPTION_RELEASES)
+
+
+def at_tags(*, tags: Sequence[str], path: str) -> Tuple[Tuple[str, str], ...]:
+    return tuple((tag, path) for tag in tags)
+
+
+#: AC-1's precedence premises: the differing seeded and tolerant files and the managed pre-commit hook and `lib/util.py`
+#: each equal a candidate's content, so D4 records them by an earlier rule than the base's.
+PRECEDENCE_PREMISES: Mapping[bytes, Sequence[Tuple[str, str]]] = MappingProxyType(
+    {
+        fx.ADOPTION_HOUSE_RULES_BEFORE: at_tags(tags=OLDER_TWO, path=fx.HOUSE_RULES_SOURCE),
+        fx.ADOPTION_AGENT_BEFORE: at_tags(tags=OLDER_TWO, path=fx.AGENT_SOURCE),
+        fx.PRE_COMMIT: at_tags(tags=EVERY_ADOPTION_TAG, path=fx.PRE_COMMIT_SOURCE),
+        fx.UTIL: at_tags(tags=EVERY_ADOPTION_TAG, path=fx.UTIL_SOURCE),
+    }
+)
+#: AC-2's premises: the moved `tool.py` is the older release's alone; the side-branch tag's hook is no release's; the
+#: later release's hook is its alone; the shared hook and the guide's source are both older releases' at one path.
+BASE_PREMISES: Mapping[bytes, Sequence[Tuple[str, str]]] = MappingProxyType(
+    {
+        fx.ADOPTION_TOOL_OLDER: ((fx.ADOPTION_OLDER_TAG, fx.MOVED_TOOL_SOURCE),),
+        fx.ADOPTION_SIDE_HOOK_AT_SIDE: (),
+        fx.ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED: (),
+        fx.ADOPTION_LATER_HOOK_AT_LATER: ((fx.ADOPTION_LATER_TAG, fx.ADOPTION_LATER_HOOK_SOURCE),),
+        fx.ADOPTION_SHARED_HOOK_BEFORE: at_tags(tags=OLDER_TWO, path=fx.ADOPTION_SHARED_HOOK_SOURCE),
+        fx.GUIDE_OLDER: at_tags(tags=OLDER_TWO, path=fx.GUIDE_SOURCE),
+    }
+)
+#: D4 "The base"'s source-path ties in the ties framework: `TIES_TOOL` at two paths, neither `tool.py`'s source, and
+#: `TIES_HOOK` at the shared hook's source and one more path that sorts first.
+TIES_PREMISES: Mapping[bytes, Sequence[Tuple[str, str]]] = MappingProxyType(
+    {
+        TIES_TOOL: tuple((TIES_OLDER_TAG, path) for path in sorted(TIES_TOOL_SOURCES)),
+        TIES_HOOK: tuple((TIES_OLDER_TAG, path) for path in sorted((fx.ADOPTION_SHARED_HOOK_SOURCE, TIES_HOOK_COPY))),
+    }
+)
+
+
+# --- AC-1: each class, and no file changed --------------------------------------------------------------------------
+
+
+def test_adopt_records_each_class_and_changes_no_file(tmp_path: Path) -> None:
+    """Issue #169 AC-1, D4, D9: in process, `adopt` of the target in the dual fixture project and in the edge project
+    exits 0; each prints the settings lines, then D4's class line of every target path; each changes no file but the
+    two lock files and `config/framework.json`, moves no ref, and writes the lock of D4's table: `absent` paths not
+    recorded, the differing seeded file `seeded` and the differing tolerant file `tolerant` and left to the merge, each
+    at the target's digest though a candidate holds it, a file equal to the target at the target's class, one equal
+    only to an older release `merged` with that base and its own digest, and every other file `project` with
+    `ADOPT_REASON` at the target's digest."""
+    precedence = premise_failures(premises=PRECEDENCE_PREMISES, releases=fx.ADOPTION_RELEASES)
+    assert precedence == [], f"the fixtures do not give AC-1's precedence premises: {precedence}"
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    plain = adoption_project(tmp_path=tmp_path, name="plain", trees=DUAL)
+    edges = adoption_project(tmp_path=tmp_path, name="edges", trees=DUAL, files=EDGE_FILES)
+    cases = (
+        (plain, expectations_for(trees=DUAL)),
+        (edges, expectations_for(trees=DUAL, overrides=EDGE_OVERRIDES)),
+    )
+    failures: Dict[str, List[str]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        for project, expectations in cases:
+            run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+            problems = adopt_failures(
+                run=run,
+                expectations=expectations,
+                tag=fx.ADOPTION_TARGET_TAG,
+                groups=NO_GROUP,
+                settings_lines=lines,
+                writes=WRITES_WITH_SETTINGS,
+                secrets=framework_secrets(framework=framework),
+            )
+            if problems:
+                failures[project.root.name] = problems
+    assert failures == {}, "adopt (AC-1, D4):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+
+
+# --- AC-2: the base by content, a marker's commit, the newest tag ---------------------------------------------------
+
+
+def test_adopt_chooses_a_base_by_content(tmp_path: Path) -> None:
+    """Issue #169 AC-2, D3, D4 "The base": in a Claude-only project without a marker, the moved `tool.py` prints and
+    records the older tag as its base at its moved source path, and the files equal only to the side-branch tag, to
+    the release after the target or to the untagged commit are `project`, none of them a candidate; on the ties
+    framework, `tool.py`, held at two paths of the older release, records the first in sorted order, and the shared
+    hook, held at the target row's source and at a path that sorts first, records the target row's source."""
+    premises = premise_failures(premises=BASE_PREMISES, releases=fx.ADOPTION_RELEASES)
+    premises.extend(premise_failures(premises=TIES_PREMISES, releases=TIES_RELEASES))
+    assert premises == [], f"the fixtures do not give AC-2's premises: {premises}"
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    ties = fx.make_framework(tmp_path=tmp_path, releases=TIES_RELEASES, name=TIES_FRAMEWORK_NAME)
+    plain = adoption_project(tmp_path=tmp_path, name="no-marker", trees=CLAUDE_ONLY)
+    tied = ties_project(tmp_path=tmp_path)
+    plain_expected = expectations_for(trees=CLAUDE_ONLY)
+    ties_expected = ties_expectations()
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        plain_run = run_adopt(engine=engine, project=plain, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+        ties_run = run_adopt(engine=engine, project=tied, tag=TIES_TARGET_TAG, source=ties.url)
+    failures = {
+        "by content": adopt_failures(
+            run=plain_run,
+            expectations=plain_expected,
+            tag=fx.ADOPTION_TARGET_TAG,
+            groups=NO_GROUP,
+            settings_lines=lines,
+            writes=WRITES_WITH_SETTINGS,
+            secrets=framework_secrets(framework=framework),
+        ),
+        "the source-path ties": adopt_failures(
+            run=ties_run,
+            expectations=ties_expected,
+            tag=TIES_TARGET_TAG,
+            groups=NO_GROUP,
+            settings_lines=lines,
+            writes=WRITES_WITH_SETTINGS,
+            secrets=framework_secrets(framework=ties),
+        ),
+    }
+    moved = class_line(path=fx.TOOL_TARGET, expect=plain_expected[fx.TOOL_TARGET])
+    assert moved in plain_run.outcome.lines(), f"adopt does not print {moved!r}: {plain_run.outcome.described()}"
+    assert {name: problems for name, problems in failures.items() if problems} == {}, "adopt (AC-2):\n" + json.dumps(
+        obj=failures, indent=JSON_INDENT
+    )
+
+
+def test_adopt_takes_the_marker_commit_as_candidate(tmp_path: Path) -> None:
+    """Issue #169 AC-2, D3 "The markers", D4 "The base": in a dual project whose two markers name the untagged commit,
+    the hook equal only to that commit's prints and records the Claude marker, the first in `MARKER_PATHS` order, as
+    its base; with the Claude marker naming the older release's commit instead, the Kiro marker. Neither lock holds a
+    commit, no output names one, and the markers are left as they are."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    both = adoption_project(tmp_path=tmp_path, name="both-markers", trees=DUAL, marker_commit=framework.untagged_commit)
+    kiro = adoption_project(
+        tmp_path=tmp_path,
+        name="kiro-marker-matches",
+        trees=DUAL,
+        marker_commit=framework.untagged_commit,
+        files={CLAUDE_MARKER: fx.adoption_marker(commit=framework.commits[fx.ADOPTION_OLDER_TAG])},
+    )
+    cases = ((both, CLAUDE_MARKER), (kiro, KIRO_MARKER))
+    failures: Dict[str, List[str]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        for project, marker in cases:
+            run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+            expectations = expectations_for(trees=DUAL, marker=marker)
+            problems = adopt_failures(
+                run=run,
+                expectations=expectations,
+                tag=fx.ADOPTION_TARGET_TAG,
+                groups=NO_GROUP,
+                settings_lines=lines,
+                writes=WRITES_WITH_SETTINGS,
+                secrets=framework_secrets(framework=framework),
+            )
+            based = class_line(
+                path=fx.ADOPTION_UNTAGGED_HOOK_TARGET, expect=expectations[fx.ADOPTION_UNTAGGED_HOOK_TARGET]
+            )
+            if based not in run.outcome.lines():
+                problems.append(f"adopt does not print {based!r}")
+            if problems:
+                failures[project.root.name] = problems
+    assert failures == {}, "adopt (AC-2, D3):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+
+
+def test_adopt_prefers_the_newest_tag(tmp_path: Path) -> None:
+    """Issue #169 AC-2, D4 "The base": the shared hook, equal to both older releases' at one source path, prints and
+    records the newer of the two tags, in a dual project without a marker and in a Claude-only project whose marker
+    names the untagged commit, which holds that content too; in the dual project the Kiro guide, equal to both older
+    releases' content under the Kiro rewrite, records the newer tag as well."""
+    premises = premise_failures(premises=BASE_PREMISES, releases=fx.ADOPTION_RELEASES)
+    assert premises == [], f"the fixtures do not give AC-2's premises: {premises}"
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    plain = adoption_project(tmp_path=tmp_path, name="dual-no-marker", trees=DUAL)
+    marked = adoption_project(
+        tmp_path=tmp_path, name="claude-marker", trees=CLAUDE_ONLY, marker_commit=framework.untagged_commit
+    )
+    cases = (
+        (plain, expectations_for(trees=DUAL), (fx.ADOPTION_SHARED_HOOK_TARGET, fx.GUIDE_TARGET)),
+        (marked, expectations_for(trees=CLAUDE_ONLY, marker=CLAUDE_MARKER), (fx.ADOPTION_SHARED_HOOK_TARGET,)),
+    )
+    failures: Dict[str, List[str]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        for project, expectations, newest in cases:
+            run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+            problems = adopt_failures(
+                run=run,
+                expectations=expectations,
+                tag=fx.ADOPTION_TARGET_TAG,
+                groups=NO_GROUP,
+                settings_lines=lines,
+                writes=WRITES_WITH_SETTINGS,
+                secrets=framework_secrets(framework=framework),
+            )
+            problems.extend(
+                f"adopt does not print {line!r}"
+                for line in (class_line(path=path, expect=expectations[path]) for path in newest)
+                if line not in run.outcome.lines()
+            )
+            if problems:
+                failures[project.root.name] = problems
+    assert failures == {}, "adopt (AC-2, the newest tag):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+
+
+# --- D1, UB-1: the refusals -----------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """One refusal of D1: its name, the directory it runs from, its arguments, the root whose `snapshot` must not
+    change, its exit status, whether it comes before any process (D1 steps 1 to 4), the texts its reasons must name
+    and must not name, whether they name the verb, and whether the entry script runs it."""
+
+    name: str
+    root: Path
+    arguments: Tuple[str, ...]
+    snapshot_root: Path
+    status: int = EXIT_REFUSED
+    before_git: bool = False
+    named: Tuple[str, ...] = ()
+    unnamed: Tuple[str, ...] = ()
+    names_verb: bool = False
+    child: bool = False
+
+
+def refused_args(
+    *, tag: str = fx.ADOPTION_TARGET_TAG, source: Optional[str], extra: Sequence[str] = ()
+) -> Tuple[str, ...]:
+    return tuple(adopt_arguments(tag=tag, source=source, extra=extra))
+
+
+def refusal_roots(*, project: Any, tmp_path: Path) -> Dict[str, Path]:
+    """Linked worktrees of the refusal project, which is on `main`: a clean one on a dated branch, one on another
+    release's branch, one on a detached HEAD, one with an untracked file and one with a modified file."""
+    untracked = add_worktree(project=project, tmp_path=tmp_path, name="untracked", branch=SECOND_DATED_BRANCH)
+    fx.write_bytes(path=untracked / UNTRACKED_NOTE, data=UNTRACKED_BYTES)
+    modified = add_worktree(project=project, tmp_path=tmp_path, name="modified", branch=THIRD_DATED_BRANCH)
+    fx.write_bytes(path=modified / fx.ADOPTION_EDITED_HOOK_TARGET, data=fx.ADOPTION_EDITED_HOOK_LOCAL + LOCAL_EDIT)
+    return {
+        "dated": add_worktree(project=project, tmp_path=tmp_path, name="dated", branch=DATED_BRANCH),
+        "other-release": add_worktree(project=project, tmp_path=tmp_path, name="other", branch=OTHER_RELEASE_BRANCH),
+        "detached": add_worktree(project=project, tmp_path=tmp_path, name="detached", branch=None),
+        "untracked": untracked,
+        "modified": modified,
+    }
+
+
+def refusal_cases(
+    *,
+    framework: Any,
+    main: Path,
+    roots: Mapping[str, Path],
+    projects: Mapping[str, Path],
+    lock_exists: str,
+    migrate_first: str,
+) -> List[Refusal]:
+    """Every refusal of D1 in its order, and the two options `adopt` does not take."""
+    url = framework.url
+    dated = roots["dated"]
+    side_commit = framework.commits[fx.ADOPTION_SIDE_TAG]
+
+    def at(*, name: str, root: Path, arguments: Tuple[str, ...], **given: Any) -> Refusal:
+        return Refusal(
+            name=name, root=root, arguments=arguments, snapshot_root=given.pop("snapshot_root", root), **given
+        )
+
+    return [
+        at(
+            name="step 1: main",
+            root=dated,
+            arguments=refused_args(tag=fx.TRUNK, source=url),
+            before_git=True,
+            named=(fx.TRUNK,),
+        ),
+        at(
+            name="step 1: no calendar date",
+            root=dated,
+            arguments=refused_args(tag=NO_CALENDAR_DATE, source=url),
+            before_git=True,
+            named=(NO_CALENDAR_DATE,),
+        ),
+        at(
+            name="step 2: an existing lock",
+            root=projects["locked"],
+            arguments=refused_args(source=url),
+            before_git=True,
+            named=(lock_exists,),
+        ),
+        at(
+            name="step 3: no client tree", root=projects["no-tree"], arguments=refused_args(source=url), before_git=True
+        ),
+        at(
+            name=f"step 4: {DELIVERY_PATH}",
+            root=projects["delivery"],
+            arguments=refused_args(source=url),
+            before_git=True,
+            named=(migrate_first,),
+        ),
+        at(
+            name=f"step 4: {GITLAB_PATH}",
+            root=projects["gitlab"],
+            arguments=refused_args(source=url),
+            before_git=True,
+            named=(migrate_first,),
+        ),
+        at(name="step 5: no source", root=dated, arguments=refused_args(source=None)),
+        at(
+            name="step 5: user information",
+            root=dated,
+            arguments=refused_args(source=SOURCE_WITH_USER_INFORMATION),
+            unnamed=(SOURCE_WITH_USER_INFORMATION, SOURCE_USER_INFORMATION),
+        ),
+        at(
+            name="step 5: the transport form",
+            root=dated,
+            arguments=refused_args(source=TRANSPORT_SOURCE),
+            unnamed=(TRANSPORT_SOURCE,),
+            child=True,
+        ),
+        at(
+            name="step 6: not the top level",
+            root=dated / NESTED_DIR,
+            arguments=refused_args(source=url),
+            snapshot_root=dated,
+        ),
+        at(name="step 7: main", root=main, arguments=refused_args(source=url), names_verb=True),
+        at(
+            name="step 7: another release's branch",
+            root=roots["other-release"],
+            arguments=refused_args(source=url),
+            names_verb=True,
+        ),
+        at(name="step 7: a detached HEAD", root=roots["detached"], arguments=refused_args(source=url), names_verb=True),
+        at(
+            name="step 7: an untracked file",
+            root=roots["untracked"],
+            arguments=refused_args(source=url),
+            names_verb=True,
+            child=True,
+        ),
+        at(name="step 7: a modified file", root=roots["modified"], arguments=refused_args(source=url), names_verb=True),
+        at(
+            name="step 8: a tag the source lacks",
+            root=dated,
+            arguments=refused_args(tag=fx.ABSENT_TAG, source=url),
+            named=(fx.ABSENT_TAG,),
+        ),
+        at(
+            name="step 8: the side-branch tag",
+            root=dated,
+            arguments=refused_args(tag=fx.ADOPTION_SIDE_TAG, source=url),
+            named=(fx.ADOPTION_SIDE_TAG,),
+        ),
+        at(
+            name="step 9: no layout.json",
+            root=dated,
+            arguments=refused_args(tag=fx.ADOPTION_NEWER_TAG, source=url),
+            named=(fx.ADOPTION_NEWER_TAG, fx.LAYOUT_PATH),
+        ),
+        at(
+            name="step 10: the side-branch commit",
+            root=projects["side-marker"],
+            arguments=refused_args(source=url),
+            named=(CLAUDE_MARKER,),
+            unnamed=(side_commit,),
+            child=True,
+        ),
+        at(
+            name="step 10: a release tag as the field",
+            root=projects["tag-marker"],
+            arguments=refused_args(source=url),
+            named=(CLAUDE_MARKER,),
+            unnamed=(TAG_FIELD,),
+        ),
+        at(
+            name="no --group",
+            root=dated,
+            arguments=refused_args(source=url, extra=(OPTION_GROUP, fx.GROUP_GITHUB)),
+            status=EXIT_USAGE,
+        ),
+        at(
+            name="no --plan-only",
+            root=dated,
+            arguments=refused_args(source=url, extra=(OPTION_PLAN_ONLY,)),
+            status=EXIT_USAGE,
+        ),
+    ]
+
+
+def names_text(*, outcome: Outcome, text: str) -> bool:
+    """`outcome` names `text`, as it is or as its `repr`."""
+    printed = outcome.text()
+    return text in printed or repr(text) in printed
+
+
+def refused_run(*, engine: Engine, case: Refusal) -> List[str]:
+    """`case` run once: each way it departs from D1, an exit other than its status, no reason, a changed `snapshot`,
+    a process before step 5, a text it must name and does not, or one it must not name and does."""
+    before = fx.snapshot(root=case.snapshot_root)
+    processes: List[List[str]] = []
+    if case.before_git:
+        with fx.recording_processes() as record:
+            outcome = engine.run(root=case.root, arguments=case.arguments, child=case.child)
+        processes = [call.argv for call in record.processes]
+    else:
+        outcome = engine.run(root=case.root, arguments=case.arguments, child=case.child)
+    changed = changed_paths(before=before, after=fx.snapshot(root=case.snapshot_root))
+    problems = [] if outcome.status == case.status else [f"exit {outcome.status}, not {case.status}"]
+    if not outcome.log.strip():
+        problems.append("no reason")
+    if changed:
+        problems.append(f"it changed {changed}")
+    if processes:
+        problems.append(f"it started {processes} before D1 step 5")
+    problems.extend(
+        f"the reasons do not name {text!r}" for text in case.named if not names_text(outcome=outcome, text=text)
+    )
+    if case.names_verb and VERB_WORD_RE.search(string=outcome.log) is None:
+        problems.append(f"the reasons do not name {VERB_ADOPT} (ADOPT_TREE_TEXTS)")
+    problems.extend(f"the output names {text!r}" for text in case.unnamed if text in outcome.text())
+    return [*problems, outcome.described()] if problems else []
+
+
+def tree_text_failures(*, texts: Any) -> List[str]:
+    """Each text of `ADOPT_TREE_TEXTS` that does not name the verb `adopt` (D1 step 7)."""
+    return [
+        f"ADOPT_TREE_TEXTS.{field.name} is {getattr(texts, field.name)!r}, which does not name {VERB_ADOPT}"
+        for field in dataclasses.fields(class_or_instance=texts)
+        if VERB_WORD_RE.search(string=str(getattr(texts, field.name))) is None
+    ]
+
+
+def beside_old_files_failures(*, settings: ModuleType, refused: Sequence[Path], accepted: Path) -> List[str]:
+    """Each way `framework_settings.refuse_beside_old_files(root=...)` departs from D1 step 4: a root in `refused`
+    that it does not refuse with `MESSAGE_MIGRATE_FIRST`, or `accepted`, which holds no old file, refused."""
+    function = getattr(settings, NAME_REFUSE_BESIDE_OLD_FILES, None)
+    assert callable(function), f"framework_settings defines no {NAME_REFUSE_BESIDE_OLD_FILES} (D1 step 4)"
+    parameters = inspect.signature(obj=function).parameters
+    missing = [name for name in REFUSE_BESIDE_OLD_FILES_KEYWORDS if name not in parameters]
+    assert missing == [], f"{NAME_REFUSE_BESIDE_OLD_FILES} takes no parameter {missing} (D1 step 4)"
+    failures: List[str] = []
+    for root in refused:
+        try:
+            function(root=root)
+        except settings.SettingsError as error:
+            if error.message != settings.MESSAGE_MIGRATE_FIRST:
+                failures.append(f"{root.name}: refused with {error.message!r}, not MESSAGE_MIGRATE_FIRST")
+        else:
+            failures.append(f"{root.name}: {NAME_REFUSE_BESIDE_OLD_FILES} refused nothing beside an old file")
+    try:
+        function(root=accepted)
+    except settings.SettingsError as error:
+        failures.append(f"{accepted.name}: refused with {error.message!r}, though it holds no old settings file")
+    return failures
+
+
+def test_adopt_refusals(tmp_path: Path) -> None:
+    """Issue #169 D1, UB-1: in D1's order, a tag that is no release tag, an existing lock, a project with no client
+    tree, an old settings file without `config/framework.json`, no source and a source `url_refusals` refuses, a
+    current directory below the top level, `main`, another release's branch, a detached HEAD, an untracked and a
+    modified file, a tag the source lacks and one its `main` does not contain, a target without `layout.json`, and a
+    marker naming the side-branch commit or a release tag: each exits 22 with a reason, the `snapshot` unchanged, steps
+    1 to 4 starting no process, each naming what D1 names and never the refused source or the marker's field;
+    `--group` and `--plan-only` exit with the usage status. `ADOPT_TREE_TEXTS` names `adopt` in each text, and
+    `framework_settings.refuse_beside_old_files` refuses beside each old file only."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    refused = adoption_project(
+        tmp_path=tmp_path, name="refused", trees=DUAL, files={NESTED_TREE_FILE: NESTED_TREE_BYTES}, branch=None
+    )
+    roots = refusal_roots(project=refused, tmp_path=tmp_path)
+    projects = {
+        "locked": adoption_project(tmp_path=tmp_path, name="locked", trees=DUAL, files={LOCK_PATH: EXISTING_LOCK}),
+        "no-tree": adoption_project(tmp_path=tmp_path, name="no-tree", trees=NO_TREE),
+        "delivery": adoption_project(
+            tmp_path=tmp_path, name="delivery", trees=DUAL, files={DELIVERY_PATH: OLD_SETTINGS}
+        ),
+        "gitlab": adoption_project(tmp_path=tmp_path, name="gitlab", trees=DUAL, files={GITLAB_PATH: OLD_SETTINGS}),
+        "side-marker": adoption_project(
+            tmp_path=tmp_path,
+            name="side-marker",
+            trees=CLAUDE_ONLY,
+            marker_commit=framework.commits[fx.ADOPTION_SIDE_TAG],
+        ),
+        "tag-marker": adoption_project(
+            tmp_path=tmp_path, name="tag-marker", trees=CLAUDE_ONLY, marker_commit=TAG_FIELD
+        ),
+    }
+    roots_of = {name: project.root for name, project in projects.items()}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MESSAGE_LOCK_EXISTS,))
+        settings = engine.sibling(name=SETTINGS_MODULE, names=SETTINGS_NAMES)
+        adoption = engine.module(name=ADOPTION_MODULE, names=(NAME_ADOPT_TREE_TEXTS,))
+        cases = refusal_cases(
+            framework=framework,
+            main=refused.root,
+            roots=roots,
+            projects=roots_of,
+            lock_exists=commands.MESSAGE_LOCK_EXISTS,
+            migrate_first=settings.MESSAGE_MIGRATE_FIRST,
+        )
+        results = {case.name: refused_run(engine=engine, case=case) for case in cases}
+        texts = tree_text_failures(texts=adoption.ADOPT_TREE_TEXTS)
+        beside = beside_old_files_failures(
+            settings=settings, refused=(roots_of["delivery"], roots_of["gitlab"]), accepted=roots["dated"]
+        )
+    failures = {name: problems for name, problems in results.items() if problems}
+    assert failures == {}, "adopt's refusals (D1):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+    assert texts == [], f"ADOPT_TREE_TEXTS (D1 step 7): {texts}"
+    assert beside == [], f"refuse_beside_old_files (D1 step 4): {beside}"
+
+
+# --- AC-3: the update settings --------------------------------------------------------------------------------------
+
+
+class SettingsCase(NamedTuple):
+    """One adoption of `test_adopt_records_the_update_settings`: its name, the project's name, the `update` members
+    its `config/framework.json` holds before (none: no file), whether `--source` is the framework's work repository (a
+    directory) rather than its URL, and whether `adopt` records `update.source_url` and `update.mode`."""
+
+    name: str
+    project: str
+    preset: Mapping[str, str]
+    directory: bool
+    records_source: bool
+    records_mode: bool
+
+
+SETTINGS_CASES: Tuple[SettingsCase, ...] = (
+    SettingsCase(
+        name="both unset", project="unset", preset={}, directory=False, records_source=True, records_mode=True
+    ),
+    SettingsCase(
+        name="update.mode set to off",
+        project="mode-off",
+        preset={SETTINGS_MODE_MEMBER: UPDATE_MODE_OFF},
+        directory=False,
+        records_source=True,
+        records_mode=False,
+    ),
+    SettingsCase(
+        name="update.source_url set, --source another source",
+        project="source-set",
+        preset={SETTINGS_SOURCE_URL_MEMBER: RECORDED_SOURCE_URL},
+        directory=False,
+        records_source=False,
+        records_mode=True,
+    ),
+    SettingsCase(
+        name="both set",
+        project="both-set",
+        preset={SETTINGS_MODE_MEMBER: UPDATE_MODE_OFF, SETTINGS_SOURCE_URL_MEMBER: RECORDED_SOURCE_URL},
+        directory=False,
+        records_source=False,
+        records_mode=False,
+    ),
+    SettingsCase(
+        name="a directory source whose origin holds user information",
+        project="directory",
+        preset={},
+        directory=True,
+        records_source=True,
+        records_mode=True,
+    ),
+)
+
+
+def expected_settings(*, case: SettingsCase, framework: Any) -> Dict[str, str]:
+    """The `update` members `config/framework.json` holds after `case`'s adoption (D7): the preset ones kept, the
+    mode `ask`, and the source the `--source` URL or the directory's `origin` without its user information."""
+    mode = UPDATE_MODE_ASK if case.records_mode else case.preset[SETTINGS_MODE_MEMBER]
+    if not case.records_source:
+        source = case.preset[SETTINGS_SOURCE_URL_MEMBER]
+    else:
+        source = SOURCE_WITHOUT_USER_INFORMATION if case.directory else framework.url
+    return {SETTINGS_MODE_MEMBER: mode, SETTINGS_SOURCE_URL_MEMBER: source}
+
+
+def settings_failures(*, settings: ModuleType, root: Path, expected: Mapping[str, str]) -> List[str]:
+    """Each way the project's settings depart from `expected` (AC-3): a value, an origin other than
+    `config/framework.json`, or a document that holds more or less than the `update` members `expected`."""
+    read = settings.read_settings(root=root, namespaces=(settings.NAMESPACE_UPDATE,))
+    keys = {SETTINGS_MODE_MEMBER: settings.KEY_UPDATE_MODE, SETTINGS_SOURCE_URL_MEMBER: settings.KEY_UPDATE_SOURCE_URL}
+    failures: List[str] = []
+    for member, key in keys.items():
+        value = read.value(key=key)
+        origin = read.origin(key=key)
+        if value != expected[member]:
+            failures.append(f"{key} is {value!r}, not {expected[member]!r}")
+        if origin != SETTINGS_PATH:
+            failures.append(f"{key} comes from {origin!r}, not {SETTINGS_PATH}")
+    path = root / SETTINGS_PATH
+    document = json.loads(s=path.read_bytes().decode(encoding=TEXT_ENCODING)) if path.is_file() else None
+    wanted = {SETTINGS_UPDATE_MEMBER: dict(expected)}
+    if document != wanted:
+        failures.append(f"{SETTINGS_PATH} holds {document!r}, not {wanted!r}")
+    return failures
+
+
+def test_adopt_records_the_update_settings(tmp_path: Path) -> None:
+    """Issue #169 AC-3, D7: with neither value set, `adopt` writes `update.source_url` as the `--source` URL and
+    `update.mode` as `ask` into `config/framework.json`, printing `SOURCE_RECORDED_LINE` then `MODE_RECORDED_LINE`
+    before the class lines; a set `update.mode` of `off` is kept with only the source recorded; a set
+    `update.source_url` is kept beside a `--source` naming another source, with only the mode recorded; with both set
+    the file is unchanged and no settings line prints; a directory source records its `origin` URL without its user
+    information. Each value then comes from `config/framework.json`, and no output names a URL."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    framework.git(args=(*SET_ORIGIN, SOURCE_WITH_USER_INFORMATION))
+    projects = {
+        case.name: adoption_project(
+            tmp_path=tmp_path,
+            name=case.project,
+            trees=CLAUDE_ONLY,
+            files={SETTINGS_PATH: settings_bytes(members=case.preset)} if case.preset else None,
+        )
+        for case in SETTINGS_CASES
+    }
+    secrets = [
+        *framework_secrets(framework=framework),
+        framework.root.resolve().as_uri(),
+        SOURCE_WITH_USER_INFORMATION,
+        SOURCE_USER_INFORMATION,
+        SOURCE_WITHOUT_USER_INFORMATION,
+        RECORDED_SOURCE_URL,
+    ]
+    expectations = expectations_for(trees=CLAUDE_ONLY)
+    failures: Dict[str, List[str]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        source_line, mode_line = recorded_settings_lines(engine=engine)
+        settings = engine.sibling(name=SETTINGS_MODULE, names=SETTINGS_NAMES)
+        for case in SETTINGS_CASES:
+            project = projects[case.name]
+            source = str(framework.root) if case.directory else framework.url
+            run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=source)
+            lines = [*([source_line] if case.records_source else []), *([mode_line] if case.records_mode else [])]
+            problems = adopt_failures(
+                run=run,
+                expectations=expectations,
+                tag=fx.ADOPTION_TARGET_TAG,
+                groups=NO_GROUP,
+                settings_lines=lines,
+                writes=WRITES_WITH_SETTINGS if lines else LOCK_WRITES,
+                secrets=secrets,
+            )
+            if run.outcome.status == EXIT_SUCCESS:
+                expected = expected_settings(case=case, framework=framework)
+                problems.extend(settings_failures(settings=settings, root=project.root, expected=expected))
+            if problems:
+                failures[case.name] = problems
+    assert failures == {}, "adopt's settings (AC-3, D7):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+
+
+# --- AC-4, D8: every tree combination -------------------------------------------------------------------------------
+
+
+class TreeCase(NamedTuple):
+    """One project of `test_adopt_in_each_tree_combination`: its name, its trees, the groups whose files it holds, the
+    branch it adopts on and whether the entry script runs `adopt`."""
+
+    name: str
+    trees: Tuple[str, ...]
+    groups: Tuple[str, ...]
+    branch: str
+    child: bool
+
+
+TREE_CASES: Tuple[TreeCase, ...] = (
+    TreeCase(name="claude-only", trees=CLAUDE_ONLY, groups=NO_GROUP, branch=TARGET_BRANCH, child=False),
+    TreeCase(name="dual", trees=DUAL, groups=GITHUB_GROUP, branch=DATED_BRANCH, child=False),
+    TreeCase(name="kiro-only", trees=KIRO_ONLY, groups=NO_GROUP, branch=SECOND_DATED_BRANCH, child=True),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=[pytest.param(case, id=case.name) for case in TREE_CASES])
+def test_adopt_in_each_tree_combination(tmp_path: Path, case: TreeCase) -> None:
+    """Issue #169 AC-4, D8, D3: `adopt` completes in a Claude-only, a dual and a Kiro-only project, each holding its
+    trees' markers naming the untagged commit, each on another branch form D1 step 7 accepts: it exits 0 and records
+    D4's table for its trees, the untagged hook based on the first present marker, the Kiro guide based on the newer
+    older tag where `.kiro/` is present, and the `github` group, whose file the dual project holds, chosen and
+    recorded in `groups`. The Kiro-only adoption runs through the entry script."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    files = {fx.GITHUB_TOOL_TARGET: fx.GITHUB_TOOL} if fx.GROUP_GITHUB in case.groups else None
+    project = adoption_project(
+        tmp_path=tmp_path,
+        name=case.name,
+        trees=case.trees,
+        marker_commit=framework.untagged_commit,
+        files=files,
+        branch=case.branch,
+    )
+    expectations = expectations_for(trees=case.trees, groups=case.groups, marker=fx.MARKER_TARGETS[case.trees[0]])
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_adoption_engine(patch=patch)
+        lines = recorded_settings_lines(engine=engine)
+        run = run_adopt(
+            engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url, child=case.child
+        )
+    failures = adopt_failures(
+        run=run,
+        expectations=expectations,
+        tag=fx.ADOPTION_TARGET_TAG,
+        groups=case.groups,
+        settings_lines=lines,
+        writes=WRITES_WITH_SETTINGS,
+        secrets=framework_secrets(framework=framework),
+    )
+    assert failures == [], f"adopt in the {case.name} project (AC-4, D8):\n" + "\n".join(failures)

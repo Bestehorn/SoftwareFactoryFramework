@@ -94,7 +94,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_adoption.p
 python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
-- [ ] 3.1 TEST: `…adoption.py` (new), on 1.1's fixtures, design § Testing Strategy "Adoption", D4's rules and ties as
+- [x] 3.1 TEST: `…adoption.py` (new), on 1.1's fixtures, design § Testing Strategy "Adoption", D4's rules and ties as
   exhaustive examples: `test_adopt_records_each_class_and_changes_no_file` (AC-1);
   `test_adopt_chooses_a_base_by_content`, `test_adopt_takes_the_marker_commit_as_candidate` and
   `test_adopt_prefers_the_newest_tag` (AC-2); `test_adopt_refusals` (each refusal of D1 exits with the refused status
@@ -102,7 +102,7 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
   `test_adopt_records_the_update_settings` (AC-3, a set `update.source_url` beside a `--source` naming another
   source); `test_adopt_in_each_tree_combination` (AC-4, Claude-only, dual, Kiro-only). — Files:
   src/payload/test/test_framework_installer_adoption.py — Validates: AC-1, AC-2, AC-3, AC-4, UB-1 — Pair: 3.3
-- [ ] 3.2 TEST: `test/e2e_installer/e2e_adopt.py` (new), design § Testing Strategy "End-to-end": an
+- [x] 3.2 TEST: `test/e2e_installer/e2e_adopt.py` (new), design § Testing Strategy "End-to-end": an
   `e2e.FrameworkBuilder` subclass with an older and a target release on tags of its own; the project from the older
   release's files with one local edit and a marker and none of the engine rows' files; `adopt` on
   `framework-update-<YYYYMMDD>`, committed and merged; `plan` and `apply` at the same release on
@@ -111,7 +111,7 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
   `test/e2e_installer/pytest.ini`, run by the `installer-e2e` job on both runners, the workflow unchanged. Red:
   `adopt` exits with the usage status. — Files: test/e2e_installer/e2e_adopt.py — Validates: AC-1, AC-2, AC-5, UB-2
   — Pair: 3.3
-- [ ] 3.3 IMPL: `adoption.py` (new): `AdoptCommand(NewLockCommand)` in D1's order with `ADOPT_TREE_TEXTS`;
+- [x] 3.3 IMPL: `adoption.py` (new): `AdoptCommand(NewLockCommand)` in D1's order with `ADOPT_TREE_TEXTS`;
   `CandidateIndex` (D3); the groups (D8); the classification and `ADOPT_REASON` (D4); the settings,
   `MODE_RECORDED_LINE` and the re-raised errors (D7); D9's class lines, no overlay line yet; § Data flow's write order.
   `cli.py`: `adopt` through `_add_verb` and `_add_release`, the module in `ENGINE_MODULES`. `framework_settings.py`:
