@@ -1,5 +1,6 @@
 """Tests for scripts/install_mode.py, the mode script of the no-commit install (issue #177, design D2 to D4): the unit
-clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2.
+clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2; and
+``hidden_paths``, the paths of the hidden install (issue #180, its design D2 and § Test plan, AC-2.3).
 
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, after asserting that
 the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test ends (``Clone`` is
@@ -11,7 +12,11 @@ at collection.
 Seams: ``main(argv=...)`` runs one command in-process from the working directory, the project root (design D1); its
 standard output is captured with ``contextlib.redirect_stdout``, since ``_emit`` writes to ``sys.stdout`` as
 ``framework_settings._emit`` does, and its errors are logged and read through ``caplog`` (design D3). The AC-2.2
-write-failure rows replace the module attribute ``add_excludes`` with a function that raises ``LocalWriteError``.
+write-failure rows replace the module attribute ``add_excludes`` with a function that raises ``LocalWriteError``. The
+#180 rows call ``hidden_paths(clone=Clone.at(root=...))`` with no command line, so ``Clone.at`` runs the real ``git
+rev-parse --git-common-dir``; the #180 resolution-failure row then replaces ``pathlib.Path.resolve``, around the one
+``hidden_paths`` call, with a function that raises ``OSError`` for the one path its entry names and resolves every
+other path as before.
 
 Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` with the identity options of
 ``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children name their directory with
@@ -21,10 +26,13 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 ``GIT_CEILING_DIRECTORIES`` set to its parent by ``monkeypatch.setenv``, a variable ``framework_settings.
 isolated_git_env`` passes on to the script's git, so no repository around the temporary directory is found.
 
-The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.2 property only: its
-``@given`` signature takes the module-scoped ``property_clone`` and no function-scoped fixture, and no entry it draws
-starts with ``-``, which ``argparse`` reads as an option. Every instruction text given as FILE ends without a line
-feed, so design D3's "FILE's text with a final line feed" names one string.
+The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.2 property and #180's
+AC-2.3 property only: each ``@given`` signature takes a module-scoped clone (``property_clone``, ``hidden_clone``) and
+no function-scoped fixture; no entry the AC-2.2 property draws starts with ``-``, which ``argparse`` reads as an
+option; before each example the AC-2.3 property removes everything under its clone's root but ``.git``, makes the drawn
+tree there, and judges the result by an oracle of this module that applies #180's design D2 to the drawn tree. Every
+instruction text given as FILE ends without a line feed, so design D3's "FILE's text with a final line feed" names one
+string.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_install_mode.py`` (needs git on PATH; no network).
 """
@@ -43,7 +51,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -94,6 +102,10 @@ NAME_MAIN = "main"
 NAME_ADD_EXCLUDES = "add_excludes"
 NAME_BASE_ERROR = "InstallModeError"
 NAME_LOCAL_WRITE_ERROR = "LocalWriteError"
+NAME_CLONE = "Clone"
+NAME_HIDDEN_PATHS = "hidden_paths"
+#: The names the #180 rows read: `Clone.at` to find the clone, `hidden_paths` to read it.
+HIDDEN_PATHS_NAMES = (NAME_CLONE, NAME_HIDDEN_PATHS)
 
 # --- The command line (design D3) -----------------------------------------------------------------------------------
 CMD_GET = "get"
@@ -228,6 +240,66 @@ ABSOLUTE_GIT_DIR_OPTION = "--absolute-git-dir"
 WORKTREE_ADD = ("worktree", "add", "--quiet", "--detach")
 GIT_DIR_NAME = ".git"
 LINKED_DIR_NAME = "linked-worktree"
+
+# --- The hidden paths (issue #180, design D2) -----------------------------------------------------------------------
+NO_PATHS: Tuple[str, ...] = ()
+PATH_SEPARATOR = "/"
+#: What keeps an anchored line from naming a hidden path (design D2): git's wildcards and the backslash.
+WILDCARDS = ("*", "?", "[")
+UNHIDDEN_CHARACTERS = (*WILDCARDS, BACKSLASH)
+#: The names of a drawn tree under the root, `x[1]` a name git reads as a wildcard; below each directory among them,
+#: the names of `CHILD_NAMES`.
+TOP_NAMES = ("alpha", "beta.py", "gamma", "x[1]")
+CHILD_NAMES = ("one.py", "two")
+DEEP_PATHS = tuple(f"{top}{PATH_SEPARATOR}{child}" for top in TOP_NAMES for child in CHILD_NAMES)
+#: Every path a drawn line names, each top name before the paths below it.
+CANDIDATE_PATHS = (*TOP_NAMES, *DEEP_PATHS)
+KIND_ABSENT = "absent"
+KIND_FILE = "file"
+KIND_DIRECTORY = "directory"
+#: A directory first: Hypothesis leans to the first element, so a drawn tree leans to paths that exist, deep ones too.
+PATH_KINDS = (KIND_DIRECTORY, KIND_FILE, KIND_ABSENT)
+HIDDEN_FILE_BYTES = b"# a file of the hidden install\n"
+TRAILING_SLASHES = (NO_OUTPUT, PATH_SEPARATOR)
+TRAILING_BACKSLASHES = (NO_OUTPUT, BACKSLASH)
+#: What a line that does not start with `/` begins with: nothing, a comment, a negation, a space.
+UNANCHORED_PREFIXES = (NO_OUTPUT, "#", "#/", "!/", " /")
+#: Lines that name no path: an empty one, `/` alone, and `//`, empty once its `/` and one trailing `/` are dropped.
+EMPTY_PATH_LINES = (NO_BYTES, b"/", b"//")
+#: At least two lines: Hypothesis leans to short lists, and the empty file is an explicit example.
+HIDDEN_LINES_MIN_SIZE = 2
+HIDDEN_LINES_MAX_SIZE = 10
+HIDDEN_BASE_NAME = "hidden-paths-property"
+#: Files the hidden install creates, the common exclude file's anchored entries for them after the seeded lines, and the
+#: paths `hidden_paths` gives for those entries from the linked worktree that holds the files.
+HIDDEN_INSTALL_FILES = (".claude/settings.json", "scripts/run_tests.py")
+LINKED_COMMON_EXCLUDE = SEEDED_EXCLUDE + b"/.claude\n/scripts/run_tests.py\n"
+LINKED_HIDDEN_PATHS = (".claude", "scripts/run_tests.py")
+#: The path `SEEDED_EXCLUDE` anchors, made in the main checkout only: no path under the linked worktree's root.
+MAIN_CHECKOUT_ONLY = "kept-by-the-operator"
+#: A file of the linked worktree that only the exclude file in its own git directory names.
+OWN_EXCLUDE_ONLY = "own-only.txt"
+LINKED_OWN_EXCLUDE = b"/own-only.txt\n"
+#: The containment rows (design D2, "strictly below the resolved root"): a directory under the root, its anchored line,
+#: and the paths `hidden_paths` gives where that line follows a line it drops.
+INSIDE_NAME = "inside"
+INSIDE_LINE = "/inside"
+INSIDE_PATHS = ("inside",)
+#: Lines naming an existing directory whose resolved path is not strictly below the resolved root: the root's parent, a
+#: climb out through `inside`, and the root itself.
+OUTSIDE_ROOT_LINES: Tuple[Tuple[str, str], ...] = (
+    ("/..", "the-parent-of-the-root"),
+    ("/inside/../..", "out-through-a-directory"),
+    ("/inside/..", "the-root-itself"),
+)
+#: The absolute rest of a line naming `inside` by its own path: with its drive and root (`/C:/…` on Windows, `//…`
+#: elsewhere), or with its root only (`//…` on every platform).
+ABSOLUTE_FORM_WITH_DRIVE = "with-its-drive-and-root"
+ABSOLUTE_FORM_ROOT_ONLY = "with-its-root-only"
+ABSOLUTE_FORMS = (ABSOLUTE_FORM_WITH_DRIVE, ABSOLUTE_FORM_ROOT_ONLY)
+#: The method the resolution-failure row replaces, and the failure its replacement raises.
+NAME_RESOLVE = "resolve"
+RESOLVE_FAILURE_DETAIL = "simulated: the path cannot be resolved"
 
 
 # --- Values the test computes itself --------------------------------------------------------------------------------
@@ -444,7 +516,8 @@ def repos(tmp_path: Path) -> Repositories:
 
 @dataclass(frozen=True)
 class PropertyClone:
-    """The one repository the AC-2.2 property rewrites the exclude file of before each example."""
+    """The one repository a property rewrites before each example: the AC-2.2 property its exclude file, the AC-2.3
+    property its exclude file and the tree under its root."""
 
     root: Path
     exclude: Path
@@ -963,3 +1036,338 @@ def test_instructions_import_a_root_agents_md_once(
     assert written is not None, f"{LOCAL_INSTRUCTIONS} was not written"
     assert written == encoded(text=expected)
     assert written.decode(encoding=TEXT_ENCODING).split(sep=LINE_FEED).count(IMPORT_LINE) == imports
+
+
+# --- AC-2.3 (issue #180, design D2): the hidden paths ---------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Layout:
+    """The files and directories one example makes under the root, as `/`-separated paths relative to it; every
+    directory a path lies below is one of `directories`."""
+
+    directories: Tuple[str, ...]
+    files: Tuple[str, ...]
+
+    @property
+    def existing(self) -> FrozenSet[str]:
+        return frozenset((*self.directories, *self.files))
+
+
+@dataclass(frozen=True)
+class HiddenCase:
+    """The tree under the root, and the bytes of the clone's exclude file."""
+
+    layout: Layout
+    data: bytes
+
+
+def make_layout(*, root: Path, layout: Layout) -> None:
+    """Everything under `root` but its `.git` removed, then `layout` made there."""
+    for child in [entry for entry in root.iterdir() if entry.name != GIT_DIR_NAME]:
+        if child.is_dir():
+            shutil.rmtree(path=child)
+        else:
+            child.unlink()
+    for directory in layout.directories:
+        (root / directory).mkdir(parents=True, exist_ok=True)
+    for relative in layout.files:
+        write_bytes(path=root / relative, data=HIDDEN_FILE_BYTES)
+
+
+def named_path(*, line: bytes) -> Optional[str]:
+    """Design D2's reading of one whole line: the path it names, relative to the root, or None where it names none: it
+    is not UTF-8, does not start with `/`, holds a wildcard or a backslash, or is empty once its leading `/` and one
+    trailing `/` are dropped."""
+    try:
+        text = line.decode(encoding=TEXT_ENCODING)
+    except UnicodeDecodeError:
+        return None
+    if not text.startswith(ENTRY_ANCHOR) or any(character in text for character in UNHIDDEN_CHARACTERS):
+        return None
+    path = text[len(ENTRY_ANCHOR) :]
+    if path.endswith(PATH_SEPARATOR):
+        path = path[: -len(PATH_SEPARATOR)]
+    return path or None
+
+
+def expected_hidden_paths(*, data: bytes, existing: FrozenSet[str]) -> Tuple[str, ...]:
+    """Design D2: the path each whole line of `data` names, where it is one of `existing`, in the file's order, each
+    once."""
+    kept: List[str] = []
+    for line in whole_lines(data=data):
+        path = named_path(line=line)
+        if path is not None and path in existing and path not in kept:
+            kept.append(path)
+    return tuple(kept)
+
+
+def anchored_line(*, path: str, trailing: str) -> bytes:
+    """`/<path>`, with one trailing `/` or none."""
+    return encoded(text=f"{ENTRY_ANCHOR}{path}{trailing}")
+
+
+def unanchored_line(*, prefix: str, path: str, trailing: str) -> bytes:
+    """`<path>` after one of `UNANCHORED_PREFIXES`, with one trailing `/` or none: a line that does not start with
+    `/`."""
+    return encoded(text=f"{prefix}{path}{trailing}")
+
+
+def wildcard_line(*, path: str, wildcard: str) -> bytes:
+    """`/<path>` and one of git's wildcards after it."""
+    return encoded(text=f"{ENTRY_ANCHOR}{path}{wildcard}")
+
+
+def backslash_line(*, path: str, trailing: str) -> bytes:
+    """`/<path>` with its `/` a backslash, and one trailing backslash or none: a path Windows reads through the
+    backslash."""
+    return encoded(text=f"{ENTRY_ANCHOR}{path.replace(PATH_SEPARATOR, BACKSLASH)}{trailing}")
+
+
+def undecodable_line(*, path: str) -> bytes:
+    """`/<path>` and a byte no UTF-8 text holds."""
+    return encoded(text=f"{ENTRY_ANCHOR}{path}") + NOT_UTF8_BYTE
+
+
+CANDIDATES = st.sampled_from(elements=CANDIDATE_PATHS)
+SLASHES = st.sampled_from(elements=TRAILING_SLASHES)
+ANCHORED_LINES = st.builds(anchored_line, path=CANDIDATES, trailing=SLASHES)
+#: Lines that name no path whatever exists, one kind each.
+UNHIDDEN_LINES = st.one_of(
+    st.builds(unanchored_line, prefix=st.sampled_from(elements=UNANCHORED_PREFIXES), path=CANDIDATES, trailing=SLASHES),
+    st.builds(wildcard_line, path=CANDIDATES, wildcard=st.sampled_from(elements=WILDCARDS)),
+    st.builds(
+        backslash_line,
+        path=st.sampled_from(elements=DEEP_PATHS),
+        trailing=st.sampled_from(elements=TRAILING_BACKSLASHES),
+    ),
+    st.builds(undecodable_line, path=CANDIDATES),
+    st.sampled_from(elements=EMPTY_PATH_LINES),
+)
+#: Half the drawn lines anchored, so most drawn files name some path that exists.
+EXCLUDE_LINES = st.one_of(ANCHORED_LINES, UNHIDDEN_LINES)
+LINE_ENDING_BYTES = st.sampled_from(elements=(LINE_FEED_BYTE, encoded(text=CRLF)))
+
+
+@st.composite
+def layouts(draw: st.DrawFn) -> Layout:
+    """A tree under the root: each name of `TOP_NAMES` absent, a file or a directory, and below each directory each name
+    of `CHILD_NAMES` absent, a file or a directory."""
+    kinds: Dict[str, str] = {}
+    for path in CANDIDATE_PATHS:
+        parent = path.rpartition(PATH_SEPARATOR)[0]
+        if not parent or kinds.get(parent) == KIND_DIRECTORY:
+            kinds[path] = draw(strategy=st.sampled_from(elements=PATH_KINDS))
+    return Layout(
+        directories=tuple(path for path, kind in kinds.items() if kind == KIND_DIRECTORY),
+        files=tuple(path for path, kind in kinds.items() if kind == KIND_FILE),
+    )
+
+
+@st.composite
+def hidden_cases(draw: st.DrawFn) -> HiddenCase:
+    """AC-2.3: a drawn tree, and an exclude file of drawn lines naming its paths, existing and absent, each line ended
+    by a line feed or a carriage return and a line feed, the last with or without its ending."""
+    layout = draw(strategy=layouts())
+    ended_lines = st.tuples(EXCLUDE_LINES, LINE_ENDING_BYTES)
+    lines = draw(
+        strategy=st.lists(elements=ended_lines, min_size=HIDDEN_LINES_MIN_SIZE, max_size=HIDDEN_LINES_MAX_SIZE)
+    )
+    pieces = [text + ending for text, ending in lines]
+    if pieces and not draw(strategy=st.booleans()):
+        pieces[-1] = lines[-1][0]
+    return HiddenCase(layout=layout, data=NO_BYTES.join(pieces))
+
+
+#: Every kind of line over a tree of every kind. Kept: `/alpha/` (CRLF), `/beta.py/` (a file, its trailing `/` dropped),
+#: `/alpha/two/` and the last line, `/alpha/one.py`, which has no line feed. No path: the comment, `__pycache__/`,
+#: `/x[1]` (an existing file), `/gamma*`, `/gamm?`, `!/gamma`, ` /gamma`, `/alpha\two`, the undecodable `/alpha/one.py`,
+#: `/absent`, `/` and the second `/alpha`.
+LAYOUT_EVERY_KIND = Layout(directories=("alpha", "alpha/two", "gamma"), files=("alpha/one.py", "beta.py", "x[1]"))
+CASE_EVERY_LINE_KIND = HiddenCase(
+    layout=LAYOUT_EVERY_KIND,
+    data=(
+        b"# the hidden install\r\n/alpha/\r\n/beta.py/\n__pycache__/\n/x[1]\n/gamma*\n/gamm?\n!/gamma\n /gamma\n"
+        b"/alpha\\two\n/alpha/one.py\xff\n/absent\n/\n/alpha\n/alpha/two/\n/alpha/one.py"
+    ),
+)
+#: One directory in three spellings: `gamma`, once.
+CASE_ONE_PATH_THREE_TIMES = HiddenCase(
+    layout=Layout(directories=("gamma",), files=()), data=b"/gamma\r\n/gamma/\n/gamma"
+)
+#: Anchored lines over an empty tree: no path.
+CASE_NOTHING_EXISTS = HiddenCase(layout=Layout(directories=(), files=()), data=b"/alpha\n/beta.py/\r\n")
+#: An exclude file that exists and is empty, over a tree of every kind: no path.
+CASE_EMPTY_FILE_OVER_A_TREE = HiddenCase(layout=LAYOUT_EVERY_KIND, data=NO_BYTES)
+
+
+@pytest.fixture(scope="module")
+def hidden_clone(tmp_path_factory: pytest.TempPathFactory) -> PropertyClone:
+    """Module-scoped, as `property_clone` is, so the AC-2.3 property's `@given` signature holds no function-scoped
+    fixture."""
+    repositories = Repositories(base=tmp_path_factory.mktemp(basename=HIDDEN_BASE_NAME))
+    root = repositories.repository()
+    return PropertyClone(root=root, exclude=exclude_path(common=repositories.common(project=root)))
+
+
+@hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(case=hidden_cases())
+@hypothesis.example(case=CASE_EVERY_LINE_KIND)
+@hypothesis.example(case=CASE_ONE_PATH_THREE_TIMES)
+@hypothesis.example(case=CASE_NOTHING_EXISTS)
+@hypothesis.example(case=CASE_EMPTY_FILE_OVER_A_TREE)
+def test_hidden_paths_are_the_anchored_existing_entries(hidden_clone: PropertyClone, case: HiddenCase) -> None:
+    """AC-2.3, design D2: for any exclude file mixing anchored and unanchored lines, wildcards, backslashes, comments,
+    negations, undecodable bytes, CRLF endings, a last line without a line feed, duplicates and trailing slashes, over
+    any tree of existing and absent files and directories, `hidden_paths` gives the path of each whole line that decodes
+    as UTF-8, starts with `/` and holds none of `*`, `?`, `[` and `\\`, its leading `/` and one trailing `/` dropped,
+    where it is not empty and exists under the root: in the file's order, each once."""
+    make_layout(root=hidden_clone.root, layout=case.layout)
+    write_bytes(path=hidden_clone.exclude, data=case.data)
+    expected = expected_hidden_paths(data=case.data, existing=case.layout.existing)
+
+    with pytest.MonkeyPatch.context() as patch:
+        module = load_script(monkeypatch=patch, names=HIDDEN_PATHS_NAMES)
+        hidden = module.hidden_paths(clone=module.Clone.at(root=hidden_clone.root))
+
+    assert hidden == expected, f"{case}: hidden_paths gave {hidden!r}, expected {expected!r}"
+
+
+def test_hidden_paths_without_an_exclude_file_is_empty(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.3, design D2: with no `info/exclude` in the clone's git common directory, `hidden_paths` gives the empty
+    tuple, though the hidden install's files exist under the root, and writes no exclude file."""
+    module = load_script(monkeypatch=monkeypatch, names=HIDDEN_PATHS_NAMES)
+    project = repos.repository()
+    common = repos.common(project=project)
+    if (common / INFO_DIR_NAME).exists():
+        shutil.rmtree(path=common / INFO_DIR_NAME)
+    for relative in HIDDEN_INSTALL_FILES:
+        write_bytes(path=project / relative, data=HIDDEN_FILE_BYTES)
+
+    hidden = module.hidden_paths(clone=module.Clone.at(root=project))
+
+    assert hidden == NO_PATHS
+    assert not exclude_path(common=common).exists(), "hidden_paths wrote the exclude file it reads"
+
+
+def test_hidden_paths_from_a_linked_worktree_reads_the_common_exclude_file(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.3, design D2: from a linked worktree, `hidden_paths` reads `info/exclude` in the clone's git common
+    directory, the main checkout's `.git`, and keeps the entries that exist under the linked worktree's root, in the
+    file's order; an entry naming a path of the main checkout only, and one that only the exclude file in the linked
+    worktree's own git directory (`.git/worktrees/<name>`) holds, are no hidden paths."""
+    module = load_script(monkeypatch=monkeypatch, names=HIDDEN_PATHS_NAMES)
+    project = repos.repository()
+    repos.track(project=project, files={ROOT_INSTRUCTIONS: ROOT_INSTRUCTIONS_BYTES})
+    linked = repos.linked_worktree(project=project)
+    common = repos.common(project=project)
+    shared = repos.common(project=linked)
+    own = repos.own_git_dir(checkout=linked)
+    assert shared.samefile(other_path=common), f"{linked} names the git common directory {shared}, not {common}"
+    assert not own.samefile(other_path=common), f"{linked}'s own git directory is the common one {common}"
+    for relative in (*HIDDEN_INSTALL_FILES, OWN_EXCLUDE_ONLY):
+        write_bytes(path=linked / relative, data=HIDDEN_FILE_BYTES)
+    write_bytes(path=project / MAIN_CHECKOUT_ONLY, data=HIDDEN_FILE_BYTES)
+    write_bytes(path=exclude_path(common=common), data=LINKED_COMMON_EXCLUDE)
+    write_bytes(path=exclude_path(common=own), data=LINKED_OWN_EXCLUDE)
+
+    hidden = module.hidden_paths(clone=module.Clone.at(root=linked))
+
+    assert hidden == LINKED_HIDDEN_PATHS, f"from {linked}, hidden_paths gave {hidden!r}"
+
+
+def inside_exclude(*, line: str) -> bytes:
+    """An exclude file of `line`, then `/inside`, each ending in a line feed."""
+    return encoded(text=NO_OUTPUT.join(one_line(text=text) for text in (line, INSIDE_LINE)))
+
+
+def absolute_line(*, directory: Path, form: str) -> str:
+    """`/` and the resolved path of `directory`, `/`-separated, with its drive and root (`ABSOLUTE_FORM_WITH_DRIVE`:
+    `/C:/…` on Windows, `//…` elsewhere) or with its root only (`ABSOLUTE_FORM_ROOT_ONLY`: `//…`): a line whose rest
+    after the leading `/` has an anchor of its own on every platform."""
+    resolved = directory.resolve()
+    if form == ABSOLUTE_FORM_WITH_DRIVE:
+        rest = resolved.as_posix()
+    else:
+        rest = f"{PATH_SEPARATOR}{PATH_SEPARATOR.join(resolved.parts[1:])}"
+    return f"{ENTRY_ANCHOR}{rest}"
+
+
+@pytest.mark.parametrize(
+    argnames="line", argvalues=[line for line, _ in OUTSIDE_ROOT_LINES], ids=[label for _, label in OUTSIDE_ROOT_LINES]
+)
+def test_hidden_paths_keep_only_paths_strictly_below_the_root(
+    line: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #180, AC-2.3, design D2 (mutant M1-06, `_is_under` returning True): over a root holding a directory
+    `inside`, an exclude file of a line naming an existing directory whose resolved path is not strictly below the
+    resolved root, then `/inside`, gives `("inside",)`: `/..` (the root's parent), `/inside/../..` (a climb out through
+    `inside`) and `/inside/..` (the root itself) are no hidden paths."""
+    module = load_script(monkeypatch=monkeypatch, names=HIDDEN_PATHS_NAMES)
+    project = repos.repository()
+    (project / INSIDE_NAME).mkdir()
+    assert (project / line[len(ENTRY_ANCHOR) :]).is_dir(), (
+        f"{line!r} names no existing directory under {project}, so the row never reaches the containment test"
+    )
+    write_bytes(path=exclude_path(common=repos.common(project=project)), data=inside_exclude(line=line))
+
+    hidden = module.hidden_paths(clone=module.Clone.at(root=project))
+
+    assert hidden == INSIDE_PATHS, f"{line!r}, then {INSIDE_LINE!r}: hidden_paths gave {hidden!r}"
+
+
+@pytest.mark.parametrize(argnames="form", argvalues=ABSOLUTE_FORMS)
+def test_hidden_paths_drop_an_entry_with_a_drive_or_root_of_its_own(
+    form: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #180, AC-2.3, design D2 (mutant M1-07, the `Path(relative).anchor` check removed): over a root holding a
+    directory `inside`, an exclude file of a line naming `inside` by its own resolved path, its rest after the leading
+    `/` absolute (with its drive and root, `/C:/…` on Windows and `//…` elsewhere, or with its root only, `//…`), then
+    `/inside`, gives `("inside",)`: a rest with a drive or a root of its own is no hidden path, though the path it names
+    exists and lies below the root."""
+    module = load_script(monkeypatch=monkeypatch, names=HIDDEN_PATHS_NAMES)
+    project = repos.repository()
+    (project / INSIDE_NAME).mkdir()
+    line = absolute_line(directory=project / INSIDE_NAME, form=form)
+    assert not any(character in line for character in UNHIDDEN_CHARACTERS), (
+        f"{line!r} holds a wildcard or a backslash, so the row never reaches the anchor check"
+    )
+    write_bytes(path=exclude_path(common=repos.common(project=project)), data=inside_exclude(line=line))
+
+    hidden = module.hidden_paths(clone=module.Clone.at(root=project))
+
+    assert hidden == INSIDE_PATHS, f"{line!r}, then {INSIDE_LINE!r}: hidden_paths gave {hidden!r}"
+
+
+def test_hidden_paths_raise_where_an_entry_cannot_be_resolved(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #180, AC-2.3, design D2 (mutant M1-14, `_resolved` returning the path on `OSError`): over a root holding a
+    directory `inside` and an exclude file `/inside`, where resolving `<root>/inside` raises `OSError`, `hidden_paths`
+    raises `InstallModeError` naming that path and the failure, and gives no paths. `pathlib.Path.resolve` raises for
+    that one path only, and only around the `hidden_paths` call."""
+    module = load_script(monkeypatch=monkeypatch, names=(*HIDDEN_PATHS_NAMES, NAME_BASE_ERROR))
+    project = repos.repository()
+    unresolvable = project / INSIDE_NAME
+    unresolvable.mkdir()
+    write_bytes(path=exclude_path(common=repos.common(project=project)), data=encoded(text=one_line(text=INSIDE_LINE)))
+    clone = module.Clone.at(root=project)
+    original_resolve = Path.resolve
+
+    def failing_resolve(self: Path, strict: bool = False) -> Path:
+        if self == unresolvable:
+            raise OSError(RESOLVE_FAILURE_DETAIL)
+        return original_resolve(self, strict=strict)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name=NAME_RESOLVE, value=failing_resolve)
+        with pytest.raises(expected_exception=module.InstallModeError) as caught:
+            module.hidden_paths(clone=clone)
+
+    assert str(unresolvable) in caught.value.message, (
+        f"the error does not name {unresolvable}: {caught.value.message!r}"
+    )
+    assert RESOLVE_FAILURE_DETAIL in caught.value.message, (
+        f"the error does not name the failure {RESOLVE_FAILURE_DETAIL!r}: {caught.value.message!r}"
+    )

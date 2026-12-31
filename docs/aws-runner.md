@@ -179,7 +179,7 @@ token before it deploys the runner stack.
 
 ```
 python -m cdk.deploy verify
-python scripts/run_checks.py --group e2e
+python scripts/run_tests.py test/e2e/verify_deployed_runner.py -o addopts=
 ```
 
 `verify` runs the verifier in `cdk/verify.py` for each selected entry (`--env` works as above). It makes read-only
@@ -192,9 +192,14 @@ calls and compares the deployed runner with the app's settings:
 
 It raises one error that lists every mismatch, and it never prints the webhook's URL or secret.
 
-`--group e2e` is the end-to-end check. It runs `test/e2e/e2e_runner_deployed.py`, the same verifier as a test for every
-entry. Only `test/e2e/pytest.ini` collects that test: the default test run never does. Run it from merged main after
-the deploy.
+The second command is the end-to-end check of the deployed runner. It runs `test/e2e/verify_deployed_runner.py`, the
+same verifier as a test for every entry of `config/aws_accounts.json`, each test's id the entry's name. No
+`python_files` pattern matches that file's name, so neither the default test run nor `--group e2e` collects it; pytest
+collects a file named on the command line, so only this command runs it. Run it from merged main after the deploy.
+
+`python scripts/run_checks.py --group e2e` runs the fleet harness instead: the `test/e2e/e2e_*.py` scenarios, which
+start the fake client `test/e2e/fake_claude.py` in an installed clone on an ephemeral `sff-test-*` repository. CI's
+`e2e` job runs it on every run, with no AWS access.
 
 The verifier checks the configuration, not whether jobs get builds. When a job waits for a runner (an expired token, a
 filter miss, a refusal at the concurrent-build limit), the webhook's delivery log shows the cause. Find the hook's id on

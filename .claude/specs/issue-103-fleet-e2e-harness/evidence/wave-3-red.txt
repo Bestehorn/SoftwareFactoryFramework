@@ -1,0 +1,350 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_fake_claude.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-103
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 66 items
+
+test\test_fake_claude.py .........................................FFFFFF [ 71%]
+FFFFFFFFFFFFFFFFFFF                                                      [100%]
+
+================================== FAILURES ===================================
+_ test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[session-id] _
+test\test_fake_claude.py:2336: in test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload
+    assert not problems, f"the api_error script under {argv!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: the api_error script under ['-p', 'Work the scripted session', '--output-format', 'stream-json', '--verbose', '--settings', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa0\\leg-settings.json', '--max-turns', '4', '--session-id', '0f8fad5b-d9cb-469f-a165-70867728950e']:
+E     stdout holds no event
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the stream holds 0 system/init events, not one
+E     after system/init the other events are [], not [('assistant', 'text', 'Reading the scripted step'), ('assistant', 'text', 'API Error: rate_limit'), ('result', 'success', 'API Error: rate_limit')]
+E     the assistant events' texts and errors are [], not the say's and rate_limit
+E     SessionStart's source is [], not ['startup']
+E     the StopFailure payloads' error and last message are [], not [('rate_limit', 'API Error: rate_limit')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa0\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 1: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', "the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by ...nt events' texts and errors are [], not the say's and rate_limit", "SessionStart's source is [], not ['startup']", ...]
+_ test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[session-id-hook-events] _
+test\test_fake_claude.py:2336: in test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload
+    assert not problems, f"the api_error script under {argv!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: the api_error script under ['-p', 'Work the scripted session', '--output-format', 'stream-json', '--verbose', '--settings', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa1\\leg-settings.json', '--max-turns', '4', '--session-id', '0f8fad5b-d9cb-469f-a165-70867728950e', '--include-hook-events']:
+E     stdout holds no event
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the stream holds 0 system/init events, not one
+E     after system/init the other events are [], not [('assistant', 'text', 'Reading the scripted step'), ('assistant', 'text', 'API Error: rate_limit'), ('result', 'success', 'API Error: rate_limit')]
+E     the assistant events' texts and errors are [], not the say's and rate_limit
+E     SessionStart's source is [], not ['startup']
+E     the StopFailure payloads' error and last message are [], not [('rate_limit', 'API Error: rate_limit')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa1\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 1: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', "the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by ...nt events' texts and errors are [], not the say's and rate_limit", "SessionStart's source is [], not ['startup']", ...]
+_ test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[resume] _
+test\test_fake_claude.py:2336: in test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload
+    assert not problems, f"the api_error script under {argv!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: the api_error script under ['-p', 'Work the scripted session', '--output-format', 'stream-json', '--verbose', '--settings', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa2\\leg-settings.json', '--max-turns', '4', '--resume', '0f8fad5b-d9cb-469f-a165-70867728950e']:
+E     stdout holds no event
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the stream holds 0 system/init events, not one
+E     after system/init the other events are [], not [('assistant', 'text', 'Reading the scripted step'), ('assistant', 'text', 'API Error: rate_limit'), ('result', 'success', 'API Error: rate_limit')]
+E     the assistant events' texts and errors are [], not the say's and rate_limit
+E     SessionStart's source is [], not ['resume']
+E     the StopFailure payloads' error and last message are [], not [('rate_limit', 'API Error: rate_limit')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa2\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 1: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', "the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by ...ant events' texts and errors are [], not the say's and rate_limit", "SessionStart's source is [], not ['resume']", ...]
+_ test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[resume-hook-events] _
+test\test_fake_claude.py:2336: in test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload
+    assert not problems, f"the api_error script under {argv!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: the api_error script under ['-p', 'Work the scripted session', '--output-format', 'stream-json', '--verbose', '--settings', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa3\\leg-settings.json', '--max-turns', '4', '--resume', '0f8fad5b-d9cb-469f-a165-70867728950e', '--include-hook-events']:
+E     stdout holds no event
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the stream holds 0 system/init events, not one
+E     after system/init the other events are [], not [('assistant', 'text', 'Reading the scripted step'), ('assistant', 'text', 'API Error: rate_limit'), ('result', 'success', 'API Error: rate_limit')]
+E     the assistant events' texts and errors are [], not the say's and rate_limit
+E     SessionStart's source is [], not ['resume']
+E     the StopFailure payloads' error and last message are [], not [('rate_limit', 'API Error: rate_limit')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_runs_stop_fa3\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 1: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', "the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by ...ant events' texts and errors are [], not the say's and rate_limit", "SessionStart's source is [], not ['resume']", ...]
+____ test_park_appends_its_block_to_the_run_state_then_ends_as_finish[ci] _____
+test\test_fake_claude.py:2361: in test_park_appends_its_block_to_the_run_state_then_ends_as_finish
+    assert not problems, f"a park on {event!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a park on 'ci 4242':
+E     stdout holds no event
+E     exit code 2, not 0
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 1, 'StopFailure': 0}
+E     the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: ci 4242']
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_appends_its_block_to0\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `park` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 0', 'the last event is not a `result`', "the entries ran {'SessionStart': ...op': 1, 'StopFailure': 0}", "the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: ci 4242']"]
+__ test_park_appends_its_block_to_the_run_state_then_ends_as_finish[landing] __
+test\test_fake_claude.py:2361: in test_park_appends_its_block_to_the_run_state_then_ends_as_finish
+    assert not problems, f"a park on {event!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a park on 'landing #87':
+E     stdout holds no event
+E     exit code 2, not 0
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 1, 'StopFailure': 0}
+E     the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: landing #87']
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_appends_its_block_to1\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `park` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 0', 'the last event is not a `result`', "the entries ran {'SessionStart': ... 1, 'StopFailure': 0}", "the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: landing #87']"]
+___ test_park_appends_its_block_to_the_run_state_then_ends_as_finish[trunk] ___
+test\test_fake_claude.py:2361: in test_park_appends_its_block_to_the_run_state_then_ends_as_finish
+    assert not problems, f"a park on {event!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a park on 'trunk 4243':
+E     stdout holds no event
+E     exit code 2, not 0
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 1, 'StopFailure': 0}
+E     the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: trunk 4243']
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_appends_its_block_to2\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `park` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 0', 'the last event is not a `result`', "the entries ran {'SessionStart': ...: 1, 'StopFailure': 0}", "the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: trunk 4243']"]
+_ test_park_appends_its_block_to_the_run_state_then_ends_as_finish[approval] __
+test\test_fake_claude.py:2361: in test_park_appends_its_block_to_the_run_state_then_ends_as_finish
+    assert not problems, f"a park on {event!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a park on 'approval #87':
+E     stdout holds no event
+E     exit code 2, not 0
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 1, 'StopFailure': 0}
+E     the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: approval #87']
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_appends_its_block_to3\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `park` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 0', 'the last event is not a `result`', "the entries ran {'SessionStart': ...1, 'StopFailure': 0}", "the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: approval #87']"]
+___ test_park_appends_its_block_to_the_run_state_then_ends_as_finish[drain] ___
+test\test_fake_claude.py:2361: in test_park_appends_its_block_to_the_run_state_then_ends_as_finish
+    assert not problems, f"a park on {event!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a park on 'drain':
+E     stdout holds no event
+E     exit code 2, not 0
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 1, 'StopFailure': 0}
+E     the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: drain']
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_appends_its_block_to4\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `park` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 0', 'the last event is not a `result`', "the entries ran {'SessionStart': ...Stop': 1, 'StopFailure': 0}", "the lines appended to the state file are [], not ['Phase: PARKED', 'PARKED_ON: drain']"]
+____ test_ask_appends_the_question_and_parks_on_answer_then_ends_as_finish ____
+test\test_fake_claude.py:2387: in test_ask_appends_the_question_and_parks_on_answer_then_ends_as_finish
+    assert not problems, f"an ask of {QUESTION!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an ask of 'Which release tag should the update promote?':
+E     stdout holds no event
+E     exit code 2, not 0
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 1, 'StopFailure': 0}
+E     the lines appended to the state file are [], not ['AWAITING_USER: Which release tag should the update promote?', 'Phase: PARKED', 'PARKED_ON: answer']
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_ask_appends_the_question_0\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `ask` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 0', 'the last event is not a `result`', "the entries ran {'SessionStart': ...ile are [], not ['AWAITING_USER: Which release tag should the update promote?', 'Phase: PARKED', 'PARKED_ON: answer']"]
+______ test_park_and_ask_refuse_a_run_with_no_state_file_naming_it[park] ______
+test\test_fake_claude.py:2411: in test_park_and_ask_refuse_a_run_with_no_state_file_naming_it
+    assert not problems, f"a {shape} with no state file at {state}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a park with no state file at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37015\test_park_and_ask_refuse_a_run0\project\.claude\agent-state\issue-work-orchestrator\runs\0f8fad5b\resume_state.md:
+E     stderr does not name the state file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37015\test_park_and_ask_refuse_a_run0\project\.claude\agent-state\issue-work-orchestrator\runs\0f8fad5b\resume_state.md
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_and_ask_refuse_a_run0\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `park` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stderr does not name the state file D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_and_ask_refuse_a_run0\\project\\.claude\\agent-state\\issue-work-orchestrator\\runs\\0f8fad5b\\resume_state.md']
+______ test_park_and_ask_refuse_a_run_with_no_state_file_naming_it[ask] _______
+test\test_fake_claude.py:2411: in test_park_and_ask_refuse_a_run_with_no_state_file_naming_it
+    assert not problems, f"a {shape} with no state file at {state}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a ask with no state file at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37015\test_park_and_ask_refuse_a_run1\project\.claude\agent-state\issue-work-orchestrator\runs\0f8fad5b\resume_state.md:
+E     stderr does not name the state file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37015\test_park_and_ask_refuse_a_run1\project\.claude\agent-state\issue-work-orchestrator\runs\0f8fad5b\resume_state.md
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_and_ask_refuse_a_run1\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `ask` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stderr does not name the state file D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_park_and_ask_refuse_a_run1\\project\\.claude\\agent-state\\issue-work-orchestrator\\runs\\0f8fad5b\\resume_state.md']
+_________ test_hang_writes_no_result_and_runs_until_it_is_terminated __________
+test\test_fake_claude.py:2440: in test_hang_writes_no_result_and_runs_until_it_is_terminated
+    assert not problems, "a hang:\n" + _shown(problems=problems, run=hang.run)
+E   AssertionError: a hang:
+E     within 60 s the stream did not show the say event before the hang
+E     the fake exited 2 within 2.0 s instead of hanging
+E     stdout holds no event
+E     the entries ran {'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 0, 'StopFailure': 0}
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_hang_writes_no_result_and0\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 1: the fake does not carry out `hang` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['within 60 s the stream did not show the say event before the hang', 'the fake exited 2 within 2.0 s instead of hangi...{'SessionStart': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'Stop': 0, 'StopFailure': 0}"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[rate_limit] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'rate_limit':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: rate_limit', 'rate_limit')]
+E     the StopFailure payloads' error and last message are [], not [('rate_limit', 'API Error: rate_limit')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate0\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...te_limit')]", "the StopFailure payloads' error and last message are [], not [('rate_limit', 'API Error: rate_limit')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[authentication_failed] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'authentication_failed':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: authentication_failed', 'authentication_failed')]
+E     the StopFailure payloads' error and last message are [], not [('authentication_failed', 'API Error: authentication_failed')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate1\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...pFailure payloads' error and last message are [], not [('authentication_failed', 'API Error: authentication_failed')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[oauth_org_not_allowed] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'oauth_org_not_allowed':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: oauth_org_not_allowed', 'oauth_org_not_allowed')]
+E     the StopFailure payloads' error and last message are [], not [('oauth_org_not_allowed', 'API Error: oauth_org_not_allowed')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate2\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...pFailure payloads' error and last message are [], not [('oauth_org_not_allowed', 'API Error: oauth_org_not_allowed')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[account_on_hold] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'account_on_hold':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: account_on_hold', 'account_on_hold')]
+E     the StopFailure payloads' error and last message are [], not [('account_on_hold', 'API Error: account_on_hold')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate3\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...]", "the StopFailure payloads' error and last message are [], not [('account_on_hold', 'API Error: account_on_hold')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[billing_error] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'billing_error':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: billing_error', 'billing_error')]
+E     the StopFailure payloads' error and last message are [], not [('billing_error', 'API Error: billing_error')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate4\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...or')]", "the StopFailure payloads' error and last message are [], not [('billing_error', 'API Error: billing_error')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[invalid_request] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'invalid_request':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: invalid_request', 'invalid_request')]
+E     the StopFailure payloads' error and last message are [], not [('invalid_request', 'API Error: invalid_request')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate5\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...]", "the StopFailure payloads' error and last message are [], not [('invalid_request', 'API Error: invalid_request')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[model_not_found] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'model_not_found':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: model_not_found', 'model_not_found')]
+E     the StopFailure payloads' error and last message are [], not [('model_not_found', 'API Error: model_not_found')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate6\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...]", "the StopFailure payloads' error and last message are [], not [('model_not_found', 'API Error: model_not_found')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[server_error] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'server_error':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: server_error', 'server_error')]
+E     the StopFailure payloads' error and last message are [], not [('server_error', 'API Error: server_error')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate7\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...rror')]", "the StopFailure payloads' error and last message are [], not [('server_error', 'API Error: server_error')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[max_output_tokens] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'max_output_tokens':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: max_output_tokens', 'max_output_tokens')]
+E     the StopFailure payloads' error and last message are [], not [('max_output_tokens', 'API Error: max_output_tokens')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate8\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ..."the StopFailure payloads' error and last message are [], not [('max_output_tokens', 'API Error: max_output_tokens')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[cloud_credential_error] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'cloud_credential_error':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: cloud_credential_error', 'cloud_credential_error')]
+E     the StopFailure payloads' error and last message are [], not [('cloud_credential_error', 'API Error: cloud_credential_error')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate9\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...ailure payloads' error and last message are [], not [('cloud_credential_error', 'API Error: cloud_credential_error')]"]
+_ test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[unknown] _
+test\test_fake_claude.py:2471: in test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result
+    assert not problems, f"an api_error of {category!r}:\n" + _shown(problems=problems, run=run)
+E   AssertionError: an api_error of 'unknown':
+E     stdout holds no event
+E     exit code 2, not 1
+E     the last event is not a `result`
+E     the entries ran {'SessionStart': 0, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 0, 'Stop': 0, 'StopFailure': 1}
+E     the assistant events' texts and errors are [], not [('API Error: unknown', 'unknown')]
+E     the StopFailure payloads' error and last message are [], not [('unknown', 'API Error: unknown')]
+E     stdout: ''
+E     stderr: "fake_claude ERROR: the script D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37015\\test_an_api_error_of_each_cate10\\client\\scripts\\0f8fad5b-d9cb-469f-a165-70867728950e.json, step 0: the fake does not carry out `api_error` yet, only ['finish', 'say', 'tool']\r\n"
+E   assert not ['stdout holds no event', 'exit code 2, not 1', 'the last event is not a `result`', "the entries ran {'SessionStart': ...own', 'unknown')]", "the StopFailure payloads' error and last message are [], not [('unknown', 'API Error: unknown')]"]
+________ test_a_script_with_stop_hooks_off_ends_with_no_stop_entry_run ________
+test\test_fake_claude.py:2502: in test_a_script_with_stop_hooks_off_ends_with_no_stop_entry_run
+    assert not problems, "a script with stop_hooks false:\n" + _shown(problems=problems, run=run)
+E   AssertionError: a script with stop_hooks false:
+E     exit code 1, not 0
+E     the result's subtype and is_error are ('error_max_turns', True), not ('success', False)
+E     the result's text is None, not 'DONE'
+E     the entries ran {'SessionStart': 1, 'PreToolUse': 1, 'Stop': 3, 'StopFailure': 0} times by label, not {'SessionStart': 1, 'PreToolUse': 1, 'Stop': 0, 'StopFailure': 0}
+E     after system/init the other events are [('assistant', 'tool_use', 'Bash', {'command': 'git status --short'}), ('user', 'tool_result', 'nothing to commit, working tree clean', False), ('assistant', 'text', 'DONE'), ('assistant', 'text', 'DONE'), ('assistant', 'text', 'DONE'), ('result', 'error_max_turns', None)], not [('assistant', 'tool_use', 'Bash', {'command': 'git status --short'}), ('user', 'tool_result', 'nothing to commit, working tree clean', False), ('assistant', 'text', 'DONE'), ('result', 'success', 'DONE')]
+E     stdout: '{"type":"system","subtype":"hook_started","uuid":"59aad714-812e-4c80-a533-7d327f674fb1","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"41fd1d36-c820-4b76-96c8-2ec073b8c6c1","hook_name":"SessionStart","hook_event":"SessionStart"}\r\n{"type":"system","subtype":"hook_response","uuid":"44089d0d-4519-41cb-9d8c-dbb17b2b31be","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"41fd1d36-c820-4b76-96c8-2ec073b8c6c1","hook_name":"SessionStart","hook_event":"SessionStart","stdout":"","stderr":"the recorder\'s fixed reason","exit_code":0}\r\n{"type":"system","subtype":"init","uuid":"f476f721-f52d-432b-8e03-512332c7fb3c","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","apiKeySource":"none","claude_code_version":"0.0.0-fake","cwd":"D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-37015\\\\test_a_script_with_stop_hooks_0\\\\project","tools":[],"mcp_servers":[],"model":"fake-claude","permissionMode":"default","slash_commands":[],"output_style":"default","skills":[],"plugins":[]}\r\n{"type":"assistant","uuid":"23768a0e-0e0b-4f37-9d26-40a3635a9883","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","parent_tool_use_id":null,"message":{"id":"msg_de68281764424b1ba556a49b7ff7b303","type":"message","role":"assistant","model":"fake-claude","content":[{"type":"tool_use","id":"toolu_350ab37615bc441082d91a959f1a2c0f","name":"Bash","input":{"command":"git status --short"}}],"stop_reason":"tool_use","usage":{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}\r\n{"type":"system","subtype":"hook_started","uuid":"a002d7fa-df23-4bfe-b0b2-3838bdc65189","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"dfdcd60a-0f59-417d-ac96-b37312594155","hook_name":"PreToolUse","hook_event":"PreToolUse"}\r\n{"type":"system","subtype":"hook_response","uuid":"b6776358-7c70-4315-b792-6139338b83fb","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"dfdcd60a-0f59-417d-ac96-b37312594155","hook_name":"PreToolUse","hook_event":"PreToolUse","stdout":"","stderr":"the recorder\'s fixed reason","exit_code":0}\r\n{"type":"user","uuid":"f33067cc-10f7-45aa-a3d0-bfcf62acc10e","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_350ab37615bc441082d91a959f1a2c0f","content":"nothing to commit, working tree clean","is_error":false}]}}\r\n{"type":"assistant","uuid":"d7ee7159-afd3-408f-bf69-e6bb0d695c01","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","parent_tool_use_id":null,"message":{"id":"msg_75c1bbef025d4b81bf035f6534c2ba4b","type":"message","role":"assistant","model":"fake-claude","content":[{"type":"text","text":"DONE"}],"stop_reason":"end_turn","usage":{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}\r\n{"type":"system","subtype":"hook_started","uuid":"d261bded-3a4d-44a7-a5d0-6167625c5588","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"bf1d6d57-e0af-4c25-be15-fd0bb97fe703","hook_name":"Stop","hook_event":"Stop"}\r\n{"type":"system","subtype":"hook_response","uuid":"05f2ff20-92cf-4ad2-865f-bdad995ec865","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"bf1d6d57-e0af-4c25-be15-fd0bb97fe703","hook_name":"Stop","hook_event":"Stop","stdout":"","stderr":"the recorder\'s fixed reason","exit_code":2}\r\n{"type":"assistant","uuid":"58f8a3f0-276c-4945-a26f-7a6dea4966e5","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","parent_tool_use_id":null,"message":{"id":"msg_3a433be5789c4f81bcb4383777f80403","type":"message","role":"assistant","model":"fake-claude","content":[{"type":"text","text":"DONE"}],"stop_reason":"end_turn","usage":{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}\r\n{"type":"system","subtype":"hook_started","uuid":"bd445118-2f75-4daf-9437-40d283326335","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"dc6361e6-2c02-4fe8-aa19-cd9e5f343657","hook_name":"Stop","hook_event":"Stop"}\r\n{"type":"system","subtype":"hook_response","uuid":"6c4d3ddb-62f8-4034-a9a6-1a341dc5f503","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"dc6361e6-2c02-4fe8-aa19-cd9e5f343657","hook_name":"Stop","hook_event":"Stop","stdout":"","stderr":"the recorder\'s fixed reason","exit_code":2}\r\n{"type":"assistant","uuid":"5ce62edf-9a7d-470c-a085-1ca2c80999f5","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","parent_tool_use_id":null,"message":{"id":"msg_f0db693d8d924350a4e1620b50dbc0d1","type":"message","role":"assistant","model":"fake-claude","content":[{"type":"text","text":"DONE"}],"stop_reason":"end_turn","usage":{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}}}\r\n{"type":"system","subtype":"hook_started","uuid":"dced36c4-687b-43cb-be75-c514886914cb","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"5a7f6b21-2ed0-49bf-8b17-2f39c40a7f64","hook_name":"Stop","hook_event":"Stop"}\r\n{"type":"system","subtype":"hook_response","uuid":"708fa8c7-7499-4e1d-9f45-473de6916f2c","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","hook_id":"5a7f6b21-2ed0-49bf-8b17-2f39c40a7f64","hook_name":"Stop","hook_event":"Stop","stdout":"","stderr":"the recorder\'s fixed reason","exit_code":2}\r\n{"type":"result","subtype":"error_max_turns","uuid":"777b5264-44b5-484c-a7df-c2cae9c51997","session_id":"0f8fad5b-d9cb-469f-a165-70867728950e","is_error":true,"num_turns":4,"duration_ms":1143,"duration_api_ms":0,"stop_reason":"end_turn","total_cost_usd":0,"usage":{"input_tokens":0,"output_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0},"modelUsage":{},"permission_denials":[],"errors":["the session reached its --max-turns limit of 4 assistant turns"]}\r\n'
+E     stderr: ''
+E   assert not ['exit code 1, not 0', "the result's subtype and is_error are ('error_max_turns', True), not ('success', False)", "the...sult', 'nothing to commit, working tree clean', False), ('assistant', 'text', 'DONE'), ('result', 'success', 'DONE')]"]
+=========================== short test summary info ===========================
+FAILED test/test_fake_claude.py::test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[session-id]
+FAILED test/test_fake_claude.py::test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[session-id-hook-events]
+FAILED test/test_fake_claude.py::test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[resume]
+FAILED test/test_fake_claude.py::test_an_api_error_runs_stop_failure_with_its_hook_events_and_payload[resume-hook-events]
+FAILED test/test_fake_claude.py::test_park_appends_its_block_to_the_run_state_then_ends_as_finish[ci]
+FAILED test/test_fake_claude.py::test_park_appends_its_block_to_the_run_state_then_ends_as_finish[landing]
+FAILED test/test_fake_claude.py::test_park_appends_its_block_to_the_run_state_then_ends_as_finish[trunk]
+FAILED test/test_fake_claude.py::test_park_appends_its_block_to_the_run_state_then_ends_as_finish[approval]
+FAILED test/test_fake_claude.py::test_park_appends_its_block_to_the_run_state_then_ends_as_finish[drain]
+FAILED test/test_fake_claude.py::test_ask_appends_the_question_and_parks_on_answer_then_ends_as_finish
+FAILED test/test_fake_claude.py::test_park_and_ask_refuse_a_run_with_no_state_file_naming_it[park]
+FAILED test/test_fake_claude.py::test_park_and_ask_refuse_a_run_with_no_state_file_naming_it[ask]
+FAILED test/test_fake_claude.py::test_hang_writes_no_result_and_runs_until_it_is_terminated
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[rate_limit]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[authentication_failed]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[oauth_org_not_allowed]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[account_on_hold]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[billing_error]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[invalid_request]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[model_not_found]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[server_error]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[max_output_tokens]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[cloud_credential_error]
+FAILED test/test_fake_claude.py::test_an_api_error_of_each_category_ends_through_stop_failure_with_an_error_result[unknown]
+FAILED test/test_fake_claude.py::test_a_script_with_stop_hooks_off_ends_with_no_stop_entry_run
+======================= 25 failed, 41 passed in 57.18s ========================
+exit=1

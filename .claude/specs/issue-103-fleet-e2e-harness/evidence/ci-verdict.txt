@@ -1,0 +1,13 @@
+{"run_id": 52850915001, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52850915001"}
+163608047101   completed    success      installer-e2e (ubuntu-latest)
+163608047467   completed    success      verify (security)
+163608047499   completed    success      verify (types)
+163608047560   completed    success      e2e
+163608047568   completed    success      forge-gitlab
+163608047574   completed    success      forge
+163608047762   completed    success      installer-e2e (windows-latest)
+163608047781   completed    success      verify (lint)
+163608047809   completed    success      verify (tests)
+163614142051   completed    success      report
+exit=0
+get-run 52850915001: head_sha d4e0beeeb535e7622f3059af09dd7d9a6399b18a event pull_request conclusion success

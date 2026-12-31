@@ -1,0 +1,650 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 110 items
+
+src\payload\test\test_run_checks.py ...................................F [ 32%]
+FFFFFFFF....F                                                            [ 44%]
+src\payload\test\test_run_tests.py FFFFFFFFFFFFFFFFFFF.................. [ 78%]
+..F............FFFFFFFFF                                                 [100%]
+
+================================== FAILURES ===================================
+_________ test_the_mode_is_read_once_before_any_check[list-no-record] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1324: in test_the_mode_is_read_once_before_any_check
+    assert len(reads) == 1, (
+E   AssertionError: `run_checks --list` called install_mode.read_mode 0 times, not once, after starting 0 command(s):
+E     lint
+E       ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E       ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E       framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     types
+E       mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     security
+E       bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E       detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     tests
+E       pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E       hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     e2e   (on request only)
+E       e2e: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py test/e2e -o addopts=
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_________ test_the_mode_is_read_once_before_any_check[list-no-commit] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1324: in test_the_mode_is_read_once_before_any_check
+    assert len(reads) == 1, (
+E   AssertionError: `run_checks --list` called install_mode.read_mode 0 times, not once, after starting 0 command(s):
+E     lint
+E       ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E       ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E       framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     types
+E       mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     security
+E       bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E       detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     tests
+E       pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E       hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     e2e   (on request only)
+E       e2e: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py test/e2e -o addopts=
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_____ test_the_mode_is_read_once_before_any_check[summary-from-no-record] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1324: in test_the_mode_is_read_once_before_any_check
+    assert len(reads) == 1, (
+E   AssertionError: `run_checks --summary-from 'D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37108\test_the_mode_is_read_once_bef2\summary'` called install_mode.read_mode 0 times, not once, after starting 0 command(s):
+E     run_checks: merged 1 check results from 1 report file(s)
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_____ test_the_mode_is_read_once_before_any_check[summary-from-no-commit] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1324: in test_the_mode_is_read_once_before_any_check
+    assert len(reads) == 1, (
+E   AssertionError: `run_checks --summary-from 'D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37108\test_the_mode_is_read_once_bef3\summary'` called install_mode.read_mode 0 times, not once, after starting 0 command(s):
+E     run_checks: merged 1 check results from 1 report file(s)
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_________ test_the_mode_is_read_once_before_any_check[run-no-record] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1324: in test_the_mode_is_read_once_before_any_check
+    assert len(reads) == 1, (
+E   AssertionError: `run_checks` called install_mode.read_mode 0 times, not once, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_________ test_the_mode_is_read_once_before_any_check[run-no-commit] __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1324: in test_the_mode_is_read_once_before_any_check
+    assert len(reads) == 1, (
+E   AssertionError: `run_checks` called install_mode.read_mode 0 times, not once, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_____ test_an_unreadable_state_refuses_before_any_check[malformed-record] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1395: in test_an_unreadable_state_refuses_before_any_check
+    assert code == MODE_REFUSAL_EXIT, (
+E   AssertionError: a run whose install mode state cannot be read exited 0, not 2, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 2
+_ test_an_unreadable_state_refuses_before_any_check[directory-at-the-exclude-file] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1395: in test_an_unreadable_state_refuses_before_any_check
+    assert code == MODE_REFUSAL_EXIT, (
+E   AssertionError: a run whose install mode state cannot be read exited 0, not 2, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 2
+_ test_an_unreadable_state_refuses_before_any_check[install-mode-import-raises] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1395: in test_an_unreadable_state_refuses_before_any_check
+    assert code == MODE_REFUSAL_EXIT, (
+E   AssertionError: a run whose install mode state cannot be read exited 0, not 2, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 2
+______ test_committed_states_list_todays_commands[not-a-git-repository] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_checks.py:1465: in test_committed_states_list_todays_commands
+    assert message.count(line) == 1, f"a project git names no clone for did not write {line!r} once: {message!r}"
+E   AssertionError: a project git names no clone for did not write 'run_checks: the install mode was not read (the Clone.at stand-in found no .git directory in the project); running as the committed install' once: ''
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x00007FFAE9C9C790>('run_checks: the install mode was not read (the Clone.at stand-in found no .git directory in the project); running as the committed install')
+E    +    where <built-in method count of str object at 0x00007FFAE9C9C790> = ''.count
+_ test_no_commit_coverage_adds_no_coverage_option[workers-local-default-no-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--coverage -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '-k', 'app')
+E     and `-k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 8 diff: '--cov=src' != '-k'
+E     Left contains 3 more items, first extra item: '--cov-fail-under=80'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --cov=src --cov-report=term-missing --cov-fail-under=80 -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+_ test_no_commit_coverage_adds_no_coverage_option[workers-local-default-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--coverage --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '--junitxml=reports/junit.xml', '-k', 'app')
+E     and `--junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--junitxml=reports/junit.xml', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 8 diff: '--cov=src' != '--junitxml=reports/junit.xml'
+E     Left contains 3 more items, first extra item: '--junitxml=reports/junit.xml'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --junitxml=reports/junit.xml -k app
+___ test_no_commit_coverage_adds_no_coverage_option[workers-auto-no-junit] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--workers auto --coverage -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '-k', 'app')
+E     and `--workers auto -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 8 diff: '--cov=src' != '-k'
+E     Left contains 3 more items, first extra item: '--cov-fail-under=80'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n auto --cov=src --cov-report=term-missing --cov-fail-under=80 -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n auto -k app
+_____ test_no_commit_coverage_adds_no_coverage_option[workers-auto-junit] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--workers auto --coverage --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '--junitxml=reports/junit.xml', '-k', 'app')
+E     and `--workers auto --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--junitxml=reports/junit.xml', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 8 diff: '--cov=src' != '--junitxml=reports/junit.xml'
+E     Left contains 3 more items, first extra item: '--junitxml=reports/junit.xml'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n auto --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n auto --junitxml=reports/junit.xml -k app
+_____ test_no_commit_coverage_adds_no_coverage_option[workers-1-no-junit] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--workers 1 --coverage -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '-k', 'app')
+E     and `--workers 1 -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 6 diff: '--cov=src' != '-k'
+E     Left contains 3 more items, first extra item: '--cov-fail-under=80'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors --cov=src --cov-report=term-missing --cov-fail-under=80 -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -k app
+______ test_no_commit_coverage_adds_no_coverage_option[workers-1-junit] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--workers 1 --coverage --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '--junitxml=reports/junit.xml', '-k', 'app')
+E     and `--workers 1 --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--junitxml=reports/junit.xml', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 6 diff: '--cov=src' != '--junitxml=reports/junit.xml'
+E     Left contains 3 more items, first extra item: '--junitxml=reports/junit.xml'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors --junitxml=reports/junit.xml -k app
+_____ test_no_commit_coverage_adds_no_coverage_option[workers-3-no-junit] _____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--workers 3 --coverage -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '-k', 'app')
+E     and `--workers 3 -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 8 diff: '--cov=src' != '-k'
+E     Left contains 3 more items, first extra item: '--cov-fail-under=80'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 3 --cov=src --cov-report=term-missing --cov-fail-under=80 -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 3 -k app
+______ test_no_commit_coverage_adds_no_coverage_option[workers-3-junit] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:373: in test_no_commit_coverage_adds_no_coverage_option
+    assert calls[0] == calls[1], (
+E   AssertionError: in the no-commit mode `--workers 3 --coverage --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--cov=src', '--cov-report=term-missing', '--cov-fail-under=80', '--junitxml=reports/junit.xml', '-k', 'app')
+E     and `--workers 3 --junit reports/junit.xml -k app` built
+E       ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--junitxml=reports/junit.xml', '-k', 'app')
+E   assert ('D:\\Users\\...-errors', ...) == ('D:\\Users\\...-errors', ...)
+E     
+E     At index 8 diff: '--cov=src' != '--junitxml=reports/junit.xml'
+E     Left contains 3 more items, first extra item: '--junitxml=reports/junit.xml'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 3 --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml -k app
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 3 --junitxml=reports/junit.xml -k app
+________ test_no_commit_command_ignores_every_hidden_path[a-selector] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:401: in test_no_commit_command_ignores_every_hidden_path
+    assert ignores == list(IGNORE_OPTIONS), (
+E   AssertionError: the no-commit argv ignores [], not one --ignore=<h> per hidden path ['scripts/run_tests.py', '.claude', 'venv', 'test/test_reap_agent_temp.py']: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')
+E   assert [] == ['--ignore=sc...gent_temp.py']
+E     
+E     Right contains 4 more items, first extra item: '--ignore=scripts/run_tests.py'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+_ test_no_commit_command_ignores_every_hidden_path[a-hidden-framework-test-by-name] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:401: in test_no_commit_command_ignores_every_hidden_path
+    assert ignores == list(IGNORE_OPTIONS), (
+E   AssertionError: the no-commit argv ignores [], not one --ignore=<h> per hidden path ['scripts/run_tests.py', '.claude', 'venv', 'test/test_reap_agent_temp.py']: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', 'test/test_reap_agent_temp.py')
+E   assert [] == ['--ignore=sc...gent_temp.py']
+E     
+E     Right contains 4 more items, first extra item: '--ignore=scripts/run_tests.py'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_reap_agent_temp.py
+_ test_no_commit_command_keeps_reporting_workers_and_junit[workers-local-default-no-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `-k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+_ test_no_commit_command_keeps_reporting_workers_and_junit[workers-local-default-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--junit reports/junit.xml -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--junitxml=reports/junit.xml', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--junitxml=reports/junit.xml', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --junitxml=reports/junit.xml -k app
+_ test_no_commit_command_keeps_reporting_workers_and_junit[workers-auto-no-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--workers auto -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n auto -k app
+_ test_no_commit_command_keeps_reporting_workers_and_junit[workers-auto-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--workers auto --junit reports/junit.xml -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--junitxml=reports/junit.xml', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--junitxml=reports/junit.xml', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', 'auto', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n auto --junitxml=reports/junit.xml -k app
+_ test_no_commit_command_keeps_reporting_workers_and_junit[workers-1-no-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--workers 1 -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -k app
+__ test_no_commit_command_keeps_reporting_workers_and_junit[workers-1-junit] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--workers 1 --junit reports/junit.xml -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--junitxml=reports/junit.xml', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--junitxml=reports/junit.xml', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors --junitxml=reports/junit.xml -k app
+_ test_no_commit_command_keeps_reporting_workers_and_junit[workers-3-no-junit] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--workers 3 -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 3 -k app
+__ test_no_commit_command_keeps_reporting_workers_and_junit[workers-3-junit] __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:424: in test_no_commit_command_keeps_reporting_workers_and_junit
+    assert stand_ins.call.calls == [expected], (
+E   AssertionError: in the no-commit mode `--workers 3 --junit reports/junit.xml -k app` started
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--junitxml=reports/junit.xml', '-k', 'app')]
+E     not
+E       [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')]
+E   assert [('D:\\Users\...errors', ...)] == [('D:\\Users\...errors', ...)]
+E     
+E     At index 0 diff: ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--junitxml=reports/junit.xml', '-k', 'app') != ('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '3', '--junitxml=reports/junit.xml', '--ignore=scripts/run_tests.py', '--ignore=.claude', '--ignore=venv', '--ignore=test/test_reap_agent_temp.py', '-k', 'app')
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 3 --junitxml=reports/junit.xml -k app
+_____________ test_no_commit_coverage_note_goes_to_standard_error _____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:445: in test_no_commit_coverage_note_goes_to_standard_error
+    assert streams.out == " ".join(expected) + LINE_END, (
+E   AssertionError: `--print-command --coverage` in the no-commit mode printed
+E     'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --cov=src --cov-report=term-missing --cov-fail-under=80\n'
+E     not the argv alone
+E     'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --ignore=scripts/run_tests.py --ignore=.claude --ignore=venv --ignore=test/test_reap_agent_temp.py'
+E   assert 'D:\\Users\\b...il-under=80\n' == 'D:\\Users\\b...ent_temp.py\n'
+E     
+E     Skipping 133 identical leading characters in diff, use -v to show
+E     - rs -n 2 --ignore=scripts/run_tests.py --ignore=.claude --ignore=venv --ignore=test/test_reap_agent_temp.py
+E     + rs -n 2 --cov=src --cov-report=term-missing --cov-fail-under=80
+______ test_committed_states_print_todays_command[not-a-git-repository] _______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:554: in test_committed_states_print_todays_command
+    assert state.warning in message, f"the line {state.warning!r} is not on standard error: {message!r}"
+E   AssertionError: the line 'run_tests: the install mode was not read (git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git); running as the committed install' is not on standard error: ''
+E   assert 'run_tests: the install mode was not read (git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git); running as the committed install' in ''
+E    +  where 'run_tests: the install mode was not read (git rev-parse --git-common-dir exited 128: fatal: not a git repository (or any of the parent directories): .git); running as the committed install' = CommittedState(arrange=<function arrange_not_a_clone at 0x000001F70A274720>, warning='run_tests: the install mode was ...r exited 128: fatal: not a git repository (or any of the parent directories): .git); running as the committed install').warning
+__________________ test_missing_pytest_names_its_pip_command __________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:620: in test_missing_pytest_names_its_pip_command
+    assert PIP_INSTALL_PYTEST in no_commit, f"the no-commit message does not name {PIP_INSTALL_PYTEST!r}:\n{no_commit}"
+E   AssertionError: the no-commit message does not name 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install pytest':
+E     run_tests: pytest is not installed in this environment (D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe).
+E     This is an environment problem, NOT a failing test. Fix the venv:
+E       python -m venv venv && pip install -e '.[dev]'
+E     and re-run from inside it.
+E   assert 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe -m pip install pytest' in "run_tests: pytest is not installed in this environment (D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\v...oblem, NOT a failing test. Fix the venv:\n  python -m venv venv && pip install -e '.[dev]'\nand re-run from inside it."
+___ test_the_mode_is_read_once_before_the_command[committed-print-command] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:666: in test_the_mode_is_read_once_before_the_command
+    assert len(seen) == 1, f"`{' '.join(argv)}` in the {mode} mode read the install mode {len(seen)} times: {seen}"
+E   AssertionError: `--print-command -k app` in the committed mode read the install mode 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+________ test_the_mode_is_read_once_before_the_command[committed-run] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:666: in test_the_mode_is_read_once_before_the_command
+    assert len(seen) == 1, f"`{' '.join(argv)}` in the {mode} mode read the install mode {len(seen)} times: {seen}"
+E   AssertionError: `-k app` in the committed mode read the install mode 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+___ test_the_mode_is_read_once_before_the_command[no-commit-print-command] ____
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:666: in test_the_mode_is_read_once_before_the_command
+    assert len(seen) == 1, f"`{' '.join(argv)}` in the {mode} mode read the install mode {len(seen)} times: {seen}"
+E   AssertionError: `--print-command -k app` in the no-commit mode read the install mode 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+________ test_the_mode_is_read_once_before_the_command[no-commit-run] _________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:666: in test_the_mode_is_read_once_before_the_command
+    assert len(seen) == 1, f"`{' '.join(argv)}` in the {mode} mode read the install mode {len(seen)} times: {seen}"
+E   AssertionError: `-k app` in the no-commit mode read the install mode 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 -k app
+_____ test_an_unreadable_state_refuses_before_pytest[a-malformed-record] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:748: in test_an_unreadable_state_refuses_before_pytest
+    assert isinstance(code, str), (
+E   AssertionError: the run ended with 0, not a refusal whose reason is SystemExit's code, after starting [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')]
+E   assert False
+E    +  where False = isinstance(0, str)
+_ test_an_unreadable_state_refuses_before_pytest[a-directory-at-the-exclude-file] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:748: in test_an_unreadable_state_refuses_before_pytest
+    assert isinstance(code, str), (
+E   AssertionError: the run ended with 0, not a refusal whose reason is SystemExit's code, after starting [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')]
+E   assert False
+E    +  where False = isinstance(0, str)
+_ test_an_unreadable_state_refuses_before_pytest[an-install-mode-whose-import-raises] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:748: in test_an_unreadable_state_refuses_before_pytest
+    assert isinstance(code, str), (
+E   AssertionError: the run ended with 0, not a refusal whose reason is SystemExit's code, after starting [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')]
+E   assert False
+E    +  where False = isinstance(0, str)
+_ test_an_unreadable_state_refuses_before_pytest[an-install-mode-importing-a-missing-module] _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-180\src\payload\test\test_run_tests.py:748: in test_an_unreadable_state_refuses_before_pytest
+    assert isinstance(code, str), (
+E   AssertionError: the run ended with 0, not a refusal whose reason is SystemExit's code, after starting [('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '-ra', '--tb=short', '--continue-on-collection-errors', '-n', '2', '-k', 'app')]
+E   assert False
+E    +  where False = isinstance(0, str)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_run_checks.py::test_the_mode_is_read_once_before_any_check[list-no-record]
+FAILED src/payload/test/test_run_checks.py::test_the_mode_is_read_once_before_any_check[list-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_the_mode_is_read_once_before_any_check[summary-from-no-record]
+FAILED src/payload/test/test_run_checks.py::test_the_mode_is_read_once_before_any_check[summary-from-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_the_mode_is_read_once_before_any_check[run-no-record]
+FAILED src/payload/test/test_run_checks.py::test_the_mode_is_read_once_before_any_check[run-no-commit]
+FAILED src/payload/test/test_run_checks.py::test_an_unreadable_state_refuses_before_any_check[malformed-record]
+FAILED src/payload/test/test_run_checks.py::test_an_unreadable_state_refuses_before_any_check[directory-at-the-exclude-file]
+FAILED src/payload/test/test_run_checks.py::test_an_unreadable_state_refuses_before_any_check[install-mode-import-raises]
+FAILED src/payload/test/test_run_checks.py::test_committed_states_list_todays_commands[not-a-git-repository]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-local-default-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-local-default-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-auto-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-auto-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-1-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-1-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-3-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_adds_no_coverage_option[workers-3-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_ignores_every_hidden_path[a-selector]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_ignores_every_hidden_path[a-hidden-framework-test-by-name]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-local-default-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-local-default-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-auto-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-auto-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-1-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-1-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-3-no-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_command_keeps_reporting_workers_and_junit[workers-3-junit]
+FAILED src/payload/test/test_run_tests.py::test_no_commit_coverage_note_goes_to_standard_error
+FAILED src/payload/test/test_run_tests.py::test_committed_states_print_todays_command[not-a-git-repository]
+FAILED src/payload/test/test_run_tests.py::test_missing_pytest_names_its_pip_command
+FAILED src/payload/test/test_run_tests.py::test_the_mode_is_read_once_before_the_command[committed-print-command]
+FAILED src/payload/test/test_run_tests.py::test_the_mode_is_read_once_before_the_command[committed-run]
+FAILED src/payload/test/test_run_tests.py::test_the_mode_is_read_once_before_the_command[no-commit-print-command]
+FAILED src/payload/test/test_run_tests.py::test_the_mode_is_read_once_before_the_command[no-commit-run]
+FAILED src/payload/test/test_run_tests.py::test_an_unreadable_state_refuses_before_pytest[a-malformed-record]
+FAILED src/payload/test/test_run_tests.py::test_an_unreadable_state_refuses_before_pytest[a-directory-at-the-exclude-file]
+FAILED src/payload/test/test_run_tests.py::test_an_unreadable_state_refuses_before_pytest[an-install-mode-whose-import-raises]
+FAILED src/payload/test/test_run_tests.py::test_an_unreadable_state_refuses_before_pytest[an-install-mode-importing-a-missing-module]
+======================= 39 failed, 71 passed in 16.13s ========================
+exit=1
