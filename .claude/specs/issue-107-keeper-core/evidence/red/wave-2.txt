@@ -1,0 +1,215 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+src\payload\test\test_fleet_keeper.py .......FFFFFFFFFFFFFFFFF           [100%]
+
+================================== FAILURES ===================================
+______________________ test_config_defaults_and_refusals ______________________
+src\payload\test\test_fleet_keeper.py:1095: in test_config_defaults_and_refusals
+    config = package.module(name=CONFIG_MODULE, names=CONFIG_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\config.py is not a file: fleet_keeper.config is not written yet (issue #107, design § Components)
+__________________ test_registry_records_and_lists_projects ___________________
+src\payload\test\test_fleet_keeper.py:1235: in test_registry_records_and_lists_projects
+    registry = package.module(name=REGISTRY_MODULE, names=REGISTRY_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\registry.py is not a file: fleet_keeper.registry is not written yet (issue #107, design § Components)
+___________________ test_host_lock_excludes_another_process ___________________
+src\payload\test\test_fleet_keeper.py:1289: in test_host_lock_excludes_another_process
+    host_lock = package.module(name=HOST_LOCK_MODULE, names=HOST_LOCK_NAMES)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\host_lock.py is not a file: fleet_keeper.host_lock is not written yet (issue #107, design § Components)
+______________________________ test_highest_copy ______________________________
+src\payload\test\test_fleet_keeper.py:1396: in test_highest_copy
+    release = package.module(name=RELEASE_MODULE, names=(NAME_COPY, "highest"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\release.py is not a file: fleet_keeper.release is not written yet (issue #107, design § Components)
+_______________________ test_copy_of_reads_the_markers ________________________
+src\payload\test\test_fleet_keeper.py:1451: in test_copy_of_reads_the_markers
+    release = package.module(name=RELEASE_MODULE, names=(NAME_COPY, "copy_of"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\release.py is not a file: fleet_keeper.release is not written yet (issue #107, design § Components)
+_________________________ test_delegate_runs_the_copy _________________________
+src\payload\test\test_fleet_keeper.py:1505: in test_delegate_runs_the_copy
+    release = package.module(name=RELEASE_MODULE, names=(NAME_COPY, "delegate"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\release.py is not a file: fleet_keeper.release is not written yet (issue #107, design § Components)
+___________________________ test_adapter_selection ____________________________
+src\payload\test\test_fleet_keeper.py:1670: in test_adapter_selection
+    adapter = package.module(name=ADAPTER_MODULE, names=ADAPTER_NAMES)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\adapter.py is not a file: fleet_keeper.adapter is not written yet (issue #107, design § Components)
+_______________ test_posix_adapter_starts_a_group_and_kills_it ________________
+src\payload\test\test_fleet_keeper.py:1839: in test_posix_adapter_starts_a_group_and_kills_it
+    adapter = package.module(name=ADAPTER_MODULE, names=ADAPTER_NAMES)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\adapter.py is not a file: fleet_keeper.adapter is not written yet (issue #107, design § Components)
+______________________ test_null_adapter_starts_nothing _______________________
+src\payload\test\test_fleet_keeper.py:1915: in test_null_adapter_starts_nothing
+    adapter = package.module(name=ADAPTER_MODULE, names=ADAPTER_NAMES)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\adapter.py is not a file: fleet_keeper.adapter is not written yet (issue #107, design § Components)
+______________________ test_leg_table_reports_each_exit _______________________
+src\payload\test\test_fleet_keeper.py:2025: in test_leg_table_reports_each_exit
+    adapter = package.module(name=ADAPTER_MODULE, names=ADAPTER_NAMES)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\adapter.py is not a file: fleet_keeper.adapter is not written yet (issue #107, design § Components)
+_____________________ test_runtime_requires_every_method ______________________
+src\payload\test\test_fleet_keeper.py:2101: in test_runtime_requires_every_method
+    runtime = package.module(name=RUNTIME_MODULE, names=RUNTIME_NAMES)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\runtime.py is not a file: fleet_keeper.runtime is not written yet (issue #107, design § Components)
+_________________ test_github_client_runs_the_project_wrapper _________________
+src\payload\test\test_fleet_keeper.py:2309: in test_github_client_runs_the_project_wrapper
+    forge = package.module(name=FORGE_MODULE, names=FORGE_NAMES)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\forge.py is not a file: fleet_keeper.forge is not written yet (issue #107, design § Components)
+__________________________ test_forge_answer_parser ___________________________
+src\payload\test\test_fleet_keeper.py:2503: in test_forge_answer_parser
+    github = package.module(name=GITHUB_MODULE, names=GITHUB_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\forges\github.py is not a file: fleet_keeper.forges.github is not written yet (issue #107, design § Components)
+____________________ test_select_forge_matches_the_wrapper ____________________
+src\payload\test\test_fleet_keeper.py:2569: in test_select_forge_matches_the_wrapper
+    forge = package.module(name=FORGE_MODULE, names=FORGE_NAMES)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\forge.py is not a file: fleet_keeper.forge is not written yet (issue #107, design § Components)
+____________________ test_package_contracts_refuse_a_miss _____________________
+src\payload\test\test_fleet_keeper.py:2778: in test_package_contracts_refuse_a_miss
+    contracts = {probe.module: package.module(name=probe.module, names=(probe.check,)) for probe in CONTRACT_PROBES}
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\adapter.py is not a file: fleet_keeper.adapter is not written yet (issue #107, design § Components)
+_______________________ test_liveness_follows_the_gates _______________________
+src\payload\test\test_fleet_keeper.py:2860: in test_liveness_follows_the_gates
+    snapshot = package.module(name=SNAPSHOT_MODULE, names=SNAPSHOT_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\snapshot.py is not a file: fleet_keeper.snapshot is not written yet (issue #107, design § Components)
+______________________ test_status_snapshot_round_trips _______________________
+src\payload\test\test_fleet_keeper.py:2930: in test_status_snapshot_round_trips
+    snapshot = package.module(name=SNAPSHOT_MODULE, names=SNAPSHOT_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:341: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:313: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\snapshot.py is not a file: fleet_keeper.snapshot is not written yet (issue #107, design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_config_defaults_and_refusals
+FAILED src/payload/test/test_fleet_keeper.py::test_registry_records_and_lists_projects
+FAILED src/payload/test/test_fleet_keeper.py::test_host_lock_excludes_another_process
+FAILED src/payload/test/test_fleet_keeper.py::test_highest_copy - AssertionEr...
+FAILED src/payload/test/test_fleet_keeper.py::test_copy_of_reads_the_markers
+FAILED src/payload/test/test_fleet_keeper.py::test_delegate_runs_the_copy - A...
+FAILED src/payload/test/test_fleet_keeper.py::test_adapter_selection - Assert...
+FAILED src/payload/test/test_fleet_keeper.py::test_posix_adapter_starts_a_group_and_kills_it
+FAILED src/payload/test/test_fleet_keeper.py::test_null_adapter_starts_nothing
+FAILED src/payload/test/test_fleet_keeper.py::test_leg_table_reports_each_exit
+FAILED src/payload/test/test_fleet_keeper.py::test_runtime_requires_every_method
+FAILED src/payload/test/test_fleet_keeper.py::test_github_client_runs_the_project_wrapper
+FAILED src/payload/test/test_fleet_keeper.py::test_forge_answer_parser - Asse...
+FAILED src/payload/test/test_fleet_keeper.py::test_select_forge_matches_the_wrapper
+FAILED src/payload/test/test_fleet_keeper.py::test_package_contracts_refuse_a_miss
+FAILED src/payload/test/test_fleet_keeper.py::test_liveness_follows_the_gates
+FAILED src/payload/test/test_fleet_keeper.py::test_status_snapshot_round_trips
+======================== 17 failed, 7 passed in 11.14s ========================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [132 items]
+
+........................................................................ [ 54%]
+............................................................             [100%]
+============================ 132 passed in 45.54s =============================
+exit=0
+capture=done

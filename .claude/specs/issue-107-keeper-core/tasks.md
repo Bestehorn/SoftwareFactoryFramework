@@ -92,7 +92,7 @@ python scripts/run_tests.py test/test_client_contract_layout.py test/test_layout
 
 Red: the new rows fail on `Package.module`'s assertion; wave 1's rows stay green.
 
-- [ ] 2.1 TEST: `…fixtures.py` gains `lock_attempt(*, path)`, a helper process's `suite_semaphore.try_lock` answer on
+- [x] 2.1 TEST: `…fixtures.py` gains `lock_attempt(*, path)`, a helper process's `suite_semaphore.try_lock` answer on
   `path`; `holding_lock(*, path)`, a helper process holding it until the context exits; `write_marker(*, root, host,
   tag)`; `stub_copy(*, root, exit_code)`, a `scripts/fleet.py` that records its argv and its own `try_lock` answer on
   the host lock file of the `--host-root` it is given, with this checkout's `suite_semaphore`, and exits
@@ -132,22 +132,22 @@ Red: the new rows fail on `Package.module`'s assertion; wave 1's rows stay green
   `test_status_snapshot_round_trips` (D15). — Files: src/payload/test/fleet_keeper_fixtures.py,
   src/payload/test/test_fleet_keeper.py — Validates: AC-1.1 to AC-1.5, AC-2.2, AC-2.7, AC-3.4, AC-4.2, AC-4.4,
   AC-5.3 to AC-5.6 — Pair: 2.2 to 2.7
-- [ ] 2.2 IMPL: `config.py` (D4 Config: `KeeperConfig`, `load_config`, `DEFAULT_ENTER_AFTER_FAILING_TICKS`,
+- [x] 2.2 IMPL: `config.py` (D4 Config: `KeeperConfig`, `load_config`, `DEFAULT_ENTER_AFTER_FAILING_TICKS`,
   `DEFAULT_LEAVE_AFTER_HEALTHY_TICKS`). — Files: fleet_keeper/config.py — Validates: AC-3.4 — Pair: 2.1
-- [ ] 2.3 IMPL: `host_lock.py` (D5: `HostLock` over `suite_semaphore.try_lock` and `unlock`, the owner-only open,
+- [x] 2.3 IMPL: `host_lock.py` (D5: `HostLock` over `suite_semaphore.try_lock` and `unlock`, the owner-only open,
   `HostLockBusyError`). — Files: fleet_keeper/host_lock.py — Validates: AC-1.1, AC-1.2 — Pair: 2.1
-- [ ] 2.4 IMPL: `release.py` (D6: `Copy`, `copy_of`, `highest`, `delegate` with its signal handling). — Files:
+- [x] 2.4 IMPL: `release.py` (D6: `Copy`, `copy_of`, `highest`, `delegate` with its signal handling). — Files:
   fleet_keeper/release.py — Validates: AC-1.4, AC-1.5 — Pair: 2.1
-- [ ] 2.5 IMPL: `adapter.py`, `adapters/posix.py`, `adapters/null.py`, `legs.py` (D12, D2's adapter check);
+- [x] 2.5 IMPL: `adapter.py`, `adapters/posix.py`, `adapters/null.py`, `legs.py` (D12, D2's adapter check);
   `runtime.py` and `runtimes/__init__.py` (D13, D2's runtime check). — Files: fleet_keeper/adapter.py,
   fleet_keeper/adapters/__init__.py, fleet_keeper/adapters/posix.py, fleet_keeper/adapters/null.py,
   fleet_keeper/legs.py, fleet_keeper/runtime.py, fleet_keeper/runtimes/__init__.py — Validates: AC-2.2, AC-5.3,
   AC-5.4, AC-5.6 — Pair: 2.1
-- [ ] 2.6 IMPL: `registry.py` (D4 Registry: `Project`, `register`, `projects`, the skipped records); `forge.py`,
+- [x] 2.6 IMPL: `registry.py` (D4 Registry: `Project`, `register`, `projects`, the skipped records); `forge.py`,
   `forges/github.py` (D11, D2's forge check). — Files: fleet_keeper/registry.py, fleet_keeper/forge.py,
   fleet_keeper/forges/__init__.py, fleet_keeper/forges/github.py — Validates: AC-1.3, AC-4.2, AC-4.4, AC-5.3, AC-5.5
   — Pair: 2.1
-- [ ] 2.7 IMPL: `snapshot.py` (D14 `liveness`; D15 `write_status`, `read_status`). — Files: fleet_keeper/snapshot.py
+- [x] 2.7 IMPL: `snapshot.py` (D14 `liveness`; D15 `write_status`, `read_status`). — Files: fleet_keeper/snapshot.py
   — Validates: AC-2.7 — Pair: 2.1
 
 ## Wave 3 — the stage contract, the issue cache, the command line and `status`, the client-contract trigger

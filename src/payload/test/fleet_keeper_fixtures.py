@@ -27,16 +27,39 @@ Copies and packages under ``tmp_path``:
   package's ``sys.modules`` entries back as they were when the monkeypatch is undone.
 * ``set_aside_modules(monkeypatch=..., names=...)``: the named modules and their submodules removed from
   ``sys.modules`` until the monkeypatch is undone, which restores every entry, a name absent before included (P-5.2).
+
+Real processes (wave 2, ``tasks.md`` task 2.1). Each helper is this interpreter, started through the real
+``subprocess`` entry points kept at import (``REAL_RUN``, ``REAL_POPEN``, as ``framework_installer_fixtures`` keeps
+``REAL_RUN``), so a row that replaces ``subprocess.run`` or ``Popen`` with a double still reaches them; each runs in
+the directory of the file it is given, which every row places under ``tmp_path``, and every wait for one is bounded by
+``CHILD_TIMEOUT_SECONDS``:
+
+* ``lock_attempt(path=...)``: another process's ``suite_semaphore.try_lock`` answer on `path`, the lock released
+  again when it was taken (design P-1.2).
+* ``holding_lock(path=...)``: a context in which a helper process holds ``try_lock`` on `path`, released when the
+  context exits (design P-1.1, P-3.4).
+* ``write_marker(root=..., host=..., tag=...)``: a release marker ``<root>/<host.config_dir>/FRAMEWORK_COMMIT`` whose
+  third field is `tag` (no third field for an empty tag), as ``hooklib.local_marker`` reads it (design D6).
+* ``stub_copy(root=..., exit_code=...)``: a copy root whose ``scripts/fleet.py`` is a stub that appends one JSON line
+  to ``<root>/stub-calls.jsonl`` and exits `exit_code`. The line holds its arguments after the script (``argv``), its
+  own path (``script``), the names in its ``sys._xoptions`` (``xoptions``, where an interpreter's ``-X`` options
+  land), the ``--host-root`` it was given (``host_root``) and its own ``try_lock`` answer, through this checkout's
+  ``suite_semaphore``, on the host lock file ``<host root>/fleet/host/keeper.lock`` (``locked``, None with a
+  ``lock_error`` when it could not open one). ``stub_calls(root=...)`` reads those lines (design P-1.4).
 """
 
 from __future__ import annotations
 
+import contextlib
 import importlib
+import json
 import shutil
+import subprocess
 import sys
+import threading
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, Collection, Dict, Mapping, Sequence, Tuple
+from typing import IO, Any, Callable, Collection, Dict, Iterator, List, Mapping, Optional, Protocol, Sequence, Tuple
 
 import pytest
 
@@ -84,6 +107,134 @@ FOREIGN_HOOKLIB_SOURCE = (
 )
 TEXT_ENCODING = "utf-8"
 THROWAWAY_INIT_SOURCE = '"""A throwaway package of the keeper suite."""\n'
+
+# --- Real processes (design § Testing Strategy, tasks.md § Every wave) ----------------------------------------------
+#: The real entry points, kept before any row replaces one with a double.
+REAL_RUN = subprocess.run
+REAL_POPEN = subprocess.Popen
+#: The bound on every helper process and on every wait for one.
+CHILD_TIMEOUT_SECONDS = 60
+PYTHON_PROGRAM_FLAG = "-c"
+DECODE_ERRORS = "replace"
+#: What a lock helper prints for a lock it took: ``json.dumps(True)``.
+LOCK_TAKEN = "true"
+#: The host lock file under a host root (design D4: ``fleet/host/keeper.lock``), which a stub copy probes.
+HOST_LOCK_PARTS: Tuple[str, ...] = ("fleet", "host", "keeper.lock")
+#: `lock_attempt`'s helper. argv: the scripts directory, the lock file. It opens the file (creating it), tries the lock
+#: once, releases what it took and prints the answer as JSON.
+LOCK_ATTEMPT_PROGRAM = "\n".join(
+    (
+        "import json, os, sys",
+        "sys.path.insert(0, sys.argv[1])",
+        "import suite_semaphore",
+        "fd = os.open(sys.argv[2], os.O_RDWR | os.O_CREAT, 0o600)",
+        "try:",
+        "    locked = suite_semaphore.try_lock(fd=fd)",
+        "    if locked:",
+        "        suite_semaphore.unlock(fd=fd)",
+        "finally:",
+        "    os.close(fd)",
+        "print(json.dumps(locked), flush=True)",
+    )
+)
+#: `holding_lock`'s helper. argv: the scripts directory, the lock file. It takes the lock, prints the answer as JSON and
+#: holds the lock until its standard input closes.
+HOLDER_PROGRAM = "\n".join(
+    (
+        "import json, os, sys",
+        "sys.path.insert(0, sys.argv[1])",
+        "import suite_semaphore",
+        "fd = os.open(sys.argv[2], os.O_RDWR | os.O_CREAT, 0o600)",
+        "locked = suite_semaphore.try_lock(fd=fd)",
+        "print(json.dumps(locked), flush=True)",
+        "sys.stdin.read()",
+        "if locked:",
+        "    suite_semaphore.unlock(fd=fd)",
+        "os.close(fd)",
+    )
+)
+HELPER_OVERRAN = "{argv} in {cwd} did not end within {seconds} s"
+LOCK_HELPER_FAILED = "the lock helper on {path} exited {code}: {stderr}"
+LOCK_HELPER_ANSWER = "the lock helper on {path} printed {answer!r}, not a JSON boolean"
+HOLDER_REFUSED = "the holder process did not take the lock on {path} (it printed {line!r}): {stderr}"
+
+# --- Release markers and stub copies (design D6) --------------------------------------------------------------------
+#: hooklib.MARKER_FILENAME, in a host's config directory; a marker line is `<sha> <date> <release tag>`.
+MARKER_FILENAME = "FRAMEWORK_COMMIT"
+MARKER_COMMIT = "0123456789abcdef0123456789abcdef01234567"  # pragma: allowlist secret
+MARKER_DATE = "2026-12-31"
+MARKER_SEPARATOR = " "
+LINE_FEED = "\n"
+FLEET_SCRIPT = "fleet.py"
+#: The stub's record, beside the copy's ``scripts`` directory, and the fields of each of its lines.
+STUB_RECORD_FILENAME = "stub-calls.jsonl"
+STUB_FIELD_ARGV = "argv"
+STUB_FIELD_SCRIPT = "script"
+STUB_FIELD_XOPTIONS = "xoptions"
+STUB_FIELD_HOST_ROOT = "host_root"
+STUB_FIELD_LOCKED = "locked"
+STUB_FIELD_LOCK_ERROR = "lock_error"
+#: The stub ``fleet.py``. Format fields: the scripts directory, the record's name, the host lock's parts, the record's
+#: field names, the exit code.
+STUB_SOURCE = '''"""A stub copy's fleet.py, written by the keeper suite's stub_copy: it records its run, then exits."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, {scripts_dir!r})
+
+import suite_semaphore
+
+HOST_ROOT_OPTION = "--host-root"
+RECORD = Path(__file__).resolve().parent.parent / {record!r}
+
+
+def host_root(arguments):
+    """The value of the --host-root option among the arguments, else None."""
+    for index, argument in enumerate(arguments):
+        if argument == HOST_ROOT_OPTION and index + 1 < len(arguments):
+            return arguments[index + 1]
+        if argument.startswith(HOST_ROOT_OPTION + "="):
+            return argument[len(HOST_ROOT_OPTION) + 1 :]
+    return None
+
+
+def lock_answer(root):
+    """This process's try_lock answer on the host lock file of the host root, and why there is none."""
+    if root is None:
+        return None, "no --host-root was given"
+    try:
+        fd = os.open(str(Path(root).joinpath(*{lock_parts!r})), os.O_RDWR | os.O_CREAT, 0o600)
+    except OSError as error:
+        return None, type(error).__name__ + ": " + str(error)
+    try:
+        locked = suite_semaphore.try_lock(fd=fd)
+        if locked:
+            suite_semaphore.unlock(fd=fd)
+    finally:
+        os.close(fd)
+    return locked, None
+
+
+arguments = sys.argv[1:]
+root = host_root(arguments)
+locked, lock_error = lock_answer(root)
+record = dict(
+    [
+        ({argv!r}, arguments),
+        ({script!r}, str(Path(__file__).resolve())),
+        ({xoptions!r}, sorted(getattr(sys, "_xoptions", dict()))),
+        ({host_root!r}, root),
+        ({locked!r}, locked),
+        ({lock_error!r}, lock_error),
+    ]
+)
+with RECORD.open(mode="a", encoding="utf-8") as stream:
+    stream.write(json.dumps(record) + "\\n")
+sys.exit({exit_code!r})
+'''
 
 
 # --- Restoring sys.modules ------------------------------------------------------------------------------------------
@@ -262,3 +413,148 @@ def throwaway_package(*, root: Path, name: str, modules: Mapping[str, str]) -> P
     for module, source in {INIT_MODULE: THROWAWAY_INIT_SOURCE, **modules}.items():
         write_module(directory=directory, module=module, source=source)
     return directory
+
+
+# --- Real processes: the host lock from another process (design P-1.1, P-1.2, P-3.4) ------------------------------
+
+
+def run_helper(*, arguments: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    """This interpreter with `arguments`, run from `cwd` through the real ``subprocess.run``: no input, both streams
+    captured as text, bounded; a helper that overruns its bound fails the row on an assertion."""
+    argv = [sys.executable, *arguments]
+    try:
+        return REAL_RUN(
+            args=argv,
+            cwd=str(cwd),
+            capture_output=True,
+            encoding=TEXT_ENCODING,
+            errors=DECODE_ERRORS,
+            stdin=subprocess.DEVNULL,
+            timeout=CHILD_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as expired:
+        raise AssertionError(HELPER_OVERRAN.format(argv=argv, cwd=cwd, seconds=CHILD_TIMEOUT_SECONDS)) from expired
+
+
+def lock_attempt(*, path: Path) -> bool:
+    """Another process's ``suite_semaphore.try_lock`` answer on `path`: a helper process opens `path` (creating it),
+    tries the lock once and releases what it took. It runs in `path`'s directory, bounded."""
+    completed = run_helper(
+        arguments=(PYTHON_PROGRAM_FLAG, LOCK_ATTEMPT_PROGRAM, str(SCRIPTS_DIR), str(path)), cwd=path.parent
+    )
+    assert completed.returncode == 0, LOCK_HELPER_FAILED.format(
+        path=path, code=completed.returncode, stderr=completed.stderr
+    )
+    answer = json.loads(s=completed.stdout)
+    assert isinstance(answer, bool), LOCK_HELPER_ANSWER.format(path=path, answer=completed.stdout)
+    return answer
+
+
+def first_line(*, stream: Optional[IO[str]], timeout: float) -> Optional[str]:
+    """The first line of `stream`, read on a daemon thread joined for at most `timeout`; None when none arrived."""
+    if stream is None:
+        return None
+    readable: IO[str] = stream
+    lines: List[str] = []
+    reader = threading.Thread(target=lambda: lines.append(readable.readline()), daemon=True)
+    reader.start()
+    reader.join(timeout=timeout)
+    return lines[0] if lines else None
+
+
+def stop_holder(*, child: subprocess.Popen[str]) -> str:
+    """The holder released and reaped: its standard input closed, which ends its wait, reaped within the bound and
+    killed past it. Answers what it wrote to standard error."""
+    if child.stdin is not None and not child.stdin.closed:
+        child.stdin.close()
+    try:
+        child.wait(timeout=CHILD_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait(timeout=CHILD_TIMEOUT_SECONDS)
+    error = child.stderr.read() if child.stderr is not None else ""
+    for stream in (child.stdout, child.stderr):
+        if stream is not None:
+            stream.close()
+    return error
+
+
+@contextlib.contextmanager
+def holding_lock(*, path: Path) -> Iterator[None]:
+    """A helper process holding ``suite_semaphore.try_lock`` on `path` (created when absent) from entry until the
+    context exits, which releases it and reaps the helper. The helper runs in `path`'s directory; a helper that does
+    not report the lock taken within the bound fails the row on an assertion."""
+    child = REAL_POPEN(
+        args=[sys.executable, PYTHON_PROGRAM_FLAG, HOLDER_PROGRAM, str(SCRIPTS_DIR), str(path)],
+        cwd=str(path.parent),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding=TEXT_ENCODING,
+        errors=DECODE_ERRORS,
+    )
+    stopped = False
+    try:
+        line = first_line(stream=child.stdout, timeout=CHILD_TIMEOUT_SECONDS)
+        if line is None or line.strip() != LOCK_TAKEN:
+            error = stop_holder(child=child)
+            stopped = True
+            raise AssertionError(HOLDER_REFUSED.format(path=path, line=line, stderr=error))
+        yield
+    finally:
+        if not stopped:
+            stop_holder(child=child)
+
+
+# --- Release markers and stub copies (design D6, P-1.4) -------------------------------------------------------------
+
+
+class MarkerHost(Protocol):
+    """What `write_marker` reads of a host: its config directory (``hooklib.CLAUDE`` and ``hooklib.KIRO`` have one)."""
+
+    @property
+    def config_dir(self) -> str:
+        """The host's config directory relative to a copy root, ``.claude`` or ``.kiro``."""
+        ...
+
+
+def write_marker(*, root: Path, host: MarkerHost, tag: str) -> Path:
+    """``<root>/<host.config_dir>/FRAMEWORK_COMMIT`` holding one marker line ``<sha> <date> <tag>`` (``<sha> <date>``
+    for an empty `tag`), as ``prompts/update.txt`` writes it and ``hooklib.local_marker`` reads it. Answers the path."""
+    directory = root / host.config_dir
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / MARKER_FILENAME
+    line = MARKER_SEPARATOR.join(part for part in (MARKER_COMMIT, MARKER_DATE, tag) if part)
+    path.write_text(data=f"{line}{LINE_FEED}", encoding=TEXT_ENCODING)
+    return path
+
+
+def stub_copy(*, root: Path, exit_code: int) -> Path:
+    """The copy root `root` with a stub ``scripts/fleet.py`` that records each run in ``<root>/stub-calls.jsonl`` and
+    exits `exit_code` (the module docstring names what it records). Answers `root`."""
+    scripts = root / COPY_SCRIPTS_DIRNAME
+    scripts.mkdir(parents=True, exist_ok=True)
+    source = STUB_SOURCE.format(
+        scripts_dir=str(SCRIPTS_DIR),
+        record=STUB_RECORD_FILENAME,
+        lock_parts=HOST_LOCK_PARTS,
+        argv=STUB_FIELD_ARGV,
+        script=STUB_FIELD_SCRIPT,
+        xoptions=STUB_FIELD_XOPTIONS,
+        host_root=STUB_FIELD_HOST_ROOT,
+        locked=STUB_FIELD_LOCKED,
+        lock_error=STUB_FIELD_LOCK_ERROR,
+        exit_code=exit_code,
+    )
+    (scripts / FLEET_SCRIPT).write_text(data=source, encoding=TEXT_ENCODING)
+    return root
+
+
+def stub_calls(*, root: Path) -> List[Dict[str, Any]]:
+    """Each run of the stub copy `root` recorded, oldest first; none when it never ran."""
+    record = root / STUB_RECORD_FILENAME
+    if not record.is_file():
+        return []
+    lines = record.read_text(encoding=TEXT_ENCODING).splitlines()
+    return [json.loads(s=line) for line in lines if line.strip()]

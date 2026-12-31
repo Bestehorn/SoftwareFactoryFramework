@@ -328,3 +328,21 @@
 **Evidence:** tasks.md § Every wave "Layered", 4.1 `test_a_rebuild_caches_the_runs_and_the_answer`; `hooklib.agent_state_dir`, `hooklib.ORCHESTRATOR_DIRNAME`, `hooklib.FLEET_MODE` exist in src/hooks/hooklib.py.
 **Supersedes:** none
 **Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-039 — 2026-12-31T06:55:07Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** wave 2 follows task 2.1's readings: `open_issues(project=)` takes the project directory as a `Path` and runs there (D11's `cwd` restated to match its signature), the delegated copy's marker is read from its `sys._xoptions`, and `delegate` restores the signal handlers it replaced.
+**Driver:** task 2.1's report: D11 named `project.directory` beside a `project: Path` signature; `-X` options never reach the child's `sys.argv`.
+**Alternatives considered:** pass a `registry.Project` to `open_issues` (the signature and the rows say `Path`).
+**Evidence:** src/payload/test/test_fleet_keeper.py `test_github_client_runs_the_project_wrapper`, `test_delegate_runs_the_copy`; evidence/red/wave-2.txt (17 failed, 7 passed).
+**Supersedes:** none
+**Artifacts touched:** design.md D11, decisions/decision-log.md
+
+## DL-040 — 2026-12-31T07:12:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** wave 2 keeps the reasoned `# nosec B404`/`B603` pair on each `subprocess` use (release, posix adapter, GitHub client), `ForgeModuleError` local to `forge.py`, and `legs` calling `on_exit(leg_exit=...)`, which 4.2's `Keeper.leg_exited` takes by keyword.
+**Driver:** bandit's B404/B603 on `adapters/posix.py` (Low, High confidence); tasks 2.5 and 2.6's reports.
+**Alternatives considered:** a shared contract error in `errors.py` (a task 1.2 file; wave 3's stage and command checks may promote it).
+**Evidence:** `framework_installer/git.py` and `framework_update_check.py` carry the same pair; evidence/green/wave-2.txt (24 passed, 132 passed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/fleet_keeper/adapters/posix.py, decisions/decision-log.md

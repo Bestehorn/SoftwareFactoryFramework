@@ -340,7 +340,7 @@ projects are until GL #129.
 
 `forges/github.py`: `FORGE = "github"`, `WRAPPER = "github_wrapper.py"`, `FORGE_CLIENT = GitHubForgeClient`. It runs
 `[sys.executable, *interpreter.marker_options(), str(wrapper), "issue", "list", "--state", "open"]` with
-`subprocess.run(cwd=project.directory, stdin=DEVNULL, capture_output=True, encoding="utf-8", timeout=timeout,
+`subprocess.run(cwd=project, stdin=DEVNULL, capture_output=True, encoding="utf-8", timeout=timeout,
 check=False)`. `TimeoutExpired` or a non-zero exit raises `ForgeCallError` carrying the exit code and standard
 error. Standard output must be a JSON list of objects, each with an `int` (not `bool`) `number`, `labels` objects
 with a string `name`, `assignees` objects with a string `login`, and a string `updated_at`
