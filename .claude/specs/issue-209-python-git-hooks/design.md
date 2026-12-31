@@ -82,8 +82,9 @@ The module provides:
   `ModeRecordError`, `GitWriteError` and `NotEffectiveError`.
 - **`ScopedValue(scope, value)`.**
 - **A git runner (Strategy).** The `GitRunner(Protocol)`, whose `run(*, step: str, arguments: Sequence[str])` returns a
-  `GitAnswer(Protocol)` with `returncode`, `output` (bytes) and `errors` (text). `LocalGit` and
-  `framework_installer.git.ProjectGit` satisfy it structurally. The default runner, `LocalGit(root=root)`, runs `git`
+  `GitAnswer(Protocol)` whose read-only properties are `returncode`, `output` (bytes) and `errors` (text), so the frozen
+  `framework_installer.git.GitResult` satisfies it. `LocalGit` and `framework_installer.git.ProjectGit` satisfy
+  `GitRunner` structurally. The default runner, `LocalGit(root=root)`, runs `git`
   with an argument list and no shell. Its standard input is closed, and each call is bounded by the module's
   `GIT_TIMEOUT_SECONDS`. Its environment is the process environment without the names of
   `framework_settings.GIT_LOCAL_ENV` (a copy of that tuple, held equal by a test) and without the `GIT_CONFIG_KEY_*`
@@ -98,7 +99,7 @@ The module provides:
   - The entry layout is not documented, so a test pins it against the git that runs the test.
   - These are the legacy forms that git-config lists under DEPRECATED MODES, kept because `git config get` and
     `git config set` need Git 2.46 (RelNotes 2.46.0) and the legacy forms keep working.
-- **`resolves(*, top, value)`.** It is False for None. Otherwise it is
+- **`resolves(*, top, value)`.** It is False for None and when `<top>/.githooks` is not a directory. Otherwise it is
   `(top / value).resolve() == (top / ".githooks").resolve()`, a `Path` comparison that ignores case on Windows
   (docs.python.org pathlib, General properties). Git takes a relative value from the directory hooks run
   in (git-config `core.hooksPath`), which is the root of the work tree (githooks). Joining to `top` first gives
@@ -121,13 +122,13 @@ The module provides:
      the listing (UB-8). It returns whether `.secrets.baseline` is missing while `.pre-commit-config.yaml` names
      `detect-secrets` (UB-8).
 - **`session_start(*, cwd, git)`.** This is the gate's form. It works in this order:
-  1. When there is no work tree, it returns status 3 (`EXIT_NOT_JUDGED`) and prints nothing (UB-11).
+  1. When there is no work tree, or its top level is not `cwd` (compared as resolved `Path` values, as in C4 step 1),
+     it returns status 3 (`EXIT_NOT_JUDGED`) and prints nothing (UB-11).
   2. When the install is no-commit, it returns status 3 (UB-10). A record that is not readable returns status 1 with
      the failure line, and nothing is written.
   3. When the effective value already resolves, it returns status 0 and prints nothing (AC-2.3).
   4. When `<top>/.githooks` is not a directory, it returns status 1 with
-     `GIT HOOKS NOT ENABLED: <top>/.githooks is not a directory. Run: <setup command>`, and writes nothing (UB-8,
-     AC-2.2).
+     `GIT HOOKS NOT ENABLED: <top>/.githooks is not a directory. Run: <setup command>`, and writes nothing (UB-8).
   5. It runs `git config --local core.hooksPath .githooks` (AC-2.1). A failure returns status 1 with git's error
      (AC-2.2).
   6. When the value read back does not resolve, it returns status 1 with that value and its scope (AC-2.2).
@@ -177,8 +178,9 @@ AC-3.4 names. A test pins the first line of both templates to it.
 
 `run(ctx)` works in this order:
 
-1. When `lib._git(args=["rev-parse", "--show-toplevel"], cwd=ctx.project_dir)` is None or names a directory other
-   than `ctx.project_dir`, it returns `lib.allow()` (UB-11).
+1. It asks `top = lib._git(args=["rev-parse", "--show-toplevel"], cwd=ctx.project_dir)`. When `top` is None, or names
+   a directory other than `ctx.project_dir` (compared as `Path(top.strip()).resolve() == ctx.project_dir.resolve()`,
+   as `resolves` compares), it returns `lib.allow()` (UB-11).
 2. When `ctx.framework_root / "scripts" / "setup_hooks.py"` is not a file, it returns the failure line naming that
    path. In a no-commit install the file is present, because Part 2.2 item 3 copies it untracked (Rule 8).
 3. It runs the child `[sys.executable, "-I", "-X", "utf8", <script>, "--session-start"]` from `ctx.project_dir`, with
@@ -301,8 +303,9 @@ their tools without a shell, so the `#!/bin/sh` stubs that the agreement test na
 | End to end | `test/e2e_installer/e2e_git_hooks.py` (new) | AC-5 |
 
 Every row of the setup-step and gate modules points `GIT_CONFIG_SYSTEM` and `GIT_CONFIG_GLOBAL` at files of its own
-under `tmp_path` (empty unless the row sets a value) and sets `GIT_CEILING_DIRECTORIES` to `tmp_path`, with
-`pytest.MonkeyPatch`.
+under `tmp_path` (empty unless the row sets a value) and sets `GIT_CEILING_DIRECTORIES` to `tmp_path.parent`, with
+`pytest.MonkeyPatch`. Git therefore discovers a repository at or below `tmp_path` and never leaves `tmp_path` (git-scm
+git, ENVIRONMENT: a ceiling is a directory git does not chdir up into, and the current directory is never excluded).
 
 **End to end.** The CI job `installer-e2e` of `.github/workflows/ci.yml` runs
 `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` on `ubuntu-latest` and `windows-latest`. Its
@@ -341,7 +344,6 @@ Existing tests that change:
   pinned release holds it, which `test_toolchain_integrity.py` checks, so the manifest, the `LAYOUT` row and the
   `MAPPING` row may name the template until the promotion run drops them.
 - `src/hooks/tests/test_hook_interpreter.py`: the `names` keyword of `hook_interpreter`.
-
 - `test/test_framework_install_layout.py` `D6_SHARED`: `("src/payload/scripts/setup_hooks.py", "scripts/setup_hooks.py",
   None, False)` replaces the template row.
 - `test/test_install_mode_texts.py`: the `DivergingStep` "Part 2.2 items 1, 2, 4, 5" becomes items 1, 2, 4 without
@@ -369,16 +371,15 @@ Every entry is an example test unless it says otherwise. "Listing" is
   standard error names the value and `worktree`.
 - **AC-1.5:** In both prompts, Part 2.3 names `python scripts/setup_hooks.py`. In Parts 2.2 and 2.3, every sentence
   that names it also names who runs it: the setup agent, `framework_install.py` or the session-start gate. No prose
-  sentence holds `setup-hooks.sh` and `run` without a negation in the clause before it (`_affirms`).
+  sentence holds `setup-hooks.sh` and `run` without a negation in the clause before it (`test_install_mode_texts.py`
+  `_affirms`).
 - **AC-1.6:** `update.txt` step 3 names `python <staging>/src/payload/scripts/setup_hooks.py` as the update run's
   command.
 - **AC-2.1:** For a fresh clone with an unset value, a global foreign value and a system foreign value, the gate's
   output is the repaired line, naming the replaced scope and value or "no value was set". The listing then ends with
   `local .githooks`.
 - **AC-2.2:** With `config.lock` present, the gate prints the setup command and git's error, and the config bytes and
-  listing are unchanged. With a worktree-scope value, it prints the setup command, the value and `worktree`. With no
-  `.githooks` in the work tree and a global foreign value, the gate prints the setup command and the path. The config
-  bytes and the listing do not change.
+  listing are unchanged. With a worktree-scope value, it prints the setup command, the value and `worktree`.
 - **AC-2.3:** For `.githooks`, `./.githooks`, `.githooks/`, the absolute path of the work tree's `.githooks`, on Windows
   that path in another letter case, and `.githooks` read from a linked worktree, the gate's output is empty and the
   bytes of `<common>/config` are unchanged.
@@ -400,17 +401,19 @@ Every entry is an example test unless it says otherwise. "Listing" is
 - **AC-4.2:** No file under `prompts/`, `clients/` or `templates/`, and none under `src/` outside `src/hooks/tests/` and
   `src/payload/test/`, holds `scripts/setup-hooks.sh`, except `update.txt`, where only the obsolete-file sentence holds
   it.
-- **AC-4.3:** A fixture release with bash hooks and a `scripts/setup-hooks.sh` row is installed and committed, and its
-  local value is unset. In the update worktree the test runs `python <checkout>/src/payload/scripts/setup_hooks.py`,
-  as step 3 does, and the listing then ends with `local .githooks`. `apply` of a release with the checkout's hooks then
-  leaves the template bytes in `.githooks/` and no `scripts/setup-hooks.sh`.
+- **AC-4.3:** A fixture release with bash hooks and a `scripts/setup-hooks.sh` row is installed and committed. The test
+  then unsets the local value that the checkout's `install` set, and the listing holds no `local` entry. In the update
+  worktree the test runs `python <checkout>/src/payload/scripts/setup_hooks.py`, as step 3 does, and the listing then
+  ends with `local .githooks`. `apply` of a release with the checkout's hooks then leaves the template bytes in
+  `.githooks/` and no `scripts/setup-hooks.sh`.
 - **AC-5.1 to AC-5.3:** In the e2e check, `calls.log` holds one pre-commit-stage call and one pre-push-stage call from
   each clone. No foreign marker exists. The remote's `main` equals the clone's HEAD. Before each judged command, the
   listing shows the global foreign value. Clone B's dispatcher output holds the repaired line naming `global`.
 - **UB-1:** The recorded call is `run --hook-stage pre-commit --config <config>` from `venv/Scripts/pre-commit.exe`
   when that file exists, and from `venv/bin/pre-commit` otherwise.
-- **UB-2:** The test writes a standard input larger than a pipe buffer through `Popen.stdin` and closes it. A
-  `BrokenPipeError` on that write fails the row, and the hook exits 0. The mypy stage's failure fails the push.
+- **UB-2:** The test writes a standard input larger than a pipe buffer through `Popen.stdin` and closes it. An
+  `OSError` on that write fails the row (`BrokenPipeError` on POSIX, `EINVAL` on Windows, CPython `subprocess`
+  bpo-19612), and the hook exits 0. The mypy stage's failure fails the push.
   Without the marker, no runner call is recorded. With the marker, `run_tests.py` is called, and a missing runner or a
   failing run exits 1.
 - **UB-3:** The work-tree config is used when it exists, else the root's. This is covered by agreement rows.
@@ -425,12 +428,14 @@ Every entry is an example test unless it says otherwise. "Listing" is
   On Windows, the modes are unchanged. Part 2.2 of both prompts still names `--chmod=+x` for `.githooks/`
   (`test_git_hooks_texts.py`).
 - **UB-8:** With no `.githooks`, the step exits 1 naming the path. The baseline note and the system-value note appear
-  under their conditions.
+  under their conditions. With no `.githooks` in the work tree and a global foreign value, the gate prints the setup
+  command and the path. The config bytes and the listing do not change.
 - **UB-9:** The existing refused spellings are still refused, and `python scripts/setup_hooks.py` is allowed.
 - **UB-10:** With a no-commit record and `which` giving None, the listing at every scope and the config bytes are
   unchanged, the gate's output is empty, and the Rule 8 Part 2.3 row is still present.
 - **UB-11:** In a directory that is not the top level of a work tree, including one outside git, with `which` giving
-  None, the gate's output is empty, and `hooks.py selftest` passes with the gate installed.
+  None, the gate's output is empty. In the subdirectory row, the enclosing work tree's value is unset, and its
+  `<common>/config` bytes are unchanged. `hooks.py selftest` passes with the gate installed.
 - **UB-12:** After `plan` and `install --plan-only`, the bytes of `<common>/config` are unchanged, and no recorded git
   call is a `config` write.
 
@@ -487,7 +492,7 @@ Every entry is an example test unless it says otherwise. "Listing" is
 | AC-5.1 to AC-5.3 | Testing Strategy | `e2e_git_hooks.py` (job `installer-e2e`) |
 | UB-1 to UB-4 | C1 | `test_git_hooks.py` |
 | UB-5, UB-6 | C1, C2 | `test_framework_root_agreement.py`, `test_setup_hooks.py`, `test_git_hooks.py` |
-| UB-7, UB-8 | C2, `layout.json` | `test_setup_hooks.py`, `test_framework_install_layout.py`, `test_git_hooks_texts.py` |
+| UB-7, UB-8 | C2, `layout.json` | `test_setup_hooks.py`, `test_gate_git_hooks.py`, `test_framework_install_layout.py`, `test_git_hooks_texts.py` |
 | UB-9 | C4 (Q5) | `test_bypass_spellings.py` |
 | UB-10 | C2, C4, C5 | `test_setup_hooks.py`, `test_gate_git_hooks.py`, `test_install_mode_texts.py` |
 | UB-11 | C4 | `test_gate_git_hooks.py` |
@@ -498,8 +503,9 @@ Every entry is an example test unless it says otherwise. "Listing" is
 - Chaining to a system or global hooks tool: a findings-ledger row (DL-004).
 - The target project's own hooks, and the hooks of the no-commit mode: #179.
 - Git 2.54 config-based hooks as a replacement for the `#!` line: a findings-ledger row.
-- This repository's `.githooks/`, `scripts/setup-hooks.sh`, `config/toolchain.json` and the `toolchain_manifest.py`
-  `LAYOUT` and `MAPPING` rows for the template: the promotion run of the release that holds this change.
+- This repository's `.githooks/`, `scripts/setup-hooks.sh`, `config/toolchain.json`, the `toolchain_manifest.py`
+  `LAYOUT` and `MAPPING` rows for the template, and the once-per-clone line of `docs/forLLMConsumption.md`: the
+  promotion run of the release that holds this change.
 - The extensionless hooks' lint and type checks, and `file-organization.md` rule 3's wording for them: ledger rows.
 - `gate_tdd` `HOOKS_PATH_RE` does not refuse an `include.path` file that sets `core.hooksPath`: a findings-ledger row.
 - Two sessions starting at once in one clone: the second meets `config.lock`, prints a false NOT ENABLED: a ledger row.

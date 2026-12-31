@@ -65,8 +65,8 @@ worker finds out at commit or push time that the hooks are missing.
 **User story:** As a worker, I want a session that starts with the tracked hooks disabled to have them enabled again
 before any work starts, so that a commit or push does not fail after hours of work.
 
-- **AC-2.1** WHEN a session starts in a working tree whose install mode is not `no-commit` and whose effective
-  `core.hooksPath` does not resolve to `.githooks`, the session-start gate SHALL run
+- **AC-2.1** WHEN a session starts in a working tree whose install mode is not `no-commit`, that holds `.githooks`,
+  and whose effective `core.hooksPath` does not resolve to `.githooks`, the session-start gate SHALL run
   `git config --local core.hooksPath .githooks`. It SHALL then print that it set the local value, naming the effective
   value and scope it replaced, or saying that no value was set.
 - **AC-2.2** IF the write in AC-2.1 fails, or the effective `core.hooksPath` still does not resolve to `.githooks`
