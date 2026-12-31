@@ -1,9 +1,9 @@
 # Tasks — adopt an existing install into the installer's lock (issue #169)
 
 Tier: M. Inputs: `requirements.md`, the approved `design.md` (DL-018). A TEST task writes the rows design § Testing
-Strategy names, with the oracles of § Correctness Properties; an IMPL task builds its cited decisions. Paths are
-relative to the worktree root; a bare engine module (`lock.py`) is under `src/payload/scripts/framework_installer/`,
-and `…<module>.py` is `src/payload/test/test_framework_installer_<module>.py`.
+Strategy names, with the oracles of § Correctness Properties; an IMPL task builds its cited decisions. A bare engine
+module (`lock.py`) is under `src/payload/scripts/framework_installer/`, and `…<module>.py` is
+`src/payload/test/test_framework_installer_<module>.py`.
 
 Every wave:
 
@@ -15,7 +15,8 @@ Every wave:
   `inspect.signature(...)`, `hasattr`); a text row asserts `is_file()` before it reads a file this change adds.
 - A row marked `(pins)` is an existing row that runs unchanged, green in both runs. Each IMPL task updates the module
   docstring of every product file it writes for what it adds.
-- A wave runs its commands red, then its IMPL tasks, then the same commands green, each through `scripts/run_tests.py`.
+- A wave runs its commands red, then its IMPL tasks, then, after `git add` of the wave's new files, the same commands
+  green, each through `scripts/run_tests.py` (`e2e_installer.checkout_files` and the layout test read `git ls-files`).
   One commit per wave.
 
 ## Wave 1 — the adoption fixtures, the lock member `bases`, `ReleaseFile.rewrite`
@@ -23,11 +24,13 @@ Every wave:
 ```
 python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/test_framework_install_layout.py \
   test/test_framework_entries.py test/test_gate_framework_paths_contract.py
+python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
 - [ ] 1.1 TEST (fixtures): design § Testing Strategy "New fixtures" on fixture tags of their own: the framework from
   `make_adoption_framework`, a `FrameworkFixture` subclass that publishes its own side tag (DL-019), the side-branch
-  tag and the release after the target each holding a file of its own; and a builder of that item's projects.
+  tag and the release after the target each holding a file of its own; and a builder of that item's projects, each
+  also holding one file at the target's content (D4's digest row).
   `make_framework`, `SIDE_TAG` and every existing constant unchanged. It writes no row: the suites that load the module
   are green in both runs. — Files: src/payload/test/framework_installer_fixtures.py — Validates: UB-2 — Pair: none
   (used by 2.1, 2.2, 3.1, 4.1)
@@ -55,6 +58,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 python scripts/run_tests.py src/payload/test/test_framework_installer_cache.py \
   src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_commands.py \
   src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_release.py
+python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
 - [ ] 2.1 TEST: on 1.1's framework, `…cache.py`: `test_release_tags_order_before_and_are_contained` (design § Testing
@@ -71,10 +75,11 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_cache.py \
   file for an unreadable base); `test_install_refuses_lock_or_no_tree`, `test_install_refuses_non_release`,
   `test_exit_statuses_per_verb` and `test_refusals_change_nothing` (pins). — Files:
   src/payload/test/test_framework_installer_commands.py — Validates: AC-2, AC-5, UB-1 — Pair: 2.4
-- [ ] 2.3 IMPL: `git.py` (D3 "Reading"): `TreeEntry.object_id` and the `TREE_RECORD_RE` group that keeps it, the
-  three-keyword `TreeEntry` call of `…overlays.py` running unchanged; `CacheGit.list_revision`, `list_tree` through it
-  with its result unchanged; `CacheGit.release_tags` (`for-each-ref --merged`, parsed by
-  `framework_update_check.release_tags`, kept when it orders before the tag by `release_tag_key`). — Files:
+- [ ] 2.3 IMPL: `git.py` (D3 "Reading"): `TreeEntry.object_id: str = ""` after `path`, and the `TREE_RECORD_RE`
+  group that keeps it, the three-keyword `TreeEntry` call of `…overlays.py` running unchanged;
+  `CacheGit.list_revision`, `list_tree` through it with its result unchanged; `CacheGit.release_tags`
+  (`for-each-ref --merged`, parsed by `framework_update_check.release_tags`, kept when it orders before the tag by
+  `release_tag_key`). — Files:
   src/payload/scripts/framework_installer/git.py — Validates: AC-2 — Pair: 2.1
 - [ ] 2.4 IMPL: `commands.py`: `NewLockCommand(ReleaseCommand)` with `refusals`, `refuse_lock` and `checked_trees`
   moved unchanged from `InstallCommand`, now its subclass (D1); `marker_commit` (D3); `with_bases` beside
@@ -126,7 +131,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py src/p
 python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 ```
 
-The first command holds every `test/` module that reads an edited text.
+The first command holds every `test/` module whose oracle reads a changed part of an edited text.
 
 - [ ] 4.1 TEST: `…adoption.py` gains `test_adopt_proposes_recurring_overlays` (two `project` files with one shared
   replacement print its `overlay` lines; a difference in one file prints none; the lock holds no overlay) and
@@ -165,10 +170,10 @@ The first command holds every `test/` module that reads an edited text.
 - [ ] F.1 VERIFY: `python scripts/run_checks.py --group lint --group types --group security` clean; one push; every
   job of the PR's `ci` run on the head SHA green, read through `scripts/github_wrapper.py`, the `installer-e2e` job on
   both runners reporting every row of `e2e_adopt.py` passed and none skipped (the end-to-end evidence);
-  `git diff origin/main --name-only` names no file `config/toolchain.json` lists; the `adversarial-verifier` and the review lanes on the diff; `evidence/REPORT.md` naming each wave's red
-  and green captures and the CI run; requirements § Residuals posted as a note on #169. — Files:
-  .claude/specs/issue-169-adopt-into-lock/evidence/REPORT.md — Depends: 1.1 to 4.8 — Validates: AC-1 to AC-5, UB-1,
-  UB-2
+  `git diff origin/main --name-only` names no install path of the `files` member of `config/toolchain.json`; the
+  `adversarial-verifier` and the review lanes on the diff; `evidence/REPORT.md` naming each wave's red and green
+  captures and the CI run; requirements § Residuals posted as a note on #169. — Files: evidence/REPORT.md —
+  Depends: 1.1 to 4.8 — Validates: AC-1 to AC-5, UB-1, UB-2
 
 ## Coverage
 

@@ -169,3 +169,11 @@
 **Alternatives considered:** widening the test's exceptions (rejected: a test change the ask does not cover).
 **Evidence:** `test_framework_settings_texts.SCANNED_DIRS`, `OLD_SETTINGS_FILE_RE`, `_excepted_spans`.
 **Artifacts touched:** tasks.md
+
+## DL-022 — 2026-12-31T04:03:13Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** tasks.md is approved after tasks review iteration 01. Spec-review's A1 (stage before green) is applied as its own proposed edit, verbatim but shortened to fit the cap, together with test-architect C1 to C3 and D1 and spec-review C1, D1 and D2. No second tasks iteration is run.
+**Driver:** review/spec-review/tasks-iteration-01.md (A1 and its proposed edit); review/test-architect/tasks-iteration-01.md (`Verdict: READY`, the same defect as C1).
+**Alternatives considered:** a second tasks iteration (rejected: A1's fix is the reviewer's own text, and a mechanical one).
+**Evidence:** tasks.md "Every wave" bullet 4 and the wave 1 and 2 command blocks; tasks.md is under its 15,000 B cap (`wc -c`).
+**Artifacts touched:** tasks.md, design.md (rewrapped lines)

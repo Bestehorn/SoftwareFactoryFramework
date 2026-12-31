@@ -382,8 +382,9 @@ project, `load_installer` the engine. New fixtures there, an adoption framework 
   tag that orders before the target;
 - projects in each tree combination, with and without a marker naming the untagged commit, holding the moved file,
   the shared file and, under `.kiro/`, the guide at the older releases' content, and the file the untagged commit
-  changed at that commit's content, each differing from the target's, one local edit of a managed file, the seeded and the tolerant file each differing from the target's, a file equal
-  only to the side-branch tag and one equal only to the release after the target.
+  changed at that commit's content, each differing from the target's, one local edit of a managed file, the seeded
+  and the tolerant file each differing from the target's, a file equal only to the side-branch tag and one equal only
+  to the release after the target.
 
 `…<module>.py` below is `src/payload/test/test_framework_installer_<module>.py`.
 
@@ -391,8 +392,8 @@ project, `load_installer` the engine. New fixtures there, an adoption framework 
   refuse each malformed form of D2; `test_lock_without_class_records_renders_today` and
   `test_lock_holds_no_url_or_hex` hold for a lock with `bases`, the first by rendering no `bases` member when empty.
 - **Git and cache** (`…cache.py`, `…git.py`): `release_tags` lists the fixture tags that order before the given tag
-  and that its commit contains: not the given tag, and no side-branch tag; `list_revision` lists a commit; `TreeEntry.object_id` equals `rev-parse <tag>:<path>`;
-  `list_tree`'s results are unchanged.
+  and that its commit contains: not the given tag, and no side-branch tag; `list_revision` lists a commit;
+  `TreeEntry.object_id` equals `rev-parse <tag>:<path>`; `list_tree`'s results are unchanged.
 - **Release** (`…release.py`): `ReleaseFile.rewrite` is the row's pairs.
 - **Commands** (`…commands.py`): `with_bases` reads a tag base at a moved source path with the Kiro rewrite, a marker
   base, and leaves no file for an unreadable base; `marker_commit` gives None for each failure D3 names.
