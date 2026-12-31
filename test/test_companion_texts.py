@@ -228,7 +228,8 @@ LATER_COMMIT_PHRASES = (COMPANION_COMMIT_SPEC,)
 CONDUCTOR_PHRASES = (COMPANION_SHOW, COMPANION_COMMIT_SPEC)
 AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
 
-# UB-5: the folded form of Rule 8 as this change's base writes it, the whole section with its backticks.
+# UB-5: the folded form of Rule 8 as this change's base writes it, the whole section with its backticks. The base holds
+# issue #209's hook files row since the merge of its trunk: Part 2.2 items 1, 2, 4, the bash setup script deleted.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -252,8 +253,8 @@ RULE_8_TEXT = (
     "target tracks | untracked only: a tracked path is not written, and a file the target's `.gitignore` re-includes "
     'is deleted at Part 11 item 16; "Files preserved / merged" lists both | | Part 0.1: `.mcp.json` | untracked only '
     "| | Parts 0.2, 5.1: permissions in `.claude/settings.json` | untracked only: merged into "
-    "`.claude/settings.local.json` | | Part 2.2 items 1, 2, 4, 5: `.pre-commit-config.yaml`, `.githooks/` with its "
-    "index mode, line-ending rule and commit, `.secrets.baseline`, `scripts/setup-hooks.sh` | skipped: #179 | | Part "
+    "`.claude/settings.local.json` | | Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its "
+    "index mode, line-ending rule and commit, `.secrets.baseline` | skipped: #179 | | Part "
     "2.2 item 3: the check scripts | untracked only | | Part 2.3: `core.hooksPath` | skipped: #179 | | Parts 3, 12.4, "
     "13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with "
     "`install_mode.py exclude` | | Part 4: `pyproject.toml` | untracked only: `pyproject.toml` is not written; the "

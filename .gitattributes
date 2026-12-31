@@ -1,10 +1,9 @@
-# Shared git hooks must keep LF line endings on every platform — a CRLF
-# shell script fails to execute on Linux/macOS. Force LF regardless of
-# the developer's core.autocrlf setting.
+# Shared git hooks must keep LF line endings on every platform — the hooks are Python programs that git
+# starts through their first line, and a CRLF first line names an interpreter that does not exist.
+# Force LF regardless of the developer's core.autocrlf setting.
 .githooks/** text eol=lf
 
-# The same reasoning applies to every shell script this repo SHIPS (templates such as
-# setup-hooks.sh): a CRLF bash script fails on Linux/macOS and produces confusing
+# Every shell script in the tree: a CRLF bash script fails on Linux/macOS and produces confusing
 # '<CR>: command not found' errors even in Git Bash.
 *.sh text eol=lf
 
@@ -19,11 +18,9 @@ src/hooks/CONTRACT_VERSION text eol=lf
 # The installed toolchain copy of the hooks (config/toolchain.json), LF like its source.
 .claude/hooks/** text eol=lf
 
-# Shipped hook and shell templates: a consumer copies them from a `git archive` export, which on a
-# core.autocrlf=true clone carries CRLF unless an attribute pins LF — and `*.sh` does not match
-# `setup-hooks.sh.template`. A CRLF bash hook fails at its first line.
+# Shipped hook templates: a consumer copies them from a `git archive` export, which on a
+# core.autocrlf=true clone carries CRLF unless an attribute pins LF. A CRLF hook fails at its first line.
 templates/githooks/** text eol=lf
-templates/*.sh.template text eol=lf
 
 # The memory docs: parallel PRs each append rows; git's union driver keeps both sides
 # (memory_compile.py reconcile drops an exact duplicate row).

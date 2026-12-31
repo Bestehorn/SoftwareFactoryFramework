@@ -302,3 +302,12 @@
 **Evidence:** evidence/verify/reverify-02-r1.txt to reverify-02-r4.txt (each original mutant now fails its rows).
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_install_mode_companion.py, decisions/decision-log.md
+
+## DL-035 — 2026-12-31T13:39:34Z — code-merge-reviewer — phase:VERIFY
+
+**Decision:** merge origin/main 32b910c (issue 209, Python git hooks) with no textual conflict and pin test_companion_texts.py `RULE_8_TEXT` to the trunk's Rule 8, whose Part 2.2 hook files row is now items 1, 2, 4 with no `scripts/setup-hooks.sh`; no code changes.
+**Driver:** `test_rule_8_keeps_its_text` (UB-5) failed after the merge on that row alone; this branch never edits Rule 8, so UB-5's base is the trunk's text.
+**Alternatives considered:** restoring the old row in setup-claude.txt — rejected: it drops issue 209's intent and fails test_install_mode_texts.py's `DivergingStep.absent`.
+**Evidence:** evidence/green/merge-32b910c.txt; the ledger union holds 154 base + 7 ours + 12 theirs = 173 distinct rows, each once; `companion bind` copies the hidden `scripts/` (so `setup_hooks.py`) and leaves `framework-install-mode.json` in place, so `setup_hooks.py --session-start` still exits 3 on a bound no-commit clone.
+**Supersedes:** none
+**Artifacts touched:** test/test_companion_texts.py, evidence/green/merge-32b910c.txt, decisions/decision-log.md

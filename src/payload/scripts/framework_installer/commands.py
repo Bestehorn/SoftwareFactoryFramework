@@ -36,7 +36,8 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   marker ``framework_update_check.installed_tag`` reads, UB-2; ``<commit>`` is ``release_commit``'s, the tag's commit
   that ``git.IsolatedGit.resolve_commit`` reads in the cache), then ``lock.render_lock``'s files, the checksum file
   first and the lock JSON last; the lock records each file's class, its ``ReleaseFile.file_class`` (issue #170 D10
-  ``install``, UB-4), and no hold. It prints nothing more.
+  ``install``, UB-4), and no hold. Then it runs the setup step, ``enable_tracked_hooks`` (issue #209 design C3). It
+  prints nothing more.
 * ``plan`` (§ Data flow ``plan``; AC-4.1 to AC-4.8): ``UpdateCommand``'s steps in D8's "Order": a tag that is not a
   release tag is refused, naming it, before any git process; then ``lock.read_lock`` (no lock is refused, AC-4.4);
   then a tag that orders before the lock's by ``framework_update_check.release_tag_key`` is refused, naming both
@@ -78,8 +79,9 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   replaced lock records ``project`` kept with its class, its reason and its record; the lock's ``overlays``
   unchanged; and the holds ``lock.held_after`` keeps of the lock's holds against the target, those newer than it
   (#171 D5, D6; AC-5.2), and with ``--rollback`` the lock's release tag is one of those holds, so the lock holds it
-  (AC-3.2). The plan names a ``seeded`` path only ``add`` and a ``project`` path never (D5), so ``apply`` writes a
-  seeded file only where none is and never writes or deletes a project file (AC-5.1, AC-5.2). It writes no marker,
+  (AC-3.2); then it runs the setup step, ``enable_tracked_hooks`` (issue #209 design C3). The plan names a
+  ``seeded`` path only ``add`` and a ``project`` path never (D5), so ``apply`` writes a seeded file only where none
+  is and never writes or deletes a project file (AC-5.1, AC-5.2). It writes no marker,
   commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its first write is a
   ``WriteError`` naming the paths written (AC-5.5). It then prints ``conflict``, a TAB and the path for each conflict
   path, sorted, and nothing else; a conflict is an outcome, not an error (D6 "A conflict").
@@ -127,8 +129,8 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   are. It prints nothing,
   starts no process, needs no branch and commits nothing.
 
-Standard library only. ``framework_settings`` and ``framework_update_check`` are the sibling scripts beside the
-package, imported by name (design D9).
+Standard library only. ``framework_settings``, ``framework_update_check`` and ``setup_hooks`` are the sibling scripts
+beside the package, imported by name (design D9; ``setup_hooks``, issue #209 design C3).
 """
 
 from __future__ import annotations
@@ -148,6 +150,7 @@ from typing import ClassVar, Collection, Dict, FrozenSet, Iterator, List, Mappin
 
 import framework_settings
 import framework_update_check
+import setup_hooks
 
 from framework_installer.checksums import digest, normalised
 from framework_installer.errors import (
@@ -339,12 +342,24 @@ def naming_written(*, writer: FileWriter) -> Iterator[FileWriter]:
         raise WriteError(message=MESSAGE_WRITTEN_BEFORE.format(reason=error.message), details=writer.written) from error
 
 
+def enable_tracked_hooks(*, root: Path) -> None:
+    """The setup step after the last write (issue #209 design C3): `setup_hooks.enable` in process through the
+    project's own `ProjectGit`, so each of its git calls carries § Git calls' isolation; a `SetupHooksError` is raised
+    again as an `InstallerError` with its message and details. Its result lines belong to its command line, so nothing
+    is printed."""
+    try:
+        setup_hooks.enable(root=root, git=ProjectGit(root=root))
+    except setup_hooks.SetupHooksError as error:
+        raise InstallerError(message=error.message, details=error.details) from None
+
+
 def write_all(*, root: Path, writes: Sequence[PendingWrite]) -> None:
-    """Each of `writes` in order through one `FileWriter` below `root`, inside `naming_written`."""
+    """Each of `writes` in order through one `FileWriter` below `root`, then the setup step, inside `naming_written`."""
     writer = FileWriter(root=root)
     with naming_written(writer=writer):
         for pending in writes:
             writer.write(path=pending.path, data=pending.data, executable=pending.executable)
+        enable_tracked_hooks(root=root)
 
 
 def planned_lines(*, root: Path, writes: Sequence[PendingWrite]) -> List[str]:
@@ -752,8 +767,8 @@ def merged_content(
 
 def apply_changes(*, root: Path, deletes: Sequence[str], writes: Sequence[PendingWrite]) -> None:
     """Every target of `deletes` and `writes` judged by `target_on_disk` first, so a link refuses before any change;
-    then each of `deletes` removed and each of `writes` written in order, through one `FileWriter` inside
-    `naming_written` (§ Data flow ``apply`` steps 2 to 4)."""
+    then each of `deletes` removed and each of `writes` written in order, through one `FileWriter`, and the setup step,
+    inside `naming_written` (§ Data flow ``apply`` steps 2 to 4; issue #209 design C3)."""
     for path in (*deletes, *(pending.path for pending in writes)):
         target_on_disk(root=root, path=path)
     writer = FileWriter(root=root)
@@ -762,6 +777,7 @@ def apply_changes(*, root: Path, deletes: Sequence[str], writes: Sequence[Pendin
             writer.delete(path=path)
         for pending in writes:
             writer.write(path=pending.path, data=pending.data, executable=pending.executable)
+        enable_tracked_hooks(root=root)
 
 
 # --- The branch and the clean tree (design D2, AC-5.3; #171 D4 step 6) ----------------------------------------------
@@ -1328,7 +1344,9 @@ class OwnCommand(Command):
             reasons={**lock.reasons, path: reason},
         )
         data = render_lock(lock=owned)[LOCK_PATH]
-        write_all(root=self.root, writes=[PendingWrite(path=LOCK_PATH, data=data, executable=False)])
+        # One write and no setup step, so not `write_all`: `own` starts no process (D9 `own`), and issue #209 design C3
+        # runs the setup step after `install` and `apply` alone.
+        FileWriter(root=self.root).write(path=LOCK_PATH, data=data, executable=False)
         return Outcome.SUCCESS
 
     def recorded_path(self, *, lock: Lock) -> str:

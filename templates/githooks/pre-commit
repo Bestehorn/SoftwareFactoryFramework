@@ -1,101 +1,443 @@
-#!/usr/bin/env bash
-# .githooks/pre-commit — VERSION-CONTROLLED, shared pre-commit hook.
-#
-# This file lives in the repo's tracked `.githooks/` directory (NOT in the
-# untracked `.git/hooks/`), so the standard it enforces travels with the
-# project to every clone and developer. Git runs it because the repo sets
-# `core.hooksPath=.githooks` in local config (done once per clone by
-# `scripts/setup-hooks.sh`; see the project's Part 2.3 / README).
-#
-# Runs only the FAST checks: lint (ruff + ruff-format) and security (bandit
-# over the staged files, plus a secret scan). Under two seconds, so commit as
-# often as you like — that is the point.
-#
-# Deliberately NOT here:
-#   * the TEST SUITE — CI owns it. A project whose suite takes an hour cannot
-#     pay for it per commit, and gating commits on it is what drives agents to
-#     one giant commit instead of a readable series. See the
-#     CI-owns-the-test-suite rule.
-#   * mypy — a whole-project analysis, so it belongs at the push boundary
-#     (`.githooks/pre-push`) rather than at every commit.
-# The secret scan IS here, because a leaked credential is the one defect class
-# that cannot be undone once it is pushed.
-#
-# Portable by design: it does NOT hardcode an absolute venv path. It locates
-# the project's venv at runtime from the framework root — the main checkout,
-# unless the clone's git common directory holds a `framework-root.json` record
-# naming another directory — so the same committed file works on every machine,
-# OS, and inside git worktrees (where the venv lives in the MAIN checkout, not
-# the worktree).
-set -euo pipefail
+#!/usr/bin/env python
+"""The tracked git hooks: ``.githooks/pre-commit`` and ``.githooks/pre-push`` are this one program, installed from
+``templates/githooks/`` under both names (issue #209, design C1). It takes its stage from its own file name; under any
+other name it exits 1, naming itself.
 
-# Resolve the MAIN working tree (the parent of the common git dir). From a
-# normal checkout this is the repo root; from a worktree it is the main repo
-# root — which is where the venv lives.
-#
-# A RELATIVE --git-common-dir is relative to the CURRENT directory, not to the
-# top level of the working tree. Git invokes hooks from the working-tree root so
-# the two coincide here, but joining against $PWD is correct in both cases and
-# keeps the hook working when it is run by hand from a subdirectory.
-GIT_COMMON_DIR="$(git rev-parse --git-common-dir)"
-case "$GIT_COMMON_DIR" in
-    /*|[A-Za-z]:*) ;;                                  # already absolute
-    *) GIT_COMMON_DIR="$PWD/$GIT_COMMON_DIR" ;;
-esac
-MAIN_CHECKOUT="$(cd "$(dirname "$GIT_COMMON_DIR")" && pwd)"
+Git runs it because the clone's local ``core.hooksPath`` is ``.githooks``, which ``scripts/setup_hooks.py`` writes and
+the session-start gate repairs. The split it implements:
 
-# The FRAMEWORK ROOT: where the venv and the framework's files live. It is the
-# main checkout unless the shared git dir holds `framework-root.json`, written as
-# {"root": "<absolute path>"}. The record is read without a JSON parser, by the
-# grammar every reader of it shares: CR and LF removed, printable ASCII only, no
-# backslash, spaces only around the tokens; the value an absolute path in this
-# platform's form (`C:/...` on Windows, `/...` elsewhere) with no `/`-separated
-# part ending in a space or a period, naming an existing directory. A record that
-# is not usable stops the commit here, naming the record, before anything runs.
-FRAMEWORK_ROOT="$MAIN_CHECKOUT"
-ROOT_RECORD="$GIT_COMMON_DIR/framework-root.json"
-if [ -e "$ROOT_RECORD" ]; then
-    ROOT_VALUE="$(tr -d '\r\n' < "$ROOT_RECORD" |
-        LC_ALL=C sed -n -E '/^[[:print:]]*$/s/^ *\{ *"root" *: *"([^"\\]*)" *\} *$/\1/p')" ||
-        ROOT_VALUE=""
-    case "$ROOT_VALUE/" in *' /'* | *'./'*) ROOT_VALUE="" ;; esac
-    case "$ROOT_VALUE" in
-        [A-Za-z]:/*) [ "${OS:-}" = Windows_NT ] || ROOT_VALUE="" ;;
-        /*) [ "${OS:-}" != Windows_NT ] || ROOT_VALUE="" ;;
-        *) ROOT_VALUE="" ;;
-    esac
-    if [ -z "$ROOT_VALUE" ] || [ ! -d "$ROOT_VALUE" ]; then
-        echo "ERROR: $ROOT_RECORD names no usable framework root${ROOT_VALUE:+ ($ROOT_VALUE is not a directory)}" >&2
-        exit 1
-    fi
-    FRAMEWORK_ROOT="$ROOT_VALUE"
-fi
+* commit: lint and security, the hooks of the ``pre-commit`` stage of ``.pre-commit-config.yaml``. Fast, so commit as
+  often as you like. The test suite is CI's, and mypy, a whole-project analysis, belongs at the push.
+* push: the type check, the hooks of the ``pre-push`` stage. The push is the batching boundary. Tests run here only
+  while CI-OUTAGE MODE is declared: ``scripts/ci_outage_mode.py declare`` writes ``ci-outage-mode`` into the shared git
+  directory, so one declaration covers every worktree of the clone.
+* CI: the full test suite and every other check, authoritative.
 
-# Locate the venv pre-commit executable (Windows vs *nix layout).
-if [ -x "$FRAMEWORK_ROOT/venv/Scripts/pre-commit.exe" ]; then
-    PRECOMMIT="$FRAMEWORK_ROOT/venv/Scripts/pre-commit.exe"
-elif [ -x "$FRAMEWORK_ROOT/venv/bin/pre-commit" ]; then
-    PRECOMMIT="$FRAMEWORK_ROOT/venv/bin/pre-commit"
-else
-    echo "ERROR: pre-commit not found in the project venv under $FRAMEWORK_ROOT/venv" >&2
-    echo "Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'" >&2
-    exit 1
-fi
+Running a STAGE rather than naming hook ids keeps ``.pre-commit-config.yaml`` the one source of what runs when.
 
-# The CONFIG comes from the CURRENT working tree, not the framework root. Only the
-# venv lives in the framework root; .pre-commit-config.yaml is a TRACKED file, so
-# the branch's own copy (its lint excludes, a hook it adds) must govern commits
-# made in that branch's worktree. Measured: a worktree commit that ADDED excludes
-# was refused by the main checkout's older config. The framework root's file is
-# only the fallback for a tree that has none.
-WORK_TREE="$(git rev-parse --show-toplevel)"
-PRECOMMIT_CONFIG="$WORK_TREE/.pre-commit-config.yaml"
-if [ ! -f "$PRECOMMIT_CONFIG" ]; then
-    PRECOMMIT_CONFIG="$FRAMEWORK_ROOT/.pre-commit-config.yaml"
-fi
+Portable: no absolute path is written in. The tools come from the venv of the framework root, the parent of the git
+common directory (the main checkout, also from a linked worktree), unless the common directory holds
+``framework-root.json`` naming another directory (issue #182). The record is read by the grammar that
+``hooks.LAUNCHER``, ``hooklib.framework_root`` and ``framework_settings.framework_roots`` also apply;
+``test/test_framework_root_agreement.py`` holds the four readers to the same answers. ``.pre-commit-config.yaml`` comes
+from the work tree when it holds one, because it is tracked and a branch's own copy must govern that branch's commits,
+else from the framework root.
 
-# Run every hook declared with `stages: [pre-commit]` in .pre-commit-config.yaml,
-# against the staged files for this commit. Running the STAGE rather than naming
-# hook ids keeps that config file the single source of truth for what runs when —
-# adding a fast check there requires no edit to this hook.
-exec "$PRECOMMIT" run --hook-stage pre-commit --config "$PRECOMMIT_CONFIG"
+Python 3.9, standard library only. Every child gets an argument list and no shell, and inherits this program's
+environment and working directory, which git sets to the top of the work tree.
+"""
+
+import abc
+import io
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict, Optional, Sequence, TextIO, Tuple, Type
+
+HOOK_PRE_COMMIT = "pre-commit"
+HOOK_PRE_PUSH = "pre-push"
+EXIT_OK = 0
+EXIT_FAILED = 1
+#: A child a signal ended reports minus the signal number; a shell reports 128 plus it, and so does this program.
+SIGNAL_EXIT_BASE = 128
+
+# --- Output (design C1 "Children and output") -----------------------------------------------------------------------
+
+#: A character the console cannot encode is written as an escape, so a path never fails a commit.
+STREAM_ERRORS = "backslashreplace"
+LINE_END = "\n"
+
+# --- Git ------------------------------------------------------------------------------------------------------------
+
+GIT_PROGRAM = "git"
+REV_PARSE = "rev-parse"
+COMMON_DIR_FLAG = "--git-common-dir"
+TOP_LEVEL_FLAG = "--show-toplevel"
+GIT_LINE_ENDS = "\r\n"
+
+# --- The framework root record (issue #182, design D1; hooklib `_root_record_value`, `_is_usable_root`) -------------
+
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_RECORD_MEMBER = "root"
+#: Removed from the record's bytes before the grammar applies: every carriage return and every line feed.
+ROOT_RECORD_LINE_ENDS = (b"\r", b"\n")
+#: The only bytes a record holds after that: printable ASCII, space through tilde.
+ROOT_RECORD_FIRST_BYTE = 0x20
+ROOT_RECORD_LAST_BYTE = 0x7E
+ROOT_RECORD_ENCODING = "ascii"
+ROOT_RECORD_BACKSLASH = "\\"
+#: The double quotes split a record into exactly five parts: `{`, the member, `:`, the value, `}`.
+ROOT_RECORD_QUOTE = '"'
+ROOT_RECORD_PART_COUNT = 5
+ROOT_RECORD_TOKENS = ("{", ROOT_RECORD_MEMBER, ":", "}")
+#: Stripped from the first, third and fifth parts before they are compared: spaces only.
+ROOT_RECORD_PADDING = " "
+#: The value's absolute form on this platform: `<drive letter>:/...` on Windows, `/...` elsewhere.
+WINDOWS_OS_NAME = "nt"
+ROOT_WINDOWS_PREFIX = re.compile(pattern=r"[A-Za-z]:/")
+ROOT_POSIX_PREFIX = "/"
+ROOT_PART_SEPARATOR = "/"
+#: A `/`-separated part ending in one of these is refused, a `.` or `..` part included.
+ROOT_PART_REFUSED_ENDINGS = (" ", ".")
+
+# --- The framework root's venv and files (design C1 "Tools", "Config", "pre-push") ---------------------------------
+
+VENV_DIR_NAME = "venv"
+#: Where a tool is looked for, in order: `venv/Scripts/<tool>.exe`, then `venv/bin/<tool>`.
+TOOL_LAYOUTS = (("Scripts", ".exe"), ("bin", ""))
+PROGRAM_PRE_COMMIT = "pre-commit"
+PROGRAM_PYTHON = "python"
+PRE_COMMIT_CONFIG_NAME = ".pre-commit-config.yaml"
+PRE_COMMIT_STAGE = ("run", "--hook-stage", "pre-commit", "--config")
+PRE_PUSH_STAGE = ("run", "--hook-stage", "pre-push", "--all-files", "--config")
+OUTAGE_MARKER_NAME = "ci-outage-mode"
+MARKER_ENCODING = "utf-8"
+MARKER_DECODE_ERRORS = "replace"
+MARKER_INDENT = "          "
+RUNNER_RELATIVE = Path("scripts") / "run_tests.py"
+STDIN_CHUNK_BYTES = 65536
+
+# --- The messages: the bash hooks' texts and streams, the pre-push remedy line excepted (AC-4.2) --------------------
+
+MESSAGE_OTHER_NAME = "ERROR: {program} runs as pre-commit or pre-push only, not as {name}"
+MESSAGE_GIT_NOT_STARTED = "ERROR: git {arguments} could not be started: {reason}"
+MESSAGE_GIT_FAILED = "ERROR: git {arguments} exited {status}"
+MESSAGE_GIT_EMPTY = "ERROR: git {arguments} printed no path"
+MESSAGE_UNUSABLE_ROOT = "ERROR: {record} names no usable framework root"
+MESSAGE_NOT_A_DIRECTORY = " ({value} is not a directory)"
+MESSAGE_NO_PRE_COMMIT = "ERROR: pre-commit not found in the project venv under {venv}"
+MESSAGE_NO_PYTHON = "ERROR: no venv interpreter found under {venv}"
+MESSAGE_VENV_REMEDY = "Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'"
+MESSAGE_CHILD_NOT_STARTED = "ERROR: {program} could not be started: {reason}"
+LINE_TYPE_CHECK = "pre-push: type-checking (pre-push stage hooks)..."
+LINE_SKIPPED_TYPE_CHECK = "pre-push: WARNING — pre-commit not found in the venv; skipping the type check."
+LINE_SKIPPED_REMEDY = "          Run: pip install -e '.[dev]'"
+LINE_NO_OUTAGE = "pre-push: CI owns the test suite — no outage declared, skipping local tests."
+LINE_OUTAGE_ACTIVE = "pre-push: CI-OUTAGE MODE is ACTIVE — the pipeline runs locally for this push."
+LINE_MARKER_UNREADABLE = "pre-push: {marker} cannot be read: {reason}"
+LINE_RUNNING_SUITE = "pre-push: running the full suite with bounded workers (scripts/run_tests.py)..."
+MESSAGE_RUNNER_MISSING = "ERROR: CI-outage mode is declared but scripts/run_tests.py is missing."
+DETAILS_RUNNER_MISSING = (
+    "       Restore it (src/payload/scripts/run_tests.py) or clear the marker:",
+    "       python scripts/ci_outage_mode.py clear",
+)
+MESSAGE_BLOCKED = "pre-push: BLOCKED — the suite did not pass, and CI cannot verify this push."
+DETAILS_BLOCKED = (
+    "          Read the output above: it is either failing tests (fix EVERY one of",
+    "          them, then push once) or an environment problem the runner names",
+    "          explicitly. Do not bypass with --no-verify: while CI is down this",
+    "          hook is the only gate there is.",
+)
+LINES_SUITE_GREEN = (
+    "pre-push: suite green under CI-outage mode. Remember to run",
+    "          'python scripts/ci_outage_mode.py clear' once CI produces a real run.",
+)
+
+
+# --- Errors ---------------------------------------------------------------------------------------------------------
+
+
+class GitHookError(Exception):
+    """What stops a hook: its lines go to standard error and the hook exits 1. The base of every error this program
+    raises; ``details`` holds the lines that follow the message."""
+
+    def __init__(self, message: str, details: Optional[Sequence[str]] = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.details: Tuple[str, ...] = tuple(details) if details else ()
+
+    def lines(self) -> Tuple[str, ...]:
+        """The lines written on standard error: the message, then each detail."""
+        return (self.message, *self.details)
+
+
+class HookNameError(GitHookError):
+    """The program runs under a name that is not a hook it serves (design C1)."""
+
+
+class GitQueryError(GitHookError):
+    """``git rev-parse`` could not start, failed, or printed no path."""
+
+
+class RootRecordError(GitHookError):
+    """``framework-root.json`` exists in the git common directory and names no usable framework root (UB-5)."""
+
+
+class MissingToolError(GitHookError):
+    """The framework root's venv holds no tool the hook cannot run without (UB-4)."""
+
+
+class ChildStartError(GitHookError):
+    """A venv tool exists and could not be started."""
+
+
+class MissingRunnerError(GitHookError):
+    """CI-OUTAGE MODE is declared and the framework root holds no ``scripts/run_tests.py`` (UB-2)."""
+
+
+class SuiteBlockedError(GitHookError):
+    """CI-OUTAGE MODE is declared and the suite did not pass (UB-2)."""
+
+    def lines(self) -> Tuple[str, ...]:
+        """A blank line, then the message and each detail."""
+        return ("", *super().lines())
+
+
+# --- Output ---------------------------------------------------------------------------------------------------------
+
+
+def reconfigure_streams() -> None:
+    """Standard output and standard error escape what they cannot encode and write each line before the next child
+    starts."""
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors=STREAM_ERRORS, line_buffering=True)
+
+
+def write_line(*, stream: Optional[TextIO], line: str) -> None:
+    if stream is not None:
+        stream.write(line + LINE_END)
+
+
+# --- Git and the framework root (UB-5, UB-6) ------------------------------------------------------------------------
+
+
+def git_path(*, flag: str) -> Path:
+    """The path ``git rev-parse <flag>`` prints, joined to the working directory when it is relative."""
+    arguments = (REV_PARSE, flag)
+    shown = " ".join(arguments)
+    try:
+        completed = subprocess.run(args=[GIT_PROGRAM, *arguments], stdout=subprocess.PIPE, check=False)
+    except OSError as error:
+        raise GitQueryError(message=MESSAGE_GIT_NOT_STARTED.format(arguments=shown, reason=error)) from None
+    if completed.returncode != EXIT_OK:
+        raise GitQueryError(message=MESSAGE_GIT_FAILED.format(arguments=shown, status=completed.returncode))
+    text = os.fsdecode(filename=completed.stdout).rstrip(GIT_LINE_ENDS)
+    if not text:
+        raise GitQueryError(message=MESSAGE_GIT_EMPTY.format(arguments=shown))
+    path = Path(text)
+    return path if path.is_absolute() else Path.cwd() / path
+
+
+def record_value(*, data: bytes) -> Optional[str]:
+    """The value the record grammar reads from a root record's bytes, None when they do not match it: with every
+    carriage return and line feed removed, what remains is printable ASCII with no backslash, and its double quotes
+    split it into exactly ``{``, ``root``, ``:``, the value and ``}``, the first, third and fifth compared with their
+    spaces stripped."""
+    kept = data
+    for line_end in ROOT_RECORD_LINE_ENDS:
+        kept = kept.replace(line_end, b"")
+    if any(byte < ROOT_RECORD_FIRST_BYTE or byte > ROOT_RECORD_LAST_BYTE for byte in kept):
+        return None
+    text = kept.decode(encoding=ROOT_RECORD_ENCODING)
+    parts = text.split(sep=ROOT_RECORD_QUOTE)
+    if ROOT_RECORD_BACKSLASH in text or len(parts) != ROOT_RECORD_PART_COUNT:
+        return None
+    opening, member, colon, value, closing = parts
+    tokens = (
+        opening.strip(ROOT_RECORD_PADDING),
+        member,
+        colon.strip(ROOT_RECORD_PADDING),
+        closing.strip(ROOT_RECORD_PADDING),
+    )
+    return value if tokens == ROOT_RECORD_TOKENS else None
+
+
+def has_platform_form(*, value: str) -> bool:
+    """Whether ``value`` is absolute in this platform's form: a drive letter, ``:`` and ``/`` where ``os.name`` is
+    ``nt``, a leading ``/`` elsewhere."""
+    if os.name == WINDOWS_OS_NAME:
+        return ROOT_WINDOWS_PREFIX.match(string=value) is not None
+    return value.startswith(ROOT_POSIX_PREFIX)
+
+
+def usable_value(*, record: Path) -> Optional[str]:
+    """The record's value when its bytes match the grammar and the value is absolute in this platform's form with no
+    ``/``-separated part ending in a space or a period; None otherwise, for a record that cannot be read too."""
+    try:
+        data = record.read_bytes()
+    except OSError:
+        return None
+    value = record_value(data=data)
+    if value is None or not has_platform_form(value=value):
+        return None
+    if any(part.endswith(ROOT_PART_REFUSED_ENDINGS) for part in value.split(sep=ROOT_PART_SEPARATOR)):
+        return None
+    return value
+
+
+def is_directory(*, value: str) -> bool:
+    try:
+        return Path(value).is_dir()
+    except (OSError, ValueError):
+        return False
+
+
+def framework_root(*, common: Path) -> Path:
+    """The framework root: the parent of the git common directory ``common``, unless ``common`` holds the root record,
+    whose value must then name an existing directory; a record that does not raises ``RootRecordError`` naming it,
+    and naming the value too when only the directory is missing."""
+    record = common / ROOT_RECORD_FILE_NAME
+    if not record.exists():
+        return common.parent
+    value = usable_value(record=record)
+    if value is not None and is_directory(value=value):
+        return Path(value)
+    message = MESSAGE_UNUSABLE_ROOT.format(record=record)
+    if value is not None:
+        message += MESSAGE_NOT_A_DIRECTORY.format(value=value)
+    raise RootRecordError(message=message)
+
+
+# --- The venv's tools and the config (UB-1, UB-3, UB-4) -------------------------------------------------------------
+
+
+def find_tool(*, root: Path, program: str) -> Optional[Path]:
+    """``<root>/venv/Scripts/<program>.exe`` when it is an executable file, else ``<root>/venv/bin/<program>`` when it
+    is one, else None."""
+    for directory, suffix in TOOL_LAYOUTS:
+        candidate = root / VENV_DIR_NAME / directory / f"{program}{suffix}"
+        if candidate.is_file() and os.access(path=candidate, mode=os.X_OK):
+            return candidate
+    return None
+
+
+def pre_commit_config(*, root: Path) -> Path:
+    """``<top>/.pre-commit-config.yaml`` when the work tree holds it, ``<top>`` as ``git rev-parse --show-toplevel``
+    prints it; else ``<root>/.pre-commit-config.yaml``."""
+    work_tree_config = git_path(flag=TOP_LEVEL_FLAG) / PRE_COMMIT_CONFIG_NAME
+    return work_tree_config if work_tree_config.is_file() else root / PRE_COMMIT_CONFIG_NAME
+
+
+def run_child(*, argv: Sequence[str]) -> int:
+    """``argv`` run with no shell, in this program's environment and working directory; its exit status."""
+    try:
+        completed = subprocess.run(args=list(argv), check=False)
+    except OSError as error:
+        raise ChildStartError(message=MESSAGE_CHILD_NOT_STARTED.format(program=argv[0], reason=error)) from None
+    status = completed.returncode
+    return status if status >= EXIT_OK else SIGNAL_EXIT_BASE - status
+
+
+def marker_lines(*, marker: Path) -> Tuple[str, ...]:
+    """The outage marker's lines; one that cannot be read is said so on standard error, and the push goes on."""
+    try:
+        text = marker.read_bytes().decode(encoding=MARKER_ENCODING, errors=MARKER_DECODE_ERRORS)
+    except OSError as error:
+        write_line(stream=sys.stderr, line=LINE_MARKER_UNREADABLE.format(marker=marker, reason=error))
+        return ()
+    return tuple(text.splitlines())
+
+
+# --- The hooks ------------------------------------------------------------------------------------------------------
+
+
+class GitHook(abc.ABC):
+    """One run of a hook: its input read, the framework root resolved from the git common directory, then the checks
+    of its stage. The base of ``PreCommitHook`` and ``PrePushHook``."""
+
+    def run(self) -> int:
+        """The hook's exit status; a ``GitHookError`` for what stops it."""
+        self.read_input()
+        common = git_path(flag=COMMON_DIR_FLAG)
+        return self.check(common=common, root=framework_root(common=common))
+
+    def read_input(self) -> None:
+        """Git gives this hook nothing to read."""
+
+    @abc.abstractmethod
+    def check(self, *, common: Path, root: Path) -> int:
+        """The stage's checks with the tools of the framework root ``root``; ``common`` is the git common directory."""
+
+
+class PreCommitHook(GitHook):
+    """The commit: the ``pre-commit`` stage, run by the venv's ``pre-commit`` (UB-1, UB-4)."""
+
+    def check(self, *, common: Path, root: Path) -> int:
+        pre_commit = find_tool(root=root, program=PROGRAM_PRE_COMMIT)
+        if pre_commit is None:
+            venv = root / VENV_DIR_NAME
+            raise MissingToolError(message=MESSAGE_NO_PRE_COMMIT.format(venv=venv), details=(MESSAGE_VENV_REMEDY,))
+        return run_child(argv=(str(pre_commit), *PRE_COMMIT_STAGE, str(pre_commit_config(root=root))))
+
+
+class PrePushHook(GitHook):
+    """The push: the ``pre-push`` stage, and the suite only while CI-OUTAGE MODE is declared (UB-2, UB-4)."""
+
+    def read_input(self) -> None:
+        """Git writes one line per ref to standard input; read to its end, so git never writes into a closed pipe."""
+        stream = sys.stdin
+        if stream is None:
+            return
+        try:
+            while stream.buffer.read(STDIN_CHUNK_BYTES):
+                continue
+        except (OSError, ValueError):
+            return
+
+    def check(self, *, common: Path, root: Path) -> int:
+        python = find_tool(root=root, program=PROGRAM_PYTHON)
+        if python is None:
+            venv = root / VENV_DIR_NAME
+            raise MissingToolError(message=MESSAGE_NO_PYTHON.format(venv=venv), details=(MESSAGE_VENV_REMEDY,))
+        status = self.type_check(root=root)
+        if status != EXIT_OK:
+            return status
+        marker = common / OUTAGE_MARKER_NAME
+        if not marker.is_file():
+            write_line(stream=sys.stdout, line=LINE_NO_OUTAGE)
+            return EXIT_OK
+        return self.run_suite(root=root, python=python, marker=marker)
+
+    def type_check(self, *, root: Path) -> int:
+        """The ``pre-push`` stage's status; with no venv ``pre-commit``, the warning and 0."""
+        pre_commit = find_tool(root=root, program=PROGRAM_PRE_COMMIT)
+        if pre_commit is None:
+            write_line(stream=sys.stderr, line=LINE_SKIPPED_TYPE_CHECK)
+            write_line(stream=sys.stderr, line=LINE_SKIPPED_REMEDY)
+            return EXIT_OK
+        write_line(stream=sys.stdout, line=LINE_TYPE_CHECK)
+        return run_child(argv=(str(pre_commit), *PRE_PUSH_STAGE, str(pre_commit_config(root=root))))
+
+    def run_suite(self, *, root: Path, python: Path, marker: Path) -> int:
+        """``<root>/scripts/run_tests.py`` run by the venv's ``python`` under CI-OUTAGE MODE."""
+        write_line(stream=sys.stdout, line=LINE_OUTAGE_ACTIVE)
+        for line in marker_lines(marker=marker):
+            write_line(stream=sys.stdout, line=f"{MARKER_INDENT}{line}")
+        write_line(stream=sys.stdout, line=LINE_RUNNING_SUITE)
+        runner = root / RUNNER_RELATIVE
+        if not runner.is_file():
+            raise MissingRunnerError(message=MESSAGE_RUNNER_MISSING, details=DETAILS_RUNNER_MISSING)
+        if run_child(argv=(str(python), str(runner))) != EXIT_OK:
+            raise SuiteBlockedError(message=MESSAGE_BLOCKED, details=DETAILS_BLOCKED)
+        for line in LINES_SUITE_GREEN:
+            write_line(stream=sys.stdout, line=line)
+        return EXIT_OK
+
+
+HOOKS: Dict[str, Type[GitHook]] = {HOOK_PRE_COMMIT: PreCommitHook, HOOK_PRE_PUSH: PrePushHook}
+
+
+def hook_named(*, program: Path) -> GitHook:
+    """The hook ``program``'s file name names; any other name raises ``HookNameError`` naming the program."""
+    hook_class = HOOKS.get(program.name)
+    if hook_class is None:
+        raise HookNameError(message=MESSAGE_OTHER_NAME.format(program=program, name=program.name))
+    return hook_class()
+
+
+def main(*, program: Path) -> int:
+    """Run the hook ``program`` names; what stops it goes to standard error and the exit status is 1."""
+    reconfigure_streams()
+    try:
+        return hook_named(program=program).run()
+    except GitHookError as error:
+        for line in error.lines():
+            write_line(stream=sys.stderr, line=line)
+        return EXIT_FAILED
+
+
+if __name__ == "__main__":
+    sys.exit(main(program=Path(__file__)))
