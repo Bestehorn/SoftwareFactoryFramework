@@ -104,7 +104,7 @@ Every wave:
 
 ## Wave 2 — the cooperative fleet stop gate (D5, its D6 texts), the texts that name it, the ledger rows
 
-- [ ] 2.1 TEST: `src/hooks/tests/test_fleet_gates.py`, on 1.4's arena, causes and reader, each body loading
+- [x] 2.1 TEST: `src/hooks/tests/test_fleet_gates.py`, on 1.4's arena, causes and reader, each body loading
   `gate_fleet_stop` by path as `test_gate_framework_paths.load_gate` does: `test_a_stopped_leg_is_refused_with_park_now`
   (with and without a registry entry), `test_a_stopped_leg_may_write_its_state_file`,
   `test_a_stopped_leg_may_commit_and_push_its_branch`, `test_a_command_that_is_not_a_drain_command_is_refused` (every
@@ -114,24 +114,24 @@ Every wave:
   constants); the other three fail on exit 0 against 2.
   — Files: `src/hooks/tests/test_fleet_gates.py` — Validates: AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-5.1, UB-5, UB-6,
   UB-7
-- [ ] 2.2 TEST: `test/test_gate_fleet_stop_properties.py` (new, unshipped), loading `src/hooks/gate_fleet_stop.py` by
+- [x] 2.2 TEST: `test/test_gate_fleet_stop_properties.py` (new, unshipped), loading `src/hooks/gate_fleet_stop.py` by
   path as `test/test_gate_framework_paths_contract.py` loads its gate: P-AC3's `test_drain_commands_are_allowed` and
   `test_one_poison_refuses_a_drain_command`, with the `WORD`, `MESSAGE`, `INVOCATION`, `DRAIN` and `POISON`
   strategies of § Correctness Properties and the module's own `BRANCH` and `OTHER_BRANCH`. — Files:
   `test/test_gate_fleet_stop_properties.py` — Validates: AC-3.2, AC-3.3 (P-AC3)
-- [ ] 2.3 IMPL: D5: `run`'s steps 1 to 8 in order, `ctx.resolve()` before step 6 for `state` and `branch`, the
+- [x] 2.3 IMPL: D5: `run`'s steps 1 to 8 in order, `ctx.resolve()` before step 6 for `state` and `branch`, the
   `<who>` detail with no command text, no log line in steps 1 to 5; `stop_requested`, `is_state_write`,
   `simple_commands` (the three-state scanner), `is_drain_invocation`, `is_drain_command`, and `stop_message` with D6's
   text and its no-state and no-branch variants. — Files: `src/hooks/gate_fleet_stop.py` — Validates: AC-3.1, AC-3.2,
   AC-3.3, AC-3.4, AC-5.1, UB-5, UB-6, UB-7
-- [ ] 2.4 IMPL: design § Files' texts: the PreToolUse list of `src/hooks/hooks.py`'s module docstring names the fleet
+- [x] 2.4 IMPL: design § Files' texts: the PreToolUse list of `src/hooks/hooks.py`'s module docstring names the fleet
   stop gate; `clients/claude/docs/run-identity.md`'s stop-failure paragraph says no resume request is written while
   the fleet keeper owns the session; `prompts/setup-claude.txt` gains a hook-inventory entry for `gate_fleet_stop.py`,
   that clause in the `gate_stop_failure.py` entry and in Part 6's StopFailure paragraph, and the gate in the
   PreToolUse gate list; `prompts/setup-kiro.txt`'s `preToolUse` bullet names the fleet stop gate. — Files:
   `src/hooks/hooks.py`, `clients/claude/docs/run-identity.md`, `prompts/setup-claude.txt`, `prompts/setup-kiro.txt`
   — Validates: AC-2.1, AC-3.1
-- [ ] 2.5 IMPL (ledger): one `python scripts/memory_compile.py ledger add --subject … --finding … --evidence … --why …`
+- [x] 2.5 IMPL (ledger): one `python scripts/memory_compile.py ledger add --subject … --finding … --evidence … --why …`
   per row, each a pointer the tool accepts: `gate_tdd.classify` misses brace expansion (security iteration-01 C5,
   owed by `review/review-latest.md`); a stopped leg may write the `BRANCH` its push is bound to; the push's `<remote>`
   word is unconstrained; tools outside today's PreToolUse matcher are not refused under a stop. `--evidence` names

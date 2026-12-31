@@ -1529,6 +1529,15 @@ The gates the PreToolUse dispatcher runs (all ship in `src/hooks/`):
 - `no-env-vars` (`gate_no_env_vars.py`): if the Bash command sets AWS_*/GITHUB_TOKEN/
   GITLAB_TOKEN through `export`, `setx`, `set` or `$env:`, it blocks (exit 2) and prints
   why. This enforces `no-environment-vars.md`.
+- `fleet-stop` (`gate_fleet_stop.py`): the fleet keeper's cooperative stop channel. While the
+  keeper's stop file for this session, `~/.sff/fleet/stop/<session>`, exists and the session is
+  a live fleet leg (the live keeper's ownership record names it for this project), it refuses
+  every shell and file-write call with "park now" except two: a write of the run's state file
+  with the Edit or Write tool, and one shell command made only of `git add`, `git commit` and a
+  `git push` of the run's recorded `BRANCH`. The leg commits and pushes the work worth keeping,
+  appends `Phase: PARKED` and `PARKED_ON: drain`, and ends its turn; the keeper resumes it. It
+  is cooperative, not access control (the keeper's job kill is the hard stop), and it fails
+  OPEN, logging nothing, for every session that is not a stopped live fleet leg.
 - `no-foreground-sleep` (`gate_no_sleep.py`): if the Bash command waits in the FOREGROUND
   — `sleep N` with N at or above 10 s, PowerShell `Start-Sleep`, cmd.exe `timeout /t`, or
   any sleep inside a `while`/`until`/`for` loop — it blocks and names the sanctioned
@@ -1574,8 +1583,10 @@ The gates the PreToolUse dispatcher runs (all ship in `src/hooks/`):
 
 The StopFailure event — fired INSTEAD of Stop when an API error ends a turn, with no decision
 control — runs `stop-failure-recorder` (`gate_stop_failure.py`, Part 12.1): it records the
-failure in the run directory and leaves a resume request for `/supervise` (Part 6.1). It is
-registered by the same `hooks.py registration` block and can never block.
+failure in the run directory and leaves a resume request for `/supervise` (Part 6.1). No
+resume request is written while the fleet keeper owns the session: the failure is still
+recorded, and the keeper resumes the leg. It is registered by the same
+`hooks.py registration` block and can never block.
 
 These hooks are OPTIONAL. For a single trusted user the rule text in
 `.claude/rules/` is often enough; add hooks when you want hard enforcement.
@@ -2829,6 +2840,16 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     never read as a pass.
   - `gate_no_env_vars.py` — `no-env-vars` (PreToolUse/Bash): blocks setting
     AWS_*/GITHUB_TOKEN/GITLAB_TOKEN in the shell (Part 6).
+  - `gate_fleet_stop.py` — `fleet-stop` (PreToolUse on Bash and the write tools, ORDER 12): the
+    fleet keeper's cooperative stop channel. While the keeper's stop file for this session
+    (`~/.sff/fleet/stop/<session>`) exists and the session is a live fleet leg, it refuses every
+    shell and file-write call with "park now" except a write of the run's state file with the
+    Edit or Write tool and one command made only of `git add`, `git commit` and a `git push` of
+    the run's recorded `BRANCH` (Part 6.2). The command is scanned, never run: a backslash, a
+    backtick or `$` anywhere, or an unquoted redirection, subshell, comment, brace or glob
+    character, refuses it. Fails open, logging nothing, for every session that is not a stopped
+    live fleet leg; an allowed call still runs every later PreToolUse gate. Its tools lie inside
+    the union the other PreToolUse gates declare, so the derived matcher does not change.
   - `gate_no_sleep.py` — `no-foreground-sleep` (PreToolUse/Bash): blocks a foreground wait
     of 10 s or more and any sleep inside a loop, and names the sanctioned shapes — the
     wrapper's bounded foreground wait, the steward hand-off, and a background task collected
@@ -2869,7 +2890,9 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     `runs/<run-id>/stop_failure.json` (the last 20 failures: error class, details, time) and,
     for claimed, unreleased work with a resumable error class, a
     `.resume-requests/<run-id>.json` for `supervisor.py`. A billing, account-hold,
-    organisation or unknown-model error writes no request: a person has to act on those.
+    organisation or unknown-model error writes no request: a person has to act on those. No
+    resume request is written while the fleet keeper owns the session either: the failure is
+    still recorded, and the keeper resumes the leg.
   - `gate_filing.py` — `issue-filing-gate` (PreToolUse/Bash): blocks an issue-CREATE call whose
     body carries no `Origin:`/`Subject:`/`Filing-rationale:` lines: the mechanical enforcement
     of `issue-filing-discipline.md`. It FAILS OPEN when the body is unreadable — the opposite

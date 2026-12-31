@@ -3,9 +3,9 @@
 
 Usage:
     python .claude/hooks/hooks.py session-start     # SessionStart: register, scoped temp, re-inject
-    python .claude/hooks/hooks.py pre-tool-use      # PreToolUse: env vars, sleep, push gate, claim, merge steward,
-                                                    #             filing, archive-after-verdict, framework-paths
-                                                    #             (+ project)
+    python .claude/hooks/hooks.py pre-tool-use      # PreToolUse: env vars, fleet stop, sleep, push gate, claim,
+                                                    #             merge steward, filing, archive-after-verdict,
+                                                    #             framework-paths (+ project)
     python .claude/hooks/hooks.py post-tool-use     # PostToolUse: project gates only (none shipped)
     python .claude/hooks/hooks.py stop              # Stop: evidence gate, no-idle-wait, loop brake, session verdict
     python .claude/hooks/hooks.py stop-failure      # StopFailure: record a turn an API error ended (resume request)

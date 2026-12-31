@@ -1,0 +1,358 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_gate_fleet_stop_properties.py src/hooks/tests/test_fleet_gates.py -k stop_gate or stopped_leg or drain
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-106
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 106 items / 11 deselected / 95 selected
+
+test\test_gate_fleet_stop_properties.py F.                               [  2%]
+src\hooks\tests\test_fleet_gates.py FFFFFFFFFFFFF.....................FF [ 40%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.........................F                [100%]
+
+================================== FAILURES ===================================
+_______________________ test_drain_commands_are_allowed _______________________
+test\test_gate_fleet_stop_properties.py:187: in test_drain_commands_are_allowed
+    @given(command=DRAIN)
+                   ^^^
+test\test_gate_fleet_stop_properties.py:191: in test_drain_commands_are_allowed
+    assert _is_drain_command(command=command), (
+E   AssertionError: src/hooks/gate_fleet_stop.py.is_drain_command refused 'git add 0' for the BRANCH 'issue-106-fleet-gate-branches': every simple command of it is a git add, a git commit or a push of that BRANCH, which a stopped leg may run (AC-3.2, design D5)
+E   assert False
+E    +  where False = _is_drain_command(command='git add 0')
+E   Failing test case: test_drain_commands_are_allowed(
+E       command='git add 0',
+E   )
+____________ test_a_stopped_leg_is_refused_with_park_now[Bash-ls] _____________
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Bash-ls call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_stopped_leg_is_refused_with_park_now[Bash-wrapper-comment] ______
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Bash-wrapper-comment call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__________ test_a_stopped_leg_is_refused_with_park_now[Write-source] __________
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Write-source call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__________ test_a_stopped_leg_is_refused_with_park_now[Edit-source] ___________
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Edit-source call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________ test_a_stopped_leg_is_refused_with_park_now[MultiEdit-source] ________
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's MultiEdit-source call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________ test_a_stopped_leg_is_refused_with_park_now[fs_write-source] _________
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's fs_write-source call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__________ test_a_stopped_leg_is_refused_with_park_now[write-source] __________
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's write-source call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_stopped_leg_is_refused_with_park_now[NotebookEdit-source] _______
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's NotebookEdit-source call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_a_stopped_leg_is_refused_with_park_now[NotebookEdit-state] _______
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's NotebookEdit-state call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_stopped_leg_is_refused_with_park_now[Edit-workflow-state] _______
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Edit-workflow-state call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_stopped_leg_is_refused_with_park_now[Edit-other-run-state] ______
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Edit-other-run-state call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_stopped_leg_is_refused_with_park_now[Edit-file-path-src-path-state] __
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Edit-file-path-src-path-state call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_stopped_leg_is_refused_with_park_now[Bash-ls-unregistered] ______
+src\hooks\tests\test_fleet_gates.py:788: in test_a_stopped_leg_is_refused_with_park_now
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
+E   AssertionError: a stopped live leg's Bash-ls call is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+________ test_a_command_that_is_not_a_drain_command_is_refused[status] ________
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git status' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_command_that_is_not_a_drain_command_is_refused[push-bare] _______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_command_that_is_not_a_drain_command_is_refused[push-remote-only] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_command_that_is_not_a_drain_command_is_refused[push-trunk] ______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin main' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[push-force-option] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin issue-106-fleet-gate-branches --force' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[push-plus-refspec] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin +issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[commit-heredoc-substitution] _
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git commit -m "$(cat <<\'EOF\'\nwip\nEOF\n)"' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_command_that_is_not_a_drain_command_is_refused[commit-backtick] ____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git commit -m "wip `date`"' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+____ test_a_command_that_is_not_a_drain_command_is_refused[add-backslash] _____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add x\\ y' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_command_that_is_not_a_drain_command_is_refused[add-redirection] ____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add x > out' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_a_command_that_is_not_a_drain_command_is_refused[subshell] _______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: '(git add -A)' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____ test_a_command_that_is_not_a_drain_command_is_refused[add-comment] ______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add -A # note' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[commit-open-quote] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git commit -m "open' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+____ test_a_command_that_is_not_a_drain_command_is_refused[commit-then-rm] ____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git commit -m x; rm -rf y' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[quotes-in-quotes-then-rm] _
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git commit -m \'say "hi\' ; rm x ; echo \'"\'' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[add-then-rm-on-two-lines] _
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add -A\nrm -rf x' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[git-config-option] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git -c core.hooksPath=x commit -m x' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[assignment-prefix] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'GIT_DIR=x git push origin issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____ test_a_command_that_is_not_a_drain_command_is_refused[brace-delete] _____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push {--delete,origin} issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____ test_a_command_that_is_not_a_drain_command_is_refused[brace-force] ______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push {origin,--force} issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[brace-trunk-refspec] __
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push {origin,:main} issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[parameter-expansion] __
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push ${U:--f}${IFS}origin issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____ test_a_command_that_is_not_a_drain_command_is_refused[ifs-refspec] ______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin${IFS}+HEAD:main issue-106-fleet-gate-branches' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+___ test_a_command_that_is_not_a_drain_command_is_refused[brace-git-option] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git -C {.,-c,core.hooksPath=x} commit -m x' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[command-substitution-in-quotes] _
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git commit -m "${ rm -rf src; }"' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_command_that_is_not_a_drain_command_is_refused[glob-star] _______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add *.py' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+____ test_a_command_that_is_not_a_drain_command_is_refused[glob-question] _____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add x?' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____ test_a_command_that_is_not_a_drain_command_is_refused[glob-bracket] _____
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add [ab]' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_a_command_that_is_not_a_drain_command_is_refused[lone-brace] ______
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git add x }' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[push-branch-to-trunk] _
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin issue-106-fleet-gate-branches:main' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[push-two-refspecs] ___
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin issue-106-fleet-gate-branches main' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__ test_a_command_that_is_not_a_drain_command_is_refused[push-head-to-trunk] __
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin HEAD:main' is no drain command of 'issue-106-fleet-gate-branches': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_a_command_that_is_not_a_drain_command_is_refused[push-without-a-branch] _
+src\hooks\tests\test_fleet_gates.py:847: in test_a_command_that_is_not_a_drain_command_is_refused
+    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
+E   AssertionError: 'git push origin issue-106-fleet-gate-branches' is no drain command of 'none': Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+__________________ test_the_stop_gate_through_the_dispatcher __________________
+src\hooks\tests\test_fleet_gates.py:912: in test_the_stop_gate_through_the_dispatcher
+    assert refused.exit_code == BLOCKED_EXIT, f"a stopped live leg's `ls` is refused: {refused}"
+E   AssertionError: a stopped live leg's `ls` is refused: Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+=========================== short test summary info ===========================
+FAILED test/test_gate_fleet_stop_properties.py::test_drain_commands_are_allowed
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Bash-ls]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Bash-wrapper-comment]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Write-source]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Edit-source]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[MultiEdit-source]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[fs_write-source]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[write-source]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[NotebookEdit-source]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[NotebookEdit-state]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Edit-workflow-state]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Edit-other-run-state]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Edit-file-path-src-path-state]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_stopped_leg_is_refused_with_park_now[Bash-ls-unregistered]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[status]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-bare]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-remote-only]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-trunk]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-force-option]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-plus-refspec]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[commit-heredoc-substitution]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[commit-backtick]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[add-backslash]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[add-redirection]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[subshell]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[add-comment]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[commit-open-quote]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[commit-then-rm]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[quotes-in-quotes-then-rm]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[add-then-rm-on-two-lines]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[git-config-option]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[assignment-prefix]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[brace-delete]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[brace-force]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[brace-trunk-refspec]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[parameter-expansion]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[ifs-refspec]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[brace-git-option]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[command-substitution-in-quotes]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[glob-star]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[glob-question]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[glob-bracket]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[lone-brace]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-branch-to-trunk]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-two-refspecs]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-head-to-trunk]
+FAILED src/hooks/tests/test_fleet_gates.py::test_a_command_that_is_not_a_drain_command_is_refused[push-without-a-branch]
+FAILED src/hooks/tests/test_fleet_gates.py::test_the_stop_gate_through_the_dispatcher
+================ 48 failed, 47 passed, 11 deselected in 9.26s =================
+exit=1
