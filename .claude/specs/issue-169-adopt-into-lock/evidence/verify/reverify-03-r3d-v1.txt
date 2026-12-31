@@ -1,0 +1,119 @@
+VARIANT R3d-V1: adoption.py record_source converts the error to RuntimeError, no InstallerError
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..a285907 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -664,7 +664,7 @@ class AdoptCommand(NewLockCommand):
+                 return
+             framework_settings.set_value(root=self.root, key=framework_settings.KEY_UPDATE_SOURCE_URL, text=source)
+         except (framework_settings.SettingsError, framework_update_check.UpdateCheckError) as error:
+-            raise InstallerError(message=error.message, details=error.details) from None
++            raise RuntimeError(error.message) from None
+         self.emit(line=framework_update_check.SOURCE_RECORDED_LINE)
+ 
+     def record_mode(self) -> None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_source_it_cannot_record_as_its_reason
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_adoption.py FF                 [100%]
+
+================================== FAILURES ===================================
+___ test_adopt_reports_a_source_it_cannot_record_as_its_reason[url-source] ____
+src\payload\test\test_framework_installer_adoption.py:1862: in test_adopt_reports_a_source_it_cannot_record_as_its_reason
+    run, escaped = escaped_adopt(engine=engine, project=project, source=source, escaping=escaping)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:1788: in escaped_adopt
+    return run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=source), ""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:570: in run_adopt
+    outcome = engine.run(root=where, arguments=adopt_arguments(tag=tag, source=source), child=child)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:420: in run
+    return self.run_in_process(root=root, arguments=arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:438: in run_in_process
+    status: object = self.cli.main(argv=list(arguments))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\cli.py:220: in main
+    outcome = command.run()
+              ^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\adoption.py:605: in run
+    self.write_adoption(source=source, settings=self.settings_writes(), writes=writes)
+src\payload\scripts\framework_installer\adoption.py:644: in write_adoption
+    self.record_source(source=source)
+src\payload\scripts\framework_installer\adoption.py:667: in record_source
+    raise RuntimeError(error.message) from None
+E   RuntimeError: config/framework.json: update.source_url cannot be recorded: the disk refused it
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:598 adopt: 2 candidate versions, 17 distinct files read
+_ test_adopt_reports_a_source_it_cannot_record_as_its_reason[directory-source] _
+src\payload\test\test_framework_installer_adoption.py:1862: in test_adopt_reports_a_source_it_cannot_record_as_its_reason
+    run, escaped = escaped_adopt(engine=engine, project=project, source=source, escaping=escaping)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:1788: in escaped_adopt
+    return run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=source), ""
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:570: in run_adopt
+    outcome = engine.run(root=where, arguments=adopt_arguments(tag=tag, source=source), child=child)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:420: in run
+    return self.run_in_process(root=root, arguments=arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:438: in run_in_process
+    status: object = self.cli.main(argv=list(arguments))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\cli.py:220: in main
+    outcome = command.run()
+              ^^^^^^^^^^^^^
+src\payload\scripts\framework_installer\adoption.py:605: in run
+    self.write_adoption(source=source, settings=self.settings_writes(), writes=writes)
+src\payload\scripts\framework_installer\adoption.py:644: in write_adoption
+    self.record_source(source=source)
+src\payload\scripts\framework_installer\adoption.py:667: in record_source
+    raise RuntimeError(error.message) from None
+E   RuntimeError: config/framework.json: update.source_url cannot be recorded: the disk refused it
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:598 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_source_it_cannot_record_as_its_reason[url-source]
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_source_it_cannot_record_as_its_reason[directory-source]
+============================= 2 failed in 32.92s ==============================
+exit=1
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+=== green after restore ===
+bbae952a4a7fe5873dfb2b28c715a58d29d07d86
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [25 items]
+
+.........................                                                [100%]
+======================= 25 passed in 295.72s (0:04:55) ========================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 34.16s ==============================
+exit=0
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test

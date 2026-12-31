@@ -1,0 +1,133 @@
+VARIANT R3d-V2: adoption.py record_source swallows the error and reports the source recorded
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..f36c8a7 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -663,8 +663,8 @@ class AdoptCommand(NewLockCommand):
+                 framework_update_check.record_source(root=self.root, framework=Path(source))
+                 return
+             framework_settings.set_value(root=self.root, key=framework_settings.KEY_UPDATE_SOURCE_URL, text=source)
+-        except (framework_settings.SettingsError, framework_update_check.UpdateCheckError) as error:
+-            raise InstallerError(message=error.message, details=error.details) from None
++        except (framework_settings.SettingsError, framework_update_check.UpdateCheckError):
++            pass
+         self.emit(line=framework_update_check.SOURCE_RECORDED_LINE)
+ 
+     def record_mode(self) -> None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_source_it_cannot_record_as_its_reason
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_adoption.py FF                 [100%]
+
+================================== FAILURES ===================================
+___ test_adopt_reports_a_source_it_cannot_record_as_its_reason[url-source] ____
+src\payload\test\test_framework_installer_adoption.py:1865: in test_adopt_reports_a_source_it_cannot_record_as_its_reason
+    assert failures == [], f"adopt with a {case.name} it cannot record (D7):\n" + "\n".join(
+E   AssertionError: adopt with a url-source it cannot record (D7):
+E     exit 0, not 1
+E     adopt printed ['update.source_url recorded', 'update.mode recorded', 'absent\t.claude/hooks/hooks.py', 'absent\t.claude/hooks/lib/util.py', 'absent\t.claude/rules/added.md', 'seeded\t.claude/rules/house rules.md', 'project\t.githooks/edited', 'project\t.githooks/later', 'managed\t.githooks/pre-commit', 'merged\t.githooks/shared\tv2000.02.02', 'project\t.githooks/side', 'project\t.githooks/untagged', 'merged\tscripts/tool.py\tv2000.02.01'], not []
+E     the reasons hold no line 'config/framework.json: update.source_url cannot be recorded: the disk refused it'
+E     the reasons hold no line 'update.source_url: a second problem of the same record'
+E     adopt changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'], though its first write failed
+E     exit 0
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     absent	.claude/hooks/hooks.py
+E     absent	.claude/hooks/lib/util.py
+E     absent	.claude/rules/added.md
+E     seeded	.claude/rules/house rules.md
+E     project	.githooks/edited
+E     project	.githooks/later
+E     managed	.githooks/pre-commit
+E     merged	.githooks/shared	v2000.02.02
+E     project	.githooks/side
+E     project	.githooks/untagged
+E     merged	scripts/tool.py	v2000.02.01
+E     
+E     --- reasons
+E     adopt: 2 candidate versions, 17 distinct files read
+E     
+E   assert ['exit 0, not...write failed'] == []
+E     
+E     Left contains 5 more items, first extra item: 'exit 0, not 1'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:598 adopt: 2 candidate versions, 17 distinct files read
+_ test_adopt_reports_a_source_it_cannot_record_as_its_reason[directory-source] _
+src\payload\test\test_framework_installer_adoption.py:1865: in test_adopt_reports_a_source_it_cannot_record_as_its_reason
+    assert failures == [], f"adopt with a {case.name} it cannot record (D7):\n" + "\n".join(
+E   AssertionError: adopt with a directory-source it cannot record (D7):
+E     exit 0, not 1
+E     adopt printed ['update.source_url recorded', 'update.mode recorded', 'absent\t.claude/hooks/hooks.py', 'absent\t.claude/hooks/lib/util.py', 'absent\t.claude/rules/added.md', 'seeded\t.claude/rules/house rules.md', 'project\t.githooks/edited', 'project\t.githooks/later', 'managed\t.githooks/pre-commit', 'merged\t.githooks/shared\tv2000.02.02', 'project\t.githooks/side', 'project\t.githooks/untagged', 'merged\tscripts/tool.py\tv2000.02.01'], not []
+E     the reasons hold no line 'config/framework.json: update.source_url cannot be recorded: the disk refused it'
+E     the reasons hold no line 'update.source_url: a second problem of the same record'
+E     adopt changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'], though its first write failed
+E     exit 0
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     absent	.claude/hooks/hooks.py
+E     absent	.claude/hooks/lib/util.py
+E     absent	.claude/rules/added.md
+E     seeded	.claude/rules/house rules.md
+E     project	.githooks/edited
+E     project	.githooks/later
+E     managed	.githooks/pre-commit
+E     merged	.githooks/shared	v2000.02.02
+E     project	.githooks/side
+E     project	.githooks/untagged
+E     merged	scripts/tool.py	v2000.02.01
+E     
+E     --- reasons
+E     adopt: 2 candidate versions, 17 distinct files read
+E     
+E   assert ['exit 0, not...write failed'] == []
+E     
+E     Left contains 5 more items, first extra item: 'exit 0, not 1'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:598 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_source_it_cannot_record_as_its_reason[url-source]
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_source_it_cannot_record_as_its_reason[directory-source]
+======================== 2 failed in 64.20s (0:01:04) =========================
+exit=1
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+=== green after restore ===
+bbae952a4a7fe5873dfb2b28c715a58d29d07d86
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [25 items]
+
+.........................                                                [100%]
+======================= 25 passed in 288.67s (0:04:48) ========================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 28.18s ==============================
+exit=0
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test

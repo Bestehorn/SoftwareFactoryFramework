@@ -1927,27 +1927,38 @@ def git_config_writes(*, record: Any) -> List[List[str]]:
     ]
 
 
+def hook_modes(*, hooks: Path) -> Dict[str, int]:
+    """The `st_mode` of every file under `hooks`, keyed by its POSIX path relative to `hooks`: a setup step that only
+    sets the execute bits changes it on a POSIX runner."""
+    return {path.relative_to(hooks).as_posix(): path.stat().st_mode for path in hooks.rglob("*") if path.is_file()}
+
+
 def test_adopt_runs_no_setup_step(tmp_path: Path) -> None:
     """Issue #169 AC-1, DL-026, § Data flow step 8: in a Claude-only project that holds `.githooks/`, so that issue
-    #209's setup step would write rather than refuse, `adopt` in process exits 0, starts no `git config` that writes
-    and leaves the project's `.git/config` unchanged: it runs no setup step, which the first `apply` from its lock
-    runs (issue #209 design C3)."""
+    #209's setup step would write rather than refuse, `adopt` in process exits 0, starts no `git config` that writes,
+    leaves the project's `.git/config` unchanged and changes the mode of no file under `.githooks/`: it runs no setup
+    step, which the first `apply` from its lock runs (issue #209 design C3)."""
     framework = fx.make_adoption_framework(tmp_path=tmp_path)
     project = adoption_project(tmp_path=tmp_path, name="no-setup-step", trees=CLAUDE_ONLY)
-    assert (project.root / fx.GITHOOKS_TARGET).is_dir(), f"the premise: the project holds {fx.GITHOOKS_TARGET}"
+    hooks = project.root / fx.GITHOOKS_TARGET
+    assert hooks.is_dir(), f"the premise: the project holds {fx.GITHOOKS_TARGET}"
     config = project.root / GIT_CONFIG_FILE
     before = config.read_bytes()
+    modes_before = hook_modes(hooks=hooks)
     with pytest.MonkeyPatch.context() as patch:
         engine = load_adoption_engine(patch=patch)
         with fx.recording_processes() as record:
             run = run_adopt(engine=engine, project=project, tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
         writes = git_config_writes(record=record)
     after = config.read_bytes()
+    modes_after = hook_modes(hooks=hooks)
     failures = [] if run.outcome.status == EXIT_SUCCESS else [f"exit {run.outcome.status}, not {EXIT_SUCCESS}"]
     if writes:
         failures.append(f"adopt started the git config writes {writes}, a setup step's (DL-026)")
     if after != before:
         failures.append(f"adopt changed {GIT_CONFIG_FILE}: {before!r} became {after!r} (DL-026)")
+    if modes_after != modes_before:
+        failures.append(f"adopt changed the modes under {fx.GITHOOKS_TARGET}: {modes_before} became {modes_after}")
     assert failures == [], "adopt and the setup step (AC-1, DL-026):\n" + "\n".join(
         [*failures, run.outcome.described()]
     )

@@ -213,3 +213,12 @@
 **Evidence:** evidence/merge-32b910c.txt (pre-fix e2e 1 failed, 32 passed; final 941 passed and 33 passed); commands.py `write_all`, `apply_changes`, `OwnCommand.run`; adoption.py `AdoptCommand.write_adoption`; e2e_adopt.py `GITHOOKS_ROWS`; issue-209 decisions/decision-log.md DL-019, DL-023, DL-024.
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/framework_install.py, src/payload/scripts/framework_installer/adoption.py, src/payload/test/test_framework_installer_commands.py, test/e2e_installer/e2e_adopt.py, evidence/merge-32b910c.txt, decisions/decision-log.md
+
+## DL-027 — 2026-12-31T19:02:43Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Fix the verifier observation O2 in place (the setup-step row also compares the modes under `.githooks/`) and record O1 as no defect.
+**Driver:** verify-iteration-03 O1 (a logged traceback survives; no criterion forbids it) and O2 (an execute-bits-only setup step passes every row on POSIX).
+**Alternatives considered:** a findings-ledger row for each; O2 is a few test lines, so issue-filing-discipline branch 2 fixes it now.
+**Evidence:** review/adversarial-verifier/verify-iteration-03.md; src/payload/test/test_framework_installer_adoption.py hook_modes; evidence/green/mode-check.txt
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_framework_installer_adoption.py
