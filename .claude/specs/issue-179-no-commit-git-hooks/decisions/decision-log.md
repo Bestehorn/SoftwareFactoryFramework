@@ -197,3 +197,12 @@
 **Evidence:** `src/payload/scripts/setup_hooks.py` `_enable_no_commit`, `_repair_no_commit`; `evidence/green/wave-1.txt` (167 passed).
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/setup_hooks.py
+
+## DL-023 — 2026-12-31T23:55:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The rebase onto f4adca0 (#174) keeps both sides of the map's `install_mode.py` bullet (both e2e modules and all four designs named), and #174's `RULE_8_TEXT` pin in `test/test_companion_texts.py` is updated to the merged Rule 8, whose #179 rows design C7 replaces.
+**Driver:** the rebase conflict in `docs/forLLMConsumption.md`; `test_rule_8_keeps_its_text` failing on the merged Rule 8 (1 failed, 370 passed); precedent 1bf09d6 (#174 re-pinned Rule 8 after #209).
+**Alternatives considered:** none (taking either side wholesale would drop facts).
+**Evidence:** code-merge-reviewer report; commit 497717a; affected runs 371, 114, 471, 186 and 19 passed.
+**Supersedes:** none
+**Artifacts touched:** docs/forLLMConsumption.md, test/test_companion_texts.py
