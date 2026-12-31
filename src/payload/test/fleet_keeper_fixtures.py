@@ -98,6 +98,19 @@ Strategy, D7 to D12):
   snapshot, parsed, in the order first seen.
 * ``bounded_call(call=..., seconds=..., on_overrun=...)``: `call` run on a daemon thread joined for at most `seconds`;
   its answer, its exception re-raised, or an ``AssertionError`` once `on_overrun` (``FakeClock.halt``) has run.
+
+The directories a start-up runs in (wave 5, ``tasks.md`` task 5.1, design D4, P-1.3, P-2.9, P-UB-5). Each git command
+is ``git -C <repository>``, run in that repository through the real ``subprocess.run`` without any ``GIT_`` variable
+of this process's environment (precedent ``framework_installer_fixtures``), bounded by ``CHILD_TIMEOUT_SECONDS``; a
+failure fails the row on an assertion:
+
+* ``main_checkout(root=...)``: ``git init`` in `root`, then ``git config`` of an identity, ``commit.gpgSign false``,
+  ``core.autocrlf false``, no automatic maintenance, gc or file-system monitor (so nothing writes into ``.git`` once the
+  fixture returned) and ``core.hooksPath`` an empty directory inside its ``.git`` (so no hook runs), then one empty
+  commit; its ``.git`` is a directory. Answered resolved, as ``registry.register`` records it.
+* ``linked_worktree(main=..., root=...)``: `root` added to the main checkout `main` with ``git worktree add --detach``;
+  its ``.git`` is a file. Answered resolved.
+* ``plain_directory(root=...)``: `root` created, asserted to hold no ``.git``. Answered resolved.
 """
 
 from __future__ import annotations
@@ -108,6 +121,7 @@ import importlib
 import itertools
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -363,6 +377,44 @@ SIGTERM_NUMBER = 15
 SIGBREAK_NUMBER = 21
 SIG_DFL_VALUE = 0
 SIG_IGN_VALUE = 1
+
+# --- The directories a start-up runs in (wave 5, design D4, P-1.3, P-2.9, P-UB-5) ---------------------------------
+GIT_PROGRAM = "git"
+GIT_MISSING = "git is not on PATH: main_checkout and linked_worktree need it"
+#: What a git process of the fixtures is started without: a ``GIT_DIR`` set by a hook that runs the suite would point
+#: it at that hook's repository (precedent ``framework_installer_fixtures`` ``environment_without_git_variables``).
+GIT_VARIABLE_PREFIX = "GIT_"
+GIT_DIRECTORY_FLAG = "-C"
+GIT_SUCCESS = 0
+GIT_INIT: Tuple[str, ...] = ("init", "--quiet")
+GIT_CONFIG = "config"
+#: ``core.hooksPath`` of every fixture repository: an empty directory inside its ``.git``, so no hook runs.
+GIT_HOOKS_PATH = "core.hooksPath"
+NO_HOOKS_DIRNAME = "no-hooks"
+#: What ``git config`` sets in every fixture repository besides the hooks path: an identity, no signing, no line-ending
+#: conversion, and no automatic maintenance, gc or file-system monitor, which could write into ``.git`` later.
+GIT_SETTINGS: Tuple[Tuple[str, str], ...] = (
+    ("user.name", "keeper suite"),
+    ("user.email", "keeper-suite@example.invalid"),
+    ("commit.gpgSign", "false"),
+    ("core.autocrlf", "false"),
+    ("core.fsmonitor", "false"),
+    ("maintenance.auto", "false"),
+    ("gc.auto", "0"),
+)
+GIT_FIRST_COMMIT: Tuple[str, ...] = (
+    "commit",
+    "--quiet",
+    "--allow-empty",
+    "--message",
+    "The main checkout of the keeper suite",
+)
+GIT_WORKTREE_ADD: Tuple[str, ...] = ("worktree", "add", "--quiet", "--detach")
+GIT_ARGUMENT_SEPARATOR = " "
+GIT_FAILED = "git {arguments} in {directory} exited {code}: {stderr}"
+GIT_OVERRAN = "git {arguments} in {directory} did not end within {seconds} s"
+NOT_A_WORKTREE = "{root}/.git is not a file: git worktree add made no linked worktree"
+NOT_PLAIN = "{root} holds a .git: a plain directory has none"
 
 
 # --- Restoring sys.modules ------------------------------------------------------------------------------------------
@@ -1206,3 +1258,65 @@ def bounded_call(
     if raised:
         raise raised[0]
     return answers[0]
+
+
+# --- The directories a start-up runs in (design D4, P-1.3, P-2.9, P-UB-5) -------------------------------------------
+
+
+def git_environment() -> Dict[str, str]:
+    """This process's environment without any ``GIT_`` variable, for the fixtures' git processes."""
+    return {name: value for name, value in os.environ.items() if not name.upper().startswith(GIT_VARIABLE_PREFIX)}
+
+
+def run_git(*, directory: Path, arguments: Sequence[str]) -> None:
+    """``git -C <directory> <arguments>``, run in `directory` through the real ``subprocess.run`` without the ``GIT_``
+    variables, no input and both streams captured, bounded; a failure or an overrun fails the row on an assertion."""
+    assert shutil.which(cmd=GIT_PROGRAM) is not None, GIT_MISSING
+    shown = GIT_ARGUMENT_SEPARATOR.join(arguments)
+    try:
+        completed = REAL_RUN(
+            args=[GIT_PROGRAM, GIT_DIRECTORY_FLAG, str(directory), *arguments],
+            cwd=str(directory),
+            capture_output=True,
+            encoding=TEXT_ENCODING,
+            errors=DECODE_ERRORS,
+            stdin=subprocess.DEVNULL,
+            timeout=CHILD_TIMEOUT_SECONDS,
+            check=False,
+            env=git_environment(),
+        )
+    except subprocess.TimeoutExpired as expired:
+        message = GIT_OVERRAN.format(arguments=shown, directory=directory, seconds=CHILD_TIMEOUT_SECONDS)
+        raise AssertionError(message) from expired
+    assert completed.returncode == GIT_SUCCESS, GIT_FAILED.format(
+        arguments=shown, directory=directory, code=completed.returncode, stderr=completed.stderr
+    )
+
+
+def main_checkout(*, root: Path) -> Path:
+    """The main checkout `root`: ``git init``, ``git config`` of ``GIT_SETTINGS`` and of ``core.hooksPath``, an empty
+    directory inside its ``.git``, and one empty commit, so a linked worktree can be added to it. Its ``.git`` is a
+    directory (design D4). Answers `root` resolved, as ``registry.register`` records it."""
+    root.mkdir(parents=True, exist_ok=True)
+    run_git(directory=root, arguments=GIT_INIT)
+    hooks = root / GIT_DIRNAME / NO_HOOKS_DIRNAME
+    hooks.mkdir()
+    for name, value in ((GIT_HOOKS_PATH, hooks.resolve().as_posix()), *GIT_SETTINGS):
+        run_git(directory=root, arguments=(GIT_CONFIG, name, value))
+    run_git(directory=root, arguments=GIT_FIRST_COMMIT)
+    return root.resolve()
+
+
+def linked_worktree(*, main: Path, root: Path) -> Path:
+    """`root`, which must not exist yet, added to the main checkout `main` as a linked worktree (``git worktree add
+    --detach``): its ``.git`` is a file (design D4). Answers `root` resolved."""
+    run_git(directory=main, arguments=(*GIT_WORKTREE_ADD, str(root)))
+    assert (root / GIT_DIRNAME).is_file(), NOT_A_WORKTREE.format(root=root)
+    return root.resolve()
+
+
+def plain_directory(*, root: Path) -> Path:
+    """`root` created, a directory that holds no ``.git`` (design D4). Answers `root` resolved."""
+    root.mkdir(parents=True, exist_ok=True)
+    assert not (root / GIT_DIRNAME).exists(), NOT_PLAIN.format(root=root)
+    return root.resolve()

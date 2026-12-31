@@ -364,3 +364,12 @@
 **Evidence:** src/payload/scripts/fleet_keeper/loop.py `Keeper.shut_down`, `Keeper.write_snapshot`; evidence/green/wave-4.txt (44 passed; 132 passed).
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/fleet_keeper/loop.py, decisions/decision-log.md
+
+## DL-043 — 2026-12-31T10:17:20Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `_start.start` discovers the modules before taking the host lock (D14's step order), logs a busy lock once at WARNING and returns `EXIT_BUSY`, and turns a failed host-directory create, lock-file open or newer-copy start into a `KeeperError` naming the path.
+**Driver:** task 5.3's report; design D14 steps 5 and 6, § Operability; P-1.1 (no heartbeat or snapshot on a busy lock).
+**Alternatives considered:** the busy lock left to `cli.run_verb` (logged at ERROR, not § Operability's level).
+**Evidence:** src/payload/scripts/fleet_keeper/commands/_start.py `start`; evidence/green/wave-5.txt (53 passed; 155 passed; e2e 1 passed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/fleet_keeper/commands/_start.py, decisions/decision-log.md

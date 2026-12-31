@@ -4,7 +4,8 @@ P-5.2 and P-5.3. Wave 2, task 2.1: AC-1.1 to AC-1.5, AC-2.2, AC-2.7, AC-3.4, AC-
 D4 to D6, D11 to D15 and P-1.2, P-1.4, P-2.7, P-3.4, P-5.3 to P-5.6. Wave 3, task 3.1: AC-2.5, AC-2.7, AC-3.2, AC-4.1
 to AC-4.3, AC-5.2, AC-5.3; design D1, D2, D7, D9, D10, D14 and P-2.5, P-2.7, P-4.1, P-4.3, P-5.2, P-5.3. Wave 4, task
 4.1: AC-2.1 to AC-2.6, AC-2.8, AC-3.1, AC-3.2, AC-4.1 to AC-4.4, AC-5.3; design D7 to D10, D12, D14 step 7, D15 and
-P-2.1, P-2.2, P-2.4 to P-2.6, P-2.8, P-3.2, P-4.1 to P-4.4, P-5.3.
+P-2.1, P-2.2, P-2.4 to P-2.6, P-2.8, P-3.2, P-4.1 to P-4.4, P-5.3. Wave 5, task 5.1: AC-1.1 to AC-1.5, AC-2.8, AC-2.9,
+AC-3.4, AC-5.1, UB-5; design D4 to D6, D14 and P-1.1 to P-1.5, P-2.8, P-2.9, P-3.4, P-5.1, P-UB-5.
 
 Loading (``tasks.md`` § Every wave): ``fleet_keeper_fixtures.py`` is loaded by path at import, as
 ``test_framework_installer_lock.py`` ``_load_fixtures`` loads its fixtures, and each row loads the keeper with
@@ -13,15 +14,26 @@ never in a ``@given`` function. Until ``fleet_keeper/__init__.py`` exists under 
 on that assertion; each module a row reads is then asserted by ``Package.module``, with each name it reads, before the
 row reads anything else of it. Every host root and copy root lies under ``tmp_path``. The real-process rows
 (``test_host_lock_excludes_another_process``, ``test_delegate_runs_the_copy``,
-``test_fleet_py_refuses_incomplete_hooks``) run with their working directory under ``tmp_path``; their helpers
+``test_fleet_py_refuses_incomplete_hooks``, and of wave 5 ``test_a_busy_lock_refuses_keep_and_tick`` and
+``test_tick_exit_follows_its_health``) run with their working directory under ``tmp_path``; their helpers
 (``fx.lock_attempt``, ``fx.holding_lock``, the ``fx.stub_copy`` that ``delegate`` runs, the ``fleet.py`` of an
-``fx.copy_root``) run in a directory under it, each bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or ending by itself. No
-other row starts a process: ``subprocess.run``, ``subprocess.Popen`` and ``os.killpg`` are doubles where a row reaches
-them. ``test_status_reports_and_writes_nothing`` runs ``cli.main`` in process from a project directory under
-``tmp_path``; it reaches no start-up, so it replaces no ``signal``. The wave-4 rows build ``loop.Keeper`` directly, with
-their stages, a ``NullAdapter`` and an ``fx.FakeClock``; each ``run()`` and ``run_one()`` runs through
-``fx.bounded_call``, bounded by ``fx.CHILD_TIMEOUT_SECONDS``. None reaches start-up or starts a process, so none
-replaces ``signal``: ``test_stop_handlers_register`` hands ``install_stop_handlers`` the ``fx.RecordingSignal`` itself.
+``fx.copy_root`` or of this checkout) run in a directory under it, each bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or
+ending by itself. No other row of waves 1 to 4 starts a process: ``subprocess.run``, ``subprocess.Popen`` and
+``os.killpg`` are doubles where a row reaches them. ``test_status_reports_and_writes_nothing`` runs ``cli.main`` in
+process from a project directory under ``tmp_path``; it reaches no start-up, so it replaces no ``signal``. The wave-4
+rows build ``loop.Keeper`` directly, with their stages, a ``NullAdapter`` and an ``fx.FakeClock``; each ``run()`` and
+``run_one()`` runs through ``fx.bounded_call``, bounded by ``fx.CHILD_TIMEOUT_SECONDS``. None reaches start-up or starts
+a process, so none replaces ``signal``: ``test_stop_handlers_register`` hands ``install_stop_handlers`` the
+``fx.RecordingSignal`` itself.
+
+Every wave-5 row that runs ``keep`` or ``tick`` start-up in process (``cli.main``) first asserts the verb's module, runs
+from a directory under ``tmp_path`` and replaces start-up's ``signal`` (``commands._start.signal``) with an
+``fx.RecordingSignal`` through ``monkeypatch`` before it runs, so no real handler is registered. Each such start-up runs
+through ``fx.bounded_call``, except in the two delegation rows: ``release.delegate`` replaces real signal handlers,
+which only the main thread may, so their ``cli.main`` runs on the row's thread and a correct one ends by itself. The
+processes the wave-5 rows start are the git commands of ``fx.main_checkout`` and ``fx.linked_worktree``, the lock
+helpers, the stub copy a delegation runs, and the stub ``github_wrapper.py`` the GitHub client runs, each in a
+directory under ``tmp_path`` and bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or ending by itself.
 
 What the rows read (design § Components; the interface tasks 1.2 to 1.5 build):
 
@@ -157,6 +169,27 @@ choice is stated here and the rows hold it):
   and ``ok`` otherwise. Whether ``events.jsonl`` can be opened for reading it learns by opening it through ``Path.open``
   (as ``read_bytes`` and ``read_text`` do); it starts no process.
 
+What the wave-5 rows read (the interface task 5.3 builds; where the design leaves a name or a shape open, the choice is
+stated here and the rows hold it):
+
+* ``commands.keep`` and ``commands.tick``: ``COMMAND`` (``keep``, ``tick``), ``register`` and ``run``, as
+  ``cli.check_command_module`` accepts them. ``cli.main(argv=[--host-root, <root>, <verb>], ...)``, ``--delegated``
+  first in a delegated run's arguments as ``release.delegation_argv`` puts it, runs D14's start-up and answers the exit
+  code, never ``SystemExit``: ``EXIT_BUSY`` while another process holds the host lock, with no heartbeat and no
+  snapshot written; ``EXIT_FAILED`` for a config ``load_config`` refuses, before the lock is tried, the refusal logged
+  with its ``details``; ``keep`` ``EXIT_OK`` once stopped; ``tick`` ``EXIT_OK`` after a ``healthy`` tick and
+  ``EXIT_FAILED`` otherwise; a delegating run the copy's exit code.
+* ``commands._start``: a module attribute ``signal``, which start-up hands ``loop.install_stop_handlers`` as
+  ``signal_module``, read when it runs (D14 step 7); start-up builds its clock as ``loop.SystemClock()``, looked up on
+  ``loop`` when it runs; so a row's ``monkeypatch`` of either reaches it.
+* Start-up registers ``Path.cwd()`` when its ``.git`` is a directory (D14 step 3); unless ``--delegated``, it runs
+  ``release.delegate`` of ``release.highest`` of its own copy (``release.copy_of`` of ``scripts_dir.parent``) and the
+  copies of the available registered projects when that is not its own, and then takes no lock (D14 step 4). A
+  stopped ``keep`` and a ``tick`` leave the heartbeat removed, the snapshot in ``mode`` ``stopped`` and the lock free;
+  the snapshot's ``last_tick`` holds ``forge_pass`` and ``outcome``. A run writes only under the host root's ``fleet/``
+  and in the fleet state directory of each project it serves.
+* P-5.1's scan: ``fleet.py`` and the ``.py`` files of ``fleet_keeper/`` are exactly the modules design § Files lists.
+
 Rows:
 
 * ``test_hooks_load_from_the_first_complete_candidate`` (P-5.2 in process, AC-5.2, D3).
@@ -203,6 +236,15 @@ Rows:
 * ``test_a_rebuild_caches_the_runs_and_the_answer`` (P-4.3's stage part, AC-4.3, D10).
 * ``test_a_rebuild_changes_no_claim`` (P-4.2, AC-4.2, D10).
 * ``test_unserved_projects_leave_the_tick_healthy`` (P-4.4, AC-4.4, D10, D15).
+* ``test_a_busy_lock_refuses_keep_and_tick`` (P-1.1, AC-1.1, D5, D14; real processes).
+* ``test_keep_holds_the_lock_and_stops_cleanly`` (P-1.2, P-2.8, AC-1.1, AC-1.2, AC-2.8, D5, D14).
+* ``test_tick_registers_only_a_main_checkout`` (P-1.3, AC-1.3, D4, D14).
+* ``test_tick_defers_to_the_highest_available_copy`` (P-1.4, AC-1.4, D6, D14; a real stub copy).
+* ``test_a_delegated_run_never_delegates`` (P-1.5, AC-1.5, D6, D14).
+* ``test_tick_exit_follows_its_health`` (P-2.9, AC-2.9, D14; a real process and in process).
+* ``test_a_bad_config_fails_before_the_lock`` (P-3.4, AC-3.4, D4, D14).
+* ``test_keeper_imports_and_calls_only_what_it_may`` (P-5.1, AC-5.1, D1, D11, D12).
+* ``test_a_keeper_run_writes_only_fleet_state`` (P-UB-5, UB-5, D4, D10, D14).
 
 Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py``.
 """
@@ -215,6 +257,7 @@ import hashlib
 import importlib.util
 import itertools
 import json
+import logging
 import os
 import re
 import signal
@@ -5730,4 +5773,803 @@ def test_unserved_projects_leave_the_tick_healthy(monkeypatch: pytest.MonkeyPatc
         written = fx.tree_bytes(root=kit.paths.project_state_dir(framework_root=directory))
         if written:
             problems.append(f"the unserved project {directory} got fleet state {sorted(written)} (AC-4.4)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D4 to D6, D14: start-up, keep and tick (wave 5, P-1.1 to P-1.5, P-2.8, P-2.9, P-3.4, P-UB-5) -----------
+VERB_MODULE = "commands.{verb}"
+START_MODULE = "commands._start"
+NAME_SIGNAL = "signal"
+NAME_SYSTEM_CLOCK = "SystemClock"
+START_UP_HOOKLIB_NAMES = ("CLAUDE", "FLEET_DIRNAME")
+START_UP_RELEASE_NAMES = ("copy_of", "highest")
+#: The snapshot's ``last_tick`` member that marks a forge pass (design D15).
+FIELD_FORGE_PASS = "forge_pass"
+#: When the keep row's scripted action probes the lock and stops the keeper: after the first tick, before the second.
+STOP_OFFSET_SECONDS = 30.0
+#: The release a registered project's stub copy names in the delegation rows: a release tag, which ranks above a copy
+#: whose markers name none, as this checkout's own copy's do (both rows assert ``release.highest`` prefers it).
+DEFERRED_TAG = "v2026.12.31"
+DEFERRED_EXIT_CODE = 37
+MAIN_CHECKOUT_DIRNAME = "main-checkout"
+LINKED_WORKTREE_DIRNAME = "linked-worktree"
+PLAIN_DIRNAME = "plain-directory"
+AVAILABLE_COPY_DIRNAME = "available-copy"
+UNAVAILABLE_COPY_DIRNAME = "unavailable-copy"
+SERVED_CHECKOUT_DIRNAME = "served-checkout"
+HEALTHY_ROOT_DIRNAME = "healthy-host-root"
+FAILING_ROOT_DIRNAME = "failing-host-root"
+HOST_ROOT_SUFFIX = "-host-root"
+#: Each directory a tick runs in for P-1.3, and whether start-up registers it (design D4: a ``.git`` directory).
+REGISTRATION_CASES: Mapping[str, bool] = {
+    MAIN_CHECKOUT_DIRNAME: True,
+    LINKED_WORKTREE_DIRNAME: False,
+    PLAIN_DIRNAME: False,
+}
+#: The ``github_wrapper.py`` of the P-UB-5 checkout: every run lists no open issue, as one JSON list.
+EMPTY_LIST_WRAPPER_SOURCE = (
+    '"""A github_wrapper.py stub of the keeper suite: every run answers that no issue is open."""\n\n'
+    "import sys\n\n"
+    'sys.stdout.write("[]\\n")\n'
+)
+
+
+@dataclass(frozen=True)
+class StartUpKit:
+    """What a wave-5 row runs ``cli.main`` with (design D14): the command line, ``commands._start`` with its ``signal``
+    replaced by `signals`, the ``paths`` and ``hooklib`` modules, and the hooks as ``fleet.py`` hands them over."""
+
+    cli: ModuleType
+    start: ModuleType
+    paths: ModuleType
+    hooklib: ModuleType
+    hooks: Any
+    signals: Any
+
+
+def verb_modules(*, package: Any, verbs: Sequence[str]) -> None:
+    """Each verb module of `verbs` (``commands.keep``, ``commands.tick``) asserted with ``COMMAND``, ``register`` and
+    ``run``: what every start-up row asserts first."""
+    for verb in verbs:
+        package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+
+
+def start_up_kit(*, package: Any, monkeypatch: pytest.MonkeyPatch, verbs: Sequence[str]) -> StartUpKit:
+    """The kit of an in-process start-up row: the verb modules of `verbs` asserted first, then the command line and
+    ``commands._start``, whose ``signal`` an ``fx.RecordingSignal`` replaces until `monkeypatch` is undone, and the
+    hooks."""
+    verb_modules(package=package, verbs=verbs)
+    cli = package.module(name=CLI_MODULE, names=CLI_NAMES)
+    start = package.module(name=START_MODULE, names=(NAME_SIGNAL,))
+    paths = package.module(name=PATHS_MODULE, names=PATHS_NAMES)
+    installed_hooks = package.module(name=INSTALLED_HOOKS_MODULE, names=(NAME_INSTALLED_HOOKS,))
+    hooklib = package.hooks_module(name=fx.HOOKLIB, names=START_UP_HOOKLIB_NAMES)
+    supervisor = package.hooks_module(name=fx.SUPERVISOR)
+    signals = fx.RecordingSignal(sigbreak=True)
+    monkeypatch.setattr(target=start, name=NAME_SIGNAL, value=signals)
+    return StartUpKit(
+        cli=cli,
+        start=start,
+        paths=paths,
+        hooklib=hooklib,
+        hooks=installed_hooks.InstalledHooks(directory=fx.HOOKS_DIR, hooklib=hooklib, supervisor=supervisor),
+        signals=signals,
+    )
+
+
+def host_argv(*, root: Path, verb: str, delegated: bool = False) -> List[str]:
+    """The arguments after ``fleet.py`` of a run of `verb` on the host root `root`: ``--delegated`` first when
+    `delegated`, as ``release.delegation_argv`` puts it."""
+    return [*([DELEGATED_OPTION] if delegated else []), HOST_ROOT_OPTION, str(root), verb]
+
+
+def stopper(*, kit: StartUpKit, clock: Optional[Any]) -> Callable[[], None]:
+    """What a bounded start-up runs once its bound ran out: `clock` halted, and each handler start-up registered with
+    the signal double called as SIGTERM calls it, so a loop that never stopped ends."""
+
+    def stop() -> None:
+        if clock is not None:
+            clock.halt()
+        for handler in list(kit.signals.handlers.values()):
+            if callable(handler):
+                # A signal handler is called with the signal number and the frame, positionally, as signal calls it.
+                handler(kit.signals.SIGTERM, None)
+
+    return stop
+
+
+def start_up_run(
+    *, kit: StartUpKit, argv: Sequence[str], capsys: pytest.CaptureFixture[str], clock: Optional[Any] = None
+) -> MainRun:
+    """``cli.main`` with `argv`, in process on a thread bounded by ``fx.bounded_call``; at the bound, ``stopper``."""
+    run: MainRun = fx.bounded_call(
+        call=functools.partial(run_main, cli=kit.cli, hooks=kit.hooks, argv=argv, capsys=capsys),
+        on_overrun=stopper(kit=kit, clock=clock),
+    )
+    return run
+
+
+class ClockFactory:
+    """``loop.SystemClock`` as a row replaces it: each call builds nothing and answers the row's ``fx.FakeClock``,
+    counted in ``built``."""
+
+    def __init__(self, *, clock: Any) -> None:
+        self.clock = clock
+        self.built = 0
+
+    def __call__(self, *arguments: Any, **keywords: Any) -> Any:
+        self.built += 1
+        return self.clock
+
+
+def fake_system_clock(*, monkeypatch: pytest.MonkeyPatch, loop: ModuleType, clock: Any) -> ClockFactory:
+    """``loop.SystemClock`` replaced until `monkeypatch` is undone by a ``ClockFactory`` of `clock`."""
+    factory = ClockFactory(clock=clock)
+    monkeypatch.setattr(target=loop, name=NAME_SYSTEM_CLOCK, value=factory)
+    return factory
+
+
+def test_a_busy_lock_refuses_keep_and_tick(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-1.1 (AC-1.1, design D5, D14 step 6), real processes: while a helper process holds the host lock
+    (``fx.holding_lock``), ``fleet.py --host-root <root> keep`` and ``fleet.py --host-root <root> tick``, each run as
+    this interpreter from a plain directory under ``tmp_path`` and bounded by ``fx.CHILD_TIMEOUT_SECONDS``, exit
+    ``EXIT_BUSY`` (75), and neither leaves a heartbeat or a status snapshot."""
+    assert fx.ENTRY_SCRIPT.is_file(), fx.MISSING_ENTRY
+    package = fx.load_package(monkeypatch=monkeypatch)
+    verb_modules(package=package, verbs=(VERB_KEEP, VERB_TICK))
+    cli = package.module(name=CLI_MODULE, names=(NAME_EXIT_BUSY,))
+    paths = package.module(name=PATHS_MODULE, names=PATHS_NAMES)
+    working = fx.plain_directory(root=tmp_path / WORKING_DIRNAME)
+    monkeypatch.chdir(path=working)
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = paths.HostPaths(root=root)
+    host_paths.create_directories()
+    problems: List[str] = []
+    with fx.holding_lock(path=host_paths.lock):
+        for verb in (VERB_KEEP, VERB_TICK):
+            arguments = (str(fx.ENTRY_SCRIPT), *host_argv(root=root, verb=verb))
+            completed = fx.run_helper(arguments=arguments, cwd=working)
+            if completed.returncode != cli.EXIT_BUSY:
+                problems.append(
+                    f"{verb} under a held host lock exited {completed.returncode}, not EXIT_BUSY {cli.EXIT_BUSY}; "
+                    f"standard error {completed.stderr!r} (design D14 step 6)"
+                )
+            written = [str(path) for path in (host_paths.heartbeat, host_paths.status) if path.exists()]
+            if written:
+                problems.append(f"{verb} under a held host lock wrote {written} (design P-1.1)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_keep_holds_the_lock_and_stops_cleanly(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-1.2, P-2.8 (AC-1.1, AC-1.2, AC-2.8, design D5, D14 steps 6 to 9): ``keep`` in process from a plain directory
+    under ``tmp_path``, ``loop.SystemClock`` replaced by an ``fx.FakeClock`` and start-up's ``signal`` by an
+    ``fx.RecordingSignal``. A scripted action after the first tick records another process's ``try_lock`` on the host
+    lock file (``fx.lock_attempt``), False while ``keep`` holds it, then calls the SIGTERM handler start-up registered,
+    as a signal calls it. ``keep`` then answers 0 (not ``SystemExit``) with the heartbeat removed, the snapshot in
+    ``mode: stopped`` and the lock free: ``fx.lock_attempt`` answers True."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_KEEP,))
+    loop = package.module(name=LOOP_MODULE, names=(NAME_SYSTEM_CLOCK,))
+    working = fx.plain_directory(root=tmp_path / WORKING_DIRNAME)
+    monkeypatch.chdir(path=working)
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = kit.paths.HostPaths(root=root)
+    clock = fx.FakeClock()
+    factory = fake_system_clock(monkeypatch=monkeypatch, loop=loop, clock=clock)
+    answers: List[bool] = []
+    unregistered: List[str] = []
+
+    def probe_and_stop() -> None:
+        answers.append(fx.lock_attempt(path=host_paths.lock))
+        handler = kit.signals.getsignal(kit.signals.SIGTERM)
+        if not callable(handler):
+            unregistered.append(f"start-up registered no SIGTERM handler: {kit.signals.registered} (D14 step 7)")
+            return
+        # A signal handler is called with the signal number and the frame, positionally, as signal calls it.
+        handler(kit.signals.SIGTERM, None)
+
+    clock.at(offset=STOP_OFFSET_SECONDS, action=probe_and_stop)
+    run = start_up_run(kit=kit, argv=host_argv(root=root, verb=VERB_KEEP), capsys=capsys, clock=clock)
+    problems = main_exit_problems(label="keep, stopped by SIGTERM", run=run, expected=EXIT_STOPPED)
+    problems += clock_problems(label="keep", clock=clock) + unregistered
+    if not factory.built:
+        problems.append("keep built no loop.SystemClock, so the row's FakeClock never ran it (tasks.md task 5.1)")
+    if answers != [False]:
+        problems.append(f"another process's try_lock while keep ran answered {answers}, not [False] (design P-1.2)")
+    if host_paths.heartbeat.exists():
+        problems.append(f"keep left the heartbeat {host_paths.heartbeat} once stopped (design D14 step 9)")
+    mode = read_json_object(path=host_paths.status).get(FIELD_MODE)
+    if mode != MODE_STOPPED:
+        problems.append(f"the snapshot's mode is {mode!r} once keep stopped, not {MODE_STOPPED!r} (design D14 step 9)")
+    if not fx.lock_attempt(path=host_paths.lock):
+        problems.append(f"the host lock {host_paths.lock} is still held once keep returned (design D14 step 9)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def registration_problems(*, kit: StartUpKit, case: str, directory: Path, root: Path, registered: bool) -> List[str]:
+    """The records a tick from `directory` left under the host root `root`: exactly one at
+    ``HostPaths.project_record`` of `directory`, holding ``{"project": <directory>}``, when `registered`; else none
+    (design D4)."""
+    host_paths = kit.paths.HostPaths(root=root)
+    records = sorted(host_paths.projects_dir.glob(pattern=f"*{RECORD_SUFFIX}"))
+    expected = [host_paths.project_record(directory=directory)] if registered else []
+    if records != expected:
+        return [f"{case}: tick left the project records {records}, not {expected} (design D4)"]
+    if not registered:
+        return []
+    document = read_json_object(path=expected[0])
+    wanted = {RECORD_FIELD_PROJECT: str(directory)}
+    return [] if document == wanted else [f"{case}: the record holds {document}, not {wanted} (design D4)"]
+
+
+def test_tick_registers_only_a_main_checkout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-1.3 (AC-1.3, design D4, D14 step 3): ``tick`` in process, each run with a host root of its own, from a main
+    checkout (``fx.main_checkout``), from a linked worktree of it (``fx.linked_worktree``) and from a plain directory
+    (``fx.plain_directory``), each under ``tmp_path``. The main checkout gets exactly one project record, at
+    ``HostPaths.project_record`` of its resolved path, holding ``{"project": <that path>}``; the other two get none."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+    main = fx.main_checkout(root=tmp_path / MAIN_CHECKOUT_DIRNAME)
+    directories = {
+        MAIN_CHECKOUT_DIRNAME: main,
+        LINKED_WORKTREE_DIRNAME: fx.linked_worktree(main=main, root=tmp_path / LINKED_WORKTREE_DIRNAME),
+        PLAIN_DIRNAME: fx.plain_directory(root=tmp_path / PLAIN_DIRNAME),
+    }
+    problems: List[str] = []
+    for case, registered in REGISTRATION_CASES.items():
+        directory = directories[case]
+        root = tmp_path / f"{case}{HOST_ROOT_SUFFIX}"
+        monkeypatch.chdir(path=directory)
+        start_up_run(kit=kit, argv=host_argv(root=root, verb=VERB_TICK), capsys=capsys)
+        problems += registration_problems(kit=kit, case=case, directory=directory, root=root, registered=registered)
+    assert not problems, LINE_FEED.join(problems)
+
+
+def deferring_copy(*, root: Path, checkout: bool, hooklib: ModuleType) -> Path:
+    """The project directory `root`, with ``.git`` when `checkout`, that is also a stub copy (``fx.stub_copy``,
+    exiting ``DEFERRED_EXIT_CODE``) whose Claude marker names ``DEFERRED_TAG``. Answers it resolved."""
+    directory = fx.project(root=root, checkout=checkout, wrapper=None)
+    fx.stub_copy(root=directory, exit_code=DEFERRED_EXIT_CODE)
+    fx.write_marker(root=directory, host=hooklib.CLAUDE, tag=DEFERRED_TAG)
+    return Path(directory)
+
+
+def registered_root(*, kit: StartUpKit, registry: ModuleType, root: Path, directory: Path) -> Path:
+    """The host root `root`, its directories created, with `directory` registered in it (design D4). Answers it."""
+    host_paths = kit.paths.HostPaths(root=root)
+    host_paths.create_directories()
+    registry.register(paths=host_paths, directory=directory)
+    return root
+
+
+def preferred_problems(*, release: ModuleType, case: str, directory: Path) -> List[str]:
+    """The precondition of the delegation rows: ``release.highest`` prefers the copy in `directory` to this checkout's
+    own (``release.copy_of`` of ``src/payload``), so a run that does not delegate to it does so by D6's rules."""
+    own = release.copy_of(root=fx.SCRIPTS_DIR.parent)
+    candidate = release.copy_of(root=directory)
+    if own is None or candidate is None:
+        return [f"{case}: copy_of answered {own!r} for this checkout and {candidate!r} for {directory}"]
+    chosen = release.highest(own=own, candidates=[candidate])
+    if chosen.root != candidate.root:
+        return [f"{case}: highest chose {chosen!r}, not the registered copy {candidate!r}: nothing would defer"]
+    return []
+
+
+def test_tick_defers_to_the_highest_available_copy(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-1.4 (AC-1.4, design D6, D14 step 4), ``tick`` in process from a plain directory under ``tmp_path``, on the
+    row's thread (``release.delegate`` replaces real signal handlers, which only the main thread may). A registered
+    main checkout that is a stub copy of a release ``release.highest`` prefers to this checkout's own is delegated to:
+    the stub ran once, as its own ``scripts/fleet.py``, given ``--delegated`` and the arguments, found the host lock
+    free (its own ``try_lock`` recorded True), and ``tick`` answered its exit code. The same copy in a registered
+    project without ``.git`` starts no child: its stub records no run."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+    registry = package.module(name=REGISTRY_MODULE, names=KIT_REGISTRY_NAMES)
+    release = package.module(name=RELEASE_MODULE, names=START_UP_RELEASE_NAMES)
+    interpreter = package.module(name=INTERPRETER_MODULE, names=INTERPRETER_NAMES)
+    marker = interpreter.TEST_MARKER_OPTION
+    working = fx.plain_directory(root=tmp_path / WORKING_DIRNAME)
+    monkeypatch.chdir(path=working)
+    available = deferring_copy(root=tmp_path / AVAILABLE_COPY_DIRNAME, checkout=True, hooklib=kit.hooklib)
+    unavailable = deferring_copy(root=tmp_path / UNAVAILABLE_COPY_DIRNAME, checkout=False, hooklib=kit.hooklib)
+    problems: List[str] = []
+    for case, directory in ((AVAILABLE_COPY_DIRNAME, available), (UNAVAILABLE_COPY_DIRNAME, unavailable)):
+        problems += preferred_problems(release=release, case=case, directory=directory)
+    root = registered_root(
+        kit=kit, registry=registry, root=tmp_path / f"{AVAILABLE_COPY_DIRNAME}{HOST_ROOT_SUFFIX}", directory=available
+    )
+    arguments = host_argv(root=root, verb=VERB_TICK)
+    run = run_main(cli=kit.cli, hooks=kit.hooks, argv=arguments, capsys=capsys)
+    if run.exited:
+        problems.append(f"the deferring tick raised SystemExit({run.code!r}): {run.err!r}")
+    problems += delegation_problems(
+        case=AVAILABLE_COPY_DIRNAME,
+        answer=run.code,
+        exit_code=DEFERRED_EXIT_CODE,
+        root=available,
+        arguments=arguments,
+        marker=marker,
+        marked=marker in getattr(sys, ATTRIBUTE_XOPTIONS, {}),
+    )
+    root = registered_root(
+        kit=kit,
+        registry=registry,
+        root=tmp_path / f"{UNAVAILABLE_COPY_DIRNAME}{HOST_ROOT_SUFFIX}",
+        directory=unavailable,
+    )
+    run_main(cli=kit.cli, hooks=kit.hooks, argv=host_argv(root=root, verb=VERB_TICK), capsys=capsys)
+    calls = fx.stub_calls(root=unavailable)
+    if calls:
+        problems.append(f"the copy of a project without .git ran: {calls} (design D6: it is no candidate)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_a_delegated_run_never_delegates(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-1.5 (AC-1.5, design D6, D14 step 4), ``tick`` in process from a plain directory under ``tmp_path``, on the
+    row's thread as in the P-1.4 row: with a registered main checkout that is a stub copy ``release.highest`` prefers
+    to this checkout's own, ``--delegated --host-root <root> tick`` starts no child: the stub records no run."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+    registry = package.module(name=REGISTRY_MODULE, names=KIT_REGISTRY_NAMES)
+    release = package.module(name=RELEASE_MODULE, names=START_UP_RELEASE_NAMES)
+    working = fx.plain_directory(root=tmp_path / WORKING_DIRNAME)
+    monkeypatch.chdir(path=working)
+    target = deferring_copy(root=tmp_path / AVAILABLE_COPY_DIRNAME, checkout=True, hooklib=kit.hooklib)
+    problems = preferred_problems(release=release, case=AVAILABLE_COPY_DIRNAME, directory=target)
+    root = registered_root(kit=kit, registry=registry, root=tmp_path / HOST_ROOT_DIRNAME, directory=target)
+    run_main(cli=kit.cli, hooks=kit.hooks, argv=host_argv(root=root, verb=VERB_TICK, delegated=True), capsys=capsys)
+    calls = fx.stub_calls(root=target)
+    if calls:
+        problems.append(f"a --delegated tick ran the copy {target}: {calls} (design D6: it never delegates)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+def healthy_tick_problems(*, kit: StartUpKit, root: Path, completed: subprocess.CompletedProcess[str]) -> List[str]:
+    """A real ``tick`` process on the host root `root` exited ``EXIT_OK`` and left the snapshot in ``mode: stopped``
+    with a ``last_tick`` that is a forge pass and ``healthy`` (design D14 steps 8 and 9, D15)."""
+    problems: List[str] = []
+    if completed.returncode != kit.cli.EXIT_OK:
+        problems.append(
+            f"the healthy tick exited {completed.returncode}, not EXIT_OK {kit.cli.EXIT_OK}; standard error "
+            f"{completed.stderr!r} (design D14 step 8)"
+        )
+    snapshot = read_json_object(path=kit.paths.HostPaths(root=root).status)
+    last = last_tick_of(snapshot=snapshot)
+    if snapshot.get(FIELD_MODE) != MODE_STOPPED or last.get(FIELD_FORGE_PASS) is not True:
+        problems.append(f"the healthy tick left {snapshot!r}, not mode stopped and a forge pass (design D14, D15)")
+    if last.get(FIELD_OUTCOME) != OUTCOME_HEALTHY:
+        problems.append(f"the healthy tick's last_tick is {last!r}, not {OUTCOME_HEALTHY} (design P-2.9)")
+    return problems
+
+
+def test_tick_exit_follows_its_health(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-2.9 (AC-2.9, design D14 steps 8 and 9). A real process: ``fleet.py --host-root <root> tick`` run as this
+    interpreter from a plain directory under ``tmp_path`` (``fx.plain_directory``), bounded by
+    ``fx.CHILD_TIMEOUT_SECONDS``, exits ``EXIT_OK`` and leaves the snapshot in ``mode: stopped`` with a ``last_tick``
+    that is a forge pass (``forge_pass`` true) and ``healthy``. In process, with ``heartbeat.json`` a non-empty
+    directory, so that the tick's heartbeat write fails and the tick is failing (design P-3.2), ``tick`` answers
+    ``EXIT_FAILED``."""
+    assert fx.ENTRY_SCRIPT.is_file(), fx.MISSING_ENTRY
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+    working = fx.plain_directory(root=tmp_path / WORKING_DIRNAME)
+    monkeypatch.chdir(path=working)
+    healthy = tmp_path / HEALTHY_ROOT_DIRNAME
+    arguments = (str(fx.ENTRY_SCRIPT), *host_argv(root=healthy, verb=VERB_TICK))
+    completed = fx.run_helper(arguments=arguments, cwd=working)
+    problems = healthy_tick_problems(kit=kit, root=healthy, completed=completed)
+    failing = tmp_path / FAILING_ROOT_DIRNAME
+    host_paths = kit.paths.HostPaths(root=failing)
+    host_paths.create_directories()
+    host_paths.heartbeat.mkdir()
+    (host_paths.heartbeat / HEARTBEAT_OCCUPANT).write_text(data="", encoding=TEXT_ENCODING)
+    run = start_up_run(kit=kit, argv=host_argv(root=failing, verb=VERB_TICK), capsys=capsys)
+    problems += main_exit_problems(
+        label="a tick whose heartbeat write fails", run=run, expected=EXPECTED_EXIT_CODES[NAME_EXIT_FAILED]
+    )
+    assert not problems, LINE_FEED.join(problems)
+
+
+@dataclass(frozen=True)
+class RefusedConfigRuns:
+    """The in-process ``keep`` and ``tick`` runs of the P-3.4 row on the host root `root`, each with a fresh
+    ``fx.FakeClock`` as ``loop.SystemClock`` and its log captured by `caplog`."""
+
+    kit: StartUpKit
+    loop: ModuleType
+    monkeypatch: pytest.MonkeyPatch
+    capsys: pytest.CaptureFixture[str]
+    caplog: pytest.LogCaptureFixture
+    root: Path
+
+    def problems(self, *, case: str, verb: str, member: Optional[str]) -> List[str]:
+        """`verb` on the host root, whose config holds the refused shape `case`, answered ``EXIT_FAILED`` (not
+        ``EXIT_BUSY``: the config is read before the lock) and logged the config file and `member`."""
+        clock = fx.FakeClock()
+        fake_system_clock(monkeypatch=self.monkeypatch, loop=self.loop, clock=clock)
+        self.caplog.clear()
+        run = start_up_run(kit=self.kit, argv=host_argv(root=self.root, verb=verb), capsys=self.capsys, clock=clock)
+        label = f"{verb} with the config {case}"
+        problems = main_exit_problems(label=label, run=run, expected=EXPECTED_EXIT_CODES[NAME_EXIT_FAILED])
+        logged = LINE_FEED.join((self.caplog.text, run.err))
+        config = self.kit.paths.HostPaths(root=self.root).config
+        if not names_path(text=logged, path=config):
+            problems.append(f"{label}: the log {logged!r} does not name {config} (design D4)")
+        if member is not None and member not in logged:
+            problems.append(f"{label}: the log {logged!r} does not name the member {member} (design D4)")
+        return problems
+
+
+def test_a_bad_config_fails_before_the_lock(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """P-3.4 (AC-3.4, design D4, D14 step 2): while a helper process holds the host lock (``fx.holding_lock``), for
+    each config ``load_config`` refuses (``config_refusals``, the shapes of ``test_config_defaults_and_refusals``)
+    written to the host root's ``config.json``, ``keep`` and ``tick``, in process from a plain directory under
+    ``tmp_path`` (``loop.SystemClock`` replaced by an ``fx.FakeClock``), each answer ``EXIT_FAILED``, not
+    ``EXIT_BUSY``, and the log names the file and, below the top level, the member."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_KEEP, VERB_TICK))
+    loop = package.module(name=LOOP_MODULE, names=(NAME_SYSTEM_CLOCK,))
+    working = fx.plain_directory(root=tmp_path / WORKING_DIRNAME)
+    monkeypatch.chdir(path=working)
+    root = tmp_path / HOST_ROOT_DIRNAME
+    host_paths = kit.paths.HostPaths(root=root)
+    host_paths.create_directories()
+    caplog.set_level(level=logging.INFO)
+    runs = RefusedConfigRuns(kit=kit, loop=loop, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog, root=root)
+    problems: List[str] = []
+    with fx.holding_lock(path=host_paths.lock):
+        for case, (text, member) in config_refusals().items():
+            host_paths.config.write_text(data=text, encoding=TEXT_ENCODING)
+            for verb in (VERB_KEEP, VERB_TICK):
+                problems += runs.problems(case=case, verb=verb, member=member)
+    assert not problems, LINE_FEED.join(problems)
+
+
+def test_a_keeper_run_writes_only_fleet_state(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-UB-5 (UB-5, design D4, D10 step 1, D14): ``tick`` in process from a main checkout under ``tmp_path``
+    (``fx.main_checkout``) whose ``scripts/github_wrapper.py`` is a stub that answers ``[]``, so start-up registers the
+    checkout and the project-state stage serves it with the GitHub client. Afterwards its ``issues.json`` and
+    ``events.jsonl`` exist in its fleet state directory (``paths.project_state_dir``), and every file new under
+    ``tmp_path`` (``fx.tree_bytes`` before and after) lies under the host root's ``fleet/`` or that directory."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+    base = tmp_path.resolve()
+    checkout = fx.main_checkout(root=base / SERVED_CHECKOUT_DIRNAME)
+    scripts = checkout / fx.COPY_SCRIPTS_DIRNAME
+    scripts.mkdir()
+    (scripts / GITHUB_WRAPPER).write_text(data=EMPTY_LIST_WRAPPER_SOURCE, encoding=TEXT_ENCODING)
+    monkeypatch.chdir(path=checkout)
+    root = base / HOST_ROOT_DIRNAME
+    before = fx.tree_bytes(root=base)
+    start_up_run(kit=kit, argv=host_argv(root=root, verb=VERB_TICK), capsys=capsys)
+    after = fx.tree_bytes(root=base)
+    state_dir = kit.paths.project_state_dir(framework_root=checkout)
+    problems = [
+        f"{state_dir / name} does not exist: the checkout was not served (design D10)"
+        for name in (CACHE_FILENAME, EVENTS_FILENAME)
+        if not (state_dir / name).is_file()
+    ]
+    allowed = tuple(
+        f"{directory.relative_to(base).as_posix()}/" for directory in (root / kit.hooklib.FLEET_DIRNAME, state_dir)
+    )
+    outside = sorted(name for name in set(after) - set(before) if not name.startswith(allowed))
+    if outside:
+        problems.append(f"the tick wrote {outside} under {base}, outside {list(allowed)} (UB-5)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design P-5.1: what the keeper imports and calls (AC-5.1, D1, D11, D12) ----------------------------------------
+#: Design § Files: the keeper's modules, by their paths relative to the scripts directory.
+DESIGN_KEEPER_MODULES: Tuple[str, ...] = (
+    "fleet.py",
+    "fleet_keeper/__init__.py",
+    "fleet_keeper/errors.py",
+    "fleet_keeper/installed_hooks.py",
+    "fleet_keeper/discovery.py",
+    "fleet_keeper/cli.py",
+    "fleet_keeper/paths.py",
+    "fleet_keeper/config.py",
+    "fleet_keeper/registry.py",
+    "fleet_keeper/host_lock.py",
+    "fleet_keeper/release.py",
+    "fleet_keeper/interpreter.py",
+    "fleet_keeper/schedule.py",
+    "fleet_keeper/stage.py",
+    "fleet_keeper/safe_mode.py",
+    "fleet_keeper/loop.py",
+    "fleet_keeper/adapter.py",
+    "fleet_keeper/legs.py",
+    "fleet_keeper/runtime.py",
+    "fleet_keeper/forge.py",
+    "fleet_keeper/state.py",
+    "fleet_keeper/snapshot.py",
+    "fleet_keeper/commands/__init__.py",
+    "fleet_keeper/commands/_start.py",
+    "fleet_keeper/commands/keep.py",
+    "fleet_keeper/commands/tick.py",
+    "fleet_keeper/commands/status.py",
+    "fleet_keeper/stages/__init__.py",
+    "fleet_keeper/stages/project_state.py",
+    "fleet_keeper/adapters/__init__.py",
+    "fleet_keeper/adapters/posix.py",
+    "fleet_keeper/adapters/null.py",
+    "fleet_keeper/forges/__init__.py",
+    "fleet_keeper/forges/github.py",
+    "fleet_keeper/runtimes/__init__.py",
+)
+NAME_STDLIB_MODULE_NAMES = "stdlib_module_names"
+#: Every import's origin besides the standard library.
+KEEPER_IMPORT_ROOTS = frozenset({fx.PACKAGE, fx.HOOKLIB, fx.SUPERVISOR, SUITE_SEMAPHORE_MODULE})
+NETWORK_MODULES = frozenset({"urllib", "http", "socket", "ssl"})
+ENVIRONMENT_NAMES = frozenset({"environ", "getenv", "putenv", "unsetenv"})
+MULTIPROCESSING_MODULE = "multiprocessing"
+SUBPROCESS_MODULE = "subprocess"
+#: The keeper modules that may import ``subprocess``: the POSIX adapter, the GitHub client and the delegation.
+SUBPROCESS_MODULES = frozenset(
+    {"fleet_keeper/adapters/posix.py", "fleet_keeper/forges/github.py", "fleet_keeper/release.py"}
+)
+OS_MODULE = "os"
+#: The ``os`` members that start a process: ``system``, ``popen``, ``startfile`` and every ``exec*`` and ``spawn*``.
+OS_PROCESS_NAMES = frozenset({"system", "popen", "startfile"})
+OS_PROCESS_PREFIXES = ("exec", "spawn")
+#: The members no keeper module reaches, by owner and name.
+FORBIDDEN_MEMBERS = frozenset({(fx.SUPERVISOR, "project_dir"), (fx.HOOKLIB, "Context")})
+#: The calls that import the module a string names, first or as ``name=``.
+DYNAMIC_IMPORT_NAMES = frozenset({"import_module", "__import__"})
+KEYWORD_NAME = "name"
+ATTRIBUTE_LINENO = "lineno"
+#: The credentials rule's home, ``test/test_e2e_layout.py``, loaded by path under a key of its own.
+REPOSITORY_ROOT = fx.PAYLOAD_ROOT.parents[1]
+E2E_LAYOUT_PATH = REPOSITORY_ROOT / "test" / "test_e2e_layout.py"
+E2E_LAYOUT_MODULE = "keeper_e2e_layout"
+#: A keeper module that breaks the rule once on each line after its docstring, the line each kind is shown on.
+RULE_SAMPLE_MODULE = "fleet_keeper/rule_sample.py"
+RULE_SAMPLE = LINE_FEED.join(
+    (
+        '"""A keeper module that breaks design P-5.1 once on each line after this one."""',
+        "import yaml",
+        "import urllib.request",
+        "from http import client",
+        "import socket",
+        "import ssl",
+        "import subprocess",
+        "import multiprocessing",
+        "from os import environ",
+        "value = os.getenv(key)",
+        "os.putenv(key, value)",
+        "os.unsetenv(key)",
+        "run(args=argv, env=variables)",
+        "supervisor.project_dir()",
+        "hooks.hooklib.Context()",
+        "os.system(command)",
+        "os.popen(command)",
+        "os.execv(path, argv)",
+        "os.spawnl(mode, path)",
+        "os.startfile(path)",
+        'importlib.import_module(name="socket")',
+        'getattr(os, "environ")',
+    )
+)
+RULE_SAMPLE_LINES: Tuple[int, ...] = tuple(range(2, len(RULE_SAMPLE.splitlines()) + 1))
+#: A keeper module that keeps to the rule on every line: the delegation module, which may import ``subprocess``.
+ALLOWED_SAMPLE_MODULE = "fleet_keeper/release.py"
+ALLOWED_SAMPLE = LINE_FEED.join(
+    (
+        '"""A keeper module that keeps to design P-5.1 on every line."""',
+        "from __future__ import annotations",
+        "import json",
+        "import os.path",
+        "import subprocess",
+        "import hooklib",
+        "import supervisor",
+        "import suite_semaphore",
+        "from fleet_keeper import cli",
+        "from . import paths",
+        "hooklib.framework_root(project_dir=root)",
+        "os.getpid()",
+        'importlib.import_module(name="fleet_keeper.stages")',
+        "subprocess.run(args=argv, cwd=root)",
+    )
+)
+
+
+def load_by_path(*, path: Path, name: str) -> ModuleType:
+    """The file `path`, loaded by path as the module `name` once per process: registered in ``sys.modules`` before it
+    runs, so its dataclasses resolve their module, and reused while that entry is the file's (precedent
+    ``test/test_e2e_layout.py`` ``_load_by_path``)."""
+    loaded = sys.modules.get(name)
+    if loaded is not None and Path(str(getattr(loaded, ATTRIBUTE_FILE, ""))).resolve() == path.resolve():
+        return loaded
+    assert path.is_file(), f"{path} is not a file: design P-5.1 applies its credentials rule"
+    spec = importlib.util.spec_from_file_location(name=name, location=path)
+    assert spec is not None and spec.loader is not None, f"cannot load {path}"
+    module = importlib.util.module_from_spec(spec=spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module=module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
+
+
+def keeper_sources() -> Dict[str, Path]:
+    """``fleet.py`` and every ``.py`` file of ``fleet_keeper/``, byte-code caches left out, by their POSIX paths
+    relative to the scripts directory."""
+    files = [fx.ENTRY_SCRIPT, *sorted(fx.PACKAGE_DIR.rglob(pattern=f"*{fx.SCRIPT_SUFFIX}"))]
+    return {
+        path.relative_to(fx.SCRIPTS_DIR).as_posix(): path
+        for path in files
+        if path.is_file() and fx.BYTECODE_CACHE_DIRNAME not in path.parts
+    }
+
+
+def terminal_name(*, node: ast.AST) -> Optional[str]:
+    """The last name `node` spells: ``a`` for ``a``, ``b`` for ``a.b``; None for any other expression."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def member_hit(*, owner: Optional[str], name: str) -> Optional[str]:
+    """What design P-5.1 forbids in the member `name` of `owner` (an import's module, or the last name of an
+    attribute's object): the environment's access, a process ``os`` starts, ``supervisor.project_dir`` or
+    ``hooklib.Context``. None when it is allowed."""
+    if name in ENVIRONMENT_NAMES:
+        return f"reads or sets the environment: {name}"
+    if owner == OS_MODULE and (name in OS_PROCESS_NAMES or name.startswith(OS_PROCESS_PREFIXES)):
+        return f"starts a process outside subprocess: os.{name}"
+    if (owner, name) in FORBIDDEN_MEMBERS:
+        return f"reaches {owner}.{name}"
+    return None
+
+
+def module_hit(*, relative: str, module: str, stdlib: Collection[str]) -> Optional[str]:
+    """What design P-5.1 forbids in the keeper module `relative` importing `module` (dotted); None when allowed."""
+    parts = module.split(sep=MODULE_SEPARATOR)
+    top = parts[0]
+    if top in NETWORK_MODULES:
+        return f"imports the network module {module}"
+    if top == MULTIPROCESSING_MODULE:
+        return f"imports {module}"
+    if top == SUBPROCESS_MODULE and relative not in SUBPROCESS_MODULES:
+        return f"imports {module} outside {sorted(SUBPROCESS_MODULES)}"
+    if top not in stdlib and top not in KEEPER_IMPORT_ROOTS:
+        return f"imports {module}, neither the standard library nor one of {sorted(KEEPER_IMPORT_ROOTS)}"
+    return member_hit(owner=parts[-2], name=parts[-1]) if len(parts) > 1 else None
+
+
+def string_constant(*, node: ast.AST) -> Optional[str]:
+    """The text of `node` when it is a string constant."""
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+
+def dynamic_module(*, call: ast.Call, layout: ModuleType) -> Optional[str]:
+    """The module an ``import_module`` or ``__import__`` call names with a string constant, first or as ``name=``;
+    None for any other call."""
+    if layout.called_name(call=call) not in DYNAMIC_IMPORT_NAMES:
+        return None
+    given = [*call.args[:1], *(keyword.value for keyword in call.keywords if keyword.arg == KEYWORD_NAME)]
+    names = [text for text in (string_constant(node=node) for node in given) if text is not None]
+    return names[0] if names else None
+
+
+def call_hits(*, relative: str, call: ast.Call, stdlib: Collection[str], layout: ModuleType) -> List[Optional[str]]:
+    """What the call `call` breaks: a module it imports by name, and a member ``getattr`` and its kin name by a
+    string (L's ``attribute_by_string``)."""
+    hits: List[Optional[str]] = []
+    module = dynamic_module(call=call, layout=layout)
+    if module is not None:
+        hits.append(module_hit(relative=relative, module=module, stdlib=stdlib))
+    named = layout.attribute_by_string(node=call)
+    if named is not None:
+        owner = terminal_name(node=call.args[0]) if call.args else None
+        hits.append(member_hit(owner=owner, name=named))
+    return hits
+
+
+def node_hits(*, relative: str, node: ast.AST, stdlib: Collection[str], layout: ModuleType) -> List[Optional[str]]:
+    """What the node `node` of the keeper module `relative` breaks of design P-5.1 (None entries: nothing); a
+    relative import stays inside the package."""
+    if isinstance(node, ast.Import) or (isinstance(node, ast.ImportFrom) and node.level == 0):
+        modules = layout.imported_modules(node=node)
+        return [module_hit(relative=relative, module=module, stdlib=stdlib) for module in modules]
+    if isinstance(node, ast.Attribute):
+        return [member_hit(owner=terminal_name(node=node.value), name=node.attr)]
+    if isinstance(node, ast.Name):
+        return [member_hit(owner=None, name=node.id)]
+    if isinstance(node, ast.keyword):
+        return [f"passes {KEYWORD_ENV}=" if node.arg == KEYWORD_ENV else None]
+    if isinstance(node, ast.Call):
+        return call_hits(relative=relative, call=node, stdlib=stdlib, layout=layout)
+    return []
+
+
+def rule_hits(*, relative: str, tree: ast.Module, stdlib: Collection[str], layout: ModuleType) -> List[Tuple[int, str]]:
+    """Each line of the keeper module `relative` that breaks design P-5.1's import and call rule, with what it breaks,
+    sorted."""
+    found = {
+        (int(getattr(node, ATTRIBUTE_LINENO, 0)), hit)
+        for node in ast.walk(tree)
+        for hit in node_hits(relative=relative, node=node, stdlib=stdlib, layout=layout)
+        if hit is not None
+    }
+    return sorted(found)
+
+
+def rule_sample_problems(*, stdlib: Collection[str], layout: ModuleType, e2e_layout: ModuleType) -> List[str]:
+    """Both rules shown on samples before they read the keeper: the import and call rule finds a hit on exactly the
+    lines of ``RULE_SAMPLE`` after its docstring and none in ``ALLOWED_SAMPLE``; the credentials rule finds exactly
+    the line ``test/test_e2e_layout.py`` names in its own sample."""
+    sample = ast.parse(source=RULE_SAMPLE)
+    hits = rule_hits(relative=RULE_SAMPLE_MODULE, tree=sample, stdlib=stdlib, layout=layout)
+    found = tuple(sorted({line for line, _ in hits}))
+    problems: List[str] = []
+    if found != RULE_SAMPLE_LINES:
+        problems.append(f"the rule found the sample's lines {list(found)}, not {list(RULE_SAMPLE_LINES)}: {hits}")
+    kept = ast.parse(source=ALLOWED_SAMPLE)
+    allowed = rule_hits(relative=ALLOWED_SAMPLE_MODULE, tree=kept, stdlib=stdlib, layout=layout)
+    if allowed:
+        problems.append(f"the rule found {allowed} in a sample that keeps to it")
+    credentials = ast.parse(source=e2e_layout.CREDENTIAL_SAMPLE)
+    lines = e2e_layout.credential_string_lines(tree=credentials, layout=layout)
+    expected = e2e_layout.CREDENTIAL_SAMPLE_LINES
+    if lines != expected:
+        problems.append(f"the credentials rule found the sample's lines {lines}, not {expected}")
+    return problems
+
+
+def test_keeper_imports_and_calls_only_what_it_may(monkeypatch: pytest.MonkeyPatch) -> None:
+    """P-5.1 (AC-5.1, design D1, D11, D12), an AST walk of ``fleet.py`` and every ``fleet_keeper`` module, first
+    asserted to be exactly design § Files' keeper modules. ``sys.stdlib_module_names`` is asserted present (CI runs
+    Python 3.10; precedent ``test/test_framework_settings_readers.py``). Every import, and every module a call imports
+    by a string, is the standard library, ``fleet_keeper``, ``hooklib``, ``supervisor`` or ``suite_semaphore``; none
+    is ``urllib``, ``http``, ``socket``, ``ssl`` or ``multiprocessing``, and ``subprocess`` only in
+    ``adapters/posix.py``, ``forges/github.py`` and ``release.py``; no module names ``environ``, ``getenv``,
+    ``putenv`` or ``unsetenv``, passes ``env=``, reaches ``os.system``, ``os.popen``, ``os.exec*``, ``os.spawn*``,
+    ``os.startfile``, ``supervisor.project_dir`` or ``hooklib.Context``; and no string constant but a docstring names
+    ``credentials``, the rule ``test/test_e2e_layout.py`` ``credential_string_lines`` applies to the e2e scenarios, that
+    file loaded by path. Both rules are first shown on samples."""
+    fx.load_package(monkeypatch=monkeypatch)
+    sources = keeper_sources()
+    missing = sorted(set(DESIGN_KEEPER_MODULES) - set(sources))
+    unlisted = sorted(set(sources) - set(DESIGN_KEEPER_MODULES))
+    assert not missing and not unlisted, (
+        f"the keeper's modules are not design § Files' list: {missing} are missing, {unlisted} are not listed "
+        "(design P-5.1 scans fleet.py and every fleet_keeper module)"
+    )
+    assert hasattr(sys, NAME_STDLIB_MODULE_NAMES), "this interpreter has no sys.stdlib_module_names (Python 3.10+)"
+    stdlib = frozenset(getattr(sys, NAME_STDLIB_MODULE_NAMES))
+    e2e_layout = load_by_path(path=E2E_LAYOUT_PATH, name=E2E_LAYOUT_MODULE)
+    layout = load_by_path(path=Path(e2e_layout.LAYOUT_PATH), name=e2e_layout.LAYOUT_MODULE)
+    problems = rule_sample_problems(stdlib=stdlib, layout=layout, e2e_layout=e2e_layout)
+    for relative, path in sorted(sources.items()):
+        tree = ast.parse(source=path.read_text(encoding=TEXT_ENCODING), filename=str(path))
+        problems += [
+            f"{relative}:{line}: {hit} (design P-5.1)"
+            for line, hit in rule_hits(relative=relative, tree=tree, stdlib=stdlib, layout=layout)
+        ]
+        problems += [
+            f"{relative}:{line}: a string constant but a docstring names credentials (design P-5.1)"
+            for line in e2e_layout.credential_string_lines(tree=tree, layout=layout)
+        ]
     assert not problems, LINE_FEED.join(problems)

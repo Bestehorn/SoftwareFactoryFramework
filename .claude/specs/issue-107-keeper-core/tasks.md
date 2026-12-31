@@ -249,7 +249,7 @@ The third command needs the forge suite's GitHub token file (`docs/forLLMConsump
 start-up row first asserts `commands.keep` or `commands.tick` through `Package.module`; P-5.1 fails on its scanned
 set; the scenario as 5.2 says.
 
-- [ ] 5.1 TEST: `…fixtures.py` gains `main_checkout`, `linked_worktree` (`git init`, `git worktree add`) and
+- [x] 5.1 TEST: `…fixtures.py` gains `main_checkout`, `linked_worktree` (`git init`, `git worktree add`) and
   `plain_directory`. `…keeper.py` gains:
   `test_a_busy_lock_refuses_keep_and_tick` (P-1.1, real process under `holding_lock`);
   `test_keep_holds_the_lock_and_stops_cleanly` (P-1.2, P-2.8: `keep` in process with `loop.SystemClock` replaced by
@@ -271,20 +271,20 @@ set; the scenario as 5.2 says.
   project's fleet state directory). — Files:
   src/payload/test/fleet_keeper_fixtures.py, src/payload/test/test_fleet_keeper.py — Validates: AC-1.1 to AC-1.5,
   AC-2.8, AC-2.9, AC-3.4, AC-5.1, UB-5 — Pair: 5.3
-- [ ] 5.2 TEST: `test/e2e/e2e_keeper.py` (new): `test_the_keeper_starts_ticks_reports_and_stops(installed_clone)`,
+- [x] 5.2 TEST: `test/e2e/e2e_keeper.py` (new): `test_the_keeper_starts_ticks_reports_and_stops(installed_clone)`,
   design § Testing Strategy "End-to-end check" steps 1 to 5, every wait bounded; problems collected and asserted
   once, the message carrying the keeper's log, the last `status.json` and the `status --json` output; a `finally`
   kills a keeper still running; it calls neither `provision` nor `installed_clone` and names no credential.
   Collected by `test/e2e/pytest.ini`, run by the `e2e` job of `.github/workflows/ci.yml`, both unchanged. Red: `keep`
   exits `EXIT_USAGE`. — Files: test/e2e/e2e_keeper.py — Validates: AC-5.7, UB-4 — Pair: 5.3
-- [ ] 5.3 IMPL: `commands/_start.py` (D14 steps 1 to 9: D4's host root and directories, `load_config` before any
+- [x] 5.3 IMPL: `commands/_start.py` (D14 steps 1 to 9: D4's host root and directories, `load_config` before any
   lock, `register` in a main checkout, D6's delegation unless `--delegated`, discovery and `select_adapter`,
   `HostLock` with D5's log line and `EXIT_BUSY`, `Keeper`, the `running` snapshot, `install_stop_handlers`, the stop
   path); `commands/keep.py`, `commands/tick.py`. A file of an earlier wave that 5.1's P-5.1 scan refuses is fixed
   under 5.3, which owns it for wave 5. — Files: fleet_keeper/commands/_start.py, fleet_keeper/commands/keep.py,
   fleet_keeper/commands/tick.py — Validates: AC-1.1 to AC-1.5, AC-2.8, AC-2.9, AC-3.4, AC-5.1, AC-5.7, UB-5 — Pair:
   5.1, 5.2
-- [ ] 5.4 IMPL: one pointer to `src/payload/scripts/fleet.py` and `fleet_keeper/` (`keep`, `tick`, `status`; not
+- [x] 5.4 IMPL: one pointer to `src/payload/scripts/fleet.py` and `fleet_keeper/` (`keep`, `tick`, `status`; not
   installed until S1 #125), naming `…keeper.py` and `e2e_keeper.py` in the `e2e` job, the map under its cap. —
   Files: docs/forLLMConsumption.md — Validates: AC-5.7 (the check it names) — Pair: 5.1, 5.2 (the behaviour stated)
 
