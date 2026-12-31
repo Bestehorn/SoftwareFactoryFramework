@@ -7,7 +7,9 @@ line when the hook interpreter is not usable. Every row that runs it builds a te
 ``scripts/setup_hooks.py``, a copy of the setup step: the first file that exists of this repository's product file
 (``HOOKS_DIR.parent / "payload" / "scripts"``) and, with this suite installed as ``.claude/hooks/tests/``, the project's
 installed copy (``HOOKS_DIR.parents[1] / "scripts"``), as ``test_delivery_gates.py`` ``ACCESSOR_SOURCES`` picks its
-source. The suite reads nothing under ``templates/``.
+source. The suite reads nothing under ``templates/``. The rows of the gate's own failure line (design C4 steps 2 and 6)
+are the exceptions: a framework root without the setup step, a setup copy written by the row that exits 2, and a child
+run that raises, through a stand-in for the gate's own ``subprocess`` reference.
 
 Loading: the gate, and ``session_start`` from the project's copy, are loaded by path, each only after an assertion that
 the file exists, afresh under a name of their own that ``sys.modules`` holds until the row ends; each name is read only
@@ -40,7 +42,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, NoReturn, Optional, Sequence, Tuple
 
 import pytest
 
@@ -189,9 +191,47 @@ SESSION_REPAIRED = "GIT HOOKS: set the local core.hooksPath to .githooks"
 SESSION_NO_VALUE = "; no value was set"
 REPLACING = "{line}, replacing the {scope} value {value}"
 SESSION_FAILED = "GIT HOOKS NOT ENABLED: "
-SESSION_RUN_IN_TOP = ". Run: python scripts/setup_hooks.py"
+RUN_PREFIX = ". Run: "
+SETUP_COMMAND_IN_TOP = "python scripts/setup_hooks.py"
+SESSION_RUN_IN_TOP = f"{RUN_PREFIX}{SETUP_COMMAND_IN_TOP}"
 ERROR_STILL = "core.hooksPath is still {value} from the {scope} scope"
 ERROR_NO_HOOKS = "{path} is not a directory"
+
+# --- The gate's own failure line (design C4 steps 2 and 6, in the form of the lines above) --------------------------
+#: The setup command for a setup step that is not `<project>/scripts/setup_hooks.py`: `python <its path>`, the path in
+#: double quotes where it holds whitespace, as `setup_hooks.setup_command` names it.
+SETUP_COMMAND_ELSEWHERE = "python {path}"
+QUOTED = '"{text}"'
+WHITESPACE = (" ", "\t")
+SESSION_START_OPTION = "--session-start"
+REASON_MISSING = "{path} is not a file"
+REASON_EXITED = "{program} {option} exited {status}"
+REASON_NOT_STARTED = "{program} {option} could not start ({kind}: {error})"
+REASON_TIMED_OUT = "{program} {option} did not finish within {seconds} seconds"
+#: The tail of a reason: the child's standard error folded to one line.
+REASON_SAID = ": {said}"
+#: A status `--session-start` never gives (design C2: 0, 1 or 3); argparse's status for a usage error.
+EXIT_USAGE = 2
+#: A setup copy that writes `stdout` and `stderr` and exits with `status`.
+FAKE_SETUP = "import sys\nsys.stdout.write({stdout!r})\nsys.stderr.write({stderr!r})\nsys.exit({status})\n"
+CHILD_STDOUT = "GIT HOOKS: a line the gate hands on only for the statuses 0 and 1\n"
+CHILD_STDERR = "usage: setup_hooks.py [--session-start]\n  setup_hooks.py: error:\tunrecognized arguments\n"
+#: What a timed-out `subprocess.run` holds as the child's standard error: bytes, whatever the text setting.
+TIMEOUT_STDERR = b"the setup step was still\r\n  reading the listing\n"
+NOT_STARTED_MESSAGE = "the interpreter could not be started"
+OS_ERROR_KIND = "OSError"
+#: The module the gate runs its child through, replaced in the rows whose child raises.
+NAME_SUBPROCESS = "subprocess"
+KEYWORD_TIMEOUT = "timeout"
+CASE_TIMED_OUT = "timed-out"
+CASE_NOT_STARTED = "could-not-start"
+
+# --- A framework root beside the project (issue #182, design D1) ----------------------------------------------------
+#: The root record in the project's git common directory, and its one member: `json.dumps({"root": <path>})`.
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+ROOT_BESIDE_NAME = "framework-root"
+ROOT_SPACED_NAME = "framework root"
 
 # --- `hooks.py selftest` (UB-11) ------------------------------------------------------------------------------------
 SELFTEST_FAIL_MARK = "  FAIL  "
@@ -212,6 +252,18 @@ def lookup(*, name: str) -> str:
 def interpreter_line(*, name: str, resolution: str) -> str:
     """Design C4's message for a hook interpreter that is not usable."""
     return INTERPRETER_LINE.format(name=name, resolution=resolution)
+
+
+def failure_line(*, reason: str, command: str) -> str:
+    """The `--session-start` failure line (design C2), the form of the gate's own failure line (design C4)."""
+    return f"{SESSION_FAILED}{reason}{RUN_PREFIX}{command}"
+
+
+def command_elsewhere(*, script: Path) -> str:
+    """The setup command naming `script` by its path, in double quotes where the path holds whitespace."""
+    text = str(script)
+    shown = QUOTED.format(text=text) if any(space in text for space in WHITESPACE) else text
+    return SETUP_COMMAND_ELSEWHERE.format(path=shown)
 
 
 # --- Text and files -------------------------------------------------------------------------------------------------
@@ -236,6 +288,11 @@ def described_decision(*, decision: lib.Decision) -> str:
 def folded(*, text: str) -> str:
     """`text` with its whitespace folded to single spaces."""
     return " ".join(text.split())
+
+
+def said(*, text: str) -> str:
+    """The tail a failure reason gets for a child's standard error `text`: `: ` and the text folded to one line."""
+    return REASON_SAID.format(said=folded(text=text))
 
 
 def git_error_core(*, stderr: bytes) -> str:
@@ -406,6 +463,17 @@ class World:
         """`<common>/config.lock` present, so git refuses every config write (git `config.c`)."""
         write_bytes(path=self.common(cwd=project) / LOCK_FILE_NAME, data=b"")
 
+    def root_beside(self, *, project: Path, name: str) -> Path:
+        """A new directory `name` beside `project`, named as its framework root by the root record in its common
+        directory (`json.dumps({"root": <path as_posix>})` and a line feed, issue #182 design D1), asserted in force."""
+        root = self.base / name
+        root.mkdir(parents=True)
+        record = f"{json.dumps(obj={ROOT_MEMBER: root.as_posix()})}{LINE_FEED}"
+        write_bytes(path=self.common(cwd=project) / ROOT_RECORD_NAME, data=record.encode(encoding=TEXT_ENCODING))
+        found = lib.framework_root(project_dir=project)
+        assert found == root, f"the root record names {root}; hooklib.framework_root found {found}"
+        return root
+
     def listing(self, *, cwd: Path) -> List[Tuple[str, str]]:
         completed = self.run_git(cwd=cwd, args=LISTING_READ)
         if completed.returncode == GIT_KEY_ABSENT and not completed.stdout:
@@ -513,6 +581,37 @@ def patch_which(*, gate: ModuleType, monkeypatch: pytest.MonkeyPatch, answer: Op
     fake = RecordingWhich(answer=answer)
     monkeypatch.setattr(target=gate, name=NAME_WHICH, value=fake)
     return fake
+
+
+class RaisingSubprocess:
+    """A stand-in for the `subprocess` module the gate runs its child through: the constant and the exception classes
+    the gate names are the real ones; `run` records the keywords of every call and raises `error`. Only the gate's
+    reference is replaced, so the git calls of `hooklib` and of the fixtures run as before."""
+
+    DEVNULL = subprocess.DEVNULL
+    TimeoutExpired = subprocess.TimeoutExpired
+    SubprocessError = subprocess.SubprocessError
+
+    def __init__(self, *, error: BaseException) -> None:
+        self.error = error
+        self.calls: List[Dict[str, object]] = []
+
+    def run(self, **keywords: object) -> NoReturn:
+        self.calls.append(keywords)
+        raise self.error
+
+
+def child_error(*, case: str, script: Path, bound: float) -> Tuple[BaseException, str]:
+    """The error the setup child's run raises in `case`, and the reason the gate's failure line gives for it: a
+    `TimeoutExpired` after `bound` seconds holding TIMEOUT_STDERR, or an `OSError` before the child started."""
+    if case == CASE_TIMED_OUT:
+        timed_out = REASON_TIMED_OUT.format(program=script, option=SESSION_START_OPTION, seconds=bound)
+        error = subprocess.TimeoutExpired(cmd=[str(script), SESSION_START_OPTION], timeout=bound, stderr=TIMEOUT_STDERR)
+        return error, f"{timed_out}{said(text=as_text(data=TIMEOUT_STDERR))}"
+    reason = REASON_NOT_STARTED.format(
+        program=script, option=SESSION_START_OPTION, kind=OS_ERROR_KIND, error=NOT_STARTED_MESSAGE
+    )
+    return OSError(NOT_STARTED_MESSAGE), reason
 
 
 def run_gate(*, gate: ModuleType, project_dir: Path) -> lib.Decision:
@@ -650,6 +749,101 @@ def test_the_gate_reports_a_worktree_value_that_outranks_the_write(
     report = described_decision(decision=decision)
     assert decision.exit_code == ALLOWED_EXIT, report
     assert printed_lines(text=decision.stdout) == [f"{SESSION_FAILED}{still}{SESSION_RUN_IN_TOP}"], report
+
+
+# --- UB-11, AC-2.2: the gate's own failure line (design C4 steps 2 and 6) -------------------------------------------
+
+ROOT_CASES: Tuple[Tuple[Optional[str], str], ...] = (
+    (None, "root-is-the-project"),
+    (ROOT_BESIDE_NAME, "root-beside-the-project"),
+    (ROOT_SPACED_NAME, "root-with-a-space-beside-the-project"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="root_name",
+    argvalues=[root_name for root_name, _ in ROOT_CASES],
+    ids=[label for _, label in ROOT_CASES],
+)
+def test_the_gate_reports_a_framework_root_without_the_setup_step(
+    root_name: Optional[str], world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design C4 step 2, AC-2.2, UB-11: where `<framework root>/scripts/setup_hooks.py` is not a file, the gate allows
+    the session start with its one failure line, `<that path> is not a file`, and the setup command: `python
+    scripts/setup_hooks.py` where the root is the project, else `python <that path>`, quoted where the path holds
+    whitespace. A root beside the project is named by a root record, and the project holds a setup copy of its own,
+    which the gate does not run: no config byte or listed value changes."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    project = world.project()
+    if root_name is None:
+        script = project / INSTALLED_DIR_NAME / SETUP_FILENAME
+        command = SETUP_COMMAND_IN_TOP
+    else:
+        install_setup(project=project)
+        script = world.root_beside(project=project, name=root_name) / INSTALLED_DIR_NAME / SETUP_FILENAME
+        command = command_elsewhere(script=script)
+    assert not script.exists(), f"{script} exists"
+    before = world.state(project=project)
+    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
+
+    decision = run_gate(gate=gate, project_dir=project)
+
+    expected = failure_line(reason=REASON_MISSING.format(path=script), command=command)
+    report = described_decision(decision=decision)
+    assert decision.exit_code == ALLOWED_EXIT, report
+    assert printed_lines(text=decision.stdout) == [expected], report
+    assert world.state(project=project) == before
+
+
+def test_the_gate_reports_a_setup_step_that_exits_with_another_status(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design C4 step 6, AC-2.2, UB-11: a setup copy that writes a line on standard output and two on standard error
+    and exits 2, a status `--session-start` never gives: the gate allows the session start with its one failure line,
+    `<path> --session-start exited 2`, the child's standard error folded to one line, and the setup command; the
+    child's standard output is not handed on, and no config byte or listed value changes."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    project = world.project()
+    script = project / INSTALLED_DIR_NAME / SETUP_FILENAME
+    program = FAKE_SETUP.format(stdout=CHILD_STDOUT, stderr=CHILD_STDERR, status=EXIT_USAGE)
+    write_bytes(path=script, data=program.encode(encoding=TEXT_ENCODING))
+    before = world.state(project=project)
+    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
+
+    decision = run_gate(gate=gate, project_dir=project)
+
+    exited = REASON_EXITED.format(program=script, option=SESSION_START_OPTION, status=EXIT_USAGE)
+    expected = failure_line(reason=f"{exited}{said(text=CHILD_STDERR)}", command=SETUP_COMMAND_IN_TOP)
+    report = described_decision(decision=decision)
+    assert decision.exit_code == ALLOWED_EXIT, report
+    assert printed_lines(text=decision.stdout) == [expected], report
+    assert world.state(project=project) == before
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=(CASE_TIMED_OUT, CASE_NOT_STARTED))
+def test_the_gate_reports_a_setup_child_that_does_not_finish_or_does_not_start(
+    case: str, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design C4 steps 3 and 6, AC-2.2, UB-11: where the setup child's run raises `subprocess.TimeoutExpired`, its
+    standard error captured as bytes, or `OSError`, the gate allows the session start with its one failure line —
+    `<path> --session-start did not finish within <SETUP_TIMEOUT_SECONDS> seconds` and the child's standard error
+    folded to one line, or `<path> --session-start could not start (OSError: <error>)` — and the setup command. The
+    one run it asked for was bounded by `SETUP_TIMEOUT_SECONDS`."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    project = world.project()
+    script = install_setup(project=project)
+    bound = gate.SETUP_TIMEOUT_SECONDS
+    error, reason = child_error(case=case, script=script, bound=bound)
+    fake = RaisingSubprocess(error=error)
+    monkeypatch.setattr(target=gate, name=NAME_SUBPROCESS, value=fake)
+    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
+
+    decision = run_gate(gate=gate, project_dir=project)
+
+    report = described_decision(decision=decision)
+    assert decision.exit_code == ALLOWED_EXIT, report
+    assert printed_lines(text=decision.stdout) == [failure_line(reason=reason, command=SETUP_COMMAND_IN_TOP)], report
+    assert [call.get(KEYWORD_TIMEOUT) for call in fake.calls] == [bound], f"the gate's runs: {fake.calls}"
 
 
 # --- AC-2.3: a value that already resolves --------------------------------------------------------------------------

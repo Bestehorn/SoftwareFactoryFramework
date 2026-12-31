@@ -1,0 +1,23 @@
+# CI verdict for PR 218 head fee74db5f154a8ff315d9a73e94da9c66c54ce22  # pragma: allowlist secret
+# python scripts/github_wrapper.py wait-run 52954935867 --timeout-seconds 540
+{"run_id": 52954935867, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52954935867"}
+# python scripts/github_wrapper.py get-jobs 52954935867
+163953433823   completed    success      e2e
+163953434007   completed    success      verify (tests)
+163953434044   completed    success      verify (types)
+163953434097   completed    success      forge
+163953434111   completed    success      installer-e2e (ubuntu-latest)
+163953434146   completed    success      verify (security)
+163953434157   completed    success      installer-e2e (windows-latest)
+163953434208   completed    success      verify (lint)
+163953434210   completed    success      forge-gitlab
+163958246203   completed    success      report
+# python scripts/github_wrapper.py get-logs 52954935867 — the lines naming the end-to-end module and each job's pytest summary
+2026-12-31T11:20:02.6808705Z test\e2e_installer\e2e_git_hooks.py ....                                 [ 28%]
+2026-12-31T11:20:52.9485935Z ======================== 28 passed in 89.32s (0:01:29) ========================
+2026-12-31T11:18:33.0753810Z test/e2e_installer/e2e_git_hooks.py ....                                 [ 28%]
+2026-12-31T11:18:41.5056234Z ============================= 28 passed in 17.51s ==============================
+2026-12-31T11:23:23.8387904Z ====================== 10809 passed in 301.46s (0:05:01) =======================
+2026-12-31T11:23:12.7558837Z ======================== 50 passed in 289.32s (0:04:49) ========================
+2026-12-31T11:27:57.0216185Z ======================== 57 passed in 558.61s (0:09:18) ========================
+2026-12-31T11:18:19.9118178Z ============================== 1 passed in 5.48s ===============================

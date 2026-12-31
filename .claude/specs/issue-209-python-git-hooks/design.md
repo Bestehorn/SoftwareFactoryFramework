@@ -280,7 +280,9 @@ These stay as they are until the promotion run:
 4. **Breaking change.** New installs and updated projects lose `scripts/setup-hooks.sh`, so anything that runs it by
    name fails. Every framework caller is rewritten (C5), and the update removes the file.
 5. **Duplicated readers.** The setup step carries copies of the install-mode reader and of `GIT_LOCAL_ENV`, held equal
-   by test. The hook program carries the root grammar, as the bash hooks did.
+   by test. The hook program carries the root grammar, as the bash hooks did. The session-start gate carries the setup
+   step's failure-line form and setup-command rule for its own failures, and the setup step carries the value of
+   `framework_settings.GIT_TIMEOUT_SECONDS`.
 
 ## Testing Strategy
 

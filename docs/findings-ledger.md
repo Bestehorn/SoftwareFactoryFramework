@@ -168,3 +168,8 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | gate_framework_paths | _target reads file_path before path, first wins; Kiro fs_write writes path, so file_path can mask it | issue-106 review/security/verify-iteration-01.md C2 | today's behaviour, outside #106 | open |
 | 2026-12-31 | fleet stop gate | Path equality folds U+212A to k, NTFS does not: a stray state-path write passes | issue-106 security verify-iteration-02 C1 | predates #106 (#104 D2) | open |
 | 2026-12-31 | forge fixtures | Other forge-suite POSTs (comment-issue, call creations, GraphQL mutations) still fail on a GitHub 5xx | issue-215 change.md Residuals | none observed failing; the filing bar needs an observed defect | open |
+| 2026-12-31 | git hooks static checks | The extensionless hook program is outside ruff, mypy src and bandit | #209 design deviation 2; verify security C1 | unit tests, ast parse, manual review | open |
+| 2026-12-31 | setup_hooks execute bits | _add_execute_bits follows a tracked symlink in .githooks/ | #209 verify security C2 | the retired chmod +x did the same; no symlinked hook seen | open |
+| 2026-12-31 | git-hooks-path crash line | A setup-step crash exits 1 with a traceback on stderr; the gate hands on stdout only | #209 verify devops R1 | no crash observed | open |
+| 2026-12-31 | git hooks copied constants | No test holds the gate's failure-line copy or GIT_TIMEOUT_SECONDS equal to its source | #209 verify standards V-C1 | values equal today; named in the design | open |
+| 2026-12-31 | commit subject cap | No gate enforces the 72-character commit subject cap; PR 218 has three over it | #209 verify standards V-B1; DL-026 | rewrite needs a force-push; cosmetic | open |

@@ -147,7 +147,7 @@ Tier: M.
 
 ## Final
 
-- [ ] F.1 E2E: `test/e2e_installer/e2e_git_hooks.py` runs in the CI job `installer-e2e` of `.github/workflows/ci.yml`
+- [x] F.1 E2E: `test/e2e_installer/e2e_git_hooks.py` runs in the CI job `installer-e2e` of `.github/workflows/ci.yml`
   on `ubuntu-latest` and `windows-latest`, the workflow unchanged; the PR head's verdict on both runners, read through
   `scripts/github_wrapper.py`, is the merge condition. — Files: test/e2e_installer/e2e_git_hooks.py — Validates:
   AC-5.1, AC-5.2, AC-5.3, AC-4.1

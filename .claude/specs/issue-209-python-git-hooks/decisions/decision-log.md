@@ -191,3 +191,19 @@
 **Alternatives considered:** no setup step without `.githooks/` (breaks UB-8, rejected in DL-019).
 **Evidence:** test/e2e_installer/e2e_ownership_classes.py `ENGINE_SOURCES`; test/e2e_installer/e2e_installer.py `FIXTURE_ROWS`; src/payload/scripts/framework_installer/layout.json row `templates/githooks/`
 **Artifacts touched:** test/e2e_installer/e2e_ownership_classes.py
+
+## DL-025 — 2026-12-31T12:00:31Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Fix verifier refutation R1 with rows in `src/hooks/tests/test_gate_git_hooks.py` for the gate's own failure paths (no setup script, an unexpected exit, a timeout, an OSError, the `python <path>` command form); no production change.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md R1: a coverage run left `gate_git_hooks.py`'s failure branches unexecuted, which UB-11 and AC-2.2 claim.
+**Alternatives considered:** a ledger row (rejected: the criteria name these paths).
+**Evidence:** review/adversarial-verifier/verify-iteration-01.md#R1
+**Artifacts touched:** src/hooks/tests/test_gate_git_hooks.py
+
+## DL-026 — 2026-12-31T12:00:31Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Downgrade standards V-B1 (three commit subjects of 76, 76 and 85 characters) to a residual; the branch history is not rewritten.
+**Driver:** review/standards/verify-01.md#V-B1: the only fix is a message rewrite of the pushed PR branch and a force-push, an irreversible remote action under continuous-work.md Exception 1, for a cosmetic defect no gate checks.
+**Alternatives considered:** filter-branch plus a lease-guarded force-push (needs the operator); a squash merge (loses the commit series).
+**Evidence:** review/standards/verify-01.md#V-B1; docs/findings-ledger.md row "commit subject cap"
+**Artifacts touched:** docs/findings-ledger.md
