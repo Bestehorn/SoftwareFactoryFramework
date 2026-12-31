@@ -585,9 +585,12 @@ Issue X is already locked locally and claimed on the tracker from SELECT.
    never collides with a sibling run's branch.
 3. If this project executes code/CDK from the worktree, provision the worktree's OWN venv
    now per `.claude/rules/per-worktree-venv.md` (do NOT reuse/repoint the shared venv).
-4. Mirror the FIX state into the `workflow_state.md` that the `session-register` gate seeded inside
-   THIS run's registry-derived `<state_dir>` — APPEND a block carrying
-   `CURRENT_SPEC: <worktree>/.claude/specs/<slug>` and `Phase: FIX` as plain `Name: value`
+4. The spec directory: `python scripts/install_mode.py companion show`, run from the session's directory, exits 10
+   (no companion bound) → `<worktree>/.claude/specs/<slug>`; exits 0 → `<companion>/.claude/specs/<slug>`,
+   `<companion>` the checkout it prints, which every `<worktree>/.claude/specs/<slug>` of FIX then means; any other
+   exit stops PREPARE, its standard error quoted. Mirror the FIX state into the `workflow_state.md` that the
+   `session-register` gate seeded inside THIS run's registry-derived `<state_dir>` — APPEND a block carrying
+   `CURRENT_SPEC: <spec directory>`, its absolute path, and `Phase: FIX` as plain `Name: value`
    lines — so the session-identity hooks judge this run's active workflow. Written anywhere
    else, or in a bold `**Phase:**` spelling, BOTH evidence gates go quiet on you — a SILENT
    gate, indistinguishable from satisfied, never a wrong verdict (`run-identity.md` §4, §6).
@@ -619,7 +622,8 @@ path and that all spec artifacts go under `<worktree>/.claude/specs/<slug>/`, co
 `<worktree>/src/`, tests under `<worktree>/test/`. YOU run all git and test commands
 against the worktree with `git -C <worktree> ...` or `cd <worktree> && <venv> ...`, and
 after each delegate returns you verify the files actually landed in the worktree via
-`git -C <worktree> status`.
+`git -C <worktree> status`. With a companion bound (PREPARE step 4) the spec artifacts go under
+`<companion>/.claude/specs/<slug>/` and landed spec files are verified with `git -C <companion> status`.
 
 During FIX you keep issue X current per the **issue-tracking** rule at PHASE
 TRANSITIONS, not at every step: one note when the spec is approved and pushed (spec path, tier,
@@ -677,8 +681,22 @@ MODE, or the push was refused: the reason). From here the branch is pushed, so e
 `origin/<main>` into it (step 2); a branch left unpushed is rebased until the batch push, as before. DOCUMENT's
 commit carries every later spec edit.
 
+COMPANION SPEC COMMIT, with a companion bound (PREPARE step 4): the spec commit, the outage probe and the spec push
+above are replaced by one run, from the session's directory, of
+`python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`, its
+descriptive `Refs #X` message written to a file under `tmp/`. Exit 0: pushed. Exit 3 after a failed fetch, a merge
+git refused before starting, or a failed push: the commit rides the next `companion commit`, the reason in the
+spec-approved note. Exit 3 after a stopped merge: run the merge its standard error names again in the companion,
+delegate its conflict to `code-merge-reviewer` (Merging), then run `companion commit` again. Exit 1 naming a merge in
+progress, or a hand merge git refuses because one is in progress: another session is resolving it; neither resolve
+nor abort it, and run `companion commit` again once that merge is concluded. Nothing is added or committed in the
+worktree and no target branch is pushed at this step: the branch stays unpushed until the batch push. Quote
+`git -C <companion> log --stat -1` and an empty `git -C <worktree> status --porcelain`; the spec-approved note says
+the spec was pushed in the companion, or why not.
+
 1. **Synthesize the prompt.** Read the issue (title, body, comments, labels). Write
-   `<worktree>/.claude/specs/<slug>/prompt.md` describing the goal, FEATURE vs BUGFIX,
+   `<worktree>/.claude/specs/<slug>/prompt.md` (under `<companion>` when one is bound, PREPARE step 4) describing
+   the goal, FEATURE vs BUGFIX,
    `Tier: S|M|L` with its reason, scope/out-of-scope (the ASK only — the issue body's
    risk sections, open questions and measurements are input to residuals, not scope), the
    cited integration points (by symbol and path), and that the spec includes the tests
@@ -749,7 +767,11 @@ and SHA follow in the hand-off note or the closing comment). Tick every checklis
 every item only a deploy can prove with the suffix `(post-deploy)`. Commit all worktree changes (spec +
 code + tests + evidence + the ledger rows written with `memory_compile.py ledger add`) with a message that
 references issue #X as `Refs #X` — never `Fix #X`/`Closes #X` in a commit: under the verdict watcher the host
-would close the issue at landing, and the steward refuses the PR.
+would close the issue at landing, and the steward refuses the PR. With a companion bound (PREPARE step 4) every
+worktree commit, this one and each wave's, carries code and tests only and is followed by one
+`python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`, which
+commits the spec, the evidence and the ledger rows in the companion; its exit 3 and its exit 1 naming a merge in
+progress are handled as in the COMPANION SPEC COMMIT (FIX).
 
 NO AI ATTRIBUTION (per `.claude/rules/no-ai-attribution.md`): the issue comment, the
 commit message, and later the PR/MR text describe the work only — they must NOT contain

@@ -59,6 +59,11 @@ decisions/decision-log.md
 evidence/{red,green,regress,verify}/  evidence/REPORT.md
 ```
 
+When `python scripts/install_mode.py companion show` exits 0, the spec directory is
+`<companion>/.claude/specs/<feature>/`, `<companion>` the checkout it prints, and its commits are made only with
+`python scripts/install_mode.py companion commit --spec <feature> --message-file <file>`, never `git add`; on exit 10
+it is as above, and any other exit stops SETUP with its standard error quoted.
+
 Never write to `.kiro/`.
 
 Session title (Claude desktop app; `.claude/docs/session-title.md` is the rule): `Spec <feature> · <activity>`,

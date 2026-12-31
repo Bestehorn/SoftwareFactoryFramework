@@ -1,0 +1,28 @@
+# mutant W3-M11: companion bind's D6 step 2 skips refuse_root of the resolved --path (AC-1.4 'cannot be held as usable by the root record')
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..8a098aa 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1472,8 +1472,7 @@ def _companion_problems(
+     clone than the target's, outside every working tree of the target clone and holding none, with an `origin`, on a
+     branch; where it holds a `.gitignore`, the ignore judgement over the probes and `machine`."""
+     problems: List[str] = []
+-    _collected(problems=problems, read=lambda: _refuse_root(companion=companion))
+-    top = _named_directory(directory=companion, args=SHOW_TOPLEVEL) if companion.is_dir() else None
++    top =_named_directory(directory=companion, args=SHOW_TOPLEVEL) if companion.is_dir() else None
+     if top != companion:
+         named = "" if top is None else f" (git names the top {top})"
+         problems.append(f"companion bind: {OPTION_PATH} {companion} is not the top of a git checkout{named}")
+
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k bind
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..................................                                       [100%]
+======================= 34 passed in 190.92s (0:03:10) ========================
+exit=0

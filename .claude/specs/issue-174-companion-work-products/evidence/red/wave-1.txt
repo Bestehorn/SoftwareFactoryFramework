@@ -1,0 +1,597 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py src/payload/test/test_framework_settings_e2e.py src/payload/test/test_memory_compile_root.py test/test_framework_root_agreement.py src/hooks/tests/test_tdd_gate.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [469 items]
+
+........................................................................ [ 15%]
+......................FFFFFF.FFFFFFF.FFFFFFF............................ [ 30%]
+........................................................................ [ 46%]
+...........FFF.......................................................... [ 61%]
+...........................FFF.......................................... [ 76%]
+........................................................................ [ 92%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+__________ test_a_written_record_reads_back_through_framework_roots ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2676: in test_a_written_record_reads_back_through_framework_roots
+    assert_has_record_writer(accessor=accessor)
+src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_62' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_63' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_64' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_65' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_66' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_67' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_68' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_69' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_70' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_71' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_72' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_73' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_74' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_75' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_76' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_77' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2721: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_78' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written[plain-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2755: in test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_79' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written[subdirectory-of-a-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2755: in test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written
+    assert_has_record_writer(accessor=accessor)
+src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_80' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+_ test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2870: in test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root
+    @hypothesis.given(case=ROOT_CASES)
+                   ^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_framework_settings.py:2889: in test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root
+    assert_has_record_writer(accessor=accessor)
+src\payload\test\test_framework_settings.py:2561: in assert_has_record_writer
+    assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+E   AssertionError: the accessor has no refuse_root (issue #174, design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_settings_under_test_85' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-174\\src\\payload\\scripts\\framework_settings.py'>, 'refuse_root')
+E   (note: 8 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root(
+E       record_clone=<src.payload.test.test_framework_settings.RecordClone object at 0x000001C5CABB3620>,
+E       case=RootCase(parts=('café',), absolute=True, make=True),
+E   )
+_____________ test_rooted_relative_spec_is_judged_under_the_root ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:571: in test_rooted_relative_spec_is_judged_under_the_root
+    check("rooted: red evidence under the root, relative CURRENT_SPEC -> BLOCK push", BLOCK, decision.exit_code)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:43: in check
+    assert actual == expected, f"{label}: expected exit {expected}, got {actual}"
+E   AssertionError: rooted: red evidence under the root, relative CURRENT_SPEC -> BLOCK push: expected exit 2, got 0
+E   assert 0 == 2
+__________ test_rooted_spec_in_both_roots_judges_the_roots[root-red] __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:584: in test_rooted_spec_in_both_roots_judges_the_roots
+    check(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:43: in check
+    assert actual == expected, f"{label}: expected exit {expected}, got {actual}"
+E   AssertionError: rooted: spec in both roots, the root's red -> the root's verdict: expected exit 2, got 0
+E   assert 0 == 2
+_________ test_rooted_spec_in_both_roots_judges_the_roots[root-green] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:584: in test_rooted_spec_in_both_roots_judges_the_roots
+    check(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_tdd_gate.py:43: in check
+    assert actual == expected, f"{label}: expected exit {expected}, got {actual}"
+E   AssertionError: rooted: spec in both roots, the root's green -> the root's verdict: expected exit 0, got 2
+E   assert 2 == 0
+___________ test_spec_rooted_relative_spec_is_judged_under_the_root ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_stop_gates.py:847: in test_spec_rooted_relative_spec_is_judged_under_the_root
+    assert decision.exit_code == 2, decision.stderr
+E   AssertionError: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_spec_rooted_spec_in_both_roots_judges_the_roots[root-red] ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_stop_gates.py:861: in test_spec_rooted_spec_in_both_roots_judges_the_roots
+    assert decision.exit_code == (0 if root_passing else 2), decision.stderr
+E   AssertionError: 
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+______ test_spec_rooted_spec_in_both_roots_judges_the_roots[root-green] _______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests\test_stop_gates.py:861: in test_spec_rooted_spec_in_both_roots_judges_the_roots
+    assert decision.exit_code == (0 if root_passing else 2), decision.stderr
+E   AssertionError: spec-stop-gate: REFUSING the stop — the implementation is not yet proven:
+E       - task 1.1's green capture reports failures/errors (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37803\popen-gw0\test_spec_rooted_spec_in_both_1\target\.claude\specs\s\evidence\green\1.1.txt) — it is not a passing result.
+E       - latest paired-test capture (D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37803\popen-gw0\test_spec_rooted_spec_in_both_1\target\.claude\specs\s\evidence\green\1.1.txt) shows failures/errors — the tests are not green.
+E     Finish the task, run its tests, capture the evidence, and only mark it complete when green.
+E     Do not end the turn to report progress; continue working.
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="spec-stop-gate: REFUSING the stop — the implementation is not yet proven:\n  ...ture the evidence, and only mark it complete when green.\nDo not end the turn to report progress; continue working.\n").exit_code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_a_written_record_reads_back_through_framework_roots
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written[plain-directory]
+FAILED src/payload/test/test_framework_settings.py::test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written[subdirectory-of-a-checkout]
+FAILED src/payload/test/test_framework_settings.py::test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root
+FAILED src/hooks/tests/test_tdd_gate.py::test_rooted_relative_spec_is_judged_under_the_root
+FAILED src/hooks/tests/test_tdd_gate.py::test_rooted_spec_in_both_roots_judges_the_roots[root-red]
+FAILED src/hooks/tests/test_tdd_gate.py::test_rooted_spec_in_both_roots_judges_the_roots[root-green]
+FAILED src/hooks/tests/test_stop_gates.py::test_spec_rooted_relative_spec_is_judged_under_the_root
+FAILED src/hooks/tests/test_stop_gates.py::test_spec_rooted_spec_in_both_roots_judges_the_roots[root-red]
+FAILED src/hooks/tests/test_stop_gates.py::test_spec_rooted_spec_in_both_roots_judges_the_roots[root-green]
+================= 26 failed, 443 passed in 215.74s (0:03:35) ==================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_install_mode_texts.py test/test_remote_sync_texts.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py test/test_session_title.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_entries.py test/test_agent_rule_references.py test/test_selection_dependencies.py test/test_toolchain_manifest.py test/test_framework_install_layout.py test/test_layout.py test/test_framework_settings_readers.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1184 items]
+
+.........................................F...F..F...F...F..F...F.....F.. [  6%]
+F...F..F...F..F.........F.............F..F....F.....F....F.....F.....F.. [ 12%]
+....F................................................................... [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+........................................................................ [ 97%]
+................................                                         [100%]
+================================== FAILURES ===================================
+_________________________ test_rule_9_follows_rule_8 __________________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:516: in test_rule_9_follows_rule_8
+    assert heading == RULE_9_HEADING, (
+E   AssertionError: AC-1.1, UB-5: the line that ends prompts/setup-claude.txt Rule 8 is '---', expected '### Rule 9: The companion repository'
+E   assert '---' == '### Rule 9: ...on repository'
+E     
+E     [0m[91m- ### Rule 9: The companion repository[39;49;00m[90m[39;49;00m
+E     [92m+ ---[39;49;00m[90m[39;49;00m
+___________________ test_rule_9_is_the_no_commit_mode_only ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:522: in test_rule_9_is_the_no_commit_mode_only
+    body = RULE_9_SECTION.found().partition(LINE_FEED)[2]
+           ^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+________________ test_rule_9_asks_where_the_work_products_live ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:549: in test_rule_9_asks_where_the_work_products_live
+    questions = [body for body in _fenced_bodies(text=RULE_9_SECTION.found()) if _is_question_block(body=body)]
+                                                      ^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: no forge] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:579: in test_a_rule_9_sentence_states_its_obligation
+    gaps = row.sentence_gaps()
+           ^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:453: in sentence_gaps
+    lacking = [_missing(text=sentence, phrases=self.phrases) for sentence in _units(text=self.section.found())]
+                                                                                         ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: a creation not private] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:579: in test_a_rule_9_sentence_states_its_obligation
+    gaps = row.sentence_gaps()
+           ^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:453: in sentence_gaps
+    lacking = [_missing(text=sentence, phrases=self.phrases) for sentence in _units(text=self.section.found())]
+                                                                                         ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: bound only when private] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:579: in test_a_rule_9_sentence_states_its_obligation
+    gaps = row.sentence_gaps()
+           ^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:453: in sentence_gaps
+    lacking = [_missing(text=sentence, phrases=self.phrases) for sentence in _units(text=self.section.found())]
+                                                                                         ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: an existing companion not bound] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:579: in test_a_rule_9_sentence_states_its_obligation
+    gaps = row.sentence_gaps()
+           ^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:453: in sentence_gaps
+    lacking = [_missing(text=sentence, phrases=self.phrases) for sentence in _units(text=self.section.found())]
+                                                                                         ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: the bind run once more] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:579: in test_a_rule_9_sentence_states_its_obligation
+    gaps = row.sentence_gaps()
+           ^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:453: in sentence_gaps
+    lacking = [_missing(text=sentence, phrases=self.phrases) for sentence in _units(text=self.section.found())]
+                                                                                         ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+____________________ test_rule_9_names_the_companion_steps ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:587: in test_rule_9_names_the_companion_steps
+    gaps = Row(section=RULE_9_SECTION, phrases=RULE_9_PHRASES).gaps()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:444: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_the_rule_9_steps_come_in_their_order[prompts/setup-claude.txt Rule 9: clone, then bind] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:599: in test_the_rule_9_steps_come_in_their_order
+    gaps = row.order_gaps()
+           ^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:449: in order_gaps
+    return _order_gaps(text=_plain(text=self.section.found()), phrases=self.phrases)
+                                        ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_the_rule_9_steps_come_in_their_order[prompts/setup-claude.txt Rule 9: deny, bind, then additional directory] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:599: in test_the_rule_9_steps_come_in_their_order
+    gaps = row.order_gaps()
+           ^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:449: in order_gaps
+    return _order_gaps(text=_plain(text=self.section.found()), phrases=self.phrases)
+                                        ^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+__________________ test_rule_9_holds_the_companion_paragraph __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:607: in test_rule_9_holds_the_companion_paragraph
+    bodies = [_folded(text=body) for body in _fenced_bodies(text=RULE_9_SECTION.found())]
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_companion_texts.py:394: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 9: `### Rule 9:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+__________________ test_part_11_item_17_checks_the_companion __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:621: in test_part_11_item_17_checks_the_companion
+    assert len(openings) == 1, (
+E   AssertionError: AC-1.1: 0 lines of prompts/setup-claude.txt Part 11 Verification checklist open item 17., expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+___________________ test_the_situation_names_the_companion ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:633: in test_the_situation_names_the_companion
+    assert len(lines) == 1, (
+E   AssertionError: AC-1.1: 0 lines of prompts/setup-claude.txt Part 11 Report, Situation open with '- Companion:', expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 3] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/commands/work-issue.md Step 3 does not take design D9's bound branch:
+E     does not say 'companion show'
+E     does not say '<companion>/.claude/specs/<slug>'
+E   assert not ["does not say 'companion show'", "does not say '<companion>/.claude/specs/<slug>'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 5] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/commands/work-issue.md Step 5 does not take design D9's bound branch:
+E     does not say 'companion commit --spec'
+E     does not say 'nothing is added or committed in the worktree'
+E     does not say 'code-merge-reviewer'
+E   assert not ["does not say 'companion commit --spec'", "does not say 'nothing is added or committed in the worktree'", "does not say 'code-merge-reviewer'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 6] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/commands/work-issue.md Step 6 does not take design D9's bound branch:
+E     does not say 'companion commit --spec'
+E   assert not ["does not say 'companion commit --spec'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/agents/issue-work-orchestrator.md PREPARE] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/agents/issue-work-orchestrator.md PREPARE does not take design D9's bound branch:
+E     does not say 'companion show'
+E     does not say '<companion>/.claude/specs/<slug>'
+E   assert not ["does not say 'companion show'", "does not say '<companion>/.claude/specs/<slug>'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/agents/issue-work-orchestrator.md FIX spec push] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/agents/issue-work-orchestrator.md FIX spec push does not take design D9's bound branch:
+E     does not say 'companion commit --spec'
+E     does not say 'nothing is added or committed in the worktree'
+E     does not say 'code-merge-reviewer'
+E   assert not ["does not say 'companion commit --spec'", "does not say 'nothing is added or committed in the worktree'", "does not say 'code-merge-reviewer'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/agents/issue-work-orchestrator.md DOCUMENT] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/agents/issue-work-orchestrator.md DOCUMENT does not take design D9's bound branch:
+E     does not say 'companion commit --spec'
+E   assert not ["does not say 'companion commit --spec'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/agents/spec-conductor.md Conventions] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/agents/spec-conductor.md Conventions does not take design D9's bound branch:
+E     does not say 'companion show'
+E     does not say 'companion commit --spec'
+E   assert not ["does not say 'companion show'", "does not say 'companion commit --spec'"]
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/commands/auto-work.md spec bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/commands/auto-work.md spec bullet does not take design D9's bound branch:
+E     does not say 'in the companion'
+E     does not say '`work-issue.md` Step 5'
+E   assert not ["does not say 'in the companion'", "does not say '`work-issue.md` Step 5'"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_rule_9_follows_rule_8 - AssertionEr...
+FAILED test/test_companion_texts.py::test_rule_9_is_the_no_commit_mode_only
+FAILED test/test_companion_texts.py::test_rule_9_asks_where_the_work_products_live
+FAILED test/test_companion_texts.py::test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: no forge]
+FAILED test/test_companion_texts.py::test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: a creation not private]
+FAILED test/test_companion_texts.py::test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: bound only when private]
+FAILED test/test_companion_texts.py::test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: an existing companion not bound]
+FAILED test/test_companion_texts.py::test_a_rule_9_sentence_states_its_obligation[prompts/setup-claude.txt Rule 9: the bind run once more]
+FAILED test/test_companion_texts.py::test_rule_9_names_the_companion_steps - ...
+FAILED test/test_companion_texts.py::test_the_rule_9_steps_come_in_their_order[prompts/setup-claude.txt Rule 9: clone, then bind]
+FAILED test/test_companion_texts.py::test_the_rule_9_steps_come_in_their_order[prompts/setup-claude.txt Rule 9: deny, bind, then additional directory]
+FAILED test/test_companion_texts.py::test_rule_9_holds_the_companion_paragraph
+FAILED test/test_companion_texts.py::test_part_11_item_17_checks_the_companion
+FAILED test/test_companion_texts.py::test_the_situation_names_the_companion
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 3]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 5]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 6]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/agents/issue-work-orchestrator.md PREPARE]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/agents/issue-work-orchestrator.md FIX spec push]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/agents/issue-work-orchestrator.md DOCUMENT]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/agents/spec-conductor.md Conventions]
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/commands/auto-work.md spec bullet]
+====================== 22 failed, 1162 passed in 39.58s =======================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+test\e2e_installer\e2e_framework_root.py ....                            [ 16%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 75%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 24 passed in 246.30s (0:04:06) ========================
+exit=0
+capture=done

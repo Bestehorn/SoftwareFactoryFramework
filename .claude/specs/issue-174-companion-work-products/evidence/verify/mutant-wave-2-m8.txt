@@ -1,0 +1,41 @@
+# mutant W2-M8: _bound_companion drops the check that --target's record is the working directory's
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..cac517e 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -931,7 +931,7 @@ def _bound_companion(*, working: Path, target: Path) -> Path:
+             "clone names a companion (companion bind writes it), or it is not the top of a checkout"
+         )
+     own = _roots(start=working)
+-    if own.record is None or _resolved(path=own.record) != _resolved(path=named.record):
++    if own.record is None:
+         raise CompanionTargetError(
+             message=f"companion commit: {OPTION_TARGET} {target} is not a checkout of the clone of the working "
+             f"directory {working}"
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k test_commit_refuses_a_target_checkout
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 57 items / 53 deselected / 4 selected
+
+src\payload\test\test_install_mode_companion.py F...                     [100%]
+
+================================== FAILURES ===================================
+_____ test_commit_refuses_a_target_checkout[a-checkout-of-another-clone] ______
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1245: in test_commit_refuses_a_target_checkout
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target, target))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:941: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='committed dfb599776024f05911f8678306b6a2198a9e10f9
+E     pushed main
+E     ', err='')
+E   assert (0, 'committe...ushed main\n') == (1, '')
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_a_target_checkout[a-checkout-of-another-clone]
+================= 1 failed, 3 passed, 53 deselected in 29.72s =================
+exit=1

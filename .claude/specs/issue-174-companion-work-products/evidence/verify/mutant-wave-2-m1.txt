@@ -1,0 +1,37 @@
+# mutant W2-M1: companion show exits 0 (not 10) when no record is bound
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..9fd98da 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2058,7 +2058,7 @@ def _command_companion_show(*, arguments: argparse.Namespace, root: Path) -> int
+     """Design D5: the companion the clone's root record names, with forward slashes; `EXIT_NOT_BOUND` with none."""
+     roots = _roots(start=root)
+     if roots.record is None:
+-        return EXIT_NOT_BOUND
++        return EXIT_OK
+     _emit(text=roots.framework.as_posix())
+     return EXIT_OK
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k test_show_
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 57 items / 52 deselected / 5 selected
+
+src\payload\test\test_install_mode_companion.py ..F..                    [100%]
+
+================================== FAILURES ===================================
+______________________ test_show_exits_10_with_no_record ______________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:975: in test_show_exits_10_with_no_record
+    assert (outcome.code, outcome.out) == (EXIT_NOT_BOUND, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='', err='')
+E   assert (0, '') == (10, '')
+E     
+E     At index 0 diff: 0 != 10
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_show_exits_10_with_no_record
+============ 1 failed, 4 passed, 52 deselected in 62.34s (0:01:02) ============
+exit=1

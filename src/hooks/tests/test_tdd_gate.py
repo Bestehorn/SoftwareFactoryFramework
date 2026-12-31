@@ -7,6 +7,9 @@ because this gate runs on EVERY Bash command and the two failure directions are 
     whatever the state of the library or the workflow;
   * it must ALWAYS block a push it cannot justify, including when its own library is broken.
 
+The framework-root rows (issue #174, design D11) are not in the bash suite: under a root record a relative
+CURRENT_SPEC is judged under the framework root first, and under Kiro, as without a record, under the project.
+
 Standard library + pytest only; Python 3.9 compatible.
 """
 
@@ -18,7 +21,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Sequence
 
 import pytest
 
@@ -427,6 +430,178 @@ def test_push_is_judged_on_this_sessions_own_run(arena: Arena) -> None:
         "my own proven spec is honoured despite a newer sibling",
         ALLOW,
         arena.run("git push"),
+    )
+
+
+# =========================================================================================================
+# a framework root (issue #174, design D11) — a relative CURRENT_SPEC is judged under the root first
+# =========================================================================================================
+#
+# Not in the bash suite. The rooted arena: Arena's project tree as a target clone (`git init`, GIT_IDENTITY and an
+# empty hooks directory) whose root record, in issue #182 design D1's text, names a framework root beside it. The
+# conductor's workflow state is seeded where the context reads agent state — under the root for Claude Code, under
+# the target for Kiro, which never reads the record (#182 design D5, UB-4) — at IMPLEMENT with a RELATIVE
+# CURRENT_SPEC. A spec is one checked task with one capture: passing, or reporting failures (red evidence). The
+# process works in an empty directory, so the resolver's last candidate, the value as given, names nothing. Without a
+# record every row above is today's verdict (UB-3).
+
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+TARGET_DIRNAME = "target"
+FRAMEWORK_ROOT_DIRNAME = "root"
+ELSEWHERE_DIRNAME = "elsewhere"
+NO_HOOKS_DIRNAME = "no-hooks"
+SPEC_SLUG = "s"
+ROOTED_TASK_ID = "1.1"
+ROOTED_TASKS = f"# Tasks\n- [x] {ROOTED_TASK_ID} TEST: the rooted row\n"
+PASSING_CAPTURE = "5 passed in 1.0s\n"
+FAILING_CAPTURE = "3 failed, 5 passed in 2.1s\n"
+PUSH = "git push"
+GIT = "git"
+GIT_TIMEOUT_SECONDS = 60
+GIT_REQUIRED = "git must be on PATH: the rooted arena is a git checkout"
+#: Hooks off, a fixed user and no signing, as `UpdateProject.identity` gives them.
+GIT_IDENTITY = (
+    "-c",
+    "user.name=test",
+    "-c",
+    "user.email=test@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "core.autocrlf=false",
+)
+
+
+def git(*, repository: Path, args: Sequence[str]) -> None:
+    """One git call in `repository`, with GIT_IDENTITY and an empty hooks directory beside it; an assertion names the
+    call and its output when it does not exit 0."""
+    no_hooks = repository.parent / NO_HOOKS_DIRNAME
+    no_hooks.mkdir(exist_ok=True)
+    completed = subprocess.run(
+        args=[GIT, "-C", str(repository), *GIT_IDENTITY, "-c", f"core.hooksPath={no_hooks.as_posix()}", *args],
+        capture_output=True,
+        text=True,
+        timeout=GIT_TIMEOUT_SECONDS,
+        check=False,
+    )
+    assert completed.returncode == 0, (
+        f"git {' '.join(args)} in {repository} exited {completed.returncode}: {completed.stdout}{completed.stderr}"
+    )
+
+
+class RootedArena(Arena):
+    """Arena's project tree as a target clone whose root record names `framework`, and the conductor's workflow state
+    at IMPLEMENT, recording the relative spec, where the context reads agent state under `host`."""
+
+    def __init__(self, root: Path, framework: Path, host: lib.Host) -> None:
+        super().__init__(root=root)
+        self.framework = framework
+        self.host = host
+        framework.mkdir(parents=True)
+        git(repository=root, args=("init", "-q"))
+        self.write(
+            path=root / ".git" / ROOT_RECORD_NAME, text=json.dumps(obj={ROOT_MEMBER: framework.as_posix()}) + "\n"
+        )
+        self.state_base = lib.agent_state_dir(directory=root if host == lib.KIRO else framework, host=host)
+        self.spec_value = f"{host.config_dir}/specs/{SPEC_SLUG}"
+        self.workflow(target=self.state_base / lib.SINGLETON_DIRNAME, phase="IMPLEMENT", current_spec=self.spec_value)
+
+    def seed_spec(self, *, home: Path, passing: bool) -> Path:
+        """The relative spec under `home`: one checked task and its capture, passing or reporting failures."""
+        spec_dir = home / self.spec_value
+        self.write(path=spec_dir / "tasks.md", text=ROOTED_TASKS)
+        capture = PASSING_CAPTURE if passing else FAILING_CAPTURE
+        self.write(path=spec_dir / "evidence" / "green" / f"{ROOTED_TASK_ID}.txt", text=capture)
+        return spec_dir
+
+    def context(self, command: str) -> lib.Context:
+        return lib.Context(
+            payload=lib.Payload.parse(text=self.payload(command=command)),
+            host=self.host,
+            environ={},
+            hooks_dir=HOOKS_DIR,
+            cwd=self.root,
+        )
+
+    def decide(self, command: str) -> lib.Decision:
+        return gate_tdd.run(ctx=self.context(command=command))
+
+    def run(self, command: str) -> int:
+        return self.decide(command=command).exit_code
+
+
+@pytest.fixture()
+def elsewhere(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The process's working directory an empty directory: the value as given resolves to nothing there."""
+    directory = tmp_path / ELSEWHERE_DIRNAME
+    directory.mkdir()
+    monkeypatch.chdir(path=directory)
+    return directory
+
+
+def rooted_arena(*, tmp_path: Path, host: lib.Host) -> RootedArena:
+    assert shutil.which(GIT) is not None, GIT_REQUIRED
+    return RootedArena(root=tmp_path / TARGET_DIRNAME, framework=tmp_path / FRAMEWORK_ROOT_DIRNAME, host=host)
+
+
+def same_path(*, found: Path, expected: Path) -> bool:
+    return found.resolve() == expected.resolve()
+
+
+def assert_rooted(*, arena: RootedArena) -> None:
+    """The arena is as its row needs it: `hooklib.framework_root` reads the record as the framework root, the context
+    takes its framework root from it except under Kiro, and reads the workflow state where the arena seeded it."""
+    found = lib.framework_root(project_dir=arena.root)
+    assert same_path(found=found, expected=arena.framework), f"the record names {arena.framework}; read: {found}"
+    ctx = arena.context(command=PUSH)
+    reader = arena.root if arena.host == lib.KIRO else arena.framework
+    assert same_path(found=ctx.framework_root, expected=reader), f"framework root {ctx.framework_root}, not {reader}"
+    assert same_path(found=ctx.state_base, expected=arena.state_base), f"agent state read at {ctx.state_base}"
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_rooted_relative_spec_is_judged_under_the_root(tmp_path: Path) -> None:
+    """AC-2.2, D11: a root record naming a root whose `.claude/specs/s/` holds red evidence, the spec nowhere else,
+    and a relative CURRENT_SPEC -> the push is judged on the root's spec and BLOCKED, naming it"""
+    arena = rooted_arena(tmp_path=tmp_path, host=lib.CLAUDE)
+    spec_dir = arena.seed_spec(home=arena.framework, passing=False)
+    assert_rooted(arena=arena)
+    decision = arena.decide(command=PUSH)
+    check("rooted: red evidence under the root, relative CURRENT_SPEC -> BLOCK push", BLOCK, decision.exit_code)
+    assert str(spec_dir) in decision.stderr, decision.stderr
+
+
+@pytest.mark.usefixtures("elsewhere")
+@pytest.mark.parametrize(argnames="root_passing", argvalues=(False, True), ids=("root-red", "root-green"))
+def test_rooted_spec_in_both_roots_judges_the_roots(tmp_path: Path, root_passing: bool) -> None:
+    """AC-2.2, D11: the spec under the root and under the project directory, one red and the other green -> the
+    push gate's verdict is the root's spec's"""
+    arena = rooted_arena(tmp_path=tmp_path, host=lib.CLAUDE)
+    arena.seed_spec(home=arena.framework, passing=root_passing)
+    arena.seed_spec(home=arena.root, passing=not root_passing)
+    assert_rooted(arena=arena)
+    check(
+        f"rooted: spec in both roots, the root's {'green' if root_passing else 'red'} -> the root's verdict",
+        ALLOW if root_passing else BLOCK,
+        arena.run(command=PUSH),
+    )
+
+
+@pytest.mark.usefixtures("elsewhere")
+@pytest.mark.parametrize(argnames="project_passing", argvalues=(False, True), ids=("project-red", "project-green"))
+def test_rooted_spec_under_kiro_judges_the_project_directory(tmp_path: Path, project_passing: bool) -> None:
+    """UB-5 (pins): the same record under the Kiro host, the spec under the project directory and under the root,
+    one red and the other green -> the push gate's verdict is the project directory's spec's: Kiro's framework root
+    is the project directory, so today's resolver and D11's give this answer alike"""
+    arena = rooted_arena(tmp_path=tmp_path, host=lib.KIRO)
+    arena.seed_spec(home=arena.root, passing=project_passing)
+    arena.seed_spec(home=arena.framework, passing=not project_passing)
+    assert_rooted(arena=arena)
+    check(
+        f"rooted, Kiro: spec in both roots, the project's {'green' if project_passing else 'red'} -> its verdict",
+        ALLOW if project_passing else BLOCK,
+        arena.run(command=PUSH),
     )
 
 

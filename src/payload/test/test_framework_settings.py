@@ -32,6 +32,18 @@ row (its AC-3.1, design D3) refuses ``Path.read_bytes`` of the record with a ``P
 read reaches the resolver's ``OSError`` path. The ``.git``-file row (its UB-1, design D1) writes a ``.git`` file with no
 ``gitdir:`` line into a directory that git never initialised.
 
+Issue #174 adds the record writer's rows (its AC-1.2; its design D3): ``refuse_root(*, root)`` and
+``write_root_record(*, start, root)``, which every such row first asserts the accessor has with exactly those keywords,
+keyword-only and required (``assert_has_record_writer``), so a missing writer fails it on that assertion. Each row's
+checkouts are their own repositories under its temporary directory, every git call ``-C`` the repository it acts on
+(``git_in``); "nothing written" is judged on every byte of the checkout, ``.git`` included (``tree_bytes``), where the
+record and any temporary file beside it would land. A refused root is named by a message in one of ``root_texts``. The
+property draws path texts — printable ASCII but ``/``, spaces and periods, non-ASCII, line ends — as the parts of a
+root under a fresh directory of a module-scoped checkout (``record_clone``) or as a relative path, makes a drawn root a
+directory only where its parts keep it under that directory (``makeable_under``), and takes today's reader as its
+oracle: design D3's text for the root, written as the record by hand and read by ``framework_roots``
+(``reads_back_as``).
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
 
@@ -42,6 +54,7 @@ import builtins
 import contextlib
 import errno
 import importlib.util
+import inspect
 import itertools
 import json
 import logging
@@ -55,7 +68,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
@@ -316,6 +331,68 @@ UNREADABLE_RECORD_REASON = "the root record is refused by the test's read stand-
 GIT_FILE_DIRECTORY_NAME = "git-file-without-gitdir"
 GIT_FILES_WITHOUT_GITDIR: Tuple[bytes, ...] = (b"", b"not a pointer to a git directory\n", b"gitdir ../other/.git\n")
 GIT_FILE_CASE_IDS: Tuple[str, ...] = ("empty", "other-text", "gitdir-without-colon")
+
+# --- The record writer (issue #174) ---------------------------------------------------------------------------------
+#: Issue #174's design D3: the judge `refuse_root(*, root)` and the writer `write_root_record(*, start, root)`, each by
+#: the keywords it takes, every one keyword-only and required.
+ATTRIBUTE_REFUSE_ROOT = "refuse_root"
+ATTRIBUTE_WRITE_ROOT_RECORD = "write_root_record"
+KEYWORD_ROOT = "root"
+KEYWORD_START = "start"
+WRITER_KEYWORDS: Dict[str, FrozenSet[str]] = {
+    ATTRIBUTE_REFUSE_ROOT: frozenset({KEYWORD_ROOT}),
+    ATTRIBUTE_WRITE_ROOT_RECORD: frozenset({KEYWORD_START, KEYWORD_ROOT}),
+}
+DIRECTORY_FLAG = "-C"
+OTHER_FRAMEWORK_ROOT_NAME = "other-framework-root"
+USABLE_ROOT_NAME = "usable-root"
+RELATIVE_ROOT_NAME = "relative-framework-root"
+LINKED_WORKTREE_NAME = "linked"
+LINKED_BRANCH = "linked-worktree"
+WORKTREES_DIR_NAME = "worktrees"
+EMPTY_COMMIT_MESSAGE = "Start the history"
+PLAIN_DIRECTORY_NAME = "not-a-checkout"
+SUBDIRECTORY_NAME = "subdirectory"
+START_PLAIN = "plain-directory"
+START_SUBDIRECTORY = "subdirectory-of-a-checkout"
+#: How a refusal row makes its root before it runs: a directory it then asserts exists, so the root's text alone is at
+#: fault; a directory where the platform allows the name (Windows takes no control character, and trims a trailing
+#: space only from a path's last part, so an inner part ending in one names no directory there); nothing.
+MAKE_DIRECTORY = "make"
+TRY_DIRECTORY = "try"
+NO_DIRECTORY = "none"
+SPACE = " "
+PERIOD = "."
+CARRIAGE_RETURN = "\r"
+PART_SEPARATOR = "/"
+BELL = "\x07"
+DELETE = "\x7f"
+NON_ASCII_LETTER = "\u00e9"
+#: The record's printable ASCII (issue #182 design D1), and the first code point past ASCII.
+FIRST_PRINTABLE = ord(" ")
+LAST_PRINTABLE = ord("~")
+FIRST_NON_ASCII = 0x80
+#: The property's sizes: each example writes and removes the record twice and makes at most one directory.
+WRITER_PROPERTY_EXAMPLES = 200
+PART_MAX_SIZE = 8
+PARTS_MAX_SIZE = 3
+#: Three absolute roots to one relative one: a relative root is refused whatever its text.
+ABSOLUTE_DRAWS: Tuple[bool, ...] = (True, True, True, False)
+RECORD_CLONE_BASE_NAME = "record-clone"
+ROOTS_DIR_NAME = "roots"
+
+#: Issue #174 design D3: a root the writer refuses, (its parts, whether it lies under the row's directory or is relative
+#: to it, the working directory, and how the row makes it first).
+REFUSED_ROOT_CASES = (
+    pytest.param((RELATIVE_ROOT_NAME,), False, MAKE_DIRECTORY, id="relative-path"),
+    pytest.param((f"frame{BELL}work",), True, TRY_DIRECTORY, id="control-character"),
+    pytest.param((f"frame{DELETE}work",), True, MAKE_DIRECTORY, id="delete-character"),
+    pytest.param((f"frame{LINE_FEED}work",), True, TRY_DIRECTORY, id="line-feed"),
+    pytest.param((f"trailing-space{SPACE}",), True, MAKE_DIRECTORY, id="part-ending-in-a-space"),
+    pytest.param((f"trailing-period{PERIOD}",), True, MAKE_DIRECTORY, id="part-ending-in-a-period"),
+    pytest.param((f"inner-space{SPACE}", USABLE_ROOT_NAME), True, TRY_DIRECTORY, id="inner-part-ending-in-a-space"),
+    pytest.param((MISSING_ROOT_NAME,), True, NO_DIRECTORY, id="missing-directory"),
+)
 
 # --- The schema document ------------------------------------------------------------------------------------------
 FIELD_KEY = "key"
@@ -2471,3 +2548,369 @@ def test_an_unreadable_root_record_is_a_framework_root_error_naming_it(
     assert TRACEBACK_MARK not in caplog.text
     assert snapshot(root=target) == before_target
     assert snapshot(root=framework) == before_framework
+
+
+# --- Issue #174: the record writer ----------------------------------------------------------------------------------
+
+
+def assert_has_record_writer(*, accessor: ModuleType) -> None:
+    """Issue #174 design D3: the accessor has `refuse_root` and `write_root_record`, each taking exactly the keywords
+    of `WRITER_KEYWORDS`, keyword-only and required. A row asserts this before it calls either, so an accessor without
+    them fails the row on this assertion and never on an `AttributeError`."""
+    for name, keywords in WRITER_KEYWORDS.items():
+        assert hasattr(accessor, name), f"the accessor has no {name} (issue #174, design D3)"
+        parameters = inspect.signature(obj=getattr(accessor, name)).parameters
+        assert set(parameters) == keywords, f"{name} takes {sorted(parameters)}, not design D3's {sorted(keywords)}"
+        for parameter in parameters.values():
+            assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, f"{name}: {parameter.name} is not keyword-only"
+            assert parameter.default is inspect.Parameter.empty, f"{name}: {parameter.name} has a default"
+
+
+def git_in(*, repository: Path, args: Sequence[str]) -> str:
+    """One git command run `-C repository`, with `IDENTITY` and without the variables that point git at another
+    repository; a failure is an assertion naming it."""
+    done = subprocess.run(
+        args=[GIT_PROGRAM, *IDENTITY, DIRECTORY_FLAG, str(repository), *args],
+        cwd=str(repository),
+        env=git_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+        stdin=subprocess.DEVNULL,
+        timeout=GIT_TIMEOUT_SECONDS,
+    )
+    if done.returncode != 0:
+        raise AssertionError(f"git {DIRECTORY_FLAG} {repository} {' '.join(args)} failed: {done.stderr}")
+    return done.stdout.strip()
+
+
+def new_checkout(*, path: Path) -> Path:
+    """`path`, made and initialised as its own git repository, whose git directory `path/.git` is its common
+    directory."""
+    path.mkdir(parents=True, exist_ok=True)
+    git_in(repository=path, args=["init", "-q", "-b", TRUNK_BRANCH])
+    return path
+
+
+def linked_worktree(*, checkout: Path, path: Path) -> Path:
+    """`path`, a linked worktree of `checkout` on a branch of its own, made after one empty commit there."""
+    git_in(repository=checkout, args=["commit", "-q", "--allow-empty", "-m", EMPTY_COMMIT_MESSAGE])
+    git_in(repository=checkout, args=["worktree", "add", "-q", "-b", LINKED_BRANCH, str(path)])
+    return path
+
+
+def record_path(*, checkout: Path) -> Path:
+    """The root record of `checkout`'s clone: `framework-root.json` in its git common directory, `checkout/.git`."""
+    return checkout / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+
+
+def record_bytes_for(*, root: Path) -> bytes:
+    """Design D3's record for `root`: `json.dumps(obj={"root": root.as_posix()})` and a line feed."""
+    return (json.dumps(obj={ROOT_MEMBER: root.as_posix()}) + LINE_FEED).encode(encoding=TEXT_ENCODING)
+
+
+def names_in(*, directory: Path) -> FrozenSet[str]:
+    """The names `directory` holds."""
+    return frozenset(path.name for path in directory.iterdir())
+
+
+def tree_bytes(*, root: Path) -> Dict[str, Optional[bytes]]:
+    """Every file (its bytes) and directory (None) under `root`, `.git` included, by POSIX path."""
+    return {
+        path.relative_to(root).as_posix(): (path.read_bytes() if path.is_file() else None)
+        for path in sorted(root.rglob("*"))
+    }
+
+
+#: How a message may escape a root's text: as `repr`, `ascii` and `json.dumps` quote it.
+TEXT_ESCAPES: Tuple[Callable[[str], str], ...] = (repr, ascii, json.dumps)
+
+
+def root_texts(*, root: Path) -> Set[str]:
+    """The texts by which a message may name `root`: as given and in the `/` form, each also as one of `TEXT_ESCAPES`
+    escapes it, without its quotes."""
+    plain = {str(root), root.as_posix()}
+    return plain | {escape(text)[1:-1] for text in plain for escape in TEXT_ESCAPES}
+
+
+def names_root(*, text: str, root: Path) -> bool:
+    """Whether `text` names `root` in one of its `root_texts`."""
+    return any(form in text for form in root_texts(root=root))
+
+
+def make_directory_if_possible(*, path: Path) -> None:
+    """`path` made a directory, its parents with it, where the platform allows its name; a refused name is left."""
+    with contextlib.suppress(OSError, ValueError):
+        path.mkdir(parents=True, exist_ok=True)
+
+
+def make_refused_root(*, base: Path, parts: Sequence[str], how: str) -> None:
+    """`base` joined with `parts`, made as `how` says: `MAKE_DIRECTORY` makes it and asserts it is a directory, so the
+    row judges the root's text alone; `TRY_DIRECTORY` makes it where the platform allows the name."""
+    path = base.joinpath(*parts)
+    if how == MAKE_DIRECTORY:
+        path.mkdir(parents=True)
+        assert path.is_dir(), f"{path!r} is no directory once made, so the row would not judge its text alone"
+    elif how == TRY_DIRECTORY:
+        make_directory_if_possible(path=path)
+
+
+def test_a_written_record_reads_back_through_framework_roots(tmp_path: Path) -> None:
+    """Issue #174 AC-1.2 (design D3): `write_root_record(start=<checkout>, root=<usable root>)` writes design D3's text
+    as the record in the clone's git common directory, leaves nothing else new there, and returns the record's path;
+    `framework_roots` reads it back as that root from the main checkout and from a linked worktree, and `refuse_root`
+    passes the root. A second write, from the linked worktree and naming another root, replaces the record in the
+    common directory and writes none in the worktree's own git directory."""
+    framework = tmp_path / FRAMEWORK_ROOT_NAME
+    framework.mkdir()
+    other = tmp_path / OTHER_FRAMEWORK_ROOT_NAME
+    other.mkdir()
+    checkout = new_checkout(path=tmp_path / TARGET_NAME)
+    worktree = linked_worktree(checkout=checkout, path=tmp_path / LINKED_WORKTREE_NAME)
+    common = checkout / GIT_DIR_NAME
+    record = record_path(checkout=checkout)
+    own_git_directory = common / WORKTREES_DIR_NAME / LINKED_WORKTREE_NAME
+    assert own_git_directory.is_dir(), f"git made no {own_git_directory} for the linked worktree"
+    names_before = names_in(directory=common)
+    accessor = load_accessor()
+    assert_has_record_writer(accessor=accessor)
+    assert accessor.refuse_root(root=framework) is None
+    written = accessor.write_root_record(start=checkout, root=framework)
+    assert Path(written).resolve() == record.resolve(), f"the writer returned {written!r}, not {record}"
+    assert record.read_bytes() == record_bytes_for(root=framework)
+    assert names_in(directory=common) == names_before | {ROOT_RECORD_FILE_NAME}
+    roots = accessor.framework_roots(start=checkout, default=checkout)
+    assert roots == accessor.FrameworkRoots(framework=framework, target=checkout, record=record), roots
+    linked = accessor.framework_roots(start=worktree, default=worktree)
+    assert (linked.framework, linked.target) == (framework, worktree), linked
+    assert linked.record is not None and linked.record.resolve() == record.resolve(), linked
+    written = accessor.write_root_record(start=worktree, root=other)
+    assert Path(written).resolve() == record.resolve(), f"the writer returned {written!r}, not {record}"
+    assert record.read_bytes() == record_bytes_for(root=other)
+    assert names_in(directory=common) == names_before | {ROOT_RECORD_FILE_NAME}
+    assert ROOT_RECORD_FILE_NAME not in names_in(directory=own_git_directory)
+    assert accessor.framework_roots(start=checkout, default=checkout).framework == other
+    assert accessor.framework_roots(start=worktree, default=worktree).framework == other
+
+
+@pytest.mark.parametrize(argnames="seeded", argvalues=(False, True), ids=("no-record", "a-record-naming-a-usable-root"))
+@pytest.mark.parametrize(argnames=("parts", "absolute", "how"), argvalues=REFUSED_ROOT_CASES)
+def test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written(
+    parts: Tuple[str, ...],
+    absolute: bool,
+    how: str,
+    seeded: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Issue #174 AC-1.2 (design D3): a relative path (naming a directory of the working directory), a control or a
+    delete character, a line feed, a part ending in a space or a period, and a missing directory: `refuse_root` and
+    `write_root_record` each raise a `FrameworkRootError` naming the root; the checkout keeps every byte, `.git`
+    included, and a record that named a usable root still reads back as that root."""
+    monkeypatch.chdir(tmp_path)
+    usable = tmp_path / USABLE_ROOT_NAME
+    usable.mkdir()
+    checkout = new_checkout(path=tmp_path / TARGET_NAME)
+    record = record_path(checkout=checkout)
+    if seeded:
+        write_root_record(target=checkout, value=usable.as_posix())
+    make_refused_root(base=tmp_path, parts=parts, how=how)
+    root = tmp_path.joinpath(*parts) if absolute else Path(*parts)
+    before = tree_bytes(root=checkout)
+    accessor = load_accessor()
+    assert_has_record_writer(accessor=accessor)
+    with pytest.raises(accessor.FrameworkRootError) as judged:
+        accessor.refuse_root(root=root)
+    assert names_root(text=str(judged.value), root=root), f"refuse_root does not name {root!r}: {judged.value}"
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+        accessor.write_root_record(start=checkout, root=root)
+    assert names_root(text=str(refused.value), root=root), f"the writer does not name {root!r}: {refused.value}"
+    assert any(names_root(text=detail, root=root) for detail in refused.value.details), refused.value.details
+    assert tree_bytes(root=checkout) == before, f"a refused write of {root!r} changed the checkout"
+    expected = (
+        accessor.FrameworkRoots(framework=usable, target=checkout, record=record)
+        if seeded
+        else accessor.FrameworkRoots(framework=checkout, target=checkout, record=None)
+    )
+    assert accessor.framework_roots(start=checkout, default=checkout) == expected
+    if how == NO_DIRECTORY:
+        assert not root.exists(), f"a refused write made {root!r}"
+
+
+@pytest.mark.parametrize(argnames="where", argvalues=(START_PLAIN, START_SUBDIRECTORY))
+def test_a_start_that_is_not_the_top_of_a_checkout_is_refused_with_nothing_written(where: str, tmp_path: Path) -> None:
+    """Issue #174 AC-1.2 (design D3): `write_root_record` from a directory that is no checkout, or from a subdirectory
+    of a checkout, raises a `FrameworkRootError` naming that directory and writes nothing, though `refuse_root` passes
+    the usable root it is given."""
+    usable = tmp_path / USABLE_ROOT_NAME
+    usable.mkdir()
+    checkout = new_checkout(path=tmp_path / TARGET_NAME)
+    plain = tmp_path / PLAIN_DIRECTORY_NAME
+    plain.mkdir()
+    subdirectory = checkout / SUBDIRECTORY_NAME
+    subdirectory.mkdir()
+    start = plain if where == START_PLAIN else subdirectory
+    before = tree_bytes(root=tmp_path)
+    accessor = load_accessor()
+    assert_has_record_writer(accessor=accessor)
+    assert accessor.refuse_root(root=usable) is None
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+        accessor.write_root_record(start=start, root=usable)
+    assert names_path(text=str(refused.value), path=start), f"the refusal does not name {start}: {refused.value}"
+    assert tree_bytes(root=tmp_path) == before, f"a refused write from {start} wrote a file"
+
+
+class RecordClone:
+    """The property's checkout: its record's path, its git common directory, and the directory its roots lie under."""
+
+    def __init__(self, *, checkout: Path, roots: Path) -> None:
+        self.checkout = checkout
+        self.common = checkout / GIT_DIR_NAME
+        self.record = record_path(checkout=checkout)
+        self.roots = roots
+
+
+@pytest.fixture(scope="module")
+def record_clone(tmp_path_factory: pytest.TempPathFactory) -> RecordClone:
+    """Module-scoped, so the property's `@given` signature holds no function-scoped fixture."""
+    base = tmp_path_factory.mktemp(basename=RECORD_CLONE_BASE_NAME)
+    roots = base / ROOTS_DIR_NAME
+    roots.mkdir()
+    return RecordClone(checkout=new_checkout(path=base / TARGET_NAME), roots=roots)
+
+
+class RootCase:
+    """One root the property draws: its parts, whether it lies under a fresh directory or is relative, and whether the
+    property tries to make it a directory first."""
+
+    def __init__(self, *, parts: Tuple[str, ...], absolute: bool, make: bool) -> None:
+        self.parts = parts
+        self.absolute = absolute
+        self.make = make
+
+    def root(self, *, base: Path) -> Path:
+        relative = Path(*self.parts)
+        return base / relative if self.absolute else relative
+
+    def __repr__(self) -> str:
+        return f"RootCase(parts={self.parts!r}, absolute={self.absolute!r}, make={self.make!r})"
+
+
+#: Issue #174 design D3's property domain, one character at a time: printable ASCII but `/`, spaces and periods,
+#: non-ASCII but the control, format, surrogate, private-use and unassigned categories, and both line ends.
+NON_ASCII_CHARACTERS = st.characters(
+    codec=TEXT_ENCODING, min_codepoint=FIRST_NON_ASCII, exclude_categories=("Cc", "Cf", "Cs", "Co", "Cn")
+)
+PATH_CHARACTERS = st.one_of(
+    st.characters(min_codepoint=FIRST_PRINTABLE, max_codepoint=LAST_PRINTABLE, exclude_characters=PART_SEPARATOR),
+    st.sampled_from(elements=(SPACE, PERIOD)),
+    NON_ASCII_CHARACTERS,
+    st.sampled_from(elements=(LINE_FEED, CARRIAGE_RETURN)),
+)
+#: Characters every platform takes in a directory name, a space and a period among them, so a fair share of the drawn
+#: roots is usable.
+PLAIN_NAME_CHARACTERS = "abz019-_" + SPACE + PERIOD
+PART_TEXTS = st.one_of(
+    st.text(alphabet=st.sampled_from(elements=tuple(PLAIN_NAME_CHARACTERS)), min_size=1, max_size=PART_MAX_SIZE),
+    st.text(alphabet=PATH_CHARACTERS, min_size=1, max_size=PART_MAX_SIZE),
+)
+ROOT_CASES = st.builds(
+    RootCase,
+    parts=st.lists(elements=PART_TEXTS, min_size=1, max_size=PARTS_MAX_SIZE).map(pack=tuple),
+    absolute=st.sampled_from(elements=ABSOLUTE_DRAWS),
+    make=st.booleans(),
+)
+#: The property's explicit examples (issue #174 design D3): two usable roots, the second with a space and periods
+#: inside a part, and roots refused for a part ending in a space or a period, a non-ASCII letter, either line end,
+#: being relative and being missing.
+EXAMPLE_USABLE = RootCase(parts=(USABLE_ROOT_NAME,), absolute=True, make=True)
+EXAMPLE_INNER_SPACE_AND_PERIODS = RootCase(
+    parts=(f"inner{SPACE}space{PERIOD}and{PERIOD}period", USABLE_ROOT_NAME), absolute=True, make=True
+)
+EXAMPLE_TRAILING_SPACE = RootCase(parts=(f"trailing-space{SPACE}",), absolute=True, make=True)
+EXAMPLE_TRAILING_PERIOD = RootCase(parts=(f"trailing-period{PERIOD}",), absolute=True, make=True)
+EXAMPLE_NON_ASCII = RootCase(parts=(f"caf{NON_ASCII_LETTER}",), absolute=True, make=True)
+EXAMPLE_LINE_FEED = RootCase(parts=(f"line{LINE_FEED}feed",), absolute=True, make=True)
+EXAMPLE_CARRIAGE_RETURN = RootCase(parts=(f"carriage{CARRIAGE_RETURN}return",), absolute=True, make=True)
+EXAMPLE_RELATIVE = RootCase(parts=(RELATIVE_ROOT_NAME,), absolute=False, make=False)
+EXAMPLE_MISSING = RootCase(parts=(MISSING_ROOT_NAME,), absolute=True, make=False)
+
+
+def makeable_under(*, path: Path, base: Path) -> bool:
+    """Whether the property may make `path` a directory: absolute, under `base` by its parts, and no part below `base`
+    made of periods and spaces only, which Windows could read as `.` or `..`."""
+    head, tail = path.parts[: len(base.parts)], path.parts[len(base.parts) :]
+    return path.is_absolute() and head == base.parts and all(part.strip(SPACE + PERIOD) for part in tail)
+
+
+def reads_back_as(*, accessor: ModuleType, clone: RecordClone, data: bytes, root: Path) -> bool:
+    """Today's reader as the property's oracle: whether `framework_roots`, with `data` written as `clone`'s record by
+    hand, answers `root` as the framework root without raising. The record is removed again."""
+    write_bytes(path=clone.record, data=data)
+    try:
+        roots = accessor.framework_roots(start=clone.checkout, default=clone.checkout)
+    except accessor.FrameworkRootError:
+        return False
+    finally:
+        clone.record.unlink()
+    return bool(roots.framework == root)
+
+
+def judged_usable(*, accessor: ModuleType, root: Path) -> bool:
+    """Whether `refuse_root` passes `root`; a refusal must be a `FrameworkRootError` naming it."""
+    try:
+        accessor.refuse_root(root=root)
+    except accessor.FrameworkRootError as error:
+        assert names_root(text=str(error), root=root), f"refuse_root does not name {root!r}: {error}"
+        return False
+    return True
+
+
+@hypothesis.settings(max_examples=WRITER_PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(case=ROOT_CASES)
+@hypothesis.example(case=EXAMPLE_USABLE)
+@hypothesis.example(case=EXAMPLE_INNER_SPACE_AND_PERIODS)
+@hypothesis.example(case=EXAMPLE_TRAILING_SPACE)
+@hypothesis.example(case=EXAMPLE_TRAILING_PERIOD)
+@hypothesis.example(case=EXAMPLE_NON_ASCII)
+@hypothesis.example(case=EXAMPLE_LINE_FEED)
+@hypothesis.example(case=EXAMPLE_CARRIAGE_RETURN)
+@hypothesis.example(case=EXAMPLE_RELATIVE)
+@hypothesis.example(case=EXAMPLE_MISSING)
+def test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root(
+    record_clone: RecordClone, case: RootCase
+) -> None:
+    """Issue #174 AC-1.2 (design D3), a property over path texts (printable ASCII, spaces, periods, non-ASCII, line
+    ends): `write_root_record` writes exactly when `framework_roots`, given design D3's text for the root as the
+    record, reads it back as that root, and `refuse_root` passes the root exactly then. A write leaves that text as the
+    record, nothing else new in the git common directory, and reads back as the root; a refusal is a
+    `FrameworkRootError` naming the root, the common directory left as it was."""
+    accessor = load_accessor()
+    assert_has_record_writer(accessor=accessor)
+    base = Path(tempfile.mkdtemp(dir=str(record_clone.roots)))
+    root = case.root(base=base)
+    if case.make and makeable_under(path=root, base=base):
+        make_directory_if_possible(path=root)
+    record_clone.record.unlink(missing_ok=True)
+    text = record_bytes_for(root=root)
+    reads_back = reads_back_as(accessor=accessor, clone=record_clone, data=text, root=root)
+    judged = judged_usable(accessor=accessor, root=root)
+    names_before = names_in(directory=record_clone.common)
+    refusal: Optional[BaseException] = None
+    try:
+        accessor.write_root_record(start=record_clone.checkout, root=root)
+    except accessor.FrameworkRootError as error:
+        refusal = error
+    verdict = f"{case!r} as {root.as_posix()!r}: the reader {'reads' if reads_back else 'refuses'} design D3's text"
+    assert judged == reads_back, f"{verdict}, refuse_root {'passes' if judged else 'refuses'} the root"
+    wrote = refusal is None
+    assert wrote == reads_back, f"{verdict}, the writer {'wrote' if wrote else 'refused'}: {refusal}"
+    if wrote:
+        held = record_clone.record.read_bytes()
+        assert held == text, f"{verdict}; the record holds {held!r}"
+        assert names_in(directory=record_clone.common) == names_before | {ROOT_RECORD_FILE_NAME}, verdict
+        roots = accessor.framework_roots(start=record_clone.checkout, default=record_clone.checkout)
+        assert roots.framework == root, f"{verdict}; the written record reads back as {roots!r}"
+    else:
+        assert names_root(text=str(refusal), root=root), f"{verdict}; the refusal does not name the root: {refusal}"
+        assert names_in(directory=record_clone.common) == names_before, f"{verdict}; the refusal left a file"

@@ -1,0 +1,43 @@
+# reverify-02 R1 (AC-5.1): iteration 01 mutant W3-M2 re-applied (copy_planned skips design D6 step 4's read-back compare), HEAD 9f937b6
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..c355583 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1882,7 +1882,7 @@ def copy_planned(*, planned: PlannedFile, companion: Path) -> None:
+     data = _read_bytes(path=planned.source)
+     destination = companion / planned.relative
+     _write(path=destination, data=data, name=destination.as_posix())
+-    if _read_bytes(path=destination) != data:
++    if False:
+         raise CompanionCopyError(
+             message=f"companion bind: the copy {destination.as_posix()} of {planned.source.as_posix()} reads back "
+             "other bytes; nothing was committed, recorded or deleted"
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 61 items
+
+src\payload\test\test_install_mode_companion.py ........................ [ 39%]
+.................................F...                                    [100%]
+
+================================== FAILURES ===================================
+__ test_a_bind_whose_copy_reads_back_other_bytes_records_and_deletes_nothing __
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2221: in test_a_bind_whose_copy_reads_back_other_bytes_records_and_deletes_nothing
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+E   AssertionError: ['no moved, committed, pushed or bound line', 'no commit in the companion', 'no branch in companion-origin.git', 'nothing staged in the companion', 'no root record', 'the main checkout as it was', 'the linked worktree as it was']: Outcome(code=1, out='copied .claude/hooks/CONTRACT_VERSION\ncopied .claude/hooks/hooks.py\ncopied scripts/framework_settings.py\ncommitted 3e926a17a86278f8fd1378a0a7656254ab22e0d4\npushed main\nmoved .claude/FRAMEWORK_COMMIT\nmoved config/framework.json\nmoved config/delivery.json\nmoved docs/lessons-learned.md\nmoved docs/findings-ledger.md\nmoved docs/archive/findings-ledger-2026-10.md\nmoved credentials/github-pat.txt\nmoved config/framework.local.json\nmoved .claude/specs/feature-a\nmoved .claude/specs/issue-1-a\nbound D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38149/test_a_bind_whose_copy_reads_b0/target-companion\n', err=''); told 'ERROR    install_mode:install_mode.py:2215 companion bind: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38149/test_a_bind_whose_copy_reads_b0/target/docs/forLLMConsumption.md was left: the companion holds other bytes there now\nERROR    install_mode:install_mode.py:2215 companion bind: the companion holds the bytes of each file left; run companion bind --path D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38149\\test_a_bind_whose_copy_reads_b0\\target-companion again to delete them\n'
+E   assert ['no moved, c... it was', ...] == []
+E     
+E     Left contains 7 more items, first extra item: 'no moved, committed, pushed or bound line'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    install_mode:install_mode.py:2215 companion bind: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38149/test_a_bind_whose_copy_reads_b0/target/docs/forLLMConsumption.md was left: the companion holds other bytes there now
+ERROR    install_mode:install_mode.py:2215 companion bind: the companion holds the bytes of each file left; run companion bind --path D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38149\test_a_bind_whose_copy_reads_b0\target-companion again to delete them
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_a_bind_whose_copy_reads_back_other_bytes_records_and_deletes_nothing
+================== 1 failed, 60 passed in 488.86s (0:08:08) ===================
+exit=1
+restored=done (git checkout -- src/payload/scripts/install_mode.py; git diff --stat -- src test printed nothing)

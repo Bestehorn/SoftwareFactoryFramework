@@ -201,9 +201,10 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the evidence gate: 
 
 
 def _resolve_spec_root(ctx: lib.Context, spec_value: str, worktree: str) -> Optional[Path]:
-    # The same ORDER as the push gate — project root, recorded worktree, then the value as given (which is
-    # how an absolute path resolves) — so the two gates never disagree about which directory a spec is.
-    candidates: List[Path] = [ctx.project_dir / spec_value]
+    # The same ORDER as the push gate — framework root, project root, recorded worktree, then the value as given
+    # (which is how an absolute path resolves) — so the two gates never disagree about which directory a spec is.
+    # With no root record the framework root is the project root, and under Kiro it always is (issue #174, D11).
+    candidates: List[Path] = [ctx.framework_root / spec_value, ctx.project_dir / spec_value]
     if worktree and not lib.is_placeholder(worktree):
         candidates.append(Path(worktree) / spec_value)
     candidates.append(Path(spec_value))

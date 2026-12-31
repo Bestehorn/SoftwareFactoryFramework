@@ -1,0 +1,13 @@
+# restored (git checkout -- src/payload/scripts/framework_settings.py clients/claude/commands/work-issue.md); HEAD 5c0d49bb361251445008d3e9a95493b087e320a9; git diff of the two files: []
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py test/test_companion_texts.py -k written_record or refused_root or start_that_is_not or writer_writes or companion_texts or rule or spec_step or situation or part_11
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [43 items]
+
+...........................................                              [100%]
+============================= 43 passed in 36.62s =============================
+exit=0

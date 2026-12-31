@@ -1,0 +1,49 @@
+# reverify-03 r2b: R2b (AC-1.4, D6 step 4): write_into_companion's second ignore check removed; HEAD 1bf09d6
+## git apply (the mutant) exit=0
+## git diff -- src/payload/scripts/install_mode.py
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..a7c5603 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1893,11 +1893,7 @@ def write_into_companion(*, request: BindRequest, plan: BindPlan) -> None:
+     """D6 step 4: the seeds; where `.gitignore` was seeded, step 2's ignore judgement again, before any copy; every
+     file to take copied and read back, a `copied` line for each runtime file; then each moved spec's `target.json`."""
+     companion = request.companion
+-    if seed_companion(companion=companion):
+-        problems = ignore_problems(companion=companion, machine=request.found.machine.files)
+-        if problems:
+-            kept = f"companion bind: {companion} keeps the seeded {GITIGNORE_FILENAME}; nothing was copied or recorded"
+-            raise CompanionCopyError(message=problems[0], details=(*problems, kept))
++    seed_companion(companion=companion)
+     for planned in plan.moved():
+         if planned.copy:
+             copy_planned(planned=planned, companion=companion)
+## python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode_companion.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 64 items
+
+src\payload\test\test_install_mode_companion.py ........................ [ 37%]
+....................................F...                                 [100%]
+
+================================== FAILURES ===================================
+_ test_a_bind_whose_seeded_gitignore_leaves_a_tracked_machine_file_unignored_copies_nothing _
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:2405: in test_a_bind_whose_seeded_gitignore_leaves_a_tracked_machine_file_unignored_copies_nothing
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+E   AssertionError: ['exit 1', 'nothing on standard output', 'the failure names the machine settings', 'the failure names the seeded .gitignore kept', "the companion's HEAD as it was", 'no branch in companion-origin.git', 'no root record', "the target's git common directory as it was", "only the companion's seeds new under the base"]: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION\ncopied .claude/hooks/hooks.py\ncopied scripts/framework_settings.py\ncommitted 2d665178b8e5ab6f0a2c030a24c406e598157e7d\npushed main\nmoved .claude/FRAMEWORK_COMMIT\nmoved config/framework.json\nmoved config/delivery.json\nmoved docs/forLLMConsumption.md\nmoved docs/lessons-learned.md\nmoved docs/findings-ledger.md\nmoved docs/archive/findings-ledger-2026-10.md\nmoved credentials/github-pat.txt\nmoved config/framework.local.json\nmoved .claude/specs/feature-a\nmoved .claude/specs/issue-1-a\nbound D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38276/test_a_bind_whose_seeded_gitig0/target-companion\n', err=''); told ''
+E   assert ['exit 1', 'n...gin.git', ...] == []
+E     
+E     Left contains 9 more items, first extra item: 'exit 1'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_a_bind_whose_seeded_gitignore_leaves_a_tracked_machine_file_unignored_copies_nothing
+================== 1 failed, 63 passed in 544.25s (0:09:04) ===================
+exit=1
+## restore: git -c core.autocrlf=false checkout -- src/payload/scripts/install_mode.py (exit=0)
+## git diff --stat -- src test (empty output = restored)
+restored-diff-stat-exit=0
+restored=done

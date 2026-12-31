@@ -1,0 +1,50 @@
+# mutant W3-M10 (end-to-end): companion bind deletes nothing from the target (D6 step 7 skipped)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..d9f337a 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2094,7 +2094,7 @@ def _command_companion_bind(*, arguments: argparse.Namespace, root: Path) -> int
+         message = BIND_MESSAGE.format(target=request.url)
+         result = commit_and_push(companion=companion, paths=paths, message=message)
+         write_record(request=request, result=result)
+-        left = delete_moved(plan=plan, companion=companion)
++        left: List[str] = []
+     _emit(text=LINE_BOUND.format(checkout=companion.as_posix()))
+     if left:
+         rerun = f"companion bind {OPTION_PATH} {companion}"
+
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_companion.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 7 items
+
+test\e2e_installer\e2e_companion.py .FF....                              [100%]
+
+================================== FAILURES ===================================
+__________ test_the_bind_moves_the_work_products_into_the_companion ___________
+test\e2e_installer\e2e_companion.py:1445: in test_the_bind_moves_the_work_products_into_the_companion
+    assert failures == [], report(failures=failures)
+E   AssertionError: companion bind --path <target-companion> from target prints the moved lines [], not ['moved .claude/FRAMEWORK_COMMIT', 'moved .claude/specs/feature-a', 'moved .claude/specs/issue-1-a', 'moved config/framework.json', 'moved credentials/github-pat.txt', 'moved docs/findings-ledger.md', 'moved docs/forLLMConsumption.md', 'moved docs/lessons-learned.md']
+E     the bind left ['D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\.claude\\FRAMEWORK_COMMIT', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\config\\framework.json', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\docs\\forLLMConsumption.md', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\docs\\lessons-learned.md', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\docs\\findings-ledger.md', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\credentials\\github-pat.txt', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\.claude\\specs\\feature-a\\requirements.md', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\.claude\\specs\\feature-a\\design.md', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target-issue-1-a\\.claude\\specs\\issue-1-a\\requirements.md'] in the target's trees
+E   assert ["companion b...rget's trees"] == []
+E     
+E     Left contains 2 more items, first extra item: "companion bind --path <target-companion> from target prints the moved lines [], not ['moved .claude/FRAMEWORK_COMMIT'.../github-pat.txt', 'moved docs/findings-ledger.md', 'moved docs/forLLMConsumption.md', 'moved docs/lessons-learned.md']"
+E     Use -v to get more diff
+__________ test_bound_work_is_written_and_committed_in_the_companion __________
+test\e2e_installer\e2e_companion.py:1516: in test_bound_work_is_written_and_committed_in_the_companion
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38087\companion-e2e0\target\docs\findings-ledger.md exists: the bound work wrote into the target
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38087\companion-e2e0\target\docs\lessons-learned.md exists: the bound work wrote into the target
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38087\companion-e2e0\target\config\framework.json exists: the bound work wrote into the target
+E   assert ['D:\\Users\\...o the target'] == []
+E     
+E     Left contains 3 more items, first extra item: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38087\\companion-e2e0\\target\\docs\\findings-ledger.md exists: the bound work wrote into the target'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_companion.py::test_the_bind_moves_the_work_products_into_the_companion
+FAILED test\e2e_installer\e2e_companion.py::test_bound_work_is_written_and_committed_in_the_companion
+=================== 2 failed, 5 passed in 70.81s (0:01:10) ====================
+exit=1

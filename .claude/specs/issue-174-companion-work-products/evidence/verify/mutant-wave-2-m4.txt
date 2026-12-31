@@ -1,0 +1,50 @@
+# mutant W2-M4: target_url skips the <user>@ removal of an ssh:// or scp-like URL
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..d813f18 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -966,7 +966,7 @@ def _without_ssh_user(*, url: str) -> str:
+ 
+ def target_url(*, url: str) -> str:
+     """Design D8's `target`: `framework_update_check.strip_user_information` of `url`, then `_without_ssh_user`."""
+-    return _without_ssh_user(url=framework_update_check.strip_user_information(url=url))
++    return framework_update_check.strip_user_information(url=url)
+ 
+ 
+ @dataclass(frozen=True)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_commit_records
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+______ test_commit_records_the_origin_without_user_information[ssh-user] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1065: in test_commit_records_the_origin_without_user_information
+    assert world.read_target_record(commit=head, slug=SPEC_SLUG) == {
+E   AssertionError: assert {'target': 's...c4a3b34641a6'} == {'target': 's...c4a3b34641a6'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mssh://git@example.invalid/team/target.git[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mssh://example.invalid/team/target.git[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+___ test_commit_records_the_origin_without_user_information[scp-like-user] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1065: in test_commit_records_the_origin_without_user_information
+    assert world.read_target_record(commit=head, slug=SPEC_SLUG) == {
+E   AssertionError: assert {'target': 'g...2e4be1f4ce24'} == {'target': 'e...2e4be1f4ce24'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mgit@example.invalid:team/target.git[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mexample.invalid:team/target.git[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[ssh-user]
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_records_the_origin_without_user_information[scp-like-user]
+======================== 2 failed, 1 passed in 32.50s =========================
+exit=1

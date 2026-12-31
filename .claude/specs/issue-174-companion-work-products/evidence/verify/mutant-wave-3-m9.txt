@@ -1,0 +1,103 @@
+# mutant W3-M9: companion bind skips D6 step 2's ignore judgement of an existing .gitignore
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..727abae 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1486,8 +1486,6 @@ def _companion_problems(
+     problems.extend(_containment_problems(companion=companion, checkouts=checkouts))
+     _collected(problems=problems, read=lambda: _origin_url(checkout=companion, whose="the companion"))
+     _collected(problems=problems, read=lambda: _refuse_no_branch(companion=companion))
+-    if _holds(path=companion / GITIGNORE_FILENAME):
+-        problems.extend(ignore_problems(companion=companion, machine=machine))
+     return problems
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_bind_refuses and (ignored or team_token)
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+_____ test_bind_refuses[credentials-not-ignored-the-target-holding-both] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se...AppData/Local/Temp/pytest-of-bestem/pytest-38083/popen-gw0/test_bind_refuses_credentials_0/target-companion
+E     ', err='')
+E   assert (0, 'copied ....-companion\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_bind_refuses[machine-settings-not-ignored-the-target-holding-both] ___
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se...AppData/Local/Temp/pytest-of-bestem/pytest-38083/popen-gw1/test_bind_refuses_machine_sett0/target-companion
+E     ', err='')
+E   assert (0, 'copied ....-companion\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_bind_refuses[machine-settings-not-ignored-the-target-holding-neither] __
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se...AppData/Local/Temp/pytest-of-bestem/pytest-38083/popen-gw1/test_bind_refuses_machine_sett1/target-companion
+E     ', err='')
+E   assert (0, 'copied ....-companion\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_bind_refuses[credentials-not-ignored-the-target-holding-neither] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se...AppData/Local/Temp/pytest-of-bestem/pytest-38083/popen-gw0/test_bind_refuses_credentials_1/target-companion
+E     ', err='')
+E   assert (0, 'copied ....-companion\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_bind_refuses[agent-state-not-ignored] __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1769: in test_bind_refuses
+    assert_bind_refused(world=world, outcome=outcome, before=before, checkout=call.checkout, caplog=caplog, named=named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1578: in assert_bind_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='copied .claude/hooks/CONTRACT_VERSION
+E     copied .claude/hooks/hooks.py
+E     copied scripts/framework_se...AppData/Local/Temp/pytest-of-bestem/pytest-38083/popen-gw0/test_bind_refuses_agent_state_0/target-companion
+E     ', err='')
+E   assert (0, 'copied ....-companion\n') == (1, '')
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[credentials-not-ignored-the-target-holding-both]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[machine-settings-not-ignored-the-target-holding-both]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[machine-settings-not-ignored-the-target-holding-neither]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[credentials-not-ignored-the-target-holding-neither]
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_refuses[agent-state-not-ignored]
+============================= 5 failed in 55.39s ==============================
+exit=1

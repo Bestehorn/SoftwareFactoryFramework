@@ -1,5 +1,5 @@
-"""framework_settings.py - the framework's settings: one schema, one resolution and one command line (issue #91), and
-the scripts' resolver of the framework root (issue #182).
+"""framework_settings.py - the framework's settings: one schema, one resolution and one command line (issue #91), the
+scripts' resolver of the framework root (issue #182), and the writer of its root record (issue #174).
 
 Installed from ``src/payload/scripts/framework_settings.py`` to ``scripts/framework_settings.py``. The hooks load it by
 path and never register it in ``sys.modules``; the git wrappers and the merge steward import it from their own
@@ -17,6 +17,14 @@ and message is as before. A usable root, an existing directory named by an absol
 state in the working directory. Any other record, or one that cannot be read: a ``FrameworkRootError`` naming the
 record and, where it holds one, the path. ``main`` resolves the root once, after its arguments parse, and reads every
 file below under the root it returns, each origin named relative to that root.
+
+THE RECORD'S WRITER (issue #174, design D3). ``write_root_record(start=..., root=...)`` writes the record of the clone
+whose checkout's top is ``start``: json.dumps of {"root": root.as_posix()} and a line feed, through
+``write_atomically``, into the git common directory found as the reader finds it, and returns the record's path. It
+first calls ``refuse_root(root=...)``, which reads that text with the reader's own grammar and raises a
+``FrameworkRootError`` naming the root unless the text reads back as that root and the root is usable; a ``start``
+that is not the top of a checkout is a ``FrameworkRootError`` naming it. On a refusal nothing is written. One module
+holds the grammar for the writer and the reader, so no record the writer writes is one the reader refuses.
 
 THE FILES (relative to the project root, or to the framework root a root record names)
   config/framework.json        the project file, COMMITTED: the values this project changes, nested by key path,
@@ -223,6 +231,11 @@ LINE_NOTHING_TO_MIGRATE = "nothing to migrate"
 NO_FILE_JUDGED = "no settings file (every key is at its default)"
 MESSAGE_RECORD_FORM = f"does not hold {RECORD_FORM} in printable ASCII"
 MESSAGE_ROOT_NOT_USABLE = "is not a directory named by an absolute path with no part ending in a space or a period"
+MESSAGE_ROOT_NOT_HELD = (
+    f"cannot be held by the root record: json.dumps escapes a character of it (one outside printable ASCII, a double "
+    f"quote or a backslash), so {RECORD_FORM} would not read back as it"
+)
+MESSAGE_NOT_A_CHECKOUT = "is not the top of a git checkout, so no git common directory holds its root record"
 
 # --- The command line -----------------------------------------------------------------------------------------------
 CMD_SCHEMA = "schema"
@@ -263,7 +276,9 @@ class TokenMissingError(SettingsError):
 class FrameworkRootError(SettingsError):
     """A root record that names no usable framework root, or a record, ``.git`` or ``commondir`` file that cannot be
     read (issue #182, design D1 and D3). The message names the file and, where the record's grammar matched, the path
-    it holds; a script refuses on it before it reads or writes a framework file."""
+    it holds; a script refuses on it before it reads or writes a framework file. The record's writer raises it too
+    (issue #174, design D3), for a root its record would not name as a usable root and for a start that is not the top
+    of a checkout, naming that root or that start."""
 
 
 # --- The schema -----------------------------------------------------------------------------------------------------
@@ -1780,6 +1795,58 @@ def framework_roots(*, start: Path, default: Path) -> FrameworkRoots:
     if not _is_usable_root(value=value):
         raise FrameworkRootError(message=f"{record}: the framework root {value} {MESSAGE_ROOT_NOT_USABLE}")
     return FrameworkRoots(framework=Path(value), target=start, record=record)
+
+
+# --- The root record's writer (issue #174, design D3) ---------------------------------------------------------------
+
+
+def _root_record_data(*, root: Path) -> bytes:
+    """Design D3's record for `root`: `json.dumps(obj={"root": root.as_posix()})` and a line feed. `json.dumps`
+    escapes every character outside printable ASCII, so the text is always ASCII."""
+    return (json.dumps(obj={ROOT_MEMBER: root.as_posix()}) + LINE_END).encode(encoding=RECORD_ENCODING)
+
+
+def refuse_root(*, root: Path) -> None:
+    """Judge `root` as the root record would hold it (issue #174, design D3): design D3's text for `root`, read by the
+    reader's own `_record_value` and `_is_usable_root`, must read back as `root` and name a usable root. Otherwise a
+    `FrameworkRootError` naming `root` is raised. Touches no file but the `is_dir` of the root."""
+    named = root.as_posix()
+    try:
+        value: Optional[str] = _record_value(record=root, data=_root_record_data(root=root))
+    except FrameworkRootError:
+        value = None
+    if value is None or Path(value) != root:
+        raise FrameworkRootError(message=f"the framework root {named!r} {MESSAGE_ROOT_NOT_HELD}")
+    if not _is_usable_root(value=value):
+        raise FrameworkRootError(message=f"the framework root {named!r} {MESSAGE_ROOT_NOT_USABLE}")
+
+
+def _record_target(*, start: Path) -> Path:
+    """The root record a write from `start` replaces: `framework-root.json` in the git common directory that
+    `_common_directory` finds for `start`. A `start` that is not the top of a checkout, or a `.git` or `commondir` file
+    that cannot be read, raises a `FrameworkRootError` naming it."""
+    try:
+        common = _common_directory(start=start)
+    except OSError as error:
+        reason = _reason(error=error)
+        unread = start / GIT_DIR_NAME if error.filename is None else error.filename
+        raise FrameworkRootError(message=f"{unread}: cannot be read: {reason}") from None
+    if common is None:
+        raise FrameworkRootError(message=f"{start}: {MESSAGE_NOT_A_CHECKOUT}")
+    return common / ROOT_RECORD_FILE_NAME
+
+
+def write_root_record(*, start: Path, root: Path) -> Path:
+    """Bind the clone of `start`, the top of a checkout, to the framework root `root` (issue #174, design D3), and
+    return the record's path. `refuse_root` judges `root` first; then design D3's text, `json.dumps(obj={"root":
+    root.as_posix()})` and a line feed, replaces the root record in the clone's git common directory through
+    `write_atomically`, so the main checkout and every linked worktree read it alike. A refused root and a `start`
+    that is not the top of a checkout raise a `FrameworkRootError`, a failed write `write_atomically`'s
+    `SettingsError`; on any of them nothing is written."""
+    refuse_root(root=root)
+    record = _record_target(start=start)
+    write_atomically(path=record, data=_root_record_data(root=root), name=str(record))
+    return record
 
 
 # --- The command line -----------------------------------------------------------------------------------------------
