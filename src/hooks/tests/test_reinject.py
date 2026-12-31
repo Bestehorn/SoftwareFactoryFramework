@@ -655,6 +655,11 @@ PARK_AT_NEXT_WAIT = "next wait and park"
 FLEET_LOG = " fleet=leg"
 TRUNK_LOG = " trunk={key}"
 VERDICT_LOG = " framework="
+#: A single-run spec state at the shared location (`hooklib.resolve_owned_state_file`'s fixed fallback), what session
+#: start prints for it, and the decision its log line records.
+SINGLE_RUN_SPEC_STATE = "CURRENT_SPEC: issue-106-fleet-gate-branches\nPhase: IMPLEMENT\nStatus: IN_PROGRESS\n"
+SINGLETON_RECORDED = "A single-run spec workflow IS recorded at the shared location:"
+SINGLETON_DECISION = "UNREGISTERED_SINGLETON"
 #: The sources the dispatcher re-injects on (`hooks.REINJECT_SOURCES`) and the verdicts session start tells apart.
 SOURCES = (STARTUP, "resume", "compact", "")
 SOURCE_IDS = ("startup", "resume", "compact", "no-source")
@@ -951,6 +956,33 @@ def test_a_live_leg_with_a_stale_framework_is_told_the_keeper_moves_it(
     assert FLEET_LOG in logged[0][-1], f"the decision-log line does not mark the leg: {logged}"
     assert logged[0][-1].endswith(FLEET_LOG + TRUNK_LOG.format(key=TRUNK_TAG)), (
         f"the leg's decision-log line does not end with ` fleet=leg` and the trunk's release: {logged}"
+    )
+    assert VERDICT_LOG not in logged[0][-1], f"the leg's decision-log line names a follow verdict: {logged}"
+    assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"
+
+
+def test_a_live_leg_beside_a_recorded_single_run_spec_logs_the_fleet_mark(
+    arena: Path, leg_host: LegHost, stale_main_checkout: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design D2 (verifier probe P11): a live fleet leg with no registered run, beside a recorded single-run spec
+    state, gets that state at session start and logs UNREGISTERED_SINGLETON, and that line, like every other line of a
+    leg, carries ` fleet=leg` before the trunk's release and names no follow verdict. Nothing is written under the host
+    root (UB-5)."""
+    monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=follow_verdict_fails)
+    write_file(path=orch(arena=arena).parent / lib.SINGLETON_DIRNAME / lib.STATE_FILENAME, text=SINGLE_RUN_SPEC_STATE)
+    leg_host.seed()
+    assert leg_host.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's leg is owned"
+    text = payload(arena=arena)
+    assert leg_context(arena=arena, payload_text=text, host_root=leg_host.root).resolve()[0] == lib.UNREGISTERED, (
+        "the arena's leg has no registered run"
+    )
+    seeded = leg_host.files()
+    out = leg_session_start(arena=arena, payload_text=text, host_root=leg_host.root).stdout
+    assert SINGLETON_RECORDED in out, f"session start does not restore the single-run spec state:\n{out}"
+    logged = reinject_log(arena=arena)
+    assert [entry[-2] for entry in logged] == [SINGLETON_DECISION], f"one {SINGLETON_DECISION} line: {logged}"
+    assert logged[0][-1].endswith(FLEET_LOG + TRUNK_LOG.format(key=TRUNK_TAG)), (
+        f"the leg's {SINGLETON_DECISION} line does not end with ` fleet=leg` and the trunk's release: {logged}"
     )
     assert VERDICT_LOG not in logged[0][-1], f"the leg's decision-log line names a follow verdict: {logged}"
     assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"

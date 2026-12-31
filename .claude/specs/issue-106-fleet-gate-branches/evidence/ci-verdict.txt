@@ -22,3 +22,26 @@ Run 52869929623, attempt 2 (`rerun 52869929623 --failed-only`, no code change):
   163678970335   completed    success      verify (types)
   163678977592   completed    success      verify (tests)
   163684343518   completed    success      report
+
+CI verdict for head 8e03fe74597f83b0c9b5eb481ea29773305cba8f (event pull_request, the VERIFY fix batch).
+
+Run 52879081738, attempt 1 (CI run 2 for issue 106): failure.
+  forge: failure. 1 failed, 46 passed, 10 errors: test/forge/forge_claim_race.py and test/forge/forge_issue_search.py,
+    every one an issue creation answered `GitHub API POST .../issues failed: HTTP 500` (issue #215). The diff touches
+    no file under test/forge/ and no wrapper file.
+  report: failure, only because it reads `forge job: failure`. Every other job: success.
+  11 failures across 2 jobs -> 1 root cause.
+
+Run 52879081738, attempt 2 (`rerun 52879081738 --failed-only`, no code change):
+  `get-run 52879081738`: head_sha 8e03fe74597f83b0c9b5eb481ea29773305cba8f, event pull_request, run_number 317,
+  run_attempt 2, conclusion success.
+  `get-jobs 52879081738`:
+  163708671304   completed    success      forge
+  163708672808   completed    success      forge-gitlab
+  163708672954   completed    success      verify (lint)
+  163708673722   completed    success      installer-e2e (ubuntu-latest)
+  163708673983   completed    success      verify (tests)
+  163708718283   completed    success      installer-e2e (windows-latest)
+  163708719270   completed    success      verify (security)
+  163708720241   completed    success      verify (types)
+  163713382418   completed    success      report

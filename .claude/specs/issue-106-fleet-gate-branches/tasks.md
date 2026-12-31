@@ -143,7 +143,7 @@ Every wave:
 The push comes after `python scripts/run_checks.py --group lint --group types --group security`, every failure it
 lists fixed in one pass, and after 0.6's diff checks.
 
-- [ ] F.1 E2E: § Testing Strategy's four dispatcher tests, one per event — `test_a_live_leg_is_told_to_park`
+- [x] F.1 E2E: § Testing Strategy's four dispatcher tests, one per event — `test_a_live_leg_is_told_to_park`
   (SessionStart), `test_loop_live_leg_is_told_to_park` (Stop), `test_the_stop_gate_through_the_dispatcher`
   (PreToolUse), `test_stop_failure_through_the_dispatcher` (StopFailure) — run by the `tests` leg of the `verify` job
   in `.github/workflows/ci.yml` (`python scripts/run_checks.py --group tests`) and judged by `report`. After one push

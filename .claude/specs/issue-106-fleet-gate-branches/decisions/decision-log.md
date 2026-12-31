@@ -121,3 +121,11 @@
 **Alternatives considered:** only the criterion survivors: rejected, the design-text ones would refute the next iteration the way issue 103's did (its DL-011).
 **Evidence:** `evidence/ci-verdict.txt` (attempt 2 success, nine jobs); the verifier's survivor table.
 **Artifacts touched:** `src/hooks/tests/test_fleet_gates.py`, `src/hooks/tests/test_stop_gates.py`, `src/hooks/tests/test_reinject.py`
+
+## DL-017 — 2026-12-31T02:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept VERIFY at iteration 02. The verifier VERIFIED and security is READY. Test-architect's one B was the red attempt 1 of run 52879081738, and attempt 2 is green on the same head. Close the design-text survivor P11 with a row. Route security's C1 (Kelvin-sign Path equality, from #104 D2) to a findings-ledger row.
+**Driver:** review/adversarial-verifier/verify-iteration-02.md (VERIFIED, P11), review/security/verify-iteration-02.md (READY, C1), review/test-architect/verify-iteration-02.md (B1 = the red attempt).
+**Alternatives considered:** a third test-architect pass for the green rerun: rejected, its B1 named only the CI verdict, now quoted in `evidence/ci-verdict.txt`.
+**Evidence:** evidence/ci-verdict.txt (52879081738 attempt 2, nine jobs success).
+**Artifacts touched:** tasks.md (F.1), docs/findings-ledger.md, src/hooks/tests/test_reinject.py
