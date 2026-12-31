@@ -1,6 +1,6 @@
 # Requirements — issue #179: run git hooks from outside the tree and chain to the target's own
 
-Type: FEATURE. Tier: M. Binding decisions: DL-001 to DL-017 (`decisions/decision-log.md`). The ask is `prompt.md`.
+Type: FEATURE. Tier: M. Binding decisions: DL-001 to DL-018 (`decisions/decision-log.md`). The ask is `prompt.md`.
 
 ## Overview
 
@@ -35,7 +35,8 @@ command.
   (DL-009).
 - **Chain record** — `<git common dir>/framework-hooks-chain.json`. It holds the scope and value, as the effective
   `core.hooksPath` lists them, that the setup step or the session-start repair replaced, or says that no value was set.
-- **Chained directory** — the chain record's value, joined to the work tree's top when it is relative. With no record,
+- **Chained directory** — the chain record's value, joined, when it is relative, to the directory git runs the hook in:
+  the work tree's top, or `$GIT_DIR` for the hooks of a received push (git-scm githooks, DESCRIPTION). With no record,
   or a record that holds no value, it is `<git common dir>/hooks` (DL-005). An empty value names no chained directory,
   so nothing is chained, where git would look for `/<name>` (DL-017).
 - **Chained hook** — `<chained directory>/<hook name>`: the hook that git would have run without the framework.
@@ -156,7 +157,7 @@ still chained.
   one failure line SHALL name that value and its scope.
 - **AC-5.6** WHEN the chained directory holds as a file a githooks name other than `pre-commit` and `pre-push` that the
   framework hook directory does not hold, the repair SHALL copy the framework `pre-commit` under that name, keeping its
-  mode, before it writes the chain record. Its one line SHALL name the names it added.
+  mode. Its one line SHALL name the names it added.
 
 ### Requirement 6 — Linked worktrees run the same hooks (issue AC-5)
 
