@@ -101,18 +101,21 @@ the chain and the mirror names.
      `[found, hook.as_posix(), *arguments]`: the `/`-separated path git passes (git `hook.c` `find_hook`), which a
      husky stub splits on `/`. When it is not found, `InterpreterNotFoundError` prints
      `ERROR: <hook> names the interpreter <name> on its first line, which is not on PATH` and exits 1 (AC-2.5).
-     Where `found` is git's MSYS2 shell, a path whose last parts are `usr`, `bin` and `sh.exe`, each after a separator
-     and compared without case (`compat/mingw.c` `is_msys2_sh`), the hook is started with the command line that git's
-     `quote_arg_msys2` builds from every element of the list, `found` included: one holding whitespace, `\`, `"`, `{`,
-     `'`, `?`, `*` or `~` goes in `"`, with a `\` before each `\` and `"`; an empty one is `""`; any other is left as
-     it is. Every other Windows start keeps the list, whose MS C runtime quoting (docs.python.org `subprocess`) matches
-     git's `quote_arg_msvc` (review/best-practice/verify-01.md#B1).
-   - Windows, with any other first line, or no name: `[str(hook), *arguments]`, started with `executable=hook` so that
-     CreateProcess runs the file as named.
-5. **The start.** `run_child` gains the keywords `executable`, `data` and `retry_argv`. With `data` (pre-push), the
-   bytes go to the chained hook's standard input through `subprocess.run(input=...)`. Without it, standard input is
-   inherited. `chain` starts no shell and passes no `env` or `cwd`, so the environment git set (`GIT_INDEX_FILE` and
-   the rest) and the working directory pass through (AC-2.1). Where `os.name != "nt"`, `chain` passes
+   - Windows, with any other first line, or no name: `[str(hook), *arguments]`.
+   - On Windows every chained start is a command line built from every element of the list, the first included, with
+     `executable` the interpreter or the hook itself. Where `found` is git's MSYS2 shell, a path whose last parts are
+     `usr`, `bin` and `sh.exe`, each after a separator and compared without case (`compat/mingw.c` `is_msys2_sh`), the
+     line is git's `quote_arg_msys2`: an element holding whitespace, `\`, `"`, `{`, `'`, `?`, `*` or `~` goes in `"`,
+     with a `\` before each `\` and `"`; an empty one is `""`; any other is left as it is. Every other start gets git's
+     `quote_arg_msvc` (git-for-windows `compat/mingw.c`; review/best-practice/verify-02.md#B1):
+     - An element that is empty, or holds whitespace, `*`, `?`, `{` or `'`, is put in `"`.
+     - A `"` gets a `\` in front, and a run of `\` before a `"` or before the closing `"` is doubled.
+     - An element holding a `"`, or ending in a `\`, is quoted even without those characters.
+5. **The start.** `run_child` gains the keywords `executable`, `data`, `retry_argv` and `env`, and its `argv` is an
+   argument sequence or a str command line. With `data` (pre-push), the bytes go to the chained hook's standard input
+   through `subprocess.run(input=...)`. Without it, standard input is inherited. `chain` starts no shell and passes no
+   `env` or `cwd`, so the environment git set (`GIT_INDEX_FILE` and the rest) and the working directory pass through
+   (AC-2.1). Where `os.name != "nt"`, `chain` passes
    `retry_argv=["/bin/sh", str(hook), *arguments]`: a start that raises an `OSError` whose `errno` is `errno.ENOEXEC`
    starts `retry_argv` instead, with the same `data`, as git's `start_command` retries through `SHELL_PATH` (git
    `run-command.c` `prepare_cmd`, `start_command`; AC-2.7). Any other `OSError` raises today's `ChildStartError`. The
@@ -135,14 +138,14 @@ return `self.chain(common=common, data=None)`. They resolve no framework root, l
 4. `checks = root / "scripts" / "run_checks.py"` and `runner = root / RUNNER_RELATIVE`. The first that is not a file
    raises `MissingChecksError` naming it (AC-4.4).
 5. It prints `LINE_FULL_CHECKS`, then runs `run_child(argv=(str(python), str(checks), "--group", "lint", "--group",
-   "types", "--group", "security"))` and then `run_child(argv=(str(python), str(runner)))`, both always, from the
-   inherited working directory, which is the work tree's top (AC-4.1). Both get this program's environment less
+   "types", "--group", "security"), env=checks_environment())` and then
+   `run_child(argv=(str(python), str(runner)), env=checks_environment())`, both always, from the inherited working
+   directory, which is the work tree's top (AC-4.1). `checks_environment()` is this program's environment less
    `GIT_LOCAL_ENV` and the `GIT_CONFIG_KEY_*` and `GIT_CONFIG_VALUE_*` pairs: copies of `setup_hooks.GIT_LOCAL_ENV`
    and `GIT_CONFIG_PAIR_PREFIXES`, which a test holds equal, as the template imports nothing from the framework. A git
-   call of the checks in another repository then finds that repository, as it does from the main checkout (git-scm
-   githooks; AC-6.1; review/devops/verify-01.md#B1). The chained hook keeps the inherited environment (AC-2.1).
-   `run_tests.py` with no argument runs its bounded workers in one host-wide suite slot (`run_tests.py` module
-   docstring, `suite_semaphore.py`); the push runs neither `--workers auto` nor the `tests` group (DL-013).
+   call of the checks in another repository then finds that repository (git-scm githooks; AC-6.1;
+   review/devops/verify-01.md#B1). The chained hook keeps the inherited environment (AC-2.1). The push runs neither
+   `--workers auto` nor the `tests` group (DL-013).
 6. A non-zero status of either raises `ChecksBlockedError`, and the hook exits 1 (AC-4.2). Two statuses 0 print
    `LINE_CHECKS_PASSED` and return 0 (AC-4.3).
 
@@ -321,7 +324,6 @@ The closing "lacks capabilities" paragraph does not change, because it names no 
   `framework_settings.GIT_LOCAL_ENV`.
 - Records in the git common directory, which every worktree shares (`install_mode.py` FILES, `ci-outage-mode`).
 - Strategy for the git runner, unchanged (`GitRunner`).
-- A platform switch passed as a parameter, so that every branch has rows on every OS (`chained_argv`'s `windows`).
 
 ### Deviations flagged
 
@@ -614,11 +616,10 @@ Every entry is an example test unless it says otherwise. "Listing" is
   Nothing is written at system or global scope, nothing is unset, and nothing is written in the work tree (AC-1.6).
 - **The chained hook gains no trust.** It is the hook git would have run without the framework: a value from the
   clone's own configuration scopes, or `.git/hooks`, under a name git itself runs. A value is only joined, resolved and
-  compared, and never reaches a shell. A chain through another copy of the program stops at the copy whose chained
-  hook is itself (AC-2.4). On Windows, the interpreter is a name looked up in the absolute `PATH` entries only, `.exe`
-  only, as `path_lookup` looks it up with `exe_only`; no file of the work tree is searched (AC-2.5). The program
-  starts `git` the same way: on Windows every git query of the hook runs the absolute path that `path_lookup` finds
-  for `git`, never the bare name, so a `git.exe` at the work tree's top, which CreateProcess would find first
+  compared, and never reaches a shell. On Windows, the interpreter is a name looked up in the absolute `PATH` entries
+  only, `.exe` only, as `path_lookup` looks it up with `exe_only`; no file of the work tree is searched (AC-2.5). The
+  program starts `git` the same way: on Windows every git query of the hook runs the absolute path that `path_lookup`
+  finds for `git`, never the bare name, so a `git.exe` at the work tree's top, which CreateProcess finds before PATH
   (Microsoft Learn `NeedCurrentDirectoryForExePathW`), never runs; with none found, the query raises `GitQueryError`
   with `MESSAGE_GIT_NOT_STARTED`. Outside Windows the bare name stays: `subprocess` starts it as `os.execvpe` does,
   over `PATH` only (docs.python.org `subprocess`; review/security/verify-01.md#V-A1).

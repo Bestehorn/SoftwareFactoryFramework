@@ -1,0 +1,324 @@
+== rework 2 red: python scripts/run_tests.py test/test_git_hooks.py (head 9f54de8 + rework-2 tests, product unchanged)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [139 items]
+
+........................................................................ [ 51%]
+.................................FFFFF.FFFFFFFFFFFF.....F........F.      [100%]
+================================== FAILURES ===================================
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[plain] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[empty] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-brace] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space-and-a-trailing-backslash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2865: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    msvc_command_line = defined(module=program, name=NAME_MSVC_COMMAND_LINE, what="the hook program")
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_command_line (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [(['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [(['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [(['C:\\Program Files\\Git\\usr\\bin\\bash.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([[33m'[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m'[39;49;00m, [33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m[33m'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[33m"[39;49;00m, [33m'[39;49;00m[33morig...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ test_a_chained_bash_hook_gets_the_arguments_git_gives_it ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2966: in test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+    assert_chained_hook_gets_gits_arguments(world=world, template=BASH_ARGUMENTS_TEMPLATE)
+test\test_git_hooks.py:2999: in assert_chained_hook_gets_gits_arguments
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged [], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chained_bash_hook_gets_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chained_bash_hook_gets_0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     /usr/bin/bash: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-261/popen-gw0/test_a_chained_bash_hook_gets_0/OBrien-{a,b}/pre-push ../remote~{y,z}.git ../remote~{y,z}.git: No such file or directory
+E     error: failed to push some refs to '../remote~{y,z}.git'
+E     
+E   assert [] == ['../remote~{...te~{y,z}.git']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[plain]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[empty]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tab]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-brace]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde-unchanged]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-unchanged]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space-and-a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+================== 19 failed, 120 passed in 71.46s (0:01:11) ==================
+exit=1
+
+== V2 red: python tmp/mutants_179_r2.py (R2-Q3 applied to both templates, V2 rows run, restored)
+===== the V2 rows at HEAD =====
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+...                                                                      [100%]
+============================== 3 passed in 2.57s ==============================
+
+exit=0
+===== R2-Q3: MSYS2_QUOTED without tab, line feed and carriage return =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..8b1bab0 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -194,7 +194,7 @@ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace
+ #: (`ctype.c` `GIT_SPACE`), `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE`
+ #: in front, an empty argument is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = " \t\n\r\\\"{'?*~"
++MSYS2_QUOTED = " \\\"{'?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 99a2b14..8b1bab0 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -194,7 +194,7 @@ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace
+ #: (`ctype.c` `GIT_SPACE`), `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE`
+ #: in front, an empty argument is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = " \t\n\r\\\"{'?*~"
++MSYS2_QUOTED = " \\\"{'?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2789: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('a\tb') is 'a\tb', not '"a\tb"'
+E   assert 'a\tb' == '"a\tb"'
+E     
+E     [0m[91m- "a	b"[39;49;00m[90m[39;49;00m
+E     ? - 	 -[90m[39;49;00m
+E     [92m+ a	b[39;49;00m[90m[39;49;00m
+__ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2789: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('a\nb') is 'a\nb', not '"a\nb"'
+E   assert 'a\nb' == '"a\nb"'
+E     
+E     [0m[91m- "a[39;49;00m[90m[39;49;00m
+E     ? -[90m[39;49;00m
+E     [92m+ a[39;49;00m[90m[39;49;00m
+E     [91m- b"[39;49;00m[90m[39;49;00m
+E     [92m+ b[39;49;00m[90m[39;49;00m
+_ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2789: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('a\rb') is 'a\rb', not '"a\rb"'
+E   assert 'a\rb' == '"a\rb"'
+E     
+E     [0m[91m- "a[39;49;00m[90m[39;49;00m
+E     ? -[90m[39;49;00m
+E     [92m+ a[39;49;00m[90m[39;49;00m
+E     [91m- b"[39;49;00m[90m[39;49;00m
+E     [92m+ b[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+============================== 3 failed in 2.93s ==============================
+
+exit=1
+===== restored =====
+$ git diff --quiet -- templates/githooks
+
+exit=0
+$ git status --porcelain -- templates/githooks
+
+exit=0
+VERDICT R2-Q3: KILLED (head-exit=0 mutant-exit=1 restored-diff-exit=0)
+exit=0

@@ -59,6 +59,13 @@ row that sets ``ON_WINDOWS``, wraps ``chained_argv`` with ``windows=True`` and r
 every OS; and a chained ``#!/bin/sh`` pre-push whose directory and remote location hold the characters the MSYS2
 runtime reads. The real rows of V-A1 and best-practice B1 hold by construction outside Windows.
 
+The rows of #179's verify iteration 02. V2 (review/adversarial-verifier/verify-iteration-02.md): ``msys2_quoted`` of
+an argument holding a tab, a line feed or a carriage return. Best-practice B1 (review/best-practice/verify-02.md):
+``msvc_quoted`` and ``msvc_command_line`` in process, looked up with ``defined``, against ``msvc_expected``, this
+module's own statement of ``quote_arg_msvc``; the chain seam row, whose every case is now one command line started with
+the interpreter as its executable, with a ``.../usr/bin/bash.exe`` case; and a chained ``#!/bin/bash`` pre-push in the
+directory and with the remote of the ``#!/bin/sh`` row, which also holds by construction outside Windows.
+
 Isolation (design § Testing Strategy): this host's system config sets ``core.hooksPath`` and the temporary directory
 lies inside a work tree. Every hook row therefore points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at empty files
 of its own under ``tmp_path``, sets ``GIT_CEILING_DIRECTORIES`` to ``tmp_path.parent`` and removes
@@ -387,11 +394,14 @@ NAME_GIT_PATH = "git_path"
 NAME_GIT_QUERY_ERROR = "GitQueryError"
 NAME_IS_MSYS2_SHELL = "is_msys2_shell"
 NAME_MSYS2_QUOTED = "msys2_quoted"
+NAME_MSVC_QUOTED = "msvc_quoted"
+NAME_MSVC_COMMAND_LINE = "msvc_command_line"
 NAME_START_CHILD = "start_child"
 NAME_ON_WINDOWS = "ON_WINDOWS"
 NAME_PRE_PUSH_HOOK_CLASS = "PrePushHook"
 #: The keywords the template's seams are called with.
 KEYWORD_ARGV = "argv"
+KEYWORD_EXECUTABLE = "executable"
 KEYWORD_ARGUMENTS = "arguments"
 KEYWORD_NAME = "name"
 KEYWORD_SEARCH_PATH = "search_path"
@@ -443,6 +453,9 @@ MSYS2_QUOTED_ROWS = (
     pytest.param("plain", "plain", id="plain"),
     pytest.param("", '""', id="empty"),
     pytest.param("a b", '"a b"', id="a-space"),
+    pytest.param("a\tb", '"a\tb"', id="a-tab"),
+    pytest.param("a\nb", '"a\nb"', id="a-line-feed"),
+    pytest.param("a\rb", '"a\rb"', id="a-carriage-return"),
     pytest.param("x{y,z}", '"x{y,z}"', id="a-brace"),
     pytest.param("it's", '"it\'s"', id="a-single-quote"),
     pytest.param("a\\b", '"a\\\\b"', id="a-backslash"),
@@ -451,9 +464,39 @@ MSYS2_QUOTED_ROWS = (
     pytest.param("?", '"?"', id="a-question-mark"),
     pytest.param("*", '"*"', id="an-asterisk"),
 )
-#: Git for Windows' MSYS2 shell, the `sh.exe` in a `usr/bin` directory (`is_msys2_sh`), and two that are not it.
+
+# --- #179 verify iteration 02, B1 (best practice): the MS C runtime command line (compat/mingw.c quote_arg_msvc) ----
+
+#: An argument holding git's `isspace` whitespace or one of `*`, `?`, `{` and `'` goes in double quotes
+#: (`quote_arg_msvc`), and so does an empty one.
+MSVC_FORCING = frozenset(MSYS2_WHITESPACE + "*?{'")
+MSVC_QUOTE = '"'
+MSVC_BACKSLASH = "\\"
+MSVC_SEPARATOR = " "
+#: The rows as the characters read: ``a\"b`` is ``a``, a backslash, ``"`` and ``b``, which ``quote_arg_msvc`` writes as
+#: ``"a\\\"b"``; ``a b\`` ends in one backslash and is written ``"a b\\"``.
+MSVC_QUOTED_ROWS = (
+    pytest.param("plain", "plain", id="plain"),
+    pytest.param("", '""', id="empty"),
+    pytest.param("a b", '"a b"', id="a-space"),
+    pytest.param("a\tb", '"a\tb"', id="a-tab"),
+    pytest.param("a\nb", '"a\nb"', id="a-line-feed"),
+    pytest.param("a\rb", '"a\rb"', id="a-carriage-return"),
+    pytest.param("x{y,z}", '"x{y,z}"', id="a-brace"),
+    pytest.param("it's", '"it\'s"', id="a-single-quote"),
+    pytest.param("*", '"*"', id="an-asterisk"),
+    pytest.param("?", '"?"', id="a-question-mark"),
+    pytest.param("~u", "~u", id="a-tilde-unchanged"),
+    pytest.param('a"b', '"a\\"b"', id="a-double-quote"),
+    pytest.param("a\\b", "a\\b", id="a-backslash-unchanged"),
+    pytest.param('a\\"b', '"a\\\\\\"b"', id="a-backslash-before-a-double-quote"),
+    pytest.param("a b\\", '"a b\\\\"', id="a-space-and-a-trailing-backslash"),
+    pytest.param("a\\", '"a\\\\"', id="a-trailing-backslash"),
+)
+#: Git for Windows' MSYS2 shell, the `sh.exe` in a `usr/bin` directory (`is_msys2_sh`), and three that are not it.
 MSYS2_SHELL = "C:/Program Files/Git/usr/bin/sh.exe"
 GIT_BIN_SHELL = "C:/Program Files/Git/bin/sh.exe"
+USR_BIN_BASH = "C:/Program Files/Git/usr/bin/bash.exe"
 WINDOWS_PYTHON = "C:/Python/python.exe"
 IS_MSYS2_SHELL_ROWS = (
     pytest.param(MSYS2_SHELL, True, id="git-for-windows-usr-bin-sh"),
@@ -462,11 +505,12 @@ IS_MSYS2_SHELL_ROWS = (
     pytest.param("C:/usr/bin/bash.exe", False, id="usr-bin-bash"),
 )
 #: The chain seam row's cases: a chained hook's first line, the interpreter `lookup` finds, and whether git starts it
-#: with the MSYS2 command line (else with the MS C runtime's quoting of a list).
+#: with the MSYS2 command line (`quote_arg_msys2`; else with the MS C runtime one, `quote_arg_msvc`).
 CHAIN_SEAM_CASES = (
     ("an-msys2-shell", "#!/bin/sh", MSYS2_SHELL, True),
     ("gits-bin-sh", "#!/bin/sh", GIT_BIN_SHELL, False),
     ("a-python", "#!/usr/bin/env python", WINDOWS_PYTHON, False),
+    ("usr-bin-bash", "#!/bin/bash", USR_BIN_BASH, False),
 )
 #: A space-free profile name with a `'`, as review/best-practice/verify-01.md measured it.
 QUOTE_DIR_NAME = "O'Brien"
@@ -479,6 +523,8 @@ SPECIAL_REMOTE_LOCATION = f"../{SPECIAL_REMOTE_DIR_NAME}"
 SHELL_ARGUMENTS_LOG_NAME = "chained-arguments.log"
 #: A chained `#!/bin/sh` hook that appends each of its arguments to a log, one per line.
 SHELL_ARGUMENTS_TEMPLATE = '#!/bin/sh\nprintf "%s\\n" "$@" >> "{log}"\nexit 0\n'
+#: The same hook under `#!/bin/bash`, which Git for Windows starts with the MS C runtime command line.
+BASH_ARGUMENTS_TEMPLATE = '#!/bin/bash\nprintf "%s\\n" "$@" >> "{log}"\nexit 0\n'
 
 # --- Rule 8's Part 4 row (prompts/setup-claude.txt) -----------------------------------------------------------------
 
@@ -2731,8 +2777,9 @@ def msys2_expected_line(*, argv: Sequence[str]) -> str:
 def test_msys2_quoted_quotes_an_argument_as_git_for_windows_does(
     argument: str, expected: str, program: ModuleType
 ) -> None:
-    """B1 (review/best-practice/verify-01.md), design C2 step 4: ``msys2_quoted`` is ``quote_arg_msys2``. An argument
-    holding whitespace, a backslash, ``"``, ``{``, ``'``, ``?``, ``*`` or ``~`` goes in double quotes, with a
+    """B1 (review/best-practice/verify-01.md), V2 (review/adversarial-verifier/verify-iteration-02.md), design C2
+    step 4: ``msys2_quoted`` is ``quote_arg_msys2``. An argument holding a space, a tab, a line feed or a carriage
+    return (git's ``isspace``), a backslash, ``"``, ``{``, ``'``, ``?``, ``*`` or ``~`` goes in double quotes, with a
     backslash before each backslash and ``"``; an empty one is ``""``; any other is unchanged. This module's own
     statement of the rule (``msys2_expected``), which the chain seam row uses, gives the same answer."""
     msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
@@ -2743,6 +2790,83 @@ def test_msys2_quoted_quotes_an_argument_as_git_for_windows_does(
     assert msys2_expected(argument=argument) == expected, (
         f"this module's rule gives {msys2_expected(argument=argument)!r}"
     )
+
+
+def backslash_run_end(*, argument: str, start: int) -> int:
+    """The index just past the run of backslashes in ``argument`` that starts at ``start``."""
+    end = start
+    while end < len(argument) and argument[end] == MSVC_BACKSLASH:
+        end += 1
+    return end
+
+
+def msvc_expected(*, argument: str) -> str:
+    """``argument`` as git-for-windows ``compat/mingw.c`` ``quote_arg_msvc`` writes it, this module's own statement of
+    the rule: a run of backslashes followed by ``"`` or by the end is doubled, and a ``"`` gets a backslash in front;
+    the result goes in double quotes where the argument is empty, holds one of ``MSVC_FORCING``, or had a backslash
+    added; else the argument is unchanged."""
+    pieces: List[str] = []
+    escaped = False
+    index = 0
+    while index < len(argument):
+        if argument[index] == MSVC_BACKSLASH:
+            end = backslash_run_end(argument=argument, start=index)
+            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+            pieces.append(argument[index:end] * (2 if doubled else 1))
+            escaped = escaped or doubled
+            index = end
+            continue
+        if argument[index] == MSVC_QUOTE:
+            pieces.append(MSVC_BACKSLASH)
+            escaped = True
+        pieces.append(argument[index])
+        index += 1
+    forced = not argument or any(character in MSVC_FORCING for character in argument)
+    if not forced and not escaped:
+        return argument
+    return f"{MSVC_QUOTE}{''.join(pieces)}{MSVC_QUOTE}"
+
+
+def msvc_expected_line(*, argv: Sequence[str]) -> str:
+    """The command line git builds for any other program: every element quoted by ``msvc_expected``, one space
+    between."""
+    return MSVC_SEPARATOR.join(msvc_expected(argument=argument) for argument in argv)
+
+
+@pytest.mark.parametrize(argnames=("argument", "expected"), argvalues=MSVC_QUOTED_ROWS)
+def test_msvc_quoted_quotes_an_argument_as_git_for_windows_does(
+    argument: str, expected: str, program: ModuleType
+) -> None:
+    """B1 (review/best-practice/verify-02.md), AC-2.1, AC-2.5, design C2 step 4: ``msvc_quoted`` is
+    ``quote_arg_msvc``. The rows, as the characters read (backslash written ``\\``): ``plain`` is ``plain``; the empty
+    argument is ``""``; ``a b``, ``a<tab>b``, ``a<line feed>b`` and ``a<carriage return>b`` are in double quotes; so
+    are ``x{y,z}``, ``it's``, ``*`` and ``?``; ``~u`` is unchanged; ``a"b`` is ``"a\\"b"``; ``a\\b`` is unchanged;
+    ``a\\"b`` is ``"a\\\\\\"b"``; ``a b\\`` is ``"a b\\\\"``; ``a\\`` is ``"a\\\\"``. This module's own statement of
+    the rule (``msvc_expected``), which the chain seam row uses, gives the same answer; it is asserted first, so the
+    row fails on the program alone."""
+    assert msvc_expected(argument=argument) == expected, (
+        f"this module's rule gives {msvc_expected(argument=argument)!r}, not {expected!r}"
+    )
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+
+    quoted = msvc_quoted(argument=argument)
+
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+
+
+def test_msvc_command_line_joins_the_quoted_arguments_with_one_space(program: ModuleType) -> None:
+    """B1 (review/best-practice/verify-02.md), AC-2.1, AC-2.5, design C2 step 4: ``msvc_command_line`` of the
+    arguments of ``MSVC_QUOTED_ROWS`` is their quoted forms in order, one space between, as ``mingw_spawnve_fd`` joins
+    them."""
+    rows = [row.values for row in MSVC_QUOTED_ROWS]
+    argv = [argument for argument, _ in rows]
+    expected = MSVC_SEPARATOR.join(quoted for _, quoted in rows)
+    assert msvc_expected_line(argv=argv) == expected, f"this module's rule gives {msvc_expected_line(argv=argv)!r}"
+    msvc_command_line = defined(module=program, name=NAME_MSVC_COMMAND_LINE, what="the hook program")
+
+    line = msvc_command_line(argv=argv)
+
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
 
 
 @pytest.mark.parametrize(argnames=("path", "expected"), argvalues=IS_MSYS2_SHELL_ROWS)
@@ -2768,13 +2892,15 @@ def started_argv(*, keywords: Mapping[str, Any]) -> Any:
 def test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line(
     program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """B1 (review/best-practice/verify-01.md), AC-2.1, AC-2.5, design C2 step 4: on Windows (``ON_WINDOWS`` set and
-    ``chained_argv`` given ``windows=True``, so the row runs on every OS), with ``lookup`` answering and
-    ``start_child`` replaced by a recorder, ``GitHook.chain`` of a ``pre-push`` in ``<case>/O'Brien/.git/hooks``
-    with the arguments ``origin``, ``x{y,z}`` and ``it's`` starts Git for Windows' MSYS2 shell
-    (``.../usr/bin/sh.exe``) with one string, the command line ``quote_arg_msys2`` builds from the interpreter, the
-    hook's ``/`` path and the arguments. It still starts Git's ``bin/sh.exe`` and a ``python`` with the argument
-    list, whose MS C runtime quoting is git's ``quote_arg_msvc``."""
+    """B1 (review/best-practice/verify-01.md and verify-02.md), AC-2.1, AC-2.5, design C2 step 4: on Windows
+    (``ON_WINDOWS`` set and ``chained_argv`` given ``windows=True``, so the row runs on every OS), with ``lookup``
+    answering and ``start_child`` replaced by a recorder, ``GitHook.chain`` of a ``pre-push`` in
+    ``<case>/O'Brien/.git/hooks`` with the arguments ``origin``, ``x{y,z}`` and ``it's`` starts the interpreter as
+    git starts it: with one string, the command line git builds from the interpreter, the hook's ``/`` path and the
+    arguments, and with the interpreter as the program to run. For Git for Windows' MSYS2 shell
+    (``.../usr/bin/sh.exe``) that line is ``quote_arg_msys2``'s; for Git's ``bin/sh.exe``, a ``python`` and
+    ``.../usr/bin/bash.exe`` it is ``quote_arg_msvc``'s, in which the hook's path, holding a ``'``, is in double
+    quotes."""
     hook_class = defined(module=program, name=NAME_PRE_PUSH_HOOK_CLASS, what="the hook program")
     chained_argv = defined(module=program, name=NAME_CHAINED_ARGV, what="the hook program")
     defined(module=program, name=NAME_START_CHILD, what="the hook program")
@@ -2799,11 +2925,18 @@ def test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line(
         monkeypatch.setattr(target=program, name=NAME_LOOKUP, value=recording_lookup(found=Path(found), asked=[]))
         started.clear()
         status = hook_class(program=copy, arguments=CHAIN_SEAM_ARGUMENTS).chain(common=common, data=None)
-        results.append((label, status, [started_argv(keywords=keywords) for keywords in started]))
+        given = [(started_argv(keywords=keywords), keywords.get(KEYWORD_EXECUTABLE)) for keywords in started]
+        results.append((label, status, given))
         argv = [str(Path(found)), hook.as_posix(), *CHAIN_SEAM_ARGUMENTS]
-        expected.append((label, EXIT_OK, [msys2_expected_line(argv=argv) if through_msys2 else argv]))
+        command_line = msys2_expected_line(argv=argv) if through_msys2 else msvc_expected_line(argv=argv)
+        assert f"{MSVC_QUOTE}{hook.as_posix()}{MSVC_QUOTE}" in command_line, (
+            f"({label}) this module's rule leaves the hook's path {hook.as_posix()!r} unquoted: {command_line!r}"
+        )
+        expected.append((label, EXIT_OK, [(command_line, str(Path(found)))]))
 
-    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+    assert results == expected, (
+        f"(case, chain's status, (what start_child was given, its executable)) are {results}, not {expected}"
+    )
 
 
 def logged_lines(*, log: Path) -> List[str]:
@@ -2820,12 +2953,29 @@ def test_a_chained_sh_hook_gets_the_arguments_git_gives_it(world: World) -> None
     name and location as git passes them to a pre-push; the no-commit push to it exits 0, and its chained hook logs
     the same arguments. On Windows the hook gets them only from the command line git builds for its MSYS2 shell;
     elsewhere the kernel starts the hook with the list, so the row holds by construction."""
+    assert_chained_hook_gets_gits_arguments(world=world, template=SHELL_ARGUMENTS_TEMPLATE)
+
+
+def test_a_chained_bash_hook_gets_the_arguments_git_gives_it(world: World) -> None:
+    """B1 (review/best-practice/verify-02.md), AC-2.1, AC-2.5: the row above with a chained ``#!/bin/bash`` pre-push,
+    which Git for Windows starts through ``.../usr/bin/bash.exe``, not its MSYS2 ``sh.exe``: the reference push in
+    which git runs it itself logs ``../remote~{y,z}.git`` twice, and the no-commit push exits 0 with the chained hook
+    logging the same. On Windows the hook gets them only from the command line ``quote_arg_msvc`` builds, whose
+    double quotes keep the MSYS2 runtime from reading the ``'`` and the braces; elsewhere the kernel starts the hook
+    with the list, so the row holds by construction."""
+    assert_chained_hook_gets_gits_arguments(world=world, template=BASH_ARGUMENTS_TEMPLATE)
+
+
+def assert_chained_hook_gets_gits_arguments(*, world: World, template: str) -> None:
+    """A chained pre-push written from ``template`` (``{log}`` its log) in ``O'Brien-{a,b}``, named by the chain
+    record, logs the same arguments in a no-commit push to ``../remote~{y,z}.git`` as in a push in which git runs it
+    itself, and the no-commit push exits 0."""
     checkout = world.no_commit_checkout()
     common = checkout / GIT_DIR_NAME
     framework = world.framework_hooks(common=common)
     directory = world.base / SPECIAL_HOOKS_DIR_NAME
     log = world.base / SHELL_ARGUMENTS_LOG_NAME
-    script = SHELL_ARGUMENTS_TEMPLATE.format(log=log.as_posix())
+    script = template.format(log=log.as_posix())
     write_executable(path=directory / PRE_PUSH_HOOK, data=script.encode(encoding=TEXT_ENCODING))
     write_chain_record(common=common, scope=SCOPE_GLOBAL, value=directory.as_posix())
     remote = world.base / SPECIAL_REMOTE_DIR_NAME

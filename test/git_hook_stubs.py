@@ -500,7 +500,7 @@ def write_marker_program(*, venv: Path, path: Path, marker: Path, status: int) -
         data = launcher_prefix(venv=venv) + archive.getvalue()
     else:
         script = MARKER_SHELL_TEMPLATE.format(
-            line=shlex.quote(MARKER_LINE), marker=shlex.quote(marker.as_posix()), status=int(status)
+            line=shlex.quote(s=MARKER_LINE), marker=shlex.quote(s=marker.as_posix()), status=int(status)
         )
         data = script.encode(encoding=TEXT_ENCODING)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -36,9 +36,10 @@ or a null value; none for an empty value, so nothing is chained. A chained hook 
 execute bit outside Windows, or that is this program's own file, is not started. The pre-push hook writes it the bytes
 git wrote to its own standard input; every other hook passes on the standard input it inherited. On Windows the
 chained hook's ``#!`` line names its interpreter, as Git for Windows ``parse_interpreter`` reads it, looked up in the
-absolute ``PATH`` entries only, and Git for Windows' MSYS2 ``sh.exe`` gets the one command line that git's
-``quote_arg_msys2`` builds; elsewhere a start that fails with ``ENOEXEC`` is retried through ``/bin/sh``, as git's
-``start_command`` retries it. The commit, and a mirror copy (a copy of ``pre-commit`` under each other githooks name,
+absolute ``PATH`` entries only, and the chained hook is started with the one command line git builds: the one of
+git's ``quote_arg_msys2`` for Git for Windows' MSYS2 ``sh.exe``, the one of its ``quote_arg_msvc`` for every other
+program; elsewhere a start that fails with ``ENOEXEC`` is retried through ``/bin/sh``, as git's ``start_command``
+retries it. The commit, and a mirror copy (a copy of ``pre-commit`` under each other githooks name,
 ``GITHOOKS_NAMES``, that the chained directory holds), run the chained hook and nothing else. The push then runs the
 full checks of the framework root as a local run (stage 1, until the companion CI of #175): its venv ``python`` runs
 ``scripts/run_checks.py --group lint --group types --group security``, then ``scripts/run_tests.py``, both always, and
@@ -50,8 +51,9 @@ stops every hook before any hook or check starts. The record names and the envir
 
 Python 3.9, standard library only. No child gets a shell. Every child inherits this program's working directory,
 which git sets to the top of the work tree, and every child but the full checks inherits its environment. Every child
-gets an argument list, but the MSYS2 shell, which gets git's command line. On Windows ``git`` is started by the
-absolute path ``lookup`` finds on ``PATH``, not by its bare name, so a ``git.exe`` at the work tree's top never runs.
+gets an argument list, but a chained hook on Windows, which gets git's command line. On Windows ``git`` is started by
+the absolute path ``lookup`` finds on ``PATH``, not by its bare name, so a ``git.exe`` at the work tree's top never
+runs.
 """
 
 import abc
@@ -118,7 +120,7 @@ COMMON_DIR_FLAG = "--git-common-dir"
 TOP_LEVEL_FLAG = "--show-toplevel"
 GIT_LINE_ENDS = "\r\n"
 #: Why no git starts on Windows where `lookup` finds none: the bare name would let CreateProcess search the working
-#: directory, the work tree's top, first (Microsoft Learn `NeedCurrentDirectoryForExePathW`; #179 V-A1).
+#: directory, the work tree's top, before `PATH` (Microsoft Learn `NeedCurrentDirectoryForExePathW`; #179 V-A1).
 GIT_NOT_ON_PATH = "git is not on PATH"
 
 # --- The framework root record (issue #182, design D1; hooklib `_root_record_value`, `_is_usable_root`) -------------
@@ -191,15 +193,27 @@ SHELL_PATH = "/bin/sh"
 #: Git for Windows' MSYS2 shell: an `sh.exe` in a `usr/bin` directory, each part after a separator and compared
 #: without case (git-for-windows `compat/mingw.c` `is_msys2_sh`). Git starts it with one command line.
 MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
-#: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace
-#: (`ctype.c` `GIT_SPACE`), `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE`
-#: in front, an empty argument is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
-MSYS2_QUOTED = " \t\n\r\\\"{'?*~"
+#: What git's `isspace` takes for whitespace: space, tab, line feed and carriage return (git `ctype.c` `sane_ctype`,
+#: `GIT_SPACE`; a vertical tab and a form feed are not).
+GIT_WHITESPACE = " \t\n\r"
+#: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace,
+#: `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE` in front, an empty argument
+#: is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+MSYS2_QUOTED = GIT_WHITESPACE + "\\\"{'?*~"
 MSYS2_ESCAPED = '\\"'
 MSYS2_QUOTE = '"'
 MSYS2_ESCAPE = "\\"
 MSYS2_EMPTY_ARGUMENT = '""'
 MSYS2_SEPARATOR = " "
+#: `quote_arg_msvc` (`compat/mingw.c`), git's command line for every other program, which the MS C runtime reads back:
+#: an argument that is empty or holds one of `MSVC_FORCING` (git's whitespace, `*`, `?`, `{` and `'`) goes in
+#: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+#: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+#: separates the arguments.
+MSVC_FORCING = GIT_WHITESPACE + "*?{'"
+MSVC_QUOTE = '"'
+MSVC_BACKSLASH = "\\"
+MSVC_SEPARATOR = " "
 
 # --- The framework root's venv and files (design C1 "Tools", "Config", "pre-push") ---------------------------------
 
@@ -657,7 +671,8 @@ def git_argv(*, arguments: Sequence[str], windows: bool = ON_WINDOWS) -> List[st
     """The argument list that starts git with ``arguments`` (#179 design § Security Considerations). Not on Windows:
     the bare name ``git``, which ``subprocess`` looks up over ``PATH`` only, as ``os.execvpe`` does. On Windows: the
     ``git.exe`` that ``lookup`` finds in the absolute ``PATH`` entries, because CreateProcess searches the working
-    directory, the work tree's top, for a bare name first; where it finds none, ``GitQueryError`` names the query."""
+    directory, the work tree's top, for a bare name before ``PATH``; where it finds none, ``GitQueryError`` names the
+    query."""
     if not windows:
         return [GIT_PROGRAM, *arguments]
     found = lookup(name=GIT_PROGRAM, search_path=os.environ.get(PATH_VARIABLE, ""))
@@ -712,6 +727,47 @@ def msys2_command_line(*, argv: Sequence[str]) -> str:
     """The one command line git builds for its MSYS2 shell from ``argv`` (git-for-windows ``compat/mingw.c``
     ``mingw_spawnve_fd``): each element as ``msys2_quoted`` writes it, one space between."""
     return MSYS2_SEPARATOR.join(msys2_quoted(argument=argument) for argument in argv)
+
+
+def backslash_run_end(*, argument: str, start: int) -> int:
+    """The index just past the run of backslashes in ``argument`` that starts at ``start``."""
+    end = start
+    while end < len(argument) and argument[end] == MSVC_BACKSLASH:
+        end += 1
+    return end
+
+
+def msvc_quoted(*, argument: str) -> str:
+    """``argument`` as git's ``quote_arg_msvc`` (git-for-windows ``compat/mingw.c``) writes it for every program but
+    the MSYS2 shell: as it is where it is not empty and holds none of ``MSVC_FORCING``, no ``"`` and no run of
+    backslashes that ends at a ``"`` or at its end; else in double quotes, with a backslash before each ``"`` and each
+    such run of backslashes doubled, so the MS C runtime reads the argument back as it was."""
+    pieces: List[str] = []
+    escaped = False
+    index = 0
+    while index < len(argument):
+        if argument[index] == MSVC_BACKSLASH:
+            end = backslash_run_end(argument=argument, start=index)
+            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+            pieces.append(argument[index:end] * (2 if doubled else 1))
+            escaped = escaped or doubled
+            index = end
+            continue
+        if argument[index] == MSVC_QUOTE:
+            pieces.append(MSVC_BACKSLASH)
+            escaped = True
+        pieces.append(argument[index])
+        index += 1
+    forced = not argument or any(character in MSVC_FORCING for character in argument)
+    if not forced and not escaped:
+        return argument
+    return f"{MSVC_QUOTE}{''.join(pieces)}{MSVC_QUOTE}"
+
+
+def msvc_command_line(*, argv: Sequence[str]) -> str:
+    """The one command line git builds from ``argv`` for every program but the MSYS2 shell (git-for-windows
+    ``compat/mingw.c`` ``mingw_spawnve_fd``): each element as ``msvc_quoted`` writes it, one space between."""
+    return MSVC_SEPARATOR.join(msvc_quoted(argument=argument) for argument in argv)
 
 
 # --- The venv's tools and the config (UB-1, UB-3, UB-4) -------------------------------------------------------------
@@ -775,8 +831,9 @@ def run_child(
     retry_argv: Optional[Sequence[str]] = None,
     env: Optional[Mapping[str, str]] = None,
 ) -> int:
-    """``argv``, an argument list or one command line, run with no shell in this program's working directory, as
-    ``start_child`` starts it, in ``env`` where it is given, else in this program's environment; its exit status.
+    """``argv``, an argument list or one command line (on Windows a chained hook's start is always the line git
+    builds), run with no shell in this program's working directory, as ``start_child`` starts it, in ``env`` where it
+    is given, else in this program's environment; its exit status.
     Where ``retry_argv`` is given, a start that fails with ``ENOEXEC`` starts ``retry_argv`` instead, with the same
     ``data``, as git's ``start_command`` retries through ``/bin/sh`` (#179 AC-2.7); any other failed start raises
     ``ChildStartError``, naming the child as ``child_name`` does."""
@@ -857,8 +914,10 @@ class GitHook(abc.ABC):
         """The chained hook's exit status, or 0 where nothing is chained (#179 design C2): ``<chained directory>/<this
         hook's name>``, started with this hook's arguments, ``data`` written to its standard input where it is given,
         in the environment this program inherited; not started where it is not a file, lacks the execute bit outside
-        Windows, or is this program's own file. On Windows, Git for Windows' MSYS2 shell (``is_msys2_shell``) gets the
-        one command line ``msys2_command_line`` builds from the list, as git starts it (#179 design C2 step 4)."""
+        Windows, or is this program's own file. On Windows the list's first element is started with the one command
+        line git builds from the whole list (#179 design C2 step 4): ``msys2_command_line``'s for Git for Windows' MSYS2
+        shell (``is_msys2_shell``), ``msvc_command_line``'s for every other program. Elsewhere it is started with the
+        list, and a start that fails with ``ENOEXEC`` is retried through ``/bin/sh``."""
         directory = chained_directory(top=Path.cwd(), common=common, value=read_chain(common=common))
         if directory is None:
             return EXIT_OK
@@ -868,9 +927,10 @@ class GitHook(abc.ABC):
         if not ON_WINDOWS and not os.access(path=hook, mode=os.X_OK):
             return EXIT_OK
         argv = chained_argv(hook=hook, arguments=self.arguments)
-        if ON_WINDOWS and is_msys2_shell(path=PurePath(argv[0])):
-            return run_child(argv=msys2_command_line(argv=argv), executable=argv[0], data=data)
-        retry_argv = None if ON_WINDOWS else (SHELL_PATH, str(hook), *self.arguments)
+        if ON_WINDOWS:
+            quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
+            return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
+        retry_argv = (SHELL_PATH, str(hook), *self.arguments)
         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
 
 
