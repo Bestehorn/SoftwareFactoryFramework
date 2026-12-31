@@ -203,10 +203,15 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - The CDK suite `test/cdk/`: the `cdk/` app's tests, in the default run (stacks synthesized in process, AWS calls
   against fakes). Needs Python 3.10 or later and Node.js 22 or later (the `cdk` extra, which `dev` includes; DL-006
   of `.claude/specs/issue-99-cdk-codebuild-runner/`).
-- The end-to-end check `test/e2e/`: the read-only verifier against each deployed account, run by
-  `python scripts/run_checks.py --group e2e` on the operator's machine after `python -m cdk.deploy deploy`; CI holds
-  no AWS access. Its `pytest.ini` (`python_files = e2e_*.py`) keeps it out of the default run, as `test/forge/`'s
-  does (DL-007 of the same spec).
+- The fleet end-to-end harness `test/e2e/`: the fake client `fake_claude.py`, which takes a keeper leg's arguments,
+  runs the installed project's registered hooks and follows a per-test script, and the scenarios `e2e_*.py`, each in
+  its own installed clone on an ephemeral `sff-test-*` repository, one process (`conftest.py`). Run by
+  `python scripts/run_checks.py --group e2e`; a local run needs the forge suite's GitHub token file. Its `pytest.ini`
+  (`python_files = e2e_*.py`) keeps it out of the default run, as `test/forge/`'s does. In CI the `e2e` job runs it
+  and writes both forge suites' token files; `report` fails unless it succeeded. The deployed-runner verifier
+  `verify_deployed_runner.py`, which no `python_files` pattern matches, runs only on the operator's machine after
+  `python -m cdk.deploy deploy`: `python scripts/run_tests.py test/e2e/verify_deployed_runner.py -o addopts=` (guide:
+  `docs/aws-runner.md` "Verify"). Design: `.claude/specs/issue-103-fleet-e2e-harness/design.md`.
 - The forge suite `test/forge/`: real-forge integration tests of the product wrapper and the merge steward against
   ephemeral `sff-test-*` repositories in `bestehorn-sff-test`, never this backlog. Its modules are named `forge_*.py`,
   which no default `python_files` pattern matches, so the default collection skips them; `test/forge/pytest.ini`
@@ -225,9 +230,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   lines, results in `docs/reports/fleet-keeper-design-2026-12-04.md` §6.
 - The installer's end-to-end suite `test/e2e_installer/`: modules `e2e_*.py`, collected only by its own `pytest.ini`,
   run by `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` (local temporary repositories, no
-  forge, no token). Kept apart from `test/e2e/`, whose e2e group needs AWS access (DL-011 of
-  `.claude/specs/issue-168-installer-engine/`). In CI the `installer-e2e` job runs it on `ubuntu-latest` and
-  `windows-latest`; `report` fails unless it succeeded.
+  forge, no token). Kept apart from `test/e2e/` (DL-011 of `.claude/specs/issue-168-installer-engine/`). In CI the
+  `installer-e2e` job runs it on `ubuntu-latest` and `windows-latest`; `report` fails unless it succeeded.
 
 ## Common commands
 - `python scripts/run_tests.py <paths>` — affected tests; no paths = all three suites (pyproject `testpaths`).

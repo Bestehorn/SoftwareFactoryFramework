@@ -1,0 +1,255 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_fake_claude.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_e2e_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-103
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 50 items
+
+test\test_fake_claude.py FFFFFFFFFF....FF                                [ 32%]
+test\test_forge_suite_layout.py .F.F...........                          [ 62%]
+test\test_forge_gitlab_layout.py .F..........                            [ 86%]
+test\test_e2e_layout.py ...FFFF                                          [100%]
+
+================================== FAILURES ===================================
+____________ test_parse_arguments_gives_back_the_plan_of_every_leg ____________
+test\test_fake_claude.py:666: in test_parse_arguments_gives_back_the_plan_of_every_leg
+    @given(
+            
+test\test_fake_claude.py:696: in test_parse_arguments_gives_back_the_plan_of_every_leg
+    assert parsed == expected, f"parse_arguments({argv[1:]!r}) gave {parsed!r}, not {expected!r}"
+E   AssertionError: parse_arguments(['-p', '', '--output-format', 'stream-json', '--verbose', '--settings', 'leg-settings.json', '--max-turns', '1', '--session-id', 'e3e70682-c209-4cac-629f-6fbed82c07cd']) gave Arguments(prompt='', settings=None, max_turns=None, session_id='', resume=False, include_hook_events=False), not Arguments(prompt='', settings='leg-settings.json', max_turns=1, session_id='e3e70682-c209-4cac-629f-6fbed82c07cd', resume=False, include_hook_events=False)
+E   assert Arguments(pro..._events=False) == Arguments(pro..._events=False)
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Differing attributes:
+E     ['settings', 'max_turns', 'session_id']
+E     
+E     Drill down into differing attribute settings:
+E       settings: None != 'leg-settings.json'...
+E     
+E     ...Full output truncated, use '-vv' to show
+E   Failing test case: test_parse_arguments_gives_back_the_plan_of_every_leg(
+E       prompt='',
+E       max_turns=1,
+E       session_id=UUID('e3e70682-c209-4cac-629f-6fbed82c07cd'),
+E       resume=False,
+E       include_hook_events=False,
+E   )
+____ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[bare] ____
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l0\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l0\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l0\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[short-help] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l1\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l1\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l1\client\fake_claude.py (D2)
+E   assert (False)
+____ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[help] ____
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l2\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l2\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l2\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[permission-mode] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l3\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l3\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l3\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[skip-permissions] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l4\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l4\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l4\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[missing-verbose] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l5\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l5\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l5\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[upper-case-session-id] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l6\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l6\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l6\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[hex-resume-id] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l7\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l7\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l7\client\fake_claude.py (D2)
+E   assert (False)
+_ test_an_argument_outside_the_leg_set_is_refused_before_any_hook[script-option] _
+test\test_fake_claude.py:706: in test_an_argument_outside_the_leg_set_is_refused_before_any_hook
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l8\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l8\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_argument_outside_the_l8\client\fake_claude.py (D2)
+E   assert (False)
+______________ test_a_missing_script_is_refused_naming_its_path _______________
+test\test_fake_claude.py:804: in test_a_missing_script_is_refused_naming_its_path
+    project = _project(fake=subjects.fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_a_missing_script_is_refus0\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_a_missing_script_is_refus0\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_a_missing_script_is_refus0\client\fake_claude.py (D2)
+E   assert (False)
+______________ test_an_unknown_action_is_refused_naming_its_step ______________
+test\test_fake_claude.py:821: in test_an_unknown_action_is_refused_naming_its_step
+    project = _project(fake=fake, root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:484: in _project
+    client = _installed(fake=fake, directory=root / CLIENT_DIRECTORY)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_fake_claude.py:465: in _installed
+    assert is_copy and client.read_bytes() == FAKE_PATH.read_bytes(), (
+E   AssertionError: install(directory=D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_unknown_action_is_refu0\client) gave D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_unknown_action_is_refu0\client, not a copy of test/e2e/fake_claude.py at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-36999\test_an_unknown_action_is_refu0\client\fake_claude.py (D2)
+E   assert (False)
+______________________ test_the_secret_reaches_one_step _______________________
+test\test_forge_suite_layout.py:1340: in test_the_secret_reaches_one_step
+    job_named(workflow=workflow, name=name)
+test\test_forge_suite_layout.py:514: in job_named
+    assert isinstance(job, dict), f"{WORKFLOW_NAME} has no job `{name}`; its jobs are {sorted(jobs)}"
+E   AssertionError: .github/workflows/ci.yml has no job `e2e`; its jobs are ['forge', 'forge-gitlab', 'installer-e2e', 'report', 'verify']
+E   assert False
+E    +  where False = isinstance(None, dict)
+____________________ test_the_report_judges_the_forge_job _____________________
+test\test_forge_suite_layout.py:1363: in test_the_report_judges_the_forge_job
+    assert not problems, "\n".join(problems)
+E   AssertionError: `report` needs ['verify', 'forge', 'forge-gitlab', 'installer-e2e'], not ['verify', 'forge', 'forge-gitlab', 'installer-e2e', 'e2e']
+E   assert not ["`report` needs ['verify', 'forge', 'forge-gitlab', 'installer-e2e'], not ['verify', 'forge', 'forge-gitlab', 'installer-e2e', 'e2e']"]
+___________________ test_the_gitlab_secret_reaches_one_step ___________________
+test\test_forge_gitlab_layout.py:537: in test_the_gitlab_secret_reaches_one_step
+    layout.job_named(workflow=workflow, name=name)
+test\test_forge_suite_layout.py:514: in job_named
+    assert isinstance(job, dict), f"{WORKFLOW_NAME} has no job `{name}`; its jobs are {sorted(jobs)}"
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: .github/workflows/ci.yml has no job `e2e`; its jobs are ['forge', 'forge-gitlab', 'installer-e2e', 'report', 'verify']
+_____________________ test_the_e2e_job_runs_the_e2e_group _____________________
+test\test_e2e_layout.py:412: in test_the_e2e_job_runs_the_e2e_group
+    problems = e2e_job_problems(workflow=layout.read_workflow(), layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_e2e_layout.py:293: in e2e_job_problems
+    job = layout.job_named(workflow=workflow, name=JOB_E2E)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_suite_layout.py:514: in job_named
+    assert isinstance(job, dict), f"{WORKFLOW_NAME} has no job `{name}`; its jobs are {sorted(jobs)}"
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: .github/workflows/ci.yml has no job `e2e`; its jobs are ['forge', 'forge-gitlab', 'installer-e2e', 'report', 'verify']
+_____________________ test_the_report_judges_the_e2e_job ______________________
+test\test_e2e_layout.py:421: in test_the_report_judges_the_e2e_job
+    assert not problems, f"{layout.WORKFLOW_NAME} does not judge the `{JOB_E2E}` job:\n" + "\n".join(problems)
+E   AssertionError: .github/workflows/ci.yml does not judge the `e2e` job:
+E     `report` needs ['verify', 'forge', 'forge-gitlab', 'installer-e2e'], not ['verify', 'forge', 'forge-gitlab', 'installer-e2e', 'e2e']
+E     no line of the verdict records the `e2e` job's result before `cat verdict.txt`
+E     python scripts/run_checks.py --summary-from reports | tee verdict.txt
+E     status=${PIPESTATUS[0]}
+E     echo "forge job: ${{ needs.forge.result }}" | tee -a verdict.txt
+E     if [ "${{ needs.forge.result }}" != "success" ]; then status=1; fi
+E     echo "forge-gitlab job: ${{ needs.forge-gitlab.result }}" | tee -a verdict.txt
+E     if [ "${{ needs.forge-gitlab.result }}" != "success" ]; then status=1; fi
+E     echo "installer-e2e job: ${{ needs.installer-e2e.result }}" | tee -a verdict.txt
+E     if [ "${{ needs.installer-e2e.result }}" != "success" ]; then status=1; fi
+E     cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
+E     exit "$status"
+E     no line of the verdict sets a failing status unless the `e2e` job's result is success, before `cat verdict.txt`
+E     python scripts/run_checks.py --summary-from reports | tee verdict.txt
+E     status=${PIPESTATUS[0]}
+E     echo "forge job: ${{ needs.forge.result }}" | tee -a verdict.txt
+E     if [ "${{ needs.forge.result }}" != "success" ]; then status=1; fi
+E     echo "forge-gitlab job: ${{ needs.forge-gitlab.result }}" | tee -a verdict.txt
+E     if [ "${{ needs.forge-gitlab.result }}" != "success" ]; then status=1; fi
+E     echo "installer-e2e job: ${{ needs.installer-e2e.result }}" | tee -a verdict.txt
+E     if [ "${{ needs.installer-e2e.result }}" != "success" ]; then status=1; fi
+E     cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
+E     exit "$status"
+E   assert not ["`report` needs ['verify', 'forge', 'forge-gitlab', 'installer-e2e'], not ['verify', 'forge', 'forge-gitlab', 'instal...installer-e2e.result }}" != "success" ]; then status=1; fi\ncat verdict.txt >> "$GITHUB_STEP_SUMMARY"\nexit "$status"']
+_____________ test_each_secret_reaches_only_its_credential_steps ______________
+test\test_e2e_layout.py:430: in test_each_secret_reaches_only_its_credential_steps
+    layout.job_named(workflow=workflow, name=JOB_E2E)
+test\test_forge_suite_layout.py:514: in job_named
+    assert isinstance(job, dict), f"{WORKFLOW_NAME} has no job `{name}`; its jobs are {sorted(jobs)}"
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: .github/workflows/ci.yml has no job `e2e`; its jobs are ['forge', 'forge-gitlab', 'installer-e2e', 'report', 'verify']
+_______________ test_the_e2e_job_runs_only_its_listed_commands ________________
+test\test_e2e_layout.py:451: in test_the_e2e_job_runs_only_its_listed_commands
+    job = layout.job_named(workflow=layout.read_workflow(), name=JOB_E2E)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_suite_layout.py:514: in job_named
+    assert isinstance(job, dict), f"{WORKFLOW_NAME} has no job `{name}`; its jobs are {sorted(jobs)}"
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: .github/workflows/ci.yml has no job `e2e`; its jobs are ['forge', 'forge-gitlab', 'installer-e2e', 'report', 'verify']
+=========================== short test summary info ===========================
+FAILED test/test_fake_claude.py::test_parse_arguments_gives_back_the_plan_of_every_leg
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[bare]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[short-help]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[help]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[permission-mode]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[skip-permissions]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[missing-verbose]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[upper-case-session-id]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[hex-resume-id]
+FAILED test/test_fake_claude.py::test_an_argument_outside_the_leg_set_is_refused_before_any_hook[script-option]
+FAILED test/test_fake_claude.py::test_a_missing_script_is_refused_naming_its_path
+FAILED test/test_fake_claude.py::test_an_unknown_action_is_refused_naming_its_step
+FAILED test/test_forge_suite_layout.py::test_the_secret_reaches_one_step - As...
+FAILED test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job
+FAILED test/test_forge_gitlab_layout.py::test_the_gitlab_secret_reaches_one_step
+FAILED test/test_e2e_layout.py::test_the_e2e_job_runs_the_e2e_group - Asserti...
+FAILED test/test_e2e_layout.py::test_the_report_judges_the_e2e_job - Assertio...
+FAILED test/test_e2e_layout.py::test_each_secret_reaches_only_its_credential_steps
+FAILED test/test_e2e_layout.py::test_the_e2e_job_runs_only_its_listed_commands
+======================= 19 failed, 31 passed in 48.32s ========================
+exit=1

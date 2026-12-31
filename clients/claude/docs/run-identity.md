@@ -228,7 +228,9 @@ A turn an API error ends runs NO Stop hook, so the log is silent about it. The
 `stop-failure-recorder` gate (StopFailure event, no decision control) records it instead:
 `runs/<run-id>/stop_failure.json` (the last 20 failures: error class, details, time) and, for a
 run with claimed, unreleased work and a resumable error, `.resume-requests/<run-id>.json` for the
-host supervisor (`/supervise`). The run's own watchdog — a session-only `CronCreate` with the
+host supervisor (`/supervise`). No resume request is written while the fleet keeper owns the
+session: the failure is still recorded, and the keeper, not the supervisor, resumes the leg.
+The run's own watchdog — a session-only `CronCreate` with the
 `[run-watchdog]` prompt, armed once per process (`continuous-work.md`) — normally resumes it
 first; the issue-loop brake reminds a run that has none (`session_crons` in the Stop payload). A released run is
 never re-armed: the watchdog is deleted at the hand-off and at close-out.

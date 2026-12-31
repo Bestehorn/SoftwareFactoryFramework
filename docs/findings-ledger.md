@@ -154,3 +154,9 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | no-commit checks | D2 keeps .., links, ',', end spaces; bandit -x over-drops; hidden LINT_PATHS names linted; framework files unscanned | #180 requirements.md § Residuals: Hidden paths | outside the frozen scope | open |
 | 2026-12-31 | no-commit checks | a note shows [PASS]; batched bandit-framework relays its last report only; a testless target fails tests/pytest (exit 5) | #180 requirements.md § Residuals: Reporting | outside the frozen scope | open |
 | 2026-12-31 | no-commit checks | --summary-from prints the committed skipped sentence | issue-180 DL-016 | D5 keeps summarize_from unchanged | open |
+| 2026-12-31 | gate_tdd | classify misses brace expansion: git commit {-m,x,-n} skips the hooks | issue-106 design.md Residuals; security iter-01 C5 | today's behaviour, outside #106's scope | open |
+| 2026-12-31 | fleet-stop gate | a stopped leg may write the BRANCH its push is bound to (+main, x:main) | issue-106 design.md Residuals | a BRANCH shape check is a guard no criterion holds | open |
+| 2026-12-31 | fleet-stop gate | the drain push's remote word is unconstrained | issue-106 design.md Residuals | no criterion bounds the remote | open |
+| 2026-12-31 | fleet-stop gate | tools outside today's PreToolUse matcher are not refused under a stop | issue-106 requirements.md Residuals; comment on #110 | needs a leg-only registration no issue's criteria hold | open |
+| 2026-12-31 | gate_framework_paths | _target reads file_path before path, first wins; Kiro fs_write writes path, so file_path can mask it | issue-106 review/security/verify-iteration-01.md C2 | today's behaviour, outside #106 | open |
+| 2026-12-31 | fleet stop gate | Path equality folds U+212A to k, NTFS does not: a stray state-path write passes | issue-106 security verify-iteration-02 C1 | predates #106 (#104 D2) | open |

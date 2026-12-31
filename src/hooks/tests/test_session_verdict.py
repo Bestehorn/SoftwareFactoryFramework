@@ -17,6 +17,7 @@ import errno
 import json
 import os
 import shutil
+import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Protocol
 
@@ -1102,16 +1103,20 @@ class OwnershipCall(NamedTuple):
 
 
 class OwnershipRecorder:
-    """A replacement of `hooklib.fleet_ownership` that records each call and answers as the real check answers."""
+    """A replacement of `hooklib.fleet_ownership` that records each call in `calls`, the name of the function that
+    made it in `callers` (the same order), and answers as the real check answers."""
 
     def __init__(self) -> None:
         self.real = lib.fleet_ownership
         self.calls: List[OwnershipCall] = []
+        self.callers: List[str] = []
 
     def __call__(
         self, *, host_root: Optional[Path], session: str, project_dir: Optional[Path], now: Optional[float] = None
     ) -> lib.FleetOwnership:
         self.calls.append(OwnershipCall(host_root=host_root, session=session, project_dir=project_dir))
+        # `sys._getframe` takes its depth positionally only; depth 1 is the frame that called the recorder.
+        self.callers.append(sys._getframe(1).f_code.co_name)
         return self.real(host_root=host_root, session=session, project_dir=project_dir, now=now)
 
 
@@ -1223,19 +1228,28 @@ def test_the_fleet_arena_reaches_the_ownership_check_with_its_host_root(
 
 
 @pytest.mark.parametrize(
-    argnames=("mode_line", "phase_line", "parked_on_line"),
+    argnames=("mode_line", "phase_line", "parked_on_line", "in_the_fleet_mode"),
     argvalues=[
-        pytest.param("MODE: SINGLE_ISSUE\n", PARKED_LINE, "PARKED_ON: ci 1\n", id="not-the-fleet-mode"),
-        pytest.param(FLEET_MODE_LINE, "Phase: FIX\n", "PARKED_ON: ci 1\n", id="not-parked"),
-        pytest.param(FLEET_MODE_LINE, PARKED_LINE, "PARKED_ON: none\n", id="parked-on-a-placeholder"),
+        pytest.param("MODE: SINGLE_ISSUE\n", PARKED_LINE, "PARKED_ON: ci 1\n", False, id="not-the-fleet-mode"),
+        pytest.param(FLEET_MODE_LINE, "Phase: FIX\n", "PARKED_ON: ci 1\n", True, id="not-parked"),
+        pytest.param(FLEET_MODE_LINE, PARKED_LINE, "PARKED_ON: none\n", True, id="parked-on-a-placeholder"),
     ],
 )
 def test_a_run_failing_one_field_test_never_reaches_the_ownership_check(
-    tmp_path: Path, ownership_calls: OwnershipRecorder, mode_line: str, phase_line: str, parked_on_line: str
+    tmp_path: Path,
+    ownership_calls: OwnershipRecorder,
+    mode_line: str,
+    phase_line: str,
+    parked_on_line: str,
+    in_the_fleet_mode: bool,
 ) -> None:
-    """UB-9: a run failing exactly one of the three field tests never reaches the ownership check, the only step that
-    reads under the host root."""
+    """UB-9 (#104), UB-4 (#106): a run failing exactly one of the three field tests never reaches the ownership check
+    through `owned_parked_leg`, and outside the fleet mode no Stop gate reaches it at all, the only step that reads
+    under the host root. A fleet-mode row may reach it from `live_fleet_leg`, the issue-loop gate's text choice (#106
+    design D3)."""
     state = FLEET_STATE.replace(FLEET_MODE_LINE, mode_line).replace(PARKED_LINE, phase_line)
     leg = FleetLeg(root=tmp_path, state=state.replace(PARKED_ON_LINE, parked_on_line))
     stop(leg=leg, text=PARKED_VERDICT)
-    assert ownership_calls.calls == []
+    assert lib.owned_parked_leg.__name__ not in ownership_calls.callers, ownership_calls.callers
+    if not in_the_fleet_mode:
+        assert ownership_calls.calls == [], "UB-4: outside the fleet mode no Stop gate reads under the host root"
