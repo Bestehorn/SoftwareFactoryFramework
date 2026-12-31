@@ -1,0 +1,2004 @@
+== #179 verify iteration 03 (delta 9f54de8..cf65a6f): rework-2 mutants
+== Each mutant is written into BOTH templates (templates/githooks/pre-commit and pre-push) with the Edit tool; the
+== paired rows run through the worktree's scripts/run_tests.py; the original bytes are then written back with
+== `git checkout -- templates/githooks/pre-commit templates/githooks/pre-push` and confirmed with `git diff --quiet`.
+== Paired rows (P), the same for every mutant:
+==   test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+==   test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+==   test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+==   test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+==   test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+==   test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+==   test/test_git_hooks.py::test_both_templates_are_byte_identical
+== KILLED = mutant-exit != 0 with the HEAD runs before and after the mutants at exit 0.
+===== HEAD: the paired rows before any mutant =====
+$ git rev-parse HEAD && git status --porcelain
+cf65a6f1e9ca7558467ca69766e586d6731debda
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/REPORT.md
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/verify/rework-2-mutants.txt
+?? .claude/specs/issue-179-no-commit-git-hooks/review/standards/verify-03.md
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..................................                                       [100%]
+============================= 34 passed in 15.36s =============================
+head-exit=0
+===== R3-Q3 (= R2-Q3): MSYS2_QUOTED without tab, line feed and carriage return (space kept) =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..dd672f9 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -199,7 +199,7 @@ GIT_WHITESPACE = " \t\n\r"
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace,
+ #: `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE` in front, an empty argument
+ #: is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = GIT_WHITESPACE + "\\\"{'?*~"
++MSYS2_QUOTED = " " + "\\\"{'?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..dd672f9 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -199,7 +199,7 @@ GIT_WHITESPACE = " \t\n\r"
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace,
+ #: `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE` in front, an empty argument
+ #: is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = GIT_WHITESPACE + "\\\"{'?*~"
++MSYS2_QUOTED = " " + "\\\"{'?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...FF......F......................                                       [100%]
+================================== FAILURES ===================================
+__ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2789: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('a\nb') is 'a\nb', not '"a\nb"'
+E   assert 'a\nb' == '"a\nb"'
+E     
+E     [0m[91m- "a[39;49;00m[90m[39;49;00m
+E     ? -[90m[39;49;00m
+E     [92m+ a[39;49;00m[90m[39;49;00m
+E     [91m- b"[39;49;00m[90m[39;49;00m
+E     [92m+ b[39;49;00m[90m[39;49;00m
+_____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2789: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('a\tb') is 'a\tb', not '"a\tb"'
+E   assert 'a\tb' == '"a\tb"'
+E     
+E     [0m[91m- "a	b"[39;49;00m[90m[39;49;00m
+E     ? - 	 -[90m[39;49;00m
+E     [92m+ a	b[39;49;00m[90m[39;49;00m
+_ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2789: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('a\rb') is 'a\rb', not '"a\rb"'
+E   assert 'a\rb' == '"a\rb"'
+E     
+E     [0m[91m- "a[39;49;00m[90m[39;49;00m
+E     ? -[90m[39;49;00m
+E     [92m+ a[39;49;00m[90m[39;49;00m
+E     [91m- b"[39;49;00m[90m[39;49;00m
+E     [92m+ b[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tab]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+======================== 3 failed, 31 passed in 22.00s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-F1: MSVC_FORCING without { =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..1839bb2 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*?'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..1839bb2 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*?'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.FF..F                                       [100%]
+================================== FAILURES ===================================
+____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-brace] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('x{y,z}') is 'x{y,z}', not '"x{y,z}"'
+E   assert 'x{y,z}' == '"x{y,z}"'
+E     
+E     [0m[91m- "x{y,z}"[39;49;00m[90m[39;49;00m
+E     ? -      -[90m[39;49;00m
+E     [92m+ x{y,z}[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" x{y,z} "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     [0m[90m [39;49;00m plain "" "a b" "a	b" "a[90m[39;49;00m
+E     [90m [39;49;00m b" "a[90m[39;49;00m
+E     [91m- b" "x{y,z}" "it's" "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?    -      -[90m[39;49;00m
+E     [92m+ b" x{y,z} "it's" "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin x{y,z} "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin x{y,z} "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin x{y,z} "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m[33m\'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[33m"[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ test_a_chained_bash_hook_gets_the_arguments_git_gives_it ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2966: in test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+    assert_chained_hook_gets_gits_arguments(world=world, template=BASH_ARGUMENTS_TEMPLATE)
+test\test_git_hooks.py:2999: in assert_chained_hook_gets_gits_arguments
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged ['../remote~y.git', '../remote~z.git', '../remote~y.git', '../remote~z.git'], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw0/test_a_chained_bash_hook_gets_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw0/test_a_chained_bash_hook_gets_0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw0/test_a_chained_bash_hook_gets_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw0/test_a_chained_bash_hook_gets_0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-270\popen-gw0\test_a_chained_bash_hook_gets_0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw0/test_a_chained_bash_hook_gets_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-270/popen-gw0/test_a_chained_bash_hook_gets_0/project
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-270\popen-gw0\test_a_chained_bash_hook_gets_0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To ../remote~{y,z}.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert ['../remote~y...remote~z.git'] == ['../remote~{...te~{y,z}.git']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33m../remote~y.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~y.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-brace]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+======================== 4 failed, 30 passed in 16.19s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-F2: MSVC_FORCING without ' =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..e8a335a 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*?{"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..e8a335a 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*?{"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..........................F..FF...                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted("it's") is "it's", not '"it\'s"'
+E   assert "it's" == '"it\'s"'
+E     
+E     [0m[91m- "it's"[39;49;00m[90m[39;49;00m
+E     ? -    -[90m[39;49;00m
+E     [92m+ it's[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" it\'s "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     [0m[90m [39;49;00m plain "" "a b" "a	b" "a[90m[39;49;00m
+E     [90m [39;49;00m b" "a[90m[39;49;00m
+E     [91m- b" "x{y,z}" "it's" "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?             -    -[90m[39;49;00m
+E     [92m+ b" "x{y,z}" it's "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push origin "x{y,z}" it\'s', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push origin "x{y,z}" it\'s', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push origin "x{y,z}" it\'s', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-271/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m[33m\'[39;49;00m[33mBrien/.git/hooks/pre-push origin [39;49;00m[33m"[39;49;00m[33mx[39;49;00m[33...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 3 failed, 31 passed in 17.06s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-F3: MSVC_FORCING without * =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..d426795 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "?{'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..d426795 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "?{'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.F....                                       [100%]
+================================== FAILURES ===================================
+__ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('*') is '*', not '"*"'
+E   assert '*' == '"*"'
+E     
+E     [0m[91m- "*"[39;49;00m[90m[39;49;00m
+E     [92m+ *[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" * "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 39 identical leading characters in diff, use -v to show
+E     [0m[91m- }" "it's" "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           - -[90m[39;49;00m
+E     [92m+ }" "it's" * "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 16.48s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-F4: MSVC_FORCING without ? =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..2e69709 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*{'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..2e69709 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*{'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.F....                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('?') is '?', not '"?"'
+E   assert '?' == '"?"'
+E     
+E     [0m[91m- "?"[39;49;00m[90m[39;49;00m
+E     [92m+ ?[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" ? ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 43 identical leading characters in diff, use -v to show
+E     [0m[91m- it's" "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           - -[90m[39;49;00m
+E     [92m+ it's" "*" ? ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 14.63s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-F5: MSVC_FORCING without git's whitespace (space, tab, line feed, carriage return) =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..97e9304 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = "*?{'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..97e9304 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = "*?{'"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...............FF..........FFFFF..                                       [100%]
+================================== FAILURES ===================================
+____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a b') is 'a b', not '"a b"'
+E   assert 'a b' == '"a b"'
+E     
+E     [0m[91m- "a b"[39;49;00m[90m[39;49;00m
+E     ? -   -[90m[39;49;00m
+E     [92m+ a b[39;49;00m[90m[39;49;00m
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\tb') is 'a\tb', not '"a\tb"'
+E   assert 'a\tb' == '"a\tb"'
+E     
+E     [0m[91m- "a	b"[39;49;00m[90m[39;49;00m
+E     ? - 	 -[90m[39;49;00m
+E     [92m+ a	b[39;49;00m[90m[39;49;00m
+__ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\nb') is 'a\nb', not '"a\nb"'
+E   assert 'a\nb' == '"a\nb"'
+E     
+E     [0m[91m- "a[39;49;00m[90m[39;49;00m
+E     ? -[90m[39;49;00m
+E     [92m+ a[39;49;00m[90m[39;49;00m
+E     [91m- b"[39;49;00m[90m[39;49;00m
+E     [92m+ b[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" a b a\tb a\nb a\rb "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" a b...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     [0m[91m- plain "" "a b" "a	b" "a[39;49;00m[90m[39;49;00m
+E     ?          -   ^^^ 	 ^^^[90m[39;49;00m
+E     [92m+ plain "" a b a	b a[39;49;00m[90m[39;49;00m
+E     ?             ^ 	 ^[90m[39;49;00m
+E     [91m- b" "a[39;49;00m[90m[39;49;00m
+E     [92m+ b a[39;49;00m[90m[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\rb') is 'a\rb', not '"a\rb"'
+E   assert 'a\rb' == '"a\rb"'
+E     
+E     [0m[91m- "a[39;49;00m[90m[39;49;00m
+E     ? -[90m[39;49;00m
+E     [92m+ a[39;49;00m[90m[39;49;00m
+E     [91m- b"[39;49;00m[90m[39;49;00m
+E     [92m+ b[39;49;00m[90m[39;49;00m
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('C:\\Program Files\\Git\\bin\\sh.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('C:\\Program Files\\Git\\usr\\bin\\bash.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([33m'[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m[33m\'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[33m"[39;49;00m[33m origin [39;49;00m[33m"[39;49;00m[33m...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ test_a_chained_bash_hook_gets_the_arguments_git_gives_it ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2966: in test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+    assert_chained_hook_gets_gits_arguments(world=world, template=BASH_ARGUMENTS_TEMPLATE)
+test\test_git_hooks.py:2999: in assert_chained_hook_gets_gits_arguments
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged [], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chained_bash_hook_gets_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-274/popen-gw1/test_a_chained_bash_hook_gets_0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     /c/Program: Files\Git\usr\bin\bash.exe: No such file or directory
+E     error: failed to push some refs to '../remote~{y,z}.git'
+E     
+E   assert [] == ['../remote~{...te~{y,z}.git']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tab]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+======================== 7 failed, 27 passed in 13.26s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-B1: a run of backslashes before a double quote is not doubled =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..08a171d 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -748,7 +748,7 @@ def msvc_quoted(*, argument: str) -> str:
+     while index < len(argument):
+         if argument[index] == MSVC_BACKSLASH:
+             end = backslash_run_end(argument=argument, start=index)
+-            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
++            doubled = end == len(argument)
+             pieces.append(argument[index:end] * (2 if doubled else 1))
+             escaped = escaped or doubled
+             index = end
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..08a171d 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -748,7 +748,7 @@ def msvc_quoted(*, argument: str) -> str:
+     while index < len(argument):
+         if argument[index] == MSVC_BACKSLASH:
+             end = backslash_run_end(argument=argument, start=index)
+-            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
++            doubled = end == len(argument)
+             pieces.append(argument[index:end] * (2 if doubled else 1))
+             escaped = escaped or doubled
+             index = end
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................FF.....                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\\"b') is '"a\\\\"b"', not '"a\\\\\\"b"'
+E   assert '"a\\\\"b"' == '"a\\\\\\"b"'
+E     
+E     [0m[91m- "a\\\"b"[39;49;00m[90m[39;49;00m
+E     ?   -[90m[39;49;00m
+E     [92m+ "a\\"b"[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 65 identical leading characters in diff, use -v to show
+E     [0m[91m- " a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?         -[90m[39;49;00m
+E     [92m+ " a\b "a\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 13.52s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-B2: a trailing run of backslashes is not doubled (the argument is still quoted) =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..1b2c846 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -749,7 +749,7 @@ def msvc_quoted(*, argument: str) -> str:
+         if argument[index] == MSVC_BACKSLASH:
+             end = backslash_run_end(argument=argument, start=index)
+             doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+-            pieces.append(argument[index:end] * (2 if doubled else 1))
++            pieces.append(argument[index:end] * (2 if doubled and end < len(argument) else 1))
+             escaped = escaped or doubled
+             index = end
+             continue
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..1b2c846 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -749,7 +749,7 @@ def msvc_quoted(*, argument: str) -> str:
+         if argument[index] == MSVC_BACKSLASH:
+             end = backslash_run_end(argument=argument, start=index)
+             doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+-            pieces.append(argument[index:end] * (2 if doubled else 1))
++            pieces.append(argument[index:end] * (2 if doubled and end < len(argument) else 1))
+             escaped = escaped or doubled
+             index = end
+             continue
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................FF.F...                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space-and-a-trailing-backslash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a b\\') is '"a b\\"', not '"a b\\\\"'
+E   assert '"a b\\"' == '"a b\\\\"'
+E     
+E     [0m[91m- "a b\\"[39;49;00m[90m[39;49;00m
+E     ?      -[90m[39;49;00m
+E     [92m+ "a b\"[39;49;00m[90m[39;49;00m
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\\') is '"a\\"', not '"a\\\\"'
+E   assert '"a\\"' == '"a\\\\"'
+E     
+E     [0m[91m- "a\\"[39;49;00m[90m[39;49;00m
+E     ?    -[90m[39;49;00m
+E     [92m+ "a\"[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\" "a\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ..."a b\\" "a\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 75 identical leading characters in diff, use -v to show
+E     [0m[91m- \"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           -     -[90m[39;49;00m
+E     [92m+ \"b" "a b\" "a\"[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space-and-a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 3 failed, 31 passed in 13.11s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-B3: a lone trailing backslash does not force quoting =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..ce2e5a9 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -750,7 +750,7 @@ def msvc_quoted(*, argument: str) -> str:
+             end = backslash_run_end(argument=argument, start=index)
+             doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+             pieces.append(argument[index:end] * (2 if doubled else 1))
+-            escaped = escaped or doubled
++            escaped = escaped or (doubled and end < len(argument))
+             index = end
+             continue
+         if argument[index] == MSVC_QUOTE:
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..ce2e5a9 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -750,7 +750,7 @@ def msvc_quoted(*, argument: str) -> str:
+             end = backslash_run_end(argument=argument, start=index)
+             doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+             pieces.append(argument[index:end] * (2 if doubled else 1))
+-            escaped = escaped or doubled
++            escaped = escaped or (doubled and end < len(argument))
+             index = end
+             continue
+         if argument[index] == MSVC_QUOTE:
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+............................FF....                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\\') is 'a\\', not '"a\\\\"'
+E   assert 'a\\' == '"a\\\\"'
+E     
+E     [0m[91m- "a\\"[39;49;00m[90m[39;49;00m
+E     [92m+ a\[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" a\\', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ..."a b\\\\" a\\' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 78 identical leading characters in diff, use -v to show
+E     [0m[91m- " "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           -  --[90m[39;49;00m
+E     [92m+ " "a b\\" a\[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 14.87s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-T1: MSVC_FORCING with ~ (git's quote_arg_msvc leaves ~ alone) =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..5d0ec6d 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*?{'~"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..5d0ec6d 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -210,7 +210,7 @@ MSYS2_SEPARATOR = " "
+ #: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+ #: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+ #: separates the arguments.
+-MSVC_FORCING = GIT_WHITESPACE + "*?{'"
++MSVC_FORCING = GIT_WHITESPACE + "*?{'~"
+ MSVC_QUOTE = '"'
+ MSVC_BACKSLASH = "\\"
+ MSVC_SEPARATOR = " "
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.F....                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('~u') is '"~u"', not '~u'
+E   assert '"~u"' == '~u'
+E     
+E     [0m[91m- ~u[39;49;00m[90m[39;49;00m
+E     [92m+ "~u"[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" "~u" "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 47 identical leading characters in diff, use -v to show
+E     [0m[91m- " "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     [92m+ " "*" "?" "~u" "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           +  +[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde-unchanged]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 15.41s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-E1: an empty argument does not force quoting =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..538aa45 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -758,7 +758,7 @@ def msvc_quoted(*, argument: str) -> str:
+             escaped = True
+         pieces.append(argument[index])
+         index += 1
+-    forced = not argument or any(character in MSVC_FORCING for character in argument)
++    forced = any(character in MSVC_FORCING for character in argument)
+     if not forced and not escaped:
+         return argument
+     return f"{MSVC_QUOTE}{''.join(pieces)}{MSVC_QUOTE}"
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..538aa45 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -758,7 +758,7 @@ def msvc_quoted(*, argument: str) -> str:
+             escaped = True
+         pieces.append(argument[index])
+         index += 1
+-    forced = not argument or any(character in MSVC_FORCING for character in argument)
++    forced = any(character in MSVC_FORCING for character in argument)
+     if not forced and not escaped:
+         return argument
+     return f"{MSVC_QUOTE}{''.join(pieces)}{MSVC_QUOTE}"
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.F....                                       [100%]
+================================== FAILURES ===================================
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[empty] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('') is '', not '""'
+E   assert '' == '""'
+E     
+E     [0m[91m- ""[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain  "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain  "a b"...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     [0m[91m- plain "" "a b" "a	b" "a[39;49;00m[90m[39;49;00m
+E     ?       --[90m[39;49;00m
+E     [92m+ plain  "a b" "a	b" "a[39;49;00m[90m[39;49;00m
+E     [90m [39;49;00m b" "a[90m[39;49;00m
+E     [90m [39;49;00m b" "x{y,z}" "it's" "*" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[empty]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 15.10s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-E2: a double quote gets no backslash in front =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..6ebd613 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -754,7 +754,6 @@ def msvc_quoted(*, argument: str) -> str:
+             index = end
+             continue
+         if argument[index] == MSVC_QUOTE:
+-            pieces.append(MSVC_BACKSLASH)
+             escaped = True
+         pieces.append(argument[index])
+         index += 1
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..6ebd613 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -754,7 +754,6 @@ def msvc_quoted(*, argument: str) -> str:
+             index = end
+             continue
+         if argument[index] == MSVC_QUOTE:
+-            pieces.append(MSVC_BACKSLASH)
+             escaped = True
+         pieces.append(argument[index])
+         index += 1
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................FF.F...                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a"b') is '"a"b"', not '"a\\"b"'
+E   assert '"a"b"' == '"a\\"b"'
+E     
+E     [0m[91m- "a\"b"[39;49;00m[90m[39;49;00m
+E     ?   -[90m[39;49;00m
+E     [92m+ "a"b"[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a"b" a\\b "a\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 52 identical leading characters in diff, use -v to show
+E     [0m[91m-  "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           -          -[90m[39;49;00m
+E     [92m+  "?" ~u "a"b" a\b "a\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\\"b') is '"a\\\\"b"', not '"a\\\\\\"b"'
+E   assert '"a\\\\"b"' == '"a\\\\\\"b"'
+E     
+E     [0m[91m- "a\\\"b"[39;49;00m[90m[39;49;00m
+E     ?   -[90m[39;49;00m
+E     [92m+ "a\\"b"[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote]
+======================== 3 failed, 31 passed in 13.47s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-E3: a double quote does not force quoting =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..5c87ee6 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -755,7 +755,6 @@ def msvc_quoted(*, argument: str) -> str:
+             continue
+         if argument[index] == MSVC_QUOTE:
+             pieces.append(MSVC_BACKSLASH)
+-            escaped = True
+         pieces.append(argument[index])
+         index += 1
+     forced = not argument or any(character in MSVC_FORCING for character in argument)
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..5c87ee6 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -755,7 +755,6 @@ def msvc_quoted(*, argument: str) -> str:
+             continue
+         if argument[index] == MSVC_QUOTE:
+             pieces.append(MSVC_BACKSLASH)
+-            escaped = True
+         pieces.append(argument[index])
+         index += 1
+     forced = not argument or any(character in MSVC_FORCING for character in argument)
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.F....                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a"b') is 'a"b', not '"a\\"b"'
+E   assert 'a"b' == '"a\\"b"'
+E     
+E     [0m[91m- "a\"b"[39;49;00m[90m[39;49;00m
+E     [92m+ a"b[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u a"b a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 50 identical leading characters in diff, use -v to show
+E     [0m[91m- *" "?" ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           - -  -[90m[39;49;00m
+E     [92m+ *" "?" ~u a"b a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+======================== 2 failed, 32 passed in 14.76s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-C1: chain passes the MSYS2 command line for every interpreter on Windows =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..67b3e48 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -928,7 +928,7 @@ class GitHook(abc.ABC):
+             return EXIT_OK
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS:
+-            quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
++            quote = msys2_command_line
+             return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
+         retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..67b3e48 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -928,7 +928,7 @@ class GitHook(abc.ABC):
+             return EXIT_OK
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS:
+-            quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
++            quote = msys2_command_line
+             return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
+         retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..............................F...                                       [100%]
+================================== FAILURES ===================================
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\\\Program Files\\\\Git\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('"C:\\\\Python\\\\python.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-282/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 1 failed, 33 passed in 12.98s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-C2: chain passes the argument list (not the quote_arg_msvc line) for every non-MSYS2 start on Windows =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..ab4730a 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -928,8 +928,9 @@ class GitHook(abc.ABC):
+             return EXIT_OK
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS:
+-            quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
+-            return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
++            if is_msys2_shell(path=PurePath(argv[0])):
++                return run_child(argv=msys2_command_line(argv=argv), executable=argv[0], data=data)
++            return run_child(argv=argv, executable=argv[0], data=data)
+         retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+ 
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..ab4730a 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -928,8 +928,9 @@ class GitHook(abc.ABC):
+             return EXIT_OK
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS:
+-            quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
+-            return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
++            if is_msys2_shell(path=PurePath(argv[0])):
++                return run_child(argv=msys2_command_line(argv=argv), executable=argv[0], data=data)
++            return run_child(argv=argv, executable=argv[0], data=data)
+         retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+ 
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..............................FF..                                       [100%]
+================================== FAILURES ===================================
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [(['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [(['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [(['C:\\Program Files\\Git\\usr\\bin\\bash.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([[33m'[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m'[39;49;00m, [33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m[33m'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[33m"[39;49;00m, [33m'[39;49;00m[33morig...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ test_a_chained_bash_hook_gets_the_arguments_git_gives_it ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2966: in test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+    assert_chained_hook_gets_gits_arguments(world=world, template=BASH_ARGUMENTS_TEMPLATE)
+test\test_git_hooks.py:2999: in assert_chained_hook_gets_gits_arguments
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged [], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chained_bash_hook_gets_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chained_bash_hook_gets_0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     /usr/bin/bash: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-283/popen-gw0/test_a_chained_bash_hook_gets_0/OBrien-{a,b}/pre-push ../remote~{y,z}.git ../remote~{y,z}.git: No such file or directory
+E     error: failed to push some refs to '../remote~{y,z}.git'
+E     
+E   assert [] == ['../remote~{...te~{y,z}.git']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+======================== 2 failed, 32 passed in 13.42s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-C3: chain gives the Windows command line no executable =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..814951e 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -929,7 +929,7 @@ class GitHook(abc.ABC):
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS:
+             quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
+-            return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
++            return run_child(argv=quote(argv=argv), executable=None, data=data)
+         retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+ 
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..814951e 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -929,7 +929,7 @@ class GitHook(abc.ABC):
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS:
+             quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
+-            return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
++            return run_child(argv=quote(argv=argv), executable=None, data=data)
+         retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+ 
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..............................F...                                       [100%]
+================================== FAILURES ===================================
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', None)]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', None)]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', None)]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', None)])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw0/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...'s"', None)])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33man-msys2-shell[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33musr[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-284/popen-gw...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 1 failed, 33 passed in 13.24s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== R3-E4: every run of backslashes is doubled =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..948db30 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -748,7 +748,7 @@ def msvc_quoted(*, argument: str) -> str:
+     while index < len(argument):
+         if argument[index] == MSVC_BACKSLASH:
+             end = backslash_run_end(argument=argument, start=index)
+-            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
++            doubled = True
+             pieces.append(argument[index:end] * (2 if doubled else 1))
+             escaped = escaped or doubled
+             index = end
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..948db30 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -748,7 +748,7 @@ def msvc_quoted(*, argument: str) -> str:
+     while index < len(argument):
+         if argument[index] == MSVC_BACKSLASH:
+             end = backslash_run_end(argument=argument, start=index)
+-            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
++            doubled = True
+             pieces.append(argument[index:end] * (2 if doubled else 1))
+             escaped = escaped or doubled
+             index = end
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F.FF...                                       [100%]
+================================== FAILURES ===================================
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2854: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msvc_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msvc_quoted('a\\b') is '"a\\\\b"', not 'a\\b'
+E   assert '"a\\\\b"' == 'a\\b'
+E     
+E     [0m[91m- a\b[39;49;00m[90m[39;49;00m
+E     [92m+ "a\\b"[39;49;00m[90m[39;49;00m
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2869: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    assert line == expected, f"msvc_command_line({argv!r}) is {line!r}, not {expected!r}"
+E   AssertionError: msvc_command_line(['plain', '', 'a b', 'a\tb', 'a\nb', 'a\rb', 'x{y,z}', "it's", '*', '?', '~u', 'a"b', 'a\\b', 'a\\"b', 'a b\\', 'a\\']) is 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" "a\\\\b" "a\\\\\\"b" "a b\\\\" "a\\\\"', not 'plain "" "a b" "a\tb" "a\nb" "a\rb" "x{y,z}" "it\'s" "*" "?" ~u "a\\"b" a\\b "a\\\\\\"b" "a b\\\\" "a\\\\"'
+E   assert 'plain "" "a ...\\\\" "a\\\\"' == 'plain "" "a ...\\\\" "a\\\\"'
+E     
+E     Skipping 57 identical leading characters in diff, use -v to show
+E     [0m[91m- ~u "a\"b" a\b "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     [92m+ ~u "a\"b" "a\\b" "a\\\"b" "a b\\" "a\\"[39;49;00m[90m[39;49;00m
+E     ?           +  + +[90m[39;49;00m
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\\\Program Files\\\\Git\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('"C:\\\\Python\\\\python.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-285/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-unchanged]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 3 failed, 31 passed in 15.61s ========================
+mutant-exit=1
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== HEAD: the paired rows after every mutant =====
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..................................                                       [100%]
+============================= 34 passed in 13.50s =============================
+head-exit=0
+===== the tree at the end =====
+$ git rev-parse HEAD
+cf65a6f1e9ca7558467ca69766e586d6731debda
+$ git diff --quiet HEAD -- templates test
+exit=0
+$ git stash list
+exit=0
+$ git status --porcelain
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/REPORT.md
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/regress/ci-53028034269-cf65a6f.txt
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/verify/rework-2-mutants.txt
+?? .claude/specs/issue-179-no-commit-git-hooks/review/best-practice/verify-03.md
+?? .claude/specs/issue-179-no-commit-git-hooks/review/standards/verify-03.md
+exit=0
+===== R3-W: rework 2 reverted (both templates written from 9f54de8, tests of cf65a6f kept) =====
+$ git restore --source=9f54de8 --worktree -- templates/githooks/pre-commit templates/githooks/pre-push
+exit=0
+$ git diff --stat -- templates/githooks
+ templates/githooks/pre-commit | 96 ++++++++-----------------------------------
+ templates/githooks/pre-push   | 96 ++++++++-----------------------------------
+ 2 files changed, 36 insertions(+), 156 deletions(-)
+exit=0
+$ git diff --quiet 9f54de8 -- templates/githooks
+equals-9f54de8-exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+.............FFFFFFFFFFFFFFFFFFF..                                       [100%]
+================================== FAILURES ===================================
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[plain] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tab] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[empty] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-brace] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space-and-a-trailing-backslash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2850: in test_msvc_quoted_quotes_an_argument_as_git_for_windows_does
+    msvc_quoted = defined(module=program, name=NAME_MSVC_QUOTED, what="the hook program")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+______ test_msvc_command_line_joins_the_quoted_arguments_with_one_space _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2865: in test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+    msvc_command_line = defined(module=program, name=NAME_MSVC_COMMAND_LINE, what="the hook program")
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:746: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msvc_command_line (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2937: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, (
+E   AssertionError: (case, chain's status, (what start_child was given, its executable)) are [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [(['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [(['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [(['C:\\Program Files\\Git\\usr\\bin\\bash.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"], 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])], not [('an-msys2-shell', 0, [('"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe')]), ('gits-bin-sh', 0, [('"C:\\Program Files\\Git\\bin\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\bin\\sh.exe')]), ('a-python', 0, [('C:\\Python\\python.exe "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/a-python/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Python\\python.exe')]), ('usr-bin-bash', 0, [('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/usr-bin-bash/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"', 'C:\\Program Files\\Git\\usr\\bin\\bash.exe')])]
+E   assert [('an-msys2-s...\bash.exe')])] == [('an-msys2-s...\bash.exe')])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [([[33m'[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m'[39;49;00m, [33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m[33m'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[33m"[39;49;00m, [33m'[39;49;00m[33morig...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ test_a_chained_bash_hook_gets_the_arguments_git_gives_it ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2966: in test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+    assert_chained_hook_gets_gits_arguments(world=world, template=BASH_ARGUMENTS_TEMPLATE)
+test\test_git_hooks.py:2999: in assert_chained_hook_gets_gits_arguments
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged [], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chained_bash_hook_gets_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chained_bash_hook_gets_0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     /usr/bin/bash: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-287/popen-gw1/test_a_chained_bash_hook_gets_0/OBrien-{a,b}/pre-push ../remote~{y,z}.git ../remote~{y,z}.git: No such file or directory
+E     error: failed to push some refs to '../remote~{y,z}.git'
+E     
+E   assert [] == ['../remote~{...te~{y,z}.git']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[plain]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tab]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[empty]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-line-feed]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-carriage-return]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-brace]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde-unchanged]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-unchanged]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash-before-a-double-quote]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-space-and-a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does[a-trailing-backslash]
+FAILED test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it
+======================= 19 failed, 15 passed in 14.65s ========================
+mutant-exit=1
+restore-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git diff --quiet HEAD -- templates/githooks
+restored-vs-HEAD-exit=0
+$ git status --porcelain -- templates test
+exit=0
+===== R3-G1: GIT_WHITESPACE gains vertical tab and form feed (git's isspace takes neither; sane_ctype bytes 11, 12 are X) =====
+$ git diff -- templates/githooks
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 0af83f8..a76d9dc 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -195,7 +195,7 @@ SHELL_PATH = "/bin/sh"
+ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: What git's `isspace` takes for whitespace: space, tab, line feed and carriage return (git `ctype.c` `sane_ctype`,
+ #: `GIT_SPACE`; a vertical tab and a form feed are not).
+-GIT_WHITESPACE = " \t\n\r"
++GIT_WHITESPACE = " \t\n\r\v\f"
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace,
+ #: `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE` in front, an empty argument
+ #: is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+diff --git a/templates/githooks/pre-push b/templates/githooks/pre-push
+index 0af83f8..a76d9dc 100644
+--- a/templates/githooks/pre-push
++++ b/templates/githooks/pre-push
+@@ -195,7 +195,7 @@ SHELL_PATH = "/bin/sh"
+ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: What git's `isspace` takes for whitespace: space, tab, line feed and carriage return (git `ctype.c` `sane_ctype`,
+ #: `GIT_SPACE`; a vertical tab and a form feed are not).
+-GIT_WHITESPACE = " \t\n\r"
++GIT_WHITESPACE = " \t\n\r\v\f"
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace,
+ #: `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE` in front, an empty argument
+ #: is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+exit=0
+$ python scripts/run_tests.py P
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_msvc_command_line_joins_the_quoted_arguments_with_one_space test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_a_chained_bash_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [34 items]
+
+..................................                                       [100%]
+============================= 34 passed in 13.20s =============================
+mutant-exit=0
+$ python scripts/run_tests.py test/test_git_hooks.py (the whole module under the mutant)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [139 items]
+
+........................................................................ [ 51%]
+...................................................................      [100%]
+======================= 139 passed in 68.66s (0:01:08) ========================
+module-mutant-exit=0
+checkout-exit=0
+$ git diff --quiet -- templates/githooks
+restored-diff-exit=0
+$ git status --porcelain -- templates/githooks
+exit=0
+===== Step 1: the CI run on cf65a6f, read through the wrapper from the main checkout =====
+$ python scripts/github_wrapper.py wait-run 53028034269 --timeout-seconds 540
+{"run_id": 53028034269, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269"}
+wait-exit=0
+$ python scripts/github_wrapper.py get-jobs 53028034269
+164197294110   completed    success      e2e
+164197294456   completed    success      installer-e2e (ubuntu-latest)
+164197294535   completed    success      forge-gitlab
+164197294611   completed    success      verify (lint)
+164197294616   completed    success      installer-e2e (windows-latest)
+164197294629   completed    success      verify (tests)
+164197294707   completed    success      verify (types)
+164197294762   completed    success      forge
+164197294853   completed    success      verify (security)
+164201285778   completed    success      report
+get-jobs-exit=0
+$ python scripts/github_wrapper.py get-run 53028034269
+{
+  "id": 53028034269,
+  "name": "ci",
+  "node_id": "WFR_kwLOQMptMM8AAAAMWLeW3Q",
+  "head_branch": "issue-179-external-git-hooks",
+  "head_sha": "cf65a6f1e9ca7558467ca69766e586d6731debda",  # pragma: allowlist secret
+  "path": ".github/workflows/ci.yml",
+  "display_title": "Run no-commit git hooks from outside the tree and chain to the target's own",
+  "run_number": 344,
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+  "workflow_id": 412142773,
+  "check_suite_id": 143433590839,
+  "check_suite_node_id": "CS_kwDOQMptMM8AAAAhZU7oNw",
+  "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269",
+  "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269",
+  "pull_requests": [
+    {
+      "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls/221",
+      "id": 6167015270,
+      "number": 221,
+      "head": {
+        "ref": "issue-179-external-git-hooks",
+        "sha": "cf65a6f1e9ca7558467ca69766e586d6731debda",  # pragma: allowlist secret
+        "repo": {
+          "id": 1087008048,
+          "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+          "name": "SoftwareFactoryFramework"
+        }
+      },
+      "base": {
+        "ref": "main",
+        "sha": "f4adca008caca3f27e45c5cfe2691fa7d57c383b",  # pragma: allowlist secret
+        "repo": {
+          "id": 1087008048,
+          "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+          "name": "SoftwareFactoryFramework"
+        }
+      }
+    }
+  ],
+  "created_at": "2026-12-31T19:47:55Z",
+  "updated_at": "2026-12-31T19:57:32Z",
+  "actor": {
+    "login": "Bestehorn",
+    "id": 35574067,
+    "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Bestehorn",
+    "html_url": "https://github.com/Bestehorn",
+    "followers_url": "https://api.github.com/users/Bestehorn/followers",
+    "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+    "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+    "repos_url": "https://api.github.com/users/Bestehorn/repos",
+    "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "run_attempt": 1,
+  "referenced_workflows": [],
+  "run_started_at": "2026-12-31T19:47:55Z",
+  "triggering_actor": {
+    "login": "Bestehorn",
+    "id": 35574067,
+    "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Bestehorn",
+    "html_url": "https://github.com/Bestehorn",
+    "followers_url": "https://api.github.com/users/Bestehorn/followers",
+    "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+    "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+    "repos_url": "https://api.github.com/users/Bestehorn/repos",
+    "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "jobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269/jobs",
+  "logs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269/logs",
+  "check_suite_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/check-suites/143433590839",
+  "artifacts_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269/artifacts",
+  "cancel_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269/cancel",
+  "rerun_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269/rerun",
+  "previous_attempt_url": null,
+  "workflow_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/workflows/412142773",
+  "head_commit": {
+    "id": "cf65a6f1e9ca7558467ca69766e586d6731debda",  # pragma: allowlist secret
+    "tree_id": "0ad57da778ebce1868a4c9cf2d70dbd5c7e266b9",  # pragma: allowlist secret
+    "message": "Quote every Windows chained start as git does\n\nOn Windows a chained hook now always starts with git's command line: quote_arg_msys2 for the MSYS2 shell, quote_arg_msvc for every other interpreter or hook, so a bash hook on a path with a quote or a brace gets its arguments as git gives them. The MSYS2 rows cover tab, line feed and carriage return; the stubs call shlex.quote with keywords.\n\nRed: evidence/red/rework-2.txt (19 failed, AssertionError; R2-Q3 killed). Green: evidence/green/rework-2.txt (481 passed; e2e 6 passed).\n\nRefs #179",
+    "timestamp": "2026-12-31T19:47:37Z",
+    "author": {
+      "name": "Markus Bestehorn",
+      "email": "markus.bestehorn@googlemail.com"
+    },
+    "committer": {
+      "name": "Markus Bestehorn",
+      "email": "markus.bestehorn@googlemail.com"
+    }
+  },
+  "repository": {
+    "id": 1087008048,
+    "node_id": "R_kgDOQMptMA",
+    "name": "SoftwareFactoryFramework",
+    "full_name": "Bestehorn/SoftwareFactoryFramework",
+    "private": false,
+    "owner": {
+      "login": "Bestehorn",
+      "id": 35574067,
+      "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Bestehorn",
+      "html_url": "https://github.com/Bestehorn",
+      "followers_url": "https://api.github.com/users/Bestehorn/followers",
+      "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+      "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+      "repos_url": "https://api.github.com/users/Bestehorn/repos",
+      "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework",
+    "description": "This project contains prompts that can be used to automate the setup of coding projects using coding assistants, e.g., by setting up versining mechanisms, directory sturctures and similar ",
+    "fork": false,
+    "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+    "forks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/forks",
+    "keys_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/keys{/key_id}",
+    "collaborators_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/collaborators{/collaborator}",
+    "teams_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/teams",
+    "hooks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/hooks",
+    "issue_events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/events{/number}",
+    "events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/events",
+    "assignees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/assignees{/user}",
+    "branches_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/branches{/branch}",
+    "tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/tags",
+    "blobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/blobs{/sha}",
+    "git_tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/tags{/sha}",
+    "git_refs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/refs{/sha}",
+    "trees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/trees{/sha}",
+    "statuses_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/statuses/{sha}",
+    "languages_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/languages",
+    "stargazers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/stargazers",
+    "contributors_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contributors",
+    "subscribers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscribers",
+    "subscription_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscription",
+    "commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/commits{/sha}",
+    "git_commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/commits{/sha}",
+    "comments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/comments{/number}",
+    "issue_comment_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/comments{/number}",
+    "contents_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contents/{+path}",
+    "compare_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/compare/{base}...{head}",
+    "merges_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/merges",
+    "archive_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/{archive_format}{/ref}",
+    "downloads_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/downloads",
+    "issues_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues{/number}",
+    "pulls_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls{/number}",
+    "milestones_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/milestones{/number}",
+    "notifications_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/notifications{?since,all,participating}",
+    "labels_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/labels{/name}",
+    "releases_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/releases{/id}",
+    "deployments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/deployments"
+  },
+  "head_repository": {
+    "id": 1087008048,
+    "node_id": "R_kgDOQMptMA",
+    "name": "SoftwareFactoryFramework",
+    "full_name": "Bestehorn/SoftwareFactoryFramework",
+    "private": false,
+    "owner": {
+      "login": "Bestehorn",
+      "id": 35574067,
+      "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Bestehorn",
+      "html_url": "https://github.com/Bestehorn",
+      "followers_url": "https://api.github.com/users/Bestehorn/followers",
+      "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+      "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+      "repos_url": "https://api.github.com/users/Bestehorn/repos",
+      "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework",
+    "description": "This project contains prompts that can be used to automate the setup of coding projects using coding assistants, e.g., by setting up versining mechanisms, directory sturctures and similar ",
+    "fork": false,
+    "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+    "forks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/forks",
+    "keys_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/keys{/key_id}",
+    "collaborators_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/collaborators{/collaborator}",
+    "teams_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/teams",
+    "hooks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/hooks",
+    "issue_events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/events{/number}",
+    "events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/events",
+    "assignees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/assignees{/user}",
+    "branches_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/branches{/branch}",
+    "tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/tags",
+    "blobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/blobs{/sha}",
+    "git_tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/tags{/sha}",
+    "git_refs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/refs{/sha}",
+    "trees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/trees{/sha}",
+    "statuses_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/statuses/{sha}",
+    "languages_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/languages",
+    "stargazers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/stargazers",
+    "contributors_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contributors",
+    "subscribers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscribers",
+    "subscription_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscription",
+    "commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/commits{/sha}",
+    "git_commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/commits{/sha}",
+    "comments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/comments{/number}",
+    "issue_comment_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/comments{/number}",
+    "contents_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contents/{+path}",
+    "compare_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/compare/{base}...{head}",
+    "merges_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/merges",
+    "archive_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/{archive_format}{/ref}",
+    "downloads_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/downloads",
+    "issues_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues{/number}",
+    "pulls_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls{/number}",
+    "milestones_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/milestones{/number}",
+    "notifications_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/notifications{?since,all,participating}",
+    "labels_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/labels{/name}",
+    "releases_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/releases{/id}",
+    "deployments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/deployments"
+  }
+}
+get-run-exit=0

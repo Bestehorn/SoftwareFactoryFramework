@@ -1,0 +1,364 @@
+== rework 1 red: python scripts/run_tests.py test/test_git_hooks.py src/payload/test/test_setup_hooks.py src/hooks/tests/test_bypass_spellings.py (head 2bcea0b + rework-1 tests, product unchanged)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py src/payload/test/test_setup_hooks.py src/hooks/tests/test_bypass_spellings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [286 items]
+
+........................................................................ [ 25%]
+...FFF....FFFF.FFFFFFFFFFF.FF........................................FFF [ 50%]
+........................................................................ [ 75%]
+......................................................................   [100%]
+================================== FAILURES ===================================
+______ test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2582: in test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top
+    assert ran == "", f"a git stand-in at the work tree's top ran ({ran!r} in {marker}); {shown}"
+E   AssertionError: a git stand-in at the work tree's top ran ('started\n' in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-236\popen-gw0\test_a_no_commit_hook_never_st0\git-stand-in.marker); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_no_commit_hook_never_st0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_no_commit_hook_never_st0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: git rev-parse --git-common-dir exited 1
+E     
+E   assert 'started\n' == ''
+E     
+E     [0m[92m+ started[39;49;00m[90m[39;49;00m
+__________ test_the_copied_environment_constants_equal_their_sources __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2624: in test_the_copied_environment_constants_equal_their_sources
+    assert not missing, f"no constant module-level value for {missing} (issue #179, review/devops/verify-01.md B1)"
+E   AssertionError: no constant module-level value for ['templates/githooks/pre-commit: GIT_LOCAL_ENV', 'templates/githooks/pre-commit: GIT_CONFIG_PAIR_PREFIXES'] (issue #179, review/devops/verify-01.md B1)
+E   assert not ['templates/githooks/pre-commit: GIT_LOCAL_ENV', 'templates/githooks/pre-commit: GIT_CONFIG_PAIR_PREFIXES']
+_ test_checks_environment_drops_the_variables_that_point_git_at_a_repository __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2639: in test_checks_environment_drops_the_variables_that_point_git_at_a_repository
+    checks_environment = defined(module=program, name=NAME_CHECKS_ENVIRONMENT, what="the hook program")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no checks_environment (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2704: in test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+    assert all(not names for _, names in leaked), f"(full check, the repository variables it got): {leaked}; {shown}"
+E   AssertionError: (full check, the repository variables it got): [('run_checks.py', ['GIT_CONFIG_PARAMETERS', 'GIT_DIR', 'GIT_PREFIX']), ('run_tests.py', ['GIT_CONFIG_PARAMETERS', 'GIT_DIR', 'GIT_PREFIX'])]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_PARAMETERS
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_DIR
+E     ENV|GIT_EXEC_PATH
+E     ENV|GIT_PREFIX
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-236\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_PARAMETERS
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_DIR
+E     ENV|GIT_EXEC_PATH
+E     ENV|GIT_PREFIX
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-236\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_linked_worktree_push_ru0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert False
+E    +  where False = all(<generator object test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables.<locals>.<genexpr> at 0x0000022489DD2420>)
+_____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[plain] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[empty] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-space] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-brace] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2738: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no msys2_quoted (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[git-for-windows-usr-bin-sh] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2753: in test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory
+    is_msys2_shell = defined(module=program, name=NAME_IS_MSYS2_SHELL, what="the hook program")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no is_msys2_shell (issue #179, verify iteration 01)
+E   assert None is not None
+___ test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[upper-case] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2753: in test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory
+    is_msys2_shell = defined(module=program, name=NAME_IS_MSYS2_SHELL, what="the hook program")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no is_msys2_shell (issue #179, verify iteration 01)
+E   assert None is not None
+_ test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[bin-sh-not-usr-bin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2753: in test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory
+    is_msys2_shell = defined(module=program, name=NAME_IS_MSYS2_SHELL, what="the hook program")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no is_msys2_shell (issue #179, verify iteration 01)
+E   assert None is not None
+__ test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[usr-bin-bash] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2753: in test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory
+    is_msys2_shell = defined(module=program, name=NAME_IS_MSYS2_SHELL, what="the hook program")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no is_msys2_shell (issue #179, verify iteration 01)
+E   assert None is not None
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2806: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+E   AssertionError: (case, chain's status, what start_child was given) are [('an-msys2-shell', 0, [['C:\\Program Files\\Git\\usr\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])], not [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])]
+E   assert [('an-msys2-s...}', "it's"]])] == [('an-msys2-s...}', "it's"]])]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33man-msys2-shell[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [[[33m'[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33musr[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m'[39;49;00m, [33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O[39;49;00m[33m'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[3...
+E     
+E     ...Full output truncated, use '-vv' to show
+___________ test_a_chained_sh_hook_gets_the_arguments_git_gives_it ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2849: in test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged [], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chained_sh_hook_gets_th0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chained_sh_hook_gets_th0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     /usr/bin/sh: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-236/popen-gw0/test_a_chained_sh_hook_gets_th0/OBrien-{a,b}/pre-push ../remote~{y,z}.git ../remote~{y,z}.git: No such file or directory
+E     error: failed to push some refs to '../remote~{y,z}.git'
+E     
+E   assert [] == ['../remote~{...te~{y,z}.git']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2500: in test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere
+    git_argv = defined(module=program, name=NAME_GIT_ARGV, what="the hook program")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no git_argv (issue #179, verify iteration 01)
+E   assert None is not None
+_______________ test_git_argv_raises_where_lookup_finds_no_git ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2521: in test_git_argv_raises_where_lookup_finds_no_git
+    git_argv = defined(module=program, name=NAME_GIT_ARGV, what="the hook program")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no git_argv (issue #179, verify iteration 01)
+E   assert None is not None
+____________ test_git_path_starts_the_argument_list_git_argv_gives ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2541: in test_git_path_starts_the_argument_list_git_argv_gives
+    defined(module=program, name=NAME_GIT_ARGV, what="the hook program")
+test\test_git_hooks.py:700: in defined
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+E   AssertionError: the hook program defines no git_argv (issue #179, verify iteration 01)
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top
+FAILED test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources
+FAILED test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository
+FAILED test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[plain]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[empty]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-space]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-brace]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-backslash]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-double-quote]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-tilde]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-question-mark]
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[an-asterisk]
+FAILED test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[git-for-windows-usr-bin-sh]
+FAILED test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[upper-case]
+FAILED test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[bin-sh-not-usr-bin]
+FAILED test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[usr-bin-bash]
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+FAILED test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere
+FAILED test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git
+FAILED test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives
+================= 23 failed, 263 passed in 133.73s (0:02:13) ==================
+exit=1
+
+== V1 red: python tmp/mutants_179_r1.py (W1-M25 applied, V1 row run, restored)
+===== the V1 row at HEAD =====
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+.                                                                        [100%]
+============================== 1 passed in 3.95s ==============================
+
+exit=0
+===== W1-M25: _enable_no_commit compares the value before it makes framework-hooks =====
+$ git diff -- src/payload/scripts/setup_hooks.py
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..e549e48 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -820,8 +820,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+-    _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
++    _make_directory(path=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+     for name in HOOK_NAMES:
+         _copy(source=source / name, target=hooks / name, keep_mode=False)
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1836: in test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+    assert record.read_bytes() == recorded, f"the chain record became {read_record(path=record)}; {shown}"
+E   AssertionError: the chain record became {'scope': 'local', 'value': 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-238/popen-gw0/test_no_commit_setup_over_dele0/project/.git/framework-hooks'}; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-238/popen-gw0/test_no_commit_setup_over_dele0/project/.git/framework-hooks, replacing the local value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-238/popen-gw0/test_no_commit_setup_over_dele0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert b'{\n  "scope...k-hooks"\n}\n' == b'{\n  "scope...t-hooks"\n}\n'
+E     
+E     At index 14 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33ml[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33mg[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+============================== 1 failed in 5.85s ==============================
+
+exit=1
+===== restored =====
+$ git diff --quiet -- src/payload/scripts/setup_hooks.py
+
+exit=0
+$ git status --porcelain -- src/payload/scripts/setup_hooks.py
+
+exit=0
+verdict: head-exit=0 mutant-exit=1 restored-diff-exit=0
+exit=0

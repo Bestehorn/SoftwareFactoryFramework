@@ -1,15 +1,18 @@
 """Tests for gate_git_hooks.py, the session-start gate that repairs a clone's ``core.hooksPath`` (issue #209, design
-C4): the clauses of design § Correctness Properties for AC-2.1 to AC-2.3, AC-3.4 to AC-3.6, UB-8, UB-10 and UB-11 that
-the gate carries.
+C4): the clauses of design § Correctness Properties for AC-2.1 to AC-2.3, AC-3.4 to AC-3.6, UB-8 and UB-11 that the
+gate carries, and those of issue #179's design (C5) for AC-5.4 and UB-8, which cover a no-commit install.
 
 The gate runs ``<framework root>/scripts/setup_hooks.py --session-start`` as a child, maps its exit status, and adds a
 line when the hook interpreter is not usable. Every row that runs it builds a temp project holding, as
 ``scripts/setup_hooks.py``, a copy of the setup step: the first file that exists of this repository's product file
 (``HOOKS_DIR.parent / "payload" / "scripts"``) and, with this suite installed as ``.claude/hooks/tests/``, the project's
 installed copy (``HOOKS_DIR.parents[1] / "scripts"``), as ``test_delivery_gates.py`` ``ACCESSOR_SOURCES`` picks its
-source. The suite reads nothing under ``templates/``. The rows of the gate's own failure line (design C4 steps 2 and 6)
-are the exceptions: a framework root without the setup step, a setup copy written by the row that exits 2, and a child
-run that raises, through a stand-in for the gate's own ``subprocess`` reference.
+source. The rows of the gate's own failure line (design C4 steps 2 and 6) are the exceptions: a framework root without
+the setup step, a setup copy written by the row that exits 2, and a child run that raises, through a stand-in for the
+gate's own ``subprocess`` reference. The no-commit rows (issue #179) also put ``pre-commit`` and ``pre-push`` in
+``<common>/framework-hooks/``, copied from the first directory of ``HOOK_PROGRAM_SOURCES`` that holds both: this
+repository's ``templates/githooks`` and, installed, the project's tracked ``.githooks``. The suite reads nothing else
+under ``templates/``.
 
 Loading: the gate, and ``session_start`` from the project's copy, are loaded by path, each only after an assertion that
 the file exists, afresh under a name of their own that ``sys.modules`` holds until the row ends; each name is read only
@@ -104,8 +107,9 @@ REAL_PYTHON = "C:\\Python312\\python.exe" if ON_WINDOWS else "/usr/bin/python"
 STORE_ALIAS = "C:\\Users\\someone\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe"
 NOT_FOUND = "not found"
 STORE_ALIAS_RESOLUTION = "{path} (the Microsoft Store alias)"
+#: Issue #179 design C5: "the git hooks", since the framework hooks of a no-commit install start with the same line.
 INTERPRETER_LINE = (
-    'GIT HOOKS CANNOT RUN: the tracked hooks start with "{name}", which resolves to {resolution}; every commit and '
+    'GIT HOOKS CANNOT RUN: the git hooks start with "{name}", which resolves to {resolution}; every commit and '
     "push fails until a Python 3.9 or later answers to that name."
 )
 
@@ -180,6 +184,17 @@ FIELD_MODE = "mode"
 MODE_NO_COMMIT = "no-commit"
 LINE_FEED = "\n"
 
+# --- The framework hooks of a no-commit install (issue #179, design C4 and C5) --------------------------------------
+FRAMEWORK_HOOKS_DIR_NAME = "framework-hooks"
+TEMPLATES_DIR_NAME = "templates"
+GITHOOKS_TEMPLATE_DIR_NAME = "githooks"
+#: The hook program `<common>/framework-hooks/` holds: this repository's `templates/githooks`, else, with this suite
+#: installed as `.claude/hooks/tests/`, the project's tracked `.githooks`, which hold copies of it.
+HOOK_PROGRAM_SOURCES = (
+    HOOKS_DIR.parents[1] / TEMPLATES_DIR_NAME / GITHOOKS_TEMPLATE_DIR_NAME,
+    HOOKS_DIR.parents[1] / HOOKS_DIR_NAME,
+)
+
 # --- Values ---------------------------------------------------------------------------------------------------------
 SYSTEM_VALUE = "system-hooks"
 GLOBAL_VALUE = "global-hooks"
@@ -188,6 +203,8 @@ WORKTREE_VALUE = "per-checkout-hooks"
 
 # --- The lines (design C2, the `--session-start` row of the table of forms) -----------------------------------------
 SESSION_REPAIRED = "GIT HOOKS: set the local core.hooksPath to .githooks"
+#: Issue #179 design C5, the `--session-start` no-commit table: the repaired line names the framework hook directory.
+SESSION_REPAIRED_TO = "GIT HOOKS: set the local core.hooksPath to {directory}"
 SESSION_NO_VALUE = "; no value was set"
 REPLACING = "{line}, replacing the {scope} value {value}"
 SESSION_FAILED = "GIT HOOKS NOT ENABLED: "
@@ -508,6 +525,24 @@ class World:
             }
         )
 
+    def framework_hooks(self, *, project: Path) -> Path:
+        """`<common>/framework-hooks` of `project`'s clone, made to hold `pre-commit` and `pre-push` copied from the
+        hook program (issue #179 design C4 step 3.4); the directory, as `common` names it."""
+        hooks = self.common(cwd=project) / FRAMEWORK_HOOKS_DIR_NAME
+        source = hook_program_source()
+        hooks.mkdir(parents=True, exist_ok=True)
+        for name in HOOK_NAMES:
+            shutil.copyfile(src=source / name, dst=hooks / name)
+            assert (hooks / name).is_file(), f"{hooks / name} was not written"
+        return hooks
+
+    def framework_hooks_forms(self, *, project: Path) -> FrozenSet[str]:
+        """The spellings of `<common>/framework-hooks` a message may carry: the common directory as `common` resolves
+        it and as `<project>/.git`, each with either separator."""
+        resolved = self.common(cwd=project) / FRAMEWORK_HOOKS_DIR_NAME
+        joined = project / GIT_DIRNAME / FRAMEWORK_HOOKS_DIR_NAME
+        return frozenset({str(resolved), resolved.as_posix(), str(joined), joined.as_posix()})
+
 
 @pytest.fixture
 def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
@@ -562,6 +597,18 @@ def install_setup(*, project: Path) -> Path:
     shutil.copyfile(src=setup_source(), dst=target)
     assert target.is_file(), f"{target} was not written"
     return target
+
+
+def hook_program_source() -> Path:
+    """The directory to copy the hook program from: the first of HOOK_PROGRAM_SOURCES that holds both of HOOK_NAMES;
+    an assertion names both otherwise."""
+    for candidate in HOOK_PROGRAM_SOURCES:
+        if all((candidate / name).is_file() for name in HOOK_NAMES):
+            return candidate
+    raise AssertionError(
+        f"no pre-commit and pre-push at {HOOK_PROGRAM_SOURCES[0]} or at {HOOK_PROGRAM_SOURCES[1]}: the hook program "
+        "the framework hook directory holds (issue #179, design C4)"
+    )
 
 
 class RecordingWhich:
@@ -999,25 +1046,90 @@ def test_the_gate_reports_a_missing_githooks(world: World, monkeypatch: pytest.M
     assert world.state(project=project) == before
 
 
-# --- UB-10: a no-commit install -------------------------------------------------------------------------------------
+# --- Issue #179 AC-5.4: a no-commit install -------------------------------------------------------------------------
 
 
-def test_the_gate_leaves_a_no_commit_install_untouched(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """UB-10, DL-003: under a no-commit record, with foreign system and global values and `which` giving None, the gate
-    allows the session start, prints nothing about the hooks or the interpreter, and no config byte at any scope or
-    listed value changes."""
-    gate = load_gate(monkeypatch=monkeypatch)
-    project = world.project()
-    world.set_scopes(system=(SYSTEM_VALUE,), global_values=(GLOBAL_VALUE,))
+def no_commit_project(*, world: World) -> Tuple[Path, Path]:
+    """A no-commit install (issue #179): a work tree without `.githooks` holding the setup step, the no-commit record
+    in its common directory, and `<common>/framework-hooks/` holding `pre-commit` and `pre-push`; the project and that
+    directory."""
+    project = world.project(with_hooks=False)
     write_bytes(path=world.common(cwd=project) / RECORD_FILENAME, data=no_commit_record())
     install_setup(project=project)
-    before = world.state(project=project)
+    return project, world.framework_hooks(project=project)
+
+
+def no_commit_repaired_lines(*, world: World, project: Path, scope: str, value: str) -> FrozenSet[str]:
+    """Design C5's repaired line of a no-commit install that replaced `value` at `scope`, in each spelling of the
+    framework hook directory."""
+    return frozenset(
+        replacing(line=SESSION_REPAIRED_TO.format(directory=form), scope=scope, value=value)
+        for form in world.framework_hooks_forms(project=project)
+    )
+
+
+def test_the_gate_passes_on_a_no_commit_repair(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #179 AC-5.4: under a no-commit record, with `<common>/framework-hooks/` holding `pre-commit` and
+    `pre-push` and a foreign global value, the gate passes on the setup child's line as it does for a committed
+    install: it allows the session start with the one repaired line of design C5, `GIT HOOKS: set the local
+    core.hooksPath to <dir>, replacing the global value <value>`, and the listing then ends in a local value naming that
+    directory, the global value still listed. With a usable interpreter the output holds no interpreter line."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    project, hooks = no_commit_project(world=world)
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    patch_which(gate=gate, monkeypatch=monkeypatch, answer=REAL_PYTHON)
+
+    decision = run_gate(gate=gate, project_dir=project)
+
+    lines = printed_lines(text=decision.stdout)
+    expected = no_commit_repaired_lines(world=world, project=project, scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
+    report = described_decision(decision=decision)
+    assert decision.exit_code == ALLOWED_EXIT, report
+    assert len(lines) == 1 and lines[0] in expected, f"{report}\n--- one of\n" + "\n".join(sorted(expected))
+    listed = world.listing(cwd=project)
+    shown = f"the listing after the repair: {listed}"
+    assert [scope for scope, _ in listed] == [SCOPE_GLOBAL, SCOPE_LOCAL], shown
+    assert listed[0] == (SCOPE_GLOBAL, GLOBAL_VALUE), shown
+    assert Path(listed[1][1]).resolve() == hooks.resolve(), f"{shown}: the local value does not name {hooks}"
+
+
+NO_COMMIT_INTERPRETER_CASES: Tuple[Tuple[bool, str], ...] = (
+    (True, "after-a-repair"),
+    (False, "where-the-value-resolves"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="repairs",
+    argvalues=[repairs for repairs, _ in NO_COMMIT_INTERPRETER_CASES],
+    ids=[label for _, label in NO_COMMIT_INTERPRETER_CASES],
+)
+def test_the_gate_names_the_interpreter_for_a_no_commit_install(
+    repairs: bool, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #179 AC-5.4, issue #209 AC-3.5: under a no-commit record, with `<common>/framework-hooks/` holding
+    `pre-commit` and `pre-push`, a foreign global value and `which` giving None, the gate allows the session start and
+    its output is the child's repaired line followed by design C4's interpreter line (`not found`), worded "the git
+    hooks start with", since the framework hooks start with the same line as the tracked ones. Where the local value
+    already names the framework hook directory the child prints nothing, and the interpreter line is the whole output,
+    as it is for a committed install."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    project, hooks = no_commit_project(world=world)
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    if not repairs:
+        world.set_local(project=project, value=hooks.as_posix())
     patch_which(gate=gate, monkeypatch=monkeypatch, answer=None)
 
     decision = run_gate(gate=gate, project_dir=project)
 
-    assert (decision.exit_code, decision.stdout) == (ALLOWED_EXIT, NO_OUTPUT), described_decision(decision=decision)
-    assert world.state(project=project) == before
+    message = interpreter_line(name=gate.GIT_HOOK_INTERPRETER, resolution=NOT_FOUND)
+    repaired = no_commit_repaired_lines(world=world, project=project, scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
+    heads: List[Tuple[str, ...]] = [(line,) for line in repaired] if repairs else [()]
+    expected = {(*head, message) for head in heads}
+    shown = "\n".join(repr(lines) for lines in sorted(expected))
+    report = described_decision(decision=decision)
+    assert decision.exit_code == ALLOWED_EXIT, report
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
 
 
 # --- UB-11: not the top level of a work tree ------------------------------------------------------------------------

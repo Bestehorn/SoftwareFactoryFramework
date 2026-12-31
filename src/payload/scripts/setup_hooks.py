@@ -1,31 +1,50 @@
-"""setup_hooks.py - point this clone's local ``core.hooksPath`` at the tracked hooks in ``.githooks`` (issue #209).
+"""setup_hooks.py - point this clone's local ``core.hooksPath`` at ``.githooks`` or at the framework hook directory.
 
-The setup step of design C2. Installed from ``src/payload/scripts/setup_hooks.py`` to ``scripts/setup_hooks.py``. It is
-one self-contained file: standard library only, Python 3.9+, no sibling import, so it runs from a staging export before
-anything else of the framework is installed, and under ``python -I``. It carries copies of ``install_mode``'s record
-constants and of ``framework_settings.GIT_LOCAL_ENV``, which tests hold equal to their sources.
+The setup step of issue #209 design C2 and, for a no-commit install, of issue #179 design C4 and C5. A committed
+install's hooks are the tracked ``.githooks``, named by the relative local value ``.githooks``. A no-commit install's
+hooks are copies of the hook program in the framework hook directory ``<git common dir>/framework-hooks``, outside every
+work tree, named by an absolute local value; they chain to the hooks of the value they replaced, which the chain record
+holds. Installed from ``src/payload/scripts/setup_hooks.py`` to ``scripts/setup_hooks.py``. It is one self-contained
+file: standard library only, Python 3.9+, no sibling import, so it runs from a staging export before anything else of
+the framework is installed, and under ``python -I``. It carries copies of ``install_mode``'s record constants and of
+``framework_settings.GIT_LOCAL_ENV``, which tests hold equal to their sources; of
+``framework_settings.write_atomically``; and of the hook program's chained-directory rule
+(``templates/githooks/pre-commit`` ``chained_directory``), which a test holds to the same answers.
 
 Its callers: ``framework_install.py install`` and ``apply`` call ``enable`` in process through
-``framework_installer.git.ProjectGit``; the setup prompts' Part 2.3 and ``prompts/update.txt`` step 3 run the command
-line; the session-start gate runs ``--session-start`` as a child.
+``framework_installer.git.ProjectGit``, with no hook source, so a no-commit install is skipped there (the no-commit
+update is #183's); the setup prompts' Part 2.3 and ``prompts/update.txt`` step 3 run the command line; the session-start
+gate runs ``--session-start`` as a child.
 
 USAGE (from anywhere in a work tree)
   python scripts/setup_hooks.py
       writes ``git config --local core.hooksPath .githooks`` at the work tree's top level and prints
       "core.hooksPath: set the local value to .githooks", naming the scope and value it replaced; notes a system value
-      that no longer applies and a missing .secrets.baseline that the pre-commit config's detect-secrets needs; on a
-      no-commit install it writes nothing and says so
+      that no longer applies and a missing .secrets.baseline that the pre-commit config's detect-secrets needs
+  python scripts/setup_hooks.py --hook-source DIR
+      in a no-commit install: copies DIR/pre-commit and DIR/pre-push (a release export's templates/githooks) into the
+      framework hook directory, and DIR/pre-commit under each other githooks name the chained directory holds as a
+      file; records the value it replaces in the chain record; writes the absolute directory as the local
+      core.hooksPath, reads it back and prints "core.hooksPath: set the local value to <dir>", naming the scope and
+      value it replaced and the names it chains. It writes nothing in the work tree, and without the option it refuses.
+      In a committed install DIR is not read
   python scripts/setup_hooks.py --session-start
       the gate's form: judges only from the top level of a work tree, prints at most one line on standard output,
-      repairs a value that does not resolve to .githooks and never changes an executable bit
+      repairs a value that does not resolve to .githooks, or in a no-commit install to the framework hook directory
+      (recording the value it replaces and adding the mirror copies the directory lacks), and never changes the
+      executable bit of an existing file
 
-FILES (in the clone's git common directory)
-  framework-install-mode.json  install_mode.py's record; a "mode" of "no-commit" leaves core.hooksPath untouched at
-                               every scope (DL-003), and a record that is not readable is an error naming it
+FILES (in the clone's git common directory, which every worktree of the clone shares)
+  framework-install-mode.json  install_mode.py's record: "mode": "no-commit" makes the setup step take the framework
+                               hook directory (DL-003), and a record that is not readable is an error naming it
+  framework-hooks/             a no-commit install's hooks: pre-commit, pre-push, and a mirror copy of pre-commit under
+                               each other githooks name the chained directory holds as a file
+  framework-hooks-chain.json   the chain record: {"scope": ..., "value": ...}, the core.hooksPath the framework hook
+                               directory replaced, null for both where no value was set
 
-EXIT CODES  the command line: 0 done or skipped; 1 a failure (the reason on standard error); 2 a usage error
-(argparse's own exit). ``--session-start``: 0 judged (silent or the repaired line); 1 the failure line; 3 not judged
-(not the top level of a work tree, or a no-commit install), nothing printed.
+EXIT CODES  the command line: 0 done; 1 a failure (the reason on standard error), a no-commit install without
+--hook-source included; 2 a usage error (argparse's own exit). ``--session-start``: 0 judged (silent or the repaired
+line); 1 the failure line; 3 not judged, only where its directory is not the top level of a work tree, nothing printed.
 """
 
 from __future__ import annotations
@@ -35,12 +54,15 @@ import io
 import json
 import logging
 import os
+import shutil
 import stat
 import subprocess  # nosec B404  # git with a fixed argv (rev-parse, config), never a shell
 import sys
+import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Protocol, Sequence, Tuple
+from typing import Dict, List, Optional, Protocol, Sequence, Tuple, Type
 
 LOGGER_NAME = "setup_hooks"
 PROGRAM = "setup_hooks.py"
@@ -95,10 +117,13 @@ REV_PARSE_TOP_LEVEL: Tuple[str, ...] = ("rev-parse", "--show-toplevel")
 REV_PARSE_COMMON_DIR: Tuple[str, ...] = ("rev-parse", "--git-common-dir")
 #: The legacy forms (git-config DEPRECATED MODES): `git config get` and `set` need Git 2.46 (RelNotes 2.46.0).
 READ_HOOKS_PATH: Tuple[str, ...] = ("config", "--type=path", "-z", "--show-scope", "--get-all", HOOKS_PATH_KEY)
-WRITE_HOOKS_PATH: Tuple[str, ...] = ("config", "--local", HOOKS_PATH_KEY, HOOKS_DIR_NAME)
+#: The one write, followed by its value: `.githooks`, or the absolute framework hook directory (#179 design C4).
+WRITE_LOCAL_HOOKS_PATH: Tuple[str, ...] = ("config", "--local", HOOKS_PATH_KEY)
 #: `-z --show-scope` prints each value as `scope NUL value NUL`, in git's order (pinned by a test, DL-013).
 ENTRY_SEPARATOR = b"\x00"
 SCOPE_SYSTEM = "system"
+#: The scope no local value outranks (#179 AC-1.8, AC-5.5).
+SCOPE_WORKTREE = "worktree"
 
 
 def step_name(*, arguments: Sequence[str]) -> str:
@@ -109,7 +134,6 @@ def step_name(*, arguments: Sequence[str]) -> str:
 STEP_TOP_LEVEL = step_name(arguments=REV_PARSE_TOP_LEVEL)
 STEP_COMMON_DIR = step_name(arguments=REV_PARSE_COMMON_DIR)
 STEP_READ = step_name(arguments=READ_HOOKS_PATH)
-STEP_WRITE = step_name(arguments=WRITE_HOOKS_PATH)
 
 # --- The work tree (design C2 `enable` steps 7 and 8) ---------------------------------------------------------------
 WINDOWS_OS_NAME = "nt"
@@ -118,6 +142,59 @@ BASELINE_NAME = ".secrets.baseline"
 PRE_COMMIT_CONFIG_NAME = ".pre-commit-config.yaml"
 DETECT_SECRETS = b"detect-secrets"
 INSTALLED_DIR_NAME = "scripts"
+
+# --- The framework hook directory of a no-commit install (#179 design C4) -------------------------------------------
+FRAMEWORK_HOOKS_DIR_NAME = "framework-hooks"
+#: git's own hooks directory in the common directory: the chained directory where no value is recorded (DL-005).
+DEFAULT_HOOKS_DIR_NAME = "hooks"
+HOOK_PRE_COMMIT = "pre-commit"
+HOOK_PRE_PUSH = "pre-push"
+#: The names the hook program runs as itself; under every other githooks name it only chains (#179 design C1).
+HOOK_NAMES: Tuple[str, ...] = (HOOK_PRE_COMMIT, HOOK_PRE_PUSH)
+#: The githooks names, in the order of git-scm githooks, HOOKS; the hook program's `HOOKS` keys are a copy.
+GITHOOKS_NAMES: Tuple[str, ...] = (
+    "applypatch-msg",
+    "pre-applypatch",
+    "post-applypatch",
+    "pre-commit",
+    "pre-merge-commit",
+    "prepare-commit-msg",
+    "commit-msg",
+    "post-commit",
+    "pre-rebase",
+    "post-checkout",
+    "post-merge",
+    "pre-push",
+    "pre-receive",
+    "update",
+    "proc-receive",
+    "post-receive",
+    "post-update",
+    "reference-transaction",
+    "push-to-checkout",
+    "pre-auto-gc",
+    "post-rewrite",
+    "sendemail-validate",
+    "fsmonitor-watchman",
+    "p4-changelist",
+    "p4-prepare-changelist",
+    "p4-post-changelist",
+    "p4-pre-submit",
+    "post-index-change",
+)
+
+# --- The chain record (#179 design C1's grammar, C4 `write_chain`) --------------------------------------------------
+CHAIN_RECORD_FILENAME = "framework-hooks-chain.json"
+FIELD_SCOPE = "scope"
+FIELD_VALUE = "value"
+CHAIN_FIELDS: Tuple[str, ...] = (FIELD_SCOPE, FIELD_VALUE)
+JSON_INDENT = 2
+#: The copy of `framework_settings.write_atomically`: its temporary file's name in the common directory, and its
+#: replace retried after a pause of `REPLACE_PAUSE_SECONDS` times the attempt number on `PermissionError`.
+TEMPORARY_PREFIX = ".framework-hooks-chain-"
+TEMPORARY_SUFFIX = ".tmp"
+REPLACE_ATTEMPTS = 5
+REPLACE_PAUSE_SECONDS = 0.05
 
 # --- Text -----------------------------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
@@ -129,29 +206,45 @@ STREAM_ERRORS = "backslashreplace"
 LINE_END = "\n"
 WHITESPACE = (" ", "\t")
 
-# --- The lines (design C2, the table of forms) ----------------------------------------------------------------------
-LINE_SET = "core.hooksPath: set the local value to .githooks"
+# --- The lines (#209 design C2 and #179 design C4 and C5, the tables of lines) --------------------------------------
+LINE_SET_TO = "core.hooksPath: set the local value to {directory}"
+LINE_SET = LINE_SET_TO.format(directory=HOOKS_DIR_NAME)
 LINE_REPLACING = "{line}, replacing the {scope} value {value}"
+LINE_ALSO_CHAINS = "{line}; also chains {names}"
+NAMES_SEPARATOR = ", "
 LINE_SYSTEM_NOTE = "note: the system core.hooksPath {value} no longer applies to this clone"
 LINE_BASELINE_NOTE = (
     "note: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: "
     "detect-secrets scan > .secrets.baseline"
 )
-LINE_NO_COMMIT = "core.hooksPath: left untouched: this is a no-commit install (#179)"
 MESSAGE_NO_HOOKS = "{path} is not a directory"
+MESSAGE_NOT_A_FILE = "{path} is not a file"
 MESSAGE_STILL = "core.hooksPath is still {value} from the {scope} scope"
-MESSAGE_OUTRANKS = ", which outranks the local .githooks"
-MESSAGE_UNSET_AFTER_WRITE = f"{STEP_READ} lists no value after {STEP_WRITE}"
-MESSAGE_WRITE_FAILED = f"{STEP_WRITE} failed: {{reason}}"
+MESSAGE_OUTRANKS = ", which outranks the local {value}"
+MESSAGE_WORKTREE = "core.hooksPath is {value} from the worktree scope, which outranks any local value"
+MESSAGE_UNSET_AFTER_WRITE = "{read} lists no value after {write}"
+MESSAGE_WRITE_FAILED = "{step} failed: {reason}"
+MESSAGE_PATH_FAILED = "{path}: {reason}"
 MESSAGE_RECORD = "{path} is not a readable install-mode record: {problem}"
-SESSION_REPAIRED = "GIT HOOKS: set the local core.hooksPath to .githooks"
-SESSION_NO_VALUE = f"{SESSION_REPAIRED}; no value was set"
+MESSAGE_CHAIN_RECORD = "{path} is not a readable hook chain record: {problem}"
+SESSION_REPAIRED_TO = "GIT HOOKS: set the local core.hooksPath to {directory}"
+SESSION_REPAIRED = SESSION_REPAIRED_TO.format(directory=HOOKS_DIR_NAME)
+NO_VALUE_SET = "; no value was set"
+SESSION_NO_VALUE = f"{SESSION_REPAIRED}{NO_VALUE_SET}"
+SESSION_ALSO_CHAINS = "GIT HOOKS: {directory} also chains {names}"
 SESSION_FAILED = "GIT HOOKS NOT ENABLED: {reason}. Run: {command}"
 SETUP_COMMAND_IN_TOP = f"python {INSTALLED_DIR_NAME}/{PROGRAM}"
 SETUP_COMMAND_ELSEWHERE = "python {path}"
 QUOTED = '"{text}"'
 OPTION_SESSION_START = "--session-start"
 DEST_SESSION_START = "session_start"
+OPTION_HOOK_SOURCE = "--hook-source"
+DEST_HOOK_SOURCE = "hook_source"
+METAVAR_HOOK_SOURCE = "DIR"
+HOOK_SOURCE_PLACEHOLDER = "<staging>/templates/githooks"
+#: What a no-commit install's setup command adds: the option and the release export's hook directory.
+HOOK_SOURCE_ARGUMENTS = f" {OPTION_HOOK_SOURCE} {HOOK_SOURCE_PLACEHOLDER}"
+MESSAGE_NO_SOURCE = f"this is a no-commit install: run {SETUP_COMMAND_IN_TOP}{HOOK_SOURCE_ARGUMENTS}"
 
 
 # --- Errors ---------------------------------------------------------------------------------------------------------
@@ -186,15 +279,35 @@ class ModeRecordError(SetupHooksError):
 
 
 class GitWriteError(SetupHooksError):
-    """`git config --local core.hooksPath .githooks` exited non-zero; the message holds git's error (AC-2.2)."""
+    """`git config --local core.hooksPath <value>` exited non-zero; the message holds git's error (AC-2.2)."""
+
+
+class NoHookSourceError(SetupHooksError):
+    """A no-commit install's command line without `--hook-source`, or a `DIR/pre-commit` or `DIR/pre-push` that is
+    not a file (#179 AC-1.7)."""
+
+
+class NoFrameworkHooksError(SetupHooksError):
+    """The framework hook directory's `pre-commit` or `pre-push` is not a file, so the session-start repair of a
+    no-commit install writes nothing (#179 AC-5.3)."""
+
+
+class WorktreeValueError(SetupHooksError):
+    """The effective value before any write has the `worktree` scope, which no local value outranks (#179 AC-1.8,
+    AC-5.5, DL-016); its line is its message alone."""
 
 
 class NotEffectiveError(SetupHooksError):
-    """After the write, the effective value still does not resolve to `.githooks`: a scope that outranks the local one
-    holds another value (AC-1.4, DL-006). The message names that value and its scope."""
+    """After the write, the effective value still does not resolve to the directory written: a scope that outranks the
+    local one holds another value (AC-1.4, DL-006; #179 AC-1.4). The message names that value and its scope;
+    `written` is the local value the write set."""
+
+    def __init__(self, message: str, written: str = HOOKS_DIR_NAME, details: Optional[Sequence[str]] = None) -> None:
+        super().__init__(message=message, details=details)
+        self.written = written
 
     def stderr_line(self) -> str:
-        return f"{self.message}{MESSAGE_OUTRANKS}"
+        return f"{self.message}{MESSAGE_OUTRANKS.format(value=self.written)}"
 
 
 # --- The git runner (Strategy; the signature of `framework_installer.git.IsolatedGit.run`) --------------------------
@@ -355,11 +468,11 @@ def effective(*, git: GitRunner) -> Optional[ScopedValue]:
     return values[-1] if values else None
 
 
-def resolves(*, top: Path, value: Optional[str]) -> bool:
-    """Whether `value`, read from the work tree's top level `top` (where git runs hooks, githooks), names that work
-    tree's own `.githooks`: False for None and where `<top>/.githooks` is not a directory, else the resolved paths
-    compared as `Path` values, which ignore case on Windows. A value no path can be made of names no directory."""
-    hooks = top / HOOKS_DIR_NAME
+def resolves(*, top: Path, value: Optional[str], hooks: Path) -> bool:
+    """Whether `value`, read from the work tree's top level `top` (where git runs hooks, githooks), names the
+    directory `hooks`: the work tree's own `.githooks`, or a no-commit install's framework hook directory (#179 design
+    C4). False for None and where `hooks` is not a directory, else the resolved paths compared as `Path` values, which
+    ignore case on Windows. A value no path can be made of names no directory."""
     if value is None or not hooks.is_dir():
         return False
     try:
@@ -372,38 +485,55 @@ def _value_of(*, scoped: Optional[ScopedValue]) -> Optional[str]:
     return None if scoped is None else scoped.value
 
 
-# --- The install mode (design C2 `no_commit`; install_mode.py's reader) ---------------------------------------------
+# --- The records (design C2 `no_commit`, install_mode.py's reader; #179 design C1's chain record grammar) ------------
 
 
-def _record_document(*, data: bytes, path: Path) -> object:
+def _record_data(*, path: Path, refusal: Type[SetupHooksError], message: str) -> Optional[bytes]:
+    """The bytes of the record at `path`; None where there is none. One that cannot be read raises `refusal` with
+    `message` naming it."""
+    try:
+        return path.read_bytes()
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        problem = f"it cannot be read: {_reason(error=error)}"
+        raise refusal(message=message.format(path=path, problem=problem)) from None
+
+
+def _record_document(*, data: bytes, path: Path, refusal: Type[SetupHooksError], message: str) -> object:
     """The record's bytes parsed as UTF-8 JSON; a refusal names the record and never chains the decode error."""
     try:
         text = data.decode(encoding=TEXT_ENCODING)
     except UnicodeDecodeError:
-        raise ModeRecordError(message=MESSAGE_RECORD.format(path=path, problem="not UTF-8 text")) from None
+        raise refusal(message=message.format(path=path, problem="not UTF-8 text")) from None
     try:
         return json.loads(s=text)
     except json.JSONDecodeError as error:
         problem = f"not valid JSON: {error.msg} at line {error.lineno}, column {error.colno}"
     except (ValueError, RecursionError) as error:
         problem = f"not valid JSON: {type(error).__name__}"
-    raise ModeRecordError(message=MESSAGE_RECORD.format(path=path, problem=problem))
+    raise refusal(message=message.format(path=path, problem=problem))
+
+
+def _record_object(*, path: Path, refusal: Type[SetupHooksError], message: str) -> Optional[Dict[str, object]]:
+    """The one JSON object the record at `path` holds; None where there is no record. A record that cannot be read,
+    is not UTF-8 JSON or is not an object raises `refusal` with `message` naming it."""
+    data = _record_data(path=path, refusal=refusal, message=message)
+    if data is None:
+        return None
+    document = _record_document(data=data, path=path, refusal=refusal, message=message)
+    if not isinstance(document, dict):
+        raise refusal(message=message.format(path=path, problem="it holds no JSON object"))
+    return document
 
 
 def recorded_mode(*, common: Path) -> Optional[str]:
     """The `mode` of `<common>/framework-install-mode.json`; None when there is no record. A record that cannot be
     read, is not UTF-8 JSON, is not an object, or whose `mode` is not one of `MODES` raises `ModeRecordError`."""
     path = common / RECORD_FILENAME
-    try:
-        data = path.read_bytes()
-    except FileNotFoundError:
+    document = _record_object(path=path, refusal=ModeRecordError, message=MESSAGE_RECORD)
+    if document is None:
         return None
-    except OSError as error:
-        problem = f"it cannot be read: {_reason(error=error)}"
-        raise ModeRecordError(message=MESSAGE_RECORD.format(path=path, problem=problem)) from None
-    document = _record_document(data=data, path=path)
-    if not isinstance(document, dict):
-        raise ModeRecordError(message=MESSAGE_RECORD.format(path=path, problem="it holds no JSON object"))
     mode = document.get(FIELD_MODE)
     if not isinstance(mode, str) or mode not in MODES:
         problem = f"its {FIELD_MODE} must be one of {', '.join(MODES)}, not {mode!r}"
@@ -417,19 +547,188 @@ def no_commit(*, common: Path) -> bool:
     return recorded_mode(common=common) == MODE_NO_COMMIT
 
 
-# --- The setup step (design C2 `enable`) ----------------------------------------------------------------------------
+def read_chain(*, common: Path) -> Optional[str]:
+    """The value `<common>/framework-hooks-chain.json` records (#179 design C1's grammar): None where there is no
+    record or its `value` is null. A record that cannot be read, is not UTF-8 JSON, is not an object, or whose `scope`
+    or `value` is neither a string nor null raises `SetupHooksError` naming it."""
+    path = common / CHAIN_RECORD_FILENAME
+    document = _record_object(path=path, refusal=SetupHooksError, message=MESSAGE_CHAIN_RECORD)
+    if document is None:
+        return None
+    for field in CHAIN_FIELDS:
+        member = document.get(field)
+        if member is not None and not isinstance(member, str):
+            problem = f"its {field} must be a string or null, not {member!r}"
+            raise SetupHooksError(message=MESSAGE_CHAIN_RECORD.format(path=path, problem=problem))
+    value = document.get(FIELD_VALUE)
+    return value if isinstance(value, str) else None
+
+
+def _remove_quietly(*, path: Path) -> None:
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+def _write_all(*, descriptor: int, data: bytes) -> None:
+    """Every byte of `data` to `descriptor`: `os.write` may write fewer bytes than it is given."""
+    rest = data
+    while rest:
+        written = os.write(descriptor, rest)
+        rest = rest[written:]
+
+
+def _fill(*, descriptor: int, data: bytes) -> None:
+    """Write `data` to `descriptor`, flush it to the disk, and close it."""
+    try:
+        _write_all(descriptor=descriptor, data=data)
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _replace(*, temporary: str, path: Path) -> None:
+    """`os.replace` of `temporary` onto `path`, retried after a short pause on `PermissionError`, as
+    `framework_settings._replace` retries it: on Windows the replace is refused while another process holds the target
+    open (CPython issue 90161), which passes. The last attempt's error propagates."""
+    for attempt in range(1, REPLACE_ATTEMPTS):
+        try:
+            os.replace(src=temporary, dst=str(path))
+            return
+        except PermissionError:
+            time.sleep(REPLACE_PAUSE_SECONDS * attempt)
+    os.replace(src=temporary, dst=str(path))
+
+
+def _write_atomically(*, path: Path, data: bytes) -> None:
+    """`data` into `path` as `framework_settings.write_atomically` writes, in this module's copy: a `tempfile.mkstemp`
+    file beside it, fsync, close and `_replace`; a failure removes the temporary file and raises `SetupHooksError`
+    naming `path`."""
+    try:
+        descriptor, temporary = tempfile.mkstemp(prefix=TEMPORARY_PREFIX, suffix=TEMPORARY_SUFFIX, dir=str(path.parent))
+    except OSError as error:
+        raise SetupHooksError(message=MESSAGE_PATH_FAILED.format(path=path, reason=_reason(error=error))) from None
+    try:
+        _fill(descriptor=descriptor, data=data)
+        _replace(temporary=temporary, path=path)
+    except OSError as error:
+        _remove_quietly(path=Path(temporary))
+        raise SetupHooksError(message=MESSAGE_PATH_FAILED.format(path=path, reason=_reason(error=error))) from None
+    except BaseException:
+        _remove_quietly(path=Path(temporary))
+        raise
+
+
+def write_chain(*, common: Path, replaced: Optional[ScopedValue]) -> None:
+    """The chain record `<common>/framework-hooks-chain.json` (#179 AC-1.2, AC-5.2): one JSON object holding the
+    scope and value of `replaced`, null for both where no value was set, with indent 2 and a line feed, as
+    `install_mode` writes its record; written atomically. A failure raises `SetupHooksError` naming the record."""
+    document = {
+        FIELD_SCOPE: None if replaced is None else replaced.scope,
+        FIELD_VALUE: None if replaced is None else replaced.value,
+    }
+    text = json.dumps(obj=document, indent=JSON_INDENT) + LINE_END
+    _write_atomically(path=common / CHAIN_RECORD_FILENAME, data=text.encode(encoding=TEXT_ENCODING))
+
+
+# --- The chained directory and the mirror names (#179 design C2 step 1, C4) -----------------------------------------
+
+
+def chained_directory(*, top: Path, common: Path, value: Optional[str]) -> Optional[Path]:
+    """The directory whose hooks the framework hooks chain (#179 design C2 step 1, this module's copy of the hook
+    program's rule, held to its answers by `test_both_chained_directory_rules_agree`): `<common>/hooks` where no value
+    is recorded (None); None for an empty value, which names no directory, so nothing is chained (DL-017); else the
+    value, joined to `top` where it is relative."""
+    if value is None:
+        return common / DEFAULT_HOOKS_DIR_NAME
+    if not value:
+        return None
+    return top / value
+
+
+def _is_file(*, path: Path) -> bool:
+    """Whether `path` is a file; a path the OS cannot name is none."""
+    try:
+        return path.is_file()
+    except (OSError, ValueError):
+        return False
+
+
+def mirror_names(*, chained: Optional[Path], hooks: Optional[Path] = None) -> Tuple[str, ...]:
+    """The githooks names other than `pre-commit` and `pre-push` that `chained` holds as a file, in githooks order
+    (#179 AC-1.9, AC-5.6, DL-012): none where nothing is chained; with `hooks` given, only those that `hooks` does not
+    hold as a file."""
+    if chained is None:
+        return ()
+    return tuple(
+        name
+        for name in GITHOOKS_NAMES
+        if name not in HOOK_NAMES
+        and _is_file(path=chained / name)
+        and (hooks is None or not _is_file(path=hooks / name))
+    )
+
+
+def _chained(*, root: Path, common: Path, before: Optional[ScopedValue], kept: bool) -> Optional[Path]:
+    """The chained directory of this run (#179 design C4 step 3.3): the one the effective value `before` names where
+    it is replaced, else (`kept`, it already resolves to the framework hook directory) the one the chain record
+    names."""
+    value = read_chain(common=common) if kept else _value_of(scoped=before)
+    return chained_directory(top=root, common=common, value=value)
+
+
+def _require_hooks(*, directory: Path, refusal: Type[SetupHooksError]) -> None:
+    """`<directory>/pre-commit` and `<directory>/pre-push`: the first that is not a file raises `refusal` naming it."""
+    for name in HOOK_NAMES:
+        path = directory / name
+        if not path.is_file():
+            raise refusal(message=MESSAGE_NOT_A_FILE.format(path=path))
+
+
+def _refuse_worktree(*, before: Optional[ScopedValue]) -> None:
+    """A `worktree`-scope effective value, which no local value outranks, raises `WorktreeValueError` naming it
+    (#179 AC-1.8, AC-5.5, DL-014)."""
+    if before is not None and before.scope == SCOPE_WORKTREE:
+        raise WorktreeValueError(message=MESSAGE_WORKTREE.format(value=before.value))
+
+
+def _make_directory(*, path: Path) -> None:
+    """`path` made a directory where it is none; a failure raises naming it."""
+    try:
+        path.mkdir(exist_ok=True)
+    except OSError as error:
+        raise SetupHooksError(message=MESSAGE_PATH_FAILED.format(path=path, reason=_reason(error=error))) from None
+
+
+def _copy(*, source: Path, target: Path, keep_mode: bool) -> None:
+    """`source`'s bytes into `target`, replacing what is there, and with `keep_mode` its mode too, as `shutil.copy`
+    copies, except that a directory at `target` is refused rather than copied into; a failure raises naming
+    `target`."""
+    try:
+        shutil.copyfile(src=source, dst=target)
+        if keep_mode:
+            shutil.copymode(src=source, dst=target)
+    except OSError as error:
+        raise SetupHooksError(message=MESSAGE_PATH_FAILED.format(path=target, reason=_reason(error=error))) from None
+
+
+# --- The setup step (design C2 `enable`; #179 design C4) ------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class EnableResult:
-    """What `enable` did: `skipped` on a no-commit install; else the value it replaced (the effective value before the
-    write, when that did not resolve), the system-scope value of the listing, and whether `.secrets.baseline` is
-    missing while `.pre-commit-config.yaml` names `detect-secrets`."""
+    """What `enable` did: `skipped` on a no-commit install given no hook source; else the value it replaced (the
+    effective value before the write, when that did not resolve) and, in a committed install, the system-scope value
+    of the listing and whether `.secrets.baseline` is missing while `.pre-commit-config.yaml` names `detect-secrets`;
+    in a no-commit install, the framework hook `directory` and the names it `mirrored`."""
 
     skipped: bool
     replaced: Optional[ScopedValue] = None
     system_value: Optional[str] = None
     baseline_missing: bool = False
+    directory: Optional[Path] = None
+    mirrored: Tuple[str, ...] = ()
 
 
 def _hooks_directory(*, root: Path) -> Path:
@@ -440,24 +739,27 @@ def _hooks_directory(*, root: Path) -> Path:
     return hooks
 
 
-def write_local(*, git: GitRunner) -> None:
-    """The one write: `git config --local core.hooksPath .githooks` (AC-1.3, UB-6); a non-zero exit raises
-    `GitWriteError` with git's error."""
-    answer = git.run(step=STEP_WRITE, arguments=WRITE_HOOKS_PATH)
+def write_local(*, git: GitRunner, value: str) -> None:
+    """The one write: `git config --local core.hooksPath <value>` (AC-1.3, UB-6; #179 AC-1.3); a non-zero exit raises
+    `GitWriteError` naming the write and git's error."""
+    arguments = (*WRITE_LOCAL_HOOKS_PATH, value)
+    step = step_name(arguments=arguments)
+    answer = git.run(step=step, arguments=arguments)
     if answer.returncode != GIT_SUCCESS:
         reason = answer.errors or f"exit status {answer.returncode}"
-        raise GitWriteError(message=MESSAGE_WRITE_FAILED.format(reason=reason))
+        raise GitWriteError(message=MESSAGE_WRITE_FAILED.format(step=step, reason=reason))
 
 
-def _write_and_verify(*, root: Path, git: GitRunner) -> None:
-    """The write, then the value read back: one that does not resolve raises `NotEffectiveError` naming the value and
-    its scope (AC-1.4, AC-2.2, DL-006)."""
-    write_local(git=git)
+def _write_and_verify(*, root: Path, git: GitRunner, value: str, hooks: Path) -> None:
+    """The write of `value`, then the value read back, which must resolve to `hooks`: one that does not raises
+    `NotEffectiveError` naming the value and its scope (AC-1.4, AC-2.2, DL-006; #179 AC-1.4, AC-5.3)."""
+    write_local(git=git, value=value)
     after = effective(git=git)
     if after is None:
-        raise SetupHooksError(message=MESSAGE_UNSET_AFTER_WRITE)
-    if not resolves(top=root, value=after.value):
-        raise NotEffectiveError(message=MESSAGE_STILL.format(value=after.value, scope=after.scope))
+        write = step_name(arguments=(*WRITE_LOCAL_HOOKS_PATH, value))
+        raise SetupHooksError(message=MESSAGE_UNSET_AFTER_WRITE.format(read=STEP_READ, write=write))
+    if not resolves(top=root, value=after.value, hooks=hooks):
+        raise NotEffectiveError(message=MESSAGE_STILL.format(value=after.value, scope=after.scope), written=value)
 
 
 def _add_execute_bits(*, hooks: Path) -> None:
@@ -489,25 +791,61 @@ def baseline_missing(*, root: Path) -> bool:
         raise SetupHooksError(message=f"{config} cannot be read: {_reason(error=error)}") from None
 
 
-def enable(*, root: Path, git: GitRunner) -> EnableResult:
-    """The setup step proper in the work tree whose top level is `root` (design C2 `enable`, in its order): the common
-    directory; a no-commit install returns `skipped` and writes nothing (UB-10); no `.githooks` raises (UB-8); the
-    listing; the one write (AC-1.3); the value read back, which must resolve (AC-1.4); the execute bits where
+def _enable_committed(*, root: Path, git: GitRunner) -> EnableResult:
+    """#209 design C2 `enable` from its step 3, in its order (UB-2): no `.githooks` raises (UB-8); the listing; the
+    one write of `.githooks` (AC-1.3); the value read back, which must resolve (AC-1.4); the execute bits where
     `os.name != "nt"` (UB-7); then what was replaced and the notes' conditions (UB-8)."""
-    if no_commit(common=common_dir(root=root, git=git)):
-        return EnableResult(skipped=True)
     hooks = _hooks_directory(root=root)
     values = listing(git=git)
     before = values[-1] if values else None
-    _write_and_verify(root=root, git=git)
+    _write_and_verify(root=root, git=git, value=HOOKS_DIR_NAME, hooks=hooks)
     if os.name != WINDOWS_OS_NAME:
         _add_execute_bits(hooks=hooks)
     return EnableResult(
         skipped=False,
-        replaced=None if resolves(top=root, value=_value_of(scoped=before)) else before,
+        replaced=None if resolves(top=root, value=_value_of(scoped=before), hooks=hooks) else before,
         system_value=_system_value(values=values),
         baseline_missing=baseline_missing(root=root),
     )
+
+
+def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path) -> EnableResult:
+    """#179 design C4 step 3, in its order, writing only in `common` (AC-1.6): a source hook that is not a file raises
+    `NoHookSourceError` (AC-1.7); a `worktree`-scope value raises `WorktreeValueError` (AC-1.8); the framework hook
+    directory, made before the effective value is compared with it, so a value naming a deleted directory still keeps
+    the chain record (AC-1.5); the chained directory and its mirror names; both copies and the mirror copies, with the
+    execute bits where `os.name != "nt"` (AC-1.1, AC-1.9); the chain record where the value is replaced (AC-1.2); the
+    absolute local value, read back (AC-1.3, AC-1.4)."""
+    _require_hooks(directory=source, refusal=NoHookSourceError)
+    before = effective(git=git)
+    _refuse_worktree(before=before)
+    hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+    _make_directory(path=hooks)
+    kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+    mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+    for name in HOOK_NAMES:
+        _copy(source=source / name, target=hooks / name, keep_mode=False)
+    for name in mirrored:
+        _copy(source=source / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=False)
+    if os.name != WINDOWS_OS_NAME:
+        _add_execute_bits(hooks=hooks)
+    if not kept:
+        write_chain(common=common, replaced=before)
+    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
+    return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+
+
+def enable(*, root: Path, git: GitRunner, hook_source: Optional[Path] = None) -> EnableResult:
+    """The setup step proper in the work tree whose top level is `root` (#179 design C4 `enable`, in its order): the
+    common directory; a no-commit install given no `hook_source` returns `skipped` and writes nothing, the installer's
+    in-process call (UB-3); given one, the no-commit placement from it (`_enable_no_commit`); otherwise #209's steps,
+    `hook_source` unread (UB-2)."""
+    common = common_dir(root=root, git=git)
+    if no_commit(common=common):
+        if hook_source is None:
+            return EnableResult(skipped=True)
+        return _enable_no_commit(root=root, common=common, git=git, source=hook_source)
+    return _enable_committed(root=root, git=git)
 
 
 def _replacing(*, line: str, replaced: Optional[ScopedValue]) -> str:
@@ -517,10 +855,22 @@ def _replacing(*, line: str, replaced: Optional[ScopedValue]) -> str:
     return LINE_REPLACING.format(line=line, scope=replaced.scope, value=replaced.value)
 
 
+def _also_chains(*, line: str, names: Sequence[str]) -> str:
+    """`line`, naming the mirror copies `names` where there are any (#179 AC-1.9, AC-5.6)."""
+    if not names:
+        return line
+    return LINE_ALSO_CHAINS.format(line=line, names=NAMES_SEPARATOR.join(names))
+
+
 def command_lines(*, result: EnableResult) -> List[str]:
-    """The command line's lines on standard output for `result` (design C2, the table of forms)."""
+    """The command line's lines on standard output for `result` (#209 design C2 and #179 design C4, the tables of
+    lines). A no-commit install's is one line and no note: a replaced system value is chained, not overridden. A
+    skipped result, a no-commit install without `--hook-source`, raises `NoHookSourceError` (#179 AC-1.7)."""
     if result.skipped:
-        return [LINE_NO_COMMIT]
+        raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
+    if result.directory is not None:
+        line = _replacing(line=LINE_SET_TO.format(directory=result.directory.as_posix()), replaced=result.replaced)
+        return [_also_chains(line=line, names=result.mirrored)]
     lines = [_replacing(line=LINE_SET, replaced=result.replaced)]
     if result.system_value is not None:
         lines.append(LINE_SYSTEM_NOTE.format(value=result.system_value))
@@ -529,7 +879,7 @@ def command_lines(*, result: EnableResult) -> List[str]:
     return lines
 
 
-# --- The gate's form (design C2 `session_start`) --------------------------------------------------------------------
+# --- The gate's form (design C2 `session_start`; #179 design C5) ----------------------------------------------------
 
 
 def _emit(*, text: str) -> None:
@@ -557,21 +907,50 @@ def _session_failure(*, reason: str, command: str) -> int:
 
 
 def _repair(*, root: Path, git: GitRunner) -> Optional[str]:
-    """Steps 3 to 7: None where the effective value already resolves (AC-2.3); else no `.githooks` raises (UB-8), the
-    write and the read-back (AC-2.1, AC-2.2), and the repaired line, naming what it replaced."""
+    """#209 design C2 `session_start` steps 3 to 7: None where the effective value already resolves (AC-2.3); else no
+    `.githooks` raises (UB-8), the write and the read-back (AC-2.1, AC-2.2), and the repaired line, naming what it
+    replaced."""
+    hooks = root / HOOKS_DIR_NAME
     before = effective(git=git)
-    if resolves(top=root, value=_value_of(scoped=before)):
+    if resolves(top=root, value=_value_of(scoped=before), hooks=hooks):
         return None
     _hooks_directory(root=root)
-    _write_and_verify(root=root, git=git)
+    _write_and_verify(root=root, git=git, value=HOOKS_DIR_NAME, hooks=hooks)
     return SESSION_NO_VALUE if before is None else _replacing(line=SESSION_REPAIRED, replaced=before)
 
 
+def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[str]:
+    """#179 design C5 step 3, in its order: a framework `pre-commit` or `pre-push` that is not a file raises
+    `NoFrameworkHooksError` (AC-5.3) and a `worktree`-scope value `WorktreeValueError` (AC-5.5), each before any
+    write; the mirror copies the framework hook directory lacks, copied from its `pre-commit` with its mode (AC-5.6);
+    None where the value resolves and no copy was added (AC-5.1); the chain record, the absolute local value and the
+    read-back where it does not resolve (AC-5.2); the repaired line."""
+    hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+    _require_hooks(directory=hooks, refusal=NoFrameworkHooksError)
+    before = effective(git=git)
+    _refuse_worktree(before=before)
+    kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+    added = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept), hooks=hooks)
+    for name in added:
+        _copy(source=hooks / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=True)
+    directory = hooks.as_posix()
+    if kept:
+        return SESSION_ALSO_CHAINS.format(directory=directory, names=NAMES_SEPARATOR.join(added)) if added else None
+    write_chain(common=common, replaced=before)
+    _write_and_verify(root=root, git=git, value=directory, hooks=hooks)
+    line = SESSION_REPAIRED_TO.format(directory=directory)
+    line = f"{line}{NO_VALUE_SET}" if before is None else _replacing(line=line, replaced=before)
+    return _also_chains(line=line, names=added)
+
+
 def session_start(*, cwd: Path, git: GitRunner) -> int:
-    """The gate's form in `cwd` (design C2 `session_start`, in its order), returning its exit status: 3 and nothing
-    printed where `cwd` is not the top level of a work tree (UB-11) or the install is no-commit (UB-10); 0 and nothing
-    printed where the value resolves (AC-2.3); 0 and the repaired line (AC-2.1); 1 and the one failure line naming the
-    setup command (AC-2.2, UB-8). It never changes an executable bit or prints a note."""
+    """The gate's form in `cwd` (#179 design C5 `session_start`, in its order), returning its exit status: 3 and
+    nothing printed only where `cwd` is not the top level of a work tree (UB-8, #179 AC-5.4); 1 and the one failure
+    line naming the setup command where the install-mode record is not readable (UB-5); in a no-commit install the
+    framework hook directory's repair (`_repair_no_commit`), whose failure line names the setup command with
+    `--hook-source`; otherwise #209's repair. 0 and nothing printed where nothing is repaired (AC-2.3, #179 AC-5.1); 0
+    and the repaired line (AC-2.1, #179 AC-5.2, AC-5.6); 1 and the one failure line (AC-2.2, UB-8, #179 AC-5.3,
+    AC-5.5). It never changes the executable bit of an existing file or prints a note."""
     try:
         top = work_tree_top(git=git)
     except NotAWorkTreeError:
@@ -580,12 +959,21 @@ def session_start(*, cwd: Path, git: GitRunner) -> int:
         return _session_failure(reason=error.message, command=setup_command(top=None))
     if top.resolve() != cwd.resolve():
         return EXIT_NOT_JUDGED
+    command = setup_command(top=cwd)
     try:
-        if no_commit(common=common_dir(root=cwd, git=git)):
-            return EXIT_NOT_JUDGED
-        line = _repair(root=cwd, git=git)
+        common = common_dir(root=cwd, git=git)
+        no_commit_install = no_commit(common=common)
     except SetupHooksError as error:
-        return _session_failure(reason=error.message, command=setup_command(top=cwd))
+        return _session_failure(reason=error.message, command=command)
+    if no_commit_install:
+        command = f"{command}{HOOK_SOURCE_ARGUMENTS}"
+    try:
+        if no_commit_install:
+            line = _repair_no_commit(root=cwd, common=common, git=git)
+        else:
+            line = _repair(root=cwd, git=git)
+    except SetupHooksError as error:
+        return _session_failure(reason=error.message, command=command)
     if line is not None:
         _emit(text=line)
     return EXIT_OK
@@ -601,29 +989,45 @@ def _reconfigure_streams() -> None:
             stream.reconfigure(errors=STREAM_ERRORS)
 
 
-def _setup(*, cwd: Path) -> int:
-    """The command line's setup step at the top level of the work tree holding `cwd`: its lines on standard output and
-    0, or the reason on standard error and 1."""
+def _setup(*, cwd: Path, hook_source: Optional[Path]) -> int:
+    """The command line's setup step at the top level of the work tree holding `cwd`, given `hook_source`: its lines
+    on standard output and 0, or the reason on standard error and 1."""
     try:
         top = work_tree_top(git=LocalGit(root=cwd))
-        result = enable(root=top, git=LocalGit(root=top))
+        result = enable(root=top, git=LocalGit(root=top), hook_source=hook_source)
+        lines = command_lines(result=result)
     except SetupHooksError as error:
         logger.error("%s", error.stderr_line())
         return EXIT_ERROR
-    for line in command_lines(result=result):
+    for line in lines:
         _emit(text=line)
     return EXIT_OK
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog=PROGRAM, description="Point this clone's local core.hooksPath at the tracked hooks in .githooks."
+        prog=PROGRAM,
+        description=(
+            "Point this clone's local core.hooksPath at the tracked hooks in .githooks or, in a no-commit install, at "
+            "the framework hook directory <git common dir>/framework-hooks."
+        ),
     )
     parser.add_argument(
         OPTION_SESSION_START,
         dest=DEST_SESSION_START,
         action="store_true",
         help="the session-start gate's form: judge from the top level only, print at most one line",
+    )
+    parser.add_argument(
+        OPTION_HOOK_SOURCE,
+        dest=DEST_HOOK_SOURCE,
+        type=Path,
+        default=None,
+        metavar=METAVAR_HOOK_SOURCE,
+        help=(
+            "a no-commit install's hook program: the directory holding pre-commit and pre-push (a release export's "
+            "templates/githooks), relative to the working directory; a committed install does not read it"
+        ),
     )
     return parser
 
@@ -635,7 +1039,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     cwd = Path.cwd()
     if arguments.session_start:
         return session_start(cwd=cwd, git=LocalGit(root=cwd))
-    return _setup(cwd=cwd)
+    hook_source = None if arguments.hook_source is None else cwd / arguments.hook_source
+    return _setup(cwd=cwd, hook_source=hook_source)
 
 
 if __name__ == "__main__":

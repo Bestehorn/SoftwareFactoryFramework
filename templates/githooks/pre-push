@@ -1,10 +1,13 @@
 #!/usr/bin/env python
-"""The tracked git hooks: ``.githooks/pre-commit`` and ``.githooks/pre-push`` are this one program, installed from
-``templates/githooks/`` under both names (issue #209, design C1). It takes its stage from its own file name; under any
-other name it exits 1, naming itself.
+"""The git hooks: ``.githooks/pre-commit`` and ``.githooks/pre-push`` of a committed install, and in a no-commit
+install the copies in the framework hook directory ``<git common dir>/framework-hooks/``, are this one program,
+installed from ``templates/githooks/`` under both names (issue #209, design C1; issue #179, design C1). It takes its
+stage from its own file name. In a no-commit install it only chains under any other githooks name; under any other
+name, and under those in a committed install, it exits 1, naming itself.
 
-Git runs it because the clone's local ``core.hooksPath`` is ``.githooks``, which ``scripts/setup_hooks.py`` writes and
-the session-start gate repairs. The split it implements:
+Git runs it because the clone's local ``core.hooksPath`` names it: ``.githooks``, or in a no-commit install the
+absolute framework hook directory, which ``scripts/setup_hooks.py`` writes and the session-start gate repairs. The
+split it implements in a committed install:
 
 * commit: lint and security, the hooks of the ``pre-commit`` stage of ``.pre-commit-config.yaml``. Fast, so commit as
   often as you like. The test suite is CI's, and mypy, a whole-project analysis, belongs at the push.
@@ -23,21 +26,81 @@ common directory (the main checkout, also from a linked worktree), unless the co
 from the work tree when it holds one, because it is tracked and a branch's own copy must govern that branch's commits,
 else from the framework root.
 
-Python 3.9, standard library only. Every child gets an argument list and no shell, and inherits this program's
-environment and working directory, which git sets to the top of the work tree.
+THE NO-COMMIT MODE (issue #179, design C1 to C3). Where the git common directory holds ``framework-install-mode.json``
+with ``"mode": "no-commit"`` (``install_mode.py``), the program takes its no-commit branch before it resolves anything
+else. It runs the hook git would have run without the framework, the chained hook ``<chained directory>/<its own
+name>``, with the arguments git gave it, in the environment and the working directory it inherited. The chained
+directory comes from ``framework-hooks-chain.json``, the record of the ``core.hooksPath`` value the setup step
+replaced: that value, joined to the working directory when it is relative; ``<git common dir>/hooks`` with no record
+or a null value; none for an empty value, so nothing is chained. A chained hook that is not a file, that lacks the
+execute bit outside Windows, or that is this program's own file, is not started. The pre-push hook writes it the bytes
+git wrote to its own standard input; every other hook passes on the standard input it inherited. On Windows the
+chained hook's ``#!`` line names its interpreter, as Git for Windows ``parse_interpreter`` reads it, looked up in the
+absolute ``PATH`` entries only, and the chained hook is started with the one command line git builds: the one of
+git's ``quote_arg_msys2`` for Git for Windows' MSYS2 ``sh.exe``, the one of its ``quote_arg_msvc`` for every other
+program; elsewhere a start that fails with ``ENOEXEC`` is retried through ``/bin/sh``, as git's ``start_command``
+retries it. The commit, and a mirror copy (a copy of ``pre-commit`` under each other githooks name,
+``GITHOOKS_NAMES``, that the chained directory holds), run the chained hook and nothing else. The push then runs the
+full checks of the framework root as a local run (stage 1, until the companion CI of #175): its venv ``python`` runs
+``scripts/run_checks.py --group lint --group types --group security``, then ``scripts/run_tests.py``, both always, and
+the push goes through only when both pass. Both run in this program's environment less the variables with which git
+points a child at its repository, so a git call of theirs in another repository finds that repository. It reads no
+CI-outage marker and runs no ``pre-commit`` stage. Either record, where it exists and does not match its grammar,
+stops every hook before any hook or check starts. The record names and the environment names are copies of
+``install_mode.py``'s and ``setup_hooks.py``'s, which ``test/test_git_hooks.py`` holds equal.
+
+Python 3.9, standard library only. No child gets a shell. Every child inherits this program's working directory,
+which git sets to the top of the work tree, and every child but the full checks inherits its environment. Every child
+gets an argument list, but a chained hook on Windows, which gets git's command line. On Windows ``git`` is started by
+the absolute path ``lookup`` finds on ``PATH``, not by its bare name, so a ``git.exe`` at the work tree's top never
+runs.
 """
 
 import abc
+import errno
 import io
+import json
 import os
 import re
 import subprocess
 import sys
-from pathlib import Path
-from typing import Dict, Optional, Sequence, TextIO, Tuple, Type
+from pathlib import Path, PurePath
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, TextIO, Tuple, Type, Union
 
 HOOK_PRE_COMMIT = "pre-commit"
 HOOK_PRE_PUSH = "pre-push"
+#: The githooks names, in the order of git-scm githooks, HOOKS: a copy of `setup_hooks.GITHOOKS_NAMES` (#179 design
+#: C1). Under every one but `pre-commit` and `pre-push` a no-commit install only chains.
+GITHOOKS_NAMES: Tuple[str, ...] = (
+    "applypatch-msg",
+    "pre-applypatch",
+    "post-applypatch",
+    "pre-commit",
+    "pre-merge-commit",
+    "prepare-commit-msg",
+    "commit-msg",
+    "post-commit",
+    "pre-rebase",
+    "post-checkout",
+    "post-merge",
+    "pre-push",
+    "pre-receive",
+    "update",
+    "proc-receive",
+    "post-receive",
+    "post-update",
+    "reference-transaction",
+    "push-to-checkout",
+    "pre-auto-gc",
+    "post-rewrite",
+    "sendemail-validate",
+    "fsmonitor-watchman",
+    "p4-changelist",
+    "p4-prepare-changelist",
+    "p4-post-changelist",
+    "p4-pre-submit",
+    "post-index-change",
+)
 EXIT_OK = 0
 EXIT_FAILED = 1
 #: A child a signal ended reports minus the signal number; a shell reports 128 plus it, and so does this program.
@@ -56,6 +119,9 @@ REV_PARSE = "rev-parse"
 COMMON_DIR_FLAG = "--git-common-dir"
 TOP_LEVEL_FLAG = "--show-toplevel"
 GIT_LINE_ENDS = "\r\n"
+#: Why no git starts on Windows where `lookup` finds none: the bare name would let CreateProcess search the working
+#: directory, the work tree's top, before `PATH` (Microsoft Learn `NeedCurrentDirectoryForExePathW`; #179 V-A1).
+GIT_NOT_ON_PATH = "git is not on PATH"
 
 # --- The framework root record (issue #182, design D1; hooklib `_root_record_value`, `_is_usable_root`) -------------
 
@@ -82,6 +148,73 @@ ROOT_PART_SEPARATOR = "/"
 #: A `/`-separated part ending in one of these is refused, a `.` or `..` part included.
 ROOT_PART_REFUSED_ENDINGS = (" ", ".")
 
+# --- The install-mode record (#179 design C1, copies of install_mode.py's) ------------------------------------------
+
+RECORD_FILENAME = "framework-install-mode.json"
+FIELD_MODE = "mode"
+MODE_COMMITTED = "committed"
+MODE_NO_COMMIT = "no-commit"
+MODES: Tuple[str, ...] = (MODE_COMMITTED, MODE_NO_COMMIT)
+MODES_SEPARATOR = ", "
+
+# --- The chain record (#179 design C1, copies of setup_hooks.py's) --------------------------------------------------
+
+CHAIN_RECORD_FILENAME = "framework-hooks-chain.json"
+FIELD_SCOPE = "scope"
+FIELD_VALUE = "value"
+CHAIN_FIELDS: Tuple[str, ...] = (FIELD_SCOPE, FIELD_VALUE)
+#: The framework hook directory in the git common directory, which a no-commit install's local core.hooksPath names.
+FRAMEWORK_HOOKS_DIR_NAME = "framework-hooks"
+#: Git's own hooks directory in the common directory: the chained directory where no value is recorded (DL-005).
+DEFAULT_HOOKS_DIR_NAME = "hooks"
+#: Both records are UTF-8 JSON holding one object (install_mode `_recorded_mode`, setup_hooks `read_chain`).
+RECORD_ENCODING = "utf-8"
+
+# --- The chained hook (#179 design C2) ------------------------------------------------------------------------------
+
+ON_WINDOWS = os.name == WINDOWS_OS_NAME
+#: Git for Windows `parse_interpreter` reads at most `MAX_PATH - 1` bytes of a hook (git-for-windows `compat/mingw.c`).
+MAX_PATH = 260
+INTERPRETER_BYTES = MAX_PATH - 1
+FIRST_LINE_ENCODING = "utf-8"
+FIRST_LINE_ERRORS = "replace"
+FIRST_LINE_END_RE = re.compile(pattern=r"[\r\n]")
+SHEBANG = "#!"
+#: The name follows the line's last `/`, else its last `\`.
+INTERPRETER_SEPARATORS = ("/", "\\")
+#: The name ends at the first space; the options after it are not the name.
+OPTION_SEPARATOR = " "
+#: The name that stands for the word after it on the line.
+ENV_PROGRAM = "env"
+PATH_VARIABLE = "PATH"
+EXECUTABLE_SUFFIX = ".exe"
+#: Where git's `start_command` retries a hook whose start fails with ENOEXEC (git `run-command.c` `prepare_cmd`).
+SHELL_PATH = "/bin/sh"
+#: Git for Windows' MSYS2 shell: an `sh.exe` in a `usr/bin` directory, each part after a separator and compared
+#: without case (git-for-windows `compat/mingw.c` `is_msys2_sh`). Git starts it with one command line.
+MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+#: What git's `isspace` takes for whitespace: space, tab, line feed and carriage return (git `ctype.c` `sane_ctype`,
+#: `GIT_SPACE`; a vertical tab and a form feed are not).
+GIT_WHITESPACE = " \t\n\r"
+#: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace,
+#: `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE` in front, an empty argument
+#: is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+MSYS2_QUOTED = GIT_WHITESPACE + "\\\"{'?*~"
+MSYS2_ESCAPED = '\\"'
+MSYS2_QUOTE = '"'
+MSYS2_ESCAPE = "\\"
+MSYS2_EMPTY_ARGUMENT = '""'
+MSYS2_SEPARATOR = " "
+#: `quote_arg_msvc` (`compat/mingw.c`), git's command line for every other program, which the MS C runtime reads back:
+#: an argument that is empty or holds one of `MSVC_FORCING` (git's whitespace, `*`, `?`, `{` and `'`) goes in
+#: `MSVC_QUOTE`, and so does one holding a `MSVC_QUOTE` or ending in a `MSVC_BACKSLASH`. In it each `MSVC_QUOTE` gets a
+#: `MSVC_BACKSLASH` in front, and a run of backslashes before a `MSVC_QUOTE` or the closing one is doubled. One space
+#: separates the arguments.
+MSVC_FORCING = GIT_WHITESPACE + "*?{'"
+MSVC_QUOTE = '"'
+MSVC_BACKSLASH = "\\"
+MSVC_SEPARATOR = " "
+
 # --- The framework root's venv and files (design C1 "Tools", "Config", "pre-push") ---------------------------------
 
 VENV_DIR_NAME = "venv"
@@ -98,6 +231,33 @@ MARKER_DECODE_ERRORS = "replace"
 MARKER_INDENT = "          "
 RUNNER_RELATIVE = Path("scripts") / "run_tests.py"
 STDIN_CHUNK_BYTES = 65536
+#: The no-commit push's full checks (#179 design C3, DL-013): these groups of `run_checks.py`, then `run_tests.py`.
+CHECKS_RELATIVE = Path("scripts") / "run_checks.py"
+CHECK_GROUPS = ("--group", "lint", "--group", "types", "--group", "security")
+#: The variables with which a parent git points its children at ITS repository (`git rev-parse --local-env-vars`),
+#: dropped from the full checks' environment (#179 design C3 step 5): a copy of `setup_hooks.GIT_LOCAL_ENV`.
+GIT_LOCAL_ENV: Tuple[str, ...] = (
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_COMMON_DIR",
+    "GIT_CONFIG",
+    "GIT_CONFIG_COUNT",
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_DIR",
+    "GIT_GRAFT_FILE",
+    "GIT_IMPLICIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_INTERNAL_SUPER_PREFIX",
+    "GIT_NAMESPACE",
+    "GIT_NO_REPLACE_OBJECTS",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_PREFIX",
+    "GIT_REPLACE_REF_BASE",
+    "GIT_SHALLOW_FILE",
+    "GIT_WORK_TREE",
+)
+#: The numbered `GIT_CONFIG_KEY_<n>` and `GIT_CONFIG_VALUE_<n>` pairs, dropped with `GIT_CONFIG_COUNT`: a copy of
+#: `setup_hooks.GIT_CONFIG_PAIR_PREFIXES`.
+GIT_CONFIG_PAIR_PREFIXES: Tuple[str, ...] = ("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")
 
 # --- The messages: the bash hooks' texts and streams, the pre-push remedy line excepted (AC-4.2) --------------------
 
@@ -135,6 +295,35 @@ LINES_SUITE_GREEN = (
     "          'python scripts/ci_outage_mode.py clear' once CI produces a real run.",
 )
 
+# --- The no-commit messages (#179 design C1 to C3, the table of lines) ----------------------------------------------
+
+MESSAGE_MODE_RECORD = "ERROR: {record} is not a readable install-mode record: {problem}"
+MESSAGE_CHAIN_RECORD = "ERROR: {record} is not a readable hook chain record: {problem}"
+PROBLEM_UNREADABLE = "it cannot be read: {reason}"
+PROBLEM_NOT_UTF8 = "not UTF-8 text"
+PROBLEM_NOT_JSON = "not valid JSON: {detail}"
+PROBLEM_JSON_AT = "{message} at line {line}, column {column}"
+PROBLEM_NO_OBJECT = "it holds no JSON object"
+PROBLEM_MODE = "its {field} must be one of {modes}, not {mode!r}"
+PROBLEM_MEMBER = "its {field} must be a string or null, not {member!r}"
+MESSAGE_NO_INTERPRETER = "ERROR: {hook} names the interpreter {name} on its first line, which is not on PATH"
+#: The venv remedy of a no-commit push: the check tools of Rule 8's Part 4 row, whose `pip install` words it repeats.
+MESSAGE_NO_COMMIT_VENV_REMEDY = (
+    'Create the venv: python -m venv venv, then <venv python> -m pip install ruff mypy "bandit[toml]" detect-secrets '
+    "pytest pytest-xdist (prompts/setup-claude.txt Rule 8, Part 4)"
+)
+MESSAGE_NOT_A_SCRIPT = "ERROR: {path} is not a file, so the full checks cannot run."
+LINE_FULL_CHECKS = (
+    "pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, "
+    "then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them"
+)
+LINE_CHECKS_PASSED = "pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175)."
+MESSAGE_CHECKS_BLOCKED = "pre-push: BLOCKED — the full checks did not pass."
+DETAILS_CHECKS_BLOCKED = (
+    "          This verdict is a local run (stage 1, until the companion CI of #175). Fix every failure it lists, "
+    "then push once.",
+)
+
 
 # --- Errors ---------------------------------------------------------------------------------------------------------
 
@@ -165,6 +354,20 @@ class RootRecordError(GitHookError):
     """``framework-root.json`` exists in the git common directory and names no usable framework root (UB-5)."""
 
 
+class ModeRecordError(GitHookError):
+    """``framework-install-mode.json`` exists in the git common directory and does not match its grammar (#179
+    AC-2.6)."""
+
+
+class ChainRecordError(GitHookError):
+    """``framework-hooks-chain.json`` exists in the git common directory and does not match its grammar (#179
+    AC-2.6)."""
+
+
+class InterpreterNotFoundError(GitHookError):
+    """On Windows, no absolute ``PATH`` entry holds the interpreter a chained hook's first line names (#179 AC-2.5)."""
+
+
 class MissingToolError(GitHookError):
     """The framework root's venv holds no tool the hook cannot run without (UB-4)."""
 
@@ -177,12 +380,22 @@ class MissingRunnerError(GitHookError):
     """CI-OUTAGE MODE is declared and the framework root holds no ``scripts/run_tests.py`` (UB-2)."""
 
 
+class MissingChecksError(GitHookError):
+    """In a no-commit install, the framework root holds no ``scripts/run_checks.py`` or no ``scripts/run_tests.py``
+    (#179 AC-4.4)."""
+
+
 class SuiteBlockedError(GitHookError):
     """CI-OUTAGE MODE is declared and the suite did not pass (UB-2)."""
 
     def lines(self) -> Tuple[str, ...]:
         """A blank line, then the message and each detail."""
         return ("", *super().lines())
+
+
+class ChecksBlockedError(SuiteBlockedError):
+    """In a no-commit install, the full checks did not pass (#179 AC-4.2): the push is refused as a red suite refuses
+    it, a blank line first."""
 
 
 # --- Output ---------------------------------------------------------------------------------------------------------
@@ -205,11 +418,13 @@ def write_line(*, stream: Optional[TextIO], line: str) -> None:
 
 
 def git_path(*, flag: str) -> Path:
-    """The path ``git rev-parse <flag>`` prints, joined to the working directory when it is relative."""
+    """The path ``git rev-parse <flag>`` prints, joined to the working directory when it is relative; git is started
+    with the argument list ``git_argv`` gives."""
     arguments = (REV_PARSE, flag)
     shown = " ".join(arguments)
+    argv = git_argv(arguments=arguments)
     try:
-        completed = subprocess.run(args=[GIT_PROGRAM, *arguments], stdout=subprocess.PIPE, check=False)
+        completed = subprocess.run(args=argv, stdout=subprocess.PIPE, check=False)
     except OSError as error:
         raise GitQueryError(message=MESSAGE_GIT_NOT_STARTED.format(arguments=shown, reason=error)) from None
     if completed.returncode != EXIT_OK:
@@ -275,6 +490,14 @@ def is_directory(*, value: str) -> bool:
         return False
 
 
+def is_file(*, path: Path) -> bool:
+    """Whether ``path`` is a file; a path the OS cannot name is none."""
+    try:
+        return path.is_file()
+    except (OSError, ValueError):
+        return False
+
+
 def framework_root(*, common: Path) -> Path:
     """The framework root: the parent of the git common directory ``common``, unless ``common`` holds the root record,
     whose value must then name an existing directory; a record that does not raises ``RootRecordError`` naming it,
@@ -289,6 +512,262 @@ def framework_root(*, common: Path) -> Path:
     if value is not None:
         message += MESSAGE_NOT_A_DIRECTORY.format(value=value)
     raise RootRecordError(message=message)
+
+
+# --- The records (#179 AC-2.6) --------------------------------------------------------------------------------------
+
+
+def reason(*, error: OSError) -> str:
+    """The short text of an OS failure: its strerror when it has one, else its message."""
+    return error.strerror or str(error) or type(error).__name__
+
+
+def record_object(*, record: Path, refusal: Type[GitHookError], message: str) -> Optional[Dict[str, object]]:
+    """The one JSON object the record ``record`` holds, read as UTF-8; None where there is no record. A record that
+    cannot be read, is not UTF-8 JSON or holds no object raises ``refusal`` with ``message`` naming it."""
+    try:
+        data = record.read_bytes()
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        problem = PROBLEM_UNREADABLE.format(reason=reason(error=error))
+        raise refusal(message=message.format(record=record, problem=problem)) from None
+    try:
+        document = json.loads(s=data.decode(encoding=RECORD_ENCODING))
+    except UnicodeDecodeError:
+        raise refusal(message=message.format(record=record, problem=PROBLEM_NOT_UTF8)) from None
+    except json.JSONDecodeError as error:
+        detail = PROBLEM_JSON_AT.format(message=error.msg, line=error.lineno, column=error.colno)
+        raise refusal(message=message.format(record=record, problem=PROBLEM_NOT_JSON.format(detail=detail))) from None
+    except (ValueError, RecursionError) as error:
+        problem = PROBLEM_NOT_JSON.format(detail=type(error).__name__)
+        raise refusal(message=message.format(record=record, problem=problem)) from None
+    if not isinstance(document, dict):
+        raise refusal(message=message.format(record=record, problem=PROBLEM_NO_OBJECT))
+    return document
+
+
+def recorded_mode(*, common: Path) -> Optional[str]:
+    """The ``mode`` of ``<common>/framework-install-mode.json``, read as ``install_mode._recorded_mode`` reads it; None
+    where there is no record. Any record other than one JSON object whose ``mode`` is one of ``MODES`` raises
+    ``ModeRecordError`` naming it."""
+    record = common / RECORD_FILENAME
+    document = record_object(record=record, refusal=ModeRecordError, message=MESSAGE_MODE_RECORD)
+    if document is None:
+        return None
+    mode = document.get(FIELD_MODE)
+    if not isinstance(mode, str) or mode not in MODES:
+        problem = PROBLEM_MODE.format(field=FIELD_MODE, modes=MODES_SEPARATOR.join(MODES), mode=mode)
+        raise ModeRecordError(message=MESSAGE_MODE_RECORD.format(record=record, problem=problem))
+    return mode
+
+
+def no_commit_install(*, common: Path) -> bool:
+    """Whether the clone whose git common directory is ``common`` is a no-commit install: False with no install-mode
+    record, else the record's ``mode == "no-commit"``."""
+    return recorded_mode(common=common) == MODE_NO_COMMIT
+
+
+def read_chain(*, common: Path) -> Optional[str]:
+    """The value ``<common>/framework-hooks-chain.json`` records: None where there is no record or its ``value`` is
+    null. A record that is not one JSON object whose ``scope`` and ``value`` are each a string or null raises
+    ``ChainRecordError`` naming it; ``scope`` is there for people, and only ``value`` is used."""
+    record = common / CHAIN_RECORD_FILENAME
+    document = record_object(record=record, refusal=ChainRecordError, message=MESSAGE_CHAIN_RECORD)
+    if document is None:
+        return None
+    for field in CHAIN_FIELDS:
+        member = document.get(field)
+        if member is not None and not isinstance(member, str):
+            problem = PROBLEM_MEMBER.format(field=field, member=member)
+            raise ChainRecordError(message=MESSAGE_CHAIN_RECORD.format(record=record, problem=problem))
+    value = document.get(FIELD_VALUE)
+    return value if isinstance(value, str) else None
+
+
+# --- The chained hook (#179 AC-2.1 to AC-2.5, AC-2.7) ---------------------------------------------------------------
+
+
+def chained_directory(*, top: Path, common: Path, value: Optional[str]) -> Optional[Path]:
+    """The directory whose hooks a framework hook chains (design C2 step 1; ``setup_hooks.chained_directory`` is its
+    copy, held to its answers by ``test_both_chained_directory_rules_agree``): ``<common>/hooks`` where no value is
+    recorded (None); None for an empty value, which names no directory, so nothing is chained (DL-017); else the
+    value, joined to ``top``, the directory git runs the hook in, where it is relative."""
+    if value is None:
+        return common / DEFAULT_HOOKS_DIR_NAME
+    if not value:
+        return None
+    return top / value
+
+
+def same_file(*, hook: Path, program: Path) -> bool:
+    """Whether the chained hook ``hook`` is the running program's own file ``program``; a file that cannot be compared
+    is not."""
+    try:
+        return hook.samefile(other_path=program)
+    except OSError:
+        return False
+
+
+def first_line(*, hook: PurePath) -> Optional[str]:
+    """The first line of ``hook`` without its line end, as ``parse_interpreter`` reads it: at most ``MAX_PATH - 1``
+    bytes, decoded as UTF-8 with ``errors="replace"``. None where no carriage return or line feed lies within those
+    bytes, or where the file cannot be read."""
+    try:
+        with open(file=hook, mode="rb") as stream:
+            data = stream.read(INTERPRETER_BYTES)
+    except OSError:
+        return None
+    text = data.decode(encoding=FIRST_LINE_ENCODING, errors=FIRST_LINE_ERRORS)
+    end = FIRST_LINE_END_RE.search(string=text)
+    return None if end is None else text[: end.start()]
+
+
+def command_name(*, text: str) -> Optional[str]:
+    """The interpreter's name in ``text``, the part of a ``#!`` line after its last separator: up to the first space,
+    and where that is ``env``, the word after it. None where it gives no name."""
+    words = text.split(sep=OPTION_SEPARATOR)
+    name = words[0]
+    if name == ENV_PROGRAM:
+        rest = [word for word in words[1:] if word]
+        name = rest[0] if rest else ""
+    return name or None
+
+
+def interpreter_name(*, line: str) -> Optional[str]:
+    """The interpreter a chained hook's first ``line`` names, as Git for Windows ``parse_interpreter`` reads it
+    (git-for-windows ``compat/mingw.c``): after ``#!``, the text after the line's last ``/``, else its last
+    backslash, given to ``command_name``. None for a line without ``#!`` or without either separator."""
+    if not line.startswith(SHEBANG):
+        return None
+    body = line[len(SHEBANG) :]
+    for separator in INTERPRETER_SEPARATORS:
+        index = body.rfind(separator)
+        if index >= 0:
+            return command_name(text=body[index + 1 :])
+    return None
+
+
+def path_lookup(*, name: str, search_path: str) -> Optional[Path]:
+    """The program ``name`` as Git for Windows ``path_lookup(name, 1)`` finds it (``compat/mingw.c`` ``path_lookup``,
+    ``lookup_prog``): over the entries of ``search_path``, a ``PATH`` value split on ``os.pathsep``, in order, an
+    entry that is not absolute skipped, the first ``<entry>/<name>.exe`` that is a file, or ``<entry>/<name>`` where
+    the name ends in ``.exe``, compared without case; None where there is none. The working directory is never
+    searched, so ``shutil.which``, which on Windows searches it first, is not used."""
+    file_name = name if name.lower().endswith(EXECUTABLE_SUFFIX) else f"{name}{EXECUTABLE_SUFFIX}"
+    for entry in search_path.split(sep=os.pathsep):
+        directory = Path(entry)
+        if directory.is_absolute() and is_file(path=directory / file_name):
+            return directory / file_name
+    return None
+
+
+#: The seam through which ``chained_argv`` looks an interpreter up and ``git_argv`` looks ``git`` up, read at call
+#: time, so a row replaces it.
+lookup: Callable[..., Optional[Path]] = path_lookup
+
+
+def git_argv(*, arguments: Sequence[str], windows: bool = ON_WINDOWS) -> List[str]:
+    """The argument list that starts git with ``arguments`` (#179 design § Security Considerations). Not on Windows:
+    the bare name ``git``, which ``subprocess`` looks up over ``PATH`` only, as ``os.execvpe`` does. On Windows: the
+    ``git.exe`` that ``lookup`` finds in the absolute ``PATH`` entries, because CreateProcess searches the working
+    directory, the work tree's top, for a bare name before ``PATH``; where it finds none, ``GitQueryError`` names the
+    query."""
+    if not windows:
+        return [GIT_PROGRAM, *arguments]
+    found = lookup(name=GIT_PROGRAM, search_path=os.environ.get(PATH_VARIABLE, ""))
+    if found is None:
+        shown = " ".join(arguments)
+        raise GitQueryError(message=MESSAGE_GIT_NOT_STARTED.format(arguments=shown, reason=GIT_NOT_ON_PATH))
+    return [str(found), *arguments]
+
+
+def chained_argv(*, hook: PurePath, arguments: Sequence[str], windows: bool = ON_WINDOWS) -> List[str]:
+    """The argument list that starts the chained hook ``hook`` with ``arguments`` (design C2 step 4). Not on Windows:
+    the hook itself, whose ``#!`` line the kernel reads. On Windows, where its first line (``first_line``) names an
+    interpreter (``interpreter_name``): the interpreter ``lookup`` finds on ``PATH``, the hook's ``/``-separated path,
+    as git passes it, and the arguments; an interpreter it does not find raises ``InterpreterNotFoundError``. With any
+    other first line, or no name: the hook itself, which the caller starts as named."""
+    named = [str(hook), *arguments]
+    if not windows:
+        return named
+    line = first_line(hook=hook)
+    name = None if line is None else interpreter_name(line=line)
+    if name is None:
+        return named
+    found = lookup(name=name, search_path=os.environ.get(PATH_VARIABLE, ""))
+    if found is None:
+        raise InterpreterNotFoundError(message=MESSAGE_NO_INTERPRETER.format(hook=hook, name=name))
+    return [str(found), hook.as_posix(), *arguments]
+
+
+def is_msys2_shell(*, path: PurePath) -> bool:
+    """Whether ``path`` is Git for Windows' MSYS2 shell, as ``is_msys2_sh`` (git-for-windows ``compat/mingw.c``) takes
+    it: its last parts are ``usr``, ``bin`` and ``sh.exe``, each after a separator, compared without case."""
+    parts = path.parts
+    last = tuple(part.lower() for part in parts[-len(MSYS2_SHELL_PARTS) :])
+    return len(parts) > len(MSYS2_SHELL_PARTS) and last == MSYS2_SHELL_PARTS
+
+
+def msys2_quoted(*, argument: str) -> str:
+    """``argument`` as git's ``quote_arg_msys2`` (git-for-windows ``compat/mingw.c``) writes it for the MSYS2 shell:
+    ``""`` where it is empty; as it is where it holds none of ``MSYS2_QUOTED``; else in double quotes, with a
+    backslash before each backslash and double quote."""
+    if not argument:
+        return MSYS2_EMPTY_ARGUMENT
+    if not any(character in MSYS2_QUOTED for character in argument):
+        return argument
+    escaped = "".join(
+        f"{MSYS2_ESCAPE}{character}" if character in MSYS2_ESCAPED else character for character in argument
+    )
+    return f"{MSYS2_QUOTE}{escaped}{MSYS2_QUOTE}"
+
+
+def msys2_command_line(*, argv: Sequence[str]) -> str:
+    """The one command line git builds for its MSYS2 shell from ``argv`` (git-for-windows ``compat/mingw.c``
+    ``mingw_spawnve_fd``): each element as ``msys2_quoted`` writes it, one space between."""
+    return MSYS2_SEPARATOR.join(msys2_quoted(argument=argument) for argument in argv)
+
+
+def backslash_run_end(*, argument: str, start: int) -> int:
+    """The index just past the run of backslashes in ``argument`` that starts at ``start``."""
+    end = start
+    while end < len(argument) and argument[end] == MSVC_BACKSLASH:
+        end += 1
+    return end
+
+
+def msvc_quoted(*, argument: str) -> str:
+    """``argument`` as git's ``quote_arg_msvc`` (git-for-windows ``compat/mingw.c``) writes it for every program but
+    the MSYS2 shell: as it is where it is not empty and holds none of ``MSVC_FORCING``, no ``"`` and no run of
+    backslashes that ends at a ``"`` or at its end; else in double quotes, with a backslash before each ``"`` and each
+    such run of backslashes doubled, so the MS C runtime reads the argument back as it was."""
+    pieces: List[str] = []
+    escaped = False
+    index = 0
+    while index < len(argument):
+        if argument[index] == MSVC_BACKSLASH:
+            end = backslash_run_end(argument=argument, start=index)
+            doubled = end == len(argument) or argument[end] == MSVC_QUOTE
+            pieces.append(argument[index:end] * (2 if doubled else 1))
+            escaped = escaped or doubled
+            index = end
+            continue
+        if argument[index] == MSVC_QUOTE:
+            pieces.append(MSVC_BACKSLASH)
+            escaped = True
+        pieces.append(argument[index])
+        index += 1
+    forced = not argument or any(character in MSVC_FORCING for character in argument)
+    if not forced and not escaped:
+        return argument
+    return f"{MSVC_QUOTE}{''.join(pieces)}{MSVC_QUOTE}"
+
+
+def msvc_command_line(*, argv: Sequence[str]) -> str:
+    """The one command line git builds from ``argv`` for every program but the MSYS2 shell (git-for-windows
+    ``compat/mingw.c`` ``mingw_spawnve_fd``): each element as ``msvc_quoted`` writes it, one space between."""
+    return MSVC_SEPARATOR.join(msvc_quoted(argument=argument) for argument in argv)
 
 
 # --- The venv's tools and the config (UB-1, UB-3, UB-4) -------------------------------------------------------------
@@ -311,13 +790,60 @@ def pre_commit_config(*, root: Path) -> Path:
     return work_tree_config if work_tree_config.is_file() else root / PRE_COMMIT_CONFIG_NAME
 
 
-def run_child(*, argv: Sequence[str]) -> int:
-    """``argv`` run with no shell, in this program's environment and working directory; its exit status."""
+def checks_environment() -> Dict[str, str]:
+    """The full checks' environment (#179 design C3 step 5): this program's, without ``GIT_LOCAL_ENV`` and the
+    ``GIT_CONFIG_KEY_*`` and ``GIT_CONFIG_VALUE_*`` pairs, as ``setup_hooks.local_git_env`` builds it, so a git call of
+    the checks finds the repository it runs in, not the one git runs this hook for."""
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if key not in GIT_LOCAL_ENV and not key.startswith(GIT_CONFIG_PAIR_PREFIXES)
+    }
+
+
+def start_child(
+    *,
+    argv: Union[str, Sequence[str]],
+    executable: Optional[str],
+    data: Optional[bytes],
+    env: Optional[Mapping[str, str]] = None,
+) -> int:
+    """``argv`` started with no shell, as ``executable`` where it is given: a command line as it is, an argument list
+    as a list. ``data`` is written to its standard input where it is given, else it inherits this program's; ``env``
+    is its environment where it is given, else it inherits this program's. Its raw exit status."""
+    args = argv if isinstance(argv, str) else list(argv)
+    return subprocess.run(args=args, executable=executable, input=data, env=env, check=False).returncode
+
+
+def child_name(*, argv: Union[str, Sequence[str]], executable: Optional[str]) -> str:
+    """The name a failed start gives the child: an argument list's first element; for a command line, the
+    ``executable``, else the line."""
+    if isinstance(argv, str):
+        return executable or argv
+    return argv[0]
+
+
+def run_child(
+    *,
+    argv: Union[str, Sequence[str]],
+    executable: Optional[str] = None,
+    data: Optional[bytes] = None,
+    retry_argv: Optional[Sequence[str]] = None,
+    env: Optional[Mapping[str, str]] = None,
+) -> int:
+    """``argv``, an argument list or one command line (on Windows a chained hook's start is always the line git
+    builds), run with no shell in this program's working directory, as ``start_child`` starts it, in ``env`` where it
+    is given, else in this program's environment; its exit status.
+    Where ``retry_argv`` is given, a start that fails with ``ENOEXEC`` starts ``retry_argv`` instead, with the same
+    ``data``, as git's ``start_command`` retries through ``/bin/sh`` (#179 AC-2.7); any other failed start raises
+    ``ChildStartError``, naming the child as ``child_name`` does."""
     try:
-        completed = subprocess.run(args=list(argv), check=False)
+        status = start_child(argv=argv, executable=executable, data=data, env=env)
     except OSError as error:
-        raise ChildStartError(message=MESSAGE_CHILD_NOT_STARTED.format(program=argv[0], reason=error)) from None
-    status = completed.returncode
+        if retry_argv is None or error.errno != errno.ENOEXEC:
+            program = child_name(argv=argv, executable=executable)
+            raise ChildStartError(message=MESSAGE_CHILD_NOT_STARTED.format(program=program, reason=error)) from None
+        return run_child(argv=retry_argv, data=data)
     return status if status >= EXIT_OK else SIGNAL_EXIT_BASE - status
 
 
@@ -331,29 +857,86 @@ def marker_lines(*, marker: Path) -> Tuple[str, ...]:
     return tuple(text.splitlines())
 
 
+def read_standard_input() -> bytes:
+    """Every byte on standard input, read to its end, so git never writes into a closed pipe; what was read before a
+    read failed, and nothing where there is no standard input."""
+    stream = sys.stdin
+    if stream is None:
+        return b""
+    chunks: List[bytes] = []
+    try:
+        chunk = stream.buffer.read(STDIN_CHUNK_BYTES)
+        while chunk:
+            chunks.append(chunk)
+            chunk = stream.buffer.read(STDIN_CHUNK_BYTES)
+    except (OSError, ValueError):
+        return b"".join(chunks)
+    return b"".join(chunks)
+
+
 # --- The hooks ------------------------------------------------------------------------------------------------------
 
 
 class GitHook(abc.ABC):
-    """One run of a hook: its input read, the framework root resolved from the git common directory, then the checks
-    of its stage. The base of ``PreCommitHook`` and ``PrePushHook``."""
+    """One run of the hook ``program`` with the ``arguments`` git gave it: its input read, the git common directory
+    found, then the no-commit branch where the install-mode record says so, else the framework root resolved and the
+    checks of its stage. The base of ``PreCommitHook``, ``PrePushHook`` and ``ChainHook``."""
+
+    def __init__(self, *, program: Path, arguments: Sequence[str]) -> None:
+        self.program = program
+        self.arguments: Tuple[str, ...] = tuple(arguments)
+
+    @property
+    def name(self) -> str:
+        """The hook's name: its file name."""
+        return self.program.name
 
     def run(self) -> int:
         """The hook's exit status; a ``GitHookError`` for what stops it."""
         self.read_input()
         common = git_path(flag=COMMON_DIR_FLAG)
+        if no_commit_install(common=common):
+            return self.no_commit(common=common)
         return self.check(common=common, root=framework_root(common=common))
 
     def read_input(self) -> None:
-        """Git gives this hook nothing to read."""
+        """Git gives this hook nothing to read, so the chained hook inherits standard input."""
 
     @abc.abstractmethod
     def check(self, *, common: Path, root: Path) -> int:
         """The stage's checks with the tools of the framework root ``root``; ``common`` is the git common directory."""
 
+    @abc.abstractmethod
+    def no_commit(self, *, common: Path) -> int:
+        """The no-commit branch (#179 design C3); ``common`` is the git common directory."""
+
+    def chain(self, *, common: Path, data: Optional[bytes]) -> int:
+        """The chained hook's exit status, or 0 where nothing is chained (#179 design C2): ``<chained directory>/<this
+        hook's name>``, started with this hook's arguments, ``data`` written to its standard input where it is given,
+        in the environment this program inherited; not started where it is not a file, lacks the execute bit outside
+        Windows, or is this program's own file. On Windows the list's first element is started with the one command
+        line git builds from the whole list (#179 design C2 step 4): ``msys2_command_line``'s for Git for Windows' MSYS2
+        shell (``is_msys2_shell``), ``msvc_command_line``'s for every other program. Elsewhere it is started with the
+        list, and a start that fails with ``ENOEXEC`` is retried through ``/bin/sh``."""
+        directory = chained_directory(top=Path.cwd(), common=common, value=read_chain(common=common))
+        if directory is None:
+            return EXIT_OK
+        hook = directory / self.name
+        if not is_file(path=hook) or same_file(hook=hook, program=self.program):
+            return EXIT_OK
+        if not ON_WINDOWS and not os.access(path=hook, mode=os.X_OK):
+            return EXIT_OK
+        argv = chained_argv(hook=hook, arguments=self.arguments)
+        if ON_WINDOWS:
+            quote = msys2_command_line if is_msys2_shell(path=PurePath(argv[0])) else msvc_command_line
+            return run_child(argv=quote(argv=argv), executable=argv[0], data=data)
+        retry_argv = (SHELL_PATH, str(hook), *self.arguments)
+        return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+
 
 class PreCommitHook(GitHook):
-    """The commit: the ``pre-commit`` stage, run by the venv's ``pre-commit`` (UB-1, UB-4)."""
+    """The commit: the ``pre-commit`` stage, run by the venv's ``pre-commit`` (UB-1, UB-4); in a no-commit install,
+    the chained ``pre-commit`` and nothing else (#179 AC-3.1)."""
 
     def check(self, *, common: Path, root: Path) -> int:
         pre_commit = find_tool(root=root, program=PROGRAM_PRE_COMMIT)
@@ -362,20 +945,23 @@ class PreCommitHook(GitHook):
             raise MissingToolError(message=MESSAGE_NO_PRE_COMMIT.format(venv=venv), details=(MESSAGE_VENV_REMEDY,))
         return run_child(argv=(str(pre_commit), *PRE_COMMIT_STAGE, str(pre_commit_config(root=root))))
 
+    def no_commit(self, *, common: Path) -> int:
+        """The chained hook's status: no framework root, tool, config or baseline is looked at."""
+        return self.chain(common=common, data=None)
+
 
 class PrePushHook(GitHook):
-    """The push: the ``pre-push`` stage, and the suite only while CI-OUTAGE MODE is declared (UB-2, UB-4)."""
+    """The push: the ``pre-push`` stage, and the suite only while CI-OUTAGE MODE is declared (UB-2, UB-4); in a
+    no-commit install, the chained ``pre-push``, then the full checks as a local run (#179 AC-4.1 to AC-4.5)."""
+
+    def __init__(self, *, program: Path, arguments: Sequence[str]) -> None:
+        super().__init__(program=program, arguments=arguments)
+        self.pushed = b""
 
     def read_input(self) -> None:
-        """Git writes one line per ref to standard input; read to its end, so git never writes into a closed pipe."""
-        stream = sys.stdin
-        if stream is None:
-            return
-        try:
-            while stream.buffer.read(STDIN_CHUNK_BYTES):
-                continue
-        except (OSError, ValueError):
-            return
+        """Git writes one line per ref to standard input; read to its end, so git never writes into a closed pipe,
+        and kept as ``pushed`` for the chained hook (#179 AC-2.2)."""
+        self.pushed = read_standard_input()
 
     def check(self, *, common: Path, root: Path) -> int:
         python = find_tool(root=root, program=PROGRAM_PYTHON)
@@ -416,23 +1002,75 @@ class PrePushHook(GitHook):
             write_line(stream=sys.stdout, line=line)
         return EXIT_OK
 
+    def no_commit(self, *, common: Path) -> int:
+        """The chained ``pre-push`` with the bytes git wrote; a non-zero status ends the push with it. Then the full
+        checks of the framework root (UB-4): no CI-outage marker is read and no ``pre-commit`` stage runs."""
+        status = self.chain(common=common, data=self.pushed)
+        if status != EXIT_OK:
+            return status
+        return self.full_checks(root=framework_root(common=common))
 
-HOOKS: Dict[str, Type[GitHook]] = {HOOK_PRE_COMMIT: PreCommitHook, HOOK_PRE_PUSH: PrePushHook}
+    def full_checks(self, *, root: Path) -> int:
+        """``<root>/scripts/run_checks.py`` with the lint, types and security groups, then
+        ``<root>/scripts/run_tests.py``, both run by the venv's ``python`` from the work tree's top in
+        ``checks_environment()``, both always (DL-013); 0 when both pass, else ``ChecksBlockedError``. A missing
+        ``python`` or script raises before either starts (#179 AC-4.4)."""
+        python = find_tool(root=root, program=PROGRAM_PYTHON)
+        if python is None:
+            venv = root / VENV_DIR_NAME
+            raise MissingToolError(
+                message=MESSAGE_NO_PYTHON.format(venv=venv), details=(MESSAGE_NO_COMMIT_VENV_REMEDY,)
+            )
+        checks = root / CHECKS_RELATIVE
+        runner = root / RUNNER_RELATIVE
+        for script in (checks, runner):
+            if not is_file(path=script):
+                raise MissingChecksError(message=MESSAGE_NOT_A_SCRIPT.format(path=script))
+        write_line(stream=sys.stdout, line=LINE_FULL_CHECKS)
+        environment = checks_environment()
+        statuses = (
+            run_child(argv=(str(python), str(checks), *CHECK_GROUPS), env=environment),
+            run_child(argv=(str(python), str(runner)), env=environment),
+        )
+        if any(status != EXIT_OK for status in statuses):
+            raise ChecksBlockedError(message=MESSAGE_CHECKS_BLOCKED, details=DETAILS_CHECKS_BLOCKED)
+        write_line(stream=sys.stdout, line=LINE_CHECKS_PASSED)
+        return EXIT_OK
 
 
-def hook_named(*, program: Path) -> GitHook:
-    """The hook ``program``'s file name names; any other name raises ``HookNameError`` naming the program."""
+class ChainHook(GitHook):
+    """A mirror copy, under a githooks name other than ``pre-commit`` and ``pre-push``: in a no-commit install it runs
+    the chained hook of its own name and nothing else (#179 AC-2.8); in a committed install the program serves no such
+    name (UB-1)."""
+
+    def check(self, *, common: Path, root: Path) -> int:
+        raise HookNameError(message=MESSAGE_OTHER_NAME.format(program=self.program, name=self.name))
+
+    def no_commit(self, *, common: Path) -> int:
+        """The chained hook's status: no framework root, tool, config or baseline is looked at."""
+        return self.chain(common=common, data=None)
+
+
+#: The hooks that run a stage of their own; every other githooks name is a ``ChainHook``.
+STAGE_HOOKS: Dict[str, Type[GitHook]] = {HOOK_PRE_COMMIT: PreCommitHook, HOOK_PRE_PUSH: PrePushHook}
+HOOKS: Dict[str, Type[GitHook]] = {name: STAGE_HOOKS.get(name, ChainHook) for name in GITHOOKS_NAMES}
+
+
+def hook_named(*, program: Path, arguments: Sequence[str]) -> GitHook:
+    """The hook ``program``'s file name names, given ``arguments``; any other name raises ``HookNameError`` naming the
+    program."""
     hook_class = HOOKS.get(program.name)
     if hook_class is None:
         raise HookNameError(message=MESSAGE_OTHER_NAME.format(program=program, name=program.name))
-    return hook_class()
+    return hook_class(program=program, arguments=arguments)
 
 
-def main(*, program: Path) -> int:
-    """Run the hook ``program`` names; what stops it goes to standard error and the exit status is 1."""
+def main(*, program: Path, arguments: Sequence[str]) -> int:
+    """Run the hook ``program`` names with the ``arguments`` git gave it; what stops it goes to standard error and the
+    exit status is 1."""
     reconfigure_streams()
     try:
-        return hook_named(program=program).run()
+        return hook_named(program=program, arguments=arguments).run()
     except GitHookError as error:
         for line in error.lines():
             write_line(stream=sys.stderr, line=line)
@@ -440,4 +1078,4 @@ def main(*, program: Path) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(program=Path(__file__)))
+    sys.exit(main(program=Path(__file__), arguments=sys.argv[1:]))

@@ -1,0 +1,1025 @@
+===== HEAD: every paired row =====
+$ git rev-parse HEAD
+9f54de8cfc30d098cb28af8dac7e0d3544b96dad
+
+exit=0
+$ git status --porcelain
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/verify/rework-1-mutants.txt
+?? .claude/specs/issue-179-no-commit-git-hooks/review/devops/verify-02.md
+?? .claude/specs/issue-179-no-commit-git-hooks/review/standards/verify-02.md
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [25 items]
+
+.........................                                                [100%]
+============================= 25 passed in 15.20s =============================
+
+exit=0
+===== R2-M25: W1-M25: _enable_no_commit compares the value before it makes framework-hooks =====
+$ git diff --stat -- src/payload/scripts/setup_hooks.py
+ src/payload/scripts/setup_hooks.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+exit=0
+$ git diff -- src/payload/scripts/setup_hooks.py
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 6169533..395888c 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -820,8 +820,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+-    _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
++    _make_directory(path=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+     for name in HOOK_NAMES:
+         _copy(source=source / name, target=hooks / name, keep_mode=False)
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1836: in test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+    assert record.read_bytes() == recorded, f"the chain record became {read_record(path=record)}; {shown}"
+E   AssertionError: the chain record became {'scope': 'local', 'value': 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-244/popen-gw0/test_no_commit_setup_over_dele0/project/.git/framework-hooks'}; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-244/popen-gw0/test_no_commit_setup_over_dele0/project/.git/framework-hooks, replacing the local value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-244/popen-gw0/test_no_commit_setup_over_dele0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert b'{\n  "scope...k-hooks"\n}\n' == b'{\n  "scope...t-hooks"\n}\n'
+E     
+E     At index 14 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33ml[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33mg[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record
+============================= 1 failed in 12.28s ==============================
+
+exit=1
+===== R2-M25 restored =====
+$ git checkout -- src/payload/scripts/setup_hooks.py
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- src/payload/scripts/setup_hooks.py
+
+exit=0
+$ git status --porcelain -- src/payload/scripts/setup_hooks.py
+
+exit=0
+===== R2-G1: git_argv drops the lookup: the bare name on Windows too =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..6a2da5d 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -658,7 +658,7 @@ def git_argv(*, arguments: Sequence[str], windows: bool = ON_WINDOWS) -> List[st
+     the bare name ``git``, which ``subprocess`` looks up over ``PATH`` only, as ``os.execvpe`` does. On Windows: the
+     ``git.exe`` that ``lookup`` finds in the absolute ``PATH`` entries, because CreateProcess searches the working
+     directory, the work tree's top, for a bare name first; where it finds none, ``GitQueryError`` names the query."""
+-    if not windows:
++    if True:
+         return [GIT_PROGRAM, *arguments]
+     found = lookup(name=GIT_PROGRAM, search_path=os.environ.get(PATH_VARIABLE, ""))
+     if found is None:
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+.FFF.                                                                    [100%]
+================================== FAILURES ===================================
+_ test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2511: in test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere
+    assert [str(part) for part in on_windows] == [str(found), *GIT_QUERY], f"git_argv(windows=True) is {on_windows}"
+E   AssertionError: git_argv(windows=True) is ['git', 'rev-parse', '--git-common-dir']
+E   assert ['git', 'rev-...t-common-dir'] == ['D:\\Users\\...t-common-dir']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mgit[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33mbestem[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mTemp[39;49;00m[33m\\[39;49;00m[33mpytest-of-bestem[39;49;00m[33m\\[39;49;00m[33mpytest-245[39;49;00m[33m\\[39;49;00m[33mpopen-gw0[39;49;00m[33m\\[39;49;00m[33mtest_git_argv_starts_the_git_l0[39;49;00m[33m\\[39;49;00m[33mfound-git[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+_______________ test_git_argv_raises_where_lookup_finds_no_git ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2526: in test_git_argv_raises_where_lookup_finds_no_git
+    with pytest.raises(expected_exception=query_error) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GitQueryError
+______ test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2582: in test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top
+    assert ran == "", f"a git stand-in at the work tree's top ran ({ran!r} in {marker}); {shown}"
+E   AssertionError: a git stand-in at the work tree's top ran ('started\n' in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-245\popen-gw1\test_a_no_commit_hook_never_st0\git-stand-in.marker); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-245/popen-gw1/test_a_no_commit_hook_never_st0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-245/popen-gw1/test_a_no_commit_hook_never_st0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: git rev-parse --git-common-dir exited 1
+E     
+E   assert 'started\n' == ''
+E     
+E     [0m[92m+ started[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere
+FAILED test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git
+FAILED test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top
+======================== 3 failed, 2 passed in 11.60s =========================
+
+exit=1
+===== R2-G1 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-G2: git_path starts the bare name, not the list git_argv gives =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..6344fa3 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -408,7 +408,7 @@ def git_path(*, flag: str) -> Path:
+     with the argument list ``git_argv`` gives."""
+     arguments = (REV_PARSE, flag)
+     shown = " ".join(arguments)
+-    argv = git_argv(arguments=arguments)
++    argv = [GIT_PROGRAM, *arguments]
+     try:
+         completed = subprocess.run(args=argv, stdout=subprocess.PIPE, check=False)
+     except OSError as error:
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+____________ test_git_path_starts_the_argument_list_git_argv_gives ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\test\test_git_hooks.py:2552: in test_git_path_starts_the_argument_list_git_argv_gives
+    path = git_path(flag=GIT_QUERY[1])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\templates\githooks\pre-commit:417: in git_path
+    raise GitQueryError(message=MESSAGE_GIT_FAILED.format(arguments=shown, status=completed.returncode))
+E   git_hooks_test_program_0.GitQueryError: ERROR: git rev-parse --git-common-dir exited 128
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+______ test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2582: in test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top
+    assert ran == "", f"a git stand-in at the work tree's top ran ({ran!r} in {marker}); {shown}"
+E   AssertionError: a git stand-in at the work tree's top ran ('started\n' in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-246\popen-gw1\test_a_no_commit_hook_never_st0\git-stand-in.marker); ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-246/popen-gw1/test_a_no_commit_hook_never_st0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-246/popen-gw1/test_a_no_commit_hook_never_st0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: git rev-parse --git-common-dir exited 1
+E     
+E   assert 'started\n' == ''
+E     
+E     [0m[92m+ started[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives
+FAILED test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top
+======================== 2 failed, 1 passed in 11.58s =========================
+
+exit=1
+===== R2-G2 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-E1: checks_environment keeps GIT_DIR =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..6ef5561 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -741,7 +741,7 @@ def checks_environment() -> Dict[str, str]:
+     return {
+         key: value
+         for key, value in os.environ.items()
+-        if key not in GIT_LOCAL_ENV and not key.startswith(GIT_CONFIG_PAIR_PREFIXES)
++        if (key not in GIT_LOCAL_ENV or key == "GIT_DIR") and not key.startswith(GIT_CONFIG_PAIR_PREFIXES)
+     }
+ 
+ 
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [4 items]
+
+..FF                                                                     [100%]
+================================== FAILURES ===================================
+_ test_checks_environment_drops_the_variables_that_point_git_at_a_repository __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2651: in test_checks_environment_drops_the_variables_that_point_git_at_a_repository
+    assert not kept, f"checks_environment() keeps {kept}"
+E   AssertionError: checks_environment() keeps ['GIT_DIR']
+E   assert not ['GIT_DIR']
+_ test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2704: in test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+    assert all(not names for _, names in leaked), f"(full check, the repository variables it got): {leaked}; {shown}"
+E   AssertionError: (full check, the repository variables it got): [('run_checks.py', ['GIT_DIR']), ('run_tests.py', ['GIT_DIR'])]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_DIR
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-247\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_DIR
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-247\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-247/popen-gw0/test_a_linked_worktree_push_ru0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert False
+E    +  where False = all(<generator object test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables.<locals>.<genexpr> at 0x00000248F02C1700>)
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository
+FAILED test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+======================== 2 failed, 2 passed in 12.59s =========================
+
+exit=1
+===== R2-E1 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-E2: checks_environment keeps the GIT_CONFIG_KEY_/GIT_CONFIG_VALUE_ pairs =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..50ee7e6 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -741,7 +741,7 @@ def checks_environment() -> Dict[str, str]:
+     return {
+         key: value
+         for key, value in os.environ.items()
+-        if key not in GIT_LOCAL_ENV and not key.startswith(GIT_CONFIG_PAIR_PREFIXES)
++        if key not in GIT_LOCAL_ENV
+     }
+ 
+ 
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+F..                                                                      [100%]
+================================== FAILURES ===================================
+_ test_checks_environment_drops_the_variables_that_point_git_at_a_repository __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2651: in test_checks_environment_drops_the_variables_that_point_git_at_a_repository
+    assert not kept, f"checks_environment() keeps {kept}"
+E   AssertionError: checks_environment() keeps ['GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0']
+E   assert not ['GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0']
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository
+======================== 1 failed, 2 passed in 12.81s =========================
+
+exit=1
+===== R2-E2 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-F1: full_checks drops env= on the run_checks.py call =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..14fc89e 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -969,7 +969,7 @@ class PrePushHook(GitHook):
+         write_line(stream=sys.stdout, line=LINE_FULL_CHECKS)
+         environment = checks_environment()
+         statuses = (
+-            run_child(argv=(str(python), str(checks), *CHECK_GROUPS), env=environment),
++            run_child(argv=(str(python), str(checks), *CHECK_GROUPS)),
+             run_child(argv=(str(python), str(runner)), env=environment),
+         )
+         if any(status != EXIT_OK for status in statuses):
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_ test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2704: in test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+    assert all(not names for _, names in leaked), f"(full check, the repository variables it got): {leaked}; {shown}"
+E   AssertionError: (full check, the repository variables it got): [('run_checks.py', ['GIT_CONFIG_PARAMETERS', 'GIT_DIR', 'GIT_PREFIX']), ('run_tests.py', [])]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_PARAMETERS
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_DIR
+E     ENV|GIT_EXEC_PATH
+E     ENV|GIT_PREFIX
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-249\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-249\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-249/popen-gw0/test_a_linked_worktree_push_ru0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert False
+E    +  where False = all(<generator object test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables.<locals>.<genexpr> at 0x000001EE6236A180>)
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+======================== 1 failed, 1 passed in 12.96s =========================
+
+exit=1
+===== R2-F1 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-F2: full_checks drops env= on the run_tests.py call =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..de04ac8 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -970,7 +970,7 @@ class PrePushHook(GitHook):
+         environment = checks_environment()
+         statuses = (
+             run_child(argv=(str(python), str(checks), *CHECK_GROUPS), env=environment),
+-            run_child(argv=(str(python), str(runner)), env=environment),
++            run_child(argv=(str(python), str(runner))),
+         )
+         if any(status != EXIT_OK for status in statuses):
+             raise ChecksBlockedError(message=MESSAGE_CHECKS_BLOCKED, details=DETAILS_CHECKS_BLOCKED)
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2704: in test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+    assert all(not names for _, names in leaked), f"(full check, the repository variables it got): {leaked}; {shown}"
+E   AssertionError: (full check, the repository variables it got): [('run_checks.py', []), ('run_tests.py', ['GIT_CONFIG_PARAMETERS', 'GIT_DIR', 'GIT_PREFIX'])]; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: running the full checks locally (scripts/run_checks.py --group lint --group types --group security, then scripts/run_tests.py): stage 1, until the companion CI of #175 runs them
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_EXEC_PATH
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-250\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_checks.py
+E     ARG|--group
+E     ARG|lint
+E     ARG|--group
+E     ARG|types
+E     ARG|--group
+E     ARG|security
+E     END|
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/linked
+E     ENV|GIT_CEILING_DIRECTORIES
+E     ENV|GIT_CONFIG_GLOBAL
+E     ENV|GIT_CONFIG_PARAMETERS
+E     ENV|GIT_CONFIG_SYSTEM
+E     ENV|GIT_DIR
+E     ENV|GIT_EXEC_PATH
+E     ENV|GIT_PREFIX
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-250\popen-gw0\test_a_linked_worktree_push_ru0\project\scripts\run_tests.py
+E     END|
+E     pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-250/popen-gw0/test_a_linked_worktree_push_ru0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert False
+E    +  where False = all(<generator object test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables.<locals>.<genexpr> at 0x0000024498666180>)
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables
+============================= 1 failed in 12.90s ==============================
+
+exit=1
+===== R2-F2 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-Q1: msys2_quoted drops the class '{' =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..f84a717 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -194,7 +194,7 @@ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace
+ #: (`ctype.c` `GIT_SPACE`), `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE`
+ #: in front, an empty argument is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = " \t\n\r\\\"{'?*~"
++MSYS2_QUOTED = " \t\n\r\\\"'?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [13 items]
+
+........F..F.                                                            [100%]
+================================== FAILURES ===================================
+____ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-brace] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2742: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted('x{y,z}') is 'x{y,z}', not '"x{y,z}"'
+E   assert 'x{y,z}' == '"x{y,z}"'
+E     
+E     [0m[91m- "x{y,z}"[39;49;00m[90m[39;49;00m
+E     ? -      -[90m[39;49;00m
+E     [92m+ x{y,z}[39;49;00m[90m[39;49;00m
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2806: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+E   AssertionError: (case, chain's status, what start_child was given) are [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin x{y,z} "it\'s"']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])], not [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])]
+E   assert [('an-msys2-s...}', "it's"]])] == [('an-msys2-s...}', "it's"]])]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33man-msys2-shell[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [[33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33musr[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-251/popen-gw0...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-brace]
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 2 failed, 11 passed in 12.38s ========================
+
+exit=1
+===== R2-Q1 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-Q2: msys2_quoted drops the class "'" =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..2fa5cd8 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -194,7 +194,7 @@ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace
+ #: (`ctype.c` `GIT_SPACE`), `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE`
+ #: in front, an empty argument is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = " \t\n\r\\\"{'?*~"
++MSYS2_QUOTED = " \t\n\r\\\"{?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [12 items]
+
+........F.F.                                                             [100%]
+================================== FAILURES ===================================
+_ test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2742: in test_msys2_quoted_quotes_an_argument_as_git_for_windows_does
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+E   AssertionError: msys2_quoted("it's") is "it's", not '"it\'s"'
+E   assert "it's" == '"it\'s"'
+E     
+E     [0m[91m- "it's"[39;49;00m[90m[39;49;00m
+E     ? -    -[90m[39;49;00m
+E     [92m+ it's[39;49;00m[90m[39;49;00m
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2806: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+E   AssertionError: (case, chain's status, what start_child was given) are [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push origin "x{y,z}" it\'s']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])], not [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])]
+E   assert [('an-msys2-s...}', "it's"]])] == [('an-msys2-s...}', "it's"]])]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33man-msys2-shell[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [[33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33musr[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-252/popen-gw0/test_a_chain_through_the_msys20/...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote]
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 2 failed, 10 passed in 12.41s ========================
+
+exit=1
+===== R2-Q2 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-Q3: msys2_quoted drops tab, line feed and carriage return from git's whitespace class (space kept) =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..8b1bab0 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -194,7 +194,7 @@ MSYS2_SHELL_PARTS = ("usr", "bin", "sh.exe")
+ #: `quote_arg_msys2` (`compat/mingw.c`) puts an argument that holds one of these in double quotes: git's whitespace
+ #: (`ctype.c` `GIT_SPACE`), `\`, `"`, `{`, `'`, `?`, `*` and `~`. Each of `MSYS2_ESCAPED` in it gets `MSYS2_ESCAPE`
+ #: in front, an empty argument is `MSYS2_EMPTY_ARGUMENT`, and one space separates the arguments.
+-MSYS2_QUOTED = " \t\n\r\\\"{'?*~"
++MSYS2_QUOTED = " \\\"{'?*~"
+ MSYS2_ESCAPED = '\\"'
+ MSYS2_QUOTE = '"'
+ MSYS2_ESCAPE = "\\"
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [12 items]
+
+............                                                             [100%]
+============================= 12 passed in 12.15s =============================
+
+exit=0
+===== R2-Q3 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-S1: is_msys2_shell accepts any sh.exe =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..a6b0a02 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -691,7 +691,7 @@ def is_msys2_shell(*, path: PurePath) -> bool:
+     it: its last parts are ``usr``, ``bin`` and ``sh.exe``, each after a separator, compared without case."""
+     parts = path.parts
+     last = tuple(part.lower() for part in parts[-len(MSYS2_SHELL_PARTS) :])
+-    return len(parts) > len(MSYS2_SHELL_PARTS) and last == MSYS2_SHELL_PARTS
++    return bool(parts) and parts[-1].lower() == MSYS2_SHELL_PARTS[-1]
+ 
+ 
+ def msys2_quoted(*, argument: str) -> str:
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [7 items]
+
+..F..F.                                                                  [100%]
+================================== FAILURES ===================================
+_ test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[bin-sh-not-usr-bin] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2757: in test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory
+    assert answers == [expected, expected], f"is_msys2_shell({path!r}) is {answers} as (Windows, POSIX), not {expected}"
+E   AssertionError: is_msys2_shell('C:/Git/bin/sh.exe') is [True, True] as (Windows, POSIX), not False
+E   assert [True, True] == [False, False]
+E     
+E     At index 0 diff: [0m[94mTrue[39;49;00m[90m[39;49;00m != [0m[94mFalse[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2806: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+E   AssertionError: (case, chain's status, what start_child was given) are [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('gits-bin-sh', 0, ['"C:\\\\Program Files\\\\Git\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])], not [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])]
+E   assert [('an-msys2-s...}', "it's"]])] == [('an-msys2-s...}', "it's"]])]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mgits-bin-sh[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [[33m'[39;49;00m[33m"[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m"[39;49;00m[33m [39;49;00m[33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-254/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[bin-sh-not-usr-bin]
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+======================== 2 failed, 5 passed in 12.78s =========================
+
+exit=1
+===== R2-S1 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-S2: is_msys2_shell compares with case =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..c43b3e4 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -690,7 +690,7 @@ def is_msys2_shell(*, path: PurePath) -> bool:
+     """Whether ``path`` is Git for Windows' MSYS2 shell, as ``is_msys2_sh`` (git-for-windows ``compat/mingw.c``) takes
+     it: its last parts are ``usr``, ``bin`` and ``sh.exe``, each after a separator, compared without case."""
+     parts = path.parts
+-    last = tuple(part.lower() for part in parts[-len(MSYS2_SHELL_PARTS) :])
++    last = tuple(part for part in parts[-len(MSYS2_SHELL_PARTS) :])
+     return len(parts) > len(MSYS2_SHELL_PARTS) and last == MSYS2_SHELL_PARTS
+ 
+ 
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+....F                                                                    [100%]
+================================== FAILURES ===================================
+___ test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[upper-case] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2757: in test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory
+    assert answers == [expected, expected], f"is_msys2_shell({path!r}) is {answers} as (Windows, POSIX), not {expected}"
+E   AssertionError: is_msys2_shell('C:/X/USR/BIN/SH.EXE') is [False, False] as (Windows, POSIX), not True
+E   assert [False, False] == [True, True]
+E     
+E     At index 0 diff: [0m[94mFalse[39;49;00m[90m[39;49;00m != [0m[94mTrue[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[upper-case]
+========================= 1 failed, 4 passed in 3.23s =========================
+
+exit=1
+===== R2-S2 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== R2-L1: chain passes the argument list, not msys2_command_line, to the MSYS2 shell =====
+$ git diff --stat -- templates/githooks/pre-commit templates/githooks/pre-push
+ templates/githooks/pre-commit | 2 +-
+ templates/githooks/pre-push   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+exit=0
+$ git diff -- templates/githooks/pre-commit
+diff --git a/templates/githooks/pre-commit b/templates/githooks/pre-commit
+index 99a2b14..ccfa111 100644
+--- a/templates/githooks/pre-commit
++++ b/templates/githooks/pre-commit
+@@ -869,7 +869,7 @@ class GitHook(abc.ABC):
+             return EXIT_OK
+         argv = chained_argv(hook=hook, arguments=self.arguments)
+         if ON_WINDOWS and is_msys2_shell(path=PurePath(argv[0])):
+-            return run_child(argv=msys2_command_line(argv=argv), executable=argv[0], data=data)
++            return run_child(argv=argv, executable=argv[0], data=data)
+         retry_argv = None if ON_WINDOWS else (SHELL_PATH, str(hook), *self.arguments)
+         return run_child(argv=argv, executable=argv[0], data=data, retry_argv=retry_argv)
+ 
+
+exit=0
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+____ test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2806: in test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+E   AssertionError: (case, chain's status, what start_child was given) are [('an-msys2-shell', 0, [['C:\\Program Files\\Git\\usr\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])], not [('an-msys2-shell', 0, ['"C:\\\\Program Files\\\\Git\\\\usr\\\\bin\\\\sh.exe" "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O\'Brien/.git/hooks/pre-push" origin "x{y,z}" "it\'s"']), ('gits-bin-sh', 0, [['C:\\Program Files\\Git\\bin\\sh.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/gits-bin-sh/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]]), ('a-python', 0, [['C:\\Python\\python.exe', "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/a-python/O'Brien/.git/hooks/pre-push", 'origin', 'x{y,z}', "it's"]])]
+E   assert [('an-msys2-s...}', "it's"]])] == [('an-msys2-s...}', "it's"]])]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33man-msys2-shell[39;49;00m[33m'[39;49;00m, [94m0[39;49;00m, [[[33m'[39;49;00m[33mC:[39;49;00m[33m\\[39;49;00m[33mProgram Files[39;49;00m[33m\\[39;49;00m[33mGit[39;49;00m[33m\\[39;49;00m[33musr[39;49;00m[33m\\[39;49;00m[33mbin[39;49;00m[33m\\[39;49;00m[33msh.exe[39;49;00m[33m'[39;49;00m, [33m"[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw0/test_a_chain_through_the_msys20/an-msys2-shell/O[39;49;00m[33m'[39;49;00m[33mBrien/.git/hooks/pre-push[39;49;00m[3...
+E     
+E     ...Full output truncated, use '-vv' to show
+___________ test_a_chained_sh_hook_gets_the_arguments_git_gives_it ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2849: in test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+E   AssertionError: the chained hook logged [], git gives it ['../remote~{y,z}.git', '../remote~{y,z}.git']; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw1/test_a_chained_sh_hook_gets_th0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw1/test_a_chained_sh_hook_gets_th0/project/.git/framework-hooks', 'push', '../remote~{y,z}.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     /usr/bin/sh: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-256/popen-gw1/test_a_chained_sh_hook_gets_th0/OBrien-{a,b}/pre-push ../remote~{y,z}.git ../remote~{y,z}.git: No such file or directory
+E     error: failed to push some refs to '../remote~{y,z}.git'
+E     
+E   assert [] == ['../remote~{...te~{y,z}.git']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33m../remote~[39;49;00m[33m{[39;49;00m[33my,z}.git[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line
+FAILED test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it
+======================== 2 failed, 1 passed in 12.03s =========================
+
+exit=1
+===== R2-L1 restored =====
+$ git checkout -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+bytes-equal-original-after-checkout=True
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+$ git status --porcelain -- templates/githooks/pre-commit templates/githooks/pre-push
+
+exit=0
+===== HEAD again: every paired row (re-confirm green) =====
+$ D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe scripts/run_tests.py src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top test/test_git_hooks.py::test_the_copied_environment_constants_equal_their_sources test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it test/test_git_hooks.py::test_both_templates_are_byte_identical
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [25 items]
+
+.........................                                                [100%]
+============================= 25 passed in 16.25s =============================
+
+exit=0
+$ git status --porcelain
+?? .claude/specs/issue-179-no-commit-git-hooks/evidence/verify/rework-1-mutants.txt
+?? .claude/specs/issue-179-no-commit-git-hooks/review/best-practice/verify-02.md
+?? .claude/specs/issue-179-no-commit-git-hooks/review/devops/verify-02.md
+?? .claude/specs/issue-179-no-commit-git-hooks/review/security/verify-02.md
+?? .claude/specs/issue-179-no-commit-git-hooks/review/standards/verify-02.md
+
+exit=0
+$ git diff --quiet -- templates/githooks/pre-commit templates/githooks/pre-push src/payload/scripts/setup_hooks.py
+
+exit=0
+===== summary =====
+head-exit=0 head-again-exit=0
+R2-M25 KILLED exit=1 restored=True errors=['AssertionError'] failed=['src/payload/test/test_setup_hooks.py::test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record']
+R2-G1 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere', 'test/test_git_hooks.py::test_git_argv_raises_where_lookup_finds_no_git', 'test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top']
+R2-G2 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_git_path_starts_the_argument_list_git_argv_gives', 'test/test_git_hooks.py::test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top']
+R2-E1 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository', 'test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables']
+R2-E2 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_checks_environment_drops_the_variables_that_point_git_at_a_repository']
+R2-F1 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables']
+R2-F2 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables']
+R2-Q1 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-brace]', 'test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line']
+R2-Q2 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_msys2_quoted_quotes_an_argument_as_git_for_windows_does[a-single-quote]', 'test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line']
+R2-Q3 SURVIVED exit=0 restored=True errors=[] failed=[]
+R2-S1 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[bin-sh-not-usr-bin]', 'test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line']
+R2-S2 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory[upper-case]']
+R2-L1 KILLED exit=1 restored=True errors=['AssertionError'] failed=['test/test_git_hooks.py::test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line', 'test/test_git_hooks.py::test_a_chained_sh_hook_gets_the_arguments_git_gives_it']
+exit=0

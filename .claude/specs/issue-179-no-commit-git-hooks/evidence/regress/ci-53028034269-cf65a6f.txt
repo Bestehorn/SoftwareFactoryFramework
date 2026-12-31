@@ -1,0 +1,18 @@
+CI run 53028034269, PR 221, head cf65a6f1e9ca7558467ca69766e586d6731debda  # pragma: allowlist secret
+Purpose: third push (rework 2: 53ca304 verify-02 records, cf65a6f git's MSVC quoting for every non-MSYS2 Windows chain, whitespace rows)
+
+$ python scripts/github_wrapper.py wait-run 53028034269 --timeout-seconds 540
+{"run_id": 53028034269, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53028034269"}
+exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53028034269
+164197294110   completed    success      e2e
+164197294456   completed    success      installer-e2e (ubuntu-latest)
+164197294535   completed    success      forge-gitlab
+164197294611   completed    success      verify (lint)
+164197294616   completed    success      installer-e2e (windows-latest)
+164197294629   completed    success      verify (tests)
+164197294707   completed    success      verify (types)
+164197294762   completed    success      forge
+164197294853   completed    success      verify (security)
+164201285778   completed    success      report
