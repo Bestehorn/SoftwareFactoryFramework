@@ -95,3 +95,10 @@
 **Alternatives considered:** count S3 as no criterion: rejected, D3 states "empty when absent" and one row closes it.
 **Evidence:** each row fails on its mutant (implementer report: S1 `Stop.count exists`, S2 one reason, S3a/S3b content); evidence/verify-fix3-green.txt; evidence/ci-verdict-3.txt.
 **Artifacts touched:** test/test_fake_claude.py
+
+## DL-013 — 2026-12-31T02:10:32Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept VERIFY at adversarial iteration 04 (VERIFIED). Security, test-architect and standards are READY. F.1 is ticked on run 52881103744, and the PR merges after the CI run of this evidence commit.
+**Driver:** review/adversarial-verifier/verify-iteration-04.md (VERIFIED); evidence/ci-verdict-4.txt (10 of 10 jobs success on afd808d).
+**Evidence:** the two files named above; evidence/REPORT.md.
+**Artifacts touched:** tasks.md (F.1), evidence/REPORT.md, evidence/ci-verdict-4.txt

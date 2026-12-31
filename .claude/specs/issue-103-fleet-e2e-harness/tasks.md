@@ -120,7 +120,7 @@ Every wave:
 The push comes after `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed
 in one pass, and after 1.5's diff checks.
 
-- [ ] F.1 E2E: D9's scenario, run by CI's `e2e` job (`.github/workflows/ci.yml` job `e2e`,
+- [x] F.1 E2E: D9's scenario, run by CI's `e2e` job (`.github/workflows/ci.yml` job `e2e`,
   `python scripts/run_checks.py --group e2e`, one process through the conftest's `pytest_cmdline_main`) on the pushed
   SHA and judged by `report`. After one push and the pull request (`ci.yml` runs a branch only on `pull_request`),
   the pull request's `ci` run is awaited with the wrapper's bounded `wait-run` in the foreground and read with
