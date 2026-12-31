@@ -4,10 +4,11 @@ The setup step of issue #209 design C2 and, for a no-commit install, of issue #1
 install's hooks are the tracked ``.githooks``, named by the relative local value ``.githooks``. A no-commit install's
 hooks are copies of the hook program in the framework hook directory ``<git common dir>/framework-hooks``, outside every
 work tree, named by an absolute local value; they chain to the hooks of the value they replaced, which the chain record
-holds. Installed from ``src/payload/scripts/setup_hooks.py`` to ``scripts/setup_hooks.py``. It is one self-contained
-file: standard library only, Python 3.9+, no sibling import, so it runs from a staging export before anything else of
-the framework is installed, and under ``python -I``. It carries copies of ``install_mode``'s record constants and of
-``framework_settings.GIT_LOCAL_ENV``, which tests hold equal to their sources; of
+holds. A no-commit install's setup also sets the local ``push.default`` to ``nothing`` (issue #176 AC-3, DL-005), so a
+push with no refspec sends nothing. Installed from ``src/payload/scripts/setup_hooks.py`` to ``scripts/setup_hooks.py``.
+It is one self-contained file: standard library only, Python 3.9+, no sibling import, so it runs from a staging export
+before anything else of the framework is installed, and under ``python -I``. It carries copies of ``install_mode``'s
+record constants and of ``framework_settings.GIT_LOCAL_ENV``, which tests hold equal to their sources; of
 ``framework_settings.write_atomically``; and of the hook program's chained-directory rule
 (``templates/githooks/pre-commit`` ``chained_directory``), which a test holds to the same answers.
 
@@ -26,8 +27,9 @@ USAGE (from anywhere in a work tree)
       framework hook directory, and DIR/pre-commit under each other githooks name the chained directory holds as a
       file; records the value it replaces in the chain record; writes the absolute directory as the local
       core.hooksPath, reads it back and prints "core.hooksPath: set the local value to <dir>", naming the scope and
-      value it replaced and the names it chains. It writes nothing in the work tree, and without the option it refuses.
-      In a committed install DIR is not read
+      value it replaced and the names it chains; then writes ``git config --local push.default nothing``, reads it back
+      and prints "push.default: set the local value to nothing" (#176 AC-3). It writes nothing in the work tree, and
+      without the option it refuses. In a committed install DIR is not read and push.default is left as it is
   python scripts/setup_hooks.py --session-start
       the gate's form: judges only from the top level of a work tree, prints at most one line on standard output,
       repairs a value that does not resolve to .githooks, or in a no-commit install to the framework hook directory
@@ -41,6 +43,9 @@ FILES (in the clone's git common directory, which every worktree of the clone sh
                                each other githooks name the chained directory holds as a file
   framework-hooks-chain.json   the chain record: {"scope": ..., "value": ...}, the core.hooksPath the framework hook
                                directory replaced, null for both where no value was set
+  config                       git's local configuration, written only through git config --local: core.hooksPath,
+                               and in a no-commit install push.default = nothing (#176 AC-3); --session-start and a
+                               committed install leave push.default as it is (#176 UB-1)
 
 EXIT CODES  the command line: 0 done; 1 a failure (the reason on standard error), a no-commit install without
 --hook-source included; 2 a usage error (argparse's own exit). ``--session-start``: 0 judged (silent or the repaired
@@ -119,6 +124,12 @@ REV_PARSE_COMMON_DIR: Tuple[str, ...] = ("rev-parse", "--git-common-dir")
 READ_HOOKS_PATH: Tuple[str, ...] = ("config", "--type=path", "-z", "--show-scope", "--get-all", HOOKS_PATH_KEY)
 #: The one write, followed by its value: `.githooks`, or the absolute framework hook directory (#179 design C4).
 WRITE_LOCAL_HOOKS_PATH: Tuple[str, ...] = ("config", "--local", HOOKS_PATH_KEY)
+#: A no-commit install's write after the `core.hooksPath` read-back, and its own read-back (#176 AC-3, DL-005): with
+#: `nothing`, a push with no refspec sends nothing (git-scm git-config, push.default).
+PUSH_DEFAULT_KEY = "push.default"
+PUSH_DEFAULT_NOTHING = "nothing"
+WRITE_LOCAL_PUSH_DEFAULT: Tuple[str, ...] = ("config", "--local", PUSH_DEFAULT_KEY, PUSH_DEFAULT_NOTHING)
+READ_LOCAL_PUSH_DEFAULT: Tuple[str, ...] = ("config", "--local", "--get", PUSH_DEFAULT_KEY)
 #: `-z --show-scope` prints each value as `scope NUL value NUL`, in git's order (pinned by a test, DL-013).
 ENTRY_SEPARATOR = b"\x00"
 SCOPE_SYSTEM = "system"
@@ -134,6 +145,8 @@ def step_name(*, arguments: Sequence[str]) -> str:
 STEP_TOP_LEVEL = step_name(arguments=REV_PARSE_TOP_LEVEL)
 STEP_COMMON_DIR = step_name(arguments=REV_PARSE_COMMON_DIR)
 STEP_READ = step_name(arguments=READ_HOOKS_PATH)
+STEP_WRITE_PUSH_DEFAULT = step_name(arguments=WRITE_LOCAL_PUSH_DEFAULT)
+STEP_READ_PUSH_DEFAULT = step_name(arguments=READ_LOCAL_PUSH_DEFAULT)
 
 # --- The work tree (design C2 `enable` steps 7 and 8) ---------------------------------------------------------------
 WINDOWS_OS_NAME = "nt"
@@ -211,6 +224,8 @@ LINE_SET_TO = "core.hooksPath: set the local value to {directory}"
 LINE_SET = LINE_SET_TO.format(directory=HOOKS_DIR_NAME)
 LINE_REPLACING = "{line}, replacing the {scope} value {value}"
 LINE_ALSO_CHAINS = "{line}; also chains {names}"
+#: The line a no-commit install's setup prints after its set line (#176 AC-3).
+LINE_PUSH_DEFAULT = f"{PUSH_DEFAULT_KEY}: set the local value to {PUSH_DEFAULT_NOTHING}"
 NAMES_SEPARATOR = ", "
 LINE_SYSTEM_NOTE = "note: the system core.hooksPath {value} no longer applies to this clone"
 LINE_BASELINE_NOTE = (
@@ -223,6 +238,7 @@ MESSAGE_STILL = "core.hooksPath is still {value} from the {scope} scope"
 MESSAGE_OUTRANKS = ", which outranks the local {value}"
 MESSAGE_WORKTREE = "core.hooksPath is {value} from the worktree scope, which outranks any local value"
 MESSAGE_UNSET_AFTER_WRITE = "{read} lists no value after {write}"
+MESSAGE_READ_BACK_OTHER = "{read} printed {value!r}, not {expected!r}"
 MESSAGE_WRITE_FAILED = "{step} failed: {reason}"
 MESSAGE_PATH_FAILED = "{path}: {reason}"
 MESSAGE_RECORD = "{path} is not a readable install-mode record: {problem}"
@@ -279,7 +295,13 @@ class ModeRecordError(SetupHooksError):
 
 
 class GitWriteError(SetupHooksError):
-    """`git config --local core.hooksPath <value>` exited non-zero; the message holds git's error (AC-2.2)."""
+    """A local write exited non-zero: `git config --local core.hooksPath <value>` (AC-2.2), or a no-commit install's
+    `git config --local push.default nothing` (#176 AC-3); the message names the write and holds git's error."""
+
+
+class PushDefaultError(SetupHooksError):
+    """After the write of the local `push.default nothing`, the local value read back is another one, or the read exits
+    non-zero (#176 AC-3); the message names `push.default` and what the read gave."""
 
 
 class NoHookSourceError(SetupHooksError):
@@ -721,7 +743,8 @@ class EnableResult:
     """What `enable` did: `skipped` on a no-commit install given no hook source; else the value it replaced (the
     effective value before the write, when that did not resolve) and, in a committed install, the system-scope value
     of the listing and whether `.secrets.baseline` is missing while `.pre-commit-config.yaml` names `detect-secrets`;
-    in a no-commit install, the framework hook `directory` and the names it `mirrored`."""
+    in a no-commit install, the framework hook `directory`, the names it `mirrored`, and whether it set the local
+    `push.default` to `nothing` and read it back (`push_default_set`, #176 AC-3)."""
 
     skipped: bool
     replaced: Optional[ScopedValue] = None
@@ -729,6 +752,7 @@ class EnableResult:
     baseline_missing: bool = False
     directory: Optional[Path] = None
     mirrored: Tuple[str, ...] = ()
+    push_default_set: bool = False
 
 
 def _hooks_directory(*, root: Path) -> Path:
@@ -739,15 +763,41 @@ def _hooks_directory(*, root: Path) -> Path:
     return hooks
 
 
-def write_local(*, git: GitRunner, value: str) -> None:
-    """The one write: `git config --local core.hooksPath <value>` (AC-1.3, UB-6; #179 AC-1.3); a non-zero exit raises
-    `GitWriteError` naming the write and git's error."""
-    arguments = (*WRITE_LOCAL_HOOKS_PATH, value)
+def _write_config(*, git: GitRunner, arguments: Sequence[str]) -> None:
+    """One local `git config` write of `arguments`; a non-zero exit raises `GitWriteError` naming the write and git's
+    error."""
     step = step_name(arguments=arguments)
     answer = git.run(step=step, arguments=arguments)
     if answer.returncode != GIT_SUCCESS:
         reason = answer.errors or f"exit status {answer.returncode}"
         raise GitWriteError(message=MESSAGE_WRITE_FAILED.format(step=step, reason=reason))
+
+
+def write_local(*, git: GitRunner, value: str) -> None:
+    """The `core.hooksPath` write: `git config --local core.hooksPath <value>` (AC-1.3, UB-6; #179 AC-1.3); a non-zero
+    exit raises `GitWriteError` naming the write and git's error."""
+    _write_config(git=git, arguments=(*WRITE_LOCAL_HOOKS_PATH, value))
+
+
+def set_push_default(*, git: GitRunner) -> None:
+    """A no-commit install's `git config --local push.default nothing`, then `git config --local --get push.default`,
+    which must print `nothing` (#176 AC-3, DL-005). A failed write raises `GitWriteError` naming it and git's error; a
+    read that lists no value, exits non-zero or prints another value raises `PushDefaultError` naming the read."""
+    _write_config(git=git, arguments=WRITE_LOCAL_PUSH_DEFAULT)
+    answer = git.run(step=STEP_READ_PUSH_DEFAULT, arguments=READ_LOCAL_PUSH_DEFAULT)
+    if answer.returncode == GIT_KEY_ABSENT and not answer.output:
+        message = MESSAGE_UNSET_AFTER_WRITE.format(read=STEP_READ_PUSH_DEFAULT, write=STEP_WRITE_PUSH_DEFAULT)
+        raise PushDefaultError(message=message)
+    if answer.returncode != GIT_SUCCESS:
+        raise PushDefaultError(message=_failure(step=STEP_READ_PUSH_DEFAULT, answer=answer))
+    value = _decoded(data=answer.output)
+    if value.endswith(LINE_END):
+        value = value[: -len(LINE_END)]
+    if value != PUSH_DEFAULT_NOTHING:
+        message = MESSAGE_READ_BACK_OTHER.format(
+            read=STEP_READ_PUSH_DEFAULT, value=value, expected=PUSH_DEFAULT_NOTHING
+        )
+        raise PushDefaultError(message=message)
 
 
 def _write_and_verify(*, root: Path, git: GitRunner, value: str, hooks: Path) -> None:
@@ -815,7 +865,7 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
     directory, made before the effective value is compared with it, so a value naming a deleted directory still keeps
     the chain record (AC-1.5); the chained directory and its mirror names; both copies and the mirror copies, with the
     execute bits where `os.name != "nt"` (AC-1.1, AC-1.9); the chain record where the value is replaced (AC-1.2); the
-    absolute local value, read back (AC-1.3, AC-1.4)."""
+    absolute local value, read back (AC-1.3, AC-1.4); then the local `push.default nothing`, read back (#176 AC-3)."""
     _require_hooks(directory=source, refusal=NoHookSourceError)
     before = effective(git=git)
     _refuse_worktree(before=before)
@@ -832,7 +882,14 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
     if not kept:
         write_chain(common=common, replaced=before)
     _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
-    return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+    set_push_default(git=git)
+    return EnableResult(
+        skipped=False,
+        replaced=None if kept else before,
+        directory=hooks,
+        mirrored=mirrored,
+        push_default_set=True,
+    )
 
 
 def enable(*, root: Path, git: GitRunner, hook_source: Optional[Path] = None) -> EnableResult:
@@ -864,13 +921,17 @@ def _also_chains(*, line: str, names: Sequence[str]) -> str:
 
 def command_lines(*, result: EnableResult) -> List[str]:
     """The command line's lines on standard output for `result` (#209 design C2 and #179 design C4, the tables of
-    lines). A no-commit install's is one line and no note: a replaced system value is chained, not overridden. A
-    skipped result, a no-commit install without `--hook-source`, raises `NoHookSourceError` (#179 AC-1.7)."""
+    lines). A no-commit install's are the set line, then the `push.default` line where the result set it (#176 AC-3),
+    and no note: a replaced system value is chained, not overridden. A skipped result, a no-commit install without
+    `--hook-source`, raises `NoHookSourceError` (#179 AC-1.7)."""
     if result.skipped:
         raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
     if result.directory is not None:
         line = _replacing(line=LINE_SET_TO.format(directory=result.directory.as_posix()), replaced=result.replaced)
-        return [_also_chains(line=line, names=result.mirrored)]
+        no_commit_lines = [_also_chains(line=line, names=result.mirrored)]
+        if result.push_default_set:
+            no_commit_lines.append(LINE_PUSH_DEFAULT)
+        return no_commit_lines
     lines = [_replacing(line=LINE_SET, replaced=result.replaced)]
     if result.system_value is not None:
         lines.append(LINE_SYSTEM_NOTE.format(value=result.system_value))

@@ -99,13 +99,13 @@ missing oid start it directly (`World.run_fed`). Mixed-case commits use `git upd
 
 One wave, TEST red before IMPL; each task owns its files.
 
-- [ ] T-1 TEST: the guard rows in `test/test_git_hooks.py` and `test/git_hook_stubs.py`. Validates AC-1, AC-2,
+- [x] T-1 TEST: the guard rows in `test/test_git_hooks.py` and `test/git_hook_stubs.py`. Validates AC-1, AC-2,
   AC-4, AC-5, UB-1, UB-3.
-- [ ] T-2 TEST: the setup rows in `src/payload/test/test_setup_hooks.py`. Validates AC-3, UB-1.
-- [ ] T-3 TEST: the scenario in `test/e2e_installer/e2e_no_commit_git_hooks.py`. Validates AC-1, AC-3.
-- [ ] T-4 IMPL: the guard in `templates/githooks/pre-commit` and `pre-push`. Validates AC-1, AC-2, AC-4, AC-5.
-- [ ] T-5 IMPL: `push.default` in `src/payload/scripts/setup_hooks.py`. Validates AC-3, UB-1.
-- [ ] T-6 DOC: the Rule 8 rows, `RULE_8_TEXT` in `test/test_companion_texts.py`, `docs/forLLMConsumption.md`.
+- [x] T-2 TEST: the setup rows in `src/payload/test/test_setup_hooks.py`. Validates AC-3, UB-1.
+- [x] T-3 TEST: the scenario in `test/e2e_installer/e2e_no_commit_git_hooks.py`. Validates AC-1, AC-3.
+- [x] T-4 IMPL: the guard in `templates/githooks/pre-commit` and `pre-push`. Validates AC-1, AC-2, AC-4, AC-5.
+- [x] T-5 IMPL: `push.default` in `src/payload/scripts/setup_hooks.py`. Validates AC-3, UB-1.
+- [x] T-6 DOC: the Rule 8 rows, `RULE_8_TEXT` in `test/test_companion_texts.py`, `docs/forLLMConsumption.md`.
 
 ## Residuals
 
