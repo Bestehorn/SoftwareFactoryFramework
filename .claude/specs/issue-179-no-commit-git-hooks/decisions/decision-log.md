@@ -233,3 +233,12 @@
 **Evidence:** evidence/verify/mutant-wave-1.txt; CI run 53005669874 success.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_setup_hooks.py, design.md
+
+## DL-027 — 2026-12-31T19:45:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verify-02 rework 2 (proof cycle 2 of 3) adds the tab, line feed and carriage return quoting rows (V2), starts every non-MSYS2 Windows chain with git's `quote_arg_msvc` command line (best-practice verify-02 B1, which corrects its own verify-01 claim that the list form matched), and fixes standards verify-02 B1. The design is restated; three C residuals go to the ledger.
+**Driver:** review/adversarial-verifier/verify-iteration-02.md#V2 (R2-Q3 survives 12 rows); review/best-practice/verify-02.md#B1 (a `#!/bin/bash` hook on an O'Brien path exits 127 from the program, 0 from git); review/standards/verify-02.md#B1.
+**Alternatives considered:** list form for non-MSYS2 interpreters plus a residual (refused: breaks AC-2.1/AC-2.5 for every MSYS2 program but sh).
+**Evidence:** CI run 53021998196 success 10/10 on 9f54de8; the three verify-02 lane files; devops and security verify-02 CLEAN.
+**Supersedes:** DL-024 (its "list form for every other interpreter" part)
+**Artifacts touched:** design.md, templates/githooks/pre-commit, templates/githooks/pre-push, test/test_git_hooks.py, test/git_hook_stubs.py, docs/findings-ledger.md
