@@ -163,8 +163,13 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      the main checkout.
    - If this project executes code/CDK from worktrees, provision the worktree's OWN venv
      now per `per-worktree-venv.md` — do not reuse or repoint the shared venv.
-   - Mirror `CURRENT_SPEC=<worktree>/.claude/specs/<slug>` and `Phase=FIX` into
-     `runs/<run-id>/workflow_state.md` so the TDD/evidence hooks fire for this run.
+   - **The spec directory.** Run `python scripts/install_mode.py companion show` from the session's directory. Exit 10
+     (no companion bound): the spec directory is `<worktree>/.claude/specs/<slug>` and Steps 4 to 6 read as written.
+     Exit 0 (bound; it prints the companion checkout, `<companion>` below): the spec directory is
+     `<companion>/.claude/specs/<slug>`, every `<worktree>/.claude/specs/<slug>` of Steps 4 to 6 means it, and those
+     steps take their bound branch. Any other exit stops this step with its standard error quoted.
+   - Mirror `CURRENT_SPEC=<worktree>/.claude/specs/<slug>` (bound: `CURRENT_SPEC=<companion>/.claude/specs/<slug>`)
+     and `Phase=FIX` into `runs/<run-id>/workflow_state.md` so the TDD/evidence hooks fire for this run.
 
 **Step 4: Classify, then run the spec process (spec-author / spec-review-agent)**
    - **Ask every open product question NOW, in one batch** (`continuous-work.md`, "How to ask"): list
@@ -220,9 +225,26 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
    - Every delegate prompt MUST state the ABSOLUTE worktree path and that spec artifacts
      go under `<worktree>/.claude/specs/<slug>/`, code under `<worktree>/src/`, tests under
      `<worktree>/test/` — delegates inherit the SESSION cwd, not the worktree. After each
-     delegate returns, verify the files actually landed via `git -C <worktree> status`.
+     delegate returns, verify the files actually landed via `git -C <worktree> status`. Bound (Step 3): `prompt.md`
+     and every delegate prompt name `<companion>/.claude/specs/<slug>/` as the spec directory, and the spec files that
+     landed are verified via `git -C <companion> status`.
 
 **Step 5: Commit and push the spec artifacts BEFORE any implementation (hard gate)**
+   - **Bound to a companion** (Step 3's `companion show` exited 0): this bullet replaces the three below, which run
+     as written on exit 10. Nothing is added or committed in the worktree and no target branch is pushed at this step.
+     Write the commit message (`Refs #X`, no closing keyword) with the Write tool to a file under the worktree's
+     `tmp/`, then run
+     `python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`.
+     Exit 0: committed and pushed to the companion. Exit 3 after a failed fetch, a merge git refused before starting,
+     or a failed push: the commit rides the next `companion commit`, the reason in the spec-approved note. Exit 3
+     after a stopped merge: run the merge its standard error names again in the companion, delegate its conflict to
+     `code-merge-reviewer` as Remote Sync delegates one, then run `companion commit` again. Exit 1 naming a merge in
+     progress, or a hand merge git refuses because one is in progress: another session is resolving it; this session
+     neither resolves nor aborts it, and runs `companion commit` again once that merge is concluded. Any other exit,
+     and an exit 1 naming anything else, stops this step with its standard error quoted. Confirm the gate with
+     `git -C <companion> log --stat -1` showing the spec files and `git -C <worktree> status --porcelain` empty, post
+     the spec-approved note (the spec path, the tier, the branch, and "pushed to the companion" or the reason the
+     commit rides the next `companion commit`), and do NOT start implementation until the companion commit exists.
    - Once the spec has passed review and BEFORE the first line of implementation, commit
      the spec artifacts on the issue branch:
      `git -C <worktree> add .claude/specs/<slug>` then
@@ -248,6 +270,12 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      implementation until this commit exists.
 
 **Step 6: Implement, prove, document**
+   - **Bound to a companion** (Step 3's `companion show` exited 0; on exit 10 this step reads as written): the
+     evidence, `evidence/REPORT.md` and the ledger rows are written in the companion, under the spec directory and in
+     its ledger. Each worktree commit of this step carries code and tests only and is followed by one
+     `python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`, its
+     message file written as in Step 5, its exit 3 and its exit 1 naming a merge in progress handled as in Step 5;
+     DOCUMENT's ledger rows and evidence are so committed in the companion, never in the worktree.
    - `spec-phase-implement.md`, per WAVE: dispatch all the wave's TEST tasks in ONE
      message → run the wave's tests once → `evidence/red/wave-N.txt` with a `# tasks:`
      header, confirmed RED-FOR-THE-RIGHT-REASON via `python .claude/hooks/red_for_right_reason.py`

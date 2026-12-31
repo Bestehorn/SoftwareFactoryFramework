@@ -322,8 +322,9 @@ def _judge_push(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one check p
 
 
 def _resolve_spec_dir(ctx: lib.Context, state_file: Path, spec_value: str) -> Path:
-    # Same order as the Stop gate's resolver: project root, recorded worktree, the value as given.
-    candidates = [ctx.project_dir / spec_value]
+    # Same order as the Stop gate's resolver: framework root, project root, recorded worktree, the value as given.
+    # With no root record the framework root is the project root, and under Kiro it always is (issue #174, D11).
+    candidates = [ctx.framework_root / spec_value, ctx.project_dir / spec_value]
     worktree = ctx.field(state_file.parent / lib.RESUME_FILENAME, "WORKTREE")
     if worktree and not lib.is_placeholder(worktree):
         candidates.append(Path(worktree) / spec_value)

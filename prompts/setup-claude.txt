@@ -366,6 +366,81 @@ names each as not yet available: the per-issue worktree's install (#178), the le
 (#176), the update of this install (#183), and the work session's tracker writes and merge
 (#172).
 
+### Rule 9: The companion repository
+
+In the no-commit mode only, this rule decides where the work products live: the specs
+(`.claude/specs/<feature>/`), the map, the lessons, the findings ledger, `config/framework.json`
+and the marker. Where the target has no forge (Rule 6 finds the git host none), Rule 9 asks
+nothing and the install stays at stage 1, the work products hidden in this clone as Rule 8 leaves
+them, as the report says.
+
+- **The question**, in the five-line shape of `continuous-work.md`, goes in the one message of
+  Rule 6 when Rule 6 asks the install-mode question, and applies only to a `no-commit` answer; it
+  is asked alone when Rule 6's `install_mode.py get` prints `no-commit` and
+  `install_mode.py companion show`, run the same way, exits 10 (no companion is bound). The answer
+  is the operator's consent to the forge writes below; `this clone only` leaves the install at
+  stage 1.
+
+  ```
+  Where should this clone's specs, ledger, lessons, map and settings live?
+  - a new companion (Recommended): a private repository created for them, cloned beside this clone, shared with your team.
+  - an existing companion: the private repository whose clone URL you give, cloned beside this clone.
+  - this clone only: hidden here, never committed or shared.
+  ```
+
+- **The checkout** is `<parent of the target root>/<target root's name>-companion`, beside the
+  target clone, never inside it.
+- **An existing companion** is cloned there with `git clone <URL> <checkout>` before Part 0, so
+  the later Parts know what it holds. One that holds `.claude/FRAMEWORK_COMMIT` holds the team's
+  work products: Part 5.3's `config/framework.json` writes, Part 9's map, lessons and ledger and
+  Part 11's marker are not made in the target, and the report names each "held by the companion";
+  Part 11 item 12 judges the ledger after the bind, under the checkout when the companion is bound
+  and in the target otherwise. An existing companion is bound only when the target's forge holds
+  it and reports it private: after Part 5.3 has copied the wrapper and its credential, it is read
+  from the target root with
+  `python scripts/github_wrapper.py call repos/get --path owner=<owner> --path repo=<name>` or
+  `python scripts/gitlab_wrapper.py call tenant-scale#retrieve-a-project --path id=<project path>`,
+  each value taken from its clone URL. One whose URL names another host than the target's
+  `origin`, or whose answer's `visibility` is not `private`, is not bound, and the report says so.
+  When the companion is not bound, the files of those Parts are made in the target as Rule 8 makes
+  them, before the report.
+- **A new companion** is created after Part 5.3, on the forge Rule 6 found, named
+  `<target root's name>-companion`, by the wrapper run from the target root: GitHub
+  `python scripts/github_wrapper.py call repos/create-for-authenticated-user -f name=<name> -F private=true`
+  (or `repos/create-in-org --path org=<owner>` with the same fields, for an owner the answer
+  names), GitLab
+  `python scripts/gitlab_wrapper.py call tenant-scale#create-a-project -f name=<name> -f path=<name> -f visibility=private`;
+  an answer whose `private` is not `true` or whose `visibility` is not `private` stops Rule 9, and
+  the report names the repository the forge created. The repository is then cloned to the checkout
+  with `git clone <URL> <checkout>`, `<URL>` the answer's clone URL in the scheme of the target's
+  `origin`.
+- **The bind** runs after Part 11 item 16. Before it, the absolute rule
+  `Read(//<checkout>/credentials/**)` is merged into `permissions.deny` of the target's
+  `.claude/settings.local.json`, as Part 5.1's rules are (Rule 1); only this rule writes the
+  checkout in the `//` form of code.claude.com/docs/en/permissions "Read and Edit", `C:\x` written
+  `//c/x`. Then `python scripts/install_mode.py companion bind --path <checkout>` runs from the
+  target root. Exit 0 goes on; exit 3 (committed in the companion, not pushed) goes on too, the
+  report naming the step its standard error names. After any other exit: where
+  `python scripts/install_mode.py companion show` then exits 10, Rule 9 stops with the bind's
+  standard error quoted in the report, the install left at stage 1; where it exits 0, the bind is
+  run once more and Rule 9 goes on as after exit 0, the report naming any path still left in the
+  target. After exit 0 or 3, the checkout, as `companion show` prints it, is merged into
+  `permissions.additionalDirectories` of that file; then the root instructions are composed again,
+  as Rule 8's Part 8.1 row composes them, with the paragraph below, the checkout in place of
+  `<companion>`, and written again with `install_mode.py instructions --from <file>` (Rule 1
+  merging the existing `CLAUDE.local.md`):
+
+  ```markdown
+  ## Companion
+
+  This clone is bound to the companion checkout `<companion>`. Every work product an instruction names —
+  `.claude/specs/<feature>/` (every `<feature>` but `_workflow`, whose phase fragments stay in this clone),
+  `docs/forLLMConsumption.md`, `docs/lessons-learned.md`, `docs/findings-ledger.md`,
+  `docs/archive/`, `config/framework.json`, `.claude/FRAMEWORK_COMMIT` — is that path under `<companion>`: read and write
+  it there, never in this clone. Commit and push work products only with
+  `python scripts/install_mode.py companion commit`, run from this clone; never `git add` one here.
+  ```
+
 ---
 
 ## PART 0 — MCP SERVERS (CONFIGURE AND VERIFY)
@@ -2593,6 +2668,11 @@ no-commit mode the marker is written with `install_mode.py marker` (Rule 8).
     once its entry is present is re-included by a `!` line of the target's `.gitignore`, which
     git reads before the exclude file, so setup deletes that file and "Files preserved / merged"
     lists its path, as Rule 8's Rule 1 row lists a tracked path.
+17. Companion (Rule 9) — where Rule 9 ran the bind: `install_mode.py companion show` prints the
+    checkout; `git -C <checkout> status --porcelain` prints nothing; its `HEAD` is the commit of
+    `refs/remotes/origin/<branch>`, unless the bind exited 3, as the report names; the target's
+    `.claude/settings.local.json` lists the checkout in `permissions.additionalDirectories` and
+    holds its credentials deny rule; item 16 still prints nothing.
 
 ### Report
 
@@ -2607,6 +2687,7 @@ Generate a report with these sections:
 - Coexistence: [Kiro present — preserved / no Kiro]
 - Install mode: [committed / no-commit] ([asked / recorded / not a git repository])
 - Skipped in the no-commit mode: [each skipped step of Rule 8 and each capability it names, with its issue / none]
+- Companion: [<checkout> (created / bound) / none]
 
 ## MCP servers
 | Server | Status | Action |
@@ -4001,8 +4082,9 @@ expected outcome, not a sign that something was missed.
   `scripts/ci_outage_mode.py` (the shared CI-outage marker the pre-push hook reads),
   `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and
   the steward read through, Part 5.3),
-  `scripts/install_mode.py` (the install-mode record's reader and the no-commit path's local
-  writes, Rules 6 and 8),
+  `scripts/install_mode.py` (the install-mode record's reader, the no-commit path's local
+  writes and the companion commands `companion bind`, `companion show` and `companion commit`,
+  Rules 6, 8 and 9),
   `scripts/framework_update_check.py` (the daily update check, Part 5.3),
   `scripts/framework_update_issue.py` (the update steps: one update issue per framework
   release, Part 5.3),

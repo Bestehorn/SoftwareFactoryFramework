@@ -129,7 +129,8 @@ verdict rows it `not started: blocked by #<M>` or `not started: tracking parent`
   in the FOREGROUND, bounded, after the unblocked work — never with `sleep`; the end-to-end
   check runs in the pipeline after merge, and where the verdict watcher verifies, the deploy's
   last job — not this run — judges it.
-- Commit the reviewed spec artifacts on the issue branch before implementation begins, so
+- Commit the reviewed spec artifacts on the issue branch (in the companion when one is bound: `work-issue.md`
+  Step 5) before implementation begins, so
   the spec is in history independently of the code. Before the first review, read the spec
   on each sibling branch (another claimed issue's pushed branch) whose footprint shares a
   path with yours, and record each such overlap in your spec's decision log, reading that

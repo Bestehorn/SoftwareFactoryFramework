@@ -40,19 +40,19 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 
 The first two commands hold 1.3's module and every `test/` module whose oracle reads an edited file.
 
-- [ ] 1.1 TEST: `src/payload/test/test_framework_settings.py`, its row of § Testing strategy: `refuse_root` and
+- [x] 1.1 TEST: `src/payload/test/test_framework_settings.py`, its row of § Testing strategy: `refuse_root` and
   `write_root_record` present with D3's keywords; a write round-trips through `framework_roots`; refusals of a relative
   path, a non-printable character, a part ending in a space or a period, a missing directory, each
   `FrameworkRootError` naming the path and nothing written; the Hypothesis property over path texts (printable ASCII,
   spaces, periods, non-ASCII, line ends): the writer writes exactly when `framework_roots` reads the written text back
   as that root; the reader's rows (pins). — Files: src/payload/test/test_framework_settings.py — Validates: AC-1.2 —
   Pair: 1.4
-- [ ] 1.2 TEST: the gate suites' row (D11): a root record in #182 D1's text, written by the test, naming a root whose
+- [x] 1.2 TEST: the gate suites' row (D11): a root record in #182 D1's text, written by the test, naming a root whose
   `.claude/specs/s/` holds red evidence, and a relative `CURRENT_SPEC` → the push gate blocks and the stop gate refuses
   on that spec; a spec in both roots → the root's is judged; the same record under the Kiro host → the project
   directory's spec is judged; no record → today's verdicts (the existing rows, pins). — Files:
   src/hooks/tests/test_tdd_gate.py, src/hooks/tests/test_stop_gates.py — Validates: AC-2.2, UB-3, UB-5 — Pair: 1.5
-- [ ] 1.3 TEST: `test/test_companion_texts.py` (new), its row of § Testing strategy: Rule 9's order, question block,
+- [x] 1.3 TEST: `test/test_companion_texts.py` (new), its row of § Testing strategy: Rule 9's order, question block,
   no-forge sentence, creation and read records with their privacy fields and stop sentences, the deny rule before
   `companion bind --path` and `additionalDirectories` after it, the re-run where `companion show` exits 0, item 17,
   the `- Companion:` line and D9's paragraph; D9's bound branches, each phrase asserted inside the passage D9's table
@@ -67,25 +67,25 @@ The first two commands hold 1.3's module and every `test/` module whose oracle r
   `RULE_8_TEXT` taken from this change's base (pins); `test/test_install_mode_texts.py` and
   `test/test_remote_sync_texts.py` (pins). —
   Files: test/test_companion_texts.py — Validates: AC-1.1, AC-2.2, AC-3.2, UB-2, UB-5 — Pair: 1.6, 1.7, 1.8
-- [ ] 1.4 IMPL: `framework_settings.py` (D3): the public `refuse_root(*, root)`, judging the record text with
+- [x] 1.4 IMPL: `framework_settings.py` (D3): the public `refuse_root(*, root)`, judging the record text with
   `_record_value` and `_is_usable_root`, and `write_root_record(*, start, root)`, writing
   `json.dumps(obj={ROOT_MEMBER: root.as_posix()})` and a line feed with `write_atomically` into
   `_common_directory(start=start)`; a `start` that is not the top of a checkout and every refusal raise
   `FrameworkRootError` with nothing written; the readers unchanged. — Files: src/payload/scripts/framework_settings.py
   — Validates: AC-1.2 — Pair: 1.1
-- [ ] 1.5 IMPL: `gate_tdd._resolve_spec_dir` and `gate_spec_stop._resolve_spec_root` (D11): `ctx.framework_root /
+- [x] 1.5 IMPL: `gate_tdd._resolve_spec_dir` and `gate_spec_stop._resolve_spec_root` (D11): `ctx.framework_root /
   spec_value` the first candidate, ahead of today's; both comments state the shared order. — Files:
   src/hooks/gate_tdd.py, src/hooks/gate_spec_stop.py — Validates: AC-2.2, UB-3, UB-5 — Pair: 1.2
-- [ ] 1.6 IMPL: `prompts/setup-claude.txt` (D10): `### Rule 9: The companion repository` after Rule 8, Rules 6, 7 and
+- [x] 1.6 IMPL: `prompts/setup-claude.txt` (D10): `### Rule 9: The companion repository` after Rule 8, Rules 6, 7 and
   8 unchanged; Part 11 item 17; the report's `- Companion:` line; the "Shipped Python" entry of
   `scripts/install_mode.py` naming the companion commands and Rule 9, here and in `templates/README.md`, whose cell
   still starts "Always". — Files: prompts/setup-claude.txt, templates/README.md — Validates: AC-1.1, AC-2.2, UB-5 —
   Pair: 1.3
-- [ ] 1.7 IMPL: D9's bound branches, each taken only when `companion show` exits 0, exit 10 reading as today:
+- [x] 1.7 IMPL: D9's bound branches, each taken only when `companion show` exits 0, exit 10 reading as today:
   `clients/claude/commands/work-issue.md` Steps 3 to 6 and `clients/claude/commands/auto-work.md`'s parenthesis. —
   Files: clients/claude/commands/work-issue.md, clients/claude/commands/auto-work.md — Validates: AC-2.2, AC-3.2, UB-2
   — Pair: 1.3
-- [ ] 1.8 IMPL: D9's bound branches in the sections its table names of
+- [x] 1.8 IMPL: D9's bound branches in the sections its table names of
   `clients/claude/agents/issue-work-orchestrator.md` and `clients/claude/agents/spec-conductor.md`. — Files:
   clients/claude/agents/issue-work-orchestrator.md, clients/claude/agents/spec-conductor.md — Validates: AC-2.2,
   AC-3.2, UB-2 — Pair: 1.3
