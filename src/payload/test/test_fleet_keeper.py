@@ -6878,6 +6878,7 @@ DESIGN_KEEPER_MODULES: Tuple[str, ...] = (
     "fleet_keeper/commands/status.py",
     "fleet_keeper/stages/__init__.py",
     "fleet_keeper/stages/project_state.py",
+    "fleet_keeper/stages/framework_update.py",
     "fleet_keeper/adapters/__init__.py",
     "fleet_keeper/adapters/posix.py",
     "fleet_keeper/adapters/null.py",
@@ -6892,9 +6893,15 @@ NETWORK_MODULES = frozenset({"urllib", "http", "socket", "ssl"})
 ENVIRONMENT_NAMES = frozenset({"environ", "getenv", "putenv", "unsetenv"})
 MULTIPROCESSING_MODULE = "multiprocessing"
 SUBPROCESS_MODULE = "subprocess"
-#: The keeper modules that may import ``subprocess``: the POSIX adapter, the GitHub client and the delegation.
+#: The keeper modules that may import ``subprocess``: the POSIX adapter, the GitHub client, the delegation and the
+#: framework-update stage (issue #167).
 SUBPROCESS_MODULES = frozenset(
-    {"fleet_keeper/adapters/posix.py", "fleet_keeper/forges/github.py", "fleet_keeper/release.py"}
+    {
+        "fleet_keeper/adapters/posix.py",
+        "fleet_keeper/forges/github.py",
+        "fleet_keeper/release.py",
+        "fleet_keeper/stages/framework_update.py",
+    }
 )
 OS_MODULE = "os"
 #: The ``os`` members that start a process: ``system``, ``popen``, ``startfile`` and every ``exec*`` and ``spawn*``.
@@ -7115,7 +7122,8 @@ def test_keeper_imports_and_calls_only_what_it_may(monkeypatch: pytest.MonkeyPat
     Python 3.10; precedent ``test/test_framework_settings_readers.py``). Every import, and every module a call imports
     by a string, is the standard library, ``fleet_keeper``, ``hooklib``, ``supervisor`` or ``suite_semaphore``; none
     is ``urllib``, ``http``, ``socket``, ``ssl`` or ``multiprocessing``, and ``subprocess`` only in
-    ``adapters/posix.py``, ``forges/github.py`` and ``release.py``; no module names ``environ``, ``getenv``,
+    ``adapters/posix.py``, ``forges/github.py``, ``release.py`` and ``stages/framework_update.py`` (issue #167); no
+    module names ``environ``, ``getenv``,
     ``putenv`` or ``unsetenv``, passes ``env=``, reaches ``os.system``, ``os.popen``, ``os.exec*``, ``os.spawn*``,
     ``os.startfile``, ``supervisor.project_dir`` or ``hooklib.Context``; and no string constant but a docstring names
     ``credentials``, the rule ``test/test_e2e_layout.py`` ``credential_string_lines`` applies to the e2e scenarios, that

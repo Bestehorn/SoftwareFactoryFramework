@@ -1,0 +1,398 @@
+Red capture of the wave on 3faca3d with the TEST task's files staged: complete output.
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py FFFFFFFFFFFFFFF          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+.......................F                                                 [100%]
+
+================================== FAILURES ===================================
+______________________ test_the_stage_meets_the_contract ______________________
+src\payload\test\test_fleet_framework_update.py:1055: in test_the_stage_meets_the_contract
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+______________________ test_exit_available_is_the_checks ______________________
+src\payload\test\test_fleet_framework_update.py:1075: in test_exit_available_is_the_checks
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+__________ test_only_an_available_project_with_the_script_is_checked __________
+src\payload\test\test_fleet_framework_update.py:1095: in test_only_an_available_project_with_the_script_is_checked
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+_______________________ test_every_tick_runs_the_check ________________________
+src\payload\test\test_fleet_framework_update.py:1138: in test_every_tick_runs_the_check
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+___________ test_the_stage_is_held_after_a_failure_and_in_safe_mode ___________
+src\payload\test\test_fleet_framework_update.py:1176: in test_the_stage_is_held_after_a_failure_and_in_safe_mode
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+___________ test_available_files_the_update_issue_in_the_same_tick ____________
+src\payload\test\test_fleet_framework_update.py:1222: in test_available_files_the_update_issue_in_the_same_tick
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+____________________ test_no_other_exit_runs_the_file_step ____________________
+src\payload\test\test_fleet_framework_update.py:1302: in test_no_other_exit_runs_the_file_step
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+_________________________ test_off_runs_no_file_step __________________________
+src\payload\test\test_fleet_framework_update.py:1315: in test_off_runs_no_file_step
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1437: in test_a_failing_step_leaves_the_tick_healthy
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1475: in test_each_timeout_is_what_is_left_of_the_limit
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+_________________ test_no_step_starts_once_the_limit_is_spent _________________
+src\payload\test\test_fleet_framework_update.py:1515: in test_no_step_starts_once_the_limit_is_spent
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+________________ test_no_step_starts_once_the_tick_has_expired ________________
+src\payload\test\test_fleet_framework_update.py:1551: in test_no_step_starts_once_the_tick_has_expired
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+src\payload\test\test_fleet_framework_update.py:1590: in test_the_snapshot_and_status_show_the_outcome
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+________________ test_status_writes_an_update_line_per_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1687: in test_status_writes_an_update_line_per_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the written snapshot: status wrote update lines at [] of [('keeper', 'stopped'), ('mode', 'stopped'), ('conditions', 'none'), ('last tick', 'healthy, started 2026-12-31T12:00:00Z'), ('idle', 'unknown'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38744\\test_status_writes_an_update_l0\\a-off (ok)'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38744\\test_status_writes_an_update_l0\\b-unserved (ok)'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38744\\test_status_writes_an_update_l0\\c-older-keeper (ok)'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38744\\test_status_writes_an_update_l0\\d-filed (ok)')], not one right after the project line of each entry holding an update_check, at [6, 9] (AC-5)
+E   assert not ["the written snapshot: status wrote update lines at [] of [('keeper', 'stopped'), ('mode', 'stopped'), ('conditions',...e_l0\\\\d-filed (ok)')], not one right after the project line of each entry holding an update_check, at [6, 9] (AC-5)"]
+_____________________ test_a_tick_writes_only_fleet_state _____________________
+src\payload\test\test_fleet_framework_update.py:1700: in test_a_tick_writes_only_fleet_state
+    kit = update_kit(package=package)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_framework_update.py:378: in update_kit
+    update = package.module(name=FRAMEWORK_UPDATE_MODULE, names=FRAMEWORK_UPDATE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:524: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:496: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\scripts\fleet_keeper\stages\framework_update.py is not a file: fleet_keeper.stages.framework_update is not written yet (issue #107, design § Components)
+_______________ test_keeper_imports_and_calls_only_what_it_may ________________
+src\payload\test\test_fleet_keeper.py:7135: in test_keeper_imports_and_calls_only_what_it_may
+    assert not missing and not unlisted, (
+E   AssertionError: the keeper's modules are not design § Files' list: ['fleet_keeper/stages/framework_update.py'] are missing, [] are not listed (design P-5.1 scans fleet.py and every fleet_keeper module)
+E   assert (not ['fleet_keeper/stages/framework_update.py'])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_meets_the_contract
+FAILED src/payload/test/test_fleet_framework_update.py::test_exit_available_is_the_checks
+FAILED src/payload/test/test_fleet_framework_update.py::test_only_an_available_project_with_the_script_is_checked
+FAILED src/payload/test/test_fleet_framework_update.py::test_every_tick_runs_the_check
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_is_held_after_a_failure_and_in_safe_mode
+FAILED src/payload/test/test_fleet_framework_update.py::test_available_files_the_update_issue_in_the_same_tick
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_other_exit_runs_the_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_off_runs_no_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_limit_is_spent
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_tick_has_expired
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+FAILED src/payload/test/test_fleet_framework_update.py::test_status_writes_an_update_line_per_outcome
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_tick_writes_only_fleet_state
+FAILED src/payload/test/test_fleet_keeper.py::test_keeper_imports_and_calls_only_what_it_may
+======================= 16 failed, 57 passed in 51.21s ========================
+exit=1
+$ python scripts/run_tests.py test/test_e2e_layout.py test/test_layout.py test/test_instruction_corpus_budget.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_e2e_layout.py test/test_layout.py test/test_instruction_corpus_budget.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [79 items]
+
+........................................................................ [ 91%]
+.......                                                                  [100%]
+============================= 79 passed in 20.95s =============================
+exit=0
+$ python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper_update.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper_update.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper_update.py F                                          [100%]
+
+================================== FAILURES ===================================
+_______________ test_the_keeper_tick_files_the_framework_update _______________
+test\e2e\e2e_keeper_update.py:585: in test_the_keeper_tick_files_the_framework_update
+    assert not problems, _failure_message(problems=problems, runs=runs)
+E   AssertionError: the keeper's update scenario found these problems:
+E     - `status --json` after the off tick shows the clone's entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone', 'fleet_runs': 0, 'forge': 'github', 'open_issues': 0, 'reason': 'missing', 'state': 'rebuilt'} with no `update_check` (AC-5)
+E     - with update.mode off the clone's update_check is None, not {'step': 'check', 'exit_status': 13, 'line': 'off: update.mode is off; nothing checked', 'at': '2026-12-31T21:33:03Z'} (AC-4)
+E     - `status --json` after the auto tick shows the clone's entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone', 'fleet_runs': 0, 'forge': 'github', 'open_issues': 0, 'reason': '', 'state': 'ok'} with no `update_check` (AC-5)
+E     - with update.mode auto the clone's update_check is None, not an object (AC-5)
+E     - the open issues labelled framework-update are [], not [(None, 'Framework update to v2026.01.07')]: exit 0
+E     standard output:
+E     []
+E     
+E     standard error:
+E     
+E     - plain `status` wrote [('keeper', 'stopped'), ('mode', 'stopped'), ('conditions', 'none'), ('last tick', 'healthy, started 2026-12-31T21:33:09Z'), ('idle', 'true'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone (ok)')], not one update line after its one project line (AC-5)
+E     --- `tick`, update.mode off ---
+E     exit code 0, killed at its bound: False; standard output:
+E     
+E     standard error:
+E     INFO: keeper ab18b8958d704a009e57741cb711685a started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-t85we_eo\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-t85we_eo\clone, release v2026.01.05, adapter None
+E     INFO: keeper ab18b8958d704a009e57741cb711685a stopped: exit code 0
+E     
+E     --- `status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "stopped",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 0,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "ab18b8958d704a009e57741cb711685a",
+E         "last_forge_pass_at": "2026-12-31T21:33:03Z",
+E         "last_tick": {
+E           "ended_at": "2026-12-31T21:33:05Z",
+E           "errors": [],
+E           "forge_pass": true,
+E           "outcome": "healthy",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             }
+E           ],
+E           "started_at": "2026-12-31T21:33:03Z"
+E         },
+E         "legs": [],
+E         "mode": "stopped",
+E         "pid": 29400,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "missing",
+E             "state": "rebuilt"
+E           }
+E         ],
+E         "release": "v2026.01.05",
+E         "skipped_records": [],
+E         "started_at": "2026-12-31T21:33:03Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E     --- `tick`, update.mode auto ---
+E     exit code 0, killed at its bound: False; standard output:
+E     
+E     standard error:
+E     INFO: keeper e94aab70d5ec424e8e8214efb274c780 started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-t85we_eo\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-t85we_eo\clone, release v2026.01.05, adapter None
+E     INFO: keeper e94aab70d5ec424e8e8214efb274c780 stopped: exit code 0
+E     
+E     --- `status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "stopped",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 0,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "e94aab70d5ec424e8e8214efb274c780",
+E         "last_forge_pass_at": "2026-12-31T21:33:09Z",
+E         "last_tick": {
+E           "ended_at": "2026-12-31T21:33:10Z",
+E           "errors": [],
+E           "forge_pass": true,
+E           "outcome": "healthy",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             }
+E           ],
+E           "started_at": "2026-12-31T21:33:09Z"
+E         },
+E         "legs": [],
+E         "mode": "stopped",
+E         "pid": 22064,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-t85we_eo\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "",
+E             "state": "ok"
+E           }
+E         ],
+E         "release": "v2026.01.05",
+E         "skipped_records": [],
+E         "started_at": "2026-12-31T21:33:09Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E     --- `status` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     keeper: stopped
+E     mode: stopped
+E     conditions: none
+E     last tick: healthy, started 2026-12-31T21:33:09Z
+E     idle: true
+E     project: D:\Users\bestem\AppData\Local\Temp\sff-e2e-t85we_eo\clone (ok)
+E     
+E     standard error:
+E     
+E   assert not ["`status --json` after the off tick shows the clone's entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\...\AppData\\\\Local\\\\Temp\\\\sff-e2e-t85we_eo\\\\clone (ok)')], not one update line after its one project line (AC-5)"]
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_keeper_update.py::test_the_keeper_tick_files_the_framework_update
+============================= 1 failed in 42.30s ==============================
+exit=1
+done=0
