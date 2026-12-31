@@ -292,7 +292,7 @@ set; the scenario as 5.2 says.
 
 E2E: `test/e2e/e2e_keeper.py` (5.2), run by the `e2e` job of `.github/workflows/ci.yml`.
 
-- [ ] F.1 VERIFY: the closing checks, the CI verdict and the #107 note.
+- [x] F.1 VERIFY: the closing checks, the CI verdict and the #107 note.
   - Before the one push: `python scripts/run_checks.py --group lint --group types --group security`, every failure it
     lists fixed in one pass; `git diff --name-only origin/main...HEAD` names no path under `src/hooks/`, no file of
     UB-2, UB-3 or UB-4 and no key of `config/toolchain.json` `files` (P-UB-1..4); requirements § Residuals'

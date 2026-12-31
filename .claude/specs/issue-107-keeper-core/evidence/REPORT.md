@@ -35,4 +35,10 @@ job `e2e`, through `run_checks.py --group e2e`).
 
 ## CI
 
-Pending the first push.
+- PR #219: the first push (fb53682) started no run, because GitHub saw the union-merged ledger as conflicting with the
+  trunk; the trunk merge 23ad27e (DL-047) cleared it.
+- Run 52970467342 () on 23ad27e: success, all ten jobs ().  10873 passed; 
+  collected  and , 2 passed on Ubuntu (the POSIX stop path);
+   28 passed on Ubuntu and on Windows;  success.
+- Run 52970467347 () on 23ad27e: success (AC-5.8).
+- CI runs of the change: one, green.
