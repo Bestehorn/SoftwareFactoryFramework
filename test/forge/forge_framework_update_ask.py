@@ -306,7 +306,6 @@ CMD_GET_ISSUE = "get-issue"
 CMD_GET_ISSUE_COMMENTS = "get-issue-comments"
 CMD_UPDATE_ISSUE = "update-issue"
 CMD_CLAIM_CHECK = "claim-check"
-CMD_CREATE_PR = "create-pr"
 CMD_GET_PR = "get-pr"
 CMD_LIST_PRS = "list-prs"
 CMD_DELETE_REMOTE_BRANCH = "delete-remote-branch"
@@ -317,10 +316,7 @@ OPERATION_UPDATE_PULL = "pulls/update"
 PARAMETER_PULL_NUMBER = "pull_number"
 OPTION_STATE = "--state"
 OPTION_LABELS = "--labels"
-OPTION_TITLE = "--title"
-OPTION_BODY = "--body"
 OPTION_HEAD = "--head"
-OPTION_BASE = "--base"
 OPTION_PATH = "--path"
 OPTION_RAW_FIELD = "-f"
 FIELD_ASSIGNMENT = "="
@@ -971,20 +967,21 @@ def _the_open_update_pull(*, repository: Any) -> int:
 
 def _create_update_pull(*, repository: Any, number: int) -> int:
     """``create-pr --head framework-update-<MIDDLE_TAG> --base <default branch>`` with this module's title and a body
-    naming ``Refs #<number>``: the created pull request's number, the pull request asserted open."""
-    arguments = [
-        CMD_CREATE_PR,
-        OPTION_HEAD,
-        _branch(),
-        OPTION_BASE,
-        repository.default_branch,
-        OPTION_TITLE,
-        UPDATE_PR_TITLE.format(branch=_branch()),
-        OPTION_BODY,
-        UPDATE_PR_BODY.format(number=number, branch=_branch()),
-    ]
-    pull = _record(repository=repository, arguments=arguments)
-    assert pull.get(FIELD_STATE) == STATE_OPEN, f"`{_command(arguments=arguments)}` printed {pull}"
+    naming ``Refs #<number>``, sent by the support module's ``create_pull_request``: the created pull request's number,
+    the pull request asserted open."""
+    pull = _support().create_pull_request(
+        wrapper=repository.wrapper,
+        head=_branch(),
+        base=repository.default_branch,
+        title=UPDATE_PR_TITLE.format(branch=_branch()),
+        body=UPDATE_PR_BODY.format(number=number, branch=_branch()),
+    )
+    assert isinstance(pull, dict), (
+        f"the creation of the update pull request of {_branch()} answered no JSON object: {pull!r}"
+    )
+    assert pull.get(FIELD_STATE) == STATE_OPEN, (
+        f"the creation of the update pull request of {_branch()} answered {pull}"
+    )
     logger.info("Opened the update pull request #%s of %s", _number(issue=pull), _branch())
     return _number(issue=pull)
 

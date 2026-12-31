@@ -7,7 +7,9 @@ what the test knows in advance (AC-8.1, AC-8.5). No call names an owner or a rep
 targets the clone's ``origin``; ``<hex>`` is a fresh ``uuid.uuid4().hex`` of the test.
 
 - ``test_issue_and_reaction_records``: the issue is made with ``create-issue``, since ``call`` refuses
-  ``issues/create`` and names that subcommand; then ``call issues/get`` answers its ``number`` and ``title``, ``call
+  ``issues/create`` and names that subcommand, sent by the support module's ``create_issue`` (issue #215 AC-7), the
+  ``sys.modules["forge_ephemeral"]`` that ``conftest.py`` registers when it loads ``ephemeral.py`` by path, read
+  inside the test body (DL-005); then ``call issues/get`` answers its ``number`` and ``title``, ``call
   reactions/create-for-issue -f content=+1`` answers a ``+1`` reaction, and ``call reactions/list-for-issue`` lists
   exactly that one. The issue is this test's own, so the other slices' issues in the repository change no answer.
 - ``test_pulls_search_activity_and_gists_records``: the reads whose answer a new private repository fixes.
@@ -30,12 +32,16 @@ Run: ``python scripts/run_tests.py --workers 1 test/forge``.
 from __future__ import annotations
 
 import re
+import sys
 import uuid
+from types import ModuleType
 from typing import Any, List, Sequence
+
+#: The ``sys.modules`` key of the by-path load of ``ephemeral.py`` that ``conftest.py`` registers (DL-005).
+SUPPORT_MODULE = "forge_ephemeral"
 
 # The product wrapper's subcommands and the options of ``call`` (``github_api/commands/call.py``, ``issues.py``).
 CALL = "call"
-CREATE_ISSUE = "create-issue"
 TITLE_OPTION = "--title"
 PATH_OPTION = "--path"
 QUERY_OPTION = "--query"
@@ -76,6 +82,13 @@ WRAPPER_API_FAILURE = 1
 NOT_FOUND_ANSWER = re.compile(r"\bHTTP 404\b")
 
 
+def _support() -> ModuleType:
+    """The forge suite's support module ``ephemeral.py``, as ``conftest.py`` registered its by-path load (DL-005)."""
+    module = sys.modules.get(SUPPORT_MODULE)
+    assert module is not None, f"no {SUPPORT_MODULE} in sys.modules: conftest.py did not load ephemeral.py"
+    return module
+
+
 def _assignment(*, option: str, name: str, value: str) -> List[str]:
     """One ``NAME=VALUE`` of ``call``: ``<option> <name>=<value>``."""
     return [option, name + ASSIGNMENT + value]
@@ -92,10 +105,12 @@ def _answer(*, repository: Any, arguments: Sequence[str]) -> Any:
 
 def test_issue_and_reaction_records(ephemeral_repository: Any) -> None:
     title = ISSUE_TITLE_PREFIX + uuid.uuid4().hex
-    created = _answer(repository=ephemeral_repository, arguments=[CREATE_ISSUE, TITLE_OPTION, title])
-    assert created[FIELD_TITLE] == title, f"`{CREATE_ISSUE}` answered the title {created[FIELD_TITLE]!r}"
+    created = _support().create_issue(
+        wrapper=ephemeral_repository.wrapper, arguments=[TITLE_OPTION, title], title=title
+    )
+    assert created[FIELD_TITLE] == title, f"the issue creation answered the title {created[FIELD_TITLE]!r}"
     number = created[FIELD_NUMBER]
-    assert isinstance(number, int), f"`{CREATE_ISSUE}` answered the number {number!r}, not an integer"
+    assert isinstance(number, int), f"the issue creation answered the number {number!r}, not an integer"
     issue = _assignment(option=PATH_OPTION, name=ISSUE_NUMBER_PARAMETER, value=str(number))
 
     read = _answer(repository=ephemeral_repository, arguments=[CALL, ISSUE_GET, *issue])
