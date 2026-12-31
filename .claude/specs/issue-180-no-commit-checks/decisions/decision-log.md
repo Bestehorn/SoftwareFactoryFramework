@@ -136,3 +136,11 @@
 **Evidence:** `src/payload/scripts/install_mode.py` `_is_under`, `_resolved` and the module docstring; standards D1–D4 are severity D (no material defect).
 **Supersedes:** none
 **Artifacts touched:** design.md, requirements.md, src/payload/test/test_install_mode.py, src/payload/test/test_run_checks.py (the ledger row's pointer is valid again once the residual is restated, standards B1)
+
+## DL-018 — 2026-12-31T03:20:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept issue #180 at VERIFY and merge: adversarial iteration 02 VERIFIED, standards iteration 02 READY, security and test-architect READY at iteration 01, and the fix batch added test rows only.
+**Driver:** `review/adversarial-verifier/verify-iteration-02.md` (VERIFIED); CI run 52889716921 success on a5355e8.
+**Alternatives considered:** re-run the security and test-architect lanes — rejected, the delta touches no source file.
+**Evidence:** `review/standards/verify-iteration-02.md` (Verdict: READY); `evidence/REPORT.md`.
+**Artifacts touched:** evidence/REPORT.md, tasks.md (F.1)

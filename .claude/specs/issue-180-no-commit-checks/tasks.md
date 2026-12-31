@@ -152,7 +152,7 @@ Every wave:
 The push comes after `python scripts/run_checks.py --group lint --group types --group security`, every failure it
 lists fixed in one pass, and 0.4's diff check.
 
-- [ ] F.1 E2E: `src/payload/test/test_run_checks_no_commit_e2e.py`, collected by the default suite, run by the
+- [x] F.1 E2E: `src/payload/test/test_run_checks_no_commit_e2e.py`, collected by the default suite, run by the
   `tests` leg of the `verify` job in `.github/workflows/ci.yml` and judged by `report`. After one push and the pull
   request, its `ci` run, found with `python scripts/github_wrapper.py list-runs`, is awaited with the bounded
   `wait-run <id> --timeout-seconds 540` in the foreground and read with `get-run` and `get-jobs`; `success` of the
