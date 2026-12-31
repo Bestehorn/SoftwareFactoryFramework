@@ -44,6 +44,17 @@ record lists today's relative text, ``-o reports/bandit.txt`` included (UB-1). T
 that design's D1 reads it, and the record is written in D1's ``json.dumps`` form; no git runs. ``isolate`` restores
 every module global when a test ends, so a ``main`` that rebinds one leaks into no other test.
 
+Also proven (issue #180, the no-commit checks; its design D1 and § Error handling): ``main`` reads the install mode
+once, through ``install_mode.read_mode``, before it prints, lists, summarizes or starts anything, under ``--list``,
+``--summary-from`` and a run, with no record and with a ``no-commit`` one (AC-6.1); a malformed mode record, a directory
+at the exclude file's path in the no-commit mode, and an ``install_mode`` whose import raises (a ``ModuleNotFoundError``
+naming a module other than ``install_mode``) each exit 2 with the reason on standard error, no command started and no
+report written (AC-6.2); and a record ``committed``, a marker without a record, neither, an absent ``install_mode``
+(``sys.modules`` mapping the name to None, beside a ``no-commit`` record) and a project git names no clone for each list
+the commands of ``CHECKS`` as today, the last with one line on standard error naming why (AC-6.3, UB-1). ``isolate``
+pins ``sys.modules["install_mode"]`` to the product script and replaces its ``Clone.at`` by a stand-in whose git common
+directory is the project's plain ``.git`` directory, raising ``NotAGitRepositoryError`` without one, so no git runs.
+
 The child-process tests run ``run_check`` for ``security/bandit`` in a fresh interpreter whose stdio encoding is
 set with ``PYTHONIOENCODING`` for that one subprocess, inside a scratch project under ``tmp_path`` that has no
 ``pyproject.toml`` — so bandit's B101 is not skipped. The in-process tests call the loaded module directly.
@@ -61,10 +72,11 @@ import os
 import shlex
 import subprocess
 import sys
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 from types import ModuleType
+from typing import Any, Protocol
 
 import pytest
 
@@ -82,6 +94,11 @@ def _load() -> ModuleType:
 
 
 run_checks = _load()
+#: The install mode script run_checks imports from its own directory (issue #180, design D1): loading run_checks put
+#: that directory on sys.path, as run_checks puts it there when it runs.
+INSTALL_MODE_MODULE = "install_mode"
+INSTALL_MODE_SCRIPT = ROOT / "scripts" / f"{INSTALL_MODE_MODULE}.py"
+install_mode = importlib.import_module(name=INSTALL_MODE_MODULE)
 
 CHILD_TIMEOUT_SECONDS = 120
 CP1252 = "cp1252"
@@ -263,12 +280,14 @@ def test_chg_list_shows_the_bandit_command_whole(
 ) -> None:
     """change.md, Change, the last bullet: `--list` prints the bandit command whole, its `-o` report included.
 
-    The project has a pyproject.toml and every BANDIT_PATHS directory, so bandit_argv is at its longest.
+    The project has a pyproject.toml and every BANDIT_PATHS directory, so bandit_argv is at its longest. It has no
+    `.git` directory, so the `Clone.at` stand-in (issue #180) makes it the committed install and no git runs.
     """
     for directory in run_checks.BANDIT_PATHS:
         (tmp_path / directory).mkdir()
     (tmp_path / "pyproject.toml").write_text("[tool.bandit]\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
+    install_clone_stand_in(monkeypatch=monkeypatch)
     assert run_checks.main(argv=[LIST_FLAG]) == 0, f"`run_checks {LIST_FLAG}` did not exit zero"
     listing = capsys.readouterr().out
     bandit_lines = [line for line in listing.splitlines() if line.startswith(BANDIT_LIST_PREFIX)]
@@ -362,6 +381,30 @@ def count_framework_roots(monkeypatch: pytest.MonkeyPatch, calls: list[dict[str,
     monkeypatch.setattr(target=accessor, name=FRAMEWORK_ROOTS_ATTRIBUTE, value=counting_framework_roots)
 
 
+#: Why the `Clone.at` stand-in finds no clone: the reason each NotAGitRepositoryError it raises carries.
+NO_CLONE_REASON = "the Clone.at stand-in found no .git directory in the project"
+MISSING_INSTALL_MODE = f"{INSTALL_MODE_SCRIPT} is not the install_mode this module imported (issue #180, design D1)"
+
+
+def scratch_clone_at(cls: type, *, root: Path) -> object:
+    """Stands in for `install_mode.Clone.at` (issue #180, design § Test plan): the clone of `root` whose git common
+    directory is `root`'s plain `.git` directory (GIT_DIR_NAME), as make_checkout makes one, so `read_mode` and
+    `hidden_paths` read real files and no git runs; a project without one raises `NotAGitRepositoryError` carrying
+    NO_CLONE_REASON."""
+    common = root / GIT_DIR_NAME
+    if not common.is_dir():
+        raise install_mode.NotAGitRepositoryError(message=NO_CLONE_REASON)
+    return cls(root=root, common=common)
+
+
+def install_clone_stand_in(monkeypatch: pytest.MonkeyPatch) -> None:
+    """For the rest of the test, `import install_mode` gives this module's `install_mode`, the product script, and its
+    `Clone.at` is scratch_clone_at (issue #180)."""
+    assert Path(str(install_mode.__file__)).resolve() == INSTALL_MODE_SCRIPT.resolve(), MISSING_INSTALL_MODE
+    monkeypatch.setitem(dic=sys.modules, name=INSTALL_MODE_MODULE, value=install_mode)
+    monkeypatch.setattr(target=install_mode.Clone, name="at", value=classmethod(scratch_clone_at))
+
+
 def isolate(
     monkeypatch: pytest.MonkeyPatch,
     project: Path,
@@ -370,10 +413,12 @@ def isolate(
     roots_calls: list[dict[str, object]] | None = None,
 ) -> None:
     """Run checks in `project` with no real process: every tool importable, `files` as the tracked files, `recorder`
-    as subprocess.call, and any subprocess.run a test failure. Every module global is restored when the test ends
+    as subprocess.call, any subprocess.run a test failure, and `install_mode.Clone.at` the stand-in of
+    install_clone_stand_in, so no git runs (issue #180). Every module global is restored when the test ends
     (keep_module_globals); given `roots_calls`, `framework_settings.framework_roots` is wrapped in the counting
     stand-in of count_framework_roots, which appends each call to that list (issue #182)."""
     keep_module_globals(monkeypatch=monkeypatch)
+    install_clone_stand_in(monkeypatch=monkeypatch)
     monkeypatch.chdir(project)
     monkeypatch.setattr(target=run_checks, name="importable", value=lambda module: True)
     monkeypatch.setattr(target=run_checks, name="tracked_files", value=lambda: list(files))
@@ -1155,3 +1200,266 @@ def test_a_checkout_without_a_root_record_lists_todays_relative_text(
         f"{REPORT_ARGS!r} is not in the one bandit line of the listing: {bandit_lines}"
     )
     assert code == 0, f"`run_checks {LIST_FLAG}` from a checkout without a root record exited {code}"
+
+
+# --- Issue #180: the install mode (design D1, § Error handling) -----------------------------------------------------
+
+#: The mode record of issue #177 in a checkout's git common directory, its one member, and the modes it holds.
+MODE_RECORD_FILE_NAME = "framework-install-mode.json"
+MODE_MEMBER = "mode"
+MODE_COMMITTED = "committed"
+MODE_NO_COMMIT = "no-commit"
+#: A mode record that is not JSON: its text stops after the member's colon.
+MALFORMED_RECORD_BYTES = b'{"mode": '
+#: The clone's exclude file, relative to its git common directory.
+EXCLUDE_FILE_PATH = Path("info") / "exclude"
+#: The marker of a committed install, relative to the project root; read_mode reads only whether it exists.
+MARKER_PATH = Path(".claude") / "FRAMEWORK_COMMIT"
+#: How run_checks refuses an install mode state that cannot be read (design § Error handling).
+MODE_REFUSAL_EXIT = 2
+#: The one line run_checks writes on standard error when git names no clone for the working directory (design D1).
+NOT_READ_TEMPLATE = "run_checks: the install mode was not read ({reason}); running as the committed install"
+NOT_READ_PHRASE = "the install mode was not read"
+SUMMARY_FROM_FLAG = "--summary-from"
+SUMMARY_DIR_NAME = "summary"
+#: The command a summarized result names; `--summary-from` only prints it.
+SUMMARY_COMMAND = "python -m ruff check src"
+#: The three things `main` does: list the checks, summarize reports, run the checks (AC-6.1).
+FORM_LIST = "list"
+FORM_SUMMARY = "summary-from"
+FORM_RUN = "run"
+#: An install_mode whose import raises (design § Error handling): it imports a module that exists nowhere, so the import
+#: raises a ModuleNotFoundError naming that module, not install_mode, as a copy whose dependency is missing does.
+ABSENT_DEPENDENCY = "install_mode_dependency_that_exists_nowhere"
+RAISING_INSTALL_MODE_SOURCE = f"import {ABSENT_DEPENDENCY}\n"
+RAISING_MODULE_DIR_NAME = "raising-install-mode"
+
+
+def mode_record_bytes(mode: str) -> bytes:
+    """A mode record holding `mode`, in the `json.dumps` form; read_mode ignores the layout."""
+    return json.dumps(obj={MODE_MEMBER: mode}).encode(encoding=UTF8)
+
+
+def write_mode_record(target: Path, data: bytes) -> Path:
+    """`data` as the mode record in `target`'s git directory, its git common directory: the record's path."""
+    record = target / GIT_DIR_NAME / MODE_RECORD_FILE_NAME
+    record.write_bytes(data=data)
+    return record
+
+
+def write_summary_report(directory: Path) -> None:
+    """One passing check's per-group JSON report in `directory`, in the form write_reports writes, for
+    `--summary-from`."""
+    result = run_checks.Result(
+        group=LINT_GROUP, name=CHECK_RUFF_CHECK, command=SUMMARY_COMMAND, returncode=0, seconds=0.0
+    )
+    report = directory / GROUP_REPORT_NAME.format(group=LINT_GROUP)
+    write_text_file(path=report, text=json.dumps(obj=[asdict(result)]))
+
+
+def hide_install_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    """For the rest of the test, `import install_mode` raises a ModuleNotFoundError naming install_mode, as it does
+    beside a run_checks with no scripts/install_mode.py: the import system raises it for a name sys.modules maps to
+    None. `modules` is sys.modules typed so that it may be given None."""
+    modules: Mapping[str, object] = sys.modules
+    monkeypatch.setitem(dic=modules, name=INSTALL_MODE_MODULE, value=None)
+
+
+@dataclass(frozen=True)
+class ModeRead:
+    """One call of the counting read_mode stand-in: the root of the clone it was given, what the run had written to
+    standard output and standard error before it, and the commands it had started."""
+
+    root: Path
+    out: str
+    err: str
+    started: tuple[tuple[str, ...], ...]
+
+
+def count_mode_reads(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    recorder: CallRecorder,
+    reads: list[ModeRead],
+) -> None:
+    """Wrap `install_mode.read_mode` for the rest of the test in a counting stand-in that appends a ModeRead to `reads`
+    for each call, taking what was printed before it from `capsys` and what was started from `recorder`, and then
+    delegates to the real function (issue #180, AC-6.1)."""
+    original: Callable[..., object] = install_mode.read_mode
+
+    def counting_read_mode(*, clone: Any) -> object:
+        before = capsys.readouterr()
+        reads.append(ModeRead(root=Path(clone.root), out=before.out, err=before.err, started=tuple(recorder.calls)))
+        return original(clone=clone)
+
+    monkeypatch.setattr(target=install_mode, name="read_mode", value=counting_read_mode)
+
+
+@pytest.mark.parametrize("mode", [pytest.param(None, id="no-record"), pytest.param(MODE_NO_COMMIT, id="no-commit")])
+@pytest.mark.parametrize("form", [FORM_LIST, FORM_SUMMARY, FORM_RUN])
+def test_the_mode_is_read_once_before_any_check(
+    form: str,
+    mode: str | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Issue #180 AC-6.1 (design D1): under `--list`, `--summary-from` and a run, `main` calls `install_mode.read_mode`
+    once, on the clone of the working directory, before it has printed anything or started any command; with no
+    record (the committed install) and with a `no-commit` one."""
+    target = make_checkout(base=tmp_path)
+    if mode is not None:
+        write_mode_record(target=target, data=mode_record_bytes(mode=mode))
+    summary = tmp_path / SUMMARY_DIR_NAME
+    write_summary_report(directory=summary)
+    argv = {FORM_LIST: [LIST_FLAG], FORM_SUMMARY: [SUMMARY_FROM_FLAG, str(summary)], FORM_RUN: []}[form]
+    recorder = CallRecorder()
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=recorder)
+    reads: list[ModeRead] = []
+    count_mode_reads(monkeypatch=monkeypatch, capsys=capsys, recorder=recorder, reads=reads)
+    capsys.readouterr()
+    run_checks_main(argv=argv)
+    output = capsys.readouterr().out
+    command = shlex.join(["run_checks", *argv])
+    assert len(reads) == 1, (
+        f"`{command}` called install_mode.read_mode {len(reads)} times, not once, after starting "
+        f"{len(recorder.calls)} command(s):\n{output}"
+    )
+    read = reads[0]
+    assert read.root.resolve() == target.resolve(), (
+        f"`{command}` read the install mode of {read.root}, not of the working directory {target}"
+    )
+    assert (read.out, read.err) == ("", ""), (
+        f"`{command}` printed before it read the install mode: stdout {read.out!r}, stderr {read.err!r}"
+    )
+    assert read.started == (), f"`{command}` started {read.started} before it read the install mode"
+
+
+class RefusalSetup(Protocol):
+    """Makes the install mode state of `target` unreadable, `scratch` a directory outside it for files of its own, and
+    returns the texts of which the refusal must name one."""
+
+    def __call__(self, *, target: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch) -> set[str]: ...
+
+
+def malformed_record(*, target: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch) -> set[str]:
+    """A mode record that is not JSON: the refusal names the record."""
+    record = write_mode_record(target=target, data=MALFORMED_RECORD_BYTES)
+    return path_texts(path=record)
+
+
+def directory_at_the_exclude_file(*, target: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch) -> set[str]:
+    """The no-commit mode, with a directory where the clone's exclude file belongs, so the hidden paths cannot be read:
+    the refusal names the exclude file."""
+    write_mode_record(target=target, data=mode_record_bytes(mode=MODE_NO_COMMIT))
+    exclude = target / GIT_DIR_NAME / EXCLUDE_FILE_PATH
+    exclude.mkdir(parents=True)
+    return path_texts(path=exclude)
+
+
+def install_mode_whose_import_raises(*, target: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch) -> set[str]:
+    """An install_mode whose import raises a ModuleNotFoundError that names another module, first on sys.path and with
+    sys.modules holding no install_mode, so `import install_mode` runs it: the refusal names the module it missed."""
+    module_dir = scratch / RAISING_MODULE_DIR_NAME
+    write_text_file(path=module_dir / INSTALL_MODE_SCRIPT.name, text=RAISING_INSTALL_MODE_SOURCE)
+    monkeypatch.delitem(dic=sys.modules, name=INSTALL_MODE_MODULE)
+    monkeypatch.syspath_prepend(path=str(module_dir))
+    return {ABSENT_DEPENDENCY}
+
+
+@pytest.mark.parametrize(
+    "make_unreadable",
+    [
+        pytest.param(malformed_record, id="malformed-record"),
+        pytest.param(directory_at_the_exclude_file, id="directory-at-the-exclude-file"),
+        pytest.param(install_mode_whose_import_raises, id="install-mode-import-raises"),
+    ],
+)
+def test_an_unreadable_state_refuses_before_any_check(
+    make_unreadable: RefusalSetup,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #180 AC-6.2 (design D1, § Error handling): an install mode state that cannot be read makes a run exit 2
+    with the reason on standard error, before any check starts or any report is written."""
+    caplog.set_level(level=logging.DEBUG)
+    target = make_checkout(base=tmp_path)
+    recorder = CallRecorder()
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=recorder)
+    reasons = make_unreadable(target=target, scratch=tmp_path, monkeypatch=monkeypatch)
+    capsys.readouterr()
+    code = run_checks_main(argv=[])
+    streams = capsys.readouterr()
+    assert code == MODE_REFUSAL_EXIT, (
+        f"a run whose install mode state cannot be read exited {code}, not {MODE_REFUSAL_EXIT}, after starting "
+        f"{len(recorder.calls)} command(s):\n{streams.out}{streams.err}"
+    )
+    assert recorder.calls == [], f"the refused run started {recorder.calls}"
+    status = [line for line in streams.out.splitlines() if line.startswith(STATUS_LINE_PREFIX)]
+    assert status == [], f"the refused run reported checks: {status}"
+    message = streams.err + caplog.text
+    assert any(reason in message for reason in reasons), f"the refusal names none of {sorted(reasons)}: {message!r}"
+    assert not (target / REPORTS_DIR_NAME).exists(), f"the refused run wrote {target / REPORTS_DIR_NAME}"
+
+
+@dataclass(frozen=True)
+class CommittedCase:
+    """A checkout for test_committed_states_list_todays_commands: the mode its record holds (None: no record), whether
+    it holds the marker, whether it has its `.git` directory, and whether install_mode is absent beside run_checks."""
+
+    record: str | None = None
+    marker: bool = False
+    git: bool = True
+    module_absent: bool = False
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        pytest.param(CommittedCase(record=MODE_COMMITTED), id="record-committed"),
+        pytest.param(CommittedCase(marker=True), id="marker-and-no-record"),
+        pytest.param(CommittedCase(), id="neither"),
+        pytest.param(CommittedCase(record=MODE_NO_COMMIT, module_absent=True), id="install-mode-absent"),
+        pytest.param(CommittedCase(git=False), id="not-a-git-repository"),
+    ],
+)
+def test_committed_states_list_todays_commands(
+    case: CommittedCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #180 AC-6.3, UB-1 (design D1): a record `committed`, a marker and no record, neither, an absent
+    install_mode (beside a `no-commit` record it cannot read) and a project git names no clone for are each the
+    committed install: `--list` prints the commands of CHECKS as today. Only the last writes a line on standard error,
+    once, naming why the mode was not read."""
+    caplog.set_level(level=logging.DEBUG)
+    target = make_checkout(base=tmp_path)
+    if case.record is not None:
+        write_mode_record(target=target, data=mode_record_bytes(mode=case.record))
+    if case.marker:
+        write_text_file(path=target / MARKER_PATH, text=EMPTY_FILE_TEXT)
+    if not case.git:
+        (target / GIT_DIR_NAME).rmdir()
+    expected = expected_commands(framework=None)
+    isolate(monkeypatch=monkeypatch, project=target, files=SHORT_FILE_LIST, recorder=CallRecorder())
+    if case.module_absent:
+        hide_install_mode(monkeypatch=monkeypatch)
+    capsys.readouterr()
+    code = run_checks_main(argv=[LIST_FLAG])
+    streams = capsys.readouterr()
+    listed = listing(output=streams.out)
+    assert listed == expected, (
+        f"--list in the committed state {case} does not print the commands of CHECKS as today; (listed, expected) by "
+        f"check: {mismatches(found=listed, expected=expected)}"
+    )
+    assert code == 0, f"`run_checks {LIST_FLAG}` in the committed state {case} exited {code}"
+    message = streams.err + caplog.text
+    if case.git:
+        assert NOT_READ_PHRASE not in message, f"the committed state {case} wrote a not-read line: {message!r}"
+    else:
+        line = NOT_READ_TEMPLATE.format(reason=NO_CLONE_REASON)
+        assert message.count(line) == 1, f"a project git names no clone for did not write {line!r} once: {message!r}"

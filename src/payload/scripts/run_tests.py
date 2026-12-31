@@ -47,6 +47,17 @@ USAGE
     python scripts/run_tests.py --junit reports/junit.xml
     python scripts/run_tests.py --print-command          # show the argv, run nothing
 
+THE NO-COMMIT MODE (issue #180)
+    `main` reads the install mode once, through scripts/install_mode.py beside this script, after the fail-fast
+    refusal and before pytest is probed or the command printed. In the no-commit mode the command adds one
+    `--ignore=<path>` per hidden path (`install_mode.hidden_paths`) before the caller's arguments, so pytest does not
+    collect the hidden install, though a path named on the command line is still collected; it adds no coverage
+    option, `--coverage` writing one warning to standard error, so the target's own pytest configuration decides
+    coverage; and a missing pytest names `<this interpreter> -m pip install pytest`. No install_mode.py beside this
+    script, a `committed` record, no record, and a directory git names no clone for (with one warning naming why) are
+    the committed install, whose command is the one above. A mode record or an exclude file that cannot be read, or an
+    install_mode.py whose import fails, ends the run with exit 1 and the reason on standard error before pytest starts.
+
 MIGRATION NOTE: if this project is not pytest-based, replace build_command() with the
 project's runner and keep the contract: bounded local parallelism, no fail-fast, complete
 failure list. Everything else in this file is runner-agnostic.
@@ -55,6 +66,7 @@ failure list. Everything else in this file is runner-agnostic.
 from __future__ import annotations
 
 import argparse
+import importlib
 import logging
 import os
 import subprocess  # nosec B404  # pytest with this script's own argv, never a shell
@@ -62,6 +74,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Callable, Optional
 
 if str(Path(__file__).resolve().parent) not in sys.path:
@@ -109,6 +122,18 @@ REPORT_ARGS: tuple[str, ...] = (
 COVERAGE_SOURCE = "src"
 COVERAGE_THRESHOLD = 80
 
+# The install mode (issue #180, design D1, D6, D8, Error handling).
+INSTALL_MODE_MODULE = "install_mode"
+IGNORE_OPTION_PREFIX = "--ignore="
+LINE_END = "\n"
+MESSAGE_PREFIX = "run_tests: "
+NOT_READ_TEMPLATE = MESSAGE_PREFIX + "the install mode was not read (%s); running as the committed install"
+COVERAGE_NOTE = (
+    f"{MESSAGE_PREFIX}the no-commit mode adds no coverage option; "
+    "the target's own pytest configuration decides coverage"
+)
+IMPORT_FAILED_TEMPLATE = "the install mode cannot be read: importing {module} raised {kind}: {error}"
+
 
 class InstallStateError(Exception):
     """An install mode state this script refuses to run on (issue #180, design § Error handling).
@@ -130,10 +155,54 @@ class NoCommitInstall:
     hidden: tuple[str, ...]
 
 
+def install_mode_module() -> ModuleType | None:
+    """Step 1 of design D1: the ``install_mode`` beside this script, imported when this is called; None where there is
+    none (an install older than #177 has no mode script). Any other failure of the import, a ``ModuleNotFoundError``
+    naming another module included, raises ``InstallStateError`` carrying the import error's text."""
+    try:
+        return importlib.import_module(name=INSTALL_MODE_MODULE)
+    except ModuleNotFoundError as error:
+        if error.name == INSTALL_MODE_MODULE:
+            return None
+        failure: Exception = error
+    except Exception as error:  # the import ran install_mode's own code: whatever it raised refuses the run
+        failure = error
+    raise InstallStateError(
+        message=IMPORT_FAILED_TEMPLATE.format(module=INSTALL_MODE_MODULE, kind=type(failure).__name__, error=failure)
+    )
+
+
 def install_state(*, root: Path) -> NoCommitInstall | None:
     """The install mode of ``root`` (issue #180, design D1): None for the committed install, else the no-commit
-    install and its hidden paths. The mode is not read yet, so every root is the committed install."""
-    return None
+    install and its hidden paths.
+
+    No ``install_mode`` beside this script, a ``committed`` or ``not-installed`` state, and a directory git names no
+    clone for (one warning through ``logger``, naming why) are the committed install. A failed import of
+    ``install_mode`` and its ``InstallModeError`` (a malformed record, an unreadable exclude file) raise
+    ``InstallStateError`` (design § Error handling)."""
+    install_mode = install_mode_module()
+    if install_mode is None:
+        return None
+    try:
+        clone = install_mode.Clone.at(root=root)
+    except install_mode.NotAGitRepositoryError as error:
+        logger.warning(NOT_READ_TEMPLATE, error.message)
+        return None
+    try:
+        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
+            return None
+        return NoCommitInstall(hidden=tuple(install_mode.hidden_paths(clone=clone)))
+    except install_mode.InstallModeError as error:
+        raise InstallStateError(message=error.message, details=error.details) from None
+
+
+def install_state_or_exit(*, root: Path) -> NoCommitInstall | None:
+    """``install_state``, its refusal ending the run through ``sys.exit`` with each of its ``details`` on a line of its
+    own, as ``require_pytest`` exits with a string (exit 1, the text on standard error)."""
+    try:
+        return install_state(root=root)
+    except InstallStateError as error:
+        sys.exit(LINE_END.join(f"{MESSAGE_PREFIX}{detail}" for detail in error.details))
 
 
 def local_workers(cpu_count: int | None = None) -> int:
@@ -160,18 +229,29 @@ def require_pytest(*, no_commit: bool = False) -> None:
     Worth its own check: a bare `No module named pytest` reaching a caller like the
     pre-push hook reads as "the suite is red", which sends someone hunting for a test
     failure that does not exist. The real cause is an unbuilt or wrong venv.
-    `no_commit` (issue #180, design D8) does not change the message yet.
+    In the no-commit mode (`no_commit`, issue #180, design D8) the message names this interpreter's
+    `-m pip install pytest`, since that mode records no dependency in the target.
     """
     try:
         import pytest  # noqa: F401  (probe only)
     except ImportError:
-        sys.exit(
-            "run_tests: pytest is not installed in this environment "
-            f"({sys.executable}).\n"
-            "This is an environment problem, NOT a failing test. Fix the venv:\n"
-            "  python -m venv venv && pip install -e '.[dev]'\n"
-            "and re-run from inside it."
+        sys.exit(missing_pytest_message(no_commit=no_commit))
+
+
+def missing_pytest_message(*, no_commit: bool) -> str:
+    """The text `require_pytest` exits with: the committed install's venv rebuild, or in the no-commit mode the
+    `pip install` of pytest into this interpreter's environment (design D8)."""
+    if no_commit:
+        remedy = (
+            f"Install it into this interpreter's environment:\n  {sys.executable} -m pip install pytest\nand re-run."
         )
+    else:
+        remedy = "Fix the venv:\n  python -m venv venv && pip install -e '.[dev]'\nand re-run from inside it."
+    return (
+        "run_tests: pytest is not installed in this environment "
+        f"({sys.executable}).\n"
+        f"This is an environment problem, NOT a failing test. {remedy}"
+    )
 
 
 def has_xdist() -> bool:
@@ -207,7 +287,9 @@ def build_command(
 ) -> list[str]:
     """Assemble the pytest argv. Named parameters per the project's coding standards.
 
-    `hidden` (issue #180, design D6), the no-commit mode's hidden paths, does not change the argv yet.
+    `hidden` None builds the committed install's argv. A tuple, the no-commit mode's hidden paths (issue #180, design
+    D6), keeps the reporting options, the workers and `--junitxml`, adds no coverage option for `coverage`, and adds
+    one `--ignore=<path>` per hidden path, in order, before `extra`.
     """
     cmd = [sys.executable, "-m", "pytest", *REPORT_ARGS]
 
@@ -218,7 +300,7 @@ def build_command(
     if resolved not in ("1", "0") and has_xdist():
         cmd += ["-n", resolved]
 
-    if coverage:
+    if coverage and hidden is None:
         cmd += [
             f"--cov={COVERAGE_SOURCE}",
             "--cov-report=term-missing",
@@ -227,6 +309,8 @@ def build_command(
     if junit:
         Path(junit).parent.mkdir(parents=True, exist_ok=True)
         cmd += [f"--junitxml={junit}"]
+    if hidden is not None:
+        cmd += [f"{IGNORE_OPTION_PREFIX}{path}" for path in hidden]
 
     return cmd + extra
 
@@ -261,14 +345,18 @@ def main(argv: list[str] | None = None) -> int:
     args, extra = parser.parse_known_args(argv)
 
     reject_failfast(extra)
+    install = install_state_or_exit(root=Path.cwd())
     if not args.print_command:
-        require_pytest()
+        require_pytest(no_commit=install is not None)
+    if install is not None and args.coverage:
+        logger.warning(COVERAGE_NOTE)
 
     cmd = build_command(
         workers=args.workers,
         coverage=args.coverage,
         junit=args.junit,
         extra=extra,
+        hidden=None if install is None else install.hidden,
     )
 
     if args.print_command:

@@ -79,13 +79,13 @@ Every wave:
 
 ## Wave 2 — the mode in both scripts (D1, Error handling); run_tests.py (D6, D8)
 
-- [ ] 2.1 TEST: `src/payload/test/test_run_checks.py`: `isolate` installs the `Clone.at` stand-in, and so does
+- [x] 2.1 TEST: `src/payload/test/test_run_checks.py`: `isolate` installs the `Clone.at` stand-in, and so does
   `test_chg_list_shows_the_bandit_command_whole`, the existing tests' assertions unchanged;
   `test_the_mode_is_read_once_before_any_check`, `test_an_unreadable_state_refuses_before_any_check` but its
   `pyproject.toml`-directory row (3.1 adds it) and `test_committed_states_list_todays_commands`, each as § Test plan
   writes it. In the red run the committed-state rows but the `NotAGitRepositoryError` row pass. — Files:
   `src/payload/test/test_run_checks.py` — Validates: AC-6.1, AC-6.2, AC-6.3, UB-1
-- [ ] 2.2 TEST: `src/payload/test/test_run_tests.py` (new), loading `src/payload/scripts/run_tests.py` by path as
+- [x] 2.2 TEST: `src/payload/test/test_run_tests.py` (new), loading `src/payload/scripts/run_tests.py` by path as
   `test_run_checks.py` loads its script, `os.cpu_count` and `has_xdist` pinned through `monkeypatch` for every literal
   argv, with the `Clone.at` and `suite_slot` stand-ins: `test_no_commit_coverage_adds_no_coverage_option`,
   `test_no_commit_command_ignores_every_hidden_path`, `test_no_commit_command_keeps_reporting_workers_and_junit`,
@@ -96,12 +96,12 @@ Every wave:
   `test_committed_command_is_todays`, `test_fail_fast_is_refused_in_both_modes` and the committed rows of
   `test_committed_states_print_todays_command` pass. — Files: `src/payload/test/test_run_tests.py` — Validates:
   AC-1.1, AC-4.1, AC-4.2, AC-6.1, AC-6.2, AC-6.3, AC-7.1, UB-1, UB-2
-- [ ] 2.3 IMPL: in `run_checks.py`, D1's `install_state`, in the no-commit mode only, its `NoCommitInstall` carrying
+- [x] 2.3 IMPL: in `run_checks.py`, D1's `install_state`, in the no-commit mode only, its `NoCommitInstall` carrying
   0.2's `TargetConfiguration` defaults; § Error handling's `run_checks.py` column but the unreadable-configuration
   row, through `InstallStateError`, `logger` and `EXIT_MODE_REFUSED`; `main` calling it where D1 places it and passing
   a `NoCommitInstall` to `inventory`, `None` keeping `CHECKS`; EXIT CODES naming the refused mode state under exit 2.
   — Files: `src/payload/scripts/run_checks.py` — Validates: AC-6.1, AC-6.2, AC-6.3, UB-1, UB-3
-- [ ] 2.4 IMPL: in `run_tests.py`, D1's `install_state`, called where D1 places it; D6's `build_command` for a tuple
+- [x] 2.4 IMPL: in `run_tests.py`, D1's `install_state`, called where D1 places it; D6's `build_command` for a tuple
   and its coverage warning; D8's `require_pytest(no_commit=True)` message; § Error handling's `run_tests.py` column;
   the module docstring's no-commit section. — Files: `src/payload/scripts/run_tests.py` — Validates: AC-1.1, AC-4.1,
   AC-4.2, AC-6.1, AC-6.2, AC-6.3, AC-7.1, UB-1, UB-2

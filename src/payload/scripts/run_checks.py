@@ -59,7 +59,9 @@ THE FRAMEWORK ROOT (issue #182)
 
 EXIT CODES
     0 = every check that ran passed.   1 = at least one failed (see the summary block).
-    2 = a usage error, or a root record that names no usable framework root (no check ran).
+    2 = a usage error, a root record that names no usable framework root, or an install mode state that refuses the
+        run: an install_mode beside the script that fails to import, a malformed mode record, or an exclude file that
+        cannot be read (no check ran).
 
 MIGRATION NOTE: `inventory` below builds the project's check inventory; CHECKS is that inventory
 for a checkout with no root record. Add project-specific checks (a schema validator, a CDK synth,
@@ -379,11 +381,51 @@ class NoCommitInstall:
     configuration: TargetConfiguration
 
 
+#: The install mode script run_checks imports from its own directory (issue #177; issue #180, design D1).
+INSTALL_MODE_MODULE = "install_mode"
+#: The one line `install_state` logs when git names no clone for the project root (issue #180, design D1).
+MODE_NOT_READ_TEMPLATE = "run_checks: the install mode was not read (%s); running as the committed install"
+#: Why the run is refused when importing INSTALL_MODE_MODULE raises (issue #180, design § Error handling).
+MODE_IMPORT_REFUSED_TEMPLATE = "the install mode cannot be read: importing {module} raised {kind}: {reason}"
+
+
+def mode_import_refusal(*, error: Exception) -> InstallStateError:
+    """The refusal of a run whose `import install_mode` raised `error`, naming the error's kind and text."""
+    return InstallStateError(
+        message=MODE_IMPORT_REFUSED_TEMPLATE.format(module=INSTALL_MODE_MODULE, kind=type(error).__name__, reason=error)
+    )
+
+
 def install_state(*, root: Path) -> NoCommitInstall | None:
     """The install mode of the project at `root` (issue #180, design D1): None for the committed install, else the
-    no-commit mode's NoCommitInstall; a state that refuses the run raises InstallStateError. The mode is not read yet,
-    so every project is the committed install."""
-    return None
+    no-commit mode's NoCommitInstall; a state that refuses the run raises InstallStateError.
+
+    No install_mode to import (a `ModuleNotFoundError` naming it) is the committed install, with no message; any other
+    exception its import raises refuses the run. A `NotAGitRepositoryError` from `install_mode.Clone.at` is the
+    committed install, with one MODE_NOT_READ_TEMPLATE line through `logger`. `committed` and `not-installed` from
+    `install_mode.read_mode` are the committed install; `no-commit` reads `install_mode.hidden_paths`, and the
+    configuration is TargetConfiguration's defaults. An `InstallModeError` of either read refuses the run, its details
+    kept."""
+    try:
+        import install_mode
+    except ModuleNotFoundError as error:
+        if error.name == INSTALL_MODE_MODULE:
+            return None
+        raise mode_import_refusal(error=error) from None
+    except Exception as error:  # any failure of the import refuses the run (design § Error handling)
+        raise mode_import_refusal(error=error) from None
+    try:
+        clone = install_mode.Clone.at(root=root)
+    except install_mode.NotAGitRepositoryError as error:
+        logger.warning(MODE_NOT_READ_TEMPLATE, error.message)
+        return None
+    try:
+        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
+            return None
+        hidden = install_mode.hidden_paths(clone=clone)
+    except install_mode.InstallModeError as error:
+        raise InstallStateError(message=error.message, details=error.details) from None
+    return NoCommitInstall(hidden=hidden, configuration=TargetConfiguration())
 
 
 # The check inventory. Each entry: (group, name, argv-or-argv-factory).
@@ -727,10 +769,19 @@ def summarize_from(reports_dir: Path) -> int:
     return emit_summary(results)
 
 
+def log_refusal(*, details: Sequence[str]) -> None:
+    """Each line of a refusal's `details` on standard error, through `logger`."""
+    for detail in details:
+        logger.error("run_checks: %s", detail)
+
+
 def main(argv: list[str] | None = None) -> int:
     """List, run or summarize the checks. The framework root is resolved once, after the arguments parse and before
     any check is listed or started (issue #182, design D3 and D7): a root record that names no usable root is refused
-    with its message on standard error and EXIT_ROOT_REFUSED, and nothing runs or is written."""
+    with its message on standard error and EXIT_ROOT_REFUSED, and nothing runs or is written. The install mode is read
+    once next, through `install_state` (issue #180, design D1): a state that refuses the run is refused with each of its
+    details on standard error and EXIT_MODE_REFUSED, before anything is listed, summarized or run; a no-commit install
+    goes to `inventory`, and the committed install without a root record keeps CHECKS."""
     parser = argparse.ArgumentParser(
         description="Run every project check, report every failure, fail once at the end.",
     )
@@ -759,13 +810,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--list", action="store_true", help="list groups and commands, then exit")
     args = parser.parse_args(argv)
+    start = Path.cwd()
     try:
-        roots = framework_settings.framework_roots(start=Path.cwd(), default=UNCONFIGURED_ROOT)
+        roots = framework_settings.framework_roots(start=start, default=UNCONFIGURED_ROOT)
     except framework_settings.FrameworkRootError as error:
-        for detail in error.details:
-            logger.error("run_checks: %s", detail)
+        log_refusal(details=error.details)
         return EXIT_ROOT_REFUSED
-    checks = CHECKS if roots.record is None else inventory(framework=roots.framework)
+    try:
+        install = install_state(root=start)
+    except InstallStateError as error:
+        log_refusal(details=error.details)
+        return EXIT_MODE_REFUSED
+    if roots.record is None and install is None:
+        checks = CHECKS
+    else:
+        checks = inventory(framework=roots.framework, install=install)
 
     if args.list:
         list_checks(checks=checks)
