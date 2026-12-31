@@ -187,3 +187,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | commit subject cap | No gate enforces the 72-character commit subject cap; PR 218 has three over it | #209 verify standards V-B1; DL-026 | rewrite needs a force-push; cosmetic | open |
 | 2026-12-31 | companion bind | A companion with a pre-#209 .claude/hooks/hooks.py gets no setup_hooks.py: session start would say GIT HOOKS NOT ENABLED | #174 DL-035 | not observed; no test reaches it | open |
 | 2026-12-31 | spec-tdd-gate hooksPath env | GIT_CONFIG_COUNT/KEY_0=core.hooksPath env prefix is not classified as a bypass | #179 review/security/iteration-01.md C2 | predates #179; no incident | open |
+| 2026-12-31 | no-commit hooksPath -c scope | a command-scope core.hooksPath at setup/repair outranks the local value | #179 review/security/iteration-02.md C2; DL-017 | AC-1.8 names worktree only; scope freeze | open |

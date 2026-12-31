@@ -134,3 +134,21 @@
 **Evidence:** `design.md` C3, C4, C5 after the revision.
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-016 — 2026-12-31T17:40:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The up-front refusal of a `worktree`-scope value raises a new `WorktreeValueError` under `SetupHooksError`, which prints its message as is; `NotEffectiveError` stays the read-back failure.
+**Driver:** standards B1 and spec-review C1 of iteration 02 (the line would print "outranks" twice).
+**Alternatives considered:** a flag on `NotEffectiveError` that drops the suffix (refused: one class, two meanings).
+**Evidence:** `review/standards/iteration-02.md` B1; `setup_hooks.py` `NotEffectiveError.stderr_line`.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
+
+## DL-017 — 2026-12-31T17:40:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** An empty recorded value chains nothing; a `command`-scope effective value at setup or repair is a Residual and a findings-ledger row, not a widened refusal.
+**Driver:** security C1 and C2 of iteration 02; `proportionality.md` scope freeze (AC-1.8, AC-5.5 name the `worktree` scope only).
+**Alternatives considered:** chain `/<name>` as git does (refused: on Windows `/` is not git's root); refuse `command` too (refused: new scope).
+**Evidence:** `review/security/iteration-02.md` C1 (`git -c core.hooksPath= rev-parse --git-path hooks/pre-commit` printed `/pre-commit`), C2.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md, docs/findings-ledger.md

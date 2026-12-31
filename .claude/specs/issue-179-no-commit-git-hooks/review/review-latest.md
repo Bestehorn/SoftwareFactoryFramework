@@ -1,49 +1,37 @@
-# Design review — iteration 01 (3e8301c), aggregated (issue 179)
+# Design review — iteration 02 (delta 48b6db1..b50df4b), aggregated (issue 179)
 
-Lanes: spec-review NOT-READY (1 A, 2 B), test-architect NOT-TEST-READY (1 A, 8 B; 29 COVERED, 11 GAP), standards
-1 B, best-practice 1 A, 3 B, security 1 A, 3 B, devops 2 B. Combined A+B: 24 findings across 6 lanes, 11 root causes.
-Lane files: `review/<lane>/iteration-01.md`.
+Lanes: spec-review READY (0 A, 0 B), test-architect NOT-TEST-READY (0 A, 2 B; 44 COVERED, 2 GAP), standards
+NOT-CLEAN (0 A, 1 B), best-practice CLEAN, security CLEAN, devops CLEAN. Combined A+B: 3 findings across 2 lanes,
+3 root causes. Every iteration-01 finding is resolved in every lane. Lane files: `review/<lane>/iteration-02.md`.
 
 ## Root causes and the fix each takes
 
-- **R1 — the Windows interpreter lookup** (spec A1, best-practice A1, security A1; best-practice B3). `shutil.which`
-  searches the working directory (the target's top) and every PATHEXT, unlike Git for Windows `path_lookup`. Fix:
-  look the name up as `<entry>/<name>.exe` in each absolute PATH entry only, never the working directory; pass the
-  hook's path with `/` separators, as git does (husky 9.0's stub reads `$0`).
-- **R2 — a hook with no `#!` line on POSIX** (spec B2, best-practice B2). Git retries through `sh` on ENOEXEC. Fix:
-  the same retry, `/bin/sh <hook> <arguments>`.
-- **R3 — `~` in a replaced value** (best-practice B1). Fix: state that the chain record holds the value as
-  `--type=path` lists it, which git has already expanded.
-- **R4 — the record written before a value that cannot win** (spec B1). Fix (DL-014): a `worktree`-scope effective
-  value is refused before any write; the order stays copy, record, value, read-back.
-- **R5 — recursion through another copy of the program** (security B1). Fix: chain nothing when the chained hook
-  resolves to the running program's own file (which also covers the framework hook directory).
-- **R6 — the target's other hooks stop running** (security B2). Fix (DL-012): the framework hook directory also holds
-  a copy under each githooks name the chained directory holds; under such a name the program only chains.
-- **R7 — what the push-time secret scan covers** (security B3). Fix: restate DL-006's consequence: the tracked files
-  of the checked-out tree where the target configures the scan; other commits and refs go to Residuals.
-- **R8 — the full checks' test run** (devops B1; spec C2). Fix (DL-013): the full checks are `run_checks.py --group
-  lint --group types --group security`, then `run_tests.py` with no argument (bounded workers, one suite slot).
-- **R9 — the rollback** (devops B2). Fix: the operator's procedure: delete the framework hook directory, restore a
-  `local`-scope recorded value or unset the local value, delete the chain record.
-- **R10 — an OS failure while placing the hooks** (standards B1). Fix: mkdir, copy and record-write failures raise
-  `SetupHooksError` naming the path, so the session-start line is printed.
-- **R11 — tests that cannot fail or are missing** (test-architect A1, B1 to B8). Fix in § Testing Strategy: a
-  recording `pre-commit` in the venv asserted never called (AC-3.1); a push with nothing chained (AC-2.4, AC-4.1);
-  a read-back row (AC-5.3, via R4); record-before-value order with a failing value write (AC-1.2, AC-5.2); stubs that
-  record their working directory and `GIT_INDEX_FILE` (AC-2.1, AC-4.1, AC-6.1); named stdin bytes for pre-commit
-  (AC-2.2); a backslash `#!` row (AC-2.5); phrase checks for the absolute directory, the chain, the target's own
-  pre-commit hook and the local run (AC-7.2, AC-7.3); the AC-1.6, AC-3.2, AC-3.3 rows assert the placed hooks and the
-  chain ran, so they fail today.
+- **R1 — the up-front worktree refusal prints "outranks" twice** (standards B1; spec C1). It reuses
+  `NotEffectiveError`, whose `stderr_line` appends `, which outranks the local <value>`. Fix (DL-016): a new
+  `WorktreeValueError` under `SetupHooksError` that prints its message as is, raised by C4 step 3.2 and C5 step 3.2.
+- **R2 — no check catches a backslash hook path** (test-architect B1). On Linux `str(hook) == hook.as_posix()`.
+  Fix: the name-found rows of `chained_argv(windows=True)` also run with a `PureWindowsPath` hook and `first_line`
+  patched, asserting `C:/t/.git/hooks/pre-commit`.
+- **R3 — no row makes one full check red and the other green** (test-architect B2). Fix: the recording stub takes a
+  status keyed `python <script file name>`; AC-4.2 gets three rows (`run_checks.py` red, `run_tests.py` red, both).
 
 ## C and D applied in the same pass
 
-Spec C1 (a linked worktree's test run, a Residual under #178), C3, C4 (UB-1 excepts a malformed install-mode record),
-C5; standards C1 to C5, D1 to D3; devops C1 (the no-commit venv remedy names Rule 8's install by name), C3 and C4
-(Residuals); test-architect C1, C2; security C1 (the `#!` line: one line read, bounded, decoded with replacement).
-Not applied: devops C2 (git's ignored-hook hint) and security C2 (the gate's env-prefix spelling predates this change;
-a findings-ledger row).
+- test-architect C1 (the read-back rows also assert `is still` and `outranks the local <dir>`), C2 (a row where a
+  mirror copy fails leaves no chain record and the config bytes unchanged).
+- security C1 (an empty recorded value chains nothing: git would look for `/<name>`; the work tree's top is never
+  the chained directory — DL-017).
+- devops C1 (the rollback acts only where the local value still names `framework-hooks`), C2 (one sentence: after a
+  rollback the unreverted release's session start names `--hook-source`, which would undo it), C3 (Residuals: a
+  target with no collectable test has every push refused, pytest exit 5).
+- spec-review C2 (AC-1.2, AC-5.2 wording excludes the refused `worktree` value), C3 (the #178 residual restated: the
+  reports and framework files of `run_checks.py` from a linked worktree), C4 (= devops C3), D1 (headers cite
+  DL-001 to DL-017), D2 (no `run_tests.py` "inventory" in the glossary).
+- standards C1 (`samefile(other_path=...)`), C2 (a named agreement row for the two chained-directory rules), C3 (a
+  row holding the venv remedy's package list equal to Rule 8's Part 4 install).
+- best-practice D1 (C2 step 1: the received-push hooks run in `$GIT_DIR`; `Path.cwd()` stays the base).
 
 ## Rejected or downgraded
 
-None.
+- security C2 (refuse a `command`-scope value too): widening AC-1.8 and AC-5.5 is new scope under the freeze. Routed
+  to Residuals and a findings-ledger row (DL-017).
