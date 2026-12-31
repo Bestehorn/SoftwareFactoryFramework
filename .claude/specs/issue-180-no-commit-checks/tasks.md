@@ -52,29 +52,29 @@ Every wave:
 
 ## Wave 1 — the hidden paths (D2), the profile and its agreement (D4), Rule 8's rows (D8)
 
-- [ ] 1.1 TEST: `src/payload/test/test_install_mode.py`, `hidden_paths` among the names `load_script` requires:
+- [x] 1.1 TEST: `src/payload/test/test_install_mode.py`, `hidden_paths` among the names `load_script` requires:
   `test_hidden_paths_are_the_anchored_existing_entries` (a property, its oracle applying D2's rule),
   `test_hidden_paths_without_an_exclude_file_is_empty` and
   `test_hidden_paths_from_a_linked_worktree_reads_the_common_exclude_file`, each as § Test plan writes it. The
   empty-file test passes in the red run. — Files: `src/payload/test/test_install_mode.py` — Validates: AC-2.3
-- [ ] 1.2 TEST: `test/test_check_profile_agreement.py` (new), loading `src/payload/scripts/run_checks.py` by path as
+- [x] 1.2 TEST: `test/test_check_profile_agreement.py` (new), loading `src/payload/scripts/run_checks.py` by path as
   `src/payload/test/test_run_checks.py` `_load` does: `test_the_framework_ruff_settings_are_the_hooks_profile`
   (`src/hooks/ruff.toml` read as plain text, split into tables as `test/test_mypy_baseline.py` `split_tables` does,
   each key prefixed with its table, `lint.ignore` before `lint.select`) and
   `test_the_framework_bandit_skips_are_the_framework_skips` (the root `pyproject.toml`'s `[tool.bandit]` `skips`).
   Both fail in the red run on their assertion. — Files: `test/test_check_profile_agreement.py` — Validates: AC-3.2
-- [ ] 1.3 TEST: `test/test_install_mode_texts.py`, as § Test plan writes it: `DIVERGING_STEPS`' Part 4 step takes
+- [x] 1.3 TEST: `test/test_install_mode_texts.py`, as § Test plan writes it: `DIVERGING_STEPS`' Part 4 step takes
   `UNTRACKED_ONLY` and names `python -m pip install`, `"bandit[toml]"` with its quotes and `#180`; a new step for
   Part 11 items 4, 5 takes `UNTRACKED_ONLY` and names `#180`, `bandit finding` and `addopts`; the skipped Part 11 step
   names #179 and #172 only; `SKIP_ISSUES` loses 180; the module docstring follows. Run by
   `test_rule_8_has_a_row_for_each_diverging_step` and `test_every_row_of_rule_8_takes_one_branch`. — Files:
   `test/test_install_mode_texts.py` — Validates: AC-7.2
-- [ ] 1.4 IMPL: D2's `hidden_paths`, reading `clone.exclude_path` through `whole_lines` and `_exclude_bytes`, and its
+- [x] 1.4 IMPL: D2's `hidden_paths`, reading `clone.exclude_path` through `whole_lines` and `_exclude_bytes`, and its
   docstring entry. — Files: `src/payload/scripts/install_mode.py` — Validates: AC-2.3
-- [ ] 1.5 IMPL: D8's three changes to Rule 8's table, as written there: the Part 4 row, the new row for Part 11
+- [x] 1.5 IMPL: D8's three changes to Rule 8's table, as written there: the Part 4 row, the new row for Part 11
   checklist items 4, 5, and the skipped Part 11 row with #179 and #172 only. — Files: `prompts/setup-claude.txt`
   — Validates: AC-7.2
-- [ ] 1.6 IMPL: D4's `FRAMEWORK_RUFF_SETTINGS` and `FRAMEWORK_BANDIT_SKIPS` with their design values. — Files:
+- [x] 1.6 IMPL: D4's `FRAMEWORK_RUFF_SETTINGS` and `FRAMEWORK_BANDIT_SKIPS` with their design values. — Files:
   `src/payload/scripts/run_checks.py` — Validates: AC-3.2
 
 ## Wave 2 — the mode in both scripts (D1, Error handling); run_tests.py (D6, D8)

@@ -308,11 +308,19 @@ def bandit_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
 
 
 #: The framework's ruff profile (issue #180, design D4): one `KEY = VALUE` string per setting of `src/hooks/ruff.toml`,
-#: each passed as `--config <pair>` after `--isolated` to a framework half of the no-commit mode.
-FRAMEWORK_RUFF_SETTINGS: tuple[str, ...] = ()
+#: each passed as `--config <pair>` after `--isolated` to a framework half of the no-commit mode. The `lint.ignore`
+#: pair comes before the `lint.select` pair: in the file's order ruff reports the rules the profile ignores (DL-012).
+FRAMEWORK_RUFF_SETTINGS: tuple[str, ...] = (
+    "line-length = 120",
+    'target-version = "py39"',
+    'lint.ignore = ["PLR0912", "PLR0913", "PLR0915"]',
+    'lint.select = ["E", "F", "W", "I", "C90", "PLR0912", "PLR0913", "PLR0915"]',
+    "lint.mccabe.max-complexity = 10",
+    'lint.isort.known-first-party = ["hooklib", "hooks"]',
+)
 #: The `skips` of the framework repository's `[tool.bandit]`, passed as one `-s` list to the no-commit mode's
 #: `bandit-framework` check (issue #180, design D4).
-FRAMEWORK_BANDIT_SKIPS: tuple[str, ...] = ()
+FRAMEWORK_BANDIT_SKIPS: tuple[str, ...] = ("B101",)
 
 
 # Checks whose tool writes its report to a file rather than to the inherited stdout, by check name, each relative to

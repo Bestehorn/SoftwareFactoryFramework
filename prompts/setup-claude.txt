@@ -345,7 +345,7 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Part 2.2 item 3: the check scripts | untracked only |
 | Part 2.3: `core.hooksPath` | skipped: #179 |
 | Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` |
-| Part 4: `pyproject.toml` | skipped: #180 |
+| Part 4: `pyproject.toml` | untracked only: `pyproject.toml` is not written; the check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest pytest-xdist`, with `pytest-cov` where the target's pytest `addopts` carries `--cov`, and `scripts/run_checks.py` and `scripts/run_tests.py` take the target's own configuration (#180) |
 | Part 5.3: the copies (`scripts/install_mode.py` and `scripts/framework_settings.py` among them), the credential stubs, `set update.mode`, `record-source` into `config/framework.json` | untracked only |
 | Part 5.3: `framework_update_issue.py labels` | skipped: #183 |
 | Part 5.4: the reaper and its test | untracked only |
@@ -358,7 +358,8 @@ script's own import writes. Part 11 item 16 catches a path setup created without
 | Part 10: `.vscode/settings.json` | untracked only |
 | Part 11: the marker | untracked only: `install_mode.py marker --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` |
 | Part 11 checklist items 6, 7 | untracked only: `CLAUDE.local.md` and `.claude/settings.local.json` are checked in place of `CLAUDE.md` and `.claude/settings.json` |
-| Part 11 checklist items 3, 4, 5, 5b, 14 and item 5a's pre-push sentence | skipped: #179 (3, 5a), #180 (4, 5), #172 (5b, 14) |
+| Part 11 checklist items 4, 5 | untracked only: run as written on the target's own configuration (#180); item 4 seeds its two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item 5's `addopts` bullet is left out |
+| Part 11 checklist items 3, 5b, 14 and item 5a's pre-push sentence | skipped: #179 (3, 5a), #172 (5b, 14) |
 
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report
 names each as not yet available: the per-issue worktree's install (#178), the leak guard

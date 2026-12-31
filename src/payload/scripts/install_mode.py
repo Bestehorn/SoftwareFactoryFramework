@@ -24,6 +24,13 @@ USAGE (from the project root)
       root holds a file AGENTS.md and no line of FILE is exactly @AGENTS.md, then FILE's text with a final line feed;
       CLAUDE.md is never touched; prints "wrote CLAUDE.local.md"
 
+READER (no command line: ``run_checks.py`` and ``run_tests.py`` call it in the no-commit mode, issue #180)
+  hidden_paths(clone=...)
+      the paths of the hidden install, read from the exclude file, which is never written: each whole line that decodes
+      as UTF-8, starts with "/" and holds none of "*", "?", "[" and "\\", its leading "/" and one trailing "/" dropped,
+      where the rest is not empty and names an existing file or directory whose resolved path lies strictly below the
+      resolved root; in the file's order, each once, relative to the root; no exclude file gives none
+
 FILES (in the clone's git common directory, the one ``git rev-parse --git-common-dir`` names: never committed, and the
 same for the main checkout and every linked worktree)
   framework-install-mode.json  the mode record: one JSON object, indent 2 and a line feed, written atomically, whose
@@ -110,6 +117,11 @@ LINE_BREAKS: Tuple[str, ...] = ("\n", "\r")
 BACKSLASH = "\\"
 COMMENT_START = "#"
 NEGATION_START = "!"
+
+# --- The hidden paths (issue #180, design D2) -----------------------------------------------------------------------
+#: What keeps an anchored line from naming one path: git's wildcards and the backslash.
+UNHIDDEN_CHARACTERS: Tuple[str, ...] = ("*", "?", "[", BACKSLASH)
+DIRECTORY_SUFFIX = "/"
 
 # --- The marker line (design D3) ------------------------------------------------------------------------------------
 MARKER_FIELD_SEPARATOR = " "
@@ -391,6 +403,42 @@ def add_excludes(*, clone: Clone, entries: Sequence[str]) -> List[str]:
     return appended
 
 
+def _named_path(*, line: bytes) -> Optional[str]:
+    """The path one whole line of the exclude file names, relative to the root, or None where it names none: it is not
+    UTF-8, does not start with `/`, holds one of `UNHIDDEN_CHARACTERS`, or is empty once its leading `/` and one
+    trailing `/` are dropped."""
+    try:
+        text = line.decode(encoding=TEXT_ENCODING)
+    except UnicodeDecodeError:
+        return None
+    if not text.startswith(ENTRY_ANCHOR) or any(character in text for character in UNHIDDEN_CHARACTERS):
+        return None
+    path = text[len(ENTRY_ANCHOR) :]
+    if path.endswith(DIRECTORY_SUFFIX):
+        path = path[: -len(DIRECTORY_SUFFIX)]
+    return path or None
+
+
+def _resolved(*, path: Path) -> Path:
+    """`path` resolved; a failure raises `InstallModeError` naming it."""
+    try:
+        return path.resolve()
+    except OSError as error:
+        raise InstallModeError(message=f"{path}: cannot be resolved: {_reason(error=error)}") from None
+
+
+def _is_under(*, root: Path, base: Path, relative: str) -> bool:
+    """Whether `relative` names an existing file or directory under `root`, whose resolved path is `base`: a path with
+    a drive or a root of its own (`//x` once its anchor is dropped) is not, and neither is one whose resolved path is
+    not strictly below `base` (`/..`, `/a/../..`), whatever exists there."""
+    if Path(relative).anchor:
+        return False
+    path = root / relative
+    if not (path.is_file() or path.is_dir()):
+        return False
+    return base in _resolved(path=path).parents
+
+
 def hidden_paths(*, clone: Clone) -> Tuple[str, ...]:
     """The paths of the hidden install, read from the clone's exclude file (issue #180, design D2).
 
@@ -398,8 +446,18 @@ def hidden_paths(*, clone: Clone) -> Tuple[str, ...]:
     raises. Each whole line (`whole_lines`) that decodes as UTF-8, starts with `/` and holds none of `*`, `?`, `[` and
     `\\` counts; its leading `/` and one trailing `/` are dropped, and the rest is kept where it is not empty and names
     an existing file or directory under `clone.root`. The result is in the file's order, each path once, as
-    `/`-separated paths relative to the root."""
-    return ()
+    `/`-separated paths relative to the root.
+
+    Under the root means the resolved path lies strictly below the resolved root (`_is_under`): a rest that is
+    absolute (`//x`) or climbs out of the root (`/..`, `/a/../..`) is not kept, and a path that cannot be resolved
+    raises `InstallModeError`."""
+    base = _resolved(path=clone.root)
+    kept: List[str] = []
+    for line in whole_lines(data=_exclude_bytes(path=clone.exclude_path)):
+        relative = _named_path(line=line)
+        if relative is not None and relative not in kept and _is_under(root=clone.root, base=base, relative=relative):
+            kept.append(relative)
+    return tuple(kept)
 
 
 # --- The marker (design D3) -----------------------------------------------------------------------------------------
