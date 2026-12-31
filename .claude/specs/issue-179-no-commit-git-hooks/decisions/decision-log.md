@@ -1,0 +1,100 @@
+# Decision Log
+
+## DL-001 — 2026-12-31T13:20:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M: one hook set for the no-commit mode, branches of the setup step and the session-start repair, the setup prompt's rows, and one design choice (how a hook finds and runs the chained hook).
+**Driver:** issue #179 body `Tier: M`; `proportionality.md` tier table (several components with a design choice).
+**Alternatives considered:** S (refused: a new hook set and a design choice); L (refused: no new subsystem).
+**Evidence:** `src/payload/scripts/setup_hooks.py` `enable` (returns `skipped` on a no-commit install), `prompts/setup-claude.txt` Rule 8 rows naming #179.
+**Supersedes:** none
+**Artifacts touched:** prompt.md, qa_log.md, prompts.md
+
+## DL-002 — 2026-12-31T13:20:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The pre-push hook of a no-commit install runs the full checks (`scripts/run_checks.py`, whose no-commit inventory of #180 judges the target by its own configuration) and refuses the push when they fail, saying the verdict is a local run; AC-3 is read as the framework's profile, which the no-commit inventory applies to framework files only.
+**Driver:** #166 decision 2 (2026-12-28, "Companion CI, local runs in stage 1"), recorded on #179; the issue's Ask "neither rewrite nor block the target's source on the framework's lint profile".
+**Alternatives considered:** report the local run without refusing the push (refused: a verdict that gates nothing is no verdict, and the committed install's outage mode refuses a red push for the same reason).
+**Evidence:** #166 comment of 2026-12-28T18:35:55Z; `src/payload/scripts/run_checks.py` module docstring "THE NO-COMMIT MODE"; `templates/githooks/pre-push` `PrePushHook.run_suite`.
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-003 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The no-commit hooks live in `<git common directory>/framework-hooks/`, named by an absolute local `core.hooksPath`; the local config and the common directory are shared by every linked worktree of the clone.
+**Driver:** AC-1 (absolute, outside the working tree), AC-5 (linked worktrees); issue open question "where the hook directory lives".
+**Alternatives considered:** a hidden directory in the main checkout (refused: inside a working tree, against AC-1); the staging export (refused: temporary).
+**Evidence:** research burst 2026-12-31, answer 4 (gitrepository-layout "hooks"; `path.c` `common_list`); `src/payload/scripts/install_mode.py` FILES (records in the common directory, the same for every worktree).
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-004 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** One hook program: `templates/githooks/pre-commit` and `pre-push` gain a no-commit branch, taken when the install-mode record in the git common directory holds `"mode": "no-commit"`; the record grammar is a copy of `install_mode`'s constants that a test holds equal, as `setup_hooks.py` does.
+**Driver:** #209 design C1 (one program, its stage from its name); `setup_hooks.py` module docstring (copied constants held equal by tests).
+**Alternatives considered:** a second program for the no-commit mode (refused: two copies of the root, venv and output code); choosing the branch by the program's own directory (refused: the record is the one source of the mode).
+**Evidence:** `templates/githooks/pre-commit` `GitHook.run`; `src/payload/scripts/setup_hooks.py` `recorded_mode`.
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-005 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The chained hook is `<dir>/<hook name>`, `<dir>` the directory the `core.hooksPath` value replaced by the setup step named (a relative value resolved against the work tree's top, where git runs hooks), else `<git common directory>/hooks`; the replaced value is recorded in the common directory when the setup step or the session-start repair writes. It is spawned directly with the hook's arguments, environment and working directory, its standard input passed through; an absent hook, or on POSIX a non-executable one, chains nothing, as git; on Windows the `#!` line names the interpreter, as Git for Windows `parse_interpreter` reads it.
+**Driver:** AC-2; issue work item "how the chained hooks are found".
+**Alternatives considered:** `git hook run` with `-c core.hooksPath=` (refused: Git 2.36 for the command and 2.40 for `--to-stdin`, above the 2.27 floor; from 2.54 it runs configured hooks a second time).
+**Evidence:** research burst 2026-12-31, answers 1 to 4 (`builtin/hook.c` v2.36.0/v2.40.0, git-for-windows `compat/mingw.c` `parse_interpreter`, pre-commit `hook_impl.py` `_run_legacy`, githooks DESCRIPTION).
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-006 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The no-commit pre-commit hook runs the chained hook only: no lint, format, security or secret scan of its own. The secret scan runs at the push, in the full checks, where #180's no-commit `detect-secrets` scans against a copy of the target's baseline or passes with a note where the target has none.
+**Driver:** AC-3, AC-4; issue open question 1 (the secret scan); a leak becomes irreversible at the push, which DL-002's checks gate.
+**Alternatives considered:** a commit-time scan with a baseline outside the tree (refused: a second baseline nobody audits, and AC-4's failure mode).
+**Evidence:** `src/payload/scripts/run_checks.py` `NoCommitCommands.detect_secrets` (the note where the target configures no scan); `prompts/setup-claude.txt` Part 2.2 "What runs where".
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-007 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The session-start repair (`setup_hooks.py --session-start`) judges a no-commit install too: an effective value that is not the framework's hook directory (husky's `prepare` rewrites it) is replaced by it and recorded as the chained value; pre-commit's refusal of `pre-commit install` while `core.hooksPath` is set is reported in the setup prompt, not repaired.
+**Driver:** issue open question 2 (husky, pre-commit); AC-2.
+**Alternatives considered:** report husky's overwrite only (refused: the framework hooks would stay off until someone acts).
+**Evidence:** research burst 2026-12-31, answer 5 (husky `index.js` writes a local `core.hooksPath .husky/_`; pre-commit `install_uninstall.py` "Cowardly refusing to install hooks with `core.hooksPath` set.").
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-008 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** In the no-commit mode the CI-outage marker is not read (the full checks run on every push) and `memory-reconcile` does not run (there is no framework `.pre-commit-config.yaml`); the ledger and lessons still roll at write time through `memory_compile.py`.
+**Driver:** issue open question 3; DL-002.
+**Alternatives considered:** keep the outage path (refused: it would only repeat what DL-002 already runs).
+**Evidence:** `templates/githooks/pre-push` `PrePushHook.check`; `templates/pre-commit-config.yaml.template` `memory-reconcile`; `issue-filing-discipline.md` "the tool rolls the oldest rows ... at write time".
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-009 — 2026-12-31T13:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The setup step's command line places the no-commit hooks from a directory it is given (`--hook-source DIR`, a release export's `templates/githooks`) and refuses a no-commit install without it; the installer's in-process `enable` passes no source and keeps today's skip, the no-commit update being #183's.
+**Driver:** AC-1; `setup_hooks.py` runs from the staging export before anything is installed (its docstring); #183 owns the no-commit update.
+**Alternatives considered:** derive the source from the script's own location (refused: the installed `scripts/setup_hooks.py` has no `templates/` beside it); install a fourth hidden copy of the hook program (refused: one more copy to keep in step).
+**Evidence:** `src/payload/scripts/setup_hooks.py` module docstring and `enable`; `framework_installer/commands.py` (`setup_hooks.enable(root=root, git=ProjectGit(root=root))`).
+**Supersedes:** none
+**Artifacts touched:** none yet
+
+## DL-010 — 2026-12-31T14:45:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Accept the author's choices: the chain record `<common>/framework-hooks-chain.json` (`{"scope", "value"}`, null for no value, written by `os.replace`); the write order copy, record, config value; the hooks copied again on every command-line run; no notes on a no-commit install; `--hook-source` unread on the committed install.
+**Driver:** DL-005, DL-009; author's report on design.md (choices the log did not cover).
+**Alternatives considered:** the record inside the hook directory (refused: the common directory already holds the framework's records).
+**Evidence:** `design.md` (the setup step's component and its error handling).
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
+
+## DL-011 — 2026-12-31T14:45:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The Part 12.1 `gate_git_hooks.py` bullet loses "a no-commit install is skipped" (AC-7.4), the Part 11 row of Rule 8 splits into a "shipped command" row (items 3, 5a) and a "skipped: #172" row (5b, 14), and #209's UB-10 pin of "Part 2.3 skipped: #179" is superseded; the signal case of AC-2.3 is dropped.
+**Driver:** `test_every_row_of_rule_8_takes_one_branch` (one branch per cell); the bullet describes the gate, which now judges no-commit installs; a signal status differs on Windows.
+**Alternatives considered:** keep the bullet under Rule 8's "no Part's own text changes" (refused: it would state false behaviour).
+**Evidence:** author's report on design.md; `prompts/setup-claude.txt` Part 12.1 `gate_git_hooks.py` bullet.
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
