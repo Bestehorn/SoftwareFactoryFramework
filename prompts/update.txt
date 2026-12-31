@@ -51,10 +51,13 @@ reason, not delegated to a person.
    workers share this clone and this machine; nothing you do may
    disturb their work. ONE thing is off-limits from the worktree: `pip install -e .`, which
    re-points the shared editable install at a worktree that will be removed (add missing
-   tools by name instead). Everything else the setup prompt installs, you install:
-   `scripts/setup-hooks.sh` (or its Python equivalent) is yours to run — `core.hooksPath` is
-   a relative path that git resolves per working tree, so setting it from the worktree is
-   both safe and the end state the merge needs — and so is every verification command.
+   tools by name instead). Everything else the setup prompt installs, you install: the
+   pinned release's setup step, `python <staging>/src/payload/scripts/setup_hooks.py`, is
+   yours to run from the worktree root (the worktree holds the old release until step 5) —
+   `core.hooksPath` is a relative path that git resolves per working tree, so setting it from
+   the worktree is both safe and the end state the merge needs — and so is every verification
+   command. A `scripts/setup-hooks.sh` from an earlier release is obsolete, and the update
+   removes it (step 4's inventory, or `apply`'s `remove`).
 4. Diff before changing anything. Inventory every framework asset in this project and
    classify it against its canonical source in the export: up-to-date, missing, outdated,
    locally customized, relocated (the framework moved it), or obsolete (the framework no

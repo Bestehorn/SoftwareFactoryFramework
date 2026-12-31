@@ -16,7 +16,6 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `config/aws_accounts.json.template` | `config/aws_accounts.json.template` | Always (any project that talks to AWS) |
 | `githooks/pre-commit` | `.githooks/pre-commit` | Always (tracked hook: lint + security, no tests) |
 | `githooks/pre-push` | `.githooks/pre-push` | Always (tracked hook: type check; suite only during a declared CI outage) |
-| `setup-hooks.sh.template` | `scripts/setup-hooks.sh` | Always (ENABLES the tracked hooks per clone) |
 | `pre-commit-config.yaml.template` | `.pre-commit-config.yaml` | Always |
 | `config/framework.json.template` | `config/framework.json` | Always |
 | `framework-entries/settings.json.template` | `.claude/settings.json` (its framework entries; the file stays the project's) | Always, read by the installer and never copied (the `structured` member of `src/payload/scripts/framework_installer/layout.json` names it): the `Bash(...)` allow and `Read(...)` deny rules of `prompts/setup-claude.txt` Part 5.1, and the `hooks` member of `hooks.registration_block()` of `src/hooks/`. An update adds the entries a copy lacks and keeps every project entry |
@@ -35,6 +34,7 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `scripts/suite_semaphore.py` | Always (the host-wide cap on concurrent suites: `max(1, cores // 4)` slots per user, OS file locks the kernel releases on exit; `run_tests.py` takes a slot, a synth or `npm test` runs under `python scripts/suite_semaphore.py run -- <cmd>`; `selftest` proves it on the host) |
 | `scripts/run_checks.py` | Always (runs every check, reports every failure; CI calls this) |
 | `scripts/ci_outage_mode.py` | Always (declares/clears the CI-outage marker the pre-push hook reads) |
+| `scripts/setup_hooks.py` | Always (ENABLES the tracked hooks per clone: points the local `core.hooksPath` at `.githooks`; `framework_install.py install` and `apply`, the setup prompts' Part 2.3, `prompts/update.txt` step 3 and the session-start gate run it) |
 | `scripts/framework_settings.py` | Always (the settings accessor; the hooks, the wrappers and the steward read through it) |
 | `scripts/install_mode.py` | Always (the install-mode record's reader and the no-commit path's local writes, the setup prompt's Rules 6 and 8) |
 | `scripts/github_wrapper.py` | GitHub-hosted projects (includes the REQUIRED blocking `wait-run`, and `enqueue-pr` / `dequeue-pr` / `queue-status` delegating to the merge steward) |
@@ -49,11 +49,19 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 
 Git hooks pattern: the hooks themselves are TRACKED files under the
 project's `.githooks/` directory (copied from `templates/githooks/`), so
-they are committed and shared with every clone. `setup-hooks.sh` no
-longer generates a hook — it points `core.hooksPath` at `.githooks` once
-per clone (overriding any system-level hooks dir such as git-defender)
-and ensures the hooks are executable. The setup prompt also MIGRATES any
-pre-existing customized `.git/hooks/*` into the tracked `.githooks/`.
+they are committed and shared with every clone. `templates/githooks/`
+holds the Python hook program: `pre-commit` and `pre-push` are the same
+file, which takes its stage from its own name and runs the framework
+root's venv tools. The setup step, `scripts/setup_hooks.py` (from
+`src/payload/scripts/`), points `core.hooksPath` at `.githooks` once per
+clone (overriding any system-level hooks dir such as git-defender) and,
+outside Windows, ensures the hooks are executable.
+`framework_install.py install` and `apply` run it after their last
+write, the setup prompts run it in Part 2.3, `prompts/update.txt` runs
+the staged copy in step 3, and the session-start gate repairs a clone
+whose value does not resolve to `.githooks`. The setup prompt also
+MIGRATES any pre-existing customized `.git/hooks/*` into the tracked
+`.githooks/`.
 
 ## Where checks run (the contract these templates implement)
 

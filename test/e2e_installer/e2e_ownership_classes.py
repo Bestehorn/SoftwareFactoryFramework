@@ -9,7 +9,9 @@ dispatcher, runs as a child ``sys.executable``. Everything is local: git only, n
 
 * The framework (D15). This checkout's tracked files of ``clients/``, ``src/``, ``templates/`` and ``prompts/`` with
   the fixture's own ``layout.json``: the engine rows of ``e2e_installer.FIXTURE_ROWS`` (entry script, engine package,
-  sibling scripts) and ``src/hooks/`` to ``.claude/hooks/``, plus one exact row per class file (``CLASS_ROWS``): the
+  sibling scripts), its git hooks row to ``.githooks/``, which the setup step that ``install`` and ``apply`` run needs
+  (issue #209 design C3, UB-8), and ``src/hooks/`` to ``.claude/hooks/``, plus one exact row per class file
+  (``CLASS_ROWS``): the
   files ``managed.md`` and ``owned.md`` with no class, ``merged.md`` (``merged``) and ``seeded.md`` (``seeded``), each
   from ``installer-classes/<name>`` of the release's templates directory to ``docs/installer-classes/<name>``, and the
   Kiro agent ``installer-classes-agent.json`` of ``clients/kiro/agents/`` to ``.kiro/agents/`` (``tolerant``); the
@@ -220,12 +222,14 @@ class ClassedRow(e2e.FixtureRow):
         return row
 
 
-#: The engine rows of `e2e_installer.FIXTURE_ROWS` (entry script, engine package, sibling scripts) and the hooks row.
+#: The engine rows of `e2e_installer.FIXTURE_ROWS` (entry script, engine package, sibling scripts), the git hooks row,
+#: whose `.githooks/` the setup step `install` and `apply` run needs (issue #209 design C3, UB-8), and the hooks row.
 ENGINE_SOURCES: FrozenSet[str] = frozenset(
     {
         e2e.ENTRY_SOURCE,
         e2e.ENGINE_SOURCE,
         *(f"{e2e.SCRIPTS_SOURCE}{name}" for name in e2e.SIBLING_SCRIPTS),
+        e2e.GITHOOKS_SOURCE,
         e2e.HOOKS_SOURCE,
     }
 )

@@ -1,0 +1,915 @@
+# tasks: 1.1, 1.2, 1.3
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [76 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFF. [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+___ test_effective_returns_the_last_entry_of_the_pinned_layout[system-only] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:634: in test_effective_returns_the_last_entry_of_the_pinned_layout
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_LOCAL_GIT, NAME_SCOPED_VALUE))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_effective_raises_when_git_cannot_read_its_configuration _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:696: in test_effective_raises_when_git_cannot_read_its_configuration
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_LOCAL_GIT, NAME_BASE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+___ test_resolves_compares_the_value_with_the_work_trees_githooks[relative] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_effective_returns_the_last_entry_of_the_pinned_layout[system-and-global] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:634: in test_effective_returns_the_last_entry_of_the_pinned_layout
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_LOCAL_GIT, NAME_SCOPED_VALUE))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_resolves_compares_the_value_with_the_work_trees_githooks[dot-relative] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_effective_returns_the_last_entry_of_the_pinned_layout[local-after-foreign] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:634: in test_effective_returns_the_last_entry_of_the_pinned_layout
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_LOCAL_GIT, NAME_SCOPED_VALUE))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_resolves_compares_the_value_with_the_work_trees_githooks[trailing-slash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+___ test_effective_returns_the_last_entry_of_the_pinned_layout[every-scope] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:634: in test_effective_returns_the_last_entry_of_the_pinned_layout
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_LOCAL_GIT, NAME_SCOPED_VALUE))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_resolves_compares_the_value_with_the_work_trees_githooks[absolute-as-git-prints-it] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+______________ test_effective_is_none_when_no_scope_sets_the_key ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:653: in test_effective_is_none_when_no_scope_sets_the_key
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_LOCAL_GIT))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_resolves_compares_the_value_with_the_work_trees_githooks[absolute-native] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_______ test_effective_raises_for_any_other_answer[exit-1-with-output] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:682: in test_effective_raises_for_any_other_answer
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_BASE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_resolves_compares_the_value_with_the_work_trees_githooks[absolute-in-another-letter-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____________ test_effective_raises_for_any_other_answer[exit-2] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:682: in test_effective_raises_for_any_other_answer
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_BASE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____ test_resolves_compares_the_value_with_the_work_trees_githooks[none] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+____________ test_effective_raises_for_any_other_answer[exit-128] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:682: in test_effective_raises_for_any_other_answer
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_BASE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_resolves_compares_the_value_with_the_work_trees_githooks[another-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:760: in test_resolves_compares_the_value_with_the_work_trees_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+______ test_effective_raises_for_any_other_answer[exit-255-with-output] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:682: in test_effective_raises_for_any_other_answer
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_BASE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____________ test_resolves_is_false_without_a_githooks_directory _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:770: in test_resolves_is_false_without_a_githooks_directory
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-present] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[no-detect-secrets] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[from-a-subdirectory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+______ test_a_worktree_value_fails_the_setup_step_naming_value_and_scope ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:991: in test_a_worktree_value_fails_the_setup_step_naming_value_and_scope
+    module = load_script(monkeypatch=monkeypatch, names=(*ENABLE_NAMES, NAME_NOT_EFFECTIVE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+__________ test_a_failed_write_fails_the_setup_step_with_gits_error ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1010: in test_a_failed_write_fails_the_setup_step_with_gits_error
+    module = load_script(monkeypatch=monkeypatch, names=(*ENABLE_NAMES, NAME_GIT_WRITE_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_______ test_enable_makes_githooks_effective_whatever_the_foreign_value _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:884: in test_enable_makes_githooks_effective_whatever_the_foreign_value
+    @hypothesis.given(case=foreign_cases())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_setup_hooks.py:901: in test_enable_makes_githooks_effective_whatever_the_foreign_value
+    module = load_script(monkeypatch=patch, names=ENABLE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_enable_makes_githooks_effective_whatever_the_foreign_value(
+E       property_world=PropertyWorld(world=<src.payload.test.test_setup_hooks.World object at 0x00000213E82B07D0>,
+E        project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-4/popen-gw1/setup-hooks-property0/project')),
+E       case=ForeignCase(system=(),
+E        global_values=(Foreign(form='relative',
+E          directory='foreign hooks',
+E          name='with space'),)),
+E   )
+_______ test_the_local_value_serves_each_worktree_from_its_own_githooks _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1038: in test_the_local_value_serves_each_worktree_from_its_own_githooks
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_RESOLVES, NAME_LOCAL_GIT))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[nothing-set] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_______________ test_enable_sets_the_execute_bits_only_on_posix _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1060: in test_enable_sets_the_execute_bits_only_on_posix
+    module = load_script(monkeypatch=monkeypatch, names=ENABLE_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[global-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+____________ test_no_githooks_fails_the_setup_step_naming_the_path ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1075: in test_no_githooks_fails_the_setup_step_naming_the_path
+    module = load_script(monkeypatch=monkeypatch, names=(*ENABLE_NAMES, NAME_NO_HOOKS_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[system-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+___________ test_no_commit_reads_the_install_mode_record[no-record] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1129: in test_no_commit_reads_the_install_mode_record
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[system-and-global-values] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+___________ test_no_commit_reads_the_install_mode_record[committed] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1129: in test_no_commit_reads_the_install_mode_record
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[already-local] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+___________ test_no_commit_reads_the_install_mode_record[no-commit] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1129: in test_no_commit_reads_the_install_mode_record
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-missing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:966: in test_the_command_line_sets_the_local_value_and_prints_its_lines
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_no_commit_reads_the_install_mode_record[no-commit-with-another-member] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1129: in test_no_commit_reads_the_install_mode_record
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_an_unreadable_record_raises_mode_record_error[not-utf-8] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+__________ test_an_unreadable_record_raises_mode_record_error[empty] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_an_unreadable_record_raises_mode_record_error[not-json] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+______ test_an_unreadable_record_raises_mode_record_error[a-number-mode] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_an_unreadable_record_raises_mode_record_error[an-array] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_______ test_an_unreadable_record_raises_mode_record_error[a-null-mode] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_an_unreadable_record_raises_mode_record_error[a-string] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+__________ test_a_no_commit_install_is_left_untouched[with-githooks] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1162: in test_a_no_commit_install_is_left_untouched
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_________ test_an_unreadable_record_raises_mode_record_error[no-mode] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_a_no_commit_install_is_left_untouched[without-githooks] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1162: in test_a_no_commit_install_is_left_untouched
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+______ test_an_unreadable_record_raises_mode_record_error[another-mode] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1145: in test_an_unreadable_record_raises_mode_record_error
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_NO_COMMIT, NAME_BASE_ERROR, NAME_MODE_RECORD_ERROR))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_an_unreadable_record_fails_both_forms_and_writes_nothing ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1182: in test_an_unreadable_record_fails_both_forms_and_writes_nothing
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________ test_session_start_repairs_and_names_what_it_replaced[unset] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1221: in test_session_start_repairs_and_names_what_it_replaced
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____ test_session_start_reports_a_worktree_value_that_outranks_the_write _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1260: in test_session_start_reports_a_worktree_value_that_outranks_the_write
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____ test_session_start_repairs_and_names_what_it_replaced[global-value] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1221: in test_session_start_repairs_and_names_what_it_replaced
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_______ test_session_start_is_silent_where_the_value_resolves[relative] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1279: in test_session_start_is_silent_where_the_value_resolves
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____ test_session_start_repairs_and_names_what_it_replaced[system-value] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1221: in test_session_start_repairs_and_names_what_it_replaced
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____ test_session_start_is_silent_where_the_value_resolves[dot-relative] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1279: in test_session_start_is_silent_where_the_value_resolves
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_____ test_session_start_reports_a_write_git_refuses_and_changes_nothing ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1238: in test_session_start_reports_a_write_git_refuses_and_changes_nothing
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+____ test_session_start_is_silent_where_the_value_resolves[trailing-slash] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1279: in test_session_start_is_silent_where_the_value_resolves
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_session_start_is_silent_where_the_value_resolves[absolute-as-git-prints-it] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1279: in test_session_start_is_silent_where_the_value_resolves
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+__ test_session_start_reports_a_missing_githooks[installed-at-the-top-level] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1314: in test_session_start_reports_a_missing_githooks
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+___ test_session_start_is_silent_where_the_value_resolves[absolute-native] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1279: in test_session_start_is_silent_where_the_value_resolves
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+______ test_session_start_reports_a_missing_githooks[run-from-elsewhere] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1314: in test_session_start_reports_a_missing_githooks
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_ test_session_start_is_silent_where_the_value_resolves[absolute-in-another-letter-case] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1279: in test_session_start_is_silent_where_the_value_resolves
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+________________ test_session_start_does_not_judge_outside_git ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1337: in test_session_start_does_not_judge_outside_git
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_SESSION_START, NAME_LOCAL_GIT))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+____________ test_the_setup_step_imports_only_the_standard_library ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1392: in test_the_setup_step_imports_only_the_standard_library
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_______ test_session_start_does_not_judge_a_subdirectory_of_a_work_tree _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1356: in test_session_start_does_not_judge_a_subdirectory_of_a_work_tree
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_SESSION_START, NAME_LOCAL_GIT))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_________ test_the_resolver_keys_the_error_details_by_the_names_given _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:208: in test_the_resolver_keys_the_error_details_by_the_names_given
+    _assert_names_keyword()
+src\hooks\tests\test_hook_interpreter.py:176: in _assert_names_keyword
+    assert NAMES_KEYWORD in parameters, "hook_interpreter takes a `names` keyword (issue #209, design C4)"
+E   AssertionError: hook_interpreter takes a `names` keyword (issue #209, design C4)
+E   assert 'names' in mappingproxy(OrderedDict({'which': <Parameter "which: 'Callable[[str], Optional[str]]' = <function which at 0x00000248091507D0>">}))
+________________ test_the_copied_constants_equal_their_sources ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1409: in test_the_copied_constants_equal_their_sources
+    module = load_script(monkeypatch=monkeypatch, names=names)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:512: in load_script
+    require_script()
+src\payload\test\test_setup_hooks.py:490: in require_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-209\src\payload\scripts\setup_hooks.py is not a file: the setup step setup_hooks.py is not written yet (issue #209, design C2)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-209/src/payload/scripts/setup_hooks.py').is_file
+_________ test_the_resolver_without_names_resolves_hook_interpreters __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:241: in test_the_resolver_without_names_resolves_hook_interpreters
+    assert NAMES_KEYWORD in parameters, "hook_interpreter takes a `names` keyword (issue #209, design C4)"
+E   AssertionError: hook_interpreter takes a `names` keyword (issue #209, design C4)
+E   assert 'names' in mappingproxy(OrderedDict({'which': <Parameter "which: 'Callable[[str], Optional[str]]' = <function which at 0x00000248091507D0>">}))
+_______________ test_the_resolver_resolves_only_the_names_given _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:182: in test_the_resolver_resolves_only_the_names_given
+    _assert_names_keyword()
+src\hooks\tests\test_hook_interpreter.py:176: in _assert_names_keyword
+    assert NAMES_KEYWORD in parameters, "hook_interpreter takes a `names` keyword (issue #209, design C4)"
+E   AssertionError: hook_interpreter takes a `names` keyword (issue #209, design C4)
+E   assert 'names' in mappingproxy(OrderedDict({'which': <Parameter "which: 'Callable[[str], Optional[str]]' = <function which at 0x00000213E5BF07D0>">}))
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_effective_returns_the_last_entry_of_the_pinned_layout[system-only]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_raises_when_git_cannot_read_its_configuration
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[relative]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_returns_the_last_entry_of_the_pinned_layout[system-and-global]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[dot-relative]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_returns_the_last_entry_of_the_pinned_layout[local-after-foreign]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[trailing-slash]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_returns_the_last_entry_of_the_pinned_layout[every-scope]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[absolute-as-git-prints-it]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_is_none_when_no_scope_sets_the_key
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[absolute-native]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_raises_for_any_other_answer[exit-1-with-output]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[absolute-in-another-letter-case]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_raises_for_any_other_answer[exit-2]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[none]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_raises_for_any_other_answer[exit-128]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_compares_the_value_with_the_work_trees_githooks[another-directory]
+FAILED src/payload/test/test_setup_hooks.py::test_effective_raises_for_any_other_answer[exit-255-with-output]
+FAILED src/payload/test/test_setup_hooks.py::test_resolves_is_false_without_a_githooks_directory
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-present]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[no-detect-secrets]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[from-a-subdirectory]
+FAILED src/payload/test/test_setup_hooks.py::test_a_worktree_value_fails_the_setup_step_naming_value_and_scope
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_write_fails_the_setup_step_with_gits_error
+FAILED src/payload/test/test_setup_hooks.py::test_enable_makes_githooks_effective_whatever_the_foreign_value
+FAILED src/payload/test/test_setup_hooks.py::test_the_local_value_serves_each_worktree_from_its_own_githooks
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[nothing-set]
+FAILED src/payload/test/test_setup_hooks.py::test_enable_sets_the_execute_bits_only_on_posix
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_no_githooks_fails_the_setup_step_naming_the_path
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[system-value]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_reads_the_install_mode_record[no-record]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[system-and-global-values]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_reads_the_install_mode_record[committed]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[already-local]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_reads_the_install_mode_record[no-commit]
+FAILED src/payload/test/test_setup_hooks.py::test_the_command_line_sets_the_local_value_and_prints_its_lines[baseline-missing]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_reads_the_install_mode_record[no-commit-with-another-member]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[not-utf-8]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[empty]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[not-json]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[a-number-mode]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[an-array]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[a-null-mode]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[a-string]
+FAILED src/payload/test/test_setup_hooks.py::test_a_no_commit_install_is_left_untouched[with-githooks]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[no-mode]
+FAILED src/payload/test/test_setup_hooks.py::test_a_no_commit_install_is_left_untouched[without-githooks]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_raises_mode_record_error[another-mode]
+FAILED src/payload/test/test_setup_hooks.py::test_an_unreadable_record_fails_both_forms_and_writes_nothing
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_repairs_and_names_what_it_replaced[unset]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_a_worktree_value_that_outranks_the_write
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_repairs_and_names_what_it_replaced[global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[relative]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_repairs_and_names_what_it_replaced[system-value]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[dot-relative]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_a_write_git_refuses_and_changes_nothing
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[trailing-slash]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[absolute-as-git-prints-it]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_a_missing_githooks[installed-at-the-top-level]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[absolute-native]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_a_missing_githooks[run-from-elsewhere]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_value_resolves[absolute-in-another-letter-case]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_does_not_judge_outside_git
+FAILED src/payload/test/test_setup_hooks.py::test_the_setup_step_imports_only_the_standard_library
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_does_not_judge_a_subdirectory_of_a_work_tree
+FAILED src/hooks/tests/test_hook_interpreter.py::test_the_resolver_keys_the_error_details_by_the_names_given
+FAILED src/payload/test/test_setup_hooks.py::test_the_copied_constants_equal_their_sources
+FAILED src/hooks/tests/test_hook_interpreter.py::test_the_resolver_without_names_resolves_hook_interpreters
+FAILED src/hooks/tests/test_hook_interpreter.py::test_the_resolver_resolves_only_the_names_given
+======================== 70 failed, 6 passed in 6.07s =========================
+exit=1
