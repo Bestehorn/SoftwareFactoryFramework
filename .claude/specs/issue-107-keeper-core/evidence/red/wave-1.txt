@@ -1,0 +1,85 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_fleet_keeper.py test/test_client_contract_layout.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [139 items]
+
+....................................F....F.F.F.....F.......FF........... [ 51%]
+...................................................................      [100%]
+================================== FAILURES ===================================
+______________ test_hooks_load_from_the_first_complete_candidate ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:346: in test_hooks_load_from_the_first_complete_candidate
+    package = fx.load_package(monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+_______________ test_hooks_candidates_are_the_hosts_hooks_dirs ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:373: in test_hooks_candidates_are_the_hosts_hooks_dirs
+    package = fx.load_package(monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+__________ test_discovery_imports_in_name_order_and_reports_failures __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:451: in test_discovery_imports_in_name_order_and_reports_failures
+    package = fx.load_package(monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+______________________ test_next_tick_follows_the_table _______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:584: in test_next_tick_follows_the_table
+    package = fx.load_package(monkeypatch=patch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+________________ test_safe_mode_agrees_with_a_reference_model _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:679: in test_safe_mode_agrees_with_a_reference_model
+    package = fx.load_package(monkeypatch=patch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+_____________________ test_marker_option_is_the_wrappers ______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:731: in test_marker_option_is_the_wrappers
+    package = fx.load_package(monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+_______________________ test_host_paths_follow_hooklib ________________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_fleet_keeper.py:867: in test_host_paths_follow_hooklib
+    package = fx.load_package(monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:211: in load_package
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\__init__.py is not a file: the keeper package is not written yet (issue #107, design D1)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_hooks_load_from_the_first_complete_candidate
+FAILED src/payload/test/test_fleet_keeper.py::test_hooks_candidates_are_the_hosts_hooks_dirs
+FAILED src/payload/test/test_fleet_keeper.py::test_discovery_imports_in_name_order_and_reports_failures
+FAILED src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table
+FAILED src/payload/test/test_fleet_keeper.py::test_safe_mode_agrees_with_a_reference_model
+FAILED src/payload/test/test_fleet_keeper.py::test_marker_option_is_the_wrappers
+FAILED src/payload/test/test_fleet_keeper.py::test_host_paths_follow_hooklib
+======================= 7 failed, 132 passed in 41.30s ========================
+exit=1

@@ -1,0 +1,133 @@
+# CI verdict for PR #219, head 23ad27e7e82f93eec5105f2e653e208aa1ed482b
+## python scripts/github_wrapper.py get-run 52970467342 (wait-run)
+{"run_id": 52970467342, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52970467342"}
+## python scripts/github_wrapper.py get-jobs 52970467342
+164004917908   completed    success      forge
+164004918197   completed    success      verify (types)
+164004918224   completed    success      verify (tests)
+164004918225   completed    success      verify (security)
+164004918233   completed    success      installer-e2e (ubuntu-latest)
+164004918272   completed    success      verify (lint)
+164004918393   completed    success      e2e
+164004918400   completed    success      installer-e2e (windows-latest)
+164004918435   completed    success      forge-gitlab
+164009648996   completed    success      report
+## python scripts/github_wrapper.py ci grep '[0-9]+ passed|e2e_keeper|collected [0-9]+ items' 52970467342 --job '^(e2e|verify \(tests\)|installer-e2e.*)$'
+{
+  "hits": [
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918224,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 996,
+      "text": "====================== 10873 passed in 284.55s (0:04:44) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918224,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 1017,
+      "text": "1273 passed in 17.29s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918224,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 1022,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918233,
+      "job": "installer-e2e (ubuntu-latest)",
+      "step": "Run python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=",
+      "line": 460,
+      "text": "collected 28 items",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918233,
+      "job": "installer-e2e (ubuntu-latest)",
+      "step": "Run python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=",
+      "line": 468,
+      "text": "============================= 28 passed in 24.68s ==============================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918393,
+      "job": "e2e",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 487,
+      "text": "collected 2 items",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918393,
+      "job": "e2e",
+      "step": "Run python scripts/run_checks.py --group e2e",
+      "line": 489,
+      "text": "test/e2e/e2e_keeper.py .                                                 [ 50%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918393,
+      "job": "e2e",
+      "step": "Run python scripts/run_checks.py --group e2e",
+      "line": 492,
+      "text": "============================== 2 passed in 13.09s ==============================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918393,
+      "job": "e2e",
+      "step": "Run python scripts/run_checks.py --group e2e",
+      "line": 497,
+      "text": "CHECK SUMMARY - 1 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918400,
+      "job": "installer-e2e (windows-latest)",
+      "step": "Run python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=",
+      "line": 476,
+      "text": "collected 28 items",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52970467342,
+      "job_id": 164004918400,
+      "job": "installer-e2e (windows-latest)",
+      "step": "Run python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=",
+      "line": 484,
+      "text": "======================== 28 passed in 81.59s (0:01:21) ========================",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+## python scripts/github_wrapper.py get-run 52970467347 (client-contract)
+{"run_id": 52970467347, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52970467347"}

@@ -1,0 +1,33 @@
+mutant: W3-m7
+file: src/payload/scripts/fleet_keeper/cli.py
+symbol: absolute_path
+claim attacked: D4/AC-2.7: a relative --host-root is accepted
+original sha256: 67278f5408c563516763b4c982b76dbc536b482378fb6bbd4cec61fc3235b48d
+mutation:
+-     if not path.is_absolute():
++     if False:  # MUTANT: a relative host root is accepted
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_status_reports_and_writes_nothing ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_status_reports_and_writes_nothing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_status_reports_and_writes_nothing ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:4415: in test_status_reports_and_writes_nothing
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: a relative --host-root: cli.main exited 0, not 2; standard error ''
+E   assert not ["a relative --host-root: cli.main exited 0, not 2; standard error ''"]
+------------------------------ Captured log call ------------------------------
+ERROR    fleet_keeper.cli:cli.py:206 no host root: the home directory cannot be resolved (a double of the keeper suite)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_status_reports_and_writes_nothing
+============================== 1 failed in 5.03s ==============================
+exit=1
+restored: sha256 67278f5408c563516763b4c982b76dbc536b482378fb6bbd4cec61fc3235b48d equals the original's
+result: KILLED (exit codes [1])

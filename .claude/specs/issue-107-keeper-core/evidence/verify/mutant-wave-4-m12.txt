@@ -1,0 +1,37 @@
+mutant: W4-m12
+file: src/payload/scripts/fleet_keeper/stages/project_state.py
+symbol: run
+claim attacked: AC-3.1 (D9): a forge failure fails no tick
+original sha256: 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91
+mutation:
+-     if failures:
++     if False:  # MUTANT: a project's failure never fails the tick
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once src/payload/test/test_fleet_keeper.py::test_a_rebuild_caches_the_runs_and_the_answer src/payload/test/test_fleet_keeper.py::test_a_rebuild_changes_no_claim src/payload/test/test_fleet_keeper.py::test_unserved_projects_leave_the_tick_healthy src/payload/test/test_fleet_keeper.py::test_a_keeper_run_writes_only_fleet_state ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once src/payload/test/test_fleet_keeper.py::test_a_rebuild_caches_the_runs_and_the_answer src/payload/test/test_fleet_keeper.py::test_a_rebuild_changes_no_claim src/payload/test/test_fleet_keeper.py::test_unserved_projects_leave_the_tick_healthy src/payload/test/test_fleet_keeper.py::test_a_keeper_run_writes_only_fleet_state
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+src\payload\test\test_fleet_keeper.py .....                              [100%]
+
+============================== 5 passed in 7.85s ==============================
+exit=0
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 54 items
+
+src\payload\test\test_fleet_keeper.py .................................. [ 62%]
+....................                                                     [100%]
+
+============================= 54 passed in 42.11s =============================
+exit=0
+restored: sha256 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91 equals the original's
+result: SURVIVED (exit codes [0, 0])

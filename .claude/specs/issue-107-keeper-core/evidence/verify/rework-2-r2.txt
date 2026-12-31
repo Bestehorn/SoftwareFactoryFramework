@@ -1,0 +1,114 @@
+# Mutants W2-m5 and W2-m6 (verify-iteration-01 R2, AC-1.4, design D6): release.forwarder.forward and release.handed_over, exactly as evidence/verify/mutant-wave-2-m5.txt and mutant-wave-2-m6.txt record them
+file: src/payload/scripts/fleet_keeper/release.py
+original sha256: 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b *src/payload/scripts/fleet_keeper/release.py
+restore step for each: git -c core.autocrlf=false checkout -- src/payload/scripts/fleet_keeper/release.py (core.autocrlf is true here; without eol conversion the checkout writes the HEAD blob, which equals the original working copy byte for byte)
+HEAD blob sha256: 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b *-
+
+## W2-m5: SIGTERM not forwarded (forwarder.forward)
+mutation (git diff):
+warning: in the working copy of 'src/payload/scripts/fleet_keeper/release.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/fleet_keeper/release.py b/src/payload/scripts/fleet_keeper/release.py
+index 5817c42..575e3ba 100644
+--- a/src/payload/scripts/fleet_keeper/release.py
++++ b/src/payload/scripts/fleet_keeper/release.py
+@@ -132,7 +132,7 @@ def forwarder(*, process: subprocess.Popen[bytes]) -> Callable[[int, Optional[Fr
+     nothing once the process has been reaped."""
+ 
+     def forward(signum: int, frame: Optional[FrameType]) -> None:
+-        process.send_signal(sig=signum)
++        return None  # MUTANT: the signal is not forwarded
+ 
+     return forward
+ 
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 58 items
+
+src\payload\test\test_fleet_keeper.py .............F.................... [ 58%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+__________ test_a_delegation_ignores_interrupts_and_forwards_sigterm __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:1860: in test_a_delegation_ignores_interrupts_and_forwards_sigterm
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: posix, SIGBREAK defined: SIGTERM, received while delegate waited, was sent on to the child as [], not [15] (AC-1.4, design D6: forwarded on POSIX alone)
+E     posix, SIGBREAK undefined: SIGTERM, received while delegate waited, was sent on to the child as [], not [15] (AC-1.4, design D6: forwarded on POSIX alone)
+E   assert not ['posix, SIGBREAK defined: SIGTERM, received while delegate waited, was sent on to the child as [], not [15] (AC-1.4, ...eceived while delegate waited, was sent on to the child as [], not [15] (AC-1.4, design D6: forwarded on POSIX alone)']
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38237\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38237\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38237\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38237\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_a_delegation_ignores_interrupts_and_forwards_sigterm
+======================== 1 failed, 57 passed in 36.91s ========================
+exit=1
+=== restore: git -c core.autocrlf=false checkout -- src/payload/scripts/fleet_keeper/release.py ===
+restore exit=0
+restored sha256: 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b *src/payload/scripts/fleet_keeper/release.py
+=== git diff --stat -- src/payload/scripts (empty below means restored) ===
+=== end of git diff --stat ===
+
+## W2-m6: SIGINT and SIGBREAK not ignored (handed_over)
+mutation (git diff):
+warning: in the working copy of 'src/payload/scripts/fleet_keeper/release.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/fleet_keeper/release.py b/src/payload/scripts/fleet_keeper/release.py
+index 5817c42..bc89105 100644
+--- a/src/payload/scripts/fleet_keeper/release.py
++++ b/src/payload/scripts/fleet_keeper/release.py
+@@ -149,7 +149,7 @@ def handed_over(*, process: subprocess.Popen[bytes]) -> Iterator[None]:
+     replaced: List[Tuple[int, SignalHandler]] = []
+     try:
+         for signum in defined_signals(names=IGNORED_SIGNAL_NAMES):
+-            replaced.append((signum, signal.signal(signum, signal.SIG_IGN)))
++            replaced.append((signum, signal.signal(signum, signal.default_int_handler)))
+         if os.name == FORWARDING_OS_NAME:
+             terminate = int(signal.SIGTERM)
+             replaced.append((terminate, signal.signal(terminate, forwarder(process=process))))
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 58 items
+
+src\payload\test\test_fleet_keeper.py .............F.................... [ 58%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+__________ test_a_delegation_ignores_interrupts_and_forwards_sigterm __________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:1860: in test_a_delegation_ignores_interrupts_and_forwards_sigterm
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: posix, SIGBREAK defined: while delegate waited, SIGINT was handled by <bound method RecordingSignal.default_int_handler of <module 'signal'>>, not SIG_IGN (AC-1.4, design D6)
+E     posix, SIGBREAK defined: while delegate waited, SIGBREAK was handled by <bound method RecordingSignal.default_int_handler of <module 'signal'>>, not SIG_IGN (AC-1.4, design D6)
+E     posix, SIGBREAK undefined: while delegate waited, SIGINT was handled by <bound method RecordingSignal.default_int_handler of <module 'signal'>>, not SIG_IGN (AC-1.4, design D6)
+E     windows: while delegate waited, SIGINT was handled by <bound method RecordingSignal.default_int_handler of <module 'signal'>>, not SIG_IGN (AC-1.4, design D6)
+E     windows: while delegate waited, SIGBREAK was handled by <bound method RecordingSignal.default_int_handler of <module 'signal'>>, not SIG_IGN (AC-1.4, design D6)
+E     this platform's signal module: while delegate waited, SIGINT was handled by <built-in function default_int_handler>, not SIG_IGN (AC-1.4, design D6)
+E     this platform's signal module: while delegate waited, SIGBREAK was handled by <built-in function default_int_handler>, not SIG_IGN (AC-1.4, design D6)
+E   assert not ["posix, SIGBREAK defined: while delegate waited, SIGINT was handled by <bound method RecordingSignal.default_int_hand... delegate waited, SIGINT was handled by <built-in function default_int_handler>, not SIG_IGN (AC-1.4, design D6)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38240\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38240\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38240\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+WARNING  fleet_keeper.release:release.py:166 delegating to the newer copy D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38240\test_a_delegation_ignores_inte0\delegation-signals\scripts\fleet.py (release None); this copy's release is older
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_a_delegation_ignores_interrupts_and_forwards_sigterm
+======================== 1 failed, 57 passed in 43.73s ========================
+exit=1
+=== restore: git -c core.autocrlf=false checkout -- src/payload/scripts/fleet_keeper/release.py ===
+restore exit=0
+restored sha256: 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b *src/payload/scripts/fleet_keeper/release.py
+=== git diff --stat -- src/payload/scripts (empty below means restored) ===
+=== end of git diff --stat ===
+
+restored sha256 after each mutant equals the original's: 8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b
+result W2-m5: KILLED (exit 1) by test_a_delegation_ignores_interrupts_and_forwards_sigterm on an AssertionError (the two posix cases)
+result W2-m6: KILLED (exit 1) by test_a_delegation_ignores_interrupts_and_forwards_sigterm on an AssertionError (every case, this platform's signal module included)

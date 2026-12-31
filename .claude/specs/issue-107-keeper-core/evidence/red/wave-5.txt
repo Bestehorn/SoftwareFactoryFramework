@@ -1,0 +1,198 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 53 items
+
+src\payload\test\test_fleet_keeper.py .................................. [ 64%]
+..........FFFFFFFFF                                                      [100%]
+
+================================== FAILURES ===================================
+___________________ test_a_busy_lock_refuses_keep_and_tick ____________________
+src\payload\test\test_fleet_keeper.py:5919: in test_a_busy_lock_refuses_keep_and_tick
+    verb_modules(package=package, verbs=(VERB_KEEP, VERB_TICK))
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\keep.py is not a file: fleet_keeper.commands.keep is not written yet (issue #107, design § Components)
+_________________ test_keep_holds_the_lock_and_stops_cleanly __________________
+src\payload\test\test_fleet_keeper.py:5953: in test_keep_holds_the_lock_and_stops_cleanly
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_KEEP,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\keep.py is not a file: fleet_keeper.commands.keep is not written yet (issue #107, design § Components)
+__________________ test_tick_registers_only_a_main_checkout ___________________
+src\payload\test\test_fleet_keeper.py:6015: in test_tick_registers_only_a_main_checkout
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\tick.py is not a file: fleet_keeper.commands.tick is not written yet (issue #107, design § Components)
+_______________ test_tick_defers_to_the_highest_available_copy ________________
+src\payload\test\test_fleet_keeper.py:6072: in test_tick_defers_to_the_highest_available_copy
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\tick.py is not a file: fleet_keeper.commands.tick is not written yet (issue #107, design § Components)
+____________________ test_a_delegated_run_never_delegates _____________________
+src\payload\test\test_fleet_keeper.py:6120: in test_a_delegated_run_never_delegates
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\tick.py is not a file: fleet_keeper.commands.tick is not written yet (issue #107, design § Components)
+______________________ test_tick_exit_follows_its_health ______________________
+src\payload\test\test_fleet_keeper.py:6164: in test_tick_exit_follows_its_health
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\tick.py is not a file: fleet_keeper.commands.tick is not written yet (issue #107, design § Components)
+___________________ test_a_bad_config_fails_before_the_lock ___________________
+src\payload\test\test_fleet_keeper.py:6225: in test_a_bad_config_fails_before_the_lock
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_KEEP, VERB_TICK))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\keep.py is not a file: fleet_keeper.commands.keep is not written yet (issue #107, design § Components)
+__________________ test_a_keeper_run_writes_only_fleet_state __________________
+src\payload\test\test_fleet_keeper.py:6252: in test_a_keeper_run_writes_only_fleet_state
+    kit = start_up_kit(package=package, monkeypatch=monkeypatch, verbs=(VERB_TICK,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_fleet_keeper.py:5841: in start_up_kit
+    verb_modules(package=package, verbs=verbs)
+src\payload\test\test_fleet_keeper.py:5834: in verb_modules
+    package.module(name=VERB_MODULE.format(verb=verb), names=COMMAND_MODULE_NAMES)
+src\payload\test\fleet_keeper_fixtures.py:521: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:493: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\commands\tick.py is not a file: fleet_keeper.commands.tick is not written yet (issue #107, design § Components)
+_______________ test_keeper_imports_and_calls_only_what_it_may ________________
+src\payload\test\test_fleet_keeper.py:6556: in test_keeper_imports_and_calls_only_what_it_may
+    assert not missing and not unlisted, (
+E   AssertionError: the keeper's modules are not design § Files' list: ['fleet_keeper/commands/_start.py', 'fleet_keeper/commands/keep.py', 'fleet_keeper/commands/tick.py'] are missing, [] are not listed (design P-5.1 scans fleet.py and every fleet_keeper module)
+E   assert (not ['fleet_keeper/commands/_start.py', 'fleet_keeper/commands/keep.py', 'fleet_keeper/commands/tick.py'])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick
+FAILED src/payload/test/test_fleet_keeper.py::test_keep_holds_the_lock_and_stops_cleanly
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_registers_only_a_main_checkout
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_defers_to_the_highest_available_copy
+FAILED src/payload/test/test_fleet_keeper.py::test_a_delegated_run_never_delegates
+FAILED src/payload/test/test_fleet_keeper.py::test_tick_exit_follows_its_health
+FAILED src/payload/test/test_fleet_keeper.py::test_a_bad_config_fails_before_the_lock
+FAILED src/payload/test/test_fleet_keeper.py::test_a_keeper_run_writes_only_fleet_state
+FAILED src/payload/test/test_fleet_keeper.py::test_keeper_imports_and_calls_only_what_it_may
+======================== 9 failed, 44 passed in 55.80s ========================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_e2e_layout.py test/test_layout.py test/test_instruction_corpus_budget.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [155 items]
+
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+...........                                                              [100%]
+============================ 155 passed in 53.91s =============================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper.py F                                                 [100%]
+
+================================== FAILURES ===================================
+_______________ test_the_keeper_starts_ticks_reports_and_stops ________________
+test\e2e\e2e_keeper.py:534: in test_the_keeper_starts_ticks_reports_and_stops
+    assert not problems, _failure_message(
+E   AssertionError: the keeper's end-to-end check found these problems:
+E     - the keeper ended with exit code 2 before D:\Users\bestem\AppData\Local\Temp\sff-e2e-qtms1g0q\host-root\fleet\host\status.json held a `last_forge_pass_at` and a `last_tick` whose `outcome` is `healthy`
+E     - `status --json` shows the keeper 'absent', not 'running'
+E     - `status --json` shows the snapshot None, not an object
+E     - D:\Users\bestem\AppData\Local\Temp\sff-e2e-qtms1g0q\clone\.claude\agent-state\fleet\issues.json does not exist
+E     - D:\Users\bestem\AppData\Local\Temp\sff-e2e-qtms1g0q\clone\.claude\agent-state\fleet\events.jsonl does not exist
+E     - the keeper had ended with exit code 2 before it was stopped
+E     - the keeper exited 2, not 0
+E     - D:\Users\bestem\AppData\Local\Temp\sff-e2e-qtms1g0q\host-root\fleet\host\status.json shows the mode None, not 'stopped'
+E     --- the keeper's log D:\Users\bestem\AppData\Local\Temp\sff-e2e-qtms1g0q\keeper.log ---
+E     usage: fleet.py [-h] [--host-root PATH] VERB ...
+E     fleet.py: error: argument VERB: invalid choice: 'keep' (choose from status)
+E     
+E     --- the last D:\Users\bestem\AppData\Local\Temp\sff-e2e-qtms1g0q\host-root\fleet\host\status.json ---
+E     (absent)
+E     --- `fleet.py status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "absent",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": null
+E     }
+E     
+E     standard error:
+E     
+E   assert not ['the keeper ended with exit code 2 before D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-qtms1g0q\\host-root\\fleet...\\agent-state\\fleet\\events.jsonl does not exist', 'the keeper had ended with exit code 2 before it was stopped', ...]
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_keeper.py::test_the_keeper_starts_ticks_reports_and_stops
+============================= 1 failed in 32.72s ==============================
+exit=1
+capture=done

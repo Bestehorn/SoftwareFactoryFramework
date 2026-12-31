@@ -1,0 +1,48 @@
+mutant: W3-m4
+file: src/payload/scripts/fleet_keeper/state.py
+symbol: issue_document
+claim attacked: AC-4.3: the cache holds a field beyond the four
+original sha256: 923a8492eef6e9115bd88d06392801f5e780d494c53b3e0612f44cdd4d339948
+mutation:
+-         ISSUE_UPDATED_AT: issue.updated_at,
++         ISSUE_UPDATED_AT: issue.updated_at, "title": "",  # MUTANT
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_cache_holds_only_the_named_fields ____________________
+src\payload\test\test_fleet_keeper.py:3701: in test_cache_holds_only_the_named_fields
+    the_fields()
+src\payload\test\test_fleet_keeper.py:3682: in the_fields
+    @hypothesis.given(
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_fleet_keeper.py:3699: in the_fields
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: issues.json holds {'forge': 'github', 'format': 1, 'issues': [{'assignees': [], 'labels': [], 'number': 7, 'title': '', 'updated_at': ''}, {'assignees': ['hubot', 'octocat'], 'labels': ['alpha', 'zeta'], 'number': 12, 'title': '', 'updated_at': '2026-12-30T10:00:00Z'}], 'read_at': '2026-12-31T12:00:00Z', 'runs': [{'issue': '107', 'parked_on': 'ci 4242', 'phase': 'PARKED', 'session': 'session-fleet'}]}, not exactly {'format': 1, 'forge': 'github', 'read_at': '2026-12-31T12:00:00Z', 'issues': [{'number': 7, 'labels': [], 'assignees': [], 'updated_at': ''}, {'number': 12, 'labels': ['alpha', 'zeta'], 'assignees': ['hubot', 'octocat'], 'updated_at': '2026-12-30T10:00:00Z'}], 'runs': [{'session': 'session-fleet', 'issue': '107', 'phase': 'PARKED', 'parked_on': 'ci 4242'}]}
+E   assert not ["issues.json holds {'forge': 'github', 'format': 1, 'issues': [{'assignees': [], 'labels': [], 'number': 7, 'title': ...2-30T10:00:00Z'}], 'runs': [{'session': 'session-fleet', 'issue': '107', 'phase': 'PARKED', 'parked_on': 'ci 4242'}]}"]
+E   Failing explicit example: the_fields(
+E       forge_name='github',
+E       read_at='2026-12-31T12:00:00Z',
+E       issues=[(12,
+E         ('zeta', 'alpha'),
+E         ('octocat', 'hubot'),
+E         '2026-12-30T10:00:00Z'),
+E        (7, (), (), '')],
+E       runs=[('session-fleet', '107', 'PARKED', 'ci 4242')],
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields
+============================== 1 failed in 6.40s ==============================
+exit=1
+restored: sha256 923a8492eef6e9115bd88d06392801f5e780d494c53b3e0612f44cdd4d339948 equals the original's
+result: KILLED (exit codes [1])

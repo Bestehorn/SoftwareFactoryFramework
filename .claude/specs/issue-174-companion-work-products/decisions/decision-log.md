@@ -311,3 +311,12 @@
 **Evidence:** evidence/green/merge-32b910c.txt; the ledger union holds 154 base + 7 ours + 12 theirs = 173 distinct rows, each once; `companion bind` copies the hidden `scripts/` (so `setup_hooks.py`) and leaves `framework-install-mode.json` in place, so `setup_hooks.py --session-start` still exits 3 on a bound no-commit clone.
 **Supersedes:** none
 **Artifacts touched:** test/test_companion_texts.py, evidence/green/merge-32b910c.txt, decisions/decision-log.md
+
+## DL-036 — 2026-12-31T15:24:28Z — code-merge-reviewer — phase:VERIFY
+
+**Decision:** merge origin/main e9e7367 (issue 107, fleet keeper core) resolving its one conflict, the `install_mode.py` bullet's Designs list in docs/forLLMConsumption.md, as this branch's three-spec list followed by the trunk's new `src/payload/scripts/fleet.py` bullet; nothing dropped, no code changes.
+**Driver:** `git merge --no-ff --no-commit origin/main` left docs/forLLMConsumption.md unmerged: this branch added the issue-174 spec to the Designs line the trunk's fleet.py bullet was inserted after.
+**Alternatives considered:** none (a list extension and a new bullet are disjoint edits).
+**Evidence:** evidence/green/merge-e9e7367.txt (1161 passed); the map is HEAD plus the fleet.py bullet and MERGE_HEAD plus this branch's four map edits, 27,182 bytes against the 40,000 cap; the ledger union holds 165 base + 8 ours + 5 theirs = 178 distinct rows, each once; only the two docs files were touched by both sides, and fleet_keeper resolves the root through `hooklib.framework_root`, which this branch leaves unchanged.
+**Supersedes:** none
+**Artifacts touched:** docs/forLLMConsumption.md, evidence/green/merge-e9e7367.txt, decisions/decision-log.md

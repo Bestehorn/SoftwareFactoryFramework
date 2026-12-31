@@ -1,0 +1,32 @@
+mutant: W5-m5
+file: src/payload/scripts/fleet_keeper/commands/_start.py
+symbol: start
+claim attacked: AC-1.1: a busy lock exits 1, not the busy code
+original sha256: dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd
+mutation:
+-             return EXIT_BUSY
++             return EXIT_FAILED  # MUTANT
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_a_busy_lock_refuses_keep_and_tick ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\test\test_fleet_keeper.py:6045: in test_a_busy_lock_refuses_keep_and_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: keep under a held host lock exited 1, not EXIT_BUSY 75; standard error 'WARNING: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38213\\test_a_busy_lock_refuses_keep_0\\host-root\\fleet\\host\\keeper.lock: another keeper holds the host lock\n' (design D14 step 6)
+E     tick under a held host lock exited 1, not EXIT_BUSY 75; standard error 'WARNING: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38213\\test_a_busy_lock_refuses_keep_0\\host-root\\fleet\\host\\keeper.lock: another keeper holds the host lock\n' (design D14 step 6)
+E   assert not ["keep under a held host lock exited 1, not EXIT_BUSY 75; standard error 'WARNING: D:\\\\Users\\\\bestem\\\\AppData\\\...fuses_keep_0\\\\host-root\\\\fleet\\\\host\\\\keeper.lock: another keeper holds the host lock\\n' (design D14 step 6)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_a_busy_lock_refuses_keep_and_tick
+============================== 1 failed in 7.95s ==============================
+exit=1
+restored: sha256 dd67b03172b0ae9736750ce75378c6fc5607516aad3002c463c10a8d16949bbd equals the original's
+result: KILLED (exit codes [1])

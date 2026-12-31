@@ -1,0 +1,31 @@
+mutant: W2-m11
+file: src/payload/scripts/fleet_keeper/forges/github.py
+symbol: GitHubForgeClient.argv
+claim attacked: AC-5.5: the test marker not passed on
+original sha256: a44c8bc48f64a9ee90eb7015e27b962d8c9762116e25fd3a077320d65b1f3d10
+mutation:
+-         return [sys.executable, *interpreter.marker_options(), str(self.wrapper), *ISSUE_LIST_ARGUMENTS]
++         return [sys.executable, str(self.wrapper), *ISSUE_LIST_ARGUMENTS]
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_github_client_runs_the_project_wrapper ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_github_client_runs_the_project_wrapper
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+_________________ test_github_client_runs_the_project_wrapper _________________
+src\payload\test\test_fleet_keeper.py:2482: in test_github_client_runs_the_project_wrapper
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: marked: the wrapper ran as ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38180\\test_github_client_runs_the_pr0\\project\\scripts\\github_wrapper.py', 'issue', 'list', '--state', 'open'], not ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'sff_test_marker', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38180\\test_github_client_runs_the_pr0\\project\\scripts\\github_wrapper.py', 'issue', 'list', '--state', 'open']
+E   assert not ["marked: the wrapper ran as ['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\venv\\\\Scripts\\...0\\\\test_github_client_runs_the_pr0\\\\project\\\\scripts\\\\github_wrapper.py', 'issue', 'list', '--state', 'open']"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_github_client_runs_the_project_wrapper
+============================= 1 failed in 24.85s ==============================
+exit=1
+restored: sha256 a44c8bc48f64a9ee90eb7015e27b962d8c9762116e25fd3a077320d65b1f3d10 equals the original's
+result: KILLED (exit codes [1])

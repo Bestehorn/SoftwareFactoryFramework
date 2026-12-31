@@ -1,0 +1,36 @@
+mutant: W4-m14
+file: src/payload/scripts/fleet_keeper/stages/project_state.py
+symbol: serve
+claim attacked: AC-4.1: an unreadable log is appended to, not replaced
+original sha256: 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91
+mutation:
+- replace=log_cause == state.CAUSE_EVENTS_UNREADABLE)
++ replace=False)
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+________________________ test_each_cause_rebuilds_once ________________________
+src\payload\test\test_fleet_keeper.py:5687: in test_each_cause_rebuilds_once
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: cause events-unreadable: the ticks (state, forge pass, forge calls) are [('rebuilt', True, 1), ('error', False, 2), ('ok', False, 2)], not [('rebuilt', True, 1), ('rebuilt', False, 2), ('ok', False, 2)]
+E     cause events-unreadable: the event log holds [('rebuilt', 'missing', 'b82c7ea01cfd49439a8544d6908cf69a'), ('written-by-the-test', None, None), ('written-by-the-test', None, None)], not [('rebuilt', 'events-unreadable', 'b82c7ea01cfd49439a8544d6908cf69a')] (D10 step 6)  # pragma: allowlist secret
+E     cause events-unreadable: the records [{'kind': 'written-by-the-test', 'line': 0}, {'kind': 'written-by-the-test', 'line': 1}] carry no at stamp (design D10 step 6)
+E   assert not ["cause events-unreadable: the ticks (state, forge pass, forge calls) are [('rebuilt', True, 1), ('error', False, 2), ... 'written-by-the-test', 'line': 0}, {'kind': 'written-by-the-test', 'line': 1}] carry no at stamp (design D10 step 6)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.project_state:project_state.py:197 the project-state stage failed for D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38207\test_each_cause_rebuilds_once0\events-unreadable\checkout: StateWriteError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38207\test_each_cause_rebuilds_once0\events-unreadable\checkout\.claude\agent-state\fleet\events.jsonl: the event could not be written to the event log: PermissionError
+WARNING  fleet_keeper.loop:loop.py:617 keeper b82c7ea01cfd49439a8544d6908cf69a: the tick started 2026-12-31T12:01:00Z was failing: stage project-state: StageError: the project-state stage failed for 1 project(s): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38207\test_each_cause_rebuilds_once0\events-unreadable\checkout: StateWriteError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38207\test_each_cause_rebuilds_once0\events-unreadable\checkout\.claude\agent-state\fleet\events.jsonl: the event could not be written to the event log: PermissionError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_each_cause_rebuilds_once
+============================== 1 failed in 5.91s ==============================
+exit=1
+restored: sha256 25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91 equals the original's
+result: KILLED (exit codes [1])

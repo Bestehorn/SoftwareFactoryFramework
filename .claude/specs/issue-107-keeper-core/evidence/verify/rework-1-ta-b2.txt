@@ -1,0 +1,54 @@
+# Mutant ta-b2 (test-architect verify-01 B2): loop.Keeper.__init__ 'leave_after=config.leave_after_healthy_ticks' replaced by 'leave_after=3'
+diff --git a/src/payload/scripts/fleet_keeper/loop.py b/src/payload/scripts/fleet_keeper/loop.py
+index eb4bcbc..b140fb3 100644
+--- a/src/payload/scripts/fleet_keeper/loop.py
++++ b/src/payload/scripts/fleet_keeper/loop.py
+@@ -352,7 +352,7 @@ class Keeper:
+         )
+         self.deadline_seconds = deadline_seconds
+         self.safe_mode = SafeMode(
+-            enter_after=config.enter_after_failing_ticks, leave_after=config.leave_after_healthy_ticks
++            enter_after=config.enter_after_failing_ticks, leave_after=3
+         )
+         self.keeper_id = uuid.uuid4().hex
+         self.pid = os.getpid()
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 54 items
+
+src\payload\test\test_fleet_keeper.py ......................F........... [ 62%]
+.....F..............                                                     [100%]
+
+================================== FAILURES ===================================
+_______ test_forge_contract_refuses_empty_names_and_an_abstract_client ________
+src\payload\test\test_fleet_keeper.py:3015: in test_forge_contract_refuses_empty_names_and_an_abstract_client
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: check_forge_module kept ['keeper_forge_text_probe.a_complete', 'keeper_forge_text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_forge_client'], not keeper_forge_text_probe.a_complete alone (design D2)
+E     check_forge_module failed ['keeper_forge_text_probe.c_wrong_wrapper'], not every module missing its contract, ['keeper_forge_text_probe.c_wrong_forge', 'keeper_forge_text_probe.c_wrong_forge_client', 'keeper_forge_text_probe.c_wrong_wrapper']
+E     check_forge_module failed keeper_forge_text_probe.c_wrong_wrapper with "duplicate: the key '' is held by keeper_forge_text_probe.c_wrong_forge", which names not both it and WRAPPER
+E   assert not ["check_forge_module kept ['keeper_forge_text_probe.a_complete', 'keeper_forge_text_probe.c_wrong_forge', 'keeper_forg... with "duplicate: the key \'\' is held by keeper_forge_text_probe.c_wrong_forge", which names not both it and WRAPPER']
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_wrapper: duplicate: the key '' is held by keeper_forge_text_probe.c_wrong_forge
+WARNING  fleet_keeper.discovery:discovery.py:114 discovery of keeper_forge_text_probe skipped keeper_forge_text_probe.c_wrong_wrapper: duplicate: the key '' is held by keeper_forge_text_probe.c_wrong_forge
+______________________ test_safe_mode_runs_only_observe _______________________
+src\payload\test\test_fleet_keeper.py:5348: in test_safe_mode_runs_only_observe
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the ticks (started_at, outcome, stages) were [('2026-12-31T12:00:00Z', 'failing', {'fails-once': ('observe', 'error'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:01:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:02:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:03:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')})], not [('2026-12-31T12:00:00Z', 'failing', {'fails-once': ('observe', 'error'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:01:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:02:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'held'), 'admitter': ('admit', 'held')}), ('2026-12-31T12:03:00Z', 'healthy', {'fails-once': ('observe', 'ran'), 'observer': ('observe', 'ran'), 'actor': ('act', 'ran'), 'admitter': ('admit', 'ran')})] (design D9)
+E     the ticks' snapshots are in the modes ['safe', 'safe', 'safe', 'running'], not ['safe', 'safe', 'running', 'running'], with leave_after_healthy_ticks 2 (AC-3.3, AC-3.4)
+E     the act stage was called at [], not once at 2026-12-31T12:03:00Z (+180 s)
+E     the admit stage was called at [], not once at 2026-12-31T12:03:00Z (+180 s)
+E   assert not ["the ticks (started_at, outcome, stages) were [('2026-12-31T12:00:00Z', 'failing', {'fails-once': ('observe', 'error'... once at 2026-12-31T12:03:00Z (+180 s)', 'the admit stage was called at [], not once at 2026-12-31T12:03:00Z (+180 s)']
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:615 keeper f744fd544a974d11b8e77709ae72e5b6: the tick started 2026-12-31T12:00:00Z was failing: stage fails-once: RuntimeError: the first tick of the safe-mode row fails here (design P-3.2)
+WARNING  fleet_keeper.loop:loop.py:617 keeper f744fd544a974d11b8e77709ae72e5b6 entered safe mode: 1 failing ticks in a row
+WARNING  fleet_keeper.loop:loop.py:619 keeper f744fd544a974d11b8e77709ae72e5b6 left safe mode: 3 healthy ticks in a row
+WARNING  fleet_keeper.loop:loop.py:615 keeper deecbc893de74f86b4414b0b25da9c36: the tick started 2026-12-31T12:00:00Z was failing: the heartbeat D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38103\test_safe_mode_runs_only_obser0\heartbeat-blocked-host-root\fleet\host\heartbeat.json could not be written
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_forge_contract_refuses_empty_names_and_an_abstract_client
+FAILED src/payload/test/test_fleet_keeper.py::test_safe_mode_runs_only_observe
+======================== 2 failed, 52 passed in 29.91s ========================
+exit=1

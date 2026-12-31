@@ -1,0 +1,32 @@
+# Green after the four mutants were restored, HEAD b444a1cdfd9ed9a3e9399c90e8d9c180ddcdb2a2, 2026-12-31T12:45:49Z
+## sha256 of the mutated files
+fe2996837204617a9c3f2714f0c24efb4442d6e1233c04e8ce4325e828123b75 *src/payload/scripts/fleet_keeper/installed_hooks.py
+8be35355703b53e5c453a422871419d7643847b4ac26cc9809cead7bb9bba61b *src/payload/scripts/fleet_keeper/release.py
+25b6744e33ee83e68151f30317dbf0cc87dd4638513d1bf901961a09bea1cf91 *src/payload/scripts/fleet_keeper/stages/project_state.py
+## git ls-remote --heads origin issue-107-keeper-core (empty: not pushed, no CI run)
+ls-remote exit=0
+## python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 58 items
+
+src\payload\test\test_fleet_keeper.py .................................. [ 58%]
+........................                                                 [100%]
+
+============================= 58 passed in 41.15s =============================
+exit=0
+## git diff --stat -- src test .github
+diff exit=0
+## git status --porcelain
+?? .claude/specs/issue-107-keeper-core/evidence/REPORT.md
+?? .claude/specs/issue-107-keeper-core/evidence/verify/reverify-02-coverage.txt
+?? .claude/specs/issue-107-keeper-core/evidence/verify/reverify-02-green-after-restore.txt
+?? .claude/specs/issue-107-keeper-core/evidence/verify/reverify-02-r1.txt
+?? .claude/specs/issue-107-keeper-core/evidence/verify/reverify-02-r2-m5.txt
+?? .claude/specs/issue-107-keeper-core/evidence/verify/reverify-02-r2-m6.txt
+?? .claude/specs/issue-107-keeper-core/evidence/verify/reverify-02-r3.txt
+end

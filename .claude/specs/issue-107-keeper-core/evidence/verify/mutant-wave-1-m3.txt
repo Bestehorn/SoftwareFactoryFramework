@@ -1,0 +1,47 @@
+mutant: W1-m3
+file: src/payload/scripts/fleet_keeper/schedule.py
+symbol: forge_pass_due
+claim attacked: AC-2.3: forge pass one step late (> instead of >=)
+original sha256: 256862780e0decb7db7b78f2924a15738d908ed296745ac9b3a58f03161828e4
+mutation:
+-     return now - last_forge_pass_started >= FORGE_PASS_INTERVAL_SECONDS
++     return now - last_forge_pass_started > FORGE_PASS_INTERVAL_SECONDS
+=== python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_keeper.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_next_tick_follows_the_table _______________________
+src\payload\test\test_fleet_keeper.py:815: in test_next_tick_follows_the_table
+    the_table()
+src\payload\test\test_fleet_keeper.py:807: in the_table
+    @hypothesis.given(steps=timelines())
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_fleet_keeper.py:813: in the_table
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: step 5 at 1300.0 after Timeline(last_tick_started=1240.0, last_forge_pass_started=1000.0), exit pending False: forge_pass is False, the table says True
+E   assert not ['step 5 at 1300.0 after Timeline(last_tick_started=1240.0, last_forge_pass_started=1000.0), exit pending False: forge_pass is False, the table says True']
+E   Failing explicit example: the_table(
+E       steps=[(0, False),
+E        (60, False),
+E        (60, False),
+E        (60, False),
+E        (60, False),
+E        (60, False),
+E        (60, False)],
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_next_tick_follows_the_table
+============================== 1 failed in 5.01s ==============================
+exit=1
+restored: sha256 256862780e0decb7db7b78f2924a15738d908ed296745ac9b3a58f03161828e4 equals the original's
+result: KILLED (exit codes [1])
