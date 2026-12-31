@@ -195,3 +195,6 @@ deleted from git; what changes is what a session loads.
 | 2026-12-31 | no-commit push cost | a push lasts as long as the full checks and may wait for a suite slot | #179 design.md § Residuals | outside the frozen scope | open |
 | 2026-12-31 | no-commit push testless | in a target with no collectable test every push is refused (run_tests.py returns the pytest exit 5) | #179 design.md § Residuals | outside the frozen scope | open |
 | 2026-12-31 | no-commit received push | the hooks of a received push chain a relative value from the git directory (GIT_DIR), but their mirror names are judged from the top | #179 design.md § Residuals | outside the frozen scope | open |
+| 2026-12-31 | setup git lookup | setup_hooks LocalGit.run starts git by bare name; on Windows CreateProcess searches the cwd (the target root) first | #179 review/security/verify-01.md V-C1 | predates #179; no incident | open |
+| 2026-12-31 | no-commit hook source | a no-op hook source passes gate_tdd, and the hooks it places under .git/ show in no diff | #179 review/security/iteration-01.md C2 | agent bypass surface; no incident | open |
+| 2026-12-31 | outage suite GIT_DIR | from a linked worktree the committed CI-outage suite runs with the GIT_DIR git gives the hook (UB-1) | #179 review/devops/verify-01.md C1 | UB-1 freezes the committed path; no incident | open |

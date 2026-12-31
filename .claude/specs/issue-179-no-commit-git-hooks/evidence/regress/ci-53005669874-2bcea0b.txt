@@ -1,0 +1,18 @@
+CI run 53005669874, PR 221, head 2bcea0b028727294ed9b69a7eace3e1bb28fa247  # pragma: allowlist secret
+Purpose: first push of the batch (waves 1 and 2, docs, rebase onto f4adca0, the mypy annotation fix)
+
+$ python scripts/github_wrapper.py wait-run 53005669874 --timeout-seconds 540
+{"run_id": 53005669874, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53005669874"}
+exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53005669874
+164122616994   completed    success      forge
+164122617287   completed    success      verify (security)
+164122617387   completed    success      verify (tests)
+164122617388   completed    success      verify (lint)
+164122617448   completed    success      verify (types)
+164122617466   completed    success      forge-gitlab
+164122617479   completed    success      installer-e2e (ubuntu-latest)
+164122617507   completed    success      e2e
+164122618056   completed    success      installer-e2e (windows-latest)
+164127806605   completed    success      report

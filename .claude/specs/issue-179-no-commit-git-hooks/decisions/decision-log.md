@@ -206,3 +206,30 @@
 **Evidence:** code-merge-reviewer report; commit 497717a; affected runs 371, 114, 471, 186 and 19 passed.
 **Supersedes:** none
 **Artifacts touched:** docs/forLLMConsumption.md, test/test_companion_texts.py
+
+## DL-024 — 2026-12-31T17:34:15Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verify-01 rework 1 fixes security A1 (git by its PATH-only absolute path on Windows), devops B1 (full checks without git's repository variables), best-practice B1 (MSYS2 `sh.exe` command line by `quote_arg_msys2`), standards B2, B3 and the D. The design is restated for the first three; no AC changes.
+**Driver:** review/security/verify-01.md#V-A1, review/devops/verify-01.md#B1, review/best-practice/verify-01.md#B1 (each reproduced on this host); review/standards/verify-01.md#B2, #B3.
+**Alternatives considered:** residuals for the three (refused: each breaks an AC the change claims — AC-2.1/2.5, AC-6.1 — or opens a path git itself never runs).
+**Evidence:** the four verify-01 lane files; CI run 53005669874 success 10/10 on 2bcea0b.
+**Supersedes:** none
+**Artifacts touched:** design.md, templates/githooks/pre-commit, templates/githooks/pre-push, test/test_git_hooks.py, test/git_hook_stubs.py, src/hooks/tests/test_bypass_spellings.py, src/payload/scripts/setup_hooks.py
+
+## DL-025 — 2026-12-31T17:34:15Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Downgrade standards B1 (subjects of 9809f48 and 45ceade over 72 characters) to the existing ledger row; the pushed branch is not rewritten. Security V-C1, V-C2 and devops C1 go to the findings ledger; devops C2 and the test-architect C need no change.
+**Driver:** review/standards/verify-01.md#B1: the fix is a pushed-history rewrite (force-push, continuous-work.md Exception 1) for a defect no gate checks; precedent #209 DL-026.
+**Alternatives considered:** recut the series onto a new branch and a new PR (refused: loses PR 221's CI and review record for a cosmetic defect).
+**Evidence:** review/standards/verify-01.md#B1; docs/findings-ledger.md row "commit subject cap"; review/security/verify-01.md#V-C1, #V-C2; review/devops/verify-01.md#C1, #C2.
+**Supersedes:** none
+**Artifacts touched:** docs/findings-ledger.md
+
+## DL-026 — 2026-12-31T18:45:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept the verifier's REFUTED V1 (proof cycle 1 of 3): rework 1 adds the AC-1.5 deleted-directory row, killed-mutant W1-M25 as its red, and restates design C4 steps 3.3/3.4 and C5 step 3.3 to the order and copy calls DL-022 accepted.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md#V1 (W1-M25 survives 199 + 2 + 6 rows; the probe shows the record rewritten to the framework directory).
+**Alternatives considered:** none (a surviving mutant on a reachable AC path is a test gap).
+**Evidence:** evidence/verify/mutant-wave-1.txt; CI run 53005669874 success.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_setup_hooks.py, design.md

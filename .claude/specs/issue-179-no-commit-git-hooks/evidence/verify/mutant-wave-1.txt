@@ -1,0 +1,1448 @@
+Adversarial verifier, iteration 01, issue #179, wave 1 mutants (setup_hooks.py, gate_git_hooks.py, gate_tdd.py).
+Head under test: 2bcea0b028727294ed9b69a7eace3e1bb28fa247. Each block: the mutant, the command (run from the worktree
+with its venv, through scripts/run_tests.py), the complete output, its exit status, then the restore
+(git checkout -- <file>) and git status --porcelain of the product file.
+===== W1-M1 AC-1.2: _enable_no_commit writes the chain record AFTER the local value =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..c96c20f 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -829,9 +829,9 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+         _copy(source=source / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=False)
+     if os.name != WINDOWS_OS_NAME:
+         _add_execute_bits(hooks=hooks)
++    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
+     if not kept:
+         write_chain(common=common, replaced=before)
+-    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
+     return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+ 
+ 
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_a_failed_record_write_leaves_the_value
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_a_failed_record_write_leaves_the_value
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_a_failed_record_write_leaves_the_value _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1737: in test_a_failed_record_write_leaves_the_value
+    assert after_setup == before
+E   AssertionError: assert ConfigState(c...work-hooks'))) == ConfigState(c...bal-hooks'),))
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcommon_config[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mlisting[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute common_config:
+E       common_config: [0m[33mb[39;49;00m[33m'[39;49;00m[33m[core][39;49;00m[33m\n[39;49;00m[33m\t[39;49;00m[33mrepositoryformatversion = 0[39;49;00m[33m\n[39;49;00m[33m\t[39;49;00m[33mfilemode = false[39;49;00m[33m\n[39;49;00m[33m\t[39;49;00m[33mbare = false[39;49;00m[33m\n[39;49;00m[33m\t[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_record_write_leaves_the_value
+============================== 1 failed in 9.37s ==============================
+exit=1
+restored: []
+===== W1-M2 AC-1.5: _enable_no_commit writes the chain record even where the value already resolves =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..b05c86a 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -829,7 +829,7 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+         _copy(source=source / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=False)
+     if os.name != WINDOWS_OS_NAME:
+         _add_execute_bits(hooks=hooks)
+-    if not kept:
++    if True:
+         write_chain(common=common, replaced=before)
+     _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
+     return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_run_again_keeps_the_chain_record
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_run_again_keeps_the_chain_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_no_commit_setup_run_again_keeps_the_chain_record ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1805: in test_no_commit_setup_run_again_keeps_the_chain_record
+    assert record.read_bytes() == recorded
+E   assert b'{\n  "scope...k-hooks"\n}\n' == b'{\n  "scope...l-hooks"\n}\n'
+E     
+E     At index 14 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33ml[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33mg[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_run_again_keeps_the_chain_record
+============================== 1 failed in 6.40s ==============================
+exit=1
+restored: []
+===== W1-M3 AC-1.8: _enable_no_commit does not refuse a worktree-scope value =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..ac1f85c 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -818,7 +818,6 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     absolute local value, read back (AC-1.3, AC-1.4)."""
+     _require_hooks(directory=source, refusal=NoHookSourceError)
+     before = effective(git=git)
+-    _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+     _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_refuses_a_worktree_value_before_any_write
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_refuses_a_worktree_value_before_any_write
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_no_commit_setup_refuses_a_worktree_value_before_any_write ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1906: in test_no_commit_setup_refuses_a_worktree_value_before_any_write
+    module.enable(root=project, git=module.LocalGit(root=project), hook_source=HOOK_SOURCE)
+src\payload\scripts\setup_hooks.py:846: in enable
+    return _enable_no_commit(root=root, common=common, git=git, source=hook_source)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\setup_hooks.py:833: in _enable_no_commit
+    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
+src\payload\scripts\setup_hooks.py:762: in _write_and_verify
+    raise NotEffectiveError(message=MESSAGE_STILL.format(value=after.value, scope=after.scope), written=value)
+E   setup_hooks_under_test_0.NotEffectiveError: core.hooksPath is still per-checkout-hooks from the worktree scope
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_refuses_a_worktree_value_before_any_write
+============================== 1 failed in 4.46s ==============================
+exit=1
+restored: []
+===== W1-M4 AC-1.9: _enable_no_commit places no mirror copy =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..f721f80 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -822,7 +822,7 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+     _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+-    mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
++    mirrored: Tuple[str, ...] = ()
+     for name in HOOK_NAMES:
+         _copy(source=source / name, target=hooks / name, keep_mode=False)
+     for name in mirrored:
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k "test_no_commit_setup_mirrors_the_chained_hook_names or test_a_failed_mirror_copy_writes_no_chain_record"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_mirrors_the_chained_hook_names or test_a_failed_mirror_copy_writes_no_chain_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_ test_no_commit_setup_mirrors_the_chained_hook_names[the-default-directory] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1941: in test_no_commit_setup_mirrors_the_chained_hook_names
+    assert entry_names(directory=hooks) == sorted((*HOOK_NAMES, *MIRRORED_NAMES))
+E   AssertionError: assert ['pre-commit', 'pre-push'] == ['commit-msg'...e-commit-msg']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mcommit-msg[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mpre-push[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_no_commit_setup_mirrors_the_chained_hook_names[a-global-value] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1941: in test_no_commit_setup_mirrors_the_chained_hook_names
+    assert entry_names(directory=hooks) == sorted((*HOOK_NAMES, *MIRRORED_NAMES))
+E   AssertionError: assert ['pre-commit', 'pre-push'] == ['commit-msg'...e-commit-msg']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mcommit-msg[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mpre-push[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_a_failed_mirror_copy_writes_no_chain_record _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1971: in test_a_failed_mirror_copy_writes_no_chain_record
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\templates\\githooks']: exit 0
+E     --- stdout
+E     core.hooksPath: set the local value to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-166/popen-gw0/test_a_failed_mirror_copy_writ0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py.../Temp/pytest-of-bestem/pytest-166/popen-gw0/test_a_failed_mirror_copy_writ0/project/.git/framework-hooks\n', stderr='').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_mirrors_the_chained_hook_names[the-default-directory]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_mirrors_the_chained_hook_names[a-global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_mirror_copy_writes_no_chain_record
+============================== 3 failed in 5.11s ==============================
+exit=1
+restored: []
+===== W1-M5 AC-1.9 order: _enable_no_commit writes the chain record before the copies =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..5f7c603 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -823,14 +823,14 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
++    if not kept:
++        write_chain(common=common, replaced=before)
+     for name in HOOK_NAMES:
+         _copy(source=source / name, target=hooks / name, keep_mode=False)
+     for name in mirrored:
+         _copy(source=source / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=False)
+     if os.name != WINDOWS_OS_NAME:
+         _add_execute_bits(hooks=hooks)
+-    if not kept:
+-        write_chain(common=common, replaced=before)
+     _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
+     return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+ 
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_a_failed_mirror_copy_writes_no_chain_record
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_a_failed_mirror_copy_writes_no_chain_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_a_failed_mirror_copy_writes_no_chain_record _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1973: in test_a_failed_mirror_copy_writes_no_chain_record
+    assert not (common / CHAIN_RECORD_FILENAME).exists()
+E   AssertionError: assert not True
+E    +  where True = exists()
+E    +    where exists = (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-167/popen-gw0/test_a_failed_mirror_copy_writ0/project/.git') / 'framework-hooks-chain.json').exists
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_mirror_copy_writes_no_chain_record
+============================== 1 failed in 3.84s ==============================
+exit=1
+restored: []
+===== W1-M6 AC-1.3: _enable_no_commit writes the framework hook directory as a relative local value =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..25c9217 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -831,7 +831,7 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+         _add_execute_bits(hooks=hooks)
+     if not kept:
+         write_chain(common=common, replaced=before)
+-    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
++    _write_and_verify(root=root, git=git, value=Path(os.path.relpath(hooks, root)).as_posix(), hooks=hooks)
+     return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+ 
+ 
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_writes_the_absolute_value
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_writes_the_absolute_value
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_no_commit_setup_writes_the_absolute_value ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1763: in test_no_commit_setup_writes_the_absolute_value
+    assert as_text(data=local.stdout).splitlines() == [hooks.as_posix()]
+E   AssertionError: assert ['.git/framework-hooks'] == ['D:/Users/be...mework-hooks']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33m.git/framework-hooks[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-168/popen-gw0/test_no_commit_setup_writes_th0/project/.git/framework-hooks[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_writes_the_absolute_value
+============================== 1 failed in 4.04s ==============================
+exit=1
+restored: []
+===== W1-M7 AC-1.4: _enable_no_commit writes the local value and reads nothing back =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..1802cfd 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -831,7 +831,7 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+         _add_execute_bits(hooks=hooks)
+     if not kept:
+         write_chain(common=common, replaced=before)
+-    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
++    write_local(git=git, value=hooks.as_posix())
+     return EnableResult(skipped=False, replaced=None if kept else before, directory=hooks, mirrored=mirrored)
+ 
+ 
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1780: in test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve
+    with pytest.raises(expected_exception=module.NotEffectiveError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE NotEffectiveError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve
+============================== 1 failed in 3.93s ==============================
+exit=1
+restored: []
+===== W1-M8 AC-1.7: _enable_no_commit does not check DIR/pre-commit and DIR/pre-push before writing =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..c22d4f8 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -816,7 +816,6 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     the chain record (AC-1.5); the chained directory and its mirror names; both copies and the mirror copies, with the
+     execute bits where `os.name != "nt"` (AC-1.1, AC-1.9); the chain record where the value is replaced (AC-1.2); the
+     absolute local value, read back (AC-1.3, AC-1.4)."""
+-    _require_hooks(directory=source, refusal=NoHookSourceError)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_a_missing_source_hook_fails_naming_it
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_a_missing_source_hook_fails_naming_it
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_______ test_a_missing_source_hook_fails_naming_it[pre-commit-missing] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1884: in test_a_missing_source_hook_fails_naming_it
+    assert any(ERROR_NOT_A_FILE.format(path=path) in completed.stderr for path in forms), described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-170\\popen-gw0\\test_a_missing_source_hook_fai0\\hook-source']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-170\popen-gw0\test_a_missing_source_hook_fai0\project\.git\framework-hooks\pre-commit: No such file or directory
+E     
+E   assert False
+E    +  where False = any(<generator object test_a_missing_source_hook_fails_naming_it.<locals>.<genexpr> at 0x0000016E0985B100>)
+________ test_a_missing_source_hook_fails_naming_it[pre-push-missing] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1884: in test_a_missing_source_hook_fails_naming_it
+    assert any(ERROR_NOT_A_FILE.format(path=path) in completed.stderr for path in forms), described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-170\\popen-gw1\\test_a_missing_source_hook_fai0\\hook-source']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-170\popen-gw1\test_a_missing_source_hook_fai0\project\.git\framework-hooks\pre-push: No such file or directory
+E     
+E   assert False
+E    +  where False = any(<generator object test_a_missing_source_hook_fails_naming_it.<locals>.<genexpr> at 0x000001D3477DB100>)
+_____ test_a_missing_source_hook_fails_naming_it[pre-commit-a-directory] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1884: in test_a_missing_source_hook_fails_naming_it
+    assert any(ERROR_NOT_A_FILE.format(path=path) in completed.stderr for path in forms), described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-170\\popen-gw0\\test_a_missing_source_hook_fai1\\hook-source']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-170\popen-gw0\test_a_missing_source_hook_fai1\project\.git\framework-hooks\pre-commit: Permission denied
+E     
+E   assert False
+E    +  where False = any(<generator object test_a_missing_source_hook_fails_naming_it.<locals>.<genexpr> at 0x0000016E0D9558A0>)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_missing_source_hook_fails_naming_it[pre-commit-missing]
+FAILED src/payload/test/test_setup_hooks.py::test_a_missing_source_hook_fails_naming_it[pre-push-missing]
+FAILED src/payload/test/test_setup_hooks.py::test_a_missing_source_hook_fails_naming_it[pre-commit-a-directory]
+============================== 3 failed in 5.13s ==============================
+exit=1
+restored: []
+===== W1-M9 AC-1.7: the no-commit command line without --hook-source prints nothing and exits 0 =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..b0141a6 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -867,7 +867,7 @@ def command_lines(*, result: EnableResult) -> List[str]:
+     lines). A no-commit install's is one line and no note: a replaced system value is chained, not overridden. A
+     skipped result, a no-commit install without `--hook-source`, raises `NoHookSourceError` (#179 AC-1.7)."""
+     if result.skipped:
+-        raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
++        return []
+     if result.directory is not None:
+         line = _replacing(line=LINE_SET_TO.format(directory=result.directory.as_posix()), replaced=result.replaced)
+         return [_also_chains(line=line, names=result.mirrored)]
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_without_a_hook_source_names_the_option
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_without_a_hook_source_names_the_option
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_no_commit_setup_without_a_hook_source_names_the_option _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1844: in test_no_commit_setup_without_a_hook_source_names_the_option
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py']: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...etupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py'], returncode=0, stdout='', stderr='').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_without_a_hook_source_names_the_option
+============================== 1 failed in 4.06s ==============================
+exit=1
+restored: []
+===== W1-M10 AC-1.6: _enable_no_commit creates .githooks/ in the work tree =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..dae65dd 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -821,6 +821,7 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+     _make_directory(path=hooks)
++    _make_directory(path=root / HOOKS_DIR_NAME)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+     for name in HOOK_NAMES:
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_writes_nothing_in_the_work_tree
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_writes_nothing_in_the_work_tree
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________ test_no_commit_setup_writes_nothing_in_the_work_tree _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1827: in test_no_commit_setup_writes_nothing_in_the_work_tree
+    assert tree_snapshot(root=project, skip=(GIT_DIR_NAME,)) == before
+E   AssertionError: assert {'.githooks':...et project\n'} == {'README.md':...et project\n'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Left contains 1 more item:
+E     [0m{[33m'[39;49;00m[33m.githooks[39;49;00m[33m'[39;49;00m: [94mNone[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_writes_nothing_in_the_work_tree
+============================== 1 failed in 4.14s ==============================
+exit=1
+restored: []
+===== W1-M11 AC-1.1: _enable_no_commit keeps an existing copy instead of replacing it =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..79ee5bd 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -824,7 +824,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+     for name in HOOK_NAMES:
+-        _copy(source=source / name, target=hooks / name, keep_mode=False)
++        if not (hooks / name).is_file():
++            _copy(source=source / name, target=hooks / name, keep_mode=False)
+     for name in mirrored:
+         _copy(source=source / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=False)
+     if os.name != WINDOWS_OS_NAME:
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_no_commit_setup_places_both_hooks
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_places_both_hooks
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________________ test_no_commit_setup_places_both_hooks ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1625: in test_no_commit_setup_places_both_hooks
+    assert (hooks / name).read_bytes() == (HOOK_SOURCE / name).read_bytes(), f"{name} was not replaced"
+E   AssertionError: pre-commit was not replaced
+E   assert b'# a framewo...after setup\n' == b'#!/usr/bin/....argv[1:]))\n'
+E     
+E     At index 1 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33m [39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33m![39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_places_both_hooks
+============================== 1 failed in 4.63s ==============================
+exit=1
+restored: []
+===== W1-M25 AC-1.5 (deleted directory): _enable_no_commit compares the value before it creates framework-hooks =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..e549e48 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -820,8 +820,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+-    _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
++    _make_directory(path=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+     for name in HOOK_NAMES:
+         _copy(source=source / name, target=hooks / name, keep_mode=False)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k "no_commit and not records_whatever"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k no_commit and not records_whatever
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [17 items]
+
+.................                                                        [100%]
+============================= 17 passed in 15.93s =============================
+exit=0
+restored: []
+===== W1-M12 AC-5.1: _repair_no_commit rewrites where the value already resolves =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..5e6aaaf 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -929,7 +929,7 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
+     _require_hooks(directory=hooks, refusal=NoFrameworkHooksError)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+-    kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
++    kept = False
+     added = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept), hooks=hooks)
+     for name in added:
+         _copy(source=hooks / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=True)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_session_start_is_silent_where_the_framework_hooks_are_enabled
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_session_start_is_silent_where_the_framework_hooks_are_enabled
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_session_start_is_silent_where_the_framework_hooks_are_enabled[main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2000: in test_session_start_is_silent_where_the_framework_hooks_are_enabled
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw0/test_session_start_is_silent_w0/project/.git/framework-hooks, replacing the local value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw0/test_session_start_is_silent_w0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...work-hooks\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw0/test_session_start_is_silent_w0/project/.git/framework-hooks, replacing the local value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw0/test_session_start_is_silent_w0/project/.git/framework-hooks[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_session_start_is_silent_where_the_framework_hooks_are_enabled[linked-worktree] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2000: in test_session_start_is_silent_where_the_framework_hooks_are_enabled
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw1/test_session_start_is_silent_w0/project/.git/framework-hooks, replacing the local value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw1/test_session_start_is_silent_w0/project/.git/framework-hooks
+E     
+E     --- stderr
+E     
+E   assert (0, 'GIT HOOK...work-hooks\n') == (0, '')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw1/test_session_start_is_silent_w0/project/.git/framework-hooks, replacing the local value D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-175/popen-gw1/test_session_start_is_silent_w0/project/.git/framework-hooks[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_framework_hooks_are_enabled[main-checkout]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_framework_hooks_are_enabled[linked-worktree]
+============================== 2 failed in 4.94s ==============================
+exit=1
+restored: []
+===== W1-M13 AC-5.2: _repair_no_commit writes no chain record =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..d9d2186 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -936,7 +936,6 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
+     directory = hooks.as_posix()
+     if kept:
+         return SESSION_ALSO_CHAINS.format(directory=directory, names=NAMES_SEPARATOR.join(added)) if added else None
+-    write_chain(common=common, replaced=before)
+     _write_and_verify(root=root, git=git, value=directory, hooks=hooks)
+     line = SESSION_REPAIRED_TO.format(directory=directory)
+     line = f"{line}{NO_VALUE_SET}" if before is None else _replacing(line=line, replaced=before)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k "test_session_start_replaces_and_records_a_rewritten_value or test_a_failed_record_write_leaves_the_value"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_session_start_replaces_and_records_a_rewritten_value or test_a_failed_record_write_leaves_the_value
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [4 items]
+
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+__ test_session_start_replaces_and_records_a_rewritten_value[a-global-value] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2044: in test_session_start_replaces_and_records_a_rewritten_value
+    assert read_record(path=world.chain_record(cwd=project)) == record_holds(scope=scope, value=value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:431: in read_record
+    return json.loads(s=path.read_bytes().decode(encoding=TEXT_ENCODING))
+                        ^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-176\\popen-gw1\\test_session_start_replaces_an0\\project\\.git\\framework-hooks-chain.json'
+___ test_session_start_replaces_and_records_a_rewritten_value[no-value-set] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2044: in test_session_start_replaces_and_records_a_rewritten_value
+    assert read_record(path=world.chain_record(cwd=project)) == record_holds(scope=scope, value=value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:431: in read_record
+    return json.loads(s=path.read_bytes().decode(encoding=TEXT_ENCODING))
+                        ^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-176\\popen-gw1\\test_session_start_replaces_an1\\project\\.git\\framework-hooks-chain.json'
+_________________ test_a_failed_record_write_leaves_the_value _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1738: in test_a_failed_record_write_leaves_the_value
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-176\\popen-gw0\\test_a_failed_record_write_lea0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-176/popen-gw0/test_a_failed_record_write_lea0/project/.git/framework-hooks, replacing the local value .husky/_
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...pen-gw0/test_a_failed_record_write_lea0/project/.git/framework-hooks, replacing the local value .husky/_\n', stderr='').returncode
+_ test_session_start_replaces_and_records_a_rewritten_value[a-local-husky-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2044: in test_session_start_replaces_and_records_a_rewritten_value
+    assert read_record(path=world.chain_record(cwd=project)) == record_holds(scope=scope, value=value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_setup_hooks.py:431: in read_record
+    return json.loads(s=path.read_bytes().decode(encoding=TEXT_ENCODING))
+                        ^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-176\\popen-gw0\\test_session_start_replaces_an0\\project\\.git\\framework-hooks-chain.json'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_replaces_and_records_a_rewritten_value[a-global-value]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_replaces_and_records_a_rewritten_value[no-value-set]
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_record_write_leaves_the_value
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_replaces_and_records_a_rewritten_value[a-local-husky-value]
+============================== 4 failed in 6.68s ==============================
+exit=1
+restored: []
+===== W1-M24 AC-5.2 order: _repair_no_commit writes the local value before the chain record =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..0651bec 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -936,8 +936,8 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
+     directory = hooks.as_posix()
+     if kept:
+         return SESSION_ALSO_CHAINS.format(directory=directory, names=NAMES_SEPARATOR.join(added)) if added else None
+-    write_chain(common=common, replaced=before)
+     _write_and_verify(root=root, git=git, value=directory, hooks=hooks)
++    write_chain(common=common, replaced=before)
+     line = SESSION_REPAIRED_TO.format(directory=directory)
+     line = f"{line}{NO_VALUE_SET}" if before is None else _replacing(line=line, replaced=before)
+     return _also_chains(line=line, names=added)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_a_failed_record_write_leaves_the_value
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_a_failed_record_write_leaves_the_value
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________ test_a_failed_record_write_leaves_the_value _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:1741: in test_a_failed_record_write_leaves_the_value
+    assert world.state(project=project) == rewritten
+E   AssertionError: assert ConfigState(c...work-hooks'))) == ConfigState(c... '.husky/_')))
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcommon_config[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mlisting[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute common_config:
+E       common_config: [0m[33mb[39;49;00m[33m'[39;49;00m[33m[core][39;49;00m[33m\n[39;49;00m[33m\t[39;49;00m[33mrepositoryformatversion = 0[39;49;00m[33m\n[39;49;00m[33m\t[39;49;00m[33mfilemode = false[39;49;00m[33m\n[39;49;00m[33m\t[39;49;00m[33mbare = false[39;49;00m[33m\n[39;49;00m[33m\t[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_failed_record_write_leaves_the_value
+============================== 1 failed in 5.99s ==============================
+exit=1
+restored: []
+===== W1-M14 AC-5.3: _repair_no_commit does not require framework-hooks/pre-commit and pre-push =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..931090d 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -926,7 +926,6 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
+     None where the value resolves and no copy was added (AC-5.1); the chain record, the absolute local value and the
+     read-back where it does not resolve (AC-5.2); the repaired line."""
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+-    _require_hooks(directory=hooks, refusal=NoFrameworkHooksError)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_session_start_reports_missing_framework_hooks
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_session_start_reports_missing_framework_hooks
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+______ test_session_start_reports_missing_framework_hooks[never-set-up] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2081: in test_session_start_reports_missing_framework_hooks
+    assert any(ERROR_NOT_A_FILE.format(path=form) in lines[0] for form in forms), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-178\\popen-gw0\\test_session_start_reports_mis0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: core.hooksPath is still D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-178/popen-gw0/test_session_start_reports_mis0/project/.git/framework-hooks from the local scope. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E     --- stderr
+E     
+E   assert False
+E    +  where False = any(<generator object test_session_start_reports_missing_framework_hooks.<locals>.<genexpr> at 0x000001BDF03EB1F0>)
+___ test_session_start_reports_missing_framework_hooks[pre-commit-deleted] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2078: in test_session_start_reports_missing_framework_hooks
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-178\\popen-gw1\\test_session_start_reports_mis0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-178/popen-gw1/test_session_start_reports_mis0/project/.git/framework-hooks, replacing the local value .husky/_
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...pen-gw1/test_session_start_reports_mis0/project/.git/framework-hooks, replacing the local value .husky/_\n', stderr='').returncode
+____ test_session_start_reports_missing_framework_hooks[pre-push-deleted] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2078: in test_session_start_reports_missing_framework_hooks
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-178\\popen-gw0\\test_session_start_reports_mis1\\project\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-178/popen-gw0/test_session_start_reports_mis1/project/.git/framework-hooks, replacing the local value .husky/_
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...pen-gw0/test_session_start_reports_mis1/project/.git/framework-hooks, replacing the local value .husky/_\n', stderr='').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_missing_framework_hooks[never-set-up]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_missing_framework_hooks[pre-commit-deleted]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_missing_framework_hooks[pre-push-deleted]
+============================== 3 failed in 6.49s ==============================
+exit=1
+restored: []
+===== W1-M15 AC-5.5: _repair_no_commit does not refuse a worktree-scope value =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..095f7c3 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -928,7 +928,6 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+     _require_hooks(directory=hooks, refusal=NoFrameworkHooksError)
+     before = effective(git=git)
+-    _refuse_worktree(before=before)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+     added = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept), hooks=hooks)
+     for name in added:
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_session_start_refuses_a_worktree_value_before_any_write
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_session_start_refuses_a_worktree_value_before_any_write
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_session_start_refuses_a_worktree_value_before_any_write _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2147: in test_session_start_refuses_a_worktree_value_before_any_write
+    assert printed_lines(text=gated.stdout) == [expected], described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-179\\popen-gw0\\test_session_start_refuses_a_w0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: core.hooksPath is still per-checkout-hooks from the worktree scope. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS N...tes/githooks'] == ['GIT HOOKS N...tes/githooks']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mGIT HOOKS NOT ENABLED: core.hooksPath is still per-checkout-hooks from the worktree scope. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mGIT HOOKS NOT ENABLED: core.hooksPath is per-checkout-hooks from the worktree scope, which outranks any local value. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_refuses_a_worktree_value_before_any_write
+============================== 1 failed in 5.35s ==============================
+exit=1
+restored: []
+===== W1-M16 AC-5.6: _repair_no_commit adds no missing mirror copy =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..b4dab58 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -930,7 +930,7 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
+-    added = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept), hooks=hooks)
++    added: Tuple[str, ...] = ()
+     for name in added:
+         _copy(source=hooks / HOOK_PRE_COMMIT, target=hooks / name, keep_mode=True)
+     directory = hooks.as_posix()
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_session_start_adds_missing_mirror_copies
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_session_start_adds_missing_mirror_copies
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________ test_session_start_adds_missing_mirror_copies ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2171: in test_session_start_adds_missing_mirror_copies
+    assert printed_lines(text=first.stdout) in expected, described(completed=first)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--session-start']: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E   assert [] in [['GIT HOOKS: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-180/popen-gw0/test_session_start_adds_missin0...estem\\pytest-180\\popen-gw0\\test_session_start_adds_missin0\\project\\.git\\framework-hooks also chains commit-msg']]
+E    +  where [] = printed_lines(text='')
+E    +    where '' = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--session-start'], returncode=0, stdout='', stderr='').stdout
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_adds_missing_mirror_copies
+============================== 1 failed in 4.56s ==============================
+exit=1
+restored: []
+===== W1-M17 AC-5.4: session_start returns 3 (not judged) on a no-commit install =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..1890e25 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -966,7 +966,7 @@ def session_start(*, cwd: Path, git: GitRunner) -> int:
+     except SetupHooksError as error:
+         return _session_failure(reason=error.message, command=command)
+     if no_commit_install:
+-        command = f"{command}{HOOK_SOURCE_ARGUMENTS}"
++        return EXIT_NOT_JUDGED
+     try:
+         if no_commit_install:
+             line = _repair_no_commit(root=cwd, common=common, git=git)
+$ python scripts/run_tests.py src/hooks/tests/test_gate_git_hooks.py -k no_commit
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_git_hooks.py -k no_commit
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_________________ test_the_gate_passes_on_a_no_commit_repair __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1088: in test_the_gate_passes_on_a_no_commit_repair
+    assert len(lines) == 1 and lines[0] in expected, f"{report}\n--- one of\n" + "\n".join(sorted(expected))
+E   AssertionError: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     --- one of
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-181/popen-gw0/test_the_gate_passes_on_a_no_c0/project/.git/framework-hooks, replacing the global value global-hooks
+E     GIT HOOKS: set the local core.hooksPath to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-181\popen-gw0\test_the_gate_passes_on_a_no_c0\project\.git\framework-hooks, replacing the global value global-hooks
+E   assert (0 == 1)
+E    +  where 0 = len([])
+_ test_the_gate_names_the_interpreter_for_a_no_commit_install[after-a-repair] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1132: in test_the_gate_names_the_interpreter_for_a_no_commit_install
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+E   AssertionError: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     --- one of
+E     ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-181/popen-gw1/test_the_gate_names_the_interp0/project/.git/framework-hooks, replacing the global value global-hooks', 'GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.')
+E     ('GIT HOOKS: set the local core.hooksPath to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-181\\popen-gw1\\test_the_gate_names_the_interp0\\project\\.git\\framework-hooks, replacing the global value global-hooks', 'GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.')
+E   assert () in {('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-181/popen-gw1..."python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.')}
+E    +  where () = tuple([])
+E    +    where [] = printed_lines(text='')
+E    +      where '' = Decision(exit_code=0, stdout='', stderr='').stdout
+_ test_the_gate_names_the_interpreter_for_a_no_commit_install[where-the-value-resolves] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1132: in test_the_gate_names_the_interpreter_for_a_no_commit_install
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+E   AssertionError: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     --- one of
+E     ('GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.',)
+E   assert () in {('GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.',)}
+E    +  where () = tuple([])
+E    +    where [] = printed_lines(text='')
+E    +      where '' = Decision(exit_code=0, stdout='', stderr='').stdout
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_passes_on_a_no_commit_repair
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_the_interpreter_for_a_no_commit_install[after-a-repair]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_the_interpreter_for_a_no_commit_install[where-the-value-resolves]
+============================== 3 failed in 3.51s ==============================
+exit=1
+restored: []
+===== W1-M21 AC-5.3: the no-commit failure line names the setup command without --hook-source =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..0e3060e 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -966,7 +966,7 @@ def session_start(*, cwd: Path, git: GitRunner) -> int:
+     except SetupHooksError as error:
+         return _session_failure(reason=error.message, command=command)
+     if no_commit_install:
+-        command = f"{command}{HOOK_SOURCE_ARGUMENTS}"
++        command = f"{command}"
+     try:
+         if no_commit_install:
+             line = _repair_no_commit(root=cwd, common=common, git=git)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k "test_session_start_reports_missing_framework_hooks or test_session_start_reports_a_no_commit_write_git_refuses"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_session_start_reports_missing_framework_hooks or test_session_start_reports_a_no_commit_write_git_refuses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [4 items]
+
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+______ test_session_start_reports_missing_framework_hooks[never-set-up] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2080: in test_session_start_reports_missing_framework_hooks
+    assert lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw0\\test_session_start_reports_mis0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-182\popen-gw0\test_session_start_reports_mis0\project\.git\framework-hooks\pre-commit is not a file. Run: python scripts/setup_hooks.py
+E     
+E     --- stderr
+E     
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000001FA39143AA0>('. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks')
+E    +    where <built-in method endswith of str object at 0x000001FA39143AA0> = 'GIT HOOKS NOT ENABLED: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw0\\test_session_start_reports_mis0\\project\\.git\\framework-hooks\\pre-commit is not a file. Run: python scripts/setup_hooks.py'.endswith
+____ test_session_start_reports_missing_framework_hooks[pre-push-deleted] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2080: in test_session_start_reports_missing_framework_hooks
+    assert lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw1\\test_session_start_reports_mis0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-182\popen-gw1\test_session_start_reports_mis0\project\.git\framework-hooks\pre-push is not a file. Run: python scripts/setup_hooks.py
+E     
+E     --- stderr
+E     
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000001FE1702E530>('. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks')
+E    +    where <built-in method endswith of str object at 0x000001FE1702E530> = 'GIT HOOKS NOT ENABLED: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw1\\test_session_start_reports_mis0\\project\\.git\\framework-hooks\\pre-push is not a file. Run: python scripts/setup_hooks.py'.endswith
+___ test_session_start_reports_missing_framework_hooks[pre-commit-deleted] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2080: in test_session_start_reports_missing_framework_hooks
+    assert lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw0\\test_session_start_reports_mis1\\project\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-182\popen-gw0\test_session_start_reports_mis1\project\.git\framework-hooks\pre-commit is not a file. Run: python scripts/setup_hooks.py
+E     
+E     --- stderr
+E     
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000001FA38EC4250>('. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks')
+E    +    where <built-in method endswith of str object at 0x000001FA38EC4250> = 'GIT HOOKS NOT ENABLED: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw0\\test_session_start_reports_mis1\\project\\.git\\framework-hooks\\pre-commit is not a file. Run: python scripts/setup_hooks.py'.endswith
+__________ test_session_start_reports_a_no_commit_write_git_refuses ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2105: in test_session_start_reports_a_no_commit_write_git_refuses
+    assert lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-182\\popen-gw1\\test_session_start_reports_a_n0\\project\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-182/popen-gw1/test_session_start_reports_a_n0/project/.git/framework-hooks failed: error: could not lock config file .git/config: File exists. Run: python scripts/setup_hooks.py
+E     
+E     --- stderr
+E     
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x000001FE1713DE60>('. Run: python scripts/setup_hooks.py --hook-source <staging>/templates/githooks')
+E    +    where <built-in method endswith of str object at 0x000001FE1713DE60> = 'GIT HOOKS NOT ENABLED: git config --local core.hooksPath D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1...framework-hooks failed: error: could not lock config file .git/config: File exists. Run: python scripts/setup_hooks.py'.endswith
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_missing_framework_hooks[never-set-up]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_missing_framework_hooks[pre-push-deleted]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_missing_framework_hooks[pre-commit-deleted]
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_reports_a_no_commit_write_git_refuses
+============================== 4 failed in 6.25s ==============================
+exit=1
+restored: []
+===== W1-M18 UB-2: a committed install reads --hook-source and refuses one that holds no hooks =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..06fada6 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -845,6 +845,8 @@ def enable(*, root: Path, git: GitRunner, hook_source: Optional[Path] = None) ->
+         if hook_source is None:
+             return EnableResult(skipped=True)
+         return _enable_no_commit(root=root, common=common, git=git, source=hook_source)
++    if hook_source is not None:
++        _require_hooks(directory=hook_source, refusal=NoHookSourceError)
+     return _enable_committed(root=root, git=git)
+ 
+ 
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k test_a_committed_install_ignores_the_hook_source
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_a_committed_install_ignores_the_hook_source
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_a_committed_install_ignores_the_hook_source _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2222: in test_a_committed_install_ignores_the_hook_source
+    assert with_source.returncode == EXIT_OK, described(completed=with_source)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-183\\popen-gw0\\test_a_committed_install_ignor0\\no-such-hook-source']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-183\popen-gw0\test_a_committed_install_ignor0\no-such-hook-source\pre-commit is not a file
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...st-of-bestem\\pytest-183\\popen-gw0\\test_a_committed_install_ignor0\\no-such-hook-source\\pre-commit is not a file\n').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_a_committed_install_ignores_the_hook_source
+============================== 1 failed in 4.11s ==============================
+exit=1
+restored: []
+===== W1-M19 UB-3: enable without a hook source raises on a no-commit install instead of returning skipped =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..ec205fd 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -843,7 +843,7 @@ def enable(*, root: Path, git: GitRunner, hook_source: Optional[Path] = None) ->
+     common = common_dir(root=root, git=git)
+     if no_commit(common=common):
+         if hook_source is None:
+-            return EnableResult(skipped=True)
++            raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
+         return _enable_no_commit(root=root, common=common, git=git, source=hook_source)
+     return _enable_committed(root=root, git=git)
+ 
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py src/payload/test/test_framework_installer_commands.py -k "test_the_installer_call_skips_a_no_commit_install or no_commit"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py src/payload/test/test_framework_installer_commands.py -k test_the_installer_call_skips_a_no_commit_install or no_commit
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [18 items]
+
+...............F..                                                       [100%]
+================================== FAILURES ===================================
+______________ test_the_installer_call_skips_a_no_commit_install ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2243: in test_the_installer_call_skips_a_no_commit_install
+    result = module.enable(root=project, git=module.LocalGit(root=project))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\setup_hooks.py:846: in enable
+    raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
+E   setup_hooks_under_test_4.NoHookSourceError: this is a no-commit install: run python scripts/setup_hooks.py --hook-source <staging>/templates/githooks
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_the_installer_call_skips_a_no_commit_install
+======================== 1 failed, 17 passed in 30.57s ========================
+exit=1
+restored: []
+===== W1-M20 AC-6.2: the setup step takes git rev-parse --git-dir, so a linked worktree gets its own directory =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..c296fbf 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -114,7 +114,7 @@ GIT_KEY_ABSENT = 1
+ HOOKS_PATH_KEY = "core.hooksPath"
+ HOOKS_DIR_NAME = ".githooks"
+ REV_PARSE_TOP_LEVEL: Tuple[str, ...] = ("rev-parse", "--show-toplevel")
+-REV_PARSE_COMMON_DIR: Tuple[str, ...] = ("rev-parse", "--git-common-dir")
++REV_PARSE_COMMON_DIR: Tuple[str, ...] = ("rev-parse", "--git-dir")
+ #: The legacy forms (git-config DEPRECATED MODES): `git config get` and `set` need Git 2.46 (RelNotes 2.46.0).
+ READ_HOOKS_PATH: Tuple[str, ...] = ("config", "--type=path", "-z", "--show-scope", "--get-all", HOOKS_PATH_KEY)
+ #: The one write, followed by its value: `.githooks`, or the absolute framework hook directory (#179 design C4).
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k "test_no_commit_setup_from_a_linked_worktree_uses_the_same_directory or test_session_start_is_silent_where_the_framework_hooks_are_enabled"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k test_no_commit_setup_from_a_linked_worktree_uses_the_same_directory or test_session_start_is_silent_where_the_framework_hooks_are_enabled
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+_ test_session_start_is_silent_where_the_framework_hooks_are_enabled[linked-worktree] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2000: in test_session_start_is_silent_where_the_framework_hooks_are_enabled
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--session-start']: exit 1
+E     --- stdout
+E     GIT HOOKS NOT ENABLED: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-185\popen-gw1\test_session_start_is_silent_w0\linked-worktree\.githooks is not a directory. Run: python "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\src\payload\scripts\setup_hooks.py"
+E     
+E     --- stderr
+E     
+E   assert (1, 'GIT HOOK..._hooks.py"\n') == (0, '')
+E     
+E     At index 0 diff: [0m[94m1[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_no_commit_setup_from_a_linked_worktree_uses_the_same_directory _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\payload\test\test_setup_hooks.py:2195: in test_no_commit_setup_from_a_linked_worktree_uses_the_same_directory
+    assert from_linked.returncode == EXIT_OK, described(completed=from_linked)
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', '-X', 'utf8', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\src\\payload\\scripts\\setup_hooks.py', '--hook-source', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\templates\\githooks']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-185\popen-gw0\test_no_commit_setup_from_a_li0\linked-worktree\.githooks is not a directory
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\py...st-of-bestem\\pytest-185\\popen-gw0\\test_no_commit_setup_from_a_li0\\linked-worktree\\.githooks is not a directory\n').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_setup_hooks.py::test_session_start_is_silent_where_the_framework_hooks_are_enabled[linked-worktree]
+FAILED src/payload/test/test_setup_hooks.py::test_no_commit_setup_from_a_linked_worktree_uses_the_same_directory
+========================= 2 failed, 1 passed in 5.99s =========================
+exit=1
+restored: []
+===== W1-M22 AC-7.5 (gate_tdd.py: the refusal names .githooks/ again) and W1-M23 AC-5.4 (gate_git_hooks.py: the interpreter line reads 'the tracked hooks') =====
+diff --git a/src/hooks/gate_git_hooks.py b/src/hooks/gate_git_hooks.py
+index e89c04a..560e2f0 100644
+--- a/src/hooks/gate_git_hooks.py
++++ b/src/hooks/gate_git_hooks.py
+@@ -61,7 +61,7 @@ REASON_NOT_STARTED = "{program} {option} could not start ({kind}: {error})"
+ REASON_TIMED_OUT = "{program} {option} did not finish within {seconds} seconds"
+ REASON_SAID = ": {said}"
+ INTERPRETER_LINE = (
+-    'GIT HOOKS CANNOT RUN: the git hooks start with "{name}", which resolves to {resolution}; every commit and '
++    'GIT HOOKS CANNOT RUN: the tracked hooks start with "{name}", which resolves to {resolution}; every commit and '
+     "push fails until a Python 3.9 or later answers to that name."
+ )
+ 
+diff --git a/src/hooks/gate_tdd.py b/src/hooks/gate_tdd.py
+index 84c8fae..6385b29 100644
+--- a/src/hooks/gate_tdd.py
++++ b/src/hooks/gate_tdd.py
+@@ -222,7 +222,7 @@ def run(ctx: lib.Context) -> lib.Decision:
+     found = classify(ctx.payload.command)
+     if found.bypass == "git config core.hooksPath" or found.bypass.startswith("-c core.hooksPath"):
+         return lib.block(
+-            f"{HOOK}: `{found.bypass}` points git at hooks other than the ones the setup step installed â€” every "
++            f"{HOOK}: `{found.bypass}` points git at hooks other than the tracked ones under .githooks/ â€” every "
+             "verification this project runs at commit and push time is bypassed by it. Fix the reported issue "
+             "instead; the project's hooks are not an obstacle."
+         )
+$ python scripts/run_tests.py src/hooks/tests/test_bypass_spellings.py src/hooks/tests/test_gate_git_hooks.py -k "hooks_path_refusal or interpreter"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_bypass_spellings.py src/hooks/tests/test_gate_git_hooks.py -k hooks_path_refusal or interpreter
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [9 items]
+
+FF.FFFFFF                                                                [100%]
+================================== FAILURES ===================================
+_ test_the_hooks_path_refusal_names_no_hooks_directory[git config core.hooksPath x] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_bypass_spellings.py:127: in test_the_hooks_path_refusal_names_no_hooks_directory
+    assert HOOKS_DIRECTORY_NAME not in decision.stderr, f"the refusal of {command!r} names a hooks directory"
+E   AssertionError: the refusal of 'git config core.hooksPath x' names a hooks directory
+E   assert '.githooks' not in 'spec-tdd-ga... obstacle.\n'
+E     
+E     '.githooks' is contained here:
+E       nes under .githooks/ — every verification this project runs at commit and push time is bypassed by it. Fix the reported issue instead; the project's hooks are not an obstacle.
+E     ?           +++++++++
+_ test_the_hooks_path_refusal_names_no_hooks_directory[git -c core.hooksPath=x commit -m x] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_bypass_spellings.py:127: in test_the_hooks_path_refusal_names_no_hooks_directory
+    assert HOOKS_DIRECTORY_NAME not in decision.stderr, f"the refusal of {command!r} names a hooks directory"
+E   AssertionError: the refusal of 'git -c core.hooksPath=x commit -m x' names a hooks directory
+E   assert '.githooks' not in 'spec-tdd-ga... obstacle.\n'
+E     
+E     '.githooks' is contained here:
+E       nes under .githooks/ — every verification this project runs at commit and push time is bypassed by it. Fix the reported issue instead; the project's hooks are not an obstacle.
+E     ?           +++++++++
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-after-a-repair] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1022: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    assert printed_lines(text=decision.stdout) == [*repaired, message], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...o that name.'] == ['GIT HOOKS: ...o that name.']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS CANNOT RUN: the tracked hooks start with [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m, which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mGIT HOOKS CANNOT RUN: the git hooks start with [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m, which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name....
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-where-the-value-resolves] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1022: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    assert printed_lines(text=decision.stdout) == [*repaired, message], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS C...o that name.'] == ['GIT HOOKS C...o that name.']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mGIT HOOKS CANNOT RUN: the tracked hooks start with [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m, which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mGIT HOOKS CANNOT RUN: the git hooks start with [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m, which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name....
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-where-the-value-resolves] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1022: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    assert printed_lines(text=decision.stdout) == [*repaired, message], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to C:\Users\someone\AppData\Local\Microsoft\WindowsApps\python.exe (the Microsoft Store alias); every commit and push fails until a Python 3.9 or later answers to that name.
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS C...o that name.'] == ['GIT HOOKS C...o that name.']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mGIT HOOKS CANNOT RUN: the tracked hooks start with [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m, which resolves to C:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33msomeone[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mMicrosoft[39;49;00m[33m\\[39;49;00m[33mWindowsApps[39;49;00m[33m\\[39;49;00m[33mpython.exe (the Microsoft Store alias); every commit and push fails until a Python 3.9 or later answers to...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-after-a-repair] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1022: in test_the_gate_names_a_hook_interpreter_that_is_not_usable
+    assert printed_lines(text=decision.stdout) == [*repaired, message], described_decision(decision=decision)
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to .githooks; no value was set
+E     GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to C:\Users\someone\AppData\Local\Microsoft\WindowsApps\python.exe (the Microsoft Store alias); every commit and push fails until a Python 3.9 or later answers to that name.
+E     
+E     --- stderr
+E     
+E   assert ['GIT HOOKS: ...o that name.'] == ['GIT HOOKS: ...o that name.']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mGIT HOOKS CANNOT RUN: the tracked hooks start with [39;49;00m[33m"[39;49;00m[33mpython[39;49;00m[33m"[39;49;00m[33m, which resolves to C:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33msomeone[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mMicrosoft[39;49;00m[33m\\[39;49;00m[33mWindowsApps[39;49;00m[33m\\[39;49;00m[33mpython.exe (the Microsoft Store alias); every commit and push fails until a Python 3.9 or later answers to...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_gate_names_the_interpreter_for_a_no_commit_install[after-a-repair] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1132: in test_the_gate_names_the_interpreter_for_a_no_commit_install
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/test_the_gate_names_the_interp0/project/.git/framework-hooks, replacing the global value global-hooks
+E     GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.
+E     
+E     --- stderr
+E     
+E     --- one of
+E     ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/test_the_gate_names_the_interp0/project/.git/framework-hooks, replacing the global value global-hooks', 'GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.')
+E     ('GIT HOOKS: set the local core.hooksPath to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-186\\popen-gw0\\test_the_gate_names_the_interp0\\project\\.git\\framework-hooks, replacing the global value global-hooks', 'GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.')
+E   assert ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/... "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.') in {('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0..."python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.')}
+E    +  where ('GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/... "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.') = tuple(['GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/... "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.'])
+E    +    where ['GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/... "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.'] = printed_lines(text='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/t..."python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.\n')
+E    +      where 'GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-186/popen-gw0/t..."python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.\n' = Decision(exit_code=0, stdout='GIT HOOKS: set the local core.hooksPath to D:/Users/bestem/AppData/Local/Temp/pytest-of-...ich resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.\n', stderr='').stdout
+_ test_the_gate_names_the_interpreter_for_a_no_commit_install[where-the-value-resolves] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+src\hooks\tests\test_gate_git_hooks.py:1132: in test_the_gate_names_the_interpreter_for_a_no_commit_install
+    assert tuple(printed_lines(text=decision.stdout)) in expected, f"{report}\n--- one of\n{shown}"
+E   AssertionError: exit 0
+E     --- stdout
+E     GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.
+E     
+E     --- stderr
+E     
+E     --- one of
+E     ('GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.',)
+E   assert ('GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.',) in {('GIT HOOKS CANNOT RUN: the git hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.',)}
+E    +  where ('GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.',) = tuple(['GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.'])
+E    +    where ['GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.'] = printed_lines(text='GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.\n')
+E    +      where 'GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.\n' = Decision(exit_code=0, stdout='GIT HOOKS CANNOT RUN: the tracked hooks start with "python", which resolves to not found; every commit and push fails until a Python 3.9 or later answers to that name.\n', stderr='').stdout
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_bypass_spellings.py::test_the_hooks_path_refusal_names_no_hooks_directory[git config core.hooksPath x]
+FAILED src\hooks\tests\test_bypass_spellings.py::test_the_hooks_path_refusal_names_no_hooks_directory[git -c core.hooksPath=x commit -m x]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-after-a-repair]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[not-found-where-the-value-resolves]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-where-the-value-resolves]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_a_hook_interpreter_that_is_not_usable[store-alias-after-a-repair]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_the_interpreter_for_a_no_commit_install[after-a-repair]
+FAILED src\hooks\tests\test_gate_git_hooks.py::test_the_gate_names_the_interpreter_for_a_no_commit_install[where-the-value-resolves]
+========================= 8 failed, 1 passed in 5.08s =========================
+exit=1
+restored: []
+===== Wave 1 restored: the product files equal HEAD, and the rows the mutants used are green =====
+$ git diff --stat HEAD -- src/payload/scripts/setup_hooks.py src/hooks/gate_git_hooks.py src/hooks/gate_tdd.py
+diff-exit=0
+$ python scripts/run_tests.py src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_bypass_spellings.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_git_hooks.py src/hooks/tests/test_bypass_spellings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [103 items]
+
+........................................................................ [ 69%]
+...............................                                          [100%]
+============================ 103 passed in 19.76s =============================
+exit=0
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py -k "no_commit or session_start or committed_install or installer_call or failed_record or failed_mirror or missing_source"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py -k no_commit or session_start or committed_install or installer_call or failed_record or failed_mirror or missing_source
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+..................................................                       [100%]
+============================= 50 passed in 43.69s =============================
+exit=0
+===== W1-M25 again, against every module that loads setup_hooks.py (the property row included) =====
+diff --git a/src/payload/scripts/setup_hooks.py b/src/payload/scripts/setup_hooks.py
+index 4328809..e549e48 100644
+--- a/src/payload/scripts/setup_hooks.py
++++ b/src/payload/scripts/setup_hooks.py
+@@ -820,8 +820,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
+     before = effective(git=git)
+     _refuse_worktree(before=before)
+     hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+-    _make_directory(path=hooks)
+     kept = resolves(top=root, value=_value_of(scoped=before), hooks=hooks)
++    _make_directory(path=hooks)
+     mirrored = mirror_names(chained=_chained(root=root, common=common, before=before, kept=kept))
+     for name in HOOK_NAMES:
+         _copy(source=source / name, target=hooks / name, keep_mode=False)
+$ python scripts/run_tests.py src/payload/test/test_setup_hooks.py src/hooks/tests/test_gate_git_hooks.py src/payload/test/test_framework_installer_commands.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_setup_hooks.py src/hooks/tests/test_gate_git_hooks.py src/payload/test/test_framework_installer_commands.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [199 items]
+
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+.......................................................                  [100%]
+======================= 199 passed in 448.08s (0:07:28) =======================
+exit=0
+$ python scripts/run_tests.py test/test_git_hooks.py -k "both_chained_directory_rules_agree or copied_record"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py -k both_chained_directory_rules_agree or copied_record
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+..                                                                       [100%]
+============================== 2 passed in 2.61s ==============================
+exit=0
+$ python scripts/run_tests.py --workers 1 test/e2e_installer/e2e_no_commit_git_hooks.py -o addopts=
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_no_commit_git_hooks.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 6 items
+
+test\e2e_installer\e2e_no_commit_git_hooks.py ......                     [100%]
+
+============================= 6 passed in 17.96s ==============================
+exit=0
+restored: []
+diff-exit=0
+===== W1-M25 again done =====
