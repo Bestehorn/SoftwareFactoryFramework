@@ -87,3 +87,11 @@
 **Alternatives considered:** accept the refutation as a residual for a test double — rejected, D1–D4 state these refusals and the mutants survive; fix only N1–N4 — rejected, a fourth probe would repeat the loop.
 **Evidence:** verify-iteration-02.md §5 N1–N4; K1–K27 all killed (§2).
 **Artifacts touched:** test/test_fake_claude.py
+
+## DL-012 — 2026-12-31T01:50:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Close verify-iteration-03's survivors with three rows. S1: a timed-out entry is killed before its sleep ends. S2: two blocking entries give both reasons in entry order. S3: a step with no result gets an empty one. The E2E refutation is a GitHub 500 to `create-issue` in the forge job, which this change does not touch; it is answered by #215's recovery, not here.
+**Driver:** review/adversarial-verifier/verify-iteration-03.md S1, S2 and the uncounted `KEY_RESULT` default; CI run 52873764461 attempt 3 (`forge_claim_race`, `POST …/issues` HTTP 500).
+**Alternatives considered:** count S3 as no criterion: rejected, D3 states "empty when absent" and one row closes it.
+**Evidence:** each row fails on its mutant (implementer report: S1 `Stop.count exists`, S2 one reason, S3a/S3b content); evidence/verify-fix3-green.txt; evidence/ci-verdict-3.txt.
+**Artifacts touched:** test/test_fake_claude.py

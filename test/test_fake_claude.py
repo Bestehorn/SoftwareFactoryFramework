@@ -49,7 +49,9 @@ test.
   ``CLAUDE_PROJECT_DIR`` while the fake's own environment names another directory. A handler the project's settings and
   the ``--settings`` source (a file, inline JSON) both hold ran once, and a distinct one ran. A PreToolUse entry whose
   matcher is ``Read`` did not run for ``Bash``. A shell-form entry ran. A Stop entry that would exit 2 after outliving
-  its ``timeout`` did not block. A PreToolUse group with no matcher, ``*`` or ``""`` ran for a ``Bash``, a ``Write``
+  its ``timeout`` did not block. A Stop entry that sleeps past its ``timeout`` and then writes its counter file wrote
+  its record and is killed: its ``hook_response`` holds no ``exit_code``, and its sleep and a margin after the leg ended
+  there is no counter file. A PreToolUse group with no matcher, ``*`` or ``""`` ran for a ``Bash``, a ``Write``
   and a ``Read`` call, one whose matcher is the regular expression ``ash$`` for ``Bash`` only, and one whose matcher is
   the ``|``-list ``Bash|Write`` (the form ``src/hooks/hooks.py`` ``tool_matcher`` writes), ``Bash | Write`` or
   ``Bash , Write`` for ``Bash`` and ``Write``. A Stop group whose matcher is no regular expression is not refused and
@@ -73,7 +75,9 @@ test.
 - AC-1.5: a SessionStart entry that exits 2: its ``hook_response`` comes before ``system/init``, and the result is
   success.
 - AC-1.6: a blocked call's ``tool_result`` content is the recorder's stderr with ``is_error`` true, an allowed one's the
-  step's ``result`` with ``is_error`` false; a Bash and a Write input that would each create a marker file leave none.
+  step's ``result`` with ``is_error`` false, and empty when the step has none. A call that two entries after the
+  recorder's, which allows, block, each writing a reason of its own, gets both reasons in entry order, joined by a line
+  end, and not the recorder's stderr. A Bash and a Write input that would each create a marker file leave none.
 - AC-1.7: a Stop that blocks once gives a second Stop record, the next step's event, then success. One ``finish``
   under ``--max-turns 1`` with a Stop that always blocks: one assistant event, then ``error_max_turns``, ``is_error``
   true, exit 1 and ``errors`` naming the limit; with a Stop that allows: success, exit 0. With no limit and a Stop that
@@ -135,6 +139,7 @@ import stat
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -249,6 +254,15 @@ SETTINGS_SOURCE_INLINE = "inline"
 #: AC-1.3: a Stop entry that sleeps past its ``timeout`` (seconds), then would exit 2.
 SLOW_HOOK_SECONDS = 10.0
 HOOK_TIMEOUT_SECONDS = 1.0
+#: AC-1.3, D4 "Running one entry": a Stop entry that sleeps this long, past its ``HOOK_TIMEOUT_SECONDS``, and then
+#: writes its counter file, which the recorder writes only after its sleep (``block_first`` 1), so the file is there
+#: only when the entry was not killed. The test looks for it the sleep and a margin after the leg ended; the sleep ends
+#: within the fake's ``KILL_WAIT_SECONDS``, so a fake that does not kill the entry waits for it to write the file.
+KILLED_HOOK_SECONDS = 2.0
+KILLED_CHECK_MARGIN_SECONDS = 1.0
+#: The killed entry's one ``hook_response``, as (``exit_code`` present, its value): none (D4: "a timed-out hook renders
+#: no decision").
+KILLED_RESPONSES = [(False, None)]
 
 # --- A hook payload's keys and values (research "Hooks"; design D5): this module's names of the documented keys -----
 PAYLOAD_SESSION_ID = "session_id"
@@ -546,6 +560,28 @@ MARKER_TEXT = "marked"
 WRITE_TOOL = "Write"
 WRITE_FILE_PATH = "file_path"
 WRITE_CONTENT = "content"
+#: AC-1.6, D3's ``tool`` row: an allowed call whose step has no ``result`` gets an empty one ("empty when absent").
+EMPTY_RESULT = ""
+#: AC-1.6, D4's table ("the reason is the blocking entries' stderr"): ``blocker.py`` reads its stdin, writes its one
+#: argument, a reason, to stderr and exits 2. Two such entries after the recorder's, which allows, each with a reason
+#: of its own, block a call: its ``tool_result`` is both reasons in entry order, joined by a line end (D4 "Running one
+#: entry": in entry order), and not the recorder's.
+BLOCKER_NAME = "blocker.py"
+BLOCKER_REASONS = ("the first blocker's reason", "the second blocker's reason")
+REASON_SEPARATOR = "\n"
+BLOCKER_SOURCE = "\n".join(
+    [
+        "import sys",
+        "",
+        f"BLOCK = {EXIT_BLOCK!r}",
+        "",
+        "sys.stdin.buffer.read()",
+        "sys.stderr.write(sys.argv[1])",
+        "sys.stderr.flush()",
+        "sys.exit(BLOCK)",
+        "",
+    ]
+)
 #: D2: ``transcripts/<session id>.jsonl`` beside the client.
 TRANSCRIPTS_DIRECTORY = "transcripts"
 TRANSCRIPT_SUFFIX = ".jsonl"
@@ -850,17 +886,19 @@ BLOCKING = Behaviour(exit_code=EXIT_BLOCK)
 
 @dataclass(frozen=True)
 class ToolCase:
-    """AC-1.6: the PreToolUse entry's behaviour, and the ``content`` and ``is_error`` of the ``tool_result`` block the
-    call then gets (D3's ``tool`` row)."""
+    """AC-1.6: the PreToolUse entry's behaviour, the step's ``result`` (``None``: the step has none), and the
+    ``content`` and ``is_error`` of the ``tool_result`` block the call then gets (D3's ``tool`` row)."""
 
     behaviour: Behaviour
     content: str
     is_error: bool
+    result: Optional[str] = TOOL_RESULT
 
 
 TOOL_CASES = {
     "blocked": ToolCase(behaviour=BLOCKING, content=RECORDER_REASON, is_error=True),
     "allowed": ToolCase(behaviour=DEFAULT_BEHAVIOUR, content=TOOL_RESULT, is_error=False),
+    "allowed-without-result": ToolCase(behaviour=DEFAULT_BEHAVIOUR, content=EMPTY_RESULT, is_error=False, result=None),
 }
 
 
@@ -1164,6 +1202,18 @@ def _holder_handler(*, fake: ModuleType, root: Path, marker: Path) -> dict[str, 
         fake.KEY_COMMAND: sys.executable,
         fake.KEY_ARGS: [ISOLATED_FLAG, str(holder), str(marker), str(seconds)],
         fake.KEY_TIMEOUT: HOLDER_TIMEOUT_SECONDS,
+    }
+
+
+def _blocker_handler(*, fake: ModuleType, root: Path, reason: str) -> dict[str, Any]:
+    """One exec-form handler running ``blocker.py``, written to ``root``, which writes ``reason`` to stderr and exits 2;
+    it writes no record."""
+    blocker = root / BLOCKER_NAME
+    blocker.write_text(data=BLOCKER_SOURCE, encoding=TEXT_ENCODING)
+    return {
+        fake.KEY_TYPE: HANDLER_TYPE_COMMAND,
+        fake.KEY_COMMAND: sys.executable,
+        fake.KEY_ARGS: [ISOLATED_FLAG, str(blocker), reason],
     }
 
 
@@ -2543,6 +2593,40 @@ def test_a_stop_entry_that_outlives_its_timeout_does_not_block(tmp_path: Path) -
         )
 
 
+def test_a_timed_out_entry_is_killed_before_its_sleep_ends(tmp_path: Path) -> None:
+    """AC-1.3, D4 "Running one entry" ("A child still running then is killed"): a Stop entry that sleeps past its
+    ``timeout`` and then writes its counter file wrote its record, so it was running at its timeout; its
+    ``hook_response`` holds no ``exit_code``, the session ends with success, and its sleep and a margin after the leg
+    ended there is no counter file, so the entry was killed."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        killed = Behaviour(block_first=1, sleep_seconds=KILLED_HOOK_SECONDS, timeout=HOOK_TIMEOUT_SECONDS)
+        project = _project(fake=fake, root=tmp_path, behaviours={EVENT_STOP: killed})
+        counter = tmp_path / f"{EVENT_STOP}{COUNTER_SUFFIX}"
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=_finish_script(fake=fake))
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        time.sleep(KILLED_HOOK_SECONDS + KILLED_CHECK_MARGIN_SECONDS)
+        events, problems = _events(run=run)
+        problems += _success_problems(run=run, events=events, text=FINISH_TEXT)
+        problems += _count_problems(records=_records(project=project), expected={EVENT_STOP: 1})
+        responses = [
+            (STREAM_EXIT_CODE in response, response.get(STREAM_EXIT_CODE))
+            for response in _hook_events(events=events, kind=KIND_HOOK_RESPONSE, hook_event=EVENT_STOP)
+        ]
+        if responses != KILLED_RESPONSES:
+            problems.append(f"Stop's hook_response exit codes are {responses}, not {KILLED_RESPONSES}")
+        if counter.exists():
+            problems.append(
+                f"{counter} exists: the entry was not killed at its {HOOK_TIMEOUT_SECONDS} s timeout and ended its "
+                f"{KILLED_HOOK_SECONDS} s sleep"
+            )
+        assert not problems, f"a Stop entry timed out after {HOOK_TIMEOUT_SECONDS} s:\n" + _shown(
+            problems=problems, run=run
+        )
+
+
 @pytest.mark.parametrize(argnames="case", argvalues=list(MATCHER_CASES.values()), ids=list(MATCHER_CASES))
 def test_a_pre_tool_use_entry_runs_for_the_tools_its_matcher_matches(case: MatcherCase, tmp_path: Path) -> None:
     """AC-1.3, D4 "Matching": beside the ``Bash`` group, a PreToolUse group with no matcher, ``*``, ``""``, the regular
@@ -2799,14 +2883,14 @@ def test_a_session_start_entry_that_exits_2_does_not_stop_the_session(tmp_path: 
 @pytest.mark.parametrize(argnames="case", argvalues=list(TOOL_CASES.values()), ids=list(TOOL_CASES))
 def test_a_tool_call_gets_the_blocking_reason_or_its_result(case: ToolCase, tmp_path: Path) -> None:
     """AC-1.6: a PreToolUse entry that exits 2 makes the call's ``tool_result`` its stderr with ``is_error`` true; one
-    that allows gives the step's ``result`` with ``is_error`` false; either way the block answers the ``tool_use``
-    block's id and the session ends with success (D3's ``tool`` row)."""
+    that allows gives the step's ``result``, empty when the step has none, with ``is_error`` false; either way the
+    block answers the ``tool_use`` block's id and the session ends with success (D3's ``tool`` row)."""
     with _offline_guard():
         subjects = _subjects()
         fake = subjects.fake
         project = _project(fake=fake, root=tmp_path, behaviours={EVENT_PRE_TOOL_USE: case.behaviour})
         steps = [
-            _tool_step(fake=fake, name=TOOL_NAME, tool_input=TOOL_INPUT, result=TOOL_RESULT),
+            _tool_step(fake=fake, name=TOOL_NAME, tool_input=TOOL_INPUT, result=case.result),
             _step(fake=fake, action=fake.ACTION_FINISH, text=FINISH_TEXT),
         ]
         _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
@@ -2820,6 +2904,38 @@ def test_a_tool_call_gets_the_blocking_reason_or_its_result(case: ToolCase, tmp_
         if len(expected) != 1 or results != expected:
             problems.append(f"the tool_result blocks are {results}, not one answering the tool_use: {expected}")
         assert not problems, f"a tool call with {case!r}:\n" + _shown(problems=problems, run=run)
+
+
+def test_a_call_two_entries_block_gets_both_reasons_in_entry_order(tmp_path: Path) -> None:
+    """AC-1.6, D4's table ("the reason is the blocking entries' stderr"): after the recorder's ``Bash`` entry, which
+    allows, a ``Bash`` group of two entries that each write a reason of their own to stderr and exit 2; the call's
+    ``tool_result`` is both reasons in entry order, joined by a line end, with ``is_error`` true and without the
+    recorder's stderr; the block answers the ``tool_use`` block's id and the session ends with success."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        blockers = [_blocker_handler(fake=fake, root=tmp_path, reason=reason) for reason in BLOCKER_REASONS]
+        group = {fake.KEY_MATCHER: TOOL_MATCHER, fake.KEY_HOOKS: blockers}
+        _add_group(fake=fake, project=project, event=EVENT_PRE_TOOL_USE, group=group)
+        steps = [
+            _tool_step(fake=fake, name=TOOL_NAME, tool_input=TOOL_INPUT, result=TOOL_RESULT),
+            _step(fake=fake, action=fake.ACTION_FINISH, text=FINISH_TEXT),
+        ]
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        problems += _success_problems(run=run, events=events, text=FINISH_TEXT)
+        problems += _count_problems(records=_records(project=project), expected={EVENT_PRE_TOOL_USE: 1})
+        reason = REASON_SEPARATOR.join(BLOCKER_REASONS)
+        results = _tool_results(events=events)
+        expected = [(identifier, reason, True) for identifier in _tool_use_ids(events=events)]
+        if len(expected) != 1 or results != expected:
+            problems.append(f"the tool_result blocks are {results}, not one answering the tool_use: {expected}")
+        assert not problems, f"a call two entries block with {list(BLOCKER_REASONS)}:\n" + _shown(
+            problems=problems, run=run
+        )
 
 
 def test_a_tool_input_is_never_executed(tmp_path: Path) -> None:
