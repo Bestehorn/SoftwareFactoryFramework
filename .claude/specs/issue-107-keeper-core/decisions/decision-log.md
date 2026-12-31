@@ -256,3 +256,21 @@
 **Evidence:** review/review-latest.md (iteration 04); design.md P-4.1, P-5.2.
 **Supersedes:** none
 **Artifacts touched:** design.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-031 — 2026-12-31T04:55:05Z — spec-author — phase:TASKS
+
+**Decision:** Five waves layered by import (leaves and pure deciders; host-side modules, adapters, forge; stage, cache, command line with `status`; loop and project-state stage; start-up with `keep`, `tick`, the e2e check), a chain inside one task, one TEST task per wave owning both `test_fleet_keeper.py` and its fixtures, each property split into a unit part in its module's wave and a start-up part in wave 5.
+**Driver:** design.md § Files (one unit module, one fixtures module); conductor brief "tasks of a wave own disjoint files and depend only on earlier waves"; parallel-by-default.md waves.
+**Alternatives considered:** one wave per design section — `adapter.py`, `legs.py` and `runtime.py`, or `cli.py` and `commands/status.py`, would import a module of their own wave; all start-up properties in the module waves — `_start.py` imports `loop.py`, so they cannot go green before wave 5.
+**Evidence:** design.md D2, D7, D12, D13, D14 (`loop.Keeper(*, context, ...)`, `commands/_start.py` steps 1 to 9); `src/payload/test/test_framework_installer_lock.py` `_load_fixtures`.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-032 — 2026-12-31T04:55:05Z — spec-author — phase:TASKS
+
+**Decision:** Task 1.7 edits `.github/workflows/client-contract.yml` although the brief's path list excludes `.github/workflows/`, because design D16 names that file and AC-5.8 needs it.
+**Driver:** AC-5.8; design.md D16 and § Files "Changed".
+**Alternatives considered:** leaving the trigger out — AC-5.8 would have no implementation and P-5.8 no green run.
+**Evidence:** `config/toolchain.json` `files` holds no workflow key and `not_installed` calls `ci.yml` "the project's own"; `.claude/rules/project-specific.md` rule 1.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
