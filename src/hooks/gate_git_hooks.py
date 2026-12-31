@@ -1,13 +1,14 @@
-"""git-hooks-path — SessionStart. Points this clone's local ``core.hooksPath`` at the tracked hooks in ``.githooks``
-when its effective value does not resolve there, and says so once when the interpreter the tracked hooks start on is
-not usable on this host (issue #209, design C4).
+"""git-hooks-path — SessionStart. Points this clone's local ``core.hooksPath`` at the tracked hooks in ``.githooks``,
+or in a no-commit install at the framework hook directory ``<git common dir>/framework-hooks``, when its effective value
+does not resolve there, and says so once when the interpreter the git hooks start on is not usable on this host (issue
+#209, design C4; issue #179, design C5).
 
 The judgement and the one write belong to the setup step, ``<framework root>/scripts/setup_hooks.py`` (design C2): the
 gate runs its ``--session-start`` form as a child under ``python -I -X utf8``, with a fixed argument list, no shell,
 from the project directory, bounded by SETUP_TIMEOUT_SECONDS. Only the top level of a work tree is judged (UB-11). The
-child's exit 3 (not judged: not the top level, or a no-commit install) allows silently; 0 and 1 hand on the child's one
-line, followed by the interpreter line when `hooklib.hook_interpreter` finds no usable GIT_HOOK_INTERPRETER (AC-3.5,
-AC-3.6); anything else is the gate's own failure line. The exit is always 0: session start never blocks.
+child's exit 3 (not judged: not the top level) allows silently; 0 and 1 hand on the child's one line, followed by the
+interpreter line when `hooklib.hook_interpreter` finds no usable GIT_HOOK_INTERPRETER (AC-3.5, AC-3.6); anything else
+is the gate's own failure line. The exit is always 0: session start never blocks.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ import hooklib as lib
 HOOK = "git-hooks-path"
 EVENT = "session-start"  # the dispatcher runs this gate on this event
 ORDER = 40  # framework gates 10..90: after continuous-work-reinject (30)
-#: The interpreter the tracked hooks name on their first line (`#!/usr/bin/env python`): AC-3.4's one definition.
+#: The interpreter the git hooks name on their first line (`#!/usr/bin/env python`): AC-3.4's one definition.
 GIT_HOOK_INTERPRETER = "python"
 #: The bound on the setup child, below the session-start registration's timeout (`hooks.REGISTRATION_TIMEOUTS`).
 SETUP_TIMEOUT_SECONDS = 15
@@ -60,7 +61,7 @@ REASON_NOT_STARTED = "{program} {option} could not start ({kind}: {error})"
 REASON_TIMED_OUT = "{program} {option} did not finish within {seconds} seconds"
 REASON_SAID = ": {said}"
 INTERPRETER_LINE = (
-    'GIT HOOKS CANNOT RUN: the tracked hooks start with "{name}", which resolves to {resolution}; every commit and '
+    'GIT HOOKS CANNOT RUN: the git hooks start with "{name}", which resolves to {resolution}; every commit and '
     "push fails until a Python 3.9 or later answers to that name."
 )
 

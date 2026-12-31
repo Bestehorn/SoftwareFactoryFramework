@@ -188,3 +188,12 @@
 **Evidence:** `review/test-architect/tasks-02.md` B1, C1; `tasks.md` T-8.
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-022 — 2026-12-31T22:10:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Accept T-5's two deviations from C4/C5: `_enable_no_commit` creates `<common>/framework-hooks` before it tests whether the effective value resolves to it (after both refusals), and the repair's mirror copies use `shutil.copyfile` plus `shutil.copymode` instead of `shutil.copy`.
+**Driver:** T-5 report: in C4's order `resolves` is False for a deleted directory, so a re-run would record the framework directory as the replaced value (breaks AC-1.5); `shutil.copy` copies INTO a directory at the target name.
+**Alternatives considered:** keep C4's order (refused: loses the target's chained value).
+**Evidence:** `src/payload/scripts/setup_hooks.py` `_enable_no_commit`, `_repair_no_commit`; `evidence/green/wave-1.txt` (167 passed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/setup_hooks.py

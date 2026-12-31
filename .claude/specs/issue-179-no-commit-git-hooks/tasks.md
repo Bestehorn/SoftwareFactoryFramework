@@ -7,14 +7,14 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
 
 ## Wave 1 — The setup step, the session-start repair and the gates
 
-- [ ] T-1 TEST: `test/git_hook_stubs.py` per design § Testing Strategy: the recorder writes a `CWD|` line, which
+- [x] T-1 TEST: `test/git_hook_stubs.py` per design § Testing Strategy: the recorder writes a `CWD|` line, which
   `parse_calls` keeps as `RecordedCall.cwd`; `set_statuses` takes a `python <script file name>` key, the file name of
   the call's first argument, whose status the recorder takes before its program's, and `refuse_unknown_programs`
   admits it when its first word is in `TOOL_PROGRAMS`; the module docstring and `RECORDER_TEMPLATE`'s comment name
   both. No assertion of its own: its consumers today (`test/test_git_hooks.py`, `test/test_framework_root_agreement.py`,
   `test/e2e_installer/e2e_git_hooks.py`) stay green with it. — Files: test/git_hook_stubs.py — Validates: AC-4.1,
   AC-4.2, AC-6.1 (through T-8 and T-10) — Pair: none (helper of T-8, T-10)
-- [ ] T-2 TEST: `src/payload/test/test_setup_hooks.py`: the rows for AC-1.1 to AC-1.9 (AC-1.2's property bounded,
+- [x] T-2 TEST: `src/payload/test/test_setup_hooks.py`: the rows for AC-1.1 to AC-1.9 (AC-1.2's property bounded,
   over `foreign_cases`, with its empty-global example and `test_a_failed_record_write_leaves_the_value`), AC-5.1 with
   its linked-worktree form, AC-5.2, AC-5.3, AC-5.5, AC-5.6, AC-6.2, UB-2's committed row given a `--hook-source` that
   does not exist, and UB-3's `test_the_installer_call_skips_a_no_commit_install`; `AnsweringGit` for the read-back
@@ -25,7 +25,7 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   `mirror_names`, and the keywords `hook_source` of `enable` and `hooks` of `resolves`. — Files:
   src/payload/test/test_setup_hooks.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-1.8,
   AC-1.9, AC-5.1, AC-5.2, AC-5.3, AC-5.5, AC-5.6, AC-6.2, UB-2, UB-3, UB-5, UB-8 — Pair: T-5
-- [ ] T-3 TEST: `src/hooks/tests/test_gate_git_hooks.py`: `test_the_gate_passes_on_a_no_commit_repair` and
+- [x] T-3 TEST: `src/hooks/tests/test_gate_git_hooks.py`: `test_the_gate_passes_on_a_no_commit_repair` and
   `test_the_gate_names_the_interpreter_for_a_no_commit_install` replace
   `test_the_gate_leaves_a_no_commit_install_untouched`: under a no-commit record, with `<common>/framework-hooks/`
   holding `pre-commit` and `pre-push` and a global value set, the gate's output is the child's repaired line, followed
@@ -33,13 +33,13 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   `test_the_gate_does_not_judge_*` rows and `test_the_selftest_passes_with_the_gate_installed` hold unchanged. Red:
   today's child exits 3 on a no-commit install, so the gate prints nothing, and the pin differs. — Files:
   src/hooks/tests/test_gate_git_hooks.py — Validates: AC-5.4, UB-8 — Pair: T-5, T-6
-- [ ] T-4 TEST: `src/hooks/tests/test_bypass_spellings.py`: `test_the_hooks_path_refusal_names_no_hooks_directory`
+- [x] T-4 TEST: `src/hooks/tests/test_bypass_spellings.py`: `test_the_hooks_path_refusal_names_no_hooks_directory`
   (for `git config core.hooksPath x` and for `git -c core.hooksPath=x commit -m x`, `run` first exits 2, and its
   reason holds no `.githooks`);
   `ALLOWED` gains `python scripts/setup_hooks.py --hook-source ../staging/templates/githooks`; every refused spelling
   stays refused. Red: today's reason names `.githooks/`. — Files: src/hooks/tests/test_bypass_spellings.py —
   Validates: AC-7.5, UB-7 — Pair: T-7
-- [ ] T-5 IMPL: `setup_hooks.py` per design C4 and C5: the new constants; `NoHookSourceError`,
+- [x] T-5 IMPL: `setup_hooks.py` per design C4 and C5: the new constants; `NoHookSourceError`,
   `NoFrameworkHooksError` and `WorktreeValueError`; `resolves(hooks=)`, `write_local(value=)` and
   `NotEffectiveError.stderr_line` generalised; `read_chain`, `chained_directory`, `mirror_names` and `write_chain`;
   `enable(hook_source=)` with `_enable_no_commit` in C4's order, and `EnableResult.directory` and `mirrored`;
@@ -48,11 +48,11 @@ that uses a name the code does not define yet first asserts it (`hasattr`, or `i
   description. Standard library only. — Files: src/payload/scripts/setup_hooks.py — Validates: AC-1.1, AC-1.2,
   AC-1.3, AC-1.4, AC-1.5, AC-1.6, AC-1.7, AC-1.8, AC-1.9, AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-5.6, AC-6.2, UB-2,
   UB-3, UB-5, UB-8 — Pair: T-2, T-3
-- [ ] T-6 IMPL: `gate_git_hooks.py` per design C5: the docstring's first sentence names the framework hook directory
+- [x] T-6 IMPL: `gate_git_hooks.py` per design C5: the docstring's first sentence names the framework hook directory
   of a no-commit install and says that the child's exit 3 means only "not the top level"; `INTERPRETER_LINE` reads
   "the git hooks start with". No code path changes. — Files: src/hooks/gate_git_hooks.py — Validates: AC-5.4, UB-8 —
   Pair: T-3
-- [ ] T-7 IMPL: `gate_tdd.py` per design C6: the `core.hooksPath` refusal text of `run`, and "not the installed ones"
+- [x] T-7 IMPL: `gate_tdd.py` per design C6: the `core.hooksPath` refusal text of `run`, and "not the installed ones"
   in the module docstring; the classification does not change. — Files: src/hooks/gate_tdd.py — Validates: AC-7.5,
   UB-7 — Pair: T-4
 

@@ -14,7 +14,7 @@ and the rest), the subcommand, then its arguments up to `--`. A bypass is:
     `-an`, `-qn`, `-na` — but NOT after a letter that takes a value (`-mn` is `-m "n"`, a message);
   * for `push`: `--no-verify` and its unique abbreviations (`-n` on push is `--dry-run`, harmless);
   * for commit and push alike: `-c core.hooksPath=<anything>`, which points git at hooks that are not the
-    tracked ones; and `git config core.hooksPath ...` (set or unset; `--get`/`--list` are reads), which does the
+    installed ones; and `git config core.hooksPath ...` (set or unset; `--get`/`--list` are reads), which does the
     same for every later command in the clone.
 Not a bypass: anything after `--` (pathspecs: `git commit -m x -- -n`), anything inside a quoted word (`-m "use -n
 carefully"`), and `git stash push`. A command `shlex` cannot split (an unbalanced quote) falls back to the
@@ -222,9 +222,9 @@ def run(ctx: lib.Context) -> lib.Decision:
     found = classify(ctx.payload.command)
     if found.bypass == "git config core.hooksPath" or found.bypass.startswith("-c core.hooksPath"):
         return lib.block(
-            f"{HOOK}: `{found.bypass}` points git at hooks other than the tracked ones under .githooks/ — every "
+            f"{HOOK}: `{found.bypass}` points git at hooks other than the ones the setup step installed — every "
             "verification this project runs at commit and push time is bypassed by it. Fix the reported issue "
-            "instead; the tracked hooks are the project's, not an obstacle."
+            "instead; the project's hooks are not an obstacle."
         )
     if not found.is_commit and not found.is_push:
         return lib.allow()
