@@ -127,3 +127,12 @@
 **Alternatives considered:** pass `no_commit` into `summarize_from`: rejected, D5 keeps `summarize_from` unchanged (frozen scope), and the CI report job never runs in a no-commit target.
 **Evidence:** `run_checks.py` `summarize_from` (calls `emit_summary(results)`) and `listed` (docstring); `evidence/wave-3-green.txt` (707 passed).
 **Artifacts touched:** docs/findings-ledger.md
+
+## DL-017 — 2026-12-31T02:31:21Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Keep `hidden_paths`' containment rule (an entry is hidden only where it resolves strictly below the resolved root; an unresolvable one raises), restate design D2 and the "Hidden paths" residual to it, pin it and the other 13 surviving mutants with test rows, and decline the four D findings.
+**Driver:** `review/standards/verify-iteration-01.md#B1` and its C1; `review/adversarial-verifier/verify-iteration-01.md` §2 (14 survivors).
+**Alternatives considered:** delete `_resolved` and the `.parents` test so D2 holds as written — rejected, an exclude line could then name a path outside the clone for bandit's `-x` and the `--ignore` list.
+**Evidence:** `src/payload/scripts/install_mode.py` `_is_under`, `_resolved` and the module docstring; standards D1–D4 are severity D (no material defect).
+**Supersedes:** none
+**Artifacts touched:** design.md, requirements.md, src/payload/test/test_install_mode.py, src/payload/test/test_run_checks.py (the ledger row's pointer is valid again once the residual is restated, standards B1)

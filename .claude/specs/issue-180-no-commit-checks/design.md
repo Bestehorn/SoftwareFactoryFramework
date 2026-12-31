@@ -68,8 +68,9 @@ builder takes today's branch (UB-1): `inventory` returns what it returns today a
   `_exclude_bytes` raises;
 - it takes each whole line (`whole_lines`) that decodes as UTF-8, starts with `/`, and holds none of `*`, `?`, `[` and
   `\`;
-- it drops the leading `/` and one trailing `/`, and keeps the rest where it is not empty and names an existing file or
-  directory under `clone.root`;
+- it drops the leading `/` and one trailing `/`, and keeps the rest where it is not empty, has no drive or root of its
+  own, and names an existing file or directory whose resolved path lies strictly below the resolved `clone.root`; a
+  path that cannot be resolved raises `InstallModeError` (DL-017);
 - it returns them in the file's order, each once, as `/`-separated paths relative to the root.
 
 These are the paths of the hidden install: Rule 8 writes an anchored entry for each file setup creates (`/scripts/

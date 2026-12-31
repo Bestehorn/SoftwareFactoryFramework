@@ -70,6 +70,14 @@ row keeps the target's pytest options (AC-4.3); a missing tool's SKIP reason nam
 (AC-7.1); and a failing check stops no other (UB-2). The recorder writes a note's message to standard output, as the
 child's ``print`` does.
 
+Also proven (issue #180, the paths no other row reaches): an ``install_mode`` whose import raises a ``RuntimeError``
+refuses the run (AC-6.2); a ``[tool.ruff]`` and a ``[mypy]`` header with a trailing comment configure their tool, and an
+unparsable ``.bandit`` file gives ``--ini .bandit`` with the hidden paths alone in the ``-x`` list (AC-2.1); the ruff,
+mypy and bandit target halves are notes where none of their paths exists (AC-2.2); a hidden file that is no Python file
+is no framework file (AC-3.1); ``bandit-framework``'s report is relayed (AC-3.1); a failed baseline copy fails the
+secret scan with one ``--- ERROR`` line and exit 127, no scan started (UB-2); and the no-commit ``e2e`` without
+``test/e2e`` prints today's note (AC-4.3).
+
 The child-process tests run ``run_check`` for ``security/bandit`` in a fresh interpreter whose stdio encoding is
 set with ``PYTHONIOENCODING`` for that one subprocess, inside a scratch project under ``tmp_path`` that has no
 ``pyproject.toml`` — so bandit's B101 is not skipped. The in-process tests call the loaded module directly.
@@ -81,6 +89,7 @@ from __future__ import annotations
 
 import ast
 import copy
+import errno
 import hashlib
 import importlib.util
 import json
@@ -1251,6 +1260,15 @@ FORM_RUN = "run"
 ABSENT_DEPENDENCY = "install_mode_dependency_that_exists_nowhere"
 RAISING_INSTALL_MODE_SOURCE = f"import {ABSENT_DEPENDENCY}\n"
 RAISING_MODULE_DIR_NAME = "raising-install-mode"
+#: An install_mode whose import raises an exception that is no ModuleNotFoundError (issue #180 AC-6.2, mutant M2-03),
+#: and the refusal run_checks writes for it, written out.
+RUNTIME_ERROR_TEXT = "the install_mode stand-in fails at import"
+RUNTIME_ERROR_INSTALL_MODE_SOURCE = f"raise RuntimeError({RUNTIME_ERROR_TEXT!r})\n"
+RUNTIME_ERROR_MODULE_DIR_NAME = "runtime-error-install-mode"
+RUNTIME_ERROR_REFUSAL = (
+    "the install mode cannot be read: importing install_mode raised RuntimeError: "
+    "the install_mode stand-in fails at import"
+)
 
 
 def mode_record_bytes(mode: str) -> bytes:
@@ -1395,6 +1413,19 @@ def install_mode_whose_import_raises(*, target: Path, scratch: Path, monkeypatch
     return {ABSENT_DEPENDENCY}
 
 
+def install_mode_whose_import_raises_a_runtime_error(
+    *, target: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> set[str]:
+    """Issue #180 AC-6.2 (design § Error handling, mutant M2-03): an install_mode whose import raises a RuntimeError,
+    no ModuleNotFoundError, first on sys.path and with sys.modules holding no install_mode, so `import install_mode`
+    runs it: the run is refused, not run as the committed install, and the refusal is RUNTIME_ERROR_REFUSAL."""
+    module_dir = scratch / RUNTIME_ERROR_MODULE_DIR_NAME
+    write_text_file(path=module_dir / INSTALL_MODE_SCRIPT.name, text=RUNTIME_ERROR_INSTALL_MODE_SOURCE)
+    monkeypatch.delitem(dic=sys.modules, name=INSTALL_MODE_MODULE)
+    monkeypatch.syspath_prepend(path=str(module_dir))
+    return {RUNTIME_ERROR_REFUSAL}
+
+
 @pytest.mark.parametrize(
     "make_unreadable",
     [
@@ -1402,6 +1433,7 @@ def install_mode_whose_import_raises(*, target: Path, scratch: Path, monkeypatch
         pytest.param(directory_at_the_exclude_file, id="directory-at-the-exclude-file"),
         pytest.param(directory_named_pyproject, id="directory-named-pyproject-toml"),
         pytest.param(install_mode_whose_import_raises, id="install-mode-import-raises"),
+        pytest.param(install_mode_whose_import_raises_a_runtime_error, id="install-mode-import-raises-a-runtime-error"),
     ],
 )
 def test_an_unreadable_state_refuses_before_any_check(
@@ -2007,6 +2039,15 @@ SETUP_CFG_TEXT = "[metadata]\nname = target\n\n[mypy]\nstrict = True\n"
 BANDIT_INI_EXCLUDE = "./build,./dist"
 BANDIT_INI_TEXT = f"[bandit]\nexclude = {BANDIT_INI_EXCLUDE}\n"
 BANDIT_INI_EMPTY_EXCLUDE_TEXT = "[bandit]\nexclude =\n"
+#: Headers whose trailing `#` comment D3 removes before it compares the whole line (issue #180 AC-2.1, mutant M3-03):
+#: unstripped, neither line is `[tool.ruff]` or `[mypy]`, nor starts with `[tool.ruff.`.
+RUFF_HEADER_WITH_COMMENT_TEXT = "[tool.ruff]  # the target's own profile\nline-length = 100\n"
+SETUP_CFG_MYPY_HEADER_WITH_COMMENT_TEXT = (
+    "[metadata]\nname = target\n\n[mypy]  # the target's own types\nstrict = True\n"
+)
+#: A `.bandit` file configparser cannot parse, its `exclude` above any section header (issue #180 AC-2.1, design D3,
+#: mutant M3-47): bandit ignores it, so it still takes `--ini .bandit` and the `-x` list is the hidden paths alone.
+BANDIT_INI_UNPARSABLE_TEXT = f"exclude = {BANDIT_INI_EXCLUDE}\n"
 #: The commands and notes the configuration cases expect, by check name; None is a note.
 CONFIGURED_RUFF = (
     (CHECK_RUFF_CHECK, target_ruff_argv(subcommand=RUFF_CHECK_TARGET_SUBCOMMAND, excluded=CONFIGURATION_HIDDEN)),
@@ -2048,6 +2089,10 @@ class ConfigurationCase:
             id="pyproject-tool-ruff-lint-header-with-a-trailing-comment",
         ),
         pytest.param(
+            ConfigurationCase(files=((PYPROJECT, RUFF_HEADER_WITH_COMMENT_TEXT),), expected=CONFIGURED_RUFF),
+            id="pyproject-tool-ruff-header-with-a-trailing-comment",
+        ),
+        pytest.param(
             ConfigurationCase(files=((PYPROJECT, NEAR_MISS_RUFF_TABLE_TEXT),), expected=UNCONFIGURED_RUFF),
             id="pyproject-tool-ruffx-configures-nothing",
         ),
@@ -2068,6 +2113,12 @@ class ConfigurationCase:
         ),
         pytest.param(
             ConfigurationCase(files=(("setup.cfg", SETUP_CFG_TEXT),), expected=CONFIGURED_MYPY), id="setup-cfg-mypy"
+        ),
+        pytest.param(
+            ConfigurationCase(
+                files=(("setup.cfg", SETUP_CFG_MYPY_HEADER_WITH_COMMENT_TEXT),), expected=CONFIGURED_MYPY
+            ),
+            id="setup-cfg-mypy-header-with-a-trailing-comment",
         ),
         pytest.param(
             ConfigurationCase(
@@ -2094,6 +2145,13 @@ class ConfigurationCase:
         ),
         pytest.param(
             ConfigurationCase(
+                files=((BANDIT_INI_FILE, BANDIT_INI_UNPARSABLE_TEXT),),
+                expected=configured_bandit(pyproject=False, ini=True, excluded=CONFIGURATION_HIDDEN),
+            ),
+            id="dot-bandit-unparsable-gives-the-hidden-paths-alone",
+        ),
+        pytest.param(
+            ConfigurationCase(
                 files=((PYPROJECT, BANDIT_TABLE_TEXT), (BANDIT_INI_FILE, BANDIT_INI_TEXT)),
                 expected=configured_bandit(
                     pyproject=True, ini=True, excluded=(BANDIT_INI_EXCLUDE, *CONFIGURATION_HIDDEN)
@@ -2114,7 +2172,9 @@ def test_target_halves_take_the_target_configuration(
     whitespace and a trailing comment among them, and the tool's target half is D5's no-commit command written out,
     with no option of the framework's profile; `[tool.ruffx]` and `# [tool.ruff]` configure nothing, so ruff's halves
     are notes. With H(BANDIT_PATHS) not empty, a `.bandit` file's `exclude` opens bandit's `-x` list, and an empty
-    `exclude =` gives a `-x` list of the hidden paths alone."""
+    `exclude =` gives a `-x` list of the hidden paths alone. A `[tool.ruff]` or `[mypy]` header configures its tool
+    only once its trailing comment is removed (mutant M3-03), and an unparsable `.bandit` gives `--ini .bandit` and the
+    hidden paths alone, not a crash (design D3, mutant M3-47)."""
     target = make_no_commit_checkout(
         base=tmp_path, entries=CONFIGURATION_ENTRIES, pyproject_text=NO_TABLE_PYPROJECT_TEXT, baseline=False
     )
@@ -2187,6 +2247,67 @@ def test_an_unconfigured_tool_passes_with_a_note(
         unnamed = [file for file in tool.looked_for if not names_file(text=shown, name=file)]
         assert unnamed == [], f"the note of {check} does not name {unnamed}: {shown!r}"
         assert name in shown and shown.isascii(), f"the note of {check} does not name it in ASCII: {shown!r}"
+
+
+def make_pathless_no_commit_checkout(base: Path) -> Path:
+    """`base/target`, a no-commit checkout that configures ruff, mypy and bandit (CONFIGURED_PYPROJECT_TEXT) and holds
+    no name of LINT_PATHS or BANDIT_PATHS: its `.git` directory, the `no-commit` mode record and an exclude file of
+    EXCLUDE_NOISE_LINES alone."""
+    target = base / TARGET_NAME
+    (target / GIT_DIR_NAME).mkdir(parents=True)
+    write_text_file(path=target / PYPROJECT, text=CONFIGURED_PYPROJECT_TEXT)
+    write_mode_record(target=target, data=mode_record_bytes(mode=MODE_NO_COMMIT))
+    write_exclude_file(target=target, entries=())
+    return target
+
+
+@pytest.mark.parametrize(
+    ("group", "check", "message"),
+    [
+        pytest.param(
+            LINT_GROUP,
+            CHECK_RUFF_CHECK,
+            "ruff-check: none of src, test, scripts, cdk exists - nothing of the target's to judge",
+            id="ruff-check",
+        ),
+        pytest.param(
+            LINT_GROUP,
+            CHECK_RUFF_FORMAT,
+            "ruff-format: none of src, test, scripts, cdk exists - nothing of the target's to judge",
+            id="ruff-format",
+        ),
+        pytest.param(TYPES_GROUP, CHECK_MYPY, "mypy: none of src exists - nothing of the target's to judge", id="mypy"),
+        pytest.param(
+            SECURITY_GROUP,
+            CHECK_BANDIT,
+            "bandit: none of src, scripts exists - nothing of the target's to judge",
+            id="bandit",
+        ),
+    ],
+)
+def test_a_target_half_with_none_of_its_paths_passes_with_a_note(
+    group: str,
+    check: str,
+    message: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Issue #180 AC-2.2 (design D5, the notes; mutants M3-44 for ruff, M3-45 for mypy, M3-46 for bandit): on a target
+    that configures ruff, mypy and bandit and holds none of their paths, each target half runs as the note
+    `<check>: none of <paths> exists - nothing of the target's to judge` (no_target_paths_note), prints it and passes,
+    instead of running its tool on no path."""
+    target = make_pathless_no_commit_checkout(base=tmp_path)
+    run = run_groups_in(monkeypatch=monkeypatch, capsys=capsys, target=target, groups=(group,))
+    commands = run.commands()
+    found = commands.get(check)
+    assert found is not None and note_message(argv=found) == message, (
+        f"{check} on a target with none of its paths ran {found}, not the note {message!r}"
+    )
+    shown = f"{group}/{check}"
+    assert check_lines(output=run.out, check=shown) == [message], f"{shown} did not print {message!r}:\n{run.out}"
+    assert status_line_counts(output=run.out, check=shown) == (1, 1, 0), f"{shown} did not pass once:\n{run.out}"
+    assert run.code == 0, f"a run of {group} on a target with none of its paths exited {run.code}:\n{run.out}"
 
 
 #: The layout of test_target_halves_exclude_every_hidden_path_under_their_paths: hidden paths under each name of the
@@ -2336,6 +2457,37 @@ def test_framework_halves_judge_the_framework_files_by_the_profile(
     found = {name: commands.get(name, ()) for name in expected}
     assert found == expected, (
         f"the framework halves are not D5's; (found, expected) by check: {mismatches(found=found, expected=expected)}"
+    )
+
+
+#: The layout of test_a_hidden_file_that_is_no_python_file_is_no_framework_file (issue #180 AC-3.1, mutant M3-43): a
+#: hidden data file under `scripts` and one under `test`, each named by its own entry, beside the hidden
+#: `scripts/run_tests.py` make_checkout writes, the one framework file under the check paths.
+NON_PYTHON_ENTRIES = ("/scripts/framework.json", "/scripts/run_tests.py", "/test/framework.cfg")
+NON_PYTHON_FILES = ("scripts/framework.json", "test/framework.cfg")
+ONLY_FRAMEWORK_FILE = "scripts/run_tests.py"
+
+
+def test_a_hidden_file_that_is_no_python_file_is_no_framework_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #180 AC-3.1 (design D2, F(P) and `python_files`; mutant M3-43): a hidden path that is a file not ending in
+    `.py` under a check path is no framework file, so each framework half judges `scripts/run_tests.py` alone."""
+    target = make_no_commit_checkout(base=tmp_path, entries=NON_PYTHON_ENTRIES, files=NON_PYTHON_FILES)
+    run = run_groups_in(monkeypatch=monkeypatch, capsys=capsys, target=target, groups=(LINT_GROUP, SECURITY_GROUP))
+    commands = run.commands()
+    expected = {
+        CHECK_RUFF_CHECK_FRAMEWORK: (
+            *framework_ruff_head(subcommand=RUFF_CHECK_FRAMEWORK_SUBCOMMAND),
+            ONLY_FRAMEWORK_FILE,
+        ),
+        CHECK_RUFF_FORMAT_FRAMEWORK: (*framework_ruff_head(subcommand=RUFF_FORMAT_SUBCOMMAND), ONLY_FRAMEWORK_FILE),
+        CHECK_BANDIT_FRAMEWORK: (*framework_bandit_head(framework=None), ONLY_FRAMEWORK_FILE),
+    }
+    found = {name: commands.get(name, ()) for name in expected}
+    assert found == expected, (
+        f"the framework halves over the hidden {NON_PYTHON_FILES} and {ONLY_FRAMEWORK_FILE} are not D5's; (found, "
+        f"expected) by check: {mismatches(found=found, expected=expected)}"
     )
 
 
@@ -2502,6 +2654,51 @@ def test_detect_secrets_scans_a_copy_of_the_target_baseline(
         assert_scans_read_the_copy(recorder=recorder, original=original, scanned=scanned, target=target)
 
 
+#: Why the copyfile stand-in refuses, and what a failed baseline copy prints and exits with (issue #180 UB-2, design
+#: § Error handling, the failed copy; mutants M3-23 and M3-24), written out.
+COPY_REFUSED_REASON = "the copyfile stand-in refuses every copy"
+ERROR_LINE_PREFIX = "--- ERROR "
+COPY_FAILED_ERROR_LINE = (
+    "--- ERROR security/detect-secrets: cannot copy .secrets.baseline to reports/secrets.baseline: "
+    "the copyfile stand-in refuses every copy"
+)
+COPY_FAILED_EXIT_SUFFIX = ", exit 127)"
+#: The checks a run of the security group starts on make_no_commit_checkout's default checkout, in order.
+SECURITY_STARTED = (CHECK_BANDIT, CHECK_BANDIT_FRAMEWORK, DETECT_SECRETS)
+
+
+def refuse_copy(src: object, dst: object, *, follow_symlinks: bool = True) -> object:
+    """Stands in for shutil.copyfile: every copy fails with a PermissionError whose strerror is COPY_REFUSED_REASON."""
+    raise PermissionError(errno.EACCES, COPY_REFUSED_REASON, str(dst))
+
+
+def test_a_failed_baseline_copy_fails_the_secret_scan_and_starts_no_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #180 UB-2 (design § Error handling, the failed baseline copy; mutants M3-23 and M3-24): with
+    `shutil.copyfile` raising, the no-commit secret scan prints the one `--- ERROR` line naming the baseline, the copy
+    and the reason, fails with exit 127 and starts no detect-secrets command; the stale copy an earlier run left is
+    gone; bandit and bandit-framework still run, one command each, and the run exits 1."""
+    target = make_no_commit_checkout(base=tmp_path)
+    stale = target / BASELINE_COPY_PATH
+    stale.parent.mkdir(parents=True)
+    stale.write_bytes(data=STALE_COPY_BYTES)
+    monkeypatch.setattr(target=run_checks.shutil, name="copyfile", value=refuse_copy)
+    run = run_groups_in(monkeypatch=monkeypatch, capsys=capsys, target=target, groups=(SECURITY_GROUP,))
+    check = f"{SECURITY_GROUP}/{DETECT_SECRETS}"
+    errors = [line for line in run.out.splitlines() if line.startswith(ERROR_LINE_PREFIX)]
+    assert errors == [COPY_FAILED_ERROR_LINE], f"a failed copy printed {errors}, not {COPY_FAILED_ERROR_LINE!r}"
+    scans = [call for call in run.calls if HOOK_MODULE in call]
+    assert scans == [], f"{check} started {scans} after its baseline copy failed"
+    assert status_line_counts(output=run.out, check=check) == (1, 0, 1), f"{check} did not fail once:\n{run.out}"
+    verdicts = [line for line in run.out.splitlines() if line.startswith(FAIL_PREFIX.format(check=check))]
+    assert verdicts[0].endswith(COPY_FAILED_EXIT_SUFFIX), f"{check} ended {verdicts}, not with exit 127"
+    assert run.started == SECURITY_STARTED, f"the run started {run.started}, not {SECURITY_STARTED}"
+    assert len(run.calls) == 2, f"bandit and bandit-framework did not run one command each: {run.calls}"
+    assert not stale.exists(), f"the stale {BASELINE_COPY_PATH} survived the failed copy"
+    assert run.code == 1, f"a run whose baseline copy failed exited {run.code}:\n{run.out}"
+
+
 def report_paths(commands: Mapping[str, Sequence[str]]) -> dict[str, str]:
     """Every report path a command names, by check: a bandit command's `-o` value, and each `--baseline` and `--junit`
     value. (The hook suite's `-o addopts=` is pytest's ini override, not a path.)"""
@@ -2538,6 +2735,47 @@ def test_every_no_commit_report_lies_under_reports(
     assert written == reports, f"the run wrote the per-group JSON {written}, not {reports}"
 
 
+#: What ReportWritingRecorder writes to a bandit command's report, and the lines run_check must relay from each report
+#: (issue #180 AC-3.1, design D5: `RELAYED_REPORTS` gains `bandit-framework`; mutant M3-28), written out.
+REPORT_TEXT_TEMPLATE = "the bandit stand-in's report at {report}\n"
+RELAYED_FRAMEWORK_REPORT_LINE = "the bandit stand-in's report at reports/bandit-framework.txt"
+RELAYED_TARGET_REPORT_LINE = "the bandit stand-in's report at reports/bandit.txt"
+
+
+@dataclass
+class ReportWritingRecorder(NoteEchoingRecorder):
+    """A NoteEchoingRecorder that writes REPORT_TEXT_TEMPLATE, naming the report, to the `-o` path of each bandit
+    command, as bandit writes its `txt` report there instead of to the stdout it inherits."""
+
+    def __call__(self, args: Sequence[str], **kwargs: object) -> int:
+        argv = tuple(args)
+        report = option_value(argv=argv, option=REPORT_OPTION)
+        if argv[1:3] == (MODULE_FLAG, BANDIT_MODULE) and report is not None:
+            write_text_file(path=Path(report), text=REPORT_TEXT_TEMPLATE.format(report=report))
+        return super().__call__(args=args, **kwargs)
+
+
+def test_bandit_framework_report_is_relayed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #180 AC-3.1 (design D5, `RELAYED_REPORTS`; mutant M3-28): the text bandit-framework's command writes to
+    `reports/bandit-framework.txt` is shown between its RUN and PASS lines, as bandit's own report is between its."""
+    target = make_no_commit_checkout(base=tmp_path)
+    recorder = ReportWritingRecorder()
+    run = run_groups_in(
+        monkeypatch=monkeypatch, capsys=capsys, target=target, groups=(SECURITY_GROUP,), recorder=recorder
+    )
+    framework_lines = check_lines(output=run.out, check=f"{SECURITY_GROUP}/{CHECK_BANDIT_FRAMEWORK}")
+    assert framework_lines == [RELAYED_FRAMEWORK_REPORT_LINE], (
+        f"{CHECK_BANDIT_FRAMEWORK} showed {framework_lines}, not {RELAYED_FRAMEWORK_REPORT_LINE!r}:\n{run.out}"
+    )
+    target_lines = check_lines(output=run.out, check=f"{SECURITY_GROUP}/{CHECK_BANDIT}")
+    assert target_lines == [RELAYED_TARGET_REPORT_LINE], (
+        f"{CHECK_BANDIT} showed {target_lines}, not {RELAYED_TARGET_REPORT_LINE!r}:\n{run.out}"
+    )
+    assert run.code == 0, f"a run of {SECURITY_GROUP} whose commands exited 0 exited {run.code}:\n{run.out}"
+
+
 def test_no_commit_e2e_keeps_the_target_pytest_options(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -2548,6 +2786,31 @@ def test_no_commit_e2e_keeps_the_target_pytest_options(
     expected = ((run_checks.PY, RUN_TESTS_PATH, E2E_TESTS_PATH),)
     assert run.calls == expected, f"the no-commit e2e group ran {run.calls}, not {expected}"
     assert run.code == 0, f"the no-commit e2e group exited {run.code}:\n{run.out}"
+
+
+#: The note the no-commit `e2e` prints where the target has no `test/e2e` (issue #180 AC-4.3, mutant M3-48): today's,
+#: written out.
+E2E_ABSENT_NOTE = (
+    "e2e: no end-to-end checks declared (test/e2e/ absent) — declare them there, "
+    "or point this entry at the project's end-to-end script"
+)
+
+
+def test_no_commit_e2e_without_test_e2e_prints_todays_note(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #180 AC-4.3 (design D5: the `e2e` row is unchanged where `test/e2e` is absent; mutant M3-48): on a
+    no-commit target without `test/e2e`, the e2e group runs one command, today's note, which it prints and passes,
+    never run_tests.py on the absent `test/e2e`."""
+    target = make_no_commit_checkout(base=tmp_path)
+    (target / E2E_TESTS_PATH).rmdir()
+    run = run_groups_in(monkeypatch=monkeypatch, capsys=capsys, target=target, groups=(E2E_GROUP,))
+    assert len(run.calls) == 1 and note_message(argv=run.calls[0]) == E2E_ABSENT_NOTE, (
+        f"the no-commit e2e group without test/e2e ran {run.calls}, not the note {E2E_ABSENT_NOTE!r}"
+    )
+    check = f"{E2E_GROUP}/{CHECK_E2E}"
+    assert check_lines(output=run.out, check=check) == [E2E_ABSENT_NOTE], f"{check} did not print the note:\n{run.out}"
+    assert run.code == 0, f"the no-commit e2e group without test/e2e exited {run.code}:\n{run.out}"
 
 
 @dataclass(frozen=True)

@@ -14,7 +14,9 @@ standard output is captured with ``contextlib.redirect_stdout``, since ``_emit``
 ``framework_settings._emit`` does, and its errors are logged and read through ``caplog`` (design D3). The AC-2.2
 write-failure rows replace the module attribute ``add_excludes`` with a function that raises ``LocalWriteError``. The
 #180 rows call ``hidden_paths(clone=Clone.at(root=...))`` with no command line, so ``Clone.at`` runs the real ``git
-rev-parse --git-common-dir``.
+rev-parse --git-common-dir``; the #180 resolution-failure row then replaces ``pathlib.Path.resolve``, around the one
+``hidden_paths`` call, with a function that raises ``OSError`` for the one path its entry names and resolves every
+other path as before.
 
 Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` with the identity options of
 ``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children name their directory with
@@ -278,6 +280,26 @@ MAIN_CHECKOUT_ONLY = "kept-by-the-operator"
 #: A file of the linked worktree that only the exclude file in its own git directory names.
 OWN_EXCLUDE_ONLY = "own-only.txt"
 LINKED_OWN_EXCLUDE = b"/own-only.txt\n"
+#: The containment rows (design D2, "strictly below the resolved root"): a directory under the root, its anchored line,
+#: and the paths `hidden_paths` gives where that line follows a line it drops.
+INSIDE_NAME = "inside"
+INSIDE_LINE = "/inside"
+INSIDE_PATHS = ("inside",)
+#: Lines naming an existing directory whose resolved path is not strictly below the resolved root: the root's parent, a
+#: climb out through `inside`, and the root itself.
+OUTSIDE_ROOT_LINES: Tuple[Tuple[str, str], ...] = (
+    ("/..", "the-parent-of-the-root"),
+    ("/inside/../..", "out-through-a-directory"),
+    ("/inside/..", "the-root-itself"),
+)
+#: The absolute rest of a line naming `inside` by its own path: with its drive and root (`/C:/…` on Windows, `//…`
+#: elsewhere), or with its root only (`//…` on every platform).
+ABSOLUTE_FORM_WITH_DRIVE = "with-its-drive-and-root"
+ABSOLUTE_FORM_ROOT_ONLY = "with-its-root-only"
+ABSOLUTE_FORMS = (ABSOLUTE_FORM_WITH_DRIVE, ABSOLUTE_FORM_ROOT_ONLY)
+#: The method the resolution-failure row replaces, and the failure its replacement raises.
+NAME_RESOLVE = "resolve"
+RESOLVE_FAILURE_DETAIL = "simulated: the path cannot be resolved"
 
 
 # --- Values the test computes itself --------------------------------------------------------------------------------
@@ -1253,3 +1275,99 @@ def test_hidden_paths_from_a_linked_worktree_reads_the_common_exclude_file(
     hidden = module.hidden_paths(clone=module.Clone.at(root=linked))
 
     assert hidden == LINKED_HIDDEN_PATHS, f"from {linked}, hidden_paths gave {hidden!r}"
+
+
+def inside_exclude(*, line: str) -> bytes:
+    """An exclude file of `line`, then `/inside`, each ending in a line feed."""
+    return encoded(text=NO_OUTPUT.join(one_line(text=text) for text in (line, INSIDE_LINE)))
+
+
+def absolute_line(*, directory: Path, form: str) -> str:
+    """`/` and the resolved path of `directory`, `/`-separated, with its drive and root (`ABSOLUTE_FORM_WITH_DRIVE`:
+    `/C:/…` on Windows, `//…` elsewhere) or with its root only (`ABSOLUTE_FORM_ROOT_ONLY`: `//…`): a line whose rest
+    after the leading `/` has an anchor of its own on every platform."""
+    resolved = directory.resolve()
+    if form == ABSOLUTE_FORM_WITH_DRIVE:
+        rest = resolved.as_posix()
+    else:
+        rest = f"{PATH_SEPARATOR}{PATH_SEPARATOR.join(resolved.parts[1:])}"
+    return f"{ENTRY_ANCHOR}{rest}"
+
+
+@pytest.mark.parametrize(
+    argnames="line", argvalues=[line for line, _ in OUTSIDE_ROOT_LINES], ids=[label for _, label in OUTSIDE_ROOT_LINES]
+)
+def test_hidden_paths_keep_only_paths_strictly_below_the_root(
+    line: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #180, AC-2.3, design D2 (mutant M1-06, `_is_under` returning True): over a root holding a directory
+    `inside`, an exclude file of a line naming an existing directory whose resolved path is not strictly below the
+    resolved root, then `/inside`, gives `("inside",)`: `/..` (the root's parent), `/inside/../..` (a climb out through
+    `inside`) and `/inside/..` (the root itself) are no hidden paths."""
+    module = load_script(monkeypatch=monkeypatch, names=HIDDEN_PATHS_NAMES)
+    project = repos.repository()
+    (project / INSIDE_NAME).mkdir()
+    assert (project / line[len(ENTRY_ANCHOR) :]).is_dir(), (
+        f"{line!r} names no existing directory under {project}, so the row never reaches the containment test"
+    )
+    write_bytes(path=exclude_path(common=repos.common(project=project)), data=inside_exclude(line=line))
+
+    hidden = module.hidden_paths(clone=module.Clone.at(root=project))
+
+    assert hidden == INSIDE_PATHS, f"{line!r}, then {INSIDE_LINE!r}: hidden_paths gave {hidden!r}"
+
+
+@pytest.mark.parametrize(argnames="form", argvalues=ABSOLUTE_FORMS)
+def test_hidden_paths_drop_an_entry_with_a_drive_or_root_of_its_own(
+    form: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #180, AC-2.3, design D2 (mutant M1-07, the `Path(relative).anchor` check removed): over a root holding a
+    directory `inside`, an exclude file of a line naming `inside` by its own resolved path, its rest after the leading
+    `/` absolute (with its drive and root, `/C:/…` on Windows and `//…` elsewhere, or with its root only, `//…`), then
+    `/inside`, gives `("inside",)`: a rest with a drive or a root of its own is no hidden path, though the path it names
+    exists and lies below the root."""
+    module = load_script(monkeypatch=monkeypatch, names=HIDDEN_PATHS_NAMES)
+    project = repos.repository()
+    (project / INSIDE_NAME).mkdir()
+    line = absolute_line(directory=project / INSIDE_NAME, form=form)
+    assert not any(character in line for character in UNHIDDEN_CHARACTERS), (
+        f"{line!r} holds a wildcard or a backslash, so the row never reaches the anchor check"
+    )
+    write_bytes(path=exclude_path(common=repos.common(project=project)), data=inside_exclude(line=line))
+
+    hidden = module.hidden_paths(clone=module.Clone.at(root=project))
+
+    assert hidden == INSIDE_PATHS, f"{line!r}, then {INSIDE_LINE!r}: hidden_paths gave {hidden!r}"
+
+
+def test_hidden_paths_raise_where_an_entry_cannot_be_resolved(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #180, AC-2.3, design D2 (mutant M1-14, `_resolved` returning the path on `OSError`): over a root holding a
+    directory `inside` and an exclude file `/inside`, where resolving `<root>/inside` raises `OSError`, `hidden_paths`
+    raises `InstallModeError` naming that path and the failure, and gives no paths. `pathlib.Path.resolve` raises for
+    that one path only, and only around the `hidden_paths` call."""
+    module = load_script(monkeypatch=monkeypatch, names=(*HIDDEN_PATHS_NAMES, NAME_BASE_ERROR))
+    project = repos.repository()
+    unresolvable = project / INSIDE_NAME
+    unresolvable.mkdir()
+    write_bytes(path=exclude_path(common=repos.common(project=project)), data=encoded(text=one_line(text=INSIDE_LINE)))
+    clone = module.Clone.at(root=project)
+    original_resolve = Path.resolve
+
+    def failing_resolve(self: Path, strict: bool = False) -> Path:
+        if self == unresolvable:
+            raise OSError(RESOLVE_FAILURE_DETAIL)
+        return original_resolve(self, strict=strict)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name=NAME_RESOLVE, value=failing_resolve)
+        with pytest.raises(expected_exception=module.InstallModeError) as caught:
+            module.hidden_paths(clone=clone)
+
+    assert str(unresolvable) in caught.value.message, (
+        f"the error does not name {unresolvable}: {caught.value.message!r}"
+    )
+    assert RESOLVE_FAILURE_DETAIL in caught.value.message, (
+        f"the error does not name the failure {RESOLVE_FAILURE_DETAIL!r}: {caught.value.message!r}"
+    )
