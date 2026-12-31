@@ -1,0 +1,26 @@
+MUTANT W4-M13: adoption.py held_pairs: the candidates' contents are no reference (the target's content alone, D10 step 1)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..7642bd8 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -481,7 +481,7 @@ def held_pairs(
+         lines = text_lines(content=content)
+         if lines is None:
+             continue
+-        reference = reference_lines(lines=lines, versions=(targets[path], *candidates[path]))
++        reference = reference_lines(lines=lines, versions=(targets[path],))
+         if reference is not None:
+             held[path] = line_pairs(reference=reference, lines=lines)
+     return held
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_proposes_recurring_overlays src/payload/test/test_framework_installer_adoption.py::test_proposed_overlays_recur_and_apply
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_adoption.py ..                 [100%]
+
+============================= 2 passed in 25.18s ==============================
+exit=0

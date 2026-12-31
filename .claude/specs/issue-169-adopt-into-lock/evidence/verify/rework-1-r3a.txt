@@ -1,0 +1,45 @@
+MUTANT W3-M19, its first hunk alone (rework 1, R3a): adoption.py CandidateIndex.read: a missing candidate blob read as empty instead of InstallerError
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..9f8c62b 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -252,8 +252,7 @@ class CandidateIndex:
+         blobs: Dict[str, bytes] = {}
+         for object_id, blob in zip(object_ids, cache.read_objects(names=object_ids)):  # zip takes them positionally
+             if blob is None:
+-                candidate, path = holders[object_id]
+-                raise InstallerError(message=MESSAGE_NO_BLOB.format(path=path, candidate=candidate.name()))
++                blob = b""
+             blobs[object_id] = normalised(data=blob)
+         matches: Dict[IndexKey, Dict[Candidate, List[str]]] = {}
+         for rewrite in sorted({NO_REWRITE, *rewrites}):
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 21 items
+
+src\payload\test\test_framework_installer_adoption.py ....F............. [ 85%]
+...                                                                      [100%]
+
+================================== FAILURES ===================================
+______________ test_candidate_index_names_a_blob_the_cache_lacks ______________
+src\payload\test\test_framework_installer_adoption.py:1199: in test_candidate_index_names_a_blob_the_cache_lacks
+    assert raised is not None, (
+E   AssertionError: CandidateIndex.read read 'templates/githooks/shared', whose blob the cache lacks, into {'3333333333333333333333333333333333333333': b'a blob the cache holds\n', '4444444444444444444444444444444444444444': b''} (D3 "Reading")
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_candidate_index_names_a_blob_the_cache_lacks
+================== 1 failed, 20 passed in 392.41s (0:06:32) ===================
+exit=1
+=== restore ===
+1	2	src/payload/scripts/framework_installer/adoption.py
+git checkout -- src/payload/scripts/framework_installer/adoption.py
+restore=0
+--- git diff --stat -- src/payload/scripts
+--- git diff --stat -- templates prompts (the wave's documentation edit, present before this rework's first mutant)
+warning: in the working copy of 'templates/docs/framework-adoption.md', LF will be replaced by CRLF the next time Git touches it
+ templates/docs/framework-adoption.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)

@@ -1,0 +1,40 @@
+MUTANT W2-M5: commands.py marker_commit: the MERGE_ID_RE full-match check of the first field dropped
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..98b7c2b 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -784,8 +784,6 @@ def marker_commit(*, cache: CacheGit, root: Path, marker: str, release: str) ->
+     if data is None:
+         return None
+     first_field = marker_first_field(data=data)
+-    if MERGE_ID_RE.fullmatch(string=first_field) is None:
+-        return None
+     commit = cache.resolve_commit(revision=f"{first_field}{PEEL_TO_COMMIT}")
+     if commit is None:
+         return None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 6 items
+
+src\payload\test\test_framework_installer_commands.py .FF...             [100%]
+
+================================== FAILURES ===================================
+_ test_marker_commit_gives_none_for_each_failure[the untagged commit in upper case] _
+src\payload\test\test_framework_installer_commands.py:6646: in test_marker_commit_gives_none_for_each_failure
+    assert given is None, f"{case_name}: marker_commit gave {given!r}, not None (D3)"
+E   AssertionError: the untagged commit in upper case: marker_commit gave 'ed968bea63e3b9fe7df529bec5e96e64049260fa', not None (D3)  # pragma: allowlist secret
+E   assert 'ed968bea63e3b9fe7df529bec5e96e64049260fa' is None  # pragma: allowlist secret
+_ test_marker_commit_gives_none_for_each_failure[a release tag as the first field] _
+src\payload\test\test_framework_installer_commands.py:6646: in test_marker_commit_gives_none_for_each_failure
+    assert given is None, f"{case_name}: marker_commit gave {given!r}, not None (D3)"
+E   AssertionError: a release tag as the first field: marker_commit gave 'c16038f2869e9793d231b88c1e1a5e8711d78df4', not None (D3)  # pragma: allowlist secret
+E   assert 'c16038f2869e9793d231b88c1e1a5e8711d78df4' is None  # pragma: allowlist secret
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[the untagged commit in upper case]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[a release tag as the first field]
+=================== 2 failed, 4 passed in 96.46s (0:01:36) ====================
+exit=1

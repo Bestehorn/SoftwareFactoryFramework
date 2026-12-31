@@ -1,0 +1,38 @@
+MUTANT W2-M8: commands.py with_bases: the base object read at the target's source path, not the lock's recorded source
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..7a25356 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -819,7 +819,7 @@ def with_bases(*, cache: CacheGit, lock: Lock, files: Sequence[ReleaseFile], roo
+     }
+     revisions = {path: base_revision(base=base, commits=commits) for path, base in based.items()}
+     readable = [file for file in files if revisions.get(file.install_path) is not None]
+-    names = [f"{revisions[file.install_path]}{OBJECT_SEPARATOR}{lock.files[file.install_path]}" for file in readable]
++    names = [f"{revisions[file.install_path]}{OBJECT_SEPARATOR}{file.source_path}" for file in readable]
+     read: Dict[str, ReleaseFile] = {}
+     for file, blob in zip(readable, cache.read_objects(names=names)):  # zip takes its iterables positionally
+         if blob is not None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_with_bases_reads_each_base
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_with_bases_reads_each_base _______________________
+src\payload\test\test_framework_installer_commands.py:6702: in test_with_bases_reads_each_base
+    assert failures == [], "with_bases (D5):\n" + "\n".join(failures)
+E   AssertionError: with_bases (D5):
+E     scripts/tool.py: no file, not ReleaseFile(install_path='scripts/tool.py', source_path='src/payload/scripts/legacy/tool.py', content=b"TOOL = 'older, before the move'\n", executable=False, file_class='merged', rewrite=())
+E   assert ["scripts/too... rewrite=())"] == []
+E     
+E     Left contains one more item: 'scripts/tool.py: no file, not ReleaseFile(install_path=\'scripts/tool.py\', source_path=\'src/payload/scripts/legacy/tool.py\', content=b"TOOL = \'older, before the move\'\\n", executable=False, file_class=\'merged\', rewrite=())'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_with_bases_reads_each_base
+============================= 1 failed in 20.50s ==============================
+exit=1

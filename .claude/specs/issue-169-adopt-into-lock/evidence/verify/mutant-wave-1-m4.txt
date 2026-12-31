@@ -1,0 +1,37 @@
+MUTANT W1-M4: lock.py _base_release_problems: '>=' -> '>' (a base release equal to release_tag accepted)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index e5e63ee..5e9294e 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -348,7 +348,7 @@ def _base_release_problems(*, path: str, release: str, release_tag: str) -> List
+     if not framework_update_check.is_release_tag(value=release):
+         return [f"{given}, which is not a release tag"]
+     if not framework_update_check.is_release_tag(value=release_tag) or (
+-        release_key(tag=release) >= release_key(tag=release_tag)
++        release_key(tag=release) > release_key(tag=release_tag)
+     ):
+         return [f"{given}, which does not order before the {FIELD_RELEASE_TAG} {release_tag!r}"]
+     return []
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 16 items
+
+src\payload\test\test_framework_installer_lock.py ............F...       [100%]
+
+================================== FAILURES ===================================
+____ test_read_lock_refuses_malformed_bases[release-equal-to-release-tag] _____
+src\payload\test\test_framework_installer_lock.py:2660: in test_read_lock_refuses_malformed_bases
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the release-equal-to-release-tag lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: 
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[release-equal-to-release-tag]
+======================== 1 failed, 15 passed in 4.83s =========================
+exit=1

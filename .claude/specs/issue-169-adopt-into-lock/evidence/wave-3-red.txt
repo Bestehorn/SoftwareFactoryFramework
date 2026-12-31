@@ -1,0 +1,242 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_adoption.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_settings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [207 items]
+
+.F.F..F.F..FF.F.F.F..................................................... [ 34%]
+........................................................................ [ 69%]
+...............................................................          [100%]
+================================== FAILURES ===================================
+______________ test_adopt_records_each_class_and_changes_no_file ______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:931: in test_adopt_records_each_class_and_changes_no_file
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+____________________ test_adopt_chooses_a_base_by_content _____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:968: in test_adopt_chooses_a_base_by_content
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+_______________ test_adopt_takes_the_marker_commit_as_candidate _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1016: in test_adopt_takes_the_marker_commit_as_candidate
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+______________________ test_adopt_prefers_the_newest_tag ______________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1058: in test_adopt_prefers_the_newest_tag
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+_____________________________ test_adopt_refusals _____________________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1366: in test_adopt_refusals
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+___________________ test_adopt_records_the_update_settings ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1505: in test_adopt_records_the_update_settings
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+______________ test_adopt_in_each_tree_combination[claude-only] _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1570: in test_adopt_in_each_tree_combination
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+__________________ test_adopt_in_each_tree_combination[dual] __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1570: in test_adopt_in_each_tree_combination
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+_______________ test_adopt_in_each_tree_combination[kiro-only] ________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_adoption.py:1570: in test_adopt_in_each_tree_combination
+    engine = load_adoption_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_adoption.py:401: in load_adoption_engine
+    adoption = installer.module(name=ADOPTION_MODULE, names=ADOPTION_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:325: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py is not a file: framework_installer.adoption is not written yet (issue #168, design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_records_each_class_and_changes_no_file
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_chooses_a_base_by_content
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_takes_the_marker_commit_as_candidate
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_prefers_the_newest_tag
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_refusals
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_records_the_update_settings
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[claude-only]
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[dual]
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[kiro-only]
+================== 9 failed, 198 passed in 988.86s (0:16:28) ==================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 29 items
+
+test\e2e_installer\e2e_adopt.py FFFFF                                    [ 17%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 31%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 51%]
+test\e2e_installer\e2e_installer.py ........                             [ 79%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+================================== FAILURES ===================================
+_______________ test_adopt_records_the_lock_and_changes_no_file _______________
+test\e2e_installer\e2e_adopt.py:616: in test_adopt_records_the_lock_and_changes_no_file
+    assert failures == [], report(failures=failures)
+E   AssertionError: adopt --release v2000.03.02 exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-169\\src\\payload\\scripts\\framework_install.py', 'adopt', '--release', 'v2000.03.02', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37892/installer-adopt-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37892\installer-adopt-e2e0\adopt-adoption: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'adopt' (choose from install, plan, apply, rollback, verify, status, own)
+E     
+E     adopt --release v2000.03.02 prints [], not ['update.source_url recorded', 'update.mode recorded', 'merged\tdocs/installer-adopt/changed.md\tv2000.03.01', 'project\tdocs/installer-adopt/edited.md', 'absent\tscripts/framework_install.py', 'absent\tscripts/framework_installer/__init__.py', 'absent\tscripts/framework_installer/checksums.py', 'absent\tscripts/framework_installer/cli.py', 'absent\tscripts/framework_installer/commands.py', 'absent\tscripts/framework_installer/errors.py', 'absent\tscripts/framework_installer/git.py', 'absent\tscripts/framework_installer/layout.json', 'absent\tscripts/framework_installer/layout.py', 'absent\tscripts/framework_installer/lock.py', 'absent\tscripts/framework_installer/overlays.py', 'absent\tscripts/framework_installer/ownership.py', 'absent\tscripts/framework_installer/paths.py', 'absent\tscripts/framework_installer/planning.py', 'absent\tscripts/framework_installer/project.py', 'absent\tscripts/framework_installer/release.py', 'absent\tscripts/framework_installer/structured.py', 'absent\tscripts/framework_installer/verifying.py', 'managed\tscripts/framework_settings.py', 'managed\tscripts/framework_update_check.py', 'managed\tscripts/suite_semaphore.py']
+E     adopt did not change exactly the lock files and the settings: ['config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'] missing, [] not expected
+E     config/framework-lock.json is not written
+E     config/framework-lock.json is not written
+E     adopt: config/framework-lock.sha256 does not record the oracle's digests at ['docs/installer-adopt/changed.md', 'docs/installer-adopt/edited.md', 'scripts/framework_settings.py', 'scripts/framework_update_check.py', 'scripts/suite_semaphore.py']
+E     config/framework.json is not written
+E   assert ['adopt --rel...re.py']", ...] == []
+E     
+E     Left contains 7 more items, first extra item: "adopt --release v2000.03.02 exits 2, not 0: ['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\v....py: error: argument VERB: invalid choice: 'adopt' (choose from install, plan, apply, rollback, verify, status, own)\n"
+E     Use -v to get more diff
+__________________ test_plan_after_adopt_runs_from_the_lock ___________________
+test\e2e_installer\e2e_adopt.py:641: in test_plan_after_adopt_runs_from_the_lock
+    assert failures == [], report(failures=failures)
+E   AssertionError: plan --release v2000.03.02 exits 22, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-169\\src\\payload\\scripts\\framework_install.py', 'plan', '--release', 'v2000.03.02', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37892/installer-adopt-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37892\installer-adopt-e2e0\adopt-update: exit 22
+E     --- stdout
+E     
+E     --- stderr
+E     the project holds no lock: config/framework-lock.json does not exist
+E     
+E     plan --release v2000.03.02 prints [], not ['replace\tdocs/installer-adopt/changed.md', 'add\tscripts/framework_install.py', 'add\tscripts/framework_installer/__init__.py', 'add\tscripts/framework_installer/checksums.py', 'add\tscripts/framework_installer/cli.py', 'add\tscripts/framework_installer/commands.py', 'add\tscripts/framework_installer/errors.py', 'add\tscripts/framework_installer/git.py', 'add\tscripts/framework_installer/layout.json', 'add\tscripts/framework_installer/layout.py', 'add\tscripts/framework_installer/lock.py', 'add\tscripts/framework_installer/overlays.py', 'add\tscripts/framework_installer/ownership.py', 'add\tscripts/framework_installer/paths.py', 'add\tscripts/framework_installer/planning.py', 'add\tscripts/framework_installer/project.py', 'add\tscripts/framework_installer/release.py', 'add\tscripts/framework_installer/structured.py', 'add\tscripts/framework_installer/verifying.py']
+E   assert ['plan --rele...rifying.py']"] == []
+E     
+E     Left contains 2 more items, first extra item: "plan --release v2000.03.02 exits 22, not 0: ['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\v...dopt-update: exit 22\n--- stdout\n\n--- stderr\nthe project holds no lock: config/framework-lock.json does not exist\n"
+E     Use -v to get more diff
+_____________ test_apply_after_adopt_writes_a_lock_without_bases ______________
+test\e2e_installer\e2e_adopt.py:702: in test_apply_after_adopt_writes_a_lock_without_bases
+    assert failures == [], report(failures=failures)
+E   AssertionError: apply --release v2000.03.02 exits 22, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-169\\src\\payload\\scripts\\framework_install.py', 'apply', '--release', 'v2000.03.02', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-37892/installer-adopt-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37892\installer-adopt-e2e0\adopt-update: exit 22
+E     --- stdout
+E     
+E     --- stderr
+E     the project holds no lock: config/framework-lock.json does not exist
+E     
+E     apply did not change exactly the planned paths and the lock: ['config/framework-lock.json', 'config/framework-lock.sha256', 'docs/installer-adopt/changed.md', 'scripts/framework_install.py', 'scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py', 'scripts/framework_installer/overlays.py', 'scripts/framework_installer/ownership.py', 'scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py', 'scripts/framework_installer/release.py', 'scripts/framework_installer/structured.py', 'scripts/framework_installer/verifying.py'] missing, [] not expected
+E     after apply these files do not hold the oracle's bytes: ['docs/installer-adopt/changed.md', 'scripts/framework_install.py', 'scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py', 'scripts/framework_installer/overlays.py', 'scripts/framework_installer/ownership.py', 'scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py', 'scripts/framework_installer/release.py', 'scripts/framework_installer/structured.py', 'scripts/framework_installer/verifying.py']
+E     config/framework-lock.json is not written
+E   assert ['apply --rel... not written'] == []
+E     
+E     Left contains 4 more items, first extra item: "apply --release v2000.03.02 exits 22, not 0: ['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\...dopt-update: exit 22\n--- stdout\n\n--- stderr\nthe project holds no lock: config/framework-lock.json does not exist\n"
+E     Use -v to get more diff
+________________ test_verify_offline_with_the_installed_engine ________________
+test\e2e_installer\e2e_adopt.py:711: in test_verify_offline_with_the_installed_engine
+    assert failures == [], report(failures=failures)
+E   AssertionError: verify --offline with the installed engine is not recorded; the sequence stopped: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37892\installer-adopt-e2e0\adopt-update\scripts\framework_install.py is not a file, so verify --offline with the installed engine cannot run
+E   assert ['verify --of...e cannot run'] == []
+E     
+E     Left contains one more item: 'verify --offline with the installed engine is not recorded; the sequence stopped: D:\\Users\\bestem\\AppData\\Local\\...0\\adopt-update\\scripts\\framework_install.py is not a file, so verify --offline with the installed engine cannot run'
+E     Use -v to get more diff
+_________________ test_repositories_in_tmp_checkout_unchanged _________________
+test\e2e_installer\e2e_adopt.py:763: in test_repositories_in_tmp_checkout_unchanged
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37892\installer-adopt-e2e0\adopt\.git\framework-cache holds no cache: the engine kept no cache in the project's git directory
+E     the sequence did not run to 'verify --offline with the installed engine': D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-37892\installer-adopt-e2e0\adopt-update\scripts\framework_install.py is not a file, so verify --offline with the installed engine cannot run
+E   assert ['D:\\Users\\...e cannot run'] == []
+E     
+E     Left contains 2 more items, first extra item: "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-37892\\installer-adopt-e2e0\\adopt\\.git\\framework-cache holds no cache: the engine kept no cache in the project's git directory"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_adopt.py::test_adopt_records_the_lock_and_changes_no_file
+FAILED test\e2e_installer\e2e_adopt.py::test_plan_after_adopt_runs_from_the_lock
+FAILED test\e2e_installer\e2e_adopt.py::test_apply_after_adopt_writes_a_lock_without_bases
+FAILED test\e2e_installer\e2e_adopt.py::test_verify_offline_with_the_installed_engine
+FAILED test\e2e_installer\e2e_adopt.py::test_repositories_in_tmp_checkout_unchanged
+================== 5 failed, 24 passed in 180.03s (0:03:00) ===================
+exit=1
+capture=done

@@ -1,0 +1,61 @@
+MUTANT W3-M19 (combined, error paths): adoption.py: a missing candidate blob read as empty instead of InstallerError; write_adoption re-raises instead of WriteError naming the paths written; settings_writes lets SettingsError escape unconverted
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..338ad6b 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -252,8 +252,7 @@ class CandidateIndex:
+         blobs: Dict[str, bytes] = {}
+         for object_id, blob in zip(object_ids, cache.read_objects(names=object_ids)):  # zip takes them positionally
+             if blob is None:
+-                candidate, path = holders[object_id]
+-                raise InstallerError(message=MESSAGE_NO_BLOB.format(path=path, candidate=candidate.name()))
++                blob = b""
+             blobs[object_id] = normalised(data=blob)
+         matches: Dict[IndexKey, Dict[Candidate, List[str]]] = {}
+         for rewrite in sorted({NO_REWRITE, *rewrites}):
+@@ -619,8 +618,8 @@ class AdoptCommand(NewLockCommand):
+             settings = framework_settings.read_settings(
+                 root=self.root, namespaces=(framework_settings.NAMESPACE_UPDATE,)
+             )
+-        except framework_settings.SettingsError as error:
+-            raise InstallerError(message=error.message, details=error.details) from None
++        except framework_settings.SettingsError:
++            raise
+         default = framework_settings.ORIGIN_DEFAULT
+         return SettingsWrites(
+             source=settings.origin(key=framework_settings.KEY_UPDATE_SOURCE_URL) == default,
+@@ -650,7 +649,7 @@ class AdoptCommand(NewLockCommand):
+             written = [*(settings_paths if recorded else []), *writer.written]
+             if not written:
+                 raise
+-            raise WriteError(message=MESSAGE_WRITTEN_BEFORE.format(reason=error.message), details=written) from error
++            raise
+ 
+     def record_source(self, *, source: str) -> None:
+         """`update.source_url` (D7): a `source` that is an existing directory through `record_source`, which writes its
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 16 items
+
+src\payload\test\test_framework_installer_adoption.py ................   [100%]
+
+======================= 16 passed in 353.61s (0:05:53) ========================
+exit=0
+=== e2e ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 48.91s ==============================
+exit=0
+done=1

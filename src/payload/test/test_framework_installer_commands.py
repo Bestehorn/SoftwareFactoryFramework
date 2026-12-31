@@ -333,6 +333,43 @@ Each history row's update merge is built as the rollback rows build theirs; its 
   and ``VerifyCommand.previous_release`` replaced by a recorder, ``verify --offline`` exits 0, prints nothing, never
   calls the read, and opens only the lock files and the recorded paths.
 
+Issue #169 ``tasks.md`` task 2.2 (AC-2, AC-5, UB-1; design D3 "The markers", D5 "Reading a base") fixes two functions
+of ``commands`` for task 2.4. Each row asserts the function defined and its keywords (``inspect.signature``) after
+loading the engine and before its first call, so it fails on that assertion until the function exists. Every row runs
+in process on the adoption framework (``fx.make_adoption_framework``) and a project of it
+(``fx.make_adoption_project``), whose bare cache holds the target release and, after its one fetch, every ``v*`` tag
+and ``main`` of the source:
+
+* ``marker_commit(*, cache, root, marker, release)`` gives the commit in full that the first field of the marker at the
+  install path ``marker`` below ``root`` names, when ``MERGE_ID_RE`` fully matches that field, the cache resolves it to
+  a commit and the commit of the release tag ``release`` contains it; otherwise None, and None for an absent marker. The
+  marker is read with ``project_copy``, so a marker below a link raises its ``errors.RefusedError``.
+* ``with_bases(*, cache, lock, files, root)`` gives the ``release.ReleaseFile`` items of ``files`` with the file of each
+  path ``lock.bases`` names replaced: the blob at the lock's source path in the base (the release tag's commit, or the
+  marker's ``marker_commit`` against the lock's release), the file's ``rewrite`` applied, with that source path; a base
+  that cannot be read leaves no file at its path. Every other file is as it was.
+
+The rows:
+
+* ``test_marker_commit_gives_none_for_each_failure`` (AC-2, D3), one case per failure: the Claude marker naming the
+  untagged commit gives that commit, and the same marker rewritten by the case gives None: absent; a first field
+  ``MERGE_ID_RE`` refuses (the untagged commit in upper case, a release tag), which git would resolve to a commit the
+  target contains; the project's own commit, which the cache does not hold; the side-branch tag's commit and the commit
+  of the release after the target, which the cache holds and the target does not contain. The fixture's own git
+  confirms what the cache holds and contains.
+* ``test_marker_commit_refuses_a_linked_marker`` (D3): with ``.claude/`` a link (a junction on Windows, a symlink
+  elsewhere) to a directory whose marker names the untagged commit, the Claude marker raises ``RefusedError`` naming
+  it, while the Kiro marker of the same project gives that commit.
+* ``test_with_bases_reads_each_base`` (AC-5, D5): over the target's files of a dual project, a lock whose ``bases`` hold
+  a tag base of ``tool.py`` at its moved source path (the older release's content, not the newer's), a tag base of the
+  Kiro guide (the older content with the Kiro rewrite applied), a marker base (the untagged commit's hook), a marker
+  base whose marker names the side-branch commit and a tag base whose release holds no blob at the recorded source:
+  ``with_bases`` gives the first three with that content and source path, no file for the last two, and every other
+  file unchanged.
+* ``test_install_refuses_lock_or_no_tree``, ``test_install_refuses_non_release``, ``test_exit_statuses_per_verb`` and
+  ``test_refusals_change_nothing`` run unchanged while ``refusals``, ``refuse_lock`` and ``checked_trees`` move to
+  ``NewLockCommand`` (D1, UB-1).
+
 The rows of issue #209's task 2.6 (its design C3 and § Operability "Release and promotion"; AC-1.1, AC-1.2, AC-4.3,
 UB-12) each own their git configuration through ``OwnedGitConfig``: ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at
 files under ``tmp_path``, the global one setting ``core.hooksPath`` to the absolute path of a foreign directory, and
@@ -364,8 +401,10 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import dataclasses
 import hashlib
 import importlib.util
+import inspect
 import io
 import json
 import logging
@@ -6334,6 +6373,357 @@ def test_verify_offline_reads_no_history(tmp_path: Path) -> None:
     assert outcome.lines() == [], f"verify --offline printed a line (UB-6): {outcome.described()}"
     assert sorted(seen - allowed) == [], "verify --offline opened files other than the lock and the recorded paths"
     assert (root / LOCK_PATH).resolve() in seen, "verify --offline did not read the lock"
+
+
+# ====================================================================================================================
+# Issue #169 task 2.2: `marker_commit` and `with_bases` (design D3 "The markers", D5 "Reading a base")
+# ====================================================================================================================
+
+# --- The engine's names of task 2.4 (design § Components) -----------------------------------------------------------
+GIT_MODULE = "git"
+RELEASE_MODULE = "release"
+NAME_MARKER_COMMIT = "marker_commit"
+NAME_WITH_BASES = "with_bases"
+NAME_MERGE_ID_RE = "MERGE_ID_RE"
+NAME_CACHE_GIT = "CacheGit"
+NAME_READ_TARGET = "read_target"
+NAME_RELEASE_FILE = "ReleaseFile"
+NAME_LOCK = "Lock"
+NAME_BASE = "Base"
+NAME_REFUSED_ERROR = "RefusedError"
+#: The field of `release.ReleaseFile` (D5) and the field of `lock.Lock` (D2) that issue #169 adds.
+FIELD_REWRITE = "rewrite"
+FIELD_BASES = "bases"
+#: D3's keywords of `commands.marker_commit`, and D5's of `commands.with_bases`.
+MARKER_COMMIT_KEYWORDS: Tuple[str, ...] = ("cache", "root", "marker", "release")
+WITH_BASES_KEYWORDS: Tuple[str, ...] = ("cache", "lock", "files", "root")
+
+# --- The markers and the cache (D3 "The markers") -------------------------------------------------------------------
+CLAUDE_MARKER = fx.MARKER_TARGETS[fx.TREE_CLAUDE]
+KIRO_MARKER = fx.MARKER_TARGETS[fx.TREE_KIRO]
+#: The directory outside the project that the linked `.claude/` points to.
+OUTSIDE_TREE_NAME = "outside-claude-tree"
+#: The fixture's own read-only checks of the cache: an object is there, and one commit contains another.
+CAT_FILE_EXISTS: Tuple[str, ...] = ("cat-file", "-e")
+IS_ANCESTOR: Tuple[str, ...] = ("merge-base", "--is-ancestor")
+#: The cases of `test_marker_commit_gives_none_for_each_failure`, each a marker `marker_commit` gives None for.
+MARKER_ABSENT = "an absent marker"
+MARKER_UPPER_CASE = "the untagged commit in upper case"
+MARKER_RELEASE_TAG = "a release tag as the first field"
+MARKER_NOT_IN_CACHE = "a commit the cache does not hold"
+MARKER_SIDE_COMMIT = "the side-branch commit the target does not contain"
+MARKER_LATER_COMMIT = "the later release's commit the target does not contain"
+MARKER_FAILURES: Tuple[str, ...] = (
+    MARKER_ABSENT,
+    MARKER_UPPER_CASE,
+    MARKER_RELEASE_TAG,
+    MARKER_NOT_IN_CACHE,
+    MARKER_SIDE_COMMIT,
+    MARKER_LATER_COMMIT,
+)
+#: The cases whose first field `MERGE_ID_RE` refuses; it accepts the first field of every other present marker.
+REFUSED_FIELDS: FrozenSet[str] = frozenset({MARKER_UPPER_CASE, MARKER_RELEASE_TAG})
+
+
+class BaseCase(NamedTuple):
+    """One based path of `test_with_bases_reads_each_base`: its install path, its `lock.Base` (a release tag or a
+    marker, the other ""), the source path the lock records for it, and the content `with_bases` gives it (None: no
+    file)."""
+
+    path: str
+    release: str
+    marker: str
+    source: str
+    content: Optional[bytes]
+
+
+#: D5's bases, over the target's files of a dual project whose Claude marker names the untagged commit and whose Kiro
+#: marker names the side-branch commit.
+BASE_CASES: Tuple[BaseCase, ...] = (
+    # A tag base at the moved source path: the older release's `tool.py`, which the newer release words otherwise.
+    BaseCase(
+        path=fx.TOOL_TARGET,
+        release=fx.ADOPTION_OLDER_TAG,
+        marker="",
+        source=fx.MOVED_TOOL_SOURCE,
+        content=fx.ADOPTION_TOOL_OLDER,
+    ),
+    # A tag base under the Kiro rewrite: the guide as the releases before the target word it, rewritten.
+    BaseCase(
+        path=fx.GUIDE_TARGET,
+        release=fx.ADOPTION_NEWER_TAG,
+        marker="",
+        source=fx.GUIDE_SOURCE,
+        content=fx.GUIDE_OLDER_KIRO,
+    ),
+    # A marker base: the hook as the untagged commit the Claude marker names words it.
+    BaseCase(
+        path=fx.ADOPTION_UNTAGGED_HOOK_TARGET,
+        release="",
+        marker=CLAUDE_MARKER,
+        source=fx.ADOPTION_UNTAGGED_HOOK_SOURCE,
+        content=fx.ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED,
+    ),
+    # Unreadable: the Kiro marker names the side-branch commit, whose `marker_commit` against the target is None.
+    BaseCase(
+        path=fx.ADOPTION_SHARED_HOOK_TARGET,
+        release="",
+        marker=KIRO_MARKER,
+        source=fx.ADOPTION_SHARED_HOOK_SOURCE,
+        content=None,
+    ),
+    # Unreadable: the newer release before the target holds no blob at the recorded source, the added rule.
+    BaseCase(
+        path=fx.ADDED_RULE_TARGET,
+        release=fx.ADOPTION_NEWER_TAG,
+        marker="",
+        source=fx.ADDED_RULE_SOURCE,
+        content=None,
+    ),
+)
+
+
+# --- Reading the bases ----------------------------------------------------------------------------------------------
+
+
+def require_keywords(*, function: Any, names: Sequence[str]) -> None:
+    """Each of `names` is a parameter of `function`, so a call that passes it by name reaches it (design D3, D5)."""
+    parameters = inspect.signature(obj=function).parameters
+    missing = [name for name in names if name not in parameters]
+    assert missing == [], f"{function.__qualname__} takes no parameter {missing} (design D3, D5)"
+
+
+def require_fields(*, cls: Any, names: Sequence[str]) -> None:
+    """Each of `names` is a field of the dataclass `cls` (issue #169 D2, D5)."""
+    present = {field.name for field in dataclasses.fields(class_or_instance=cls)}
+    missing = [name for name in names if name not in present]
+    assert missing == [], f"{cls.__qualname__} has no field {missing} (issue #169 D2, D5)"
+
+
+def marker_commit_of(*, engine: Engine) -> ModuleType:
+    """`commands`, with `marker_commit` and `MERGE_ID_RE` asserted defined and `marker_commit` taking D3's keywords."""
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_MARKER_COMMIT, NAME_MERGE_ID_RE))
+    require_keywords(function=commands.marker_commit, names=MARKER_COMMIT_KEYWORDS)
+    return commands
+
+
+def adoption_cache(*, engine: Engine, project: Any, framework: Any) -> Any:
+    """The bare cache of the adoption framework for `project` (`CacheGit.ensure`, its git common directory
+    `<root>/.git`), holding the target release and so, after its one fetch, every `v*` tag and `main` of the source."""
+    git = engine.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+    cache = git.CacheGit.ensure(root=project.root, common_dir=project.root / fx.GIT_DIR_NAME, source=framework.url)
+    cache.ensure_release(tag=fx.ADOPTION_TARGET_TAG, source=framework.url)
+    return cache
+
+
+def write_marker(*, root: Path, marker: str, first_field: Optional[str]) -> None:
+    """The marker at the install path `marker` below `root` naming `first_field` and no release tag, or no marker at
+    all for None."""
+    path = root / marker
+    if first_field is None:
+        path.unlink(missing_ok=True)
+        return
+    fx.write_bytes(path=path, data=fx.adoption_marker(commit=first_field))
+
+
+def marker_case_field(*, case: str, framework: Any, project: Any) -> Optional[str]:
+    """The first field the marker of the case `case` holds, None for an absent marker."""
+    fields: Dict[str, Optional[str]] = {
+        MARKER_ABSENT: None,
+        MARKER_UPPER_CASE: framework.untagged_commit.upper(),
+        MARKER_RELEASE_TAG: fx.ADOPTION_NEWER_TAG,
+        MARKER_NOT_IN_CACHE: project.commit_of(revision=fx.HEAD),
+        MARKER_SIDE_COMMIT: framework.commits[fx.ADOPTION_SIDE_TAG],
+        MARKER_LATER_COMMIT: framework.commits[fx.ADOPTION_LATER_TAG],
+    }
+    return fields[case]
+
+
+def cache_status(*, cache_dir: Path, arguments: Sequence[str], cwd: Path) -> int:
+    """The exit status of the fixture's own read-only `git --git-dir=<cache_dir> <arguments>`."""
+    argv = [fx.GIT_PROGRAM, GIT_DIR_FLAG.format(path=cache_dir.as_posix()), *arguments]
+    return fx.run_bounded(argv=argv, cwd=cwd).returncode
+
+
+def marker_fixture_failures(*, cache_dir: Path, cwd: Path, framework: Any, project: Any) -> List[str]:
+    """Each way the cache departs from what the marker cases take, judged by the fixture's own git: it holds the
+    untagged commit, which the target's commit contains, and the side-branch and the later release's commits, which
+    that commit does not contain; it does not hold the project's own commit."""
+    target = framework.commits[fx.ADOPTION_TARGET_TAG]
+    expected: Dict[str, Tuple[bool, bool]] = {
+        framework.untagged_commit: (True, True),
+        framework.commits[fx.ADOPTION_SIDE_TAG]: (True, False),
+        framework.commits[fx.ADOPTION_LATER_TAG]: (True, False),
+        project.commit_of(revision=fx.HEAD): (False, False),
+    }
+    failures: List[str] = []
+    for commit, wanted in expected.items():
+        exists = (*CAT_FILE_EXISTS, f"{commit}{fx.PEEL_TO_COMMIT}")
+        held = cache_status(cache_dir=cache_dir, arguments=exists, cwd=cwd) == fx.GIT_SUCCESS
+        ancestry = (*IS_ANCESTOR, commit, target)
+        contained = held and cache_status(cache_dir=cache_dir, arguments=ancestry, cwd=cwd) == fx.GIT_SUCCESS
+        if (held, contained) != wanted:
+            failures.append(f"{commit}: held and contained {(held, contained)}, not {wanted}")
+    return failures
+
+
+def directory_link(*, link: Path, target: Path) -> None:
+    """A directory link at `link` to `target`, which `paths.target_on_disk` refuses: a junction on Windows, which needs
+    no privilege, and a symlink elsewhere (`test_framework_installer_project.py`'s `make_directory_link`)."""
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":  # not os.name: mypy narrows on sys.platform, and CreateJunction is Windows-only
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))  # its parameters are positional-only
+        return
+    link.symlink_to(target=target, target_is_directory=True)
+
+
+def based_lock(*, lock_module: ModuleType, target: Sequence[Any]) -> Any:
+    """The lock at the target release of the files `target`: each path at its source path, class and digest in the
+    target, but each path of `BASE_CASES` `merged` with its base, recorded at its source path in that base and at the
+    digest of the content it gives (the target's for an unreadable base)."""
+    cases = {case.path: case for case in BASE_CASES}
+    files = {
+        file.install_path: cases[file.install_path].source if file.install_path in cases else file.source_path
+        for file in target
+    }
+    contents = {file.install_path: file.content for file in target}
+    contents.update({path: case.content for path, case in cases.items() if case.content is not None})
+    classes = {file.install_path: file.file_class for file in target}
+    classes.update(dict.fromkeys(cases, fx.CLASS_MERGED))
+    return lock_module.Lock(
+        release_tag=fx.ADOPTION_TARGET_TAG,
+        groups=NO_GROUP,
+        files=files,
+        digests={path: sha256_hex(data=content) for path, content in contents.items()},
+        left_to_merge=(),
+        classes=classes,
+        bases={path: lock_module.Base(release=case.release, marker=case.marker) for path, case in cases.items()},
+    )
+
+
+def expected_with_bases(*, target: Sequence[Any]) -> Dict[str, Any]:
+    """What `with_bases` gives for `target` under `based_lock`, by install path (D5): each readable base's file the
+    target's with the base's content and source path, no file for an unreadable base, every other file the target's."""
+    expected = {file.install_path: file for file in target}
+    for case in BASE_CASES:
+        if case.content is None:
+            del expected[case.path]
+        else:
+            # dataclasses.replace takes the instance positionally only
+            expected[case.path] = dataclasses.replace(
+                expected[case.path], content=case.content, source_path=case.source
+            )
+    return expected
+
+
+def with_bases_failures(*, given: Sequence[Any], expected: Mapping[str, Any]) -> List[str]:
+    """Each way the files `with_bases` gave depart from `expected`: a path given twice, a path missing or given where
+    no file is due, and a file other than the expected one."""
+    by_path = {file.install_path: file for file in given}
+    failures = (
+        [f"{len(given)} files for {len(by_path)} paths: a path is given twice"] if len(by_path) != len(given) else []
+    )
+    failures.extend(f"{path}: no file, not {expected[path]}" for path in sorted(set(expected) - set(by_path)))
+    failures.extend(f"{path}: {by_path[path]}, not no file" for path in sorted(set(by_path) - set(expected)))
+    failures.extend(
+        f"{path}: {by_path[path]}, not {expected[path]}"
+        for path in sorted(set(by_path) & set(expected))
+        if by_path[path] != expected[path]
+    )
+    return failures
+
+
+# --- AC-2, D3: a marker's commit ------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="case_name", argvalues=MARKER_FAILURES)
+def test_marker_commit_gives_none_for_each_failure(tmp_path: Path, case_name: str) -> None:
+    """Issue #169 AC-2, D3 "The markers", one case per failure: in process, against the target release, the Claude
+    marker naming the untagged commit gives that commit in full; the same marker rewritten as the case words it gives
+    None. A first field the case says `MERGE_ID_RE` refuses is refused by it, and every other present first field is
+    accepted, so the None of those cases is the cache's or the target's; the fixture's own git confirms which commits
+    the cache holds and the target's commit contains."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = fx.make_adoption_project(tmp_path=tmp_path, trees=CLAUDE_ONLY, marker_commit=framework.untagged_commit)
+    first_field = marker_case_field(case=case_name, framework=framework, project=project)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        commands = marker_commit_of(engine=engine)
+        cache = adoption_cache(engine=engine, project=project, framework=framework)
+        valid = commands.marker_commit(
+            cache=cache, root=project.root, marker=CLAUDE_MARKER, release=fx.ADOPTION_TARGET_TAG
+        )
+        write_marker(root=project.root, marker=CLAUDE_MARKER, first_field=first_field)
+        given = commands.marker_commit(
+            cache=cache, root=project.root, marker=CLAUDE_MARKER, release=fx.ADOPTION_TARGET_TAG
+        )
+        accepted = first_field is not None and commands.MERGE_ID_RE.fullmatch(string=first_field) is not None
+    cache_dir = fx.cache_dir_for(common_dir=project.root / fx.GIT_DIR_NAME, source=framework.url)
+    fixture = marker_fixture_failures(cache_dir=cache_dir, cwd=tmp_path, framework=framework, project=project)
+    assert fixture == [], f"the adoption cache does not hold what the marker cases take: {fixture}"
+    assert valid == framework.untagged_commit, f"a marker naming {framework.untagged_commit} gave {valid!r} (D3)"
+    if first_field is not None:
+        refused = case_name in REFUSED_FIELDS
+        assert accepted != refused, f"MERGE_ID_RE accepts {first_field!r}: {accepted}, not {not refused}"
+    assert given is None, f"{case_name}: marker_commit gave {given!r}, not None (D3)"
+
+
+def test_marker_commit_refuses_a_linked_marker(tmp_path: Path) -> None:
+    """Issue #169 D3 "The markers": the marker is read with `commands.project_copy`, which `target_on_disk` judges, so
+    with `.claude/` a link (a junction on Windows, a symlink elsewhere) to a directory outside the project whose marker
+    names the untagged commit, `marker_commit` of the Claude marker raises `project_copy`'s `RefusedError` naming the
+    marker, while the Kiro marker of the same project, a real directory, gives that commit."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = fx.make_adoption_project(tmp_path=tmp_path, trees=KIRO_ONLY, marker_commit=framework.untagged_commit)
+    outside = tmp_path / OUTSIDE_TREE_NAME
+    fx.write_bytes(path=outside / fx.MARKER_FILENAME, data=fx.adoption_marker(commit=framework.untagged_commit))
+    directory_link(link=project.root / fx.TREE_DIRS[fx.TREE_CLAUDE], target=outside)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        commands = marker_commit_of(engine=engine)
+        errors = engine.module(name=ERRORS_MODULE, names=(NAME_REFUSED_ERROR,))
+        cache = adoption_cache(engine=engine, project=project, framework=framework)
+        kiro = commands.marker_commit(
+            cache=cache, root=project.root, marker=KIRO_MARKER, release=fx.ADOPTION_TARGET_TAG
+        )
+        with pytest.raises(expected_exception=errors.RefusedError) as caught:
+            commands.marker_commit(cache=cache, root=project.root, marker=CLAUDE_MARKER, release=fx.ADOPTION_TARGET_TAG)
+        message = caught.value.message
+    assert kiro == framework.untagged_commit, f"the Kiro marker naming {framework.untagged_commit} gave {kiro!r} (D3)"
+    assert CLAUDE_MARKER in message, f"the refusal of the linked marker does not name {CLAUDE_MARKER}: {message!r}"
+
+
+# --- AC-5, D5: reading a base ---------------------------------------------------------------------------------------
+
+
+def test_with_bases_reads_each_base(tmp_path: Path) -> None:
+    """Issue #169 AC-5, D5 "Reading a base": in process, over the target's files of a dual project and a lock whose
+    `bases` are `BASE_CASES`, `with_bases` gives the tag base of `tool.py` at its moved source path with the older
+    release's content, the tag base of the Kiro guide with the Kiro rewrite applied and the marker base with the
+    untagged commit's content, each with the recorded source path and otherwise the target's file; no file for the
+    marker base whose marker names a commit the target does not contain, nor for the tag base whose release holds no
+    blob at the recorded source; and every other file as the target gives it."""
+    framework = fx.make_adoption_framework(tmp_path=tmp_path)
+    project = fx.make_adoption_project(tmp_path=tmp_path, trees=DUAL, marker_commit=framework.untagged_commit)
+    write_marker(root=project.root, marker=KIRO_MARKER, first_field=framework.commits[fx.ADOPTION_SIDE_TAG])
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        commands = engine.module(name=COMMANDS_MODULE, names=(NAME_WITH_BASES,))
+        require_keywords(function=commands.with_bases, names=WITH_BASES_KEYWORDS)
+        release_module = engine.module(name=RELEASE_MODULE, names=(NAME_READ_TARGET, NAME_RELEASE_FILE))
+        lock_module = engine.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_BASE))
+        require_fields(cls=release_module.ReleaseFile, names=(FIELD_REWRITE,))
+        require_fields(cls=lock_module.Lock, names=(FIELD_BASES,))
+        cache = adoption_cache(engine=engine, project=project, framework=framework)
+        target = release_module.read_target(cache=cache, tag=fx.ADOPTION_TARGET_TAG, trees=DUAL, groups=NO_GROUP).files
+        lock = based_lock(lock_module=lock_module, target=target)
+        given = list(commands.with_bases(cache=cache, lock=lock, files=target, root=project.root))
+    unread = sorted({case.path for case in BASE_CASES} - {file.install_path for file in target})
+    assert unread == [], f"the target installs no file at the based paths {unread} in a dual project"
+    failures = with_bases_failures(given=given, expected=expected_with_bases(target=target))
+    assert failures == [], "with_bases (D5):\n" + "\n".join(failures)
 
 
 # ====================================================================================================================

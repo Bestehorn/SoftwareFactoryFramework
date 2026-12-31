@@ -1,0 +1,53 @@
+MUTANT W3-M12: adoption.py CandidateIndex.base_of: the target row's source path no longer preferred (always the first sorted path)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..2363068 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -276,7 +276,7 @@ class CandidateIndex:
+         for candidate in self.candidates:
+             paths = found.get(candidate)
+             if paths:
+-                return candidate, file.source_path if file.source_path in paths else paths[0]
++                return candidate, paths[0]
+         return None
+ 
+     def contents_at(self, *, file: ReleaseFile) -> Tuple[bytes, ...]:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_chooses_a_base_by_content
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+____________________ test_adopt_chooses_a_base_by_content _____________________
+src\payload\test\test_framework_installer_adoption.py:1036: in test_adopt_chooses_a_base_by_content
+    assert {name: problems for name, problems in failures.items() if problems} == {}, "adopt (AC-2):\n" + json.dumps(
+E   AssertionError: adopt (AC-2):
+E     {
+E       "by content": [],
+E       "the source-path ties": [
+E         "config/framework-lock.json files is {'.githooks/shared': 'src/hooks/shared-copy', 'scripts/tool.py': 'src/payload/scripts/alpha/tool.py'}, not {'scripts/tool.py': 'src/payload/scripts/alpha/tool.py', '.githooks/shared': 'templates/githooks/shared'}",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nabsent\t.claude/rules/house rules.md\nabsent\t.githooks/edited\nabsent\t.githooks/later\nabsent\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.01.01\nabsent\t.githooks/side\nabsent\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.01.01\n\n--- reasons\nadopt: 1 candidate versions, 21 distinct files read\n"
+E       ]
+E     }
+E   assert {'the source-...iles read\n']} == {}
+E     
+E     Left contains 1 more item:
+E     {'the source-path ties': ['config/framework-lock.json files is '
+E                               "{'.githooks/shared': 'src/hooks/shared-copy', "
+E                               "'scripts/tool.py': "
+E                               "'src/payload/scripts/alpha/tool.py'}, not "
+E                               "{'scripts/tool.py': "...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 1 candidate versions, 21 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_chooses_a_base_by_content
+============================= 1 failed in 24.04s ==============================
+exit=1

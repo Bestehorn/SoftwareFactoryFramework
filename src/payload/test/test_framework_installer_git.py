@@ -19,6 +19,8 @@ What the tests read of ``framework_installer.git`` (design § Components names t
 * ``ProjectGit.merge_file(*, current, base, other)`` (issue #170, design D6 "The call"): the standard output of ``git
   merge-file -p -q <current> <base> <other>`` over the three contents (``bytes``) for exit status 0, None for 1 to 127
   (a conflict), and ``errors.GitCallError`` naming the step for any other status.
+* ``parse_tree(*, output)`` (issue #169, design D3 "Reading"): the ``TreeEntry`` of each record of one ``ls-tree -z``
+  output, with ``mode``, ``kind``, ``path`` and ``object_id``, the record's object id as git printed it.
 
 What ``test_redirecting_variables_ignored`` reads of ``framework_installer.cli`` (``tasks.md`` task 5.3): ``main(*,
 argv)``, run in-process from the project root, returning the exit status (design D10: 0 for success). Its argv is
@@ -31,6 +33,10 @@ Rows:
   are objects of each type or missing. ``parse_batch`` returns the answers by position; it refuses the output without
   its trailing line feed and an output that ends before the last name's answer. Example outputs that break D9's header
   pattern, its size or its trailing line feed, or that answer ``missing`` for another name, are refused too.
+* ``test_parse_tree_keeps_the_object_id`` (issue #169 task 2.1; AC-2; design D3 "Reading"): ``parse_tree`` of a
+  literal ``ls-tree -r -z --full-tree`` output, a SHA-1 blob, an executable SHA-256 blob whose path holds a space and a
+  submodule's commit, gives each record's mode, type, object id and path. It asserts ``TreeEntry``'s field
+  ``object_id`` (``dataclasses.fields``) before it reads one, so before task 2.3 it fails on that assertion.
 * ``test_names_only_on_stdin`` (AC-3.1): ``CacheGit.read_blobs`` over the fixture framework's bare repository, through
   the process seam. It answers by position, a name with a space and a missing name among them. No argv holds a
   ``:<path>`` object name, and every ``cat-file --batch`` call reads exactly those names, one per line, from stdin.
@@ -73,7 +79,7 @@ import importlib.util
 import inspect
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
@@ -330,6 +336,41 @@ def test_parse_batch_by_position() -> None:
                 continue
             accepted.append(case)
     assert accepted == [], f"parse_batch accepted the outputs {accepted} for the one name {ONE_NAME!r} (design D9)"
+
+
+# --- Issue #169 AC-2: the tree listing keeps each object id (design D3 "Reading") -----------------------------------
+NAME_PARSE_TREE = "parse_tree"
+NAME_TREE_ENTRY = "TreeEntry"
+FIELD_OBJECT_ID = "object_id"
+#: Object ids of one repeated digit, as `OBJECT_ID`: a SHA-256 id, and the commit a submodule's entry names.
+SHA256_OBJECT_ID = "2" * 64
+SUBMODULE_OBJECT_ID = "3" * 40
+#: A literal `ls-tree -r -z --full-tree` output (git-scm.com git-ls-tree, OUTPUT FORMAT): `<mode> SP <type> SP
+#: <object> TAB <path>`, each record ending in NUL and its path not quoted.
+LS_TREE_OUTPUT = (
+    b"100644 blob 1111111111111111111111111111111111111111\tlib/tool.py\x00"
+    b"100755 blob 2222222222222222222222222222222222222222222222222222222222222222\tbin/run me\x00"
+    b"160000 commit 3333333333333333333333333333333333333333\tvendor/module\x00"
+)
+#: Each record of `LS_TREE_OUTPUT` as mode, type, object id and path.
+PARSED_RECORDS: Tuple[Tuple[str, str, str, str], ...] = (
+    ("100644", "blob", OBJECT_ID, "lib/tool.py"),
+    ("100755", "blob", SHA256_OBJECT_ID, "bin/run me"),
+    ("160000", "commit", SUBMODULE_OBJECT_ID, "vendor/module"),
+)
+
+
+def test_parse_tree_keeps_the_object_id() -> None:
+    """Issue #169 AC-2, design D3 "Reading": `TREE_RECORD_RE` keeps a record's object id, so each `TreeEntry` of
+    `parse_tree` carries it with its mode, type and path."""
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_PARSE_TREE, NAME_TREE_ENTRY))
+        names = {field.name for field in fields(class_or_instance=git.TreeEntry)}
+        assert FIELD_OBJECT_ID in names, f"TreeEntry has no field {FIELD_OBJECT_ID}, only {sorted(names)} (design D3)"
+        entries = git.parse_tree(output=LS_TREE_OUTPUT)
+    parsed = [(entry.mode, entry.kind, entry.object_id, entry.path) for entry in entries]
+    assert parsed == list(PARSED_RECORDS), f"parse_tree read {parsed} from {LS_TREE_OUTPUT!r}"
 
 
 # --- AC-3.1: the object names go to stdin ---------------------------------------------------------------------------

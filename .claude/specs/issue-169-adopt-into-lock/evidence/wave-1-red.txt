@@ -1,0 +1,372 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_framework_install_layout.py test/test_framework_entries.py test/test_gate_framework_paths_contract.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [542 items]
+
+............................................F........................... [ 13%]
+FFFFFFFFFFFFFFFFF....................................................... [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+................F....................................................... [ 92%]
+......................................                                   [100%]
+================================== FAILURES ===================================
+_____________ test_lock_holds_no_url_or_hex[bases-of-both-kinds] ______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:662: in test_lock_holds_no_url_or_hex
+    lock, expected_members = no_url_lock(case_name=case_name, installer=installer, lock_module=lock_module)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2494: in no_url_lock
+    based_module = load_bases(installer=installer, names=(NAME_LOCK, NAME_RENDER_LOCK))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_________________________ test_lock_round_trips_bases _________________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2514: in test_lock_round_trips_bases
+    lock_module = load_bases(
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_________ test_read_lock_refuses_malformed_bases[bases-not-an-object] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_________ test_read_lock_refuses_malformed_bases[base-not-an-object] __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+______ test_read_lock_refuses_malformed_bases[base-with-another-member] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+________ test_read_lock_refuses_malformed_bases[release-not-a-string] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_________ test_read_lock_refuses_malformed_bases[marker-not-a-string] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_______ test_read_lock_refuses_malformed_bases[both-release-and-marker] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_____ test_read_lock_refuses_malformed_bases[neither-release-nor-marker] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_________ test_read_lock_refuses_malformed_bases[key-not-a-files-key] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+__________ test_read_lock_refuses_malformed_bases[key-class-managed] __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+__________ test_read_lock_refuses_malformed_bases[key-class-project] __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+______ test_read_lock_refuses_malformed_bases[release-not-a-release-tag] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+____ test_read_lock_refuses_malformed_bases[release-past-the-digit-limit] _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+____ test_read_lock_refuses_malformed_bases[release-equal-to-release-tag] _____
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+______ test_read_lock_refuses_malformed_bases[release-after-release-tag] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+______ test_read_lock_refuses_malformed_bases[marker-not-a-marker-path] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+_______ test_read_lock_refuses_malformed_bases[marker-with-a-backslash] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:2655: in test_read_lock_refuses_malformed_bases
+    lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:2323: in load_bases
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_lock.py:1247: in load_class_records
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:342: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:330: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.lock defines no Base (design § Components)
+____________________ test_release_file_records_its_rewrite ____________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_release.py:1077: in test_release_file_records_its_rewrite
+    require_rewrite(release_file=release_module.ReleaseFile)
+src\payload\test\test_framework_installer_release.py:854: in require_rewrite
+    assert ATTRIBUTE_REWRITE in names, f"ReleaseFile has no field {ATTRIBUTE_REWRITE} (issue #169 design D5): {names}"
+E   AssertionError: ReleaseFile has no field rewrite (issue #169 design D5): ['install_path', 'source_path', 'content', 'executable', 'file_class']
+E   assert 'rewrite' in ['install_path', 'source_path', 'content', 'executable', 'file_class']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_holds_no_url_or_hex[bases-of-both-kinds]
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_round_trips_bases
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[bases-not-an-object]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[base-not-an-object]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[base-with-another-member]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[release-not-a-string]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[marker-not-a-string]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[both-release-and-marker]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[neither-release-nor-marker]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[key-not-a-files-key]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[key-class-managed]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[key-class-project]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[release-not-a-release-tag]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[release-past-the-digit-limit]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[release-equal-to-release-tag]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[release-after-release-tag]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[marker-not-a-marker-path]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[marker-with-a-backslash]
+FAILED src/payload/test/test_framework_installer_release.py::test_release_file_records_its_rewrite
+================= 19 failed, 523 passed in 932.24s (0:15:32) ==================
+exit_engine=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 24 items
+
+test\e2e_installer\e2e_framework_root.py ....                            [ 16%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 75%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 24 passed in 147.71s (0:02:27) ========================
+exit_e2e=0
+capture=done

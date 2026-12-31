@@ -44,6 +44,19 @@ The project: ``make_project(tmp_path=..., trees=...)`` is a ``git init`` project
 not exist. It holds a committed ``.gitignore`` of ``__pycache__/`` and one committed project file in each present tree,
 so a linked worktree of it has the tree too.
 
+The adoption fixtures (issue #169, design § Testing Strategy "New fixtures", DL-019), on tags of their own
+(``ADOPTION_*_TAG``): ``make_adoption_framework(tmp_path=...)`` builds an ``AdoptionFrameworkFixture``, a
+``FrameworkFixture`` that publishes its own side tag. Its ``main`` carries ``ADOPTION_OLDER_RELEASE`` and
+``ADOPTION_NEWER_RELEASE``, which ship no ``layout.json`` and keep ``tool.py`` at ``MOVED_TOOL_SOURCE`` with other
+content in each; then an untagged commit (``untagged_commit``) that changes one hook of the ``.githooks/`` row; then
+``ADOPTION_TARGET_RELEASE``, the classed release with five hooks of that row added, and ``ADOPTION_LATER_RELEASE``,
+which changes one hook. ``ADOPTION_SIDE_TAG`` orders before the target and tags a commit on top of the newer release,
+which changes another hook, that ``main`` does not contain. ``ADOPTION_INSTALLED`` is what the target installs for each
+part, ``ADOPTION_INSTALL_SOURCES`` each install path's source path in it, and ``ADOPTION_FILE_CLASSES`` its class.
+``make_adoption_project(tmp_path=..., trees=..., marker_commit=...)`` is ``make_project``'s project with an install
+committed on top: ``ADOPTION_PROJECT_FILES`` of its trees, each file but the pre-commit hook differing from the
+target's, and, with ``marker_commit``, each present tree's marker naming that commit and no release tag.
+
 Snapshots: ``snapshot(root=...)`` maps each path outside ``.git`` to its bytes (a directory to None, a link to its
 target). ``snapshot_with_git(root=...)`` also maps ``.git/``, except ``.git/framework-cache/`` (AC-1.4).
 
@@ -127,6 +140,7 @@ CHECKOUT = ("checkout", "--quiet")
 CHECKOUT_DETACHED = ("checkout", "--quiet", "--detach")
 MAKE_EXECUTABLE = ("update-index", "--chmod=+x", "--")
 MAKE_PLAIN = ("update-index", "--chmod=-x", "--")
+EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
 REV_PARSE_VERIFY = ("rev-parse", "--verify", "--quiet")
 PEEL_TO_COMMIT = "^{commit}"
 GIT_DIR_NAME = ".git"
@@ -863,6 +877,232 @@ STRUCTURED_LATER_RELEASE = Release(
     tag=STRUCTURED_LATER_TAG, files=MappingProxyType(structured_later_files()), executable=EXECUTABLE_SOURCES
 )
 
+# --- The adoption framework (issue #169, design § Testing Strategy "New fixtures", DL-019) --------------------------
+#: The adoption framework's tags, on a date of their own: two releases before the engine, a side-branch tag that orders
+#: before the target and that the target's commit does not contain, the target, and a release after it.
+ADOPTION_OLDER_TAG = "v2000.02.01"
+ADOPTION_NEWER_TAG = "v2000.02.02"
+ADOPTION_SIDE_TAG = "v2000.02.03"
+ADOPTION_TARGET_TAG = "v2000.02.04"
+ADOPTION_LATER_TAG = "v2000.02.05"
+UNTAGGED_COMMIT = "Commit a change between releases that no tag names"
+ADOPTION_PROJECT_COMMIT = "Install the framework without a lock"
+HEAD = "HEAD"
+#: Stage the paths that follow and nothing else, so a commit changes exactly those files whatever the host's modes.
+ADD_PATHS = ("add", "--")
+#: Where the releases before the target keep `tool.py`, which the target moved to `TOOL_SOURCE`.
+MOVED_TOOL_SOURCE = f"{SCRIPTS_SOURCE_PREFIX}legacy/tool.py"
+ADOPTION_TOOL_OLDER = b"TOOL = 'older, before the move'\n"
+ADOPTION_TOOL_NEWER = b"TOOL = 'newer, before the move'\n"
+#: Five files of the `managed` `.githooks/` row, each named for what a project of the adoption framework holds of it:
+#: the `shared` hook at the content both older releases share, the `untagged` hook at the untagged commit's, the
+#: `edited` hook with a local edit, the `side` hook at the side-branch tag's and the `later` hook at the release after
+#: the target's.
+ADOPTION_SHARED_HOOK_SOURCE = f"{GITHOOKS_PREFIX}shared"
+ADOPTION_SHARED_HOOK_TARGET = f"{GITHOOKS_TARGET}shared"
+ADOPTION_UNTAGGED_HOOK_SOURCE = f"{GITHOOKS_PREFIX}untagged"
+ADOPTION_UNTAGGED_HOOK_TARGET = f"{GITHOOKS_TARGET}untagged"
+ADOPTION_EDITED_HOOK_SOURCE = f"{GITHOOKS_PREFIX}edited"
+ADOPTION_EDITED_HOOK_TARGET = f"{GITHOOKS_TARGET}edited"
+ADOPTION_SIDE_HOOK_SOURCE = f"{GITHOOKS_PREFIX}side"
+ADOPTION_SIDE_HOOK_TARGET = f"{GITHOOKS_TARGET}side"
+ADOPTION_LATER_HOOK_SOURCE = f"{GITHOOKS_PREFIX}later"
+ADOPTION_LATER_HOOK_TARGET = f"{GITHOOKS_TARGET}later"
+ADOPTION_HOOK_TARGETS: Tuple[str, ...] = (
+    ADOPTION_SHARED_HOOK_TARGET,
+    ADOPTION_UNTAGGED_HOOK_TARGET,
+    ADOPTION_EDITED_HOOK_TARGET,
+    ADOPTION_SIDE_HOOK_TARGET,
+    ADOPTION_LATER_HOOK_TARGET,
+)
+#: Each hook's content in both releases before the target, which the untagged and the side commit keep but for the one
+#: hook each changes.
+ADOPTION_SHARED_HOOK_BEFORE = b"#!/bin/sh\necho 'shared, as both older releases word it'\n"
+ADOPTION_UNTAGGED_HOOK_BEFORE = b"#!/bin/sh\necho 'untagged, as both older releases word it'\n"
+ADOPTION_EDITED_HOOK_BEFORE = b"#!/bin/sh\necho 'edited, as both older releases word it'\n"
+ADOPTION_SIDE_HOOK_BEFORE = b"#!/bin/sh\necho 'side, as both older releases word it'\n"
+ADOPTION_LATER_HOOK_BEFORE = b"#!/bin/sh\necho 'later, as both older releases word it'\n"
+#: The untagged commit's content of the untagged hook, the project's local edit of the edited hook, the side commit's
+#: content of the side hook and the later release's content of the later hook: each held by that revision alone.
+ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED = b"#!/bin/sh\necho 'untagged, as the untagged commit words it'\n"
+ADOPTION_EDITED_HOOK_LOCAL = b"#!/bin/sh\necho 'edited, as the project words it'\n"
+ADOPTION_SIDE_HOOK_AT_SIDE = b"#!/bin/sh\necho 'side, as the side-branch tag words it'\n"
+ADOPTION_LATER_HOOK_AT_LATER = b"#!/bin/sh\necho 'later, as the release after the target words it'\n"
+#: Each hook's content in the target.
+ADOPTION_SHARED_HOOK_AT_TARGET = b"#!/bin/sh\necho 'shared, as the target words it'\n"
+ADOPTION_UNTAGGED_HOOK_AT_TARGET = b"#!/bin/sh\necho 'untagged, as the target words it'\n"
+ADOPTION_EDITED_HOOK_AT_TARGET = b"#!/bin/sh\necho 'edited, as the target words it'\n"
+ADOPTION_SIDE_HOOK_AT_TARGET = b"#!/bin/sh\necho 'side, as the target words it'\n"
+ADOPTION_LATER_HOOK_AT_TARGET = b"#!/bin/sh\necho 'later, as the target words it'\n"
+#: The seeded rule and the tolerant agent as both releases before the target word them, and as a project holds them.
+ADOPTION_HOUSE_RULES_BEFORE = b"# House rules, as both older releases word them\n"
+ADOPTION_AGENT_BEFORE = b'{"name": "agent", "description": "as both older releases word it"}\n'
+#: Each hook's source and its content in the releases before the target, and in the target.
+ADOPTION_HOOKS_BEFORE: Mapping[str, bytes] = MappingProxyType(
+    {
+        ADOPTION_SHARED_HOOK_SOURCE: ADOPTION_SHARED_HOOK_BEFORE,
+        ADOPTION_UNTAGGED_HOOK_SOURCE: ADOPTION_UNTAGGED_HOOK_BEFORE,
+        ADOPTION_EDITED_HOOK_SOURCE: ADOPTION_EDITED_HOOK_BEFORE,
+        ADOPTION_SIDE_HOOK_SOURCE: ADOPTION_SIDE_HOOK_BEFORE,
+        ADOPTION_LATER_HOOK_SOURCE: ADOPTION_LATER_HOOK_BEFORE,
+    }
+)
+ADOPTION_HOOKS_AT_TARGET: Mapping[str, bytes] = MappingProxyType(
+    {
+        ADOPTION_SHARED_HOOK_SOURCE: ADOPTION_SHARED_HOOK_AT_TARGET,
+        ADOPTION_UNTAGGED_HOOK_SOURCE: ADOPTION_UNTAGGED_HOOK_AT_TARGET,
+        ADOPTION_EDITED_HOOK_SOURCE: ADOPTION_EDITED_HOOK_AT_TARGET,
+        ADOPTION_SIDE_HOOK_SOURCE: ADOPTION_SIDE_HOOK_AT_TARGET,
+        ADOPTION_LATER_HOOK_SOURCE: ADOPTION_LATER_HOOK_AT_TARGET,
+    }
+)
+
+
+def adoption_older_files(*, tool: bytes) -> Dict[str, bytes]:
+    """A release before the engine: the older release's files without `layout.json`, `tool` at `MOVED_TOOL_SOURCE`
+    instead of `TOOL_SOURCE`, each hook at its content before the target, and the seeded rule and the tolerant agent as
+    `ADOPTION_HOUSE_RULES_BEFORE` and `ADOPTION_AGENT_BEFORE`; the Kiro guide's source holds `GUIDE_OLDER`."""
+    files = dict(OLDER_RELEASE.files)
+    del files[LAYOUT_PATH]
+    del files[TOOL_SOURCE]
+    files.update(ADOPTION_HOOKS_BEFORE)
+    files.update(
+        {
+            MOVED_TOOL_SOURCE: tool,
+            HOUSE_RULES_SOURCE: ADOPTION_HOUSE_RULES_BEFORE,
+            AGENT_SOURCE: ADOPTION_AGENT_BEFORE,
+        }
+    )
+    return files
+
+
+def adoption_target_files(*, later_hook: bytes) -> Dict[str, bytes]:
+    """The target's tree, or with `later_hook` other than `ADOPTION_LATER_HOOK_AT_TARGET` the later release's: the
+    classed release's files under `classed_layout()` (its rows give `seeded` and `tolerant`, and its `structured`
+    member names D3's three targets), each hook at its content in the target, and `later_hook` as the later hook."""
+    files = classed_release_files()
+    files.update(ADOPTION_HOOKS_AT_TARGET)
+    files[ADOPTION_LATER_HOOK_SOURCE] = later_hook
+    return files
+
+
+#: The two releases before the target, which ship no `layout.json`: the newer holds other content for the moved
+#: `tool.py`, and both hold the same content for every other file.
+ADOPTION_OLDER_RELEASE = Release(
+    tag=ADOPTION_OLDER_TAG,
+    files=MappingProxyType(adoption_older_files(tool=ADOPTION_TOOL_OLDER)),
+    executable=EXECUTABLE_SOURCES,
+)
+ADOPTION_NEWER_RELEASE = Release(
+    tag=ADOPTION_NEWER_TAG,
+    files=MappingProxyType(adoption_older_files(tool=ADOPTION_TOOL_NEWER)),
+    executable=EXECUTABLE_SOURCES,
+)
+#: The target and the release after it, which changes the later hook only.
+ADOPTION_TARGET_RELEASE = Release(
+    tag=ADOPTION_TARGET_TAG,
+    files=MappingProxyType(adoption_target_files(later_hook=ADOPTION_LATER_HOOK_AT_TARGET)),
+    executable=EXECUTABLE_SOURCES,
+)
+ADOPTION_LATER_RELEASE = Release(
+    tag=ADOPTION_LATER_TAG,
+    files=MappingProxyType(adoption_target_files(later_hook=ADOPTION_LATER_HOOK_AT_LATER)),
+    executable=EXECUTABLE_SOURCES,
+)
+#: The releases of `main`, in order; the untagged commit follows the newer release's.
+ADOPTION_RELEASES: Tuple[Release, ...] = (
+    ADOPTION_OLDER_RELEASE,
+    ADOPTION_NEWER_RELEASE,
+    ADOPTION_TARGET_RELEASE,
+    ADOPTION_LATER_RELEASE,
+)
+#: What the target installs for each part, as `INSTALLED` holds it for a release: the classed release's files, which
+#: are `INSTALLED[NEWER_TAG]`'s, and the five hooks in the shared part.
+ADOPTION_INSTALLED: Mapping[str, Mapping[str, bytes]] = MappingProxyType(
+    {
+        **INSTALLED[NEWER_TAG],
+        TREE_SHARED: MappingProxyType(
+            {
+                **INSTALLED[NEWER_TAG][TREE_SHARED],
+                ADOPTION_SHARED_HOOK_TARGET: ADOPTION_SHARED_HOOK_AT_TARGET,
+                ADOPTION_UNTAGGED_HOOK_TARGET: ADOPTION_UNTAGGED_HOOK_AT_TARGET,
+                ADOPTION_EDITED_HOOK_TARGET: ADOPTION_EDITED_HOOK_AT_TARGET,
+                ADOPTION_SIDE_HOOK_TARGET: ADOPTION_SIDE_HOOK_AT_TARGET,
+                ADOPTION_LATER_HOOK_TARGET: ADOPTION_LATER_HOOK_AT_TARGET,
+            }
+        ),
+    }
+)
+#: Each install path of the target and its source path in the target.
+ADOPTION_INSTALL_SOURCES: Mapping[str, str] = MappingProxyType(
+    {
+        **{path: INSTALL_SOURCES[path] for files in INSTALLED[NEWER_TAG].values() for path in files},
+        ADOPTION_SHARED_HOOK_TARGET: ADOPTION_SHARED_HOOK_SOURCE,
+        ADOPTION_UNTAGGED_HOOK_TARGET: ADOPTION_UNTAGGED_HOOK_SOURCE,
+        ADOPTION_EDITED_HOOK_TARGET: ADOPTION_EDITED_HOOK_SOURCE,
+        ADOPTION_SIDE_HOOK_TARGET: ADOPTION_SIDE_HOOK_SOURCE,
+        ADOPTION_LATER_HOOK_TARGET: ADOPTION_LATER_HOOK_SOURCE,
+    }
+)
+#: The class of each install path the target maps: the classed release's, and `managed` for each hook.
+ADOPTION_FILE_CLASSES: Mapping[str, str] = MappingProxyType(
+    {**CLASSED_FILE_CLASSES, **{path: CLASS_MANAGED for path in ADOPTION_HOOK_TARGETS}}
+)
+
+
+def adoption_installed_files(*, parts: Sequence[str]) -> Dict[str, bytes]:
+    """What an install of the target writes for `parts` (tree and group names), install path to content."""
+    found: Dict[str, bytes] = {}
+    for part in parts:
+        found.update(ADOPTION_INSTALLED[part])
+    return found
+
+
+# --- The adoption projects (issue #169, design § Testing Strategy "New fixtures") -----------------------------------
+#: What a project of the adoption framework holds of each part, install path to content, each but the pre-commit hook
+#: differing from the target's: the moved `tool.py` at the older release's content, the shared hook at both older
+#: releases', the untagged hook at the untagged commit's, the edited hook with a local edit, the side hook at the
+#: side-branch tag's, the later hook at the later release's, and the pre-commit hook at the target's; the seeded rule;
+#: the tolerant agent and, as the Kiro rewrite writes it, the guide at both older releases' content.
+ADOPTION_PROJECT_FILES: Mapping[str, Mapping[str, bytes]] = MappingProxyType(
+    {
+        TREE_SHARED: MappingProxyType(
+            {
+                TOOL_TARGET: ADOPTION_TOOL_OLDER,
+                ADOPTION_SHARED_HOOK_TARGET: ADOPTION_SHARED_HOOK_BEFORE,
+                ADOPTION_UNTAGGED_HOOK_TARGET: ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED,
+                ADOPTION_EDITED_HOOK_TARGET: ADOPTION_EDITED_HOOK_LOCAL,
+                ADOPTION_SIDE_HOOK_TARGET: ADOPTION_SIDE_HOOK_AT_SIDE,
+                ADOPTION_LATER_HOOK_TARGET: ADOPTION_LATER_HOOK_AT_LATER,
+                PRE_COMMIT_TARGET: PRE_COMMIT,
+            }
+        ),
+        TREE_CLAUDE: MappingProxyType({HOUSE_RULES_TARGET: ADOPTION_HOUSE_RULES_BEFORE}),
+        TREE_KIRO: MappingProxyType({AGENT_TARGET: ADOPTION_AGENT_BEFORE, GUIDE_TARGET: GUIDE_OLDER_KIRO}),
+    }
+)
+MARKER_FILENAME = "FRAMEWORK_COMMIT"
+#: The marker of each tree, in the order of `framework_update_check.MARKER_PATHS`.
+MARKER_TARGETS: Mapping[str, str] = MappingProxyType(
+    {tree: f"{TREE_DIRS[tree]}/{MARKER_FILENAME}" for tree in (TREE_CLAUDE, TREE_KIRO)}
+)
+#: A marker without a release tag, `<commit> <YYYY-MM-DD>`, which `prompts/update.txt` step 2 reads by its first field.
+ADOPTION_MARKER_LINE = "{commit} {date}" + LINE_FEED
+ADOPTION_MARKER_DATE = "2000-02-02"
+
+
+def adoption_project_files(*, trees: Sequence[str]) -> Dict[str, bytes]:
+    """What a project of the adoption framework with the client trees `trees` holds of the target's install paths."""
+    found = dict(ADOPTION_PROJECT_FILES[TREE_SHARED])
+    for tree in trees:
+        found.update(ADOPTION_PROJECT_FILES[tree])
+    return found
+
+
+def adoption_marker(*, commit: str) -> bytes:
+    """A marker whose first field names `commit` and which names no release tag."""
+    return ADOPTION_MARKER_LINE.format(commit=commit, date=ADOPTION_MARKER_DATE).encode(encoding=TEXT_ENCODING)
+
 
 # --- Files ----------------------------------------------------------------------------------------------------------
 
@@ -1086,7 +1326,9 @@ class FrameworkFixture(GitFixture):
         self.git(args=[*TAG_ANNOTATED, TAG_MESSAGE.format(tag=release.tag), release.tag])
 
     def set_modes(self, *, release: Release) -> None:
-        """Mode `100755` in the index for `release.executable`, `100644` for every other file, on any host."""
+        """Mode `100755` in the index for `release.executable`, `100644` for every other file, on any host, and the
+        work tree's execute bits to match: on a POSIX host a work tree that disagrees with the index is a local
+        change, and a later checkout that rewrites the file refuses (CI run 53031058558, `commit_side`)."""
         unknown = sorted(release.executable - set(release.files))
         assert not unknown, f"{release.tag} marks {unknown} executable but holds no such file"
         executable = sorted(release.executable)
@@ -1095,6 +1337,12 @@ class FrameworkFixture(GitFixture):
             self.git(args=[*MAKE_EXECUTABLE, *executable])
         if plain:
             self.git(args=[*MAKE_PLAIN, *plain])
+        for relative in executable:
+            path = self.root / relative
+            path.chmod(mode=path.stat().st_mode | EXECUTE_BITS)
+        for relative in plain:
+            path = self.root / relative
+            path.chmod(mode=path.stat().st_mode & ~EXECUTE_BITS)
 
     def commit_side(self, *, base: str) -> None:
         """`SIDE_TAG` on a commit on top of `base` that `main` does not contain."""
@@ -1155,6 +1403,115 @@ def make_project(*, tmp_path: Path, trees: Sequence[str], name: str = PROJECT_NA
         origin=tmp_path / f"{name}{MISSING_ORIGIN_SUFFIX}",
         hooks=no_hooks(tmp_path=tmp_path),
         trees=tuple(trees),
+    )
+    return project.build()
+
+
+# --- The adoption fixtures (issue #169, DL-019) ---------------------------------------------------------------------
+
+
+class AdoptionFrameworkFixture(FrameworkFixture):
+    """The adoption framework (DL-019): `main` carries its releases with an untagged commit right after the newer
+    release's, which changes the untagged hook only; `ADOPTION_SIDE_TAG`, which orders before the target, tags a commit
+    on top of the newer release that `main` does not contain, which changes the side hook only. `untagged_commit` is
+    the untagged commit's id, and `commits` maps each tag, the side tag among them, to its commit."""
+
+    def __init__(self, *, root: Path, bare: Path, hooks: Path) -> None:
+        super().__init__(root=root, bare=bare, hooks=hooks)
+        self.side_tag = ADOPTION_SIDE_TAG
+        self.untagged_commit = ""
+
+    def build(self, *, releases: Sequence[Release]) -> AdoptionFrameworkFixture:
+        tags = [release.tag for release in releases]
+        assert ADOPTION_NEWER_TAG in tags, (
+            f"{tags} lack {ADOPTION_NEWER_TAG}, the base of the untagged and side commits"
+        )
+        self.git(args=[*INIT, self.root.as_posix()], cwd=self.root.parent)
+        for release in releases:
+            self.commit_release(release=release)
+            if release.tag == ADOPTION_NEWER_TAG:
+                self.commit_untagged()
+        self.commit_side(base=ADOPTION_NEWER_TAG)
+        self.publish()
+        self.releases = tuple(releases)
+        self.commits = {tag: self.commit_of(revision=tag) for tag in (*tags, self.side_tag)}
+        return self
+
+    def commit_paths(self, *, paths: Sequence[str], message: str) -> None:
+        """Stage `paths` alone and commit them: a commit that changes those files only, on any host."""
+        self.git(args=[*ADD_PATHS, *paths])
+        self.git(args=[*COMMIT, message])
+
+    def commit_untagged(self) -> None:
+        """The untagged hook at `ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED` as the next commit of `main`, which no tag
+        names."""
+        write_bytes(path=self.root / ADOPTION_UNTAGGED_HOOK_SOURCE, data=ADOPTION_UNTAGGED_HOOK_AT_UNTAGGED)
+        self.commit_paths(paths=[ADOPTION_UNTAGGED_HOOK_SOURCE], message=UNTAGGED_COMMIT)
+        self.untagged_commit = self.commit_of(revision=HEAD)
+
+    def commit_side(self, *, base: str) -> None:
+        """`ADOPTION_SIDE_TAG` on a commit on top of `base` that `main` does not contain: the side hook at
+        `ADOPTION_SIDE_HOOK_AT_SIDE`."""
+        self.git(args=[*CHECKOUT_DETACHED, base])
+        write_bytes(path=self.root / ADOPTION_SIDE_HOOK_SOURCE, data=ADOPTION_SIDE_HOOK_AT_SIDE)
+        self.commit_paths(paths=[ADOPTION_SIDE_HOOK_SOURCE], message=SIDE_COMMIT)
+        self.git(args=[*TAG_ANNOTATED, TAG_MESSAGE.format(tag=self.side_tag), self.side_tag])
+        self.git(args=[*CHECKOUT, TRUNK])
+
+
+class AdoptionProjectFixture(ProjectFixture):
+    """An install of the adoption framework that holds no lock: `ProjectFixture`'s project, then one more commit of
+    `adoption_project_files(trees=...)` and, when `marker_commit` is given, the marker of each present tree naming it.
+    `files` and `markers` map each path that commit wrote to its bytes."""
+
+    def __init__(
+        self, *, root: Path, origin: Path, hooks: Path, trees: Tuple[str, ...], marker_commit: Optional[str]
+    ) -> None:
+        super().__init__(root=root, origin=origin, hooks=hooks, trees=trees)
+        self.marker_commit = marker_commit
+        self.files: Dict[str, bytes] = {}
+        self.markers: Dict[str, bytes] = {}
+
+    def build(self) -> AdoptionProjectFixture:
+        super().build()
+        self.files = adoption_project_files(trees=self.trees)
+        if self.marker_commit is not None:
+            marker = adoption_marker(commit=self.marker_commit)
+            self.markers = {path: marker for tree, path in MARKER_TARGETS.items() if tree in self.trees}
+        for relative, data in {**self.files, **self.markers}.items():
+            write_bytes(path=self.root / relative, data=data)
+        self.commit_all(message=ADOPTION_PROJECT_COMMIT)
+        return self
+
+
+def make_adoption_framework(*, tmp_path: Path, name: str = FRAMEWORK_NAME) -> AdoptionFrameworkFixture:
+    """The adoption framework under `tmp_path`: `ADOPTION_RELEASES` and the untagged commit on `main`,
+    `ADOPTION_SIDE_TAG` off it, all published."""
+    assert_git_on_path()
+    assert ADOPTION_SIDE_TAG < ADOPTION_TARGET_TAG, f"{ADOPTION_SIDE_TAG} does not order before {ADOPTION_TARGET_TAG}"
+    framework = AdoptionFrameworkFixture(
+        root=tmp_path / f"{name}{WORK_SUFFIX}",
+        bare=tmp_path / f"{name}{BARE_SUFFIX}",
+        hooks=no_hooks(tmp_path=tmp_path),
+    )
+    return framework.build(releases=ADOPTION_RELEASES)
+
+
+def make_adoption_project(
+    *, tmp_path: Path, trees: Sequence[str], marker_commit: Optional[str] = None, name: str = PROJECT_NAME
+) -> AdoptionProjectFixture:
+    """A committed project under `tmp_path` with the client trees `trees` that holds an install of the adoption
+    framework and no lock; with `marker_commit` (the design's marker names `untagged_commit`), each present tree's
+    marker names that commit."""
+    assert_git_on_path()
+    unknown = sorted(set(trees) - set(TREE_DIRS))
+    assert not unknown, f"no such tree {unknown}: a project's trees are {sorted(TREE_DIRS)}"
+    project = AdoptionProjectFixture(
+        root=tmp_path / name,
+        origin=tmp_path / f"{name}{MISSING_ORIGIN_SUFFIX}",
+        hooks=no_hooks(tmp_path=tmp_path),
+        trees=tuple(trees),
+        marker_commit=marker_commit,
     )
     return project.build()
 

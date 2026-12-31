@@ -1,0 +1,46 @@
+MUTANT W1-M3: lock.py _base_problems: 'elif value != CLASS_MERGED:' -> 'elif False:' (a base on a non-merged path accepted)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index e5e63ee..9b9cc3d 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -370,7 +370,7 @@ def _base_problems(*, lock: Lock) -> List[str]:
+         value = lock.class_of(path=path)
+         if path not in lock.files:
+             problems.append(f"{FIELD_BASES} names {path!r}, which {FIELD_FILES} does not name")
+-        elif value != CLASS_MERGED:
++        elif False:
+             problems.append(f"{FIELD_BASES} names {path!r}, whose class is {value!r}, not {CLASS_MERGED}")
+         if base.release:
+             problems.extend(_base_release_problems(path=path, release=base.release, release_tag=lock.release_tag))
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 16 items
+
+src\payload\test\test_framework_installer_lock.py ........FF......       [100%]
+
+================================== FAILURES ===================================
+__________ test_read_lock_refuses_malformed_bases[key-class-managed] __________
+src\payload\test\test_framework_installer_lock.py:2660: in test_read_lock_refuses_malformed_bases
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the key-class-managed lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: 
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+__________ test_read_lock_refuses_malformed_bases[key-class-project] __________
+src\payload\test\test_framework_installer_lock.py:2660: in test_read_lock_refuses_malformed_bases
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the key-class-project lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: 
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[key-class-managed]
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[key-class-project]
+======================== 2 failed, 14 passed in 5.84s =========================
+exit=1

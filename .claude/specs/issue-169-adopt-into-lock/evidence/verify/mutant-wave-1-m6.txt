@@ -1,0 +1,54 @@
+MUTANT W1-M6 (UB-1): lock.py render_lock: 'if lock.bases:' -> 'if True:' (a lock without bases gains an empty bases member)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index e5e63ee..7471ea8 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -526,7 +526,7 @@ def render_lock(*, lock: Lock) -> Mapping[str, bytes]:
+     holds = _in_tag_order(tags=lock.holds)
+     if holds:
+         document[FIELD_HELD_RELEASES] = list(holds)
+-    if lock.bases:
++    if True:
+         document[FIELD_BASES] = {path: _base_record(base=lock.bases[path]) for path in sorted(lock.bases)}
+     text = json.dumps(obj=document, sort_keys=True, indent=JSON_INDENT) + LINE_END
+     return {
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py::test_lock_without_class_records_renders_today src/payload/test/test_framework_installer_lock.py::test_render_is_byte_stable
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_lock.py FF                     [100%]
+
+================================== FAILURES ===================================
+________________ test_lock_without_class_records_renders_today ________________
+src\payload\test\test_framework_installer_lock.py:1606: in test_lock_without_class_records_renders_today
+    assert wrong == {}, f"a lock without class records does not render #168's bytes {expected!r}: {wrong!r}"
+E   AssertionError: a lock without class records does not render #168's bytes {'config/framework-lock.sha256': b'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01  .claude/hooks/hooks.py\n41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47  scripts/tool.py\n', 'config/framework-lock.json': b'{\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\n    "scripts/tool.py": "src/payload/scripts/tool.py"\n  },\n  "format": 1,\n  "groups": [\n    "github"\n  ],\n  "left_to_merge": [\n    "scripts/tool.py"\n  ],\n  "release_tag": "v2000.01.02"\n}\n'}: {'five fields': {'config/framework-lock.sha256': b'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01  .claude/hooks/hooks.py\n41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47  scripts/tool.py\n', 'config/framework-lock.json': b'{\n  "bases": {},\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\n    "scripts/tool.py": "src/payload/scripts/tool.py"\n  },\n  "format": 1,\n  "groups": [\n    "github"\n  ],\n  "left_to_merge": [\n    "scripts/tool.py"\n  ],\n  "release_tag": "v2000.01.02"\n}\n'}, 'four empty class records': {'config/framework-lock.sha256': b'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01  .claude/hooks/hooks.py\n41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47  scripts/tool.py\n', 'config/framework-lock.json': b'{\n  "bases": {},\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\n    "scripts/tool.py": "src/payload/scripts/tool.py"\n  },\n  "format": 1,\n  "groups": [\n    "github"\n  ],\n  "left_to_merge": [\n    "scripts/tool.py"\n  ],\n  "release_tag": "v2000.01.02"\n}\n'}}
+E   assert {'five fields...01.02"\n}\n'}} == {}
+E     
+E     Left contains 2 more items:
+E     {'five fields': {'config/framework-lock.json': b'{\n  "bases": {},\n  "files": '
+E                                                    b'{\n    ".claude/hooks/hooks.p'
+E                                                    b'y": "src/hooks/hooks.py",\n  '
+E                                                    b'  "scripts/tool.py": "src/pa'
+E                                                    b'yload/scripts/tool.py"\n  },\n'...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________________________ test_render_is_byte_stable __________________________
+src\payload\test\test_framework_installer_lock.py:704: in test_render_is_byte_stable
+    assert forward_files == expected, f"render_lock gave {forward_files!r}, not {expected!r}"
+E   AssertionError: render_lock gave {'config/framework-lock.sha256': b'9b57456baefe0bc91c43059076fce149d3acdb1f0401c21c6041e08a95e60c18  .claude/hooks/hooks.py\n493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f  .claude/hooks/lib/util.py\ncf68a7e7aa74f5a98c486dac40d9ebe26cddc40be53dda036a71c504cf5a5350  .claude/rules/added.md\nbd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f  .claude/rules/house rules.md\n6ca7f8f20482c6814f1797bf29746f7849ac92f65ca3289d8429e094b42ee659  .claude/rules/r\xc3\xa8gles.md\n306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb  .githooks/pre-commit\nba664759ba4b250ddf02644c10685314faf7f0a4d0dc93691c985b96010e4467  .kiro/agents/added.json\nb9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a  .kiro/agents/agent.json\ne362cd00bd0776482dc77288b0580c0e7048c0b3eba51e489221b669ee043cea  .kiro/docs/guide.md\n7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9  scripts/github_tool.py\n676048204abde41e35f74ef79bbd316e7072cad3ef0d04a22a0e1ac4f984febc  scripts/tool.py\n', 'config/framework-lock.json': b'{\n  "bases": {},\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\n    ".claude/hooks/lib/util.py": "src/hooks/lib/util.py",\n    ".claude/rules/added.md": "clients/claude/rules/added.md",\n    ".claude/rules/house rules.md": "clients/claude/rules/house rules.md",\n    ".claude/rules/r\\u00e8gles.md": "clients/claude/rules/r\\u00e8gles.md",\n    ".githooks/pre-commit": "templates/githooks/pre-commit",\n    ".kiro/agents/added.json": "clients/kiro/agents/added.json",\n    ".kiro/agents/agent.json": "clients/kiro/agents/agent.json",\n    ".kiro/docs/guide.md": "clients/common/docs/guide.md",\n    "scripts/github_tool.py": "src/payload/scripts/github_tool.py",\n    "scripts/tool.py": "src/payload/scripts/tool.py"\n  },\n  "format": 1,\n  "groups": [\n    "github",\n    "steward"\n  ],\n  "left_to_merge": [\n    ".claude/hooks/lib/util.py",\n    ".claude/rules/r\\u00e8gles.md",\n    ".kiro/agents/agent.json"\n  ],\n  "release_tag": "v2000.01.03"\n}\n'}, not {'config/framework-lock.sha256': b'9b57456baefe0bc91c43059076fce149d3acdb1f0401c21c6041e08a95e60c18  .claude/hooks/hooks.py\n493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f  .claude/hooks/lib/util.py\ncf68a7e7aa74f5a98c486dac40d9ebe26cddc40be53dda036a71c504cf5a5350  .claude/rules/added.md\nbd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f  .claude/rules/house rules.md\n6ca7f8f20482c6814f1797bf29746f7849ac92f65ca3289d8429e094b42ee659  .claude/rules/r\xc3\xa8gles.md\n306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb  .githooks/pre-commit\nba664759ba4b250ddf02644c10685314faf7f0a4d0dc93691c985b96010e4467  .kiro/agents/added.json\nb9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a  .kiro/agents/agent.json\ne362cd00bd0776482dc77288b0580c0e7048c0b3eba51e489221b669ee043cea  .kiro/docs/guide.md\n7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9  scripts/github_tool.py\n676048204abde41e35f74ef79bbd316e7072cad3ef0d04a22a0e1ac4f984febc  scripts/tool.py\n', 'config/framework-lock.json': b'{\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\n    ".claude/hooks/lib/util.py": "src/hooks/lib/util.py",\n    ".claude/rules/added.md": "clients/claude/rules/added.md",\n    ".claude/rules/house rules.md": "clients/claude/rules/house rules.md",\n    ".claude/rules/r\\u00e8gles.md": "clients/claude/rules/r\\u00e8gles.md",\n    ".githooks/pre-commit": "templates/githooks/pre-commit",\n    ".kiro/agents/added.json": "clients/kiro/agents/added.json",\n    ".kiro/agents/agent.json": "clients/kiro/agents/agent.json",\n    ".kiro/docs/guide.md": "clients/common/docs/guide.md",\n    "scripts/github_tool.py": "src/payload/scripts/github_tool.py",\n    "scripts/tool.py": "src/payload/scripts/tool.py"\n  },\n  "format": 1,\n  "groups": [\n    "github",\n    "steward"\n  ],\n  "left_to_merge": [\n    ".claude/hooks/lib/util.py",\n    ".claude/rules/r\\u00e8gles.md",\n    ".kiro/agents/agent.json"\n  ],\n  "release_tag": "v2000.01.03"\n}\n'}
+E   assert {'config/fram....01.03"\n}\n'} == {'config/fram....01.03"\n}\n'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'config/framework-lock.json': b'{\n  "bases": {},\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\....py",\n    ".claude/rules/r\\u00e8gles.md",\n    ".kiro/agents/agent.json"\n  ],\n  "release_tag": "v2000.01.03"\n}\n'} != {'config/framework-lock.json': b'{\n  "files": {\n    ".claude/hooks/hooks.py": "src/hooks/hooks.py",\n    ".claude/ho....py",\n    ".claude/rules/r\\u00e8gles.md",\n    ".kiro/agents/agent.json"\n  ],\n  "release_tag": "v2000.01.03"\n}\n'}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_without_class_records_renders_today
+FAILED src/payload/test/test_framework_installer_lock.py::test_render_is_byte_stable
+============================== 2 failed in 3.92s ==============================
+exit=1

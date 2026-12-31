@@ -1,0 +1,58 @@
+MUTANT W3-M10: adoption.py classify: a differing tolerant file not left to the merge (left_to_merge=False)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..929b7dd 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -369,7 +369,7 @@ def classify(*, root: Path, file: ReleaseFile, index: CandidateIndex) -> Classif
+     if file.file_class == CLASS_SEEDED:
+         return at_target(file=file, word=CLASS_SEEDED)
+     if file.file_class == CLASS_TOLERANT:
+-        return at_target(file=file, word=CLASS_TOLERANT, left_to_merge=differs)
++        return at_target(file=file, word=CLASS_TOLERANT, left_to_merge=False)
+     if not differs:
+         return at_target(file=file, word=file.file_class)
+     found = index.base_of(file=file, file_digest=file_digest)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_records_each_class_and_changes_no_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+______________ test_adopt_records_each_class_and_changes_no_file ______________
+src\payload\test\test_framework_installer_adoption.py:988: in test_adopt_records_each_class_and_changes_no_file
+    assert failures == {}, "adopt (AC-1, D4):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+E   AssertionError: adopt (AC-1, D4):
+E     {
+E       "plain": [
+E         "the class lines are ['absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged', 'absent\\t.kiro/agents/added.json', 'tolerant\\t.kiro/agents/agent.json', 'merged\\t.kiro/docs/guide.md\\tv2000.02.02', 'merged\\tscripts/tool.py\\tv2000.02.01'], not ['absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged', 'absent\\t.kiro/agents/added.json', 'tolerant\\t.kiro/agents/agent.json\\tleft to merge', 'merged\\t.kiro/docs/guide.md\\tv2000.02.02', 'merged\\tscripts/tool.py\\tv2000.02.01']; differing: ['tolerant\\t.kiro/agents/agent.json', 'tolerant\\t.kiro/agents/agent.json\\tleft to merge']",
+E         "config/framework-lock.json left_to_merge is [], not ['.kiro/agents/agent.json']",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "edges": [
+E         "the class lines are ['absent\\t.claude/hooks/hooks.py', 'managed\\t.claude/hooks/lib/util.py', 'seeded\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged', 'tolerant\\t.kiro/agents/added.json', 'tolerant\\t.kiro/agents/agent.json', 'merged\\t.kiro/docs/guide.md\\tv2000.02.02', 'merged\\tscripts/tool.py'], not ['absent\\t.claude/hooks/hooks.py', 'managed\\t.claude/hooks/lib/util.py', 'seeded\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house rules.md', 'project\\t.githooks/edited', 'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', 'merged\\t.githooks/shared\\tv2000.02.02', 'project\\t.githooks/side', 'project\\t.githooks/untagged', 'tolerant\\t.kiro/agents/added.json', 'tolerant\\t.kiro/agents/agent.json\\tleft to merge', 'merged\\t.kiro/docs/guide.md\\tv2000.02.02', 'merged\\tscripts/tool.py']; differing: ['tolerant\\t.kiro/agents/agent.json', 'tolerant\\t.kiro/agents/agent.json\\tleft to merge']",
+E         "config/framework-lock.json left_to_merge is [], not ['.kiro/agents/agent.json']",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nmanaged\t.claude/hooks/lib/util.py\nseeded\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\ntolerant\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ]
+E     }
+E   assert {'plain': ["t...iles read\n']} == {}
+E     
+E     Left contains 2 more items:
+E     {'edges': ["the class lines are ['absent\\t.claude/hooks/hooks.py', "
+E                "'managed\\t.claude/hooks/lib/util.py', "
+E                "'seeded\\t.claude/rules/added.md', 'seeded\\t.claude/rules/house "
+E                "rules.md', 'project\\t.githooks/edited', "
+E                "'project\\t.githooks/later', 'managed\\t.githooks/pre-commit', "...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_records_each_class_and_changes_no_file
+============================= 1 failed in 23.31s ==============================
+exit=1

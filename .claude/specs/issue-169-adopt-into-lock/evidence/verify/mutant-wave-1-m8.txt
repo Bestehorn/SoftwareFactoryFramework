@@ -1,0 +1,37 @@
+MUTANT W1-M8: lock.py _base_object_problems: no check of members other than release and marker
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index e5e63ee..5beb826 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -678,7 +678,7 @@ def _base_object_problems(*, path: str, item: object) -> List[str]:
+     each a string (D2)."""
+     if not isinstance(item, dict):
+         return [f"{FIELD_BASES} of {path!r} is not an object"]
+-    others = sorted(set(item) - set(BASE_MEMBERS))
++    others: List[str] = []
+     return [
+         *(
+             f"{FIELD_BASES} of {path!r} holds the member {name!r}, which is neither {FIELD_BASE_RELEASE} nor "
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 16 items
+
+src\payload\test\test_framework_installer_lock.py ..F.............       [100%]
+
+================================== FAILURES ===================================
+______ test_read_lock_refuses_malformed_bases[base-with-another-member] _______
+src\payload\test\test_framework_installer_lock.py:2660: in test_read_lock_refuses_malformed_bases
+    assert refusal == INSTALLER_ERROR, (
+E   AssertionError: read_lock of the base-with-another-member lock gave accepted, not an InstallerError that is neither a NoLockError nor a RefusedError: 
+E   assert 'accepted' == 'an Installer... RefusedError'
+E     
+E     - an InstallerError that is neither a NoLockError nor a RefusedError
+E     + accepted
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_malformed_bases[base-with-another-member]
+======================== 1 failed, 15 passed in 5.31s =========================
+exit=1

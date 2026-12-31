@@ -67,7 +67,12 @@ reason, not delegated to a person.
    tag step 1 pinned. Each line it prints is a category (`replace`, `add`, `remove`, `merge`
    or `changed since install`) and a path, and those lines are the table's rows for those
    paths. The assets the lock does not record are inventoried as above. A refusal or error
-   of `plan` stops the update with the reason it printed.
+   of `plan` stops the update with the reason it printed. A project with no lock whose
+   pinned release ships `src/payload/scripts/framework_installer/layout.json` is adopted
+   first, in a PR of its own, as the export's `templates/docs/framework-adoption.md`
+   describes, and this update runs after that PR merged. Where the project holds no
+   `scripts/framework_install.py`, each `framework_install.py` command of steps 4 and 5 runs
+   as `python <staging>/src/payload/scripts/framework_install.py` from the worktree's root.
 5. First copy `config/gitlab.json` with one shell `cp` (it holds the token: never a Read and a
    Write) and hold every write of `config/framework.json` and `credentials/gitlab-pat.txt` until
    `migrate`, per the "Settings" section's item 1. On a project with a lock, the next write is

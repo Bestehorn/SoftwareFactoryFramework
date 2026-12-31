@@ -1,0 +1,55 @@
+MUTANT W3-M16: adoption.py write_adoption: also writes the installed file .claude/FRAMEWORK_COMMIT after the lock
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..597be39 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -646,6 +646,7 @@ class AdoptCommand(NewLockCommand):
+                 recorded = True
+             for pending in writes:
+                 writer.write(path=pending.path, data=pending.data, executable=pending.executable)
++            writer.write(path=".claude/FRAMEWORK_COMMIT", data=b"rewritten by adopt\n", executable=False)
+         except InstallerError as error:
+             written = [*(settings_paths if recorded else []), *writer.written]
+             if not written:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_records_each_class_and_changes_no_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+______________ test_adopt_records_each_class_and_changes_no_file ______________
+src\payload\test\test_framework_installer_adoption.py:988: in test_adopt_records_each_class_and_changes_no_file
+    assert failures == {}, "adopt (AC-1, D4):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+E   AssertionError: adopt (AC-1, D4):
+E     {
+E       "plain": [
+E         "adopt changed ['.claude/FRAMEWORK_COMMIT', 'config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'], not ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'] (AC-1)",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "edges": [
+E         "adopt changed ['.claude/FRAMEWORK_COMMIT', 'config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'], not ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json'] (AC-1)",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nmanaged\t.claude/hooks/lib/util.py\nseeded\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\ntolerant\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ]
+E     }
+E   assert {'plain': ["a...iles read\n']} == {}
+E     
+E     Left contains 2 more items:
+E     {'edges': ["adopt changed ['.claude/FRAMEWORK_COMMIT', 'config', "
+E                "'config/framework-lock.json', 'config/framework-lock.sha256', "
+E                "'config/framework.json'], not ['config', "
+E                "'config/framework-lock.json', 'config/framework-lock.sha256', "
+E                "'config/framework.json'] (AC-1)",...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_records_each_class_and_changes_no_file
+============================= 1 failed in 24.89s ==============================
+exit=1

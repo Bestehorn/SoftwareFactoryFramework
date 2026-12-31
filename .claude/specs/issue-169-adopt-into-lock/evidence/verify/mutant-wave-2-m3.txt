@@ -1,0 +1,52 @@
+MUTANT W2-M3: git.py _tree_entry: the object id of the ls-tree record not kept (TreeEntry.object_id stays '')
+diff --git a/src/payload/scripts/framework_installer/git.py b/src/payload/scripts/framework_installer/git.py
+index 85d5299..eba3e49 100644
+--- a/src/payload/scripts/framework_installer/git.py
++++ b/src/payload/scripts/framework_installer/git.py
+@@ -738,7 +738,6 @@ def _tree_entry(*, record: bytes) -> TreeEntry:
+         mode=match.group(TREE_MODE_GROUP).decode(encoding=ASCII_ENCODING),
+         kind=match.group(TREE_KIND_GROUP).decode(encoding=ASCII_ENCODING),
+         path=match.group(TREE_PATH_GROUP).decode(encoding=TEXT_ENCODING, errors=PATH_DECODE_ERRORS),
+-        object_id=match.group(TREE_OBJECT_GROUP).decode(encoding=ASCII_ENCODING),
+     )
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py::test_tree_entry_carries_its_object_id src/payload/test/test_framework_installer_git.py::test_parse_tree_keeps_the_object_id
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_cache.py F                     [ 50%]
+src\payload\test\test_framework_installer_git.py F                       [100%]
+
+================================== FAILURES ===================================
+____________________ test_tree_entry_carries_its_object_id ____________________
+src\payload\test\test_framework_installer_cache.py:613: in test_tree_entry_carries_its_object_id
+    assert differing == {}, f"list_tree's entries are not each path's mode and rev-parse object id: {differing}"
+E   AssertionError: list_tree's entries are not each path's mode and rev-parse object id: {'v2000.02.01': {'clients/claude/rules/dropped.md': ('100644', ''), 'clients/claude/rules/house rules.md': ('100644', ''), 'clients/common/docs/guide.md': ('100644', ''), 'clients/kiro/agents/agent.json': ('100644', ''), 'src/hooks/hooks.py': ('100755', ''), 'src/hooks/lib/util.py': ('100644', ''), 'src/hooks/ruff.toml': ('100644', ''), 'src/payload/scripts/github_tool.py': ('100644', ''), 'src/payload/scripts/legacy/tool.py': ('100644', ''), 'src/payload/scripts/unmapped.py': ('100644', ''), 'templates/githooks/edited': ('100644', ''), 'templates/githooks/later': ('100644', ''), 'templates/githooks/pre-commit': ('100644', ''), 'templates/githooks/shared': ('100644', ''), 'templates/githooks/side': ('100644', ''), 'templates/githooks/untagged': ('100644', '')}, 'v2000.02.02': {'clients/claude/rules/dropped.md': ('100644', ''), 'clients/claude/rules/house rules.md': ('100644', ''), 'clients/common/docs/guide.md': ('100644', ''), 'clients/kiro/agents/agent.json': ('100644', ''), 'src/hooks/hooks.py': ('100755', ''), 'src/hooks/lib/util.py': ('100644', ''), 'src/hooks/ruff.toml': ('100644', ''), 'src/payload/scripts/github_tool.py': ('100644', ''), 'src/payload/scripts/legacy/tool.py': ('100644', ''), 'src/payload/scripts/unmapped.py': ('100644', ''), 'templates/githooks/edited': ('100644', ''), 'templates/githooks/later': ('100644', ''), 'templates/githooks/pre-commit': ('100644', ''), 'templates/githooks/shared': ('100644', ''), 'templates/githooks/side': ('100644', ''), 'templates/githooks/untagged': ('100644', '')}, 'v2000.02.04': {'clients/claude/rules/added.md': ('100644', ''), 'clients/claude/rules/house rules.md': ('100644', ''), 'clients/common/docs/guide.md': ('100644', ''), 'clients/kiro/agents/added.json': ('100644', ''), 'clients/kiro/agents/agent.json': ('100644', ''), 'src/hooks/hooks.py': ('100755', ''), 'src/hooks/lib/util.py': ('100644', ''), 'src/hooks/ruff.toml': ('100644', ''), 'src/payload/scripts/framework_installer/layout.json': ('100644', ''), 'src/payload/scripts/github_tool.py': ('100644', ''), 'src/payload/scripts/tool.py': ('100644', ''), 'src/payload/scripts/unmapped.py': ('100644', ''), 'templates/framework-entries/CLAUDE.md.template': ('100644', ''), 'templates/framework-entries/gitignore.template': ('100644', ''), 'templates/framework-entries/settings.json.template': ('100644', ''), 'templates/githooks/edited': ('100644', ''), 'templates/githooks/later': ('100644', ''), 'templates/githooks/pre-commit': ('100644', ''), 'templates/githooks/shared': ('100644', ''), 'templates/githooks/side': ('100644', ''), 'templates/githooks/untagged': ('100644', '')}, 'v2000.02.05': {'clients/claude/rules/added.md': ('100644', ''), 'clients/claude/rules/house rules.md': ('100644', ''), 'clients/common/docs/guide.md': ('100644', ''), 'clients/kiro/agents/added.json': ('100644', ''), 'clients/kiro/agents/agent.json': ('100644', ''), 'src/hooks/hooks.py': ('100755', ''), 'src/hooks/lib/util.py': ('100644', ''), 'src/hooks/ruff.toml': ('100644', ''), 'src/payload/scripts/framework_installer/layout.json': ('100644', ''), 'src/payload/scripts/github_tool.py': ('100644', ''), 'src/payload/scripts/tool.py': ('100644', ''), 'src/payload/scripts/unmapped.py': ('100644', ''), 'templates/framework-entries/CLAUDE.md.template': ('100644', ''), 'templates/framework-entries/gitignore.template': ('100644', ''), 'templates/framework-entries/settings.json.template': ('100644', ''), 'templates/githooks/edited': ('100644', ''), 'templates/githooks/later': ('100644', ''), 'templates/githooks/pre-commit': ('100644', ''), 'templates/githooks/shared': ('100644', ''), 'templates/githooks/side': ('100644', ''), 'templates/githooks/untagged': ('100644', '')}}
+E   assert {'v2000.02.01...4', ''), ...}} == {}
+E     
+E     Left contains 4 more items:
+E     {'v2000.02.01': {'clients/claude/rules/dropped.md': ('100644', ''),
+E                      'clients/claude/rules/house rules.md': ('100644', ''),
+E                      'clients/common/docs/guide.md': ('100644', ''),
+E                      'clients/kiro/agents/agent.json': ('100644', ''),
+E                      'src/hooks/hooks.py': ('100755', ''),...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________________ test_parse_tree_keeps_the_object_id _____________________
+src\payload\test\test_framework_installer_git.py:373: in test_parse_tree_keeps_the_object_id
+    assert parsed == list(PARSED_RECORDS), f"parse_tree read {parsed} from {LS_TREE_OUTPUT!r}"
+E   AssertionError: parse_tree read [('100644', 'blob', '', 'lib/tool.py'), ('100755', 'blob', '', 'bin/run me'), ('160000', 'commit', '', 'vendor/module')] from b'100644 blob 1111111111111111111111111111111111111111\tlib/tool.py\x00100755 blob 2222222222222222222222222222222222222222222222222222222222222222\tbin/run me\x00160000 commit 3333333333333333333333333333333333333333\tvendor/module\x00'
+E   assert [('100644', '...ndor/module')] == [('100644', '...ndor/module')]
+E     
+E     At index 0 diff: ('100644', 'blob', '', 'lib/tool.py') != ('100644', 'blob', '1111111111111111111111111111111111111111', 'lib/tool.py')
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_cache.py::test_tree_entry_carries_its_object_id
+FAILED src/payload/test/test_framework_installer_git.py::test_parse_tree_keeps_the_object_id
+============================= 2 failed in 21.06s ==============================
+exit=1

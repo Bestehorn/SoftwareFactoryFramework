@@ -1,0 +1,79 @@
+MUTANT W4-M5: adoption.py RECURRING_PATHS = 1 (a replacement one path holds is proposed)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..507a3fd 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -156,7 +156,7 @@ NO_REWRITE: Rewrite = ()
+ #: D10 step 2's pair: the differing words of a reference line, the `text`, and of the file's line, the `replacement`.
+ Pair = Tuple[str, str]
+ #: How many `project` paths make a pair recur (D10 step 3).
+-RECURRING_PATHS = 2
++RECURRING_PATHS = 1
+ #: The one separator of D10's lines, since an overlay's `text` may be any part of an LF-only content.
+ LINE_FEED = "\n"
+ #: The `SequenceMatcher` opcode whose lines D10 step 2 pairs.
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_proposes_recurring_overlays src/payload/test/test_framework_installer_adoption.py::test_proposed_overlays_recur_and_apply
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_adoption.py FF                 [100%]
+
+================================== FAILURES ===================================
+___________________ test_adopt_proposes_recurring_overlays ____________________
+src\payload\test\test_framework_installer_adoption.py:1905: in test_adopt_proposes_recurring_overlays
+    assert failures == {}, "adopt's proposed overlays (AC-4, D9, D10):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+E   AssertionError: adopt's proposed overlays (AC-4, D9, D10):
+E     {
+E       "shared-shebang": [
+E         "adopt printed the overlay lines ['overlay\\t.githooks/edited\\t{\"kind\":\"replace\",\"path\":\".githooks/edited\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}', 'overlay\\t.githooks/later\\t{\"kind\":\"replace\",\"path\":\".githooks/later\",\"replacement\":\"release after the target\",\"text\":\"target\"}', 'overlay\\t.githooks/side\\t{\"kind\":\"replace\",\"path\":\".githooks/side\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}', 'overlay\\t.githooks/untagged\\t{\"kind\":\"replace\",\"path\":\".githooks/untagged\",\"replacement\":\"untagged commit\",\"text\":\"target\"}'], not ['overlay\\t.githooks/edited\\t{\"kind\":\"replace\",\"path\":\".githooks/edited\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}', 'overlay\\t.githooks/side\\t{\"kind\":\"replace\",\"path\":\".githooks/side\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}']",
+E         "update.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.02.01\noverlay\t.githooks/edited\t{\"kind\":\"replace\",\"path\":\".githooks/edited\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}\noverlay\t.githooks/later\t{\"kind\":\"replace\",\"path\":\".githooks/later\",\"replacement\":\"release after the target\",\"text\":\"target\"}\noverlay\t.githooks/side\t{\"kind\":\"replace\",\"path\":\".githooks/side\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}\noverlay\t.githooks/untagged\t{\"kind\":\"replace\",\"path\":\".githooks/untagged\",\"replacement\":\"untagged commit\",\"text\":\"target\"}\n\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "one-shebang": [
+E         "adopt printed the overlay lines ['overlay\\t.githooks/edited\\t{\"kind\":\"replace\",\"path\":\".githooks/edited\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}', 'overlay\\t.githooks/later\\t{\"kind\":\"replace\",\"path\":\".githooks/later\",\"replacement\":\"release after the target\",\"text\":\"target\"}', 'overlay\\t.githooks/side\\t{\"kind\":\"replace\",\"path\":\".githooks/side\",\"replacement\":\"side-branch tag\",\"text\":\"target\"}', 'overlay\\t.githooks/untagged\\t{\"kind\":\"replace\",\"path\":\".githooks/untagged\",\"replacement\":\"untagged commit\",\"text\":\"target\"}'], not []",
+E         "update.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.02.01\noverlay\t.githooks/edited\t{\"kind\":\"replace\",\"path\":\".githooks/edited\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}\noverlay\t.githooks/later\t{\"kind\":\"replace\",\"path\":\".githooks/later\",\"replacement\":\"release after the target\",\"text\":\"target\"}\noverlay\t.githooks/side\t{\"kind\":\"replace\",\"path\":\".githooks/side\",\"replacement\":\"side-branch tag\",\"text\":\"target\"}\noverlay\t.githooks/untagged\t{\"kind\":\"replace\",\"path\":\".githooks/untagged\",\"replacement\":\"untagged commit\",\"text\":\"target\"}\n\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ]
+E     }
+E   assert {'shared-sheb...iles read\n']} == {}
+E     
+E     Left contains 2 more items:
+E     {'one-shebang': ['adopt printed the overlay lines '
+E                      '[\'overlay\\t.githooks/edited\\t{"kind":"replace","path":".githooks/edited","replacement":"#!/usr/bin/env '
+E                      'bash","text":"#!/bin/sh"}\', '
+E                      '\'overlay\\t.githooks/later\\t{"kind":"replace","path":".githooks/later","replacement":"release '
+E                      'after the target","text":"target"}\', '...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+___________________ test_proposed_overlays_recur_and_apply ____________________
+src\payload\test\test_framework_installer_adoption.py:2163: in test_proposed_overlays_recur_and_apply
+    proposals_recur_and_apply()
+src\payload\test\test_framework_installer_adoption.py:2147: in proposals_recur_and_apply
+    @hypothesis.given(case=overlay_cases())
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_framework_installer_adoption.py:2161: in proposals_recur_and_apply
+    assert failures == [], f"proposed_overlays of {case} (D10):\n" + "\n".join(failures)
+E   AssertionError: proposed_overlays of OverlayCase(slots=2, replaced=(('a', None), ('a', 'b')), kept=((False, True), (True, True))) (D10):
+E     ('.githooks/project-1', 1, 'b') is proposed, though fewer than two paths hold its pair or its target content lacks its line
+E   assert ["('.githooks...cks its line"] == []
+E     
+E     Left contains one more item: "('.githooks/project-1', 1, 'b') is proposed, though fewer than two paths hold its pair or its target content lacks its line"
+E     Use -v to get more diff
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: proposals_recur_and_apply(
+E       case=OverlayCase(slots=2,
+E        replaced=(('a', None), ('a', 'b')),
+E        kept=((False, True), (True, True))),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_proposes_recurring_overlays
+FAILED src/payload/test/test_framework_installer_adoption.py::test_proposed_overlays_recur_and_apply
+============================= 2 failed in 25.53s ==============================
+exit=1

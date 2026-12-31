@@ -1,0 +1,52 @@
+MUTANT W4-M8: adoption.py AdoptCommand.run: the overlay lines are not printed
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..4ddd731 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -601,7 +601,7 @@ class AdoptCommand(NewLockCommand):
+         proposals = adoption_overlays(files=target.files, classified=classified, index=index)
+         writes = lock_writes(lock=adopted_lock(tag=tag, groups=groups, classified=classified))
+         self.write_adoption(source=source, settings=self.settings_writes(), writes=writes)
+-        self.emit_lines(lines=[*(item.line() for item in classified), *overlay_lines(overlays=proposals)])
++        self.emit_lines(lines=[*(item.line() for item in classified)])
+         return Outcome.SUCCESS
+ 
+     def refuse_old_settings(self) -> None:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_proposes_recurring_overlays
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_adopt_proposes_recurring_overlays ____________________
+src\payload\test\test_framework_installer_adoption.py:1905: in test_adopt_proposes_recurring_overlays
+    assert failures == {}, "adopt's proposed overlays (AC-4, D9, D10):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+E   AssertionError: adopt's proposed overlays (AC-4, D9, D10):
+E     {
+E       "shared-shebang": [
+E         "adopt printed the overlay lines [], not ['overlay\\t.githooks/edited\\t{\"kind\":\"replace\",\"path\":\".githooks/edited\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}', 'overlay\\t.githooks/side\\t{\"kind\":\"replace\",\"path\":\".githooks/side\",\"replacement\":\"#!/usr/bin/env bash\",\"text\":\"#!/bin/sh\"}']",
+E         "update.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nmerged\tscripts/tool.py\tv2000.02.01\n\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ]
+E     }
+E   assert {'shared-sheb...iles read\n']} == {}
+E     
+E     Left contains 1 more item:
+E     {'shared-shebang': ['adopt printed the overlay lines [], not '
+E                         '[\'overlay\\t.githooks/edited\\t{"kind":"replace","path":".githooks/edited","replacement":"#!/usr/bin/env '
+E                         'bash","text":"#!/bin/sh"}\', '
+E                         '\'overlay\\t.githooks/side\\t{"kind":"replace","path":".githooks/side","replacement":"#!/usr/bin/env '
+E                         'bash","text":"#!/bin/sh"}\']',...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_proposes_recurring_overlays
+============================= 1 failed in 28.01s ==============================
+exit=1

@@ -16,6 +16,7 @@ disk — that is exactly the moment it cannot go and fetch them.
 | File | Read it for |
 |---|---|
 | `codebuild-ci-backup-mechanism.md` | How to BUILD a CI fallback onto CodeBuild-hosted ephemeral GitHub Actions runners, in any repository. Written from a working implementation, with placeholders for every name the project must choose (`<runner-project-name>`, `<mode-variable>`, `<fallback-token>`, …), a three-phase plan where each phase ships alone, the runner-label contract, the refusal classifier, the sizing arithmetic, and a verification checklist. Referenced by the `remote-ci-must-pass` capacity ladder, Rung 2. |
+| `framework-adoption.md` | How to ADOPT a project installed before the framework shipped its installer into the installer's lock, once and in a pull request of its own, before its next update: when and at which release, the preconditions (Step 0a and the settings migration), PR A's `framework_install.py adopt --release <tag> --source <framework>` with the lines it prints and its exit statuses, PR B (the next update, run from the lock) and how to undo either. Placeholders for every name the project fills in (`<framework>`, `<tag>`, `<staging>`). Referenced by `prompts/update.txt` step 4 and the documentation parts of both setup prompts. |
 
 ## Only project-agnostic documents belong here
 

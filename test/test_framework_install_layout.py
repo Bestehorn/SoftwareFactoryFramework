@@ -17,6 +17,8 @@ against an oracle taken from the repository or from the design, never from engin
    and parsed as literal ``s#old#new#g`` commands in their order;
 4. its ``shared`` rows are exactly D6's ``shared`` rows (``D6_SHARED``), with D6's ``group`` and ``executable`` values,
    and every tracked file a ``shared`` row maps installs where ``toolchain_manifest.install_path(source=...)`` puts it;
+   issue #169 D12 adds the adoption document's exact row after the ``codebuild-ci-backup-mechanism.md`` row
+   (``ADOPTION_DOCUMENT_SOURCE`` to ``ADOPTION_DOCUMENT_TARGET``);
 5. every row resolves against ``git ls-files`` of this checkout: an exact ``source`` is a tracked file, a prefix maps at
    least one tracked file, each ``exclude`` name is a tracked file under its prefix, and no two rows install tracked
    files at one path;
@@ -176,6 +178,11 @@ D3_STRUCTURED: Tuple[Tuple[str, str], ...] = (
     (CLAUDE_MD_TARGET, f"{ENTRIES_PREFIX}CLAUDE.md.template"),
     (GITIGNORE_TARGET, f"{ENTRIES_PREFIX}gitignore.template"),
 )
+#: Issue #169 D12: the operator document of adoption, installed by an exact `shared` row; its release path is built
+#: from a prefix as D3's sources are (#170 DL-028), as no tracked file holds it before task 4.6.
+ADOPTION_DOCUMENT_NAME = "framework-adoption.md"
+ADOPTION_DOCUMENT_SOURCE = f"{TEMPLATES_PREFIX}docs/{ADOPTION_DOCUMENT_NAME}"
+ADOPTION_DOCUMENT_TARGET = f"docs/{ADOPTION_DOCUMENT_NAME}"
 
 
 # --- The rows the layout must hold ----------------------------------------------------------------------------------
@@ -225,6 +232,7 @@ D6_SHARED: Tuple[Tuple[str, str, Optional[str], bool], ...] = (
     ("templates/githooks/", ".githooks/", None, True),
     ("src/payload/scripts/setup_hooks.py", "scripts/setup_hooks.py", None, False),
     ("templates/docs/codebuild-ci-backup-mechanism.md", "docs/codebuild-ci-backup-mechanism.md", None, False),
+    (ADOPTION_DOCUMENT_SOURCE, ADOPTION_DOCUMENT_TARGET, None, False),
     ("src/payload/scripts/github_wrapper.py", "scripts/github_wrapper.py", GROUP_GITHUB, False),
     ("src/payload/scripts/github_api/", "scripts/github_api/", GROUP_GITHUB, False),
     ("src/payload/scripts/gitlab_wrapper.py", "scripts/gitlab_wrapper.py", GROUP_GITLAB, False),

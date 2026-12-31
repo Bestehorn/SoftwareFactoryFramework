@@ -84,6 +84,18 @@ member", "Trees" and "Reading"). What the row reads besides the names above, eac
   ``ReleaseError`` naming it ``not a file of the release``, and one committed as a symlink or a gitlink with one naming
   its kind and ``a structured source is a file``.
 
+The rewrite each file records (issue #169, ``tasks.md`` task 1.3; AC-4, AC-5; design D5 "Reading a base"). What the
+row reads besides the names above, asserted defined before it is read:
+
+* ``ReleaseFile.rewrite`` (a dataclass field, ``Tuple[Tuple[str, str], ...]``, default ``()``): the ``(old, new)``
+  pairs ``release_file`` applied to the file's blob, its row's rewrite in the layout's order, ``()`` for a row that
+  names none, so a base read later is rewritten as its file was (D5).
+
+* ``test_release_file_records_its_rewrite`` (AC-4, AC-5): over ``make_framework``'s two releases, each read with every
+  tree and the group, the files are the fixture's literal install paths, the Kiro guide (``GUIDE_TARGET``, the one
+  file a row naming the Kiro rewrite maps) records exactly ``KIRO_REWRITE``'s pairs, a tuple of pairs, and every other
+  file ``()``.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_release.py`` (needs git on PATH; no
 network).
 """
@@ -255,6 +267,16 @@ GITLINK_KIND = "a gitlink"
 ClassedFields = Tuple[str, str, bytes, bool, str]
 #: A structured source as the tests compare it: install path to release path and content.
 SourceFields = Dict[str, Tuple[str, bytes]]
+
+# --- Issue #169: the rewrite each file records (design D5) ------------------------------------------------------------
+ATTRIBUTE_REWRITE = "rewrite"
+#: A rewrite as a `ReleaseFile` records it (design D5): its `(old, new)` pairs in the layout's order.
+RewritePairs = Tuple[Tuple[str, str], ...]
+#: What a file whose row names no rewrite records.
+NO_REWRITE: RewritePairs = ()
+#: The pairs each install path's row applies, for the install paths whose row names a rewrite: only the Kiro docs row
+#: does, and the Kiro guide is the one file it maps (`fx.fixture_layout`).
+RECORDED_REWRITES: Mapping[str, RewritePairs] = MappingProxyType({fx.GUIDE_TARGET: fx.KIRO_REWRITE})
 
 
 class IndexEntry(NamedTuple):
@@ -823,6 +845,22 @@ def cr_lf_outcome(*, release_module: ModuleType, errors: ModuleType, cache: Any,
     )
 
 
+# --- Issue #169: the rewrite each file records (design D5) ------------------------------------------------------------
+
+
+def require_rewrite(*, release_file: type) -> None:
+    """`ReleaseFile` has the dataclass field `rewrite` (issue #169 design D5)."""
+    names = [field.name for field in dataclasses.fields(class_or_instance=release_file)]
+    assert ATTRIBUTE_REWRITE in names, f"ReleaseFile has no field {ATTRIBUTE_REWRITE} (issue #169 design D5): {names}"
+
+
+def expected_rewrites(*, tag: str) -> Dict[str, RewritePairs]:
+    """Each install path `tag` installs for every tree and the group, with the pairs its row applies: the Kiro
+    rewrite's for the Kiro guide, none for every other file."""
+    paths = [path for path, _, _, _ in expected_files(tag=tag, trees=ALL_TREES, groups=ALL_GROUPS)]
+    return {path: RECORDED_REWRITES.get(path, NO_REWRITE) for path in paths}
+
+
 # --- AC-1.1, AC-1.2: the files of each selection --------------------------------------------------------------------
 
 
@@ -1021,3 +1059,33 @@ def test_read_target_refuses_a_structured_source_that_is_no_file(tmp_path: Path)
             for refusal in refusals
         ]
     assert outcomes == [(refusal.variant.case, REFUSED) for refusal in refusals]
+
+
+# --- Issue #169 AC-4, AC-5: the rewrite each file records (design D5) -------------------------------------------------
+
+
+def test_release_file_records_its_rewrite(tmp_path: Path) -> None:
+    """Issue #169 AC-4, AC-5, design D5 "Reading a base": `release_file` records on each `ReleaseFile` the pairs it
+    applied, the Kiro rewrite's `(old, new)` pairs in the layout's order for the Kiro guide and `()` for every other
+    file, so a base read later is rewritten as its file was."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        release_module = installer.module(name=RELEASE_MODULE, names=RELEASE_NAMES)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+        require_rewrite(release_file=release_module.ReleaseFile)
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        cache = release_cache(git=git, project=project, source=framework.url, tags=TAGS)
+        answers = {
+            tag: release_module.read_release(cache=cache, tag=tag, trees=ALL_TREES, groups=ALL_GROUPS) for tag in TAGS
+        }
+        file_class = release_module.ReleaseFile
+    for tag, files in answers.items():
+        read = release_fields(files=files, file_class=file_class)
+        expected = expected_rewrites(tag=tag)
+        paths = [path for path, _, _, _ in read]
+        assert paths == list(expected), f"read_release gave the install paths {paths} for {tag}, not {list(expected)}"
+        assert fx.GUIDE_TARGET in expected, f"{tag} installs no Kiro guide {fx.GUIDE_TARGET} with every tree"
+        recorded = {item.install_path: item.rewrite for item in files}
+        assert recorded == expected, f"the files of {tag} record the rewrites {recorded}, not {expected} (design D5)"

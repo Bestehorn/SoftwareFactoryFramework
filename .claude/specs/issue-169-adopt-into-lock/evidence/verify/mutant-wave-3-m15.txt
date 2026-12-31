@@ -1,0 +1,91 @@
+MUTANT W3-M15: adoption.py AdoptCommand.run: the branch and clean-tree check (checked_update_tree, D1 step 7) dropped
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..b4c4983 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -585,8 +585,7 @@ class AdoptCommand(NewLockCommand):
+         self.refuse_old_settings()
+         source = self.framework_source()
+         project_git = self.checked_project_git()
+-        checked_update_tree(project_git=project_git, release=tag, texts=ADOPT_TREE_TEXTS)
+-        cache = self.release_cache(project_git=project_git, tag=tag, source=source)
++        cache =self.release_cache(project_git=project_git, tag=tag, source=source)
+         layout = read_layout(cache=cache, tag=tag)
+         groups = chosen_groups(root=self.root, cache=cache, tag=tag, layout=layout, trees=trees)
+         target = read_target(cache=cache, tag=tag, trees=trees, groups=groups)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_refusals
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+_____________________________ test_adopt_refusals _____________________________
+src\payload\test\test_framework_installer_adoption.py:1426: in test_adopt_refusals
+    assert failures == {}, "adopt's refusals (D1):\n" + json.dumps(obj=failures, indent=JSON_INDENT)
+E   AssertionError: adopt's refusals (D1):
+E     {
+E       "step 7: main": [
+E         "exit 0, not 22",
+E         "it changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json']",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "step 7: another release's branch": [
+E         "exit 0, not 22",
+E         "it changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json']",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "step 7: a detached HEAD": [
+E         "exit 0, not 22",
+E         "it changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json']",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ],
+E       "step 7: an untracked file": [
+E         "exit 0, not 22",
+E         "no reason",
+E         "it changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json']",
+E         "the reasons do not name adopt (ADOPT_TREE_TEXTS)",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\n"
+E       ],
+E       "step 7: a modified file": [
+E         "exit 0, not 22",
+E         "it changed ['config', 'config/framework-lock.json', 'config/framework-lock.sha256', 'config/framework.json']",
+E         "exit 0\n--- stdout\nupdate.source_url recorded\nupdate.mode recorded\nabsent\t.claude/hooks/hooks.py\nabsent\t.claude/hooks/lib/util.py\nabsent\t.claude/rules/added.md\nseeded\t.claude/rules/house rules.md\nproject\t.githooks/edited\nproject\t.githooks/later\nmanaged\t.githooks/pre-commit\nmerged\t.githooks/shared\tv2000.02.02\nproject\t.githooks/side\nproject\t.githooks/untagged\nabsent\t.kiro/agents/added.json\ntolerant\t.kiro/agents/agent.json\tleft to merge\nmerged\t.kiro/docs/guide.md\tv2000.02.02\nmerged\tscripts/tool.py\tv2000.02.01\n\n--- reasons\nadopt: 2 candidate versions, 17 distinct files read\n"
+E       ]
+E     }
+E   assert {'step 7: mai...sons\n'], ...} == {}
+E     
+E     Left contains 5 more items:
+E     {'step 7: a detached HEAD': ['exit 0, not 22',
+E                                  "it changed ['config', "
+E                                  "'config/framework-lock.json', "
+E                                  "'config/framework-lock.sha256', "
+E                                  "'config/framework.json']",...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+ERROR    framework_installer:cli.py:211 main is not a release tag
+ERROR    framework_installer:cli.py:211 v2026.13.01 is not a release tag
+ERROR    framework_installer:cli.py:211 the project holds a lock: config/framework-lock.json exists; a project with a lock updates with plan and apply
+ERROR    framework_installer:cli.py:211 no client tree is present: neither .claude/ nor .kiro/ exists at the project root
+ERROR    framework_installer:cli.py:211 config/framework.json does not exist yet: run python scripts/framework_settings.py migrate first
+ERROR    framework_installer:cli.py:211 config/framework.json does not exist yet: run python scripts/framework_settings.py migrate first
+ERROR    framework_installer:cli.py:211 no framework source
+ERROR    framework_installer:cli.py:211 update.source_url: refused: it holds user information, which git would send as the credential; record the URL without it
+ERROR    framework_installer:cli.py:211 the current directory is not the project's top level D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38148\test_adopt_refusals0\dated: run the engine from there
+DEBUG    framework_installer.adoption:adoption.py:595 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:595 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:595 adopt: 2 candidate versions, 17 distinct files read
+DEBUG    framework_installer.adoption:adoption.py:595 adopt: 2 candidate versions, 17 distinct files read
+ERROR    framework_installer:cli.py:211 v2000.01.05 is not a release: the framework source holds no such tag
+ERROR    framework_installer:cli.py:211 v2000.02.03 is not a release: the framework source's main does not contain its commit
+ERROR    framework_installer:cli.py:211 release v2000.02.02: it holds no src/payload/scripts/framework_installer/layout.json
+ERROR    framework_installer:cli.py:211 the marker .claude/FRAMEWORK_COMMIT names no commit that release v2000.02.04 contains: correct the marker or remove it, then run adopt again
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_refusals
+============================= 1 failed in 38.22s ==============================
+exit=1
