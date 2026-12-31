@@ -238,3 +238,12 @@
 **Alternatives considered:** as written — contradicts the same oracle's "the first tick after the release runs its stages".
 **Evidence:** design.md D8 (the runner returns before each stage once `tick.expired` is set).
 **Artifacts touched:** design.md P-2.6
+
+## DL-029 — 2026-12-31T04:35:45Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** iteration 03's findings are applied verbatim as their lanes propose (test-architect B1, C1, C2; spec-review C1, C2, D1), by the conductor; a one-lane test-architect delta (iteration 04) confirms B1 before approval.
+**Driver:** review/test-architect/iteration-03.md#B1 (the only gating finding, a Test-column restatement); review/spec-review/iteration-03.md READY.
+**Alternatives considered:** another spec-author round (the edits are the reviewers' own sentences; nothing to author).
+**Evidence:** design.md P-4.1 Test, P-2.6 property, P-5.2, D10 step 6, D9 last paragraph.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md
