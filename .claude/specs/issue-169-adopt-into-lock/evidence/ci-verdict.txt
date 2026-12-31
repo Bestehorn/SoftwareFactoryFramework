@@ -1,0 +1,23 @@
+CI verdict for issue #169, PR #222, head 06267df57c26c21e3fa11cbacc50d171ad8bf0f2.
+
+$ python scripts/github_wrapper.py wait-run 53040689891 --timeout-seconds 540
+{"run_id": 53040689891, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53040689891"}
+wait-exit=0
+
+$ python scripts/github_wrapper.py get-jobs 53040689891
+164239113072   completed    success      forge
+164239113160   completed    success      verify (tests)
+164239113214   completed    success      verify (lint)
+164239113264   completed    success      verify (security)
+164239113282   completed    success      e2e
+164239113360   completed    success      installer-e2e (windows-latest)
+164239113377   completed    success      verify (types)
+164239113399   completed    success      forge-gitlab
+164239113501   completed    success      installer-e2e (ubuntu-latest)
+164243196270   completed    success      report
+
+From python scripts/github_wrapper.py get-logs 53040689891, the installer-e2e legs:
+windows-latest: test\e2e_installer\e2e_adopt.py .....   then   46 passed in 114.46s (0:01:54)
+ubuntu-latest:  test/e2e_installer/e2e_adopt.py .....   then   46 passed in 24.09s
+Every row of e2e_adopt.py passed on both runners; neither leg reports a skip.
+verify (tests): 11211 passed in 298.60s (0:04:58).

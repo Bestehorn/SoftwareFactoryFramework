@@ -167,7 +167,7 @@ The first command holds every `test/` module whose oracle reads a changed part o
 
 ## Final
 
-- [ ] F.1 VERIFY: `python scripts/run_checks.py --group lint --group types --group security` clean; one push; every
+- [x] F.1 VERIFY: `python scripts/run_checks.py --group lint --group types --group security` clean; one push; every
   job of the PR's `ci` run on the head SHA green, read through `scripts/github_wrapper.py`, the `installer-e2e` job on
   both runners reporting every row of `e2e_adopt.py` passed and none skipped (the end-to-end evidence);
   `git diff origin/main --name-only` names no install path of the `files` member of `config/toolchain.json`; the
