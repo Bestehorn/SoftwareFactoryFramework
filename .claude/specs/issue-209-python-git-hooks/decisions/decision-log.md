@@ -159,3 +159,11 @@
 **Alternatives considered:** leave the lists stale (a list that omits a shipped gate misstates the runtime); a ledger row (the fix is a restatement in files this change already edits).
 **Evidence:** prompts/setup-claude.txt `gate_git_hooks.py` bullet; prompts/setup-kiro.txt `agentSpawn` bullet; design.md § C6; evidence/green/wave-3.txt
 **Artifacts touched:** prompts/setup-claude.txt, prompts/setup-kiro.txt
+
+## DL-021 — 2026-12-31T10:36:59Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Integrate origin/main (678a13c) into the unpushed branch by one merge commit, resolved by code-merge-reviewer, not by a rebase of the eight branch commits.
+**Driver:** `git merge-tree` reports four conflicting files (framework_install.py, framework_installer/commands.py, test_framework_installer_commands.py, test_install_mode_texts.py) against issues 170, 180 and 106 landed since cc6d09e.
+**Alternatives considered:** rebase (replays the conflicts once per branch commit that touches those files).
+**Evidence:** `git merge-tree --write-tree --name-only HEAD refs/remotes/origin/main` exit 1 with those four paths
+**Artifacts touched:** none yet (the merge commit)
