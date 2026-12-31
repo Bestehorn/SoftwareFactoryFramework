@@ -1,0 +1,4 @@
+# step 1, whole-suite verdict: is the branch on origin (no push = no CI run for the SHA)?
+HEAD: 5c0d49bb361251445008d3e9a95493b087e320a9
+--- git ls-remote --heads origin issue-174-companion-work-products
+ls-remote exit=0

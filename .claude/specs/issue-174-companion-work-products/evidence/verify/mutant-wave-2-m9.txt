@@ -1,0 +1,45 @@
+# mutant W2-M9: companion_lock opens companion.lock but never takes it
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..4a9ad97 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1153,11 +1153,7 @@ def companion_lock(*, companion: Path) -> Iterator[Path]:
+     path = Clone.at(root=companion).common / COMPANION_LOCK_FILENAME
+     descriptor = _open_lock(path=path)
+     try:
+-        _take_lock(descriptor=descriptor, path=path)
+-        try:
+-            yield path
+-        finally:
+-            suite_semaphore.unlock(fd=descriptor)
++        yield path
+     finally:
+         os.close(descriptor)
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k test_commit_exits_1_naming_a_held_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 57 items / 56 deselected / 1 selected
+
+src\payload\test\test_install_mode_companion.py F                        [100%]
+
+================================== FAILURES ===================================
+___________________ test_commit_exits_1_naming_a_held_lock ____________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1299: in test_commit_exits_1_naming_a_held_lock
+    assert_refused(world=world, outcome=outcome, before=before, caplog=caplog, roots=(world.target,))
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:941: in assert_refused
+    assert (outcome.code, outcome.out) == (EXIT_ERROR, NO_OUTPUT), outcome
+E   AssertionError: Outcome(code=0, out='committed 7b6342a550cd8dd9eb0482d13bdced7939dc0dc8
+E     pushed main
+E     ', err='')
+E   assert (0, 'committe...ushed main\n') == (1, '')
+E     
+E     At index 0 diff: 0 != 1
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_exits_1_naming_a_held_lock
+====================== 1 failed, 56 deselected in 15.25s ======================
+exit=1

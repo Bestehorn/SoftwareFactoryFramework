@@ -1,0 +1,35 @@
+# mutant W1-M4: work-issue.md Step 5 loses 'Nothing is added or committed in the worktree ...'
+diff --git a/clients/claude/commands/work-issue.md b/clients/claude/commands/work-issue.md
+index 74d8745..d0f5953 100644
+--- a/clients/claude/commands/work-issue.md
++++ b/clients/claude/commands/work-issue.md
+@@ -231,7 +231,7 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
+ 
+ **Step 5: Commit and push the spec artifacts BEFORE any implementation (hard gate)**
+    - **Bound to a companion** (Step 3's `companion show` exited 0): this bullet replaces the three below, which run
+-     as written on exit 10. Nothing is added or committed in the worktree and no target branch is pushed at this step.
++     as written on exit 10.
+      Write the commit message (`Refs #X`, no closing keyword) with the Write tool to a file under the worktree's
+      `tmp/`, then run
+      `python scripts/install_mode.py companion commit --spec <slug> --target <worktree> --message-file <file>`.
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 23 items
+
+test\test_companion_texts.py ................F......                     [100%]
+
+================================== FAILURES ===================================
+_ test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 5] _
+test\test_companion_texts.py:687: in test_a_spec_step_takes_the_bound_branch
+    assert not gaps, (
+E   AssertionError: AC-2.2, AC-3.2, UB-2: clients/claude/commands/work-issue.md Step 5 does not take design D9's bound branch:
+E     does not say 'nothing is added or committed in the worktree'
+E   assert not ["does not say 'nothing is added or committed in the worktree'"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_a_spec_step_takes_the_bound_branch[clients/claude/commands/work-issue.md Step 5]
+======================== 1 failed, 22 passed in 1.92s =========================
+exit=1

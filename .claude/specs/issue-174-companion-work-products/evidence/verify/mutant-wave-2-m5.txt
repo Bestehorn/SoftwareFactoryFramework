@@ -1,0 +1,41 @@
+# mutant W2-M5: companion commit skips D7 step 3's merge-in-progress refusal
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..bc4bd1e 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -2071,7 +2071,6 @@ def _command_companion_commit(*, arguments: argparse.Namespace, root: Path) -> i
+         working=root, target=target, slug=arguments.spec, message_file=Path(arguments.message_file)
+     )
+     with companion_lock(companion=request.companion):
+-        _refuse_merge_in_progress(companion=request.companion)
+         paths = list(MEMORY_PATHS)
+         if request.spec is not None and request.record is not None:
+             write_target_record(companion=request.companion, spec=request.spec, record=request.record)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k test_commit_refuses_while_a_merge
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 57 items / 56 deselected / 1 selected
+
+src\payload\test\test_install_mode_companion.py F                        [100%]
+
+================================== FAILURES ===================================
+______________ test_commit_refuses_while_a_merge_is_in_progress _______________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1276: in test_commit_refuses_while_a_merge_is_in_progress
+    assert world.staged() == [MAP], "a path other than the staged resolution is staged"
+E   AssertionError: a path other than the staged resolution is staged
+E   assert ['.claude/spe...nsumption.md'] == ['docs/forLLMConsumption.md']
+E     
+E     At index 0 diff: '.claude/specs/issue-1-a/requirements.md' != 'docs/forLLMConsumption.md'
+E     Left contains 2 more items, first extra item: '.claude/specs/issue-1-a/target.json'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+ERROR    install_mode:install_mode.py:2214 git -C D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38068\test_commit_refuses_while_a_me0\target-companion commit -F - -- .claude/specs/issue-1-a docs/forLLMConsumption.md exited 128: fatal: cannot do a partial commit during a merge.
+ERROR    install_mode:install_mode.py:2214 MERGE_HEAD is present in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38068\test_commit_refuses_while_a_me0\target-companion, so nothing the add staged was unstaged
+ERROR    install_mode:install_mode.py:2214 nothing was committed
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_refuses_while_a_merge_is_in_progress
+====================== 1 failed, 56 deselected in 22.08s ======================
+exit=1

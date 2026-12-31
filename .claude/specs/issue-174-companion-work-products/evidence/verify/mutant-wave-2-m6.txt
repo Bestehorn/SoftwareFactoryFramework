@@ -1,0 +1,44 @@
+# mutant W2-M6: a merge companion commit started that stops is not aborted (no git merge --abort)
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..cc33be5 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1265,8 +1265,7 @@ def _stopped_merge(*, companion: Path, remote: str) -> List[str]:
+     """After a merge this call started stopped: the conflicted paths, read first, then `git merge --abort`, so no merge
+     of this call is left in progress, and the merge to resolve by hand."""
+     conflicted = _conflicted_paths(companion=companion)
+-    aborted = run_git(directory=companion, args=MERGE_ABORT)
+-    outcome = "the merge stopped and was aborted" if aborted.succeeded else f"the merge stopped: {aborted.failure()}"
++    outcome = "the merge stopped and was aborted"
+     resolve = f"the merge to resolve: git -C {companion} {' '.join(MERGE)} {remote}"
+     return [outcome, resolve, *conflicted]
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_install_mode_companion.py -k test_commit_keeps_its_commit_when_a_map_edit_conflicts
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 57 items / 56 deselected / 1 selected
+
+src\payload\test\test_install_mode_companion.py F                        [100%]
+
+================================== FAILURES ===================================
+___________ test_commit_keeps_its_commit_when_a_map_edit_conflicts ____________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1121: in test_commit_keeps_its_commit_when_a_map_edit_conflicts
+    assert not world.merge_in_progress(repository=world.companion), "the call left its stopped merge in progress"
+E   AssertionError: the call left its stopped merge in progress
+E   assert not True
+E    +  where True = merge_in_progress(repository=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38069/test_commit_keeps_its_commit_w0/target-companion'))
+E    +    where merge_in_progress = <src.payload.test.test_install_mode_companion.World object at 0x000001B87FDE0440>.merge_in_progress
+E    +    and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38069/test_commit_keeps_its_commit_w0/target-companion') = <src.payload.test.test_install_mode_companion.World object at 0x000001B87FDE0440>.companion
+------------------------------ Captured log call ------------------------------
+ERROR    install_mode:install_mode.py:1331 git -C D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38069\test_commit_keeps_its_commit_w0\target-companion merge --no-edit refs/remotes/origin/main exited 1
+ERROR    install_mode:install_mode.py:1331 the merge stopped and was aborted
+ERROR    install_mode:install_mode.py:1331 the merge to resolve: git -C D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38069\test_commit_keeps_its_commit_w0\target-companion merge --no-edit refs/remotes/origin/main
+ERROR    install_mode:install_mode.py:1331 conflicted: docs/forLLMConsumption.md
+ERROR    install_mode:install_mode.py:1333 companion: the commit ef5c1d029729af2bcf84859fe38166c3ed94e744 is kept in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38069\test_commit_keeps_its_commit_w0\target-companion, not pushed; run companion commit again to push it
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_commit_keeps_its_commit_when_a_map_edit_conflicts
+====================== 1 failed, 56 deselected in 19.13s ======================
+exit=1

@@ -1,0 +1,14 @@
+# restored (git checkout -- src/hooks/gate_tdd.py src/hooks/gate_spec_stop.py); HEAD 5c0d49bb361251445008d3e9a95493b087e320a9; git diff of the two files: []
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/hooks/tests/test_tdd_gate.py src/hooks/tests/test_stop_gates.py -k rooted
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 197 items / 187 deselected / 10 selected
+
+src\hooks\tests\test_tdd_gate.py .....                                   [ 50%]
+src\hooks\tests\test_stop_gates.py .....                                 [100%]
+
+=============== 10 passed, 187 deselected in 132.19s (0:02:12) ================
+exit=0

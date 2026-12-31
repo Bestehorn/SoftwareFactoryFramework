@@ -284,3 +284,12 @@
 **Evidence:** src/payload/scripts/install_mode.py `_given_problem`, `bind_request`, `delete_moved`; test_install_mode_companion.py `test_bind_refuses[a-part-ending-in-a-space]`.
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/install_mode.py, decisions/decision-log.md
+
+## DL-033 — 2026-12-31T10:58:34Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** verification iteration 01's R1 to R3 are accepted as test gaps and closed by test rows only (a read-back mismatch, a non-ASCII companion path, a push the origin rejects), each proven to kill its surviving mutant; the code is unchanged.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md R1 (AC-5.1), R2 (AC-1.4), R3 (AC-3.1).
+**Alternatives considered:** none (each mutant survived the full module and the end-to-end check).
+**Evidence:** evidence/verify/mutant-wave-3-m2.txt, mutant-wave-3-m11.txt, mutant-wave-2-m10.txt.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_install_mode_companion.py, test/e2e_installer/e2e_companion.py, decisions/decision-log.md

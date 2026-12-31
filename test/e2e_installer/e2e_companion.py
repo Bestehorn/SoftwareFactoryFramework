@@ -1686,15 +1686,19 @@ def test_a_teammate_binds_a_second_checkout_and_both_contributions_merge(world: 
 
 
 def test_every_checkout_is_clean_after_the_work(world: LazyWorld) -> None:
-    """Step 8 (AC-2.4): `git status --porcelain --untracked-files=all` prints nothing in `target`, its two worktrees,
-    `target-b` and both companion checkouts."""
+    """Step 8 (AC-2.4): the status of exactly step 8's checkouts is recorded (`target`, its two worktrees, `target-b`
+    and both companion checkouts), so a checkout whose status was never read fails the row, and
+    `git status --porcelain --untracked-files=all` prints nothing in each."""
     built = world.result()
-    if not built.final_statuses:
-        failures = [missing(world=built, what="the status of every checkout after the work")]
-    else:
-        failures = [
-            f"git status --porcelain --untracked-files=all of {place} prints {built.final_statuses[place].splitlines()}"
-            for place, _ in built.places.checkouts()
-            if built.final_statuses.get(place, "")
-        ]
+    expected = sorted(place for place, _ in built.places.checkouts())
+    recorded = sorted(built.final_statuses)
+    failures: List[str] = []
+    if recorded != expected:
+        what = f"the status of exactly the checkouts {expected} after the work (recorded: {recorded})"
+        failures.append(missing(world=built, what=what))
+    failures.extend(
+        f"git status --porcelain --untracked-files=all of {place} prints {status.splitlines()}"
+        for place, status in built.final_statuses.items()
+        if status
+    )
     assert failures == [], report(failures=failures)

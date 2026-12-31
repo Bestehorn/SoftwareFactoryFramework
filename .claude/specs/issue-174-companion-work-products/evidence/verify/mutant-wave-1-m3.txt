@@ -1,0 +1,156 @@
+# mutant W1-M3: framework_settings.write_root_record skips refuse_root
+diff --git a/src/payload/scripts/framework_settings.py b/src/payload/scripts/framework_settings.py
+index c8a3b0b..ad6f14c 100644
+--- a/src/payload/scripts/framework_settings.py
++++ b/src/payload/scripts/framework_settings.py
+@@ -1843,7 +1843,6 @@ def write_root_record(*, start: Path, root: Path) -> Path:
+     `write_atomically`, so the main checkout and every linked worktree read it alike. A refused root and a `start`
+     that is not the top of a checkout raise a `FrameworkRootError`, a failed write `write_atomically`'s
+     `SettingsError`; on any of them nothing is written."""
+-    refuse_root(root=root)
+     record = _record_target(start=start)
+     write_atomically(path=record, data=_root_record_data(root=root), name=str(record))
+     return record
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py -k written_record or refused_root or start_that_is_not or writer_writes
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [20 items]
+
+.FFFFFFFFFFFFFFFF..F                                                     [100%]
+================================== FAILURES ===================================
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-a-record-naming-a-usable-root] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-no-record] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-no-record] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-a-record-naming-a-usable-root] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-no-record] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-a-record-naming-a-usable-root] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-a-record-naming-a-usable-root] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-a-record-naming-a-usable-root] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-a-record-naming-a-usable-root] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-a-record-naming-a-usable-root] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_framework_settings.py:2725: in test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written
+    with pytest.raises(accessor.FrameworkRootError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE FrameworkRootError
+_ test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2870: in test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root
+    @hypothesis.given(case=ROOT_CASES)
+                   ^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_framework_settings.py:2907: in test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root
+    assert wrote == reads_back, f"{verdict}, the writer {'wrote' if wrote else 'refused'}: {refusal}"
+E   AssertionError: RootCase(parts=('café',), absolute=True, make=True) as 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38055/popen-gw0/record-clone0/roots/tmptcuc3xuz/café': the reader refuses design D3's text, the writer wrote: None
+E   assert True == False
+E   (note: 6 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root(
+E       record_clone=<src.payload.test.test_framework_settings.RecordClone object at 0x0000022EBC3CAE40>,
+E       case=RootCase(parts=('café',), absolute=True, make=True),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[relative-path-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[control-character-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[line-feed-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[delete-character-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-space-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[part-ending-in-a-period-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[inner-part-ending-in-a-space-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-no-record]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_root_is_a_framework_root_error_naming_it_with_nothing_written[missing-directory-a-record-naming-a-usable-root]
+FAILED src/payload/test/test_framework_settings.py::test_the_writer_writes_exactly_when_the_reader_reads_its_text_back_as_that_root
+======================== 17 failed, 3 passed in 21.82s ========================
+exit=1

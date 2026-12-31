@@ -1,0 +1,60 @@
+# mutant W3-M4: companion bind writes no target.json for a moved spec
+diff --git a/src/payload/scripts/install_mode.py b/src/payload/scripts/install_mode.py
+index f889875..b520b41 100644
+--- a/src/payload/scripts/install_mode.py
++++ b/src/payload/scripts/install_mode.py
+@@ -1905,8 +1905,6 @@ def write_into_companion(*, request: BindRequest, plan: BindPlan) -> None:
+         if planned.copy:
+             copy_planned(planned=planned, companion=companion)
+             _emit(text=LINE_COPIED.format(path=planned.relative))
+-    for spec in plan.specs:
+-        write_target_record(companion=companion, spec=spec.directory, record=spec.record)
+ 
+ 
+ def _batches(*, paths: Sequence[str]) -> Iterator[List[str]]:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_companion.py -k test_bind_records_each_moved_spec or test_bind_moves_a_stage_one_install
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_bind_moves_a_stage_one_install_into_an_empty_companion _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1795: in test_bind_moves_a_stage_one_install_into_an_empty_companion
+    assert world.tree(commit=head) == list(BIND_TREE)
+E   AssertionError: assert ['.claude/FRA...ents.md', ...] == ['.claude/FRA...et.json', ...]
+E     
+E     At index 5 diff: [0m[33m'[39;49;00m[33m.claude/specs/issue-1-a/requirements.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m.claude/specs/feature-a/target.json[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mdocs/lessons-learned.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:1822: in test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in
+    assert world.read_target_record(commit=head, slug=MAIN_SPEC_SLUG) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:779: in read_target_record
+    data = self.blob(repository=self.companion, name=f"{commit}:{target_record_file(slug=slug)}")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:760: in blob
+    return self.git.output(repository=repository, args=["show", name])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-174\src\payload\test\test_install_mode_companion.py:577: in output
+    assert completed.returncode == GIT_SUCCESS, (
+E   AssertionError: the fixture's git failed in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38079\popen-gw1\test_bind_records_each_moved_s0\target-companion: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38079\\popen-gw1\\test_bind_records_each_moved_s0\\target-companion', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38079/popen-gw1/test_bind_records_each_moved_s0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', 'show', '3d0bdc77d5e982ce58fab06fe9b1d04f481cf04c:.claude/specs/feature-a/target.json']: exit 128
+E     --- stdout
+E     
+E     --- stderr
+E     fatal: path '.claude/specs/feature-a/target.json' does not exist in '3d0bdc77d5e982ce58fab06fe9b1d04f481cf04c'  # pragma: allowlist secret
+E     
+E   assert 128 == 0
+E    +  where 128 = CompletedProcess(args=['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38079\\popen-gw...rr=b"fatal: path '.claude/specs/feature-a/target.json' does not exist in '3d0bdc77d5e982ce58fab06fe9b1d04f481cf04c'\n").returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_moves_a_stage_one_install_into_an_empty_companion
+FAILED src/payload/test/test_install_mode_companion.py::test_bind_records_each_moved_spec_for_the_checkout_it_was_found_in
+============================= 2 failed in 22.47s ==============================
+exit=1

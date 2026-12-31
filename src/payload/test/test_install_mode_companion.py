@@ -15,7 +15,9 @@ error are captured with ``contextlib.redirect_stdout`` and ``contextlib.redirect
 through ``caplog``, so a problem is found on standard error or in the log. The held-lock row sets the module attribute
 ``LOCK_WAIT_SECONDS``, the bounded wait of design D5, to one second. The record-write row replaces ``write_root_record``
 on ``module.framework_settings``, the module the script imported, by a function raising ``FrameworkRootError``, as
-``test_install_mode.py`` replaces ``add_excludes``.
+``test_install_mode.py`` replaces ``add_excludes``; the read-back row replaces ``write_atomically`` there by one that
+appends bytes to the map's copy in the companion and writes every other file as given. A row's checks are each judged
+and asserted once (``failed_checks``) where the row has more than one.
 
 The world: under ``tmp_path``, the bare ``target-origin.git`` and the target clone ``target`` whose ``main`` is pushed
 to it; the bare ``companion-origin.git`` and the companion checkout ``target-companion`` beside the target, whose first
@@ -35,7 +37,10 @@ line names) and what the bind never takes (``CLAUDE.local.md``, ``.claude/settin
 spec. The companion checkout has no commit, its ``origin`` the empty ``companion-origin.git``. A row adds what its case
 needs: commits of the companion, a ``credentials`` directory link made as ``test_framework_installer_project.py``
 ``make_directory_link`` makes one (copied here: a junction on Windows, a symlink elsewhere), a refusing ``pre-commit``
-hook in the directory the companion's ``core.hooksPath`` names.
+hook in the directory the companion's ``core.hooksPath`` names, a companion checkout whose directory name holds a
+non-ASCII letter (``test_framework_settings.py`` ``EXAMPLE_NON_ASCII``'s). In either world a row may give
+``companion-origin.git`` a ``pre-receive`` hook that rejects every push, in the directory its ``core.hooksPath`` names
+(``World.reject_pushes``).
 
 Git: every git call of a fixture runs ``-C`` its own temporary repository with the options of
 ``test_framework_update_check_e2e.py`` ``UpdateProject.identity`` (hooks off through an empty directory, a fixed
@@ -190,6 +195,13 @@ TRUNK_BRANCH = "main"
 REMOTE_ORIGIN = "origin"
 #: Design D5: the merge standard error names after a stopped merge.
 MERGE_TO_RESOLVE = f"merge --no-edit refs/remotes/{REMOTE_ORIGIN}/{TRUNK_BRANCH}"
+#: Design D7 step 6's push, `git -C P push origin HEAD:refs/heads/<branch>`: the step standard error names on failure.
+PUSH_STEP = f"push {REMOTE_ORIGIN} HEAD:{HEADS_PREFIX}{TRUNK_BRANCH}"
+#: The hook of `companion-origin.git` that rejects every push (`World.reject_pushes`), and its words on standard error.
+PRE_RECEIVE_HOOK = "pre-receive"
+PUSH_REJECTION = "the rejecting pre-receive hook of the test refused the push"
+REJECTING_HOOK_TEXT = f'#!/bin/sh\necho "{PUSH_REJECTION}" >&2\nexit 1\n'
+REJECTING_HOOKS_DIR_NAME = "rejecting-hooks"
 
 # --- Contents -------------------------------------------------------------------------------------------------------
 CREDENTIALS_IGNORE = "/credentials/"
@@ -282,6 +294,11 @@ LINE_WORD_SEPARATOR = " "
 BIND_MESSAGE = "Hold the work products of {target}"
 NAME_FRAMEWORK_SETTINGS = "framework_settings"
 NAME_FRAMEWORK_ROOT_ERROR = "FrameworkRootError"
+#: The writer `install_mode._write` calls for every file the bind writes (design D6 step 4's copies among them).
+NAME_WRITE_ATOMICALLY = "write_atomically"
+#: Appended by the read-back row's `write_atomically` to the bytes of the map's copy, so that copy reads back other
+#: bytes than the bind gave it.
+APPENDED_TO_THE_COPY = b"bytes the test's write appended to the copy\n"
 RECORD_FAILURE_DETAIL = "the root record writer of the test refused to write the record"
 HOOK_REFUSAL = "the refusing pre-commit hook of the test stopped the commit"
 PRE_COMMIT_HOOK = "pre-commit"
@@ -348,6 +365,9 @@ TEAM_TOKEN_IGNORES = ("/credentials/*", f"!/{TEAM_TOKEN}")
 #: A part ending in a space: a real directory only where the host can make one (not Windows, whose path normalisation
 #: drops the space, so there the path names no directory once it is resolved).
 SPACED_COMPANION_DIR_NAME = "spaced-companion "
+#: A companion directory whose name holds `test_framework_settings.py` `EXAMPLE_NON_ASCII`'s letter, outside the
+#: printable ASCII the root record holds (#182 D1), so `refuse_root` refuses the path (design D6 step 2).
+NON_ASCII_COMPANION_DIR_NAME = "caf\u00e9-companion"
 PLAIN_DIR_NAME = "plain-directory"
 NOTE_FILENAME = "note.md"
 OTHER_COMPANION_DIR_NAME = "other-companion"
@@ -670,6 +690,17 @@ class World:
         self.configure(checkout=path)
         return path
 
+    def reject_pushes(self) -> Path:
+        """`companion-origin.git`'s `core.hooksPath` (by `git config` in that bare repository, which its own
+        `receive-pack` reads) naming a directory whose `pre-receive` prints `PUSH_REJECTION` on standard error and
+        exits 1, so the origin rejects every push; the directory."""
+        directory = self.base / REJECTING_HOOKS_DIR_NAME
+        hook = directory / PRE_RECEIVE_HOOK
+        write_text(path=hook, text=REJECTING_HOOK_TEXT)
+        hook.chmod(mode=EXECUTABLE_MODE)
+        self.git.text(repository=self.companion_origin, args=["config", "core.hooksPath", directory.as_posix()])
+        return directory
+
     def linked_worktree(self, *, name: str, branch: Optional[str]) -> Path:
         """A linked worktree of the target in the directory `name` of the base: on a new `branch` from `main`, or
         detached at `main` where `branch` is None."""
@@ -918,6 +949,12 @@ def said(*, outcome: Outcome, caplog: pytest.LogCaptureFixture) -> str:
     return f"{outcome.err}{caplog.text}"
 
 
+def failed_checks(*, checks: Sequence[Tuple[str, bool]]) -> List[str]:
+    """The name of each of a row's `checks` that does not hold, in order: every check is judged before the row
+    asserts the list empty once, so a failing row names each check it fails."""
+    return [name for name, holds in checks if not holds]
+
+
 def show_argv() -> List[str]:
     return [CMD_COMPANION, CMD_SHOW]
 
@@ -1150,6 +1187,46 @@ def test_commit_keeps_its_commit_and_the_staged_path_when_git_refuses_the_merge(
     assert world.staged() == [STAGED_ELSEWHERE], "the path another session staged is not staged as it was"
     assert world.blob(repository=world.companion, name=f":{STAGED_ELSEWHERE}") == encoded(text=STAGED_TEXT)
     assert world.tip() == theirs, "companion-origin.git's main is not the teammate's commit"
+
+
+# --- commit: a rejected push (AC-3.1) -------------------------------------------------------------------------------
+
+
+def test_commit_keeps_its_commit_when_the_origin_rejects_the_push(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-3.1 "IF ... the push fails", design D5 and D7 step 6, § Error handling's "a rejected or failed push": with
+    `companion-origin.git`'s `pre-receive` hook rejecting every push and nothing to merge, `companion commit` of a
+    changed ledger exits 3 (`EXIT_NOT_PUSHED`) with `committed <commit>` alone on standard output (no `pushed` line):
+    the commit, the ledger only, kept on the companion's `HEAD`, the origin's branch as it was, and standard error
+    naming the push and git's standard error of it (the hook's words)."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_world(base=tmp_path)
+    world.reject_pushes()
+    write_files(root=world.companion, files={LEDGER: LEDGER_OURS})
+    before = world.snapshot()
+    argv = commit_argv(message=world.message_file(), spec=None, target=world.target)
+    caplog.clear()
+
+    outcome = run_main(module=module, root=world.target, argv=argv, monkeypatch=monkeypatch)
+
+    head = world.head(repository=world.companion)
+    told = said(outcome=outcome, caplog=caplog)
+    problems = failed_checks(
+        checks=(
+            ("exit 3", outcome.code == EXIT_NOT_PUSHED),
+            ("`committed <commit>` alone on standard output", outcome.out == committed_only(commit=head)),
+            (
+                "the commit kept on the companion's HEAD",
+                head != before.head and world.parent(commit=head) == before.head,
+            ),
+            ("the commit holds the ledger only", world.committed_paths(commit=head) == [LEDGER]),
+            ("companion-origin.git's main as it was", world.tip() == before.tip),
+            ("standard error names the push", PUSH_STEP in told),
+            ("standard error holds git's standard error of the push", PUSH_REJECTION in told),
+        )
+    )
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
 
 
 # --- commit: refusals (AC-4.2, design D7 steps 1 to 3) --------------------------------------------------------------
@@ -1624,6 +1701,14 @@ def part_ending_in_space(*, world: StageOneWorld, settings: ModuleType) -> BindC
     return BindCall(working=world.target, path=spaced.as_posix(), checkout=world.new_companion(path=spaced))
 
 
+def non_ascii_path(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
+    """D6 step 2 (`refuse_root`; AC-1.4 "cannot be held as usable by the root record"): a companion checkout like the
+    world's own (no commit, its `origin` the empty `companion-origin.git`) whose directory name holds a non-ASCII
+    letter, which the root record cannot hold."""
+    companion = world.new_companion(path=world.base / NON_ASCII_COMPANION_DIR_NAME)
+    return BindCall(working=world.target, path=str(companion), checkout=companion)
+
+
 def non_checkout(*, world: StageOneWorld, settings: ModuleType) -> BindCall:
     """D6 step 2: a directory that is no git checkout."""
     plain = world.base / PLAIN_DIR_NAME
@@ -1699,6 +1784,7 @@ BIND_REFUSALS: Tuple[Tuple[Callable[..., BindCall], Tuple[str, ...], str], ...] 
     (target_without_origin, (), "a-target-clone-without-origin"),
     (relative_path, (), "a-relative-path"),
     (part_ending_in_space, (), "a-part-ending-in-a-space"),
+    (non_ascii_path, (NON_ASCII_COMPANION_DIR_NAME,), "a-path-holding-a-non-ascii-letter"),
     (non_checkout, (), "a-non-checkout"),
     (subdirectory_of_another_clone, (), "a-subdirectory-of-another-clones-checkout"),
     (worktree_of_the_target, (), "a-worktree-of-the-target"),
@@ -1750,7 +1836,8 @@ def test_bind_refuses(
 ) -> None:
     """AC-1.4, UB-1, design D6 steps 1 and 2 and § Error handling: `companion bind --path` refuses a committed install;
     a linked worktree as the working directory; a target clone without `origin`; a relative path; a path with a part
-    ending in a space; a non-checkout; a subdirectory of another clone's checkout; a worktree of the target as the
+    ending in a space; a companion checkout whose path holds a non-ASCII letter, the refusal naming its directory; a
+    non-checkout; a subdirectory of another clone's checkout; a worktree of the target as the
     companion; the companion inside the target and the target inside the companion; a companion without `origin` or
     on no branch; a companion `.gitignore` that does not ignore `credentials/x` or `config/framework.local.json` (the
     target holding both machine files, and neither), one of `/credentials/*` and `!/credentials/team-token.txt` with
@@ -2083,6 +2170,57 @@ def test_a_failed_bind_commit_writes_no_record_and_a_rerun_completes(
     assert existing(root=world.worktree, paths=WORKTREE_SPEC_FILES) == []
 
 
+def test_a_bind_whose_copy_reads_back_other_bytes_records_and_deletes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5.1 ("present in the companion with the same bytes"), design D6 step 4 and § Error handling's read-back row:
+    with `write_atomically` replaced on `module.framework_settings` by one that appends `APPENDED_TO_THE_COPY` to the
+    map's copy in the companion and writes every other file as given, the copy reads back other bytes than the bind
+    gave it. The bind exits 1 naming the map; it prints no `moved`, `committed`, `pushed` or `bound` line; the
+    companion and its origin hold no commit and nothing is staged; no root record is written; the target's main
+    checkout and its linked worktree are as they were, nothing deleted."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_FRAMEWORK_SETTINGS))
+    settings = getattr(module, NAME_FRAMEWORK_SETTINGS)
+    assert hasattr(settings, NAME_WRITE_ATOMICALLY), f"{settings.__name__} defines no {NAME_WRITE_ATOMICALLY}"
+    world = make_stage_one_world(base=tmp_path)
+    map_copy = world.companion / MAP
+    write_atomically = getattr(settings, NAME_WRITE_ATOMICALLY)
+    altered: List[Path] = []
+
+    def altering_write_atomically(*, path: Path, data: bytes, name: str) -> None:
+        if Path(path) == map_copy:
+            altered.append(Path(path))
+            data = data + APPENDED_TO_THE_COPY
+        write_atomically(path=path, data=data, name=name)
+
+    monkeypatch.setattr(target=settings, name=NAME_WRITE_ATOMICALLY, value=altering_write_atomically)
+    target_before = tree_state(root=world.target, skipped=GIT_SKIPPED)
+    worktree_before = tree_state(root=world.worktree, skipped=GIT_SKIPPED)
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    printed = BindOutput.of(out=outcome.out)
+    told = said(outcome=outcome, caplog=caplog)
+    target_after = tree_state(root=world.target, skipped=GIT_SKIPPED)
+    worktree_after = tree_state(root=world.worktree, skipped=GIT_SKIPPED)
+    problems = failed_checks(
+        checks=(
+            ("exit 1", outcome.code == EXIT_ERROR),
+            ("the map's copy written once, through the test's write", altered == [map_copy]),
+            ("the failure names the map", MAP in told),
+            ("no moved, committed, pushed or bound line", (printed.moved, printed.ordered) == (NOTHING, ())),
+            ("no commit in the companion", world.head_or_none(repository=world.companion) is None),
+            ("no branch in companion-origin.git", world.head_or_none(repository=world.companion_origin) is None),
+            ("nothing staged in the companion", world.git.lines(repository=world.companion, args=["ls-files"]) == []),
+            ("no root record", not world.record_path(checkout=world.target).exists()),
+            ("the main checkout as it was", changed_entries(before=target_before, after=target_after) == []),
+            ("the linked worktree as it was", changed_entries(before=worktree_before, after=worktree_after) == []),
+        )
+    )
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
+
+
 def test_a_bind_whose_record_write_raises_keeps_its_commit_and_the_target(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -2146,3 +2284,43 @@ def test_a_bind_whose_origin_is_unreachable_exits_3_and_binds(
     assert world.tree(commit=head) == list(BIND_TREE)
     assert world.recorded_root() == world.companion.as_posix()
     assert existing(root=world.target, paths=MOVED_FROM_MAIN) == []
+
+
+def test_a_bind_whose_push_is_rejected_exits_3_and_binds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-3.1 "IF ... the push fails", design D5 and D6 step 6, § Error handling's "a rejected or failed push": with
+    `companion-origin.git`'s `pre-receive` hook rejecting every push, the bind goes on: exit 3 (`EXIT_NOT_PUSHED`),
+    `committed <commit>` then `bound <checkout>` with no `pushed` line, the commit kept in the companion,
+    `companion-origin.git` holding no branch, standard error naming the push and git's standard error of it (the hook's
+    words), the record written and the moved files deleted."""
+    module = load_script(monkeypatch=monkeypatch)
+    world = make_stage_one_world(base=tmp_path)
+    world.reject_pushes()
+    caplog.clear()
+
+    outcome = run_bind(module=module, world=world, monkeypatch=monkeypatch)
+
+    head = bound_head(world=world, outcome=outcome)
+    told = said(outcome=outcome, caplog=caplog)
+    ordered = (committed_line(commit=head), bound_line(world=world))
+    expected = BindOutput(moved=BIND_MOVED, copied=BIND_COPIED, ordered=ordered)
+    recorded = (
+        world.record_path(checkout=world.target).is_file() and world.recorded_root() == world.companion.as_posix()
+    )
+    problems = failed_checks(
+        checks=(
+            ("exit 3", outcome.code == EXIT_NOT_PUSHED),
+            (
+                "`committed <commit>` then `bound <checkout>`, no `pushed` line",
+                BindOutput.of(out=outcome.out) == expected,
+            ),
+            ("the commit kept in the companion", world.tree(commit=head) == list(BIND_TREE)),
+            ("no branch in companion-origin.git", world.head_or_none(repository=world.companion_origin) is None),
+            ("standard error names the push", PUSH_STEP in told),
+            ("standard error holds git's standard error of the push", PUSH_REJECTION in told),
+            ("the root record names the companion", recorded),
+            ("the moved files gone from the target", existing(root=world.target, paths=MOVED_FROM_MAIN) == []),
+        )
+    )
+    assert problems == [], f"{problems}: {outcome}; told {told!r}"
