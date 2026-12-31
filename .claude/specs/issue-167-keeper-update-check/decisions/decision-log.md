@@ -107,3 +107,12 @@
 **Evidence:** change.md AC-1, AC-5; review/spec-review/iteration-01.md#C1
 **Supersedes:** none
 **Artifacts touched:** change.md
+
+## DL-013 — 2026-12-31T22:03:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The stage carries targeted `# nosec B404` and `# nosec B603` markers with a reason, and its outcome `line` is the first stdout line holding more than whitespace.
+**Driver:** bandit's security group flags `import subprocess` and the `subprocess.run` call (both Low) that DL-002's fixed argv without a shell requires; AC-5's "first line" leaves a blank first line open.
+**Alternatives considered:** a bandit skip in `pyproject.toml` (rejected: widens the gate for every module); the literal first line, blank included (rejected: the snapshot would carry an empty line and hide the step's answer).
+**Evidence:** `src/payload/scripts/fleet_keeper/forges/github.py`, `adapters/posix.py`, `release.py` (the same markers); evidence/green/wave-1.txt (`CHECK SUMMARY - 5 passed, 0 failed, 0 skipped`)
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/fleet_keeper/stages/framework_update.py

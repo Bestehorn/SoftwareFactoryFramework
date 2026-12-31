@@ -35,9 +35,13 @@ deadline, ``deadline_at`` less ``monotonic()``, never below zero, both readings 
 D4 ``registry.Project``, and what the project-state stage records of it this tick (design D10, D15): its ``cache``
 (the ``state.IssueCache`` it loaded or rebuilt, None when it has none), its ``forge`` (the forge's name, None when
 none serves it), its ``state`` (one of ``PROJECT_STATES``, None until the stage sets one) and its ``reason``. Later
-stages read ``tick.projects[directory].cache``. ``ProjectEntry.snapshot_entry()`` is the entry of the status snapshot's
-``projects`` (design D15): ``directory``, ``available``, ``forge``, ``state``, ``open_issues`` and ``fleet_runs`` (the
-counts of the cache's issues and runs, zero without a cache) and ``reason``. Standard library only.
+stages read ``tick.projects[directory].cache``. Its ``update_check`` is what the framework-update stage records of it
+this tick (issue #167, AC-5): None until that stage serves it, then an ``UpdateCheckOutcome`` of the step that ran
+last (``check`` or ``file``), its ``exit_status`` (None when the step raised), its ``line`` and ``at``, the tick's
+``started_at``. ``ProjectEntry.snapshot_entry()`` is the entry of the status snapshot's ``projects`` (design D15):
+``directory``, ``available``, ``forge``, ``state``, ``open_issues`` and ``fleet_runs`` (the counts of the cache's issues
+and runs, zero without a cache), ``reason`` and ``update_check`` (null, or the object of exactly ``step``,
+``exit_status``, ``line`` and ``at``). Standard library only.
 """
 
 from __future__ import annotations
@@ -107,6 +111,12 @@ FIELD_STATE = "state"
 FIELD_OPEN_ISSUES = "open_issues"
 FIELD_FLEET_RUNS = "fleet_runs"
 FIELD_REASON = "reason"
+#: A project's framework update outcome of the tick, and its members (issue #167, AC-5).
+FIELD_UPDATE_CHECK = "update_check"
+FIELD_STEP = "step"
+FIELD_EXIT_STATUS = "exit_status"
+FIELD_LINE = "line"
+FIELD_AT = "at"
 #: What ``remaining`` answers once the deadline has passed.
 NO_TIME_LEFT = 0.0
 
@@ -166,16 +176,34 @@ def check_stage_module(*, module: ModuleType) -> Tuple[str, ...]:
     return (stage,)
 
 
+@dataclass(frozen=True)
+class UpdateCheckOutcome:
+    """A project's framework update outcome of one tick (issue #167, AC-5): the step that ran last (``check`` or
+    ``file``), its exit status (None when the step raised), its line and ``at``, the tick's ``started_at``."""
+
+    step: str
+    exit_status: Optional[int]
+    line: str
+    at: str
+
+    def snapshot_entry(self) -> Dict[str, Any]:
+        """The outcome as the snapshot entry's ``update_check``: exactly ``step``, ``exit_status``, ``line`` and
+        ``at``."""
+        return {FIELD_STEP: self.step, FIELD_EXIT_STATUS: self.exit_status, FIELD_LINE: self.line, FIELD_AT: self.at}
+
+
 @dataclass(eq=False)
 class ProjectEntry:
     """One registered project as a tick serves it (design D10, D15): the registry's ``Project`` and what the
-    project-state stage records of it, its cache, its forge, its state and the reason of that state."""
+    project-state stage records of it, its cache, its forge, its state and the reason of that state, and the outcome
+    the framework-update stage records of it (issue #167)."""
 
     project: Project
     forge: Optional[str] = None
     cache: Optional[IssueCache] = None
     state: Optional[str] = None
     reason: str = ""
+    update_check: Optional[UpdateCheckOutcome] = None
 
     @property
     def directory(self) -> Path:
@@ -207,6 +235,7 @@ class ProjectEntry:
             FIELD_OPEN_ISSUES: self.open_issues,
             FIELD_FLEET_RUNS: self.fleet_runs,
             FIELD_REASON: self.reason,
+            FIELD_UPDATE_CHECK: None if self.update_check is None else self.update_check.snapshot_entry(),
         }
 
 

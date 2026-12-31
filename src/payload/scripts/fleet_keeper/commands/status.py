@@ -16,8 +16,11 @@ The keeper's liveness is ``snapshot.liveness`` of the heartbeat and the snapshot
 Plain, it writes one ``Name: value`` line each for ``keeper`` (the liveness and, when the heartbeat names one, its
 ``keeper_id``), ``mode`` (the snapshot's), ``conditions``, ``last tick`` (the outcome and start of the snapshot's
 ``last_tick``) and ``idle`` (``true`` or ``false``, ``unknown`` without one), then one ``project`` line per entry of the
-snapshot's ``projects``, in its order: the directory and the state (and the reason when there is one). Without a
-snapshot the snapshot's lines say ``none`` and no ``project`` line is written. With ``--json`` it writes one JSON
+snapshot's ``projects``, in its order: the directory and the state (and the reason when there is one). Right after the
+``project`` line of an entry whose ``update_check`` is an object (the framework-update stage's outcome, issue #167
+AC-5), one ``update`` line names the directory, the outcome's ``line``, its ``step``, its ``exit_status`` (``none`` for
+null) and its ``at``; an entry whose ``update_check`` is null or absent has none. Without a snapshot the snapshot's
+lines say ``none`` and no ``project`` line is written. With ``--json`` it writes one JSON
 object of exactly ``keeper`` (the liveness), ``heartbeat`` (the heartbeat's JSON, null without a file or without
 JSON), ``conditions`` (the list of names) and ``status`` (the snapshot as written, null without one).
 
@@ -70,6 +73,7 @@ LINE_CONDITIONS = "conditions"
 LINE_LAST_TICK = "last tick"
 LINE_IDLE = "idle"
 LINE_PROJECT = "project"
+LINE_UPDATE = "update"
 LINE_FORMAT = "{name}: {value}\n"
 JSON_LINE_FORMAT = "{text}\n"
 NONE_SHOWN = "none"
@@ -80,6 +84,7 @@ LAST_TICK_SHOWN = "{outcome}, started {started_at}"
 PROJECT_SHOWN = "{directory} ({state})"
 PROJECT_WITH_REASON = "{directory} ({state}; {reason})"
 PROJECT_NOT_OBJECT = "an entry that is no object"
+UPDATE_SHOWN = "{directory}: {line} ({step}, exit {exit_status}, at {at})"
 LIST_SEPARATOR = ", "
 
 
@@ -129,7 +134,12 @@ class StatusReport:
         ]
         projects = snapshot_of.get(FIELD_PROJECTS)
         entries = projects if isinstance(projects, list) else []
-        return lines + [(LINE_PROJECT, project_shown(entry=entry)) for entry in entries]
+        for entry in entries:
+            lines.append((LINE_PROJECT, project_shown(entry=entry)))
+            update = update_shown(entry=entry)
+            if update is not None:
+                lines.append((LINE_UPDATE, update))
+        return lines
 
 
 def read_heartbeat(*, path: Path) -> HeartbeatFile:
@@ -202,6 +212,22 @@ def project_shown(*, entry: Any) -> str:
     if reason:
         return PROJECT_WITH_REASON.format(directory=directory, state=state, reason=reason)
     return PROJECT_SHOWN.format(directory=directory, state=state)
+
+
+def update_shown(*, entry: Any) -> Optional[str]:
+    """An ``update`` line's value: the entry's directory and its ``update_check``'s line, step, exit status (``none``
+    for null) and ``at``; None when the entry or its ``update_check`` is no object (issue #167, AC-5)."""
+    outcome = entry.get(stage.FIELD_UPDATE_CHECK) if isinstance(entry, dict) else None
+    if not isinstance(outcome, dict):
+        return None
+    exit_status = outcome.get(stage.FIELD_EXIT_STATUS)
+    return UPDATE_SHOWN.format(
+        directory=entry.get(stage.FIELD_DIRECTORY, NONE_SHOWN),
+        line=outcome.get(stage.FIELD_LINE, NONE_SHOWN),
+        step=outcome.get(stage.FIELD_STEP, NONE_SHOWN),
+        exit_status=NONE_SHOWN if exit_status is None else exit_status,
+        at=outcome.get(stage.FIELD_AT, NONE_SHOWN),
+    )
 
 
 def write_plain(*, report: StatusReport) -> None:
