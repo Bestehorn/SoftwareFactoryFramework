@@ -43,6 +43,9 @@ TOOLS = SHELL_TOOLS | WRITE_TOOLS  # PreToolUse only: the tool names this gate j
 FIELD_TOOL_INPUT = "tool_input"
 #: The target fields, in the order read: Claude Code's `file_path`, Kiro's `path`.
 TARGET_FIELDS = ("file_path", "path")
+#: The first path component Kiro expands to the home directory (`sanitize_path_tool_arg`): a target that starts with
+#: it is never the state file, which the gate joins to the project directory.
+HOME_COMPONENT = "~"
 STATE_BRANCH = "BRANCH"
 
 # --- the drain command's grammar ----------------------------------------------------------------------------------
@@ -125,31 +128,37 @@ def stop_requested(*, host_root: Path, session: str) -> bool:
         return False
 
 
-def _write_target(*, tool_input: Dict[str, object]) -> Optional[str]:
-    """The first non-empty string of `tool_input`'s TARGET_FIELDS; None when it names none."""
-    for field_name in TARGET_FIELDS:
-        value = tool_input.get(field_name)
-        if isinstance(value, str) and value:
-            return value
-    return None
+def _write_targets(*, tool_input: Dict[str, object]) -> List[str]:
+    """Every non-empty string of `tool_input`'s TARGET_FIELDS, in their order: a tool writes the field it reads and
+    ignores the other, so each is a target."""
+    values = [tool_input.get(field_name) for field_name in TARGET_FIELDS]
+    return [value for value in values if isinstance(value, str) and value]
+
+
+def _is_state_target(*, project_dir: Path, target: str, state: Path) -> bool:
+    """Whether `target`, joined to `project_dir` when relative, resolves to `state` (non-strict resolution; `Path`
+    equality is case-insensitive on Windows); False when its first component is HOME_COMPONENT."""
+    path = Path(target)
+    if path.parts[:1] == (HOME_COMPONENT,):
+        return False
+    absolute = path if path.is_absolute() else project_dir / path
+    return absolute.resolve() == state.resolve()
 
 
 def is_state_write(*, ctx: lib.Context, state: Optional[Path]) -> bool:
-    """Whether the call's target, joined to the project directory when relative, resolves to `state` (non-strict
-    resolution; `Path` equality is case-insensitive on Windows). False when `state` is None, when `tool_input` is no
-    object or names no target, and when a resolution raises OSError, ValueError or RuntimeError."""
+    """Whether the call names at least one target and every target is `state` (`_is_state_target`). False when
+    `state` is None, when `tool_input` is no object or names no target, and when a resolution raises OSError,
+    ValueError or RuntimeError."""
     if state is None:
         return False
     tool_input = ctx.payload.data.get(FIELD_TOOL_INPUT)
     if not isinstance(tool_input, dict):
         return False
-    target = _write_target(tool_input=tool_input)
-    if target is None:
+    targets = _write_targets(tool_input=tool_input)
+    if not targets:
         return False
     try:
-        path = Path(target)
-        absolute = path if path.is_absolute() else ctx.project_dir / path
-        return absolute.resolve() == state.resolve()
+        return all(_is_state_target(project_dir=ctx.project_dir, target=target, state=state) for target in targets)
     except (OSError, ValueError, RuntimeError):
         return False
 
@@ -250,7 +259,7 @@ def _is_branch_push(*, arguments: List[str], branch: str) -> bool:
     if any(option not in PUSH_OPTIONS for option in options):
         return False
     refs = [word for word in arguments if not word.startswith("-")]
-    if len(refs) != 2 or lib.is_placeholder(branch):
+    if len(refs) != 2 or lib.is_placeholder(value=branch):
         return False
     return refs[1] in (branch, HEAD_REFSPEC_PREFIX + branch)
 
@@ -291,7 +300,7 @@ def stop_message(*, stop: Path, state: Optional[Path], branch: str) -> str:
     state_lines = (
         [line.format(state=state) for line in STOP_STATE_LINES] if state is not None else list(STOP_NO_STATE_LINES)
     )
-    git_lines = STOP_NO_BRANCH_LINES if lib.is_placeholder(branch) else STOP_GIT_LINES
+    git_lines = STOP_NO_BRANCH_LINES if lib.is_placeholder(value=branch) else STOP_GIT_LINES
     tail = STOP_TAIL if state is not None else STOP_NO_STATE_TAIL
     return "\n".join([STOP_HEAD.format(stop=stop), *state_lines, *git_lines, tail]) + "\n"
 

@@ -50,8 +50,8 @@ the fleet mode (UB-4), and #104's UB-1 and AC-2.3 for every session that is not 
 - **State file** — `resume_state.md` in the run directory `Context.resolve` names for the session.
 - **Shell tools** — `Bash`, `shell`, `execute_bash`, `execute_cmd`, `executeBash`. **Write tools** — `Write`, `Edit`,
   `MultiEdit`, `NotebookEdit`, `fs_write`, `write`. These are the tool sets today's PreToolUse gates declare.
-- **State-file write** — a call of `Write`, `Edit`, `MultiEdit`, `fs_write` or `write` whose target (`file_path`, else
-  `path`), resolved against the project directory, is the state file.
+- **State-file write** — a call of `Write`, `Edit`, `MultiEdit`, `fs_write` or `write` with at least one target (each
+  non-empty `file_path` and `path`) and every target, resolved against the project directory, the state file.
 - **Drain command** — a shell-tool command that holds no backslash, backtick or `$`; whose text, read with shell
   quoting, holds no unquoted `<`, `>`, `(`, `)`, `#`, `{`, `}`, `*`, `?` or `[` and no unterminated quote; and each of
   whose simple commands (separated by unquoted `;`, `&`, `|` or a line break) is `git add …`, `git commit …`, or

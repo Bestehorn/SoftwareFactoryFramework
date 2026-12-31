@@ -396,6 +396,7 @@ DECISION_LOG_GLOB = "*.log"
 DECISION_LOG_SEPARATOR = "\t"
 DECISION_LOG_HOOK_COLUMN = 1
 DECISION_LOG_DECISION_COLUMN = 2
+DECISION_LOG_DETAIL_COLUMN = 3
 #: The spec-stop shapes of AC-1.3: the workflow state at IMPLEMENT with no tasks.md, and no workflow state at all.
 SPEC_IMPLEMENT_WITHOUT_TASKS = "implement-without-tasks"
 SPEC_WITHOUT_WORKFLOW_STATE = "without-workflow-state"
@@ -419,6 +420,21 @@ def _loop_decisions(orch: Path) -> List[str]:
             if len(cells) > DECISION_LOG_DECISION_COLUMN and cells[DECISION_LOG_HOOK_COLUMN] == gate_issue_loop.HOOK:
                 decisions.append(cells[DECISION_LOG_DECISION_COLUMN])
     return decisions
+
+
+def _loop_details(orch: Path, decision: str) -> List[str]:
+    """The detail column of every decision-log line the issue-loop gate wrote under `orch` with `decision`."""
+    details: List[str] = []
+    for log in sorted((orch / DECISION_LOG_DIRNAME).glob(pattern=DECISION_LOG_GLOB)):
+        for line in log.read_text(encoding="utf-8").splitlines():
+            cells = line.split(sep=DECISION_LOG_SEPARATOR, maxsplit=DECISION_LOG_DETAIL_COLUMN)
+            if (
+                len(cells) > DECISION_LOG_DETAIL_COLUMN
+                and cells[DECISION_LOG_HOOK_COLUMN] == gate_issue_loop.HOOK
+                and cells[DECISION_LOG_DECISION_COLUMN] == decision
+            ):
+                details.append(cells[DECISION_LOG_DETAIL_COLUMN])
+    return details
 
 
 def _stale_beat_at() -> str:
@@ -796,7 +812,9 @@ class Freshness:
     def ctx(self, host_root: Optional[Path] = None) -> lib.Context:
         """The context of a Stop of SID in this checkout, given `host_root` when one is injected (#106 design
         § Testing Strategy); without one the context computes its own, as before."""
-        payload = json.dumps(obj={"session_id": SID, "cwd": self.root.as_posix(), "hook_event_name": "Stop"})
+        payload = json.dumps(
+            obj={PAYLOAD_SESSION_ID: SID, PAYLOAD_CWD: self.root.as_posix(), PAYLOAD_EVENT: STOP_EVENT_NAME}
+        )
         return lib.Context(
             payload=lib.Payload.parse(text=payload), environ={}, hooks_dir=HOOKS_DIR, cwd=self.root, host_root=host_root
         )
@@ -917,6 +935,14 @@ FRAMEWORK_REVISION = "FRAMEWORK REVISION"
 ALLOW_EXIT = 0
 BLOCK_EXIT = 2
 ALLOW_AT_CAP = "ALLOW_AT_CAP"
+#: The decision-log words of a refusal and of the acknowledgement the freshness block writes itself at the cap, and the
+#: name of the counter the issue-loop gate counts its blocks in.
+BLOCK_DECISION = "BLOCK"
+FRAMEWORK_AUTO_ACK_DECISION = "FRAMEWORK_AUTO_ACK"
+LOOP_COUNTER_NAME = "loop"
+#: The verdict a live leg's freshness refusal logs (#106 design D3), and the follow verdict it never logs.
+LOGGED_FLEET_VERDICT = "framework=FLEET"
+LOGGED_FOLLOW_VERDICT = "framework=FOLLOW"
 #: The Stop payload's fields (Claude Code's hook input) and the stop event of the dispatcher.
 PAYLOAD_SESSION_ID = "session_id"
 PAYLOAD_CWD = "cwd"
@@ -1395,15 +1421,8 @@ def test_loop_live_leg_stale_framework_names_the_keeper(
     function that fails the test -> BLOCK with the lag, the keeper sentences and the acknowledgement path, and no
     `merge --ff-only`; once that file exists, the next stop falls through to the brake"""
     host = tmp_path / HOST_ROOT_DIRNAME
-    fw.append_state(text=f"MODE: {FLEET_MODE_VALUE}\n")
-    project = fw.ctx().project_dir
-    _seed_live_keeper(host_root=host, project=project)
-    assert lib.fleet_ownership(host_root=host, session=SID, project_dir=project).reason == lib.OWNERSHIP_OWNED
+    ack = _stale_live_leg(fw=fw, host_root=host, monkeypatch=monkeypatch)
     seeded = _tree_files(root=host)
-    _, run_dir = fw.ctx().resolve()
-    assert run_dir is not None, "the checkout's run is registered"
-    ack = lib.framework_ack_file(run_dir=run_dir, version=NEW_FRAMEWORK)
-    monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=_follow_verdict_forbidden)
     decision = fw.run(host_root=host)
     assert decision.exit_code == BLOCK_EXIT, decision.stderr
     assert f"{FRAMEWORK_REVISION} {NEW_FRAMEWORK}" in decision.stderr, "the refusal names the trunk's framework"
@@ -1417,6 +1436,61 @@ def test_loop_live_leg_stale_framework_names_the_keeper(
     assert FRAMEWORK_REVISION not in told.stderr, "a run already told is not told again"
     assert BRAKE_REFUSAL in told.stderr, "the brake, not the handshake, refuses the acknowledged run"
     assert _tree_files(root=host) == seeded, "the gate wrote nothing under the host root (UB-5)"
+
+
+def test_loop_live_leg_stale_framework_at_the_cap_falls_through_to_the_brake(
+    fw: Freshness, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.2 at the cap (#106 design D3): a live leg in the fleet mode in a stale main checkout whose block counter
+    stands at the cap, the follow verdict replaced by a function that fails the test -> no freshness refusal: the gate
+    writes the acknowledgement itself, logs FRAMEWORK_AUTO_ACK and falls through to the brake, which stands down
+    (exit 0, ALLOW_AT_CAP)"""
+    host = tmp_path / HOST_ROOT_DIRNAME
+    ack = _stale_live_leg(fw=fw, host_root=host, monkeypatch=monkeypatch)
+    seeded = _tree_files(root=host)
+    _write_file(
+        path=lib.counter_path(base=fw.ctx().state_base, name=LOOP_COUNTER_NAME, session=SID),
+        text=str(lib.DEFAULT_BLOCK_CAP),
+    )
+    decision = fw.run(host_root=host)
+    assert decision.exit_code == ALLOW_EXIT, decision.stderr
+    assert FRAMEWORK_REVISION not in decision.stderr, decision.stderr
+    assert ack.is_file(), "the gate acknowledged the release itself at the cap"
+    decisions = _loop_decisions(orch=fw.orch)
+    capped = [word for word in decisions if word in (FRAMEWORK_AUTO_ACK_DECISION, ALLOW_AT_CAP, BLOCK_DECISION)]
+    assert capped == [FRAMEWORK_AUTO_ACK_DECISION, ALLOW_AT_CAP], decisions
+    assert _tree_files(root=host) == seeded, "the gate wrote nothing under the host root (UB-5)"
+
+
+def test_loop_live_leg_stale_framework_logs_the_fleet_verdict(
+    fw: Freshness, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#106 design D3: the freshness refusal of a live leg in the fleet mode in a stale main checkout, the follow
+    verdict replaced by a function that fails the test -> its one BLOCK line in the decision log names
+    `framework=FLEET` as its verdict, and no `framework=FOLLOW`"""
+    host = tmp_path / HOST_ROOT_DIRNAME
+    _stale_live_leg(fw=fw, host_root=host, monkeypatch=monkeypatch)
+    seeded = _tree_files(root=host)
+    decision = fw.run(host_root=host)
+    assert decision.exit_code == BLOCK_EXIT, decision.stderr
+    blocks = _loop_details(orch=fw.orch, decision=BLOCK_DECISION)
+    assert len(blocks) == 1, blocks
+    assert blocks[0].split()[0] == LOGGED_FLEET_VERDICT, blocks
+    assert LOGGED_FOLLOW_VERDICT not in blocks[0], blocks
+    assert _tree_files(root=host) == seeded, "the gate wrote nothing under the host root (UB-5)"
+
+
+def _stale_live_leg(*, fw: Freshness, host_root: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The `fw` checkout's run in the fleet mode, which a live keeper under `host_root` owns, with the follow verdict
+    replaced by a function that fails the test (AC-4.2); -> the acknowledgement file of the trunk's release."""
+    fw.append_state(text=f"MODE: {FLEET_MODE_VALUE}\n")
+    project = fw.ctx().project_dir
+    _seed_live_keeper(host_root=host_root, project=project)
+    assert lib.fleet_ownership(host_root=host_root, session=SID, project_dir=project).reason == lib.OWNERSHIP_OWNED
+    _, run_dir = fw.ctx().resolve()
+    assert run_dir is not None, "the checkout's run is registered"
+    monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=_follow_verdict_forbidden)
+    return lib.framework_ack_file(run_dir=run_dir, version=NEW_FRAMEWORK)
 
 
 @pytest.mark.parametrize(argnames="row_id", argvalues=list(LOOP_REFUSALS))

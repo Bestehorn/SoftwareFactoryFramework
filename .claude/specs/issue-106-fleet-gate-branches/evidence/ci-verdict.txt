@@ -1,0 +1,24 @@
+CI verdict for PR #214, head 0ec4326de430ca1d7fc1d2067259fa7bc2cfe0e3 (event pull_request, base 283b33a).
+
+Run 52869929623, attempt 1 (CI run 1 for issue 106, the implementation batch): failure.
+  forge: failure. 56 passed, 1 error: test/forge/forge_merge_steward.py::test_a_batch_lands_past_a_failing_pr
+    errored at setup: `create-pr` on the ephemeral sff-test-* repository answered
+    `GitHub API POST .../pulls failed: HTTP 500`. The diff touches no file under test/forge/ and no wrapper file.
+  report: failure, only because it reads `forge job: failure` (CHECK SUMMARY - 7 passed, 0 failed, 0 skipped).
+  Every other job: success.
+  1 failure across 2 jobs -> 1 root cause (a GitHub server error to a non-idempotent POST, which the transport
+  rightly does not resend).
+
+Run 52869929623, attempt 2 (`rerun 52869929623 --failed-only`, no code change):
+  `wait-run 52869929623 --timeout-seconds 540`:
+  {"run_id": 52869929623, "status": "completed", "conclusion": "success"}
+  `get-jobs 52869929623`, read 2026-12-31T00:49:16Z:
+  163678902035   completed    success      forge
+  163678903753   completed    success      installer-e2e (ubuntu-latest)
+  163678904200   completed    success      verify (security)
+  163678904568   completed    success      forge-gitlab
+  163678942384   completed    success      verify (lint)
+  163678963456   completed    success      installer-e2e (windows-latest)
+  163678970335   completed    success      verify (types)
+  163678977592   completed    success      verify (tests)
+  163684343518   completed    success      report

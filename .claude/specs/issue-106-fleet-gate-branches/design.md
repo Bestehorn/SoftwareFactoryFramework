@@ -181,9 +181,11 @@ Functions:
   .is_file()`; false on `FleetSessionIdError` and on `OSError` (`Path.is_file` propagates a permission error,
   docs.python.org/3.9/library/pathlib.html, as #104's `_fleet_file_exists` handles it). A directory is no stop file.
 - `is_state_write(*, ctx: lib.Context, state: Optional[Path]) -> bool` — false when `state` is `None` or `tool_input`
-  is no object; the target is the first non-empty string of `TARGET_FIELDS`; a relative target is joined to
-  `ctx.project_dir`; true when `target.resolve() == state.resolve()` (non-strict resolution; `Path` equality is
-  case-insensitive on Windows, #104 D2). `OSError`, `ValueError` and `RuntimeError` answer false.
+  is no object; the targets are every non-empty string of `TARGET_FIELDS` (a tool writes the field it reads and
+  ignores the other, so each is checked); false when there is none, or one whose first component is `~` (Kiro
+  expands it to the home directory); a relative target is joined to `ctx.project_dir`; true when every
+  `target.resolve() == state.resolve()` (non-strict resolution; `Path` equality is case-insensitive on Windows, #104
+  D2). `OSError`, `ValueError` and `RuntimeError` answer false.
 - `simple_commands(*, command: str) -> List[List[str]]` — the words of each simple command, read left to right in
   three states. Plain: a blank ends a word; a separator ends the word and the simple command; a `FORBIDDEN_UNQUOTED`
   character raises; a quote enters its state; any other character extends the word. Single: every character up to the

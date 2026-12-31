@@ -21,7 +21,7 @@ import shutil
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, List, NamedTuple, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Set, Tuple, Type
 
 import pytest
 
@@ -79,6 +79,12 @@ PAYLOAD_LAST_MESSAGE = "last_assistant_message"
 RESUMABLE_ERROR = "server_error"
 ERROR_DETAILS = "500 Internal Server Error"
 LAST_MESSAGE = "API Error: 500 Internal Server Error"
+#: An error no retry can cure (in `gate_stop_failure.NOT_RESUMABLE`).
+NOT_RESUMABLE_ERROR = "billing_error"
+#: The state lines after which the run claims no work: no issue, and a MODE that claims none.
+NO_CLAIM_LINES = ("CURRENT_ISSUE: none", "MODE: none")
+#: The state line after which the run is released: a terminal Phase.
+RELEASED_LINES = ("Phase: DONE",)
 
 # --- what the stop-failure recorder writes ----------------------------------------------------------------------------
 FAILURE_RECORD_NAME = "stop_failure.json"
@@ -86,6 +92,10 @@ FAILURE_RECORD_FAILURES = "failures"
 FAILURE_ERROR = "error"
 REQUEST_SUFFIX = ".json"
 DECISION_RECORDED = "RECORDED"
+#: The reasons today's dismissal test logs (`gate_stop_failure.run`), in the test's own words.
+WHY_NOT_RESUMABLE = "not resumable"
+WHY_NO_CLAIMED_WORK = "no claimed work"
+WHY_RUN_RELEASED = "run released"
 #: The hooklib function the request-equality row pins, and the stamp it answers, so two runs write the same files.
 UTC_STAMP_FUNCTION = "utc_stamp"
 PINNED_STAMP = "2026-12-30T06:07:08Z"
@@ -272,32 +282,38 @@ class StoppedLeg:
         """`fleet_ownership`'s reason for this arena's host root, session and project, now."""
         return lib.fleet_ownership(host_root=self.host_root, session=SID, project_dir=self.project).reason
 
-    def failure_payload(self) -> str:
-        """The StopFailure payload of SID's turn ended on RESUMABLE_ERROR, with the project as its cwd."""
+    def append_state(self, *, lines: Tuple[str, ...]) -> None:
+        """`lines` as a correction block at the END of the run's state, the occurrences the gates read."""
+        with self.state.open(mode="a", encoding="utf-8") as state:
+            state.writelines(f"{line}\n" for line in lines)
+
+    def failure_payload(self, *, error: str = RESUMABLE_ERROR) -> str:
+        """The StopFailure payload of SID's turn ended on `error`, with the project as its cwd."""
         return json.dumps(
             obj={
                 PAYLOAD_SESSION_ID: SID,
                 PAYLOAD_CWD: self.root.as_posix(),
                 PAYLOAD_EVENT_NAME: STOP_FAILURE_EVENT_NAME,
-                PAYLOAD_ERROR: RESUMABLE_ERROR,
+                PAYLOAD_ERROR: error,
                 PAYLOAD_ERROR_DETAILS: ERROR_DETAILS,
                 PAYLOAD_LAST_MESSAGE: LAST_MESSAGE,
             }
         )
 
-    def context(self, *, host_root: Optional[Path]) -> lib.Context:
-        """The StopFailure context, given `host_root` (none: the context computes its own)."""
+    def context(self, *, host_root: Optional[Path], error: str = RESUMABLE_ERROR) -> lib.Context:
+        """The StopFailure context of a turn ended on `error`, given `host_root` (none: the context computes its
+        own)."""
         return lib.Context(
-            payload=lib.Payload.parse(text=self.failure_payload()),
+            payload=lib.Payload.parse(text=self.failure_payload(error=error)),
             environ={},
             hooks_dir=HOOKS_DIR,
             cwd=self.root,
             host_root=host_root,
         )
 
-    def fail(self, *, host_root: Optional[Path]) -> FailureOutcome:
-        """`gate_stop_failure.run` in the context given `host_root`, and what it left."""
-        ctx = self.context(host_root=host_root)
+    def fail(self, *, host_root: Optional[Path], error: str = RESUMABLE_ERROR) -> FailureOutcome:
+        """`gate_stop_failure.run` in the context of a turn ended on `error`, given `host_root`, and what it left."""
+        ctx = self.context(host_root=host_root, error=error)
         decision = gate_stop_failure.run(ctx=ctx)
         return FailureOutcome(
             exit_code=decision.exit_code,
@@ -369,6 +385,45 @@ def test_an_api_error_of_a_live_leg_queues_no_resume(tmp_path: Path, mode: str) 
     assert queued == [], f"a live fleet leg's failure queues no resume request under {requests}; found {queued}"
     expected = [(DECISION_RECORDED, f"run={RUN8} error={RESUMABLE_ERROR} ({gate_stop_failure.KEEPER_OWNS})")]
     assert decision_entries(state_base=ctx.state_base, hook=gate_stop_failure.HOOK) == expected
+    assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
+
+
+class Dismissal(NamedTuple):
+    """A failure today's test dismisses before the ownership read (design D4): its row id, its error, the lines
+    appended at the END of the run's state, and the reason today's log line gives."""
+
+    case_id: str
+    error: str
+    state_lines: Tuple[str, ...]
+    why: str
+
+
+#: One row per reason of today's dismissal test.
+DISMISSALS = (
+    Dismissal(case_id="not-resumable", error=NOT_RESUMABLE_ERROR, state_lines=(), why=WHY_NOT_RESUMABLE),
+    Dismissal(case_id="no-claimed-work", error=RESUMABLE_ERROR, state_lines=NO_CLAIM_LINES, why=WHY_NO_CLAIMED_WORK),
+    Dismissal(case_id="run-released", error=RESUMABLE_ERROR, state_lines=RELEASED_LINES, why=WHY_RUN_RELEASED),
+)
+
+
+@pytest.mark.parametrize(argnames="dismissal", argvalues=DISMISSALS, ids=[row.case_id for row in DISMISSALS])
+def test_a_live_leg_failure_that_today_s_test_dismisses_logs_today_s_reason(
+    tmp_path: Path, dismissal: Dismissal
+) -> None:
+    """AC-5.1, UB-5, UB-8 (design D4: a run the earlier test dismisses never reaches the ownership read, so its log
+    reason is today's): a live fleet leg failing on `billing_error`, one whose run claims no work, and one whose run
+    is released -> the recorder exits 0 and prints nothing, records the failure, queues no resume request, and logs
+    RECORDED with today's reason, not KEEPER_OWNS; the host root holds only the seeded files"""
+    leg = stopped_leg(tmp_path=tmp_path)
+    leg.append_state(lines=dismissal.state_lines)
+    assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
+    seeded = files_under(root=leg.host_root)
+    found = leg.fail(host_root=leg.host_root, error=dismissal.error)
+    assert (found.exit_code, found.stdout, found.stderr) == (ALLOWED_EXIT, "", ""), found
+    assert recorded_errors(run_dir=leg.run_dir) == [dismissal.error]
+    assert found.request is None, f"a dismissed failure queues no resume request: {found.request}"
+    expected = [(DECISION_RECORDED, f"run={RUN8} error={dismissal.error} ({dismissal.why})")]
+    assert found.entries == expected, f"{dismissal.case_id}: the recorder logs today's reason: {found.entries}"
     assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
 
 
@@ -449,12 +504,19 @@ WRITTEN_TEXT = "Phase: PARKED\nPARKED_ON: drain\n"
 OLD_TEXT = "Phase: FIX"
 NEW_TEXT = "Phase: PARKED"
 BASH = "Bash"
+GIT_ADD_ALL = "git add -A"
 SOURCE_TARGET = "src/x.py"
 PARENT_DIR = ".."
+#: The first path component Kiro expands to the home directory (security review C1).
+HOME_COMPONENT = "~"
+NUL = "\x00"
 OTHER_RUN8 = lib.session_run_id(session=OTHER_SID)
 #: The run's BRANCH field, and a value of it that is a placeholder (`hooklib.is_placeholder`): no branch recorded.
 STATE_BRANCH_FIELD = "BRANCH"
 NO_BRANCH = "none"
+#: The `Path` method a row replaces so a target cannot be resolved, and the errors design D5 answers false for.
+RESOLVE_FUNCTION = "resolve"
+RESOLVE_ERRORS = (OSError, ValueError, RuntimeError)
 
 # --- what a refusal says (AC-3.1, design D6), in the test's own words ------------------------------------------------
 PARK_NOW_TEXT = "park now"
@@ -462,8 +524,16 @@ PHASE_PARKED = "Phase: PARKED"
 PARKED_ON_DRAIN = "PARKED_ON: drain"
 SESSION_VERDICT = "SESSION verdict"
 NO_STATE_BULLET = "no write: the gates name no run state file for this session"
+PUSH_BULLET = "`git push <remote> <BRANCH>`"
+NO_PUSH_TEXT = "this run records no BRANCH, so no push is allowed"
 #: `spec-tdd-gate`'s refusal of a commit that skips the hooks (`gate_tdd.run`).
 TDD_REFUSAL = "spec-tdd-gate: 'git commit --no-verify'/-n is forbidden"
+
+# --- what the stop gate logs (design D5 steps 6 to 8), in the test's own words ---------------------------------------
+DECISION_BLOCK = "BLOCK"
+DECISION_ALLOW_DRAIN = "ALLOW_DRAIN"
+STATE_FILE_DETAIL = "state file"
+DRAIN_COMMAND_DETAIL = "drain command"
 
 # --- the causes of no stopped live leg beyond the not-owned ones (AC-3.4) --------------------------------------------
 NO_SESSION_ID = "no session id"
@@ -485,6 +555,20 @@ WRITE = WriteTool(name="Write", target_field=INPUT_FILE_PATH, other_input={INPUT
 EDIT = WriteTool(
     name="Edit", target_field=INPUT_FILE_PATH, other_input={INPUT_OLD_STRING: OLD_TEXT, INPUT_NEW_STRING: NEW_TEXT}
 )
+FS_WRITE = WriteTool(
+    name="fs_write",
+    target_field=INPUT_PATH,
+    other_input={INPUT_COMMAND: KIRO_CREATE, INPUT_FILE_TEXT: WRITTEN_TEXT},
+)
+#: Kiro's write tools, which write their `path` and ignore a `file_path` (security review B1).
+KIRO_WRITE_TOOLS = (
+    FS_WRITE,
+    WriteTool(
+        name="write",
+        target_field=INPUT_PATH,
+        other_input={INPUT_COMMAND: KIRO_CREATE, INPUT_FILE_TEXT: WRITTEN_TEXT},
+    ),
+)
 #: The tools a state-file write may use (requirements Glossary): Claude Code's with `file_path`, Kiro's with `path`.
 STATE_WRITE_TOOL_CASES = (
     WRITE,
@@ -494,20 +578,13 @@ STATE_WRITE_TOOL_CASES = (
         target_field=INPUT_FILE_PATH,
         other_input={INPUT_EDITS: [{INPUT_OLD_STRING: OLD_TEXT, INPUT_NEW_STRING: NEW_TEXT}]},
     ),
-    WriteTool(
-        name="fs_write",
-        target_field=INPUT_PATH,
-        other_input={INPUT_COMMAND: KIRO_CREATE, INPUT_FILE_TEXT: WRITTEN_TEXT},
-    ),
-    WriteTool(
-        name="write",
-        target_field=INPUT_PATH,
-        other_input={INPUT_COMMAND: KIRO_CREATE, INPUT_FILE_TEXT: WRITTEN_TEXT},
-    ),
+    *KIRO_WRITE_TOOLS,
 )
 NOTEBOOK_EDIT = WriteTool(
     name="NotebookEdit", target_field=INPUT_NOTEBOOK_PATH, other_input={INPUT_NEW_SOURCE: WRITTEN_TEXT}
 )
+#: NotebookEdit with its target in `file_path`, the field a state-write tool's target is read from.
+NOTEBOOK_EDIT_FILE_PATH = NOTEBOOK_EDIT._replace(target_field=INPUT_FILE_PATH)
 #: Every write tool (requirements Glossary).
 WRITE_TOOL_CASES = (*STATE_WRITE_TOOL_CASES, NOTEBOOK_EDIT)
 
@@ -520,11 +597,11 @@ def write_input(*, tool: WriteTool, target: str) -> Dict[str, object]:
 
 
 class ToolCall(NamedTuple):
-    """One PreToolUse call: its row id, its tool, and its `tool_input` as built for an arena."""
+    """One PreToolUse call: its row id, its tool (none when empty), and its `tool_input` as built for an arena."""
 
     case_id: str
     tool: str
-    tool_input: Callable[[StoppedLeg], Dict[str, object]]
+    tool_input: Callable[[StoppedLeg], object]
 
 
 def shell_call(*, case_id: str, command: str) -> ToolCall:
@@ -539,54 +616,123 @@ def write_call(*, case_id: str, tool: WriteTool, target: Callable[[StoppedLeg], 
     )
 
 
+def two_field_call(
+    *, case_id: str, tool: WriteTool, file_path: Callable[[StoppedLeg], str], path: Callable[[StoppedLeg], str]
+) -> ToolCall:
+    """A `tool` call whose `file_path` is `file_path` of the arena and whose `path` is `path` of it."""
+
+    def tool_input(arena: StoppedLeg) -> Dict[str, object]:
+        fields: Dict[str, object] = dict(tool.other_input)
+        fields[INPUT_FILE_PATH] = file_path(arena)
+        fields[INPUT_PATH] = path(arena)
+        return fields
+
+    return ToolCall(case_id=case_id, tool=tool.name, tool_input=tool_input)
+
+
+def state_path(arena: StoppedLeg) -> str:
+    """The run's state file, absolute."""
+    return str(arena.state)
+
+
+def source_path(arena: StoppedLeg) -> str:
+    """`src/x.py`, relative to the project directory."""
+    return SOURCE_TARGET
+
+
 def other_run_state(arena: StoppedLeg) -> str:
     """The resume_state.md of another session's run in the arena's project."""
     return str(arena.orch / lib.RUNS_DIRNAME / OTHER_RUN8 / lib.RESUME_FILENAME)
 
 
-def source_and_state_input(arena: StoppedLeg) -> Dict[str, object]:
-    """An Edit whose `file_path` is `src/x.py` and whose `path` is the run's state file."""
-    tool_input = write_input(tool=EDIT, target=SOURCE_TARGET)
-    tool_input[INPUT_PATH] = str(arena.state)
-    return tool_input
+def home_detour_state(arena: StoppedLeg) -> str:
+    """`~/../` and the state file's path relative to the project directory, which joined to the project resolves to
+    the state file while Kiro expands the `~` to the home directory (security review C1)."""
+    relative = arena.state.relative_to(arena.project).as_posix()  # positional-only in typeshed
+    return "/".join((HOME_COMPONENT, PARENT_DIR, relative))
 
 
 LS_CALL = shell_call(case_id="Bash-ls", command="ls")
-WRITE_SOURCE_CALL = write_call(case_id="Write-source", tool=WRITE, target=lambda arena: SOURCE_TARGET)
+WRITE_SOURCE_CALL = write_call(case_id="Write-source", tool=WRITE, target=source_path)
 #: The calls a stopped live leg is refused (AC-3.1): neither a state-file write nor a drain command.
 REFUSED_CALLS = (
     LS_CALL,
     shell_call(case_id="Bash-wrapper-comment", command="python scripts/github_wrapper.py issue comment 106"),
-    *(
-        write_call(case_id=f"{tool.name}-source", tool=tool, target=lambda arena: SOURCE_TARGET)
-        for tool in WRITE_TOOL_CASES
-    ),
-    write_call(case_id="NotebookEdit-state", tool=NOTEBOOK_EDIT, target=lambda arena: str(arena.state)),
+    *(write_call(case_id=f"{tool.name}-source", tool=tool, target=source_path) for tool in WRITE_TOOL_CASES),
+    write_call(case_id="NotebookEdit-state", tool=NOTEBOOK_EDIT, target=state_path),
+    write_call(case_id="NotebookEdit-file-path-state", tool=NOTEBOOK_EDIT_FILE_PATH, target=state_path),
     write_call(case_id="Edit-workflow-state", tool=EDIT, target=lambda arena: str(arena.run_dir / lib.STATE_FILENAME)),
     write_call(case_id="Edit-other-run-state", tool=EDIT, target=other_run_state),
-    ToolCall(case_id="Edit-file-path-src-path-state", tool=EDIT.name, tool_input=source_and_state_input),
+    two_field_call(case_id="Edit-file-path-src-path-state", tool=EDIT, file_path=source_path, path=state_path),
+    *(
+        two_field_call(
+            case_id=f"{tool.name}-file-path-state-path-src", tool=tool, file_path=state_path, path=source_path
+        )
+        for tool in KIRO_WRITE_TOOLS
+    ),
+    write_call(case_id="fs_write-home-detour-state", tool=FS_WRITE, target=home_detour_state),
+    ToolCall(
+        case_id="fs_write-drain-command",
+        tool=FS_WRITE.name,
+        tool_input=lambda arena: {INPUT_COMMAND: GIT_ADD_ALL, INPUT_PATH: SOURCE_TARGET},
+    ),
+    ToolCall(case_id="Write-input-list", tool=WRITE.name, tool_input=lambda arena: [state_path(arena)]),
+    ToolCall(case_id="Write-no-target", tool=WRITE.name, tool_input=lambda arena: {INPUT_CONTENT: WRITTEN_TEXT}),
+    write_call(case_id="Edit-nul-state", tool=EDIT, target=lambda arena: state_path(arena) + NUL),
 )
-#: Each refused call for the registered leg, and `ls` for a leg no registry entry and no run directory names.
+#: Each refused call for the registered leg, and `ls` and a Write of `src/x.py` for a leg no registry entry and no
+#: run directory names.
 REFUSED_ROWS = [
     *(pytest.param(call, True, id=call.case_id) for call in REFUSED_CALLS),
-    pytest.param(LS_CALL, False, id=f"{LS_CALL.case_id}-unregistered"),
+    *(pytest.param(call, False, id=f"{call.case_id}-unregistered") for call in (LS_CALL, WRITE_SOURCE_CALL)),
 ]
-#: The refusal's fragments (AC-3.1) when the gates name a state file, and when they name none.
-REFUSAL_FRAGMENTS = {
-    True: (PARK_NOW_TEXT, PHASE_PARKED, PARKED_ON_DRAIN, SESSION_VERDICT),
-    False: (PARK_NOW_TEXT, NO_STATE_BULLET, SESSION_VERDICT),
-}
 
+
+class RefusalText(NamedTuple):
+    """A variant of the refusal (AC-3.1, design D6): the fragments it holds, and the fragments it holds none of."""
+
+    present: Tuple[str, ...]
+    absent: Tuple[str, ...]
+
+
+#: The refusal when the gates name a state file and the run records a BRANCH.
+REFUSAL_PUSH = RefusalText(
+    present=(PARK_NOW_TEXT, PHASE_PARKED, PARKED_ON_DRAIN, SESSION_VERDICT, PUSH_BULLET),
+    absent=(NO_STATE_BULLET, NO_PUSH_TEXT),
+)
+#: The refusal when the gates name a state file and the run records no BRANCH.
+REFUSAL_NO_PUSH = RefusalText(
+    present=(PARK_NOW_TEXT, PHASE_PARKED, PARKED_ON_DRAIN, SESSION_VERDICT, NO_PUSH_TEXT),
+    absent=(NO_STATE_BULLET, PUSH_BULLET),
+)
+#: The refusal when the gates name no state file, so no BRANCH either.
+REFUSAL_NO_STATE = RefusalText(
+    present=(PARK_NOW_TEXT, NO_STATE_BULLET, SESSION_VERDICT, NO_PUSH_TEXT),
+    absent=(PHASE_PARKED, PARKED_ON_DRAIN, PUSH_BULLET),
+)
+#: The refusal of a REFUSED_ROWS row, keyed by whether the leg is registered.
+REFUSALS = {True: REFUSAL_PUSH, False: REFUSAL_NO_STATE}
+
+DETOUR = "detour"
 #: The state file written absolute, relative to the project directory, and through a `..` detour (AC-3.2).
 STATE_TARGETS: Dict[str, Callable[[StoppedLeg], str]] = {
-    "absolute": lambda arena: str(arena.state),
+    "absolute": state_path,
     "relative": lambda arena: arena.state.relative_to(arena.project).as_posix(),  # positional-only in typeshed
-    "detour": lambda arena: str(arena.run_dir / PARENT_DIR / RUN8 / lib.RESUME_FILENAME),
+    DETOUR: lambda arena: str(arena.run_dir / PARENT_DIR / RUN8 / lib.RESUME_FILENAME),
 }
+#: State-file writes that fill both target fields (requirements Glossary "State-file write"): an empty field is no
+#: target, and two targets that are both the state file are a state-file write.
+TWO_FIELD_STATE_WRITES = (
+    two_field_call(
+        case_id="fs_write-file-path-empty-path-state", tool=FS_WRITE, file_path=lambda arena: "", path=state_path
+    ),
+    two_field_call(case_id="Edit-file-path-state-path-state", tool=EDIT, file_path=state_path, path=state_path),
+)
 
 #: Drain commands of the arena's BRANCH (AC-3.2).
 DRAIN_COMMANDS = (
-    pytest.param("git add -A", id="add-all"),
+    pytest.param(GIT_ADD_ALL, id="add-all"),
+    pytest.param("git -C a -C b add -A", id="two-dir-options"),
     pytest.param('git commit -m "wip; a | b > c"', id="commit-quoted-separators"),
     pytest.param(f'git add -A && git commit -m "x" && git push origin {LEG_BRANCH}', id="add-commit-push"),
     pytest.param(f'git -C "D:/Code Workspace/w" push -u origin HEAD:{LEG_BRANCH}', id="dir-push-head-refspec"),
@@ -639,10 +785,18 @@ REFUSED_COMMANDS = (
     RefusedCommand(case_id="glob-question", command="git add x?"),
     RefusedCommand(case_id="glob-bracket", command="git add [ab]"),
     RefusedCommand(case_id="lone-brace", command="git add x }"),
+    RefusedCommand(case_id="lone-open-brace", command="git add x {"),
+    RefusedCommand(case_id="lone-open-paren", command="git add x ("),
+    RefusedCommand(case_id="lone-paren", command="git add x )"),
+    RefusedCommand(case_id="commit-open-single-quote", command="git commit -m 'open"),
     RefusedCommand(case_id="push-branch-to-trunk", command=f"git push origin {LEG_BRANCH}:main"),
     RefusedCommand(case_id="push-two-refspecs", command=f"git push origin {LEG_BRANCH} main"),
     RefusedCommand(case_id="push-head-to-trunk", command="git push origin HEAD:main"),
     RefusedCommand(case_id="push-without-a-branch", command=f"git push origin {LEG_BRANCH}", branch=NO_BRANCH),
+    RefusedCommand(case_id="push-of-the-placeholder", command=f"git push origin {NO_BRANCH}", branch=NO_BRANCH),
+    RefusedCommand(case_id="git-dir-option-without-a-dir", command="git -C"),
+    RefusedCommand(case_id="git-alone", command="git"),
+    RefusedCommand(case_id="empty", command=""),
 )
 
 
@@ -665,7 +819,9 @@ UNSTOPPED_CALLS = (LS_CALL, WRITE_SOURCE_CALL)
 
 DRAIN_CALL = shell_call(case_id="drain", command='git add -A && git commit -m "wip"')
 NO_VERIFY_CALL = shell_call(case_id="no-verify", command='git commit --no-verify -m "wip"')
-STATE_WRITE_CALL = write_call(case_id="Write-state", tool=WRITE, target=lambda arena: str(arena.state))
+STATE_WRITE_CALL = write_call(case_id="Write-state", tool=WRITE, target=state_path)
+#: A call whose payload names no tool (design D5 step 1).
+NO_TOOL_CALL = ToolCall(case_id="no-tool-name", tool="", tool_input=lambda arena: {INPUT_COMMAND: "ls"})
 
 
 def load_fleet_stop(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
@@ -681,13 +837,15 @@ def load_fleet_stop(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 
 
 def tool_payload(*, leg: StoppedLeg, call: ToolCall, session: str) -> str:
-    """The PreToolUse payload of `call` in the arena, its cwd the project, carrying `session` (none when empty)."""
+    """The PreToolUse payload of `call` in the arena, its cwd the project, carrying `call`'s tool and `session` (each
+    none when empty)."""
     payload: Dict[str, object] = {
         PAYLOAD_CWD: leg.root.as_posix(),
         PAYLOAD_EVENT_NAME: PRE_TOOL_USE_EVENT_NAME,
-        PAYLOAD_TOOL_NAME: call.tool,
         PAYLOAD_TOOL_INPUT: call.tool_input(leg),
     }
+    if call.tool:
+        payload[PAYLOAD_TOOL_NAME] = call.tool
     if session:
         payload[PAYLOAD_SESSION_ID] = session
     return json.dumps(obj=payload)
@@ -732,10 +890,52 @@ def desktop_instructions_in(*, text: str) -> List[str]:
     return [instruction for instruction in DESKTOP_INSTRUCTIONS if instruction in text]
 
 
+def who(*, tool: str) -> str:
+    """The `<who>` of the stop gate's decision-log lines for the arena's run and `tool` (design D5)."""
+    return f"run={RUN8} tool={tool}"
+
+
+def refusal_problems(*, text: str, refusal: RefusalText) -> List[str]:
+    """What `text` lacks of `refusal`'s fragments, and what it holds of the fragments `refusal` excludes."""
+    missing = [f"no {fragment!r}" for fragment in refusal.present if fragment not in text]
+    stray = [f"a stray {fragment!r}" for fragment in refusal.absent if fragment in text]
+    return missing + stray
+
+
+def refused(*, gate: ModuleType, leg: StoppedLeg, call: ToolCall, refusal: RefusalText) -> lib.Decision:
+    """The gate's decision on the stopped live leg's `call`, asserted (AC-3.1, design D5 step 8, D6): exit 2; the
+    stderr holds every fragment of `refusal`, none it excludes and no desktop instruction; the decision log holds one
+    BLOCK line `run=<run> tool=<tool>`; the host root holds only the seeded files."""
+    assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
+    seeded = files_under(root=leg.host_root)
+    decision = stop_call(gate=gate, leg=leg, call=call, host_root=leg.host_root)
+    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id!r} call is refused: {decision}"
+    problems = refusal_problems(text=decision.stderr, refusal=refusal)
+    assert problems == [], f"the refusal of {call.case_id!r} holds {problems}:\n{decision.stderr}"
+    assert desktop_instructions_in(text=decision.stderr) == [], decision.stderr
+    entries = decision_entries(state_base=leg.state_base, hook=gate.HOOK)
+    assert entries == [(DECISION_BLOCK, who(tool=call.tool))], f"{call.case_id!r} is logged as refused: {entries}"
+    assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
+    return decision
+
+
+def drain_allowed(*, gate: ModuleType, leg: StoppedLeg, call: ToolCall, detail: str) -> None:
+    """The stopped live leg's `call`, asserted allowed (AC-3.2, design D5 steps 6 and 7): exit 0, no stderr, one
+    ALLOW_DRAIN line `run=<run> tool=<tool> <detail>` in the decision log; the host root holds only the seeded
+    files."""
+    assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
+    seeded = files_under(root=leg.host_root)
+    decision = stop_call(gate=gate, leg=leg, call=call, host_root=leg.host_root)
+    assert (decision.exit_code, decision.stderr) == (ALLOWED_EXIT, ""), f"{call.case_id!r}: {decision}"
+    entries = decision_entries(state_base=leg.state_base, hook=gate.HOOK)
+    expected = [(DECISION_ALLOW_DRAIN, f"{who(tool=call.tool)} {detail}")]
+    assert entries == expected, f"{call.case_id!r} is logged as allowed: {entries}"
+    assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
+
+
 def record_branch(*, leg: StoppedLeg, branch: str) -> None:
     """A correction block at the END of the run's state recording `branch` as its BRANCH, the occurrence read."""
-    with leg.state.open(mode="a", encoding="utf-8") as state:
-        state.write(f"{STATE_BRANCH_FIELD}: {branch}\n")
+    leg.append_state(lines=(f"{STATE_BRANCH_FIELD}: {branch}",))
     fields = lib.parse_state(text=leg.state.read_text(encoding="utf-8"))
     assert fields[STATE_BRANCH_FIELD] == branch, f"the run records BRANCH {fields[STATE_BRANCH_FIELD]!r}"
 
@@ -752,6 +952,19 @@ def is_file_refusing(*, path: Optional[Path]) -> Callable[..., bool]:
         return real_is_file(self=self, **kwargs)
 
     return is_file
+
+
+def resolve_raising(*, path: Path, error: Type[Exception]) -> Callable[..., Path]:
+    """A replacement of `Path.resolve` raising `error` for `path` alone; every other path is resolved as
+    `Path.resolve` resolves it."""
+    real_resolve = Path.resolve
+
+    def resolve(self: Path, **kwargs: Any) -> Path:
+        if self == path:
+            raise error(f"{RESOLVE_FUNCTION} refuses {self} under test")
+        return real_resolve(self=self, **kwargs)
+
+    return resolve
 
 
 def no_stopped_leg(*, leg: StoppedLeg, cause: str, monkeypatch: pytest.MonkeyPatch) -> Optional[Path]:
@@ -771,28 +984,41 @@ def test_a_stopped_leg_is_refused_with_park_now(
     tmp_path: Path, call: ToolCall, registered: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """AC-3.1, UB-5: a stopped live fleet leg's Bash `ls`, Bash wrapper comment, each write tool on `src/x.py`, a
-    NotebookEdit of the state file, an Edit of the run's workflow_state.md, of another run's resume_state.md, and one
-    whose `file_path` is `src/x.py` and `path` the state file -> exit 2; the stderr holds `park now`, the stop path,
-    the state path, `Phase: PARKED`, `PARKED_ON: drain` and `SESSION verdict`, and no desktop instruction. For a leg no
-    registry entry or run directory names, `ls` -> exit 2 with `park now`, the stop path, the no-state bullet and
-    `SESSION verdict`. The host root holds only the seeded files."""
+    NotebookEdit of the state file (in `notebook_path`, and in `file_path`), an Edit of the run's workflow_state.md, of
+    another run's resume_state.md, an Edit whose `file_path` is `src/x.py` and `path` the state file, each Kiro write
+    tool whose `file_path` is the state file and `path` `src/x.py`, an `fs_write` of `~/../<the state file's relative
+    path>`, an `fs_write` whose `command` is `git add -A`, a Write whose `tool_input` is a list or names no target, and
+    an Edit of the state file with a NUL appended -> exit 2; the stderr holds `park now`, the stop path, the state
+    path, `Phase: PARKED`, `PARKED_ON: drain`, the push bullet and `SESSION verdict`, neither the no-state bullet nor
+    the no-push text, and no desktop instruction; the decision log holds one BLOCK line. For a leg no registry entry or
+    run directory names, `ls` and a Write of `src/x.py` -> exit 2 with `park now`, the stop path, the no-state bullet,
+    the no-push text and `SESSION verdict`, and no `Phase: PARKED`, `PARKED_ON: drain` or push bullet. The host root
+    holds only the seeded files."""
     gate = load_fleet_stop(monkeypatch=monkeypatch)
     leg = stopped_leg(tmp_path=tmp_path)
     if not registered:
         shutil.rmtree(path=leg.orch)
-    assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
     expected_run = (lib.OWNED, leg.run_dir) if registered else (lib.UNREGISTERED, None)
     assert lib.resolve_run_dir(base=leg.state_base, session=SID) == expected_run, "the gates' run of the arena"
-    seeded = files_under(root=leg.host_root)
-    decision = stop_call(gate=gate, leg=leg, call=call, host_root=leg.host_root)
-    assert decision.exit_code == BLOCKED_EXIT, f"a stopped live leg's {call.case_id} call is refused: {decision}"
-    missing = [fragment for fragment in REFUSAL_FRAGMENTS[registered] if fragment not in decision.stderr]
-    assert missing == [], f"the refusal holds none of {missing}:\n{decision.stderr}"
+    decision = refused(gate=gate, leg=leg, call=call, refusal=REFUSALS[registered])
     named = (leg.stop, leg.state) if registered else (leg.stop,)
     unnamed = [path for path in named if not names_path(text=decision.stderr, path=path)]
     assert unnamed == [], f"the refusal names none of {unnamed}:\n{decision.stderr}"
-    assert desktop_instructions_in(text=decision.stderr) == [], decision.stderr
-    assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
+
+
+@pytest.mark.parametrize(argnames="error", argvalues=RESOLVE_ERRORS, ids=[error.__name__ for error in RESOLVE_ERRORS])
+def test_a_state_target_that_cannot_be_resolved_is_refused(
+    tmp_path: Path, error: Type[Exception], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.1, UB-5 (design D5 `is_state_write`: OSError, ValueError and RuntimeError answer false): a stopped live
+    fleet leg's Edit of its state file through a `..` detour while `Path.resolve` raises `error` for that target ->
+    exit 2 with the refusal and one BLOCK line in the decision log; the host root holds only the seeded files"""
+    gate = load_fleet_stop(monkeypatch=monkeypatch)
+    leg = stopped_leg(tmp_path=tmp_path)
+    target = STATE_TARGETS[DETOUR]
+    monkeypatch.setattr(target=Path, name=RESOLVE_FUNCTION, value=resolve_raising(path=Path(target(leg)), error=error))
+    call = write_call(case_id=f"Edit-{DETOUR}", tool=EDIT, target=target)
+    refused(gate=gate, leg=leg, call=call, refusal=REFUSAL_PUSH)
 
 
 @pytest.mark.parametrize(argnames="form", argvalues=sorted(STATE_TARGETS))
@@ -803,31 +1029,37 @@ def test_a_stopped_leg_may_write_its_state_file(
     tmp_path: Path, tool: WriteTool, form: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """AC-3.2, UB-5: each state-write tool (Kiro's with `path`) of a stopped live fleet leg on its state file, written
-    absolute, relative to the project directory and through a `..` detour -> exit 0, no stderr; the host root holds
-    only the seeded files"""
+    absolute, relative to the project directory and through a `..` detour -> exit 0, no stderr, one ALLOW_DRAIN
+    `state file` line in the decision log; the host root holds only the seeded files"""
     gate = load_fleet_stop(monkeypatch=monkeypatch)
     leg = stopped_leg(tmp_path=tmp_path)
-    assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
-    seeded = files_under(root=leg.host_root)
     call = write_call(case_id=f"{tool.name}-{form}", tool=tool, target=STATE_TARGETS[form])
-    decision = stop_call(gate=gate, leg=leg, call=call, host_root=leg.host_root)
-    assert (decision.exit_code, decision.stderr) == (ALLOWED_EXIT, ""), decision
-    assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
+    drain_allowed(gate=gate, leg=leg, call=call, detail=STATE_FILE_DETAIL)
+
+
+@pytest.mark.parametrize(
+    argnames="call", argvalues=TWO_FIELD_STATE_WRITES, ids=[call.case_id for call in TWO_FIELD_STATE_WRITES]
+)
+def test_a_stopped_leg_may_write_its_state_file_named_in_both_fields(
+    tmp_path: Path, call: ToolCall, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.2, UB-5 (requirements Glossary "State-file write"): a stopped live fleet leg's `fs_write` whose `file_path`
+    is empty and whose `path` is its state file, and its Edit whose `file_path` and `path` are both its state file ->
+    exit 0, no stderr, one ALLOW_DRAIN `state file` line in the decision log; the host root holds only the seeded
+    files"""
+    gate = load_fleet_stop(monkeypatch=monkeypatch)
+    drain_allowed(gate=gate, leg=stopped_leg(tmp_path=tmp_path), call=call, detail=STATE_FILE_DETAIL)
 
 
 @pytest.mark.parametrize(argnames="command", argvalues=DRAIN_COMMANDS)
 def test_a_stopped_leg_may_commit_and_push_its_branch(
     tmp_path: Path, command: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """AC-3.2, UB-5: a stopped live fleet leg's drain commands of its recorded BRANCH -> exit 0, no stderr; the host
-    root holds only the seeded files"""
+    """AC-3.2, UB-5: a stopped live fleet leg's drain commands of its recorded BRANCH -> exit 0, no stderr, one
+    ALLOW_DRAIN `drain command` line in the decision log; the host root holds only the seeded files"""
     gate = load_fleet_stop(monkeypatch=monkeypatch)
     leg = stopped_leg(tmp_path=tmp_path)
-    assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
-    seeded = files_under(root=leg.host_root)
-    decision = stop_call(gate=gate, leg=leg, call=shell_call(case_id=command, command=command), host_root=leg.host_root)
-    assert (decision.exit_code, decision.stderr) == (ALLOWED_EXIT, ""), f"{command!r}: {decision}"
-    assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
+    drain_allowed(gate=gate, leg=leg, call=shell_call(case_id=command, command=command), detail=DRAIN_COMMAND_DETAIL)
 
 
 @pytest.mark.parametrize(argnames="case", argvalues=REFUSED_COMMANDS, ids=[case.case_id for case in REFUSED_COMMANDS])
@@ -835,17 +1067,27 @@ def test_a_command_that_is_not_a_drain_command_is_refused(
     tmp_path: Path, case: RefusedCommand, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """AC-3.3, UB-5: a stopped live fleet leg's shell command that differs from a drain command by one AC-3.3 clause,
-    or has a shape design C4 names, and `git push origin <B>` for a run whose BRANCH is `none` -> exit 2 with
-    `park now`; the host root holds only the seeded files"""
+    or has a shape design C4 names, `git`, `git -C`, an empty command, and `git push origin <B>` and
+    `git push origin none` for a run whose BRANCH is `none` -> exit 2 with the refusal, its push bullet when the run
+    records a BRANCH and its no-push text when it records `none`, and one BLOCK line in the decision log; the host root
+    holds only the seeded files"""
     gate = load_fleet_stop(monkeypatch=monkeypatch)
     leg = stopped_leg(tmp_path=tmp_path)
     record_branch(leg=leg, branch=case.branch)
+    refusal = REFUSAL_NO_PUSH if case.branch == NO_BRANCH else REFUSAL_PUSH
+    refused(gate=gate, leg=leg, call=shell_call(case_id=case.case_id, command=case.command), refusal=refusal)
+
+
+def test_the_stop_gate_allows_a_call_that_names_no_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-6, AC-3.4 (design D5 step 1): a stopped live fleet leg's call whose payload names no tool -> exit 0, no
+    stdout or stderr, no `fleet-stop` line in the decision log; the host root holds only the seeded files"""
+    gate = load_fleet_stop(monkeypatch=monkeypatch)
+    leg = stopped_leg(tmp_path=tmp_path)
     assert leg.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's session is a live fleet leg"
     seeded = files_under(root=leg.host_root)
-    call = shell_call(case_id=case.case_id, command=case.command)
-    decision = stop_call(gate=gate, leg=leg, call=call, host_root=leg.host_root)
-    assert decision.exit_code == BLOCKED_EXIT, f"{case.command!r} is no drain command of {case.branch!r}: {decision}"
-    assert PARK_NOW_TEXT in decision.stderr, decision.stderr
+    decision = stop_call(gate=gate, leg=leg, call=NO_TOOL_CALL, host_root=leg.host_root)
+    assert (decision.exit_code, decision.stdout, decision.stderr) == (ALLOWED_EXIT, "", ""), decision
+    assert decision_entries(state_base=leg.state_base, hook=gate.HOOK) == [], "a call of no tool is not logged"
     assert files_under(root=leg.host_root) == seeded, "the host root holds only the seeded files"
 
 

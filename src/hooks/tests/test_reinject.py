@@ -650,8 +650,11 @@ PARK_LITERALS = ("Phase: PARKED", "PARKED_ON:", "no run watchdog")
 #: What a live leg's stale framework report says in place of the follow verdict's lines (AC-4.1).
 KEEPER_MOVES_IT = "the fleet keeper, not this leg, fast-forwards the checkout"
 PARK_AT_NEXT_WAIT = "next wait and park"
-#: What a live leg's session start adds to its decision-log line (design D2).
+#: What a live leg's session start adds to its decision-log line (design D2): the leg's mark, then the trunk's release
+#: alone; the follow verdict's word, which only a session that is no live leg logs, never.
 FLEET_LOG = " fleet=leg"
+TRUNK_LOG = " trunk={key}"
+VERDICT_LOG = " framework="
 #: The sources the dispatcher re-injects on (`hooks.REINJECT_SOURCES`) and the verdicts session start tells apart.
 SOURCES = (STARTUP, "resume", "compact", "")
 SOURCE_IDS = ("startup", "resume", "compact", "no-source")
@@ -865,14 +868,16 @@ def test_a_live_leg_is_given_no_desktop_instruction(
     arena: Path, leg_host: LegHost, pinned_clock: str, stale_main_checkout: None, source: str, verdict: str
 ) -> None:
     """AC-1.1: for each source and verdict, with a stale framework the verdict would FOLLOW and the revision notice
-    inside its window, a live fleet leg's session start holds no desktop instruction. Its record-less control, the
-    same row with the heartbeat alone, holds `wait-landed` and `merge --ff-only`, and `CronCreate` when the run is
-    OWNED at startup. Nothing is written under the host root (UB-5)."""
+    inside its window, a live fleet leg's session start holds no desktop instruction and not the revision notice's
+    text. Its record-less control, the same row with the heartbeat alone, holds `wait-landed`, `merge --ff-only` and
+    the notice, and `CronCreate` when the run is OWNED at startup. Nothing is written under the host root (UB-5)."""
     seed_verdict(arena=arena, verdict=verdict)
     text = payload(arena=arena, source=source)
     assert leg_context(arena=arena, payload_text=text, host_root=leg_host.root).resolve()[0] == verdict, (
         "the arena resolves to the verdict the row names"
     )
+    notice = lib.revision_notice(hooks_dir=HOOKS, today=pinned_clock)
+    assert notice is not None, "the revision notice is inside its window on the pinned date"
     leg_host.write_heartbeat()
     assert leg_host.ownership_reason() == lib.OWNERSHIP_NO_RECORD, "the control has no record"
     seeded = leg_host.files()
@@ -880,6 +885,7 @@ def test_a_live_leg_is_given_no_desktop_instruction(
     wanted = [WAIT_LANDED, FF_ONLY] + ([CRON_CREATE] if (verdict, source) == (lib.OWNED, STARTUP) else [])
     missing = [instruction for instruction in wanted if instruction not in control]
     assert missing == [], f"the record-less control lacks {missing}:\n{control}"
+    assert notice in control, f"the record-less control lacks the revision notice:\n{control}"
     assert leg_host.files() == seeded, "the control wrote under the host root (UB-5)"
 
     leg_host.write_record()
@@ -888,6 +894,9 @@ def test_a_live_leg_is_given_no_desktop_instruction(
     out = leg_session_start(arena=arena, payload_text=text, host_root=leg_host.root).stdout
     found = [instruction for instruction in DESKTOP_INSTRUCTIONS if instruction in out]
     assert found == [], f"a live fleet leg was given the desktop instructions {found}:\n{out}"
+    assert notice not in out, f"a live fleet leg was given the revision notice (AC-1.1):\n{out}"
+    heading = notice.splitlines()[0]
+    assert heading not in out, f"a live fleet leg was given the revision notice's heading {heading!r} (AC-1.1):\n{out}"
     assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"
 
 
@@ -927,8 +936,8 @@ def test_a_live_leg_with_a_stale_framework_is_told_the_keeper_moves_it(
 ) -> None:
     """AC-4.1: the first test's rows, with `framework_follow_verdict` replaced by a function that fails the test: a
     live fleet leg's session start prints the lag line and that the keeper, not the leg, fast-forwards the checkout
-    and the leg parks at its next wait, computes no follow verdict, and logs ` fleet=leg`. Nothing is written under
-    the host root (UB-5)."""
+    and the leg parks at its next wait, computes no follow verdict, and logs ` fleet=leg` followed by the trunk's
+    release alone, naming no follow verdict (design D2). Nothing is written under the host root (UB-5)."""
     monkeypatch.setattr(target=lib, name="framework_follow_verdict", value=follow_verdict_fails)
     seed_verdict(arena=arena, verdict=verdict)
     leg_host.seed()
@@ -940,6 +949,10 @@ def test_a_live_leg_with_a_stale_framework_is_told_the_keeper_moves_it(
     logged = reinject_log(arena=arena)
     assert len(logged) == 1, f"one decision-log line per session start: {logged}"
     assert FLEET_LOG in logged[0][-1], f"the decision-log line does not mark the leg: {logged}"
+    assert logged[0][-1].endswith(FLEET_LOG + TRUNK_LOG.format(key=TRUNK_TAG)), (
+        f"the leg's decision-log line does not end with ` fleet=leg` and the trunk's release: {logged}"
+    )
+    assert VERDICT_LOG not in logged[0][-1], f"the leg's decision-log line names a follow verdict: {logged}"
     assert leg_host.files() == seeded, "session start wrote under the host root (UB-5)"
 
 

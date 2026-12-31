@@ -105,3 +105,19 @@
 **Driver:** `review/spec-review/tasks-iteration-01.md` and `review/test-architect/tasks-iteration-01.md` verdicts READY.
 **Evidence:** both lane files (Verdict lines); `review/review-latest.md`.
 **Artifacts touched:** `tasks.md`, `review/review-latest.md`
+
+## DL-015 — 2026-12-31T01:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** A state-file write needs at least one target and every non-empty `file_path` and `path` the state file; a target starting `~` is none (restated Glossary and D5 `is_state_write`).
+**Driver:** `review/security/verify-iteration-01.md` B1 (Kiro `fs_write` writes `path`, the gate read `file_path` first) and C1 (`~` expanded by Kiro).
+**Alternatives considered:** read the field per tool (Claude tools `file_path`, Kiro tools `path`): rejected, a tool's field set is the client's and may change; checking every field holds for both.
+**Evidence:** `review/security/verify-iteration-01.md#B1`; `src/hooks/gate_fleet_stop.py` `_write_target`.
+**Artifacts touched:** `requirements.md` (Glossary), `design.md` (D5), `src/hooks/gate_fleet_stop.py`, `src/hooks/tests/test_fleet_gates.py`
+
+## DL-016 — 2026-12-31T01:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Close every surviving mutant of verify iteration 01 (N1–N15 and the design-text ones S20, S23, S28–S30, L04, F02) and every uncovered new line of `gate_fleet_stop.py` with a test row; F.1's refutation is answered by the green rerun.
+**Driver:** `review/adversarial-verifier/verify-iteration-01.md` (REFUTED F.1 AC-3.1 AC-3.2 AC-3.3 AC-4.2 UB-6); `review/test-architect/verify-iteration-01.md` C1, C2.
+**Alternatives considered:** only the criterion survivors: rejected, the design-text ones would refute the next iteration the way issue 103's did (its DL-011).
+**Evidence:** `evidence/ci-verdict.txt` (attempt 2 success, nine jobs); the verifier's survivor table.
+**Artifacts touched:** `src/hooks/tests/test_fleet_gates.py`, `src/hooks/tests/test_stop_gates.py`, `src/hooks/tests/test_reinject.py`

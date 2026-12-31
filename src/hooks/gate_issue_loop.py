@@ -50,6 +50,8 @@ LOGGED_ONLY_VERDICTS = frozenset({lib.HOLD, lib.UNCHECKED})
 CANNOT_FOLLOW_VERDICTS = frozenset({lib.BLOCKED, lib.DIVERGED})
 #: How the run records that wait, keyed as its acknowledgement is (design D6).
 AWAITING_CHECKOUT = "AWAITING_USER: waiting for the checkout to be updated to framework {key}"
+#: The Stop payload's list of the session's crons, which the brake reads for an armed run watchdog.
+FIELD_SESSION_CRONS = "session_crons"
 
 CONTRACT_TEXT = """THE CONTRACT, in force from now on for this run:
 
@@ -308,7 +310,7 @@ def _handoff_message(
 ) -> str:
     """The hand-off refusal; for a live fleet leg (`fleet`), its first bullet parks on the landing in place of the
     foreground landing wait (#106 design D3)."""
-    number = _first_number(pr) or "<PR>"
+    number = _first_number(value=pr) or "<PR>"
     if fleet:
         landing = FLEET_HANDOFF_LANDING.format(pr=number, state=state)
     else:
@@ -366,7 +368,7 @@ def _brake_message(
             "each return (exit 10): fix it in one pass, push once, enqueue again.",
         ]
     elif (phase or "").strip().upper() in QUEUED_PHASES and fleet:
-        lines += [line.format(phase=phase, pr=_first_number(pr) or "<PR>") for line in FLEET_QUEUED_LINES]
+        lines += [line.format(phase=phase, pr=_first_number(value=pr) or "<PR>") for line in FLEET_QUEUED_LINES]
     elif (phase or "").strip().upper() in QUEUED_PHASES:
         lines += [
             f"Phase '{phase}': the PR is in the merge steward's queue, and this session waits until it LANDS.",
@@ -741,7 +743,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             claim=claim,
             remain=remain,
             issue=issue,
-            watchdog=lib.watchdog_armed(ctx.payload.data.get("session_crons")),
+            watchdog=lib.watchdog_armed(ctx.payload.data.get(FIELD_SESSION_CRONS)),
             pr=ctx.field(path=state, name="PR"),
             wrapper=lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
             mode=mode,

@@ -325,7 +325,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
                 "evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook\n"
                 "reads the LAST occurrence, so an edit at the top is read by nobody.\n"
             )
-        ctx.log(HOOK, "INJECTED", f"run={sid[:8]} source={source}{fleet_log}{framework.log}")
+        ctx.log(hook=HOOK, decision="INJECTED", detail=f"run={sid[:8]} source={source}{fleet_log}{framework.log}")
     elif verdict == lib.BROKEN:
         expected = (run_dir / lib.RESUME_FILENAME) if run_dir is not None else "(unknown)"
         out.append(
@@ -336,7 +336,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             "because the gates key on the registry run id and a hand-chosen name puts your state where nothing\n"
             f"reads it. Include a plain `SESSION_ID: {sid}` line. Then carry on with the work.\n"
         )
-        ctx.log(HOOK, "BROKEN", f"run={sid[:8]} expected={expected}{fleet_log}{framework.log}")
+        ctx.log(hook=HOOK, decision="BROKEN", detail=f"run={sid[:8]} expected={expected}{fleet_log}{framework.log}")
     else:
         out.append(
             "No orchestrator/spec run is registered for this session, so there is no recorded place to restore.\n"
@@ -355,12 +355,12 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             lines.append("Re-read that spec's tasks.md and its decision log, then continue the recorded phase.")
             out.append("\n".join(lines) + "\n")
             ctx.log(
-                HOOK,
-                "UNREGISTERED_SINGLETON",
-                f"session={sid[:8]} spec_state={singleton}{fleet_log}{framework.log}",
+                hook=HOOK,
+                decision="UNREGISTERED_SINGLETON",
+                detail=f"session={sid[:8]} spec_state={singleton}{fleet_log}{framework.log}",
             )
         else:
-            ctx.log(HOOK, "UNREGISTERED", f"session={sid[:8]}{fleet_log}{framework.log}")
+            ctx.log(hook=HOOK, decision="UNREGISTERED", detail=f"session={sid[:8]}{fleet_log}{framework.log}")
 
     dirty = lib._git(["status", "--porcelain"], ctx.project_dir)  # noqa: SLF001 — library helper
     if dirty and dirty.strip():
