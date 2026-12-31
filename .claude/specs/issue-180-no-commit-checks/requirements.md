@@ -165,7 +165,8 @@ Each is a findings-ledger row unless it names an issue.
 - Judged otherwise: by ruff's formatter where the target formats with another tool; by the committed lines, a fixing
   `ruff check` among them, where git fails in a no-commit clone; by mypy, a hidden module the target imports (DL-013).
 - Secret scan: none without a `.secrets.baseline` (#179); a root record shares one copy; exit 3 asks to `git add` it.
-- Hidden paths: D2 keeps `..` and symbolic links that resolve below the root, `,` and trailing spaces; bandit's `-x` drops a target file whose path
-  holds a hidden path; target halves lint a hidden name of `LINT_PATHS`; no secret scan reads a tracked framework file.
+- Hidden paths: D2 keeps `..` and symbolic links that resolve below the root, `,` and trailing spaces; bandit's `-x`
+  drops a target file whose path holds a hidden path; target halves lint a hidden name of `LINT_PATHS`; no secret scan
+  reads a tracked framework file.
 - Reporting: a note reads `[PASS]`; a batched `bandit-framework` relays its last report only; a target with no test of
   its own fails `tests/pytest` (exit 5); the E2E child runs `-n auto` (ledger row "run_checks tests workers").
