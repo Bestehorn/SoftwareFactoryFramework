@@ -4,12 +4,12 @@ Tier: M.
 
 ## Wave 1 — Shared stubs, the setup step, the resolver's `names` keyword
 
-- [ ] 1.1 TEST: `test/git_hook_stubs.py`, loaded by path. `recording_venv` builds a venv and installs, with
+- [x] 1.1 TEST: `test/git_hook_stubs.py`, loaded by path. `recording_venv` builds a venv and installs, with
   `--no-index --no-deps`, a `zipfile`-written wheel whose console script appends the agreement test's `STUB|`, `ARG|`
   and `END|` lines to `calls.log` and exits with the row's status. `copy_tools` copies that launcher as `pre-commit`
   and `python` into a layout's venv. — Files: test/git_hook_stubs.py — Validates: UB-1, UB-2, UB-4, UB-5 (helper of
   2.1, 2.2, 3.5; no assertion of its own)
-- [ ] 1.2 TEST: `src/payload/test/test_setup_hooks.py` (new) loads `setup_hooks.py` by path after asserting that the
+- [x] 1.2 TEST: `src/payload/test/test_setup_hooks.py` (new) loads `setup_hooks.py` by path after asserting that the
   file exists (`test_install_mode.py` `load_by_path`), so its red is an assertion. Real git in `tmp_path`,
   `GIT_CONFIG_SYSTEM`, `GIT_CONFIG_GLOBAL` and `GIT_CEILING_DIRECTORIES` (at `tmp_path.parent`) set through
   `pytest.MonkeyPatch`. `effective` pins the `-z --show-scope` entry layout, returns None on exit 1 with no output,
@@ -25,14 +25,14 @@ Tier: M.
   The mode-record constants equal `install_mode`'s, the `GIT_LOCAL_ENV` copy `framework_settings`'. — Files:
   src/payload/test/test_setup_hooks.py — Validates: AC-1.3, AC-1.4, AC-2.1, AC-2.2, AC-2.3, AC-3.2, UB-6, UB-7, UB-8,
   UB-10, UB-11
-- [ ] 1.3 TEST: `src/hooks/tests/test_hook_interpreter.py`: `hook_interpreter(which=..., names=(...))` resolves only
+- [x] 1.3 TEST: `src/hooks/tests/test_hook_interpreter.py`: `hook_interpreter(which=..., names=(...))` resolves only
   the names given and keys `HookInterpreterNotFoundError.details` by them; without `names` it resolves
   `HOOK_INTERPRETERS`. — Files: src/hooks/tests/test_hook_interpreter.py — Validates: AC-3.4, AC-3.5
-- [ ] 1.4 IMPL: `src/payload/scripts/setup_hooks.py` per design C2: the `SetupHooksError` family, `ScopedValue`, the
+- [x] 1.4 IMPL: `src/payload/scripts/setup_hooks.py` per design C2: the `SetupHooksError` family, `ScopedValue`, the
   `GitRunner` and `GitAnswer` protocols, `LocalGit`, `effective`, `resolves`, `no_commit`, `enable`, `session_start`,
   and the command line with the C2 table's lines and statuses. — Files: src/payload/scripts/setup_hooks.py —
   Validates: AC-1.3, AC-1.4, AC-2.1, AC-2.2, AC-2.3, AC-3.2, UB-6, UB-7, UB-8, UB-10, UB-11
-- [ ] 1.5 IMPL: `hooklib.hook_interpreter` gains the keyword `names`, default `HOOK_INTERPRETERS`; existing callers are
+- [x] 1.5 IMPL: `hooklib.hook_interpreter` gains the keyword `names`, default `HOOK_INTERPRETERS`; existing callers are
   unchanged. — Files: src/hooks/hooklib.py — Validates: AC-3.4, AC-3.5
 
 ## Wave 2 — The hook program, the session-start gate, the installer
