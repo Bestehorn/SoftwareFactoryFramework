@@ -198,3 +198,43 @@
 **Alternatives considered:** `status` reading the registry — it would list projects no tick has judged.
 **Evidence:** design.md D3 candidate order; D14 `status.py` inputs.
 **Artifacts touched:** requirements.md AC-2.7, AC-5.2
+
+## DL-024 — 2026-12-31T04:27:02Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** The heartbeat's `beat_at` comes from the injected `clock.utc_stamp()`, which `SystemClock` answers with `hooklib.utc_stamp()`, so P-2.6's heartbeat-bytes oracle can fail.
+**Driver:** review/spec-review/iteration-02.md#C1; review/test-architect/iteration-02.md#B1; AC-2.4, AC-2.6.
+**Alternatives considered:** keep `hooklib.utc_stamp()` and change the oracle — a skipped tick's wrong heartbeat would still match within one real second.
+**Evidence:** `hooklib.utc_stamp` formats with `HEARTBEAT_FORMAT`; design.md D7 `Clock`.
+**Artifacts touched:** design.md D7
+
+## DL-025 — 2026-12-31T04:27:02Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** Whenever `events.jsonl` cannot be opened for reading, whatever the cause, the rebuild replaces it through a temporary file and `os.replace`; P-4.1 makes it unreadable with a first-tick `PermissionError` double, not `os.chmod`.
+**Driver:** review/spec-review/iteration-02.md#C3; review/test-architect/iteration-02.md#B2; AC-4.1.
+**Alternatives considered:** rewriting in place — a write-only or mode-0 log keeps its cause; `os.chmod` — sets only the read-only flag on Windows.
+**Evidence:** `hooklib.write_json_atomic` (temporary file, `os.replace`); `src/hooks/tests/test_framework_root.py` `refuse_reading`; docs.python.org/3.9/library/os.html `os.chmod`.
+**Supersedes:** DL-020
+**Artifacts touched:** design.md D10 step 6, P-4.1
+
+## DL-026 — 2026-12-31T04:27:02Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** P-3.2 fails the heartbeat write with a non-empty directory at `heartbeat.json`, correcting test-architect C3's "a directory".
+**Driver:** review/test-architect/iteration-02.md#C3; AC-3.1.
+**Alternatives considered:** an empty directory — the `os.replace` documentation names no failure for it.
+**Evidence:** docs.python.org/3.9/library/os.html `os.replace` ("If dst is a non-empty directory, OSError will be raised"); `hooklib.write_json_atomic` returns False on `OSError`.
+**Artifacts touched:** design.md P-3.2
+
+## DL-027 — 2026-12-31T04:27:02Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** D9's outage sentence names a missing or unreadable event log beside the issue cache, correcting spec-review C5's "cache" alone.
+**Driver:** review/spec-review/iteration-02.md#C5; AC-3.1, AC-4.1.
+**Evidence:** design.md D10 steps 3 and 4 (an `events-missing` or `events-unreadable` rebuild calls the forge; a failed call writes neither file).
+**Artifacts touched:** design.md D9
+
+## DL-028 — 2026-12-31T04:27:02Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** P-2.6's "the second stage recorded no call" is scoped to the abandoned tick, and the blocking stage blocks on its first call only, correcting test-architect B1's proposal.
+**Driver:** review/test-architect/iteration-02.md#B1; AC-2.6.
+**Alternatives considered:** as written — contradicts the same oracle's "the first tick after the release runs its stages".
+**Evidence:** design.md D8 (the runner returns before each stage once `tick.expired` is set).
+**Artifacts touched:** design.md P-2.6

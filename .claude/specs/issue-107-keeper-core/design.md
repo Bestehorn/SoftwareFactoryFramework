@@ -223,9 +223,9 @@ At each tick start the main thread: drains the pending leg exits into the tick; 
 re-reads the registry (D4); and writes the heartbeat with `hooklib.write_json_atomic` to
 `hooklib.fleet_heartbeat_path(host_root=...)`, its fields named by `hooklib.FLEET_FIELD_KEEPER_ID` and
 `FLEET_FIELD_BEAT_AT`: `keeper_id` (`uuid.uuid4().hex`, drawn once per start, "the token the keeper draws once at
-each start", #104 design), `beat_at` (`hooklib.utc_stamp()`, `hooklib.HEARTBEAT_FORMAT`), and `pid`, `copy` and
-`release`, which `hooklib` ignores. A False answer is an error of the tick; its stages still
-run.
+each start", #104 design), `beat_at` (`clock.utc_stamp()`, which `SystemClock` answers with `hooklib.utc_stamp()`,
+in `hooklib.HEARTBEAT_FORMAT`), and `pid`, `copy` and `release`, which `hooklib` ignores. A False answer is an error
+of the tick; its stages still run.
 
 `TickContext` (one per tick) carries `keeper_id`, `started_at`, `forge_pass`, `conditions`, `projects`,
 `leg_exits`, `legs` (the `LegTable`), `adapter`, `forges` (discovered), `runtimes` (by `CLIENT`), `hooks`,
@@ -276,9 +276,10 @@ PAUSE, K6 #117 for STOP and DRAIN. The keeper reads the files and never writes t
 A tick is failing when a stage raised, `Discovered.failures` of `fleet_keeper.stages` is not empty, it was
 abandoned or skipped, or its heartbeat write failed; a failed status write (D15) is an error of the next tick. The
 streaks live in memory: a restarted keeper starts outside safe mode and re-derives everything. Safe mode is "status
-only": `observe` stages, the heartbeat and the status snapshot go on. A forge outage fails only the ticks that call
-the forge (forge passes and rebuilds); the cache ticks between them are healthy and reset the failing streak, so an
-outage alone enters safe mode only with `enter_after` at one.
+only": `observe` stages, the heartbeat and the status snapshot go on. A forge outage fails the ticks that call the
+forge: forge passes, and every tick while a project's issue cache or event log is missing or unreadable, which
+rebuilds again each tick until a forge call succeeds. With every cache and log present, the ticks between forge
+passes are healthy and reset the failing streak, so the outage enters safe mode only with `enter_after` at one.
 
 ### D10 — Per-project state and its rebuild (AC-4)
 
@@ -302,8 +303,9 @@ unsupported project is marked and skipped (AC-4.4). For each remaining project:
    loaded one; False raises `StateWriteError`.
 6. On a rebuild, `state.append_event` appends `{"at", "kind": "rebuilt", "keeper_id", "cause"}` as one line to
    `events.jsonl`, opened in binary append mode (precedent `suite_semaphore._append_wait_record`) and created when
-   absent; for `events-unreadable` the rebuild writes the log anew holding that one record, so the rebuild leaves a
-   readable log and its cause clears in one tick.
+   absent; whenever `events.jsonl` cannot be opened for reading, whatever the cause, the rebuild replaces it through
+   a temporary file and `os.replace` (as `hooklib.write_json_atomic` writes) with a log holding that one record, so
+   the rebuild leaves a readable log and its cause clears in one tick.
 
 The stage finishes every project before it raises one `StageError` naming each project that failed.
 
@@ -476,18 +478,21 @@ uses `fleet_keeper_fixtures.py`; `test_fleet_keeper.py` covers the modules K1 sh
 discovery cases build throwaway packages under `tmp_path`; every host root is `tmp_path`.
 
 `FakeClock`'s time (`monotonic` and `utc_stamp`) moves only in `wait` and in `advance`. `wait(*, event, timeout)`
-moves to the earlier of `timeout` and the next scripted action, runs the actions due by its new time (complete a
-`NullProcess` and wait until its exit is queued; release a blocked stage and join `Keeper.abandoned`;
-`request_stop`) and answers whether `event` is set. A stage that must outlive the deadline calls `advance` past it,
-then blocks on a test-held `threading.Event`, so the deadline join (D8) finds the deadline passed after one join
-slice and a fast stage never does.
+answers True at once, without moving time, when `event` is already set (as `threading.Event.wait`: "If the internal
+flag is true on entry, return immediately", docs.python.org/3.9/library/threading.html); otherwise it moves to the
+earlier of `timeout` and the next scripted action, runs the actions due by its new time (complete a `NullProcess`
+and wait until its exit is queued; release a blocked stage and join `Keeper.abandoned`; `request_stop`) and answers
+whether `event` is set. `FakeClock` raises once a test-set number of `monotonic` reads and `wait` calls pass without
+its time moving, so a loop that stops waiting fails instead of hanging. A stage that must outlive the deadline
+calls `advance` past it, then blocks on a test-held `threading.Event`, so the deadline join (D8) finds the deadline
+passed after one join slice and a fast stage never does.
 
 Example tests cover a single behaviour; Hypothesis covers `SafeMode`, `next_tick`, `release.highest`, the cache
 round trip and the forge-answer parser, which quantify over input domains. Three tests run `fleet.py` as a real
 process with `--host-root tmp_path`, bounded by a timeout: the busy exit (a helper process holds the lock with
 `suite_semaphore.try_lock`), the hooks check (a copy root whose hooks directory lacks `supervisor.py`), and the
-`tick` verb in a directory that is not a checkout. Each real-process test runs with `cwd=tmp_path`, which is not a
-checkout. The delegation test points the registry at a temporary copy whose `fleet.py` is a stub that records its
+`tick` verb in a directory that is not a checkout. Each real-process test, and every test that runs `keep` or
+`tick` start-up, runs with its working directory under `tmp_path`. The delegation test points the registry at a temporary copy whose `fleet.py` is a stub that records its
 arguments and exits with a chosen code. The import rule is an AST walk of `fleet.py` and every `fleet_keeper`
 module against `sys.stdlib_module_names`, after asserting the interpreter has it (precedent
 `test/test_framework_settings_readers.py`; CI runs Python 3.10). The POSIX adapter is tested with injected `Popen`
@@ -526,23 +531,23 @@ running. The scenario calls neither `provision` nor `installed_clone` and names 
 | P-1.4 | the copy run is the highest release of the available projects, None lowest, own on a tie; an unavailable project (no `.git`) holding a higher copy is not delegated to; a delegation passes `--delegated` and the arguments, holds no lock, and returns the child's code | Hypothesis over tag sets; example with a stub copy | `max` by `release_tag_key`; no child for the unavailable copy; the stub's recorded argv, exit code and its own `suite_semaphore.try_lock` on the host lock file, recorded True |
 | P-1.5 | a `--delegated` run never delegates | example | no child started |
 | P-2.1 | ticks start one interval apart and never overlap | Hypothesis over timelines for `next_tick`; example loop with `FakeClock` | the D7 table; one tick thread at a time |
-| P-2.2 | an exit while idle (a scripted `wait` action) and one during a tick (a fake stage completes a `NullProcess`) each make the next tick start at once — at the exit's fake time or the running tick's end, before the interval — as a forge pass whose `leg_exits` holds the exit | example with `FakeClock` | recorded `TickContext`: `started_at`, `forge_pass`, `leg_exits` |
+| P-2.2 | an exit while idle (a scripted `wait` action) and one during a tick (a fake stage completes a `NullProcess` and waits until its exit is queued) each make the next tick start at once — at the exit's fake time or the running tick's end, before the interval — as a forge pass whose `leg_exits` holds the exit | example with `FakeClock` | recorded `TickContext`: `started_at`, `forge_pass`, `leg_exits` |
 | P-2.3 | the first tick and the first tick `FORGE_PASS_INTERVAL_SECONDS` after the last forge pass are forge passes, no other is (no exit) | Hypothesis over timelines | the D7 table |
 | P-2.4 | every tick that runs stages writes a heartbeat `hooklib` reads with this start's `keeper_id` | example | `hooklib.fleet_ownership(now=<the beat's time>)` answers owned for a leg record the test writes with this start's `keeper_id` |
-| P-2.5 | `runnable` matches the D9 table for every class × condition subset × earlier failure; with each of STOP, DRAIN, PAUSE under the host root, a tick records a fake `admit` stage `held`, a fake `observe` stage `ran`, and `status.json` `conditions` names it | exhaustive example over the finite domain; example per file | the D9 table; stage results; `conditions` |
-| P-2.6 | a stage that advances `FakeClock` past a small injected deadline and blocks makes the tick `abandoned`, the next stage `not-started`, and later ticks `skipped`, one per interval, with no heartbeat until it is released | example with `FakeClock` | snapshot; the skipped ticks' `started_at` one interval apart; heartbeat bytes unchanged over the skipped ticks while `FakeClock`'s stamp moved |
-| P-2.7 | `status` writes nothing, takes no lock, starts no process, and reports what the heartbeat and snapshot hold; its liveness follows the gates' checks | example (snapshot of the host root and of the project's `.claude/agent-state/` before and after; `subprocess` and `try_lock` doubles) | both snapshots unchanged; for a heartbeat and snapshot the test writes, the plain lines (keeper, mode, conditions, last tick, idle, each project) and `--json`'s four keys carry those values; `liveness` cases |
+| P-2.5 | `runnable` matches the D9 table for every class × condition subset × earlier failure; with each of STOP, DRAIN, PAUSE under the host root, a tick records a fake `admit` stage `held`, a fake `observe` stage `ran`, and `status.json` `conditions` is exactly that condition | exhaustive example over the finite domain; example per file | the D9 table; stage results; `conditions` |
+| P-2.6 | a stage that, on its first call, advances `FakeClock` past a small injected deadline and blocks makes the tick `abandoned`, the next stage `not-started`, and later ticks `skipped`, one per interval, with no heartbeat until it is released; the test sets the blocking `threading.Event` in a `finally` | example with `FakeClock` | snapshot; the skipped ticks' `started_at` one interval apart; heartbeat bytes unchanged over the skipped ticks while `FakeClock`'s stamp moved; after the scripted release joins `Keeper.abandoned`, the second stage has recorded no call for the abandoned tick, and the first tick after the release runs both stages and writes the heartbeat |
+| P-2.7 | `status` writes nothing, takes no lock, starts no process, and reports what the heartbeat, the snapshot and the condition files hold; its liveness follows the gates' checks | example (snapshot of the host root and of the project's `.claude/agent-state/` before and after; `subprocess` and `try_lock` doubles) | both snapshots unchanged; for a heartbeat, a snapshot and a condition file the snapshot does not name, all written by the test, the plain lines (keeper, mode, conditions, last tick, idle, each project) and `--json`'s four keys carry those values, the conditions exactly that file's; `liveness` cases |
 | P-2.8 | `request_stop` ends the loop with the heartbeat removed, `mode: stopped`, the lock free, exit 0; `request_stop` from the first of two fake stages leaves the second `not-started` and `run()` returns 0; the handlers register SIGINT, SIGTERM and SIGBREAK where defined | example (fake `signal` module) | files; `try_lock`; stage results; registrations |
 | P-2.9 | `tick` runs one forge pass and exits 0 healthy, 1 failing | example, real process and in-process | exit code; snapshot |
 | P-3.1/3.3 | `SafeMode` agrees with a reference model for every sequence and thresholds | Hypothesis | reference model |
-| P-3.2 | in safe mode only `observe` stages run and heartbeat and status are written; a tick whose heartbeat write fails (the heartbeat's parent is a file) is failing | example | stage results; `run_one` outcome `failing` |
+| P-3.2 | in safe mode only `observe` stages run and heartbeat and status are written; a tick whose heartbeat write fails (`heartbeat.json` is a non-empty directory: "If dst is a non-empty directory, OSError will be raised", docs.python.org/3.9/library/os.html `os.replace`) is failing | example | stage results; `run_one` outcome `failing` |
 | P-3.4 | absent members take the defaults; each invalid shape raises `ConfigError` naming the file and the member, before the lock | example per shape | the `KeeperConfig`; with a helper process holding the host lock, each invalid shape exits 1, not 75, naming the file and member |
-| P-4.1 | each cause alone (`missing`, `unreadable`, `events-missing`, `events-unreadable`), before a tick that is not a forge pass, makes that tick rebuild with its cause, and the tick after it rebuilds nothing | example per cause; Hypothesis round trip `load_cache(write_cache(c)) == c` | `FakeForge` calls; files; the `rebuilt` record's `cause` |
+| P-4.1 | each cause alone (`missing`, `unreadable`, `events-missing`, `events-unreadable`), before a tick that is not a forge pass, makes that tick rebuild with its cause, and the tick after it rebuilds nothing | example per cause, `events-unreadable` by a double that makes opening that `events.jsonl` for reading raise `PermissionError` on the first tick only (precedent `src/hooks/tests/test_framework_root.py` `refuse_reading`), not `os.chmod`, on every platform; Hypothesis round trip `load_cache(write_cache(c)) == c` | `FakeForge` calls; files; the `rebuilt` record's `cause`; after the `events-unreadable` rebuild, `events.jsonl` holds exactly the one `rebuilt` record and none of the lines the test wrote |
 | P-4.2 | a rebuild calls only the forge's list and leaves run files and leg records untouched | example | `FakeForge` calls; byte-equal run files and leg records |
 | P-4.3 | the cache holds exactly the AC-4.3 fields of the answer and of the fleet runs | Hypothesis over issue lists; example: one `resume_state.md` in fleet `MODE`, one not | field sets; `runs` holds exactly the first's `SESSION_ID`, `CURRENT_ISSUE`, `PHASE`, `PARKED_ON` |
 | P-4.4 | an unavailable or unsupported project is skipped, shown, and leaves the tick healthy | example | snapshot |
 | P-5.1 | every import is stdlib, `fleet_keeper`, `hooklib`, `supervisor` or `suite_semaphore`; no `urllib`, `http`, `socket`, `ssl`; no `environ`, `getenv`, `putenv`, `unsetenv`, `env=`, `supervisor.project_dir`, `hooklib.Context`; `subprocess` only in `adapters/posix.py`, `forges/github.py`, `release.py`, and no `os.system`, `os.popen`, `os.exec*`, `os.spawn*`, `os.startfile` or `multiprocessing` anywhere; no string constant but a docstring names `credentials` | example, AST over `fleet.py` and every `fleet_keeper` module | the rule; the credentials rule as `test/test_e2e_layout.py` `credential_string_lines` applies it to the e2e scenarios |
-| P-5.2 | hooks load from the copy's own directory; a missing `supervisor.py` or a foreign `hooklib` exits 1 naming the directory; `HOOKS_CANDIDATES` equal the hosts' `hooks_dir` | example | exit code, message, constants |
+| P-5.2 | hooks load from the first of the copy's candidates that holds both (D3): `.claude/hooks` lacking `supervisor.py` with `.kiro/hooks-bin` holding both loads from `.kiro/hooks-bin`; both complete loads from `.claude/hooks`; none complete (as a lone hooks directory lacking `supervisor.py`) exits 1 naming every candidate; a foreign `hooklib` exits 1 naming the directory; `HOOKS_CANDIDATES` equal the hosts' `hooks_dir` | example | `InstalledHooks.directory`; exit code, message, constants |
 | P-5.3 | discovery imports non-private modules in name order, skips and reports a failing or duplicate one, and a skipped stage makes ticks failing | example with throwaway packages, one contract miss per package | `Discovered`; the ticks' `outcome` `failing` |
 | P-5.4 | adapter choice by platform then `os.name`; the POSIX adapter passes `start_new_session=True` and kills the group; the null adapter starts nothing | example with doubles | recorded calls |
 | P-5.5 | the GitHub client runs the project's wrapper with exactly the list argv, the project as cwd, the marker when set, no `env`; bad answers raise `ForgeAnswerError` | example; Hypothesis over answers | recorded argv; exceptions |

@@ -1,56 +1,34 @@
-# Review — issue #107, design iteration 01 (commit 7cf23f8)
+# Review — issue #107, design iteration 02 (delta, commit 3efbb6d)
 
 | Lane | Verdict | A | B |
 |---|---|---|---|
-| spec-review | NOT-READY | 0 | 1 |
-| test-architect | NOT-READY | 0 | 9 |
-| standards | READY | 0 | 0 |
-| best-practice | READY | 0 | 0 |
-| security | READY | 0 | 0 |
-| devops | READY | 0 | 0 |
+| spec-review | READY | 0 | 0 |
+| test-architect | NOT-READY | 0 | 3 |
+| standards | READY (iteration 01) | 0 | 0 |
+| best-practice | READY (iteration 01) | 0 | 0 |
+| security | READY (iteration 01) | 0 | 0 |
+| devops | READY (iteration 01) | 0 | 0 |
 
-The ten B findings come from three root causes.
+Iteration 01's B findings are resolved, except test-architect B6, which is still partly open as B2 below. The three B findings come from two root causes.
 
-1. **The tick schedule and its clock are under-specified.**
-   - A skipped tick must move the schedule forward. D8 should set `last_tick_started` when a skipped tick is recorded, so it is recorded once per interval.
-   - D8 must say which clock the deadline join reads, and how a test releases a blocked stage and stops the loop deterministically.
-   - P-2.2 must observe that the exit tick starts at once, including an exit that arrives during a running tick.
-   - P-2.6 must not depend on the heartbeat's modification-time resolution. Read the heartbeat's recorded time instead.
-   - Findings: spec-review B1; test-architect B3, B4.
-2. **Oracles that cannot fail, or are missing.**
-   - **Lock ordering:** the lock is taken before `load_config` and before delegation (AC-3.4, AC-1.4).
-   - **Status output:** the status reports STOP, DRAIN and PAUSE, and `fleet.py status` prints them (AC-2.5, AC-2.7).
-   - **Stop mid-tick:** a stop requested during a tick starts no further stage (AC-2.8).
-   - **The fleet-run half of the cache** (AC-4.3).
-   - **No credential is read** (AC-5.5).
-   - **"File unchanged":** the clauses of UB-1 to UB-3.
-   - Every fix restates an existing test row or names its oracle. None adds a criterion.
-   - Findings: test-architect B1, B2, B5, B7, B8, B9.
-3. **The rebuild causes.** Each rebuild cause of AC-4.1 is tested on its own and on a cache-pass tick. D10 gives an unreadable `events.jsonl` its cause, which AC-4.1 already names. The rebuild rewrites the log; it does not append to an unreadable file. Findings: test-architect B6; devops C6.
+1. **Oracles that cannot fail.**
+   - **P-2.6 (abandoned tick):** assert on what follows the release: the second stage recorded no call, and the next tick runs its stages and writes the heartbeat. `FakeClock` raises when its time stops moving, so a skipped tick that does not advance the schedule fails instead of hanging. Spec-review C1 joins this: the heartbeat bytes oracle must read a value the injected clock controls, or the design must say `beat_at` comes from `hooklib.utc_stamp()` and the oracle must change to one that can fail.
+   - **P-4.1 `events-unreadable`:** use a read-refusing `PermissionError` double for the first tick only, never `os.chmod`, which on Windows sets only the read-only flag. The oracle: `events.jsonl` holds exactly the one `rebuilt` record. Spec-review C3 joins this: D10 step 6 says the rebuild replaces the log (written anew through a temporary file and a rename), so the cause clears and nothing is appended to the unreadable file.
+   - Findings: test-architect B1, B2; spec-review C1, C3.
+2. **Restated AC-5.2 has no test of its order.** P-5.2 adds three cases: the candidate order, the fall-through to `.kiro/hooks-bin`, and "neither holds both". Each asserts `InstalledHooks.directory`, and the text says "the directories" as AC-5.2 does. Findings: test-architect B3; spec-review C6.
 
-Every A/B finding is to be fixed, along with the cheap C and D findings, each as its lane file proposes:
+Fix every A/B finding, and the cheap C and D findings, each as its lane file proposes:
 
-- **spec-review:** C1–C5, D1–D3. Under C4, real-process tests run with `cwd=tmp_path`. The promotion residual stays a residual.
-- **test-architect:** C1–C5.
-- **standards:**
-  - **C1:** the research note and D16 cite `project-specific.md` rule 1.
-  - **C2:** ban `hooklib.Context`.
-  - **C3:** named arguments.
-  - **C4–C6, D1.**
-- **best-practice:**
-  - **C1:** the stop handler only sets a flag.
-  - **C2:** ignore SIGINT after `Popen` returns.
-  - **D1.**
-- **security:**
-  - **C1:** the trust statement.
-  - **C2:** host directories are created with mode `0o700`.
-  - **C3:** error text carries no issue text.
-  - **C4:** poll before `killpg`.
-- **devops:**
-  - **C1:** state the Windows end-to-end coverage honestly.
-  - **C2:** the log path in the failure message.
-  - **C3:** assert on `events.jsonl`.
-  - **C4:** the log level and `keeper_id`.
-  - **C5:** a forge outage and safe mode, stated as K1's behaviour.
+- **spec-review:**
+  - **C2:** the fake stage waits until the exit is queued. This is the same race as test-architect C1.
+  - **C4:** the in-process tests that run keep or tick start-up use `cwd=tmp_path`.
+  - **C5:** D9's outage sentence is restated for a missing cache.
+  - **D1:** AC-2.7's "each project that tick served" includes the projects AC-4.4 skips, as D14 and D15 print them.
+- **test-architect:**
+  - **C1:** as spec-review C2.
+  - **C2:** `conditions` names exactly the condition written, and P-2.7 writes a condition file.
+  - **C3:** `heartbeat.json` is a directory.
+  - **C4:** `FakeClock.wait` returns at once when the event is already set.
+  - **C5:** the blocked stage's Event is released in a `finally`.
 
 Scope is frozen at the issue's acceptance criteria. Every fix restates or removes text; none adds a requirement, a mechanism or a protocol.

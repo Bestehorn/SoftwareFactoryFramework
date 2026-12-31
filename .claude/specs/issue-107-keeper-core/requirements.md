@@ -82,8 +82,8 @@ it is alive and obey the host files, so that work is picked up promptly and stop
   none of its remaining stages, count it as a failing tick, and start no further tick while the abandoned
   tick's stage is still running.
 - **AC-2.7** When `fleet.py status` runs, it shall print whether a keeper is live, its mode, the host conditions,
-  its last tick and the state of each project that tick served, without taking the host lock, starting a process
-  or writing a file.
+  its last tick and the state of each project its last tick recorded, without taking the host lock, starting a
+  process or writing a file.
 - **AC-2.8** When the keeper receives an interrupt or termination signal, it shall start no further stage, remove
   its heartbeat, record that it stopped in its status snapshot, release the host lock and exit with success.
 - **AC-2.9** When `fleet.py tick` runs, it shall run one forge-pass tick under the host lock, then stop as in
