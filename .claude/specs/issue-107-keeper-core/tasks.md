@@ -47,7 +47,7 @@ python scripts/run_tests.py src/payload/test/test_fleet_keeper.py test/test_clie
 
 Red: every new row of 1.1 fails on `load_package`'s assertion.
 
-- [ ] 1.1 TEST: `…fixtures.py` (new): `load_package`, `Package`; `hooks_copy(*, root, directories)`, a copy root
+- [x] 1.1 TEST: `…fixtures.py` (new): `load_package`, `Package`; `hooks_copy(*, root, directories)`, a copy root
   whose `.claude/hooks` and `.kiro/hooks-bin` hold the named files copied from `src/hooks/`, or a `hooklib.py` that
   is not this checkout's; `throwaway_package(*, root, name, modules)`. `…keeper.py` (new):
   `test_hooks_load_from_the_first_complete_candidate` (P-5.2 in process: `.claude/hooks` lacking `supervisor.py`,
@@ -69,17 +69,17 @@ Red: every new row of 1.1 fails on `load_package`'s assertion.
   down, each with `mode=0o700`; `project_state_dir` is D10 step 1's). — Files:
   src/payload/test/fleet_keeper_fixtures.py, src/payload/test/test_fleet_keeper.py — Validates: AC-1.3, AC-2.1,
   AC-2.3, AC-3.1, AC-3.3, AC-5.2, AC-5.3, AC-5.5, UB-5 — Pair: 1.2 to 1.5
-- [ ] 1.2 IMPL: `__init__.py`; `errors.py` (§ Components: `KeeperError(message, details=None)` and its subclasses);
+- [x] 1.2 IMPL: `__init__.py`; `errors.py` (§ Components: `KeeperError(message, details=None)` and its subclasses);
   `installed_hooks.py` (D3: `HOOKS_CANDIDATES`, the product-layout candidate, `REQUIRED_HOOKLIB_NAMES`,
   `InstalledHooks`, `load`). — Files: fleet_keeper/__init__.py, fleet_keeper/errors.py,
   fleet_keeper/installed_hooks.py — Validates: AC-5.2 — Pair: 1.1
-- [ ] 1.3 IMPL: `discovery.py` (D2: `discover(*, package, check)`, `Discovered`, `DiscoveryFailure`, the private
+- [x] 1.3 IMPL: `discovery.py` (D2: `discover(*, package, check)`, `Discovered`, `DiscoveryFailure`, the private
   prefix, `importlib.invalidate_caches`, the `duplicate` reason). — Files: fleet_keeper/discovery.py — Validates:
   AC-5.3 — Pair: 1.1
-- [ ] 1.4 IMPL: `schedule.py` (D7: `TICK_INTERVAL_SECONDS`, `FORGE_PASS_INTERVAL_SECONDS`, `TickDecision`, the pure
+- [x] 1.4 IMPL: `schedule.py` (D7: `TICK_INTERVAL_SECONDS`, `FORGE_PASS_INTERVAL_SECONDS`, `TickDecision`, the pure
   `next_tick`); `safe_mode.py` (D9: `SafeMode`, `record`). — Files: fleet_keeper/schedule.py, fleet_keeper/safe_mode.py
   — Validates: AC-2.1, AC-2.3, AC-3.1, AC-3.3 — Pair: 1.1
-- [ ] 1.5 IMPL: `paths.py` (D4: `HostPaths` and its table, the directory creation, `project_state_dir`);
+- [x] 1.5 IMPL: `paths.py` (D4: `HostPaths` and its table, the directory creation, `project_state_dir`);
   `interpreter.py` (D11: `TEST_MARKER_OPTION`, `marker_options`). — Files: fleet_keeper/paths.py,
   fleet_keeper/interpreter.py — Validates: AC-1.3, AC-5.5, UB-5 — Pair: 1.1
 
