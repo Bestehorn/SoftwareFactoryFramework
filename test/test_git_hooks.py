@@ -716,6 +716,13 @@ CLEAN_MESSAGE = "a change of the target's own"
 REMOVE_MESSAGE = "take the framework path out again"
 MOVED_MESSAGE = "moved by another clone"
 UPSTREAM_MESSAGE = "a file the upstream tracks"
+#: A root commit of its own branch (#176 change.md Terms, changed paths; verify-iteration-01 V1).
+ROOT_BRANCH = "fresh"
+ROOT_MESSAGE = "a first commit of a branch of its own"
+CHECKOUT_ORPHAN = ("checkout", "-q", "--orphan")
+ROOTS_OF = ("rev-list", "--max-parents=0")
+#: A framework path the remote's own history adds and a later commit of it deletes (verify-iteration-01 V2, V3).
+GONE_PATH = ".claude/gone.json"
 #: The texts of the guard's lines (change.md AC-1, AC-5), asserted as stable substrings.
 TEXT_REMEDY = "git rm --cached"
 TEXT_PATHS_UNREADABLE = "framework paths cannot be read"
@@ -733,6 +740,12 @@ ENTRYLESS_EXCLUDE = (
 EXCLUDE_MISSING = "a missing exclude file"
 EXCLUDE_UNREADABLE = "an exclude file that cannot be read (a directory in its place)"
 EXCLUDE_ENTRYLESS = "an exclude file that names no framework path"
+#: AC-5's why for each exclude case, as the BLOCKED line says it after the exclude file (verify-iteration-01 V4).
+EXCLUDE_WHY = {
+    EXCLUDE_MISSING: "does not exist",
+    EXCLUDE_UNREADABLE: "cannot be read: ",
+    EXCLUDE_ENTRYLESS: "names no framework path",
+}
 #: The local ref of every malformed line, and the shapes of AC-5's malformed lines.
 MALFORMED_REF = "refs/heads/malformed"
 NOT_HEX_DIGIT = "g"
@@ -3594,6 +3607,29 @@ def test_two_refs_that_carry_framework_paths_are_both_named(world: World) -> Non
     assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
 
 
+def test_a_root_commit_that_carries_a_framework_path_refuses_the_push(world: World) -> None:
+    """#176 AC-1, change.md Terms (changed paths: a root commit against the empty tree; verify-iteration-01 V1): the
+    first commit of the orphan branch ``fresh``, which has no parent, adds ``scripts/leaked.py``. The push of
+    ``fresh`` as a new ref exits 1 naming the path, the root commit and ``refs/heads/fresh``; nothing starts and the
+    remote holds no ref."""
+    guarded = guard_world(world=world)
+    checkout = guarded.checkout
+    world.git_ok(cwd=checkout, args=(*CHECKOUT_ORPHAN, ROOT_BRANCH))
+    write_file(path=checkout / LEAKED_PATH, data=LEAK_BYTES)
+    world.git_ok(cwd=checkout, args=(*ADD_FORCED, LEAKED_PATH))
+    world.git_ok(cwd=checkout, args=(*COMMIT_WITH_MESSAGE, ROOT_MESSAGE))
+    root = world.object_name(cwd=checkout)
+    roots = world.git_ok(cwd=checkout, args=(*ROOTS_OF, root)).split()
+    assert roots == [root], f"the commit {root} of {ROOT_BRANCH} has a parent: the roots it reaches are {roots}"
+    remote = world.remote()
+
+    pushed = guarded_push(world=world, guarded=guarded, args=(PUSH, remote.as_posix(), refspec(branch=ROOT_BRANCH)))
+
+    shown = outcome(completed=pushed)
+    assert_refused(completed=pushed, carries=((heads(branch=ROOT_BRANCH), LEAKED_PATH, root),), shown=shown)
+    assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)
+
+
 # --- #176 AC-2: a push that carries no framework path goes on as #179 runs it -----------------------------------------
 
 HELD_BY_TRACKING_REF = "a remote-tracking ref"
@@ -3677,6 +3713,78 @@ def test_a_path_the_upstream_holds_under_an_excluded_directory_passes(holder: st
     assert_passed(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=TRUNK, target=target)))
 
     assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location, path=NEW_SETTINGS_PATH)
+
+
+@pytest.mark.parametrize(
+    argnames="holder",
+    argvalues=(
+        pytest.param(HELD_BY_TRACKING_REF, id="reached-by-a-remote-tracking-ref"),
+        pytest.param(HELD_BY_REMOTE_OID, id="reached-by-the-remote-oid"),
+    ),
+)
+def test_a_framework_path_only_the_remotes_own_history_carries_passes(holder: str, world: World) -> None:
+    """#176 AC-2, change.md Terms (new commit), DL-003 (verify-iteration-01 V2): with ``.claude`` excluded whole, the
+    remote's ``main``, pushed with hooks off, holds a commit that adds ``.claude/gone.json`` and a later one that
+    deletes it, so no tree the guard asks holds the path; a new commit on ``main`` adds ``src/app.py``. Reached by a
+    remote-tracking ref: the push goes to ``origin``'s new branch ``feature``, its remote oid zero, so only the
+    remote-tracking ref reaches the remote's commits. Reached by the remote oid: the push goes to the remote's ``main``
+    by its location, the clone holding no remote-tracking ref, so only the remote oid reaches them. Either push exits
+    0, the chained pre-push gets the bytes git writes, and the full checks run. The contrast: a new branch adding
+    ``scripts/leaked.py`` is refused."""
+    guarded = guard_world(world=world, entries=(CLAUDE_ENTRY,))
+    checkout = guarded.checkout
+    remote = world.remote()
+    tracked = holder == HELD_BY_TRACKING_REF
+    if tracked:
+        world.git_ok(cwd=checkout, args=(*REMOTE_ADD, remote.as_posix()))
+    location = REMOTE_NAME if tracked else remote.as_posix()
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={GONE_PATH: CLEAN_BYTES}, message=UPSTREAM_MESSAGE)
+    world.branch_commit(cwd=checkout, branch=TRUNK, removed=(GONE_PATH,), message=REMOVE_MESSAGE)
+    world.git_ok(cwd=checkout, args=(PUSH, QUIET_FLAG, location, refspec(branch=TRUNK)))
+    world.branch_commit(cwd=checkout, branch=TRUNK, added={APP_PATH: CLEAN_BYTES}, message=CLEAN_MESSAGE)
+    tracking = world.git_ok(cwd=checkout, args=(*FOR_EACH_REF, REMOTES_PREFIX))
+    assert (TRACKING_REF in tracking) == tracked, f"the clone's remote-tracking refs are {tracking!r} ({holder})"
+    target = FEATURE_BRANCH if tracked else TRUNK
+
+    assert_passed(world=world, guarded=guarded, args=(PUSH, location, refspec(branch=TRUNK, target=target)))
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=location)
+
+
+def test_a_merge_of_an_upstream_commit_whose_path_the_upstream_deleted_since_passes(world: World) -> None:
+    """#176 AC-2, change.md Terms (changed paths: a merge, the paths that differ from every parent), DL-004
+    (verify-iteration-01 V3): with ``.claude`` excluded whole, another clone pushes to the upstream's ``main`` a commit
+    that adds ``.claude/gone.json`` and a later one that deletes it, and the checkout fetches them. The new branch
+    ``clean`` commits ``src/app.py`` on the checkout's first commit and merges the upstream commit that added the
+    path, so the merge holds ``.claude/gone.json`` as that parent does and no remote-tracking ref holds it. The push of
+    ``clean`` to ``origin``'s new branch ``feature`` exits 0, the chained pre-push gets the bytes git writes, and the
+    full checks run. The contrast: a new branch adding ``scripts/leaked.py`` is refused."""
+    guarded = guard_world(world=world, entries=(CLAUDE_ENTRY,))
+    checkout = guarded.checkout
+    remote = world.remote()
+    world.git_ok(cwd=checkout, args=(*REMOTE_ADD, remote.as_posix()))
+    world.git_ok(cwd=checkout, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    upstream = world.base / UPSTREAM_DIR_NAME
+    world.git_ok(cwd=world.base, args=(*CLONE_QUIET, remote.as_posix(), upstream.as_posix()))
+    added = world.branch_commit(cwd=upstream, branch=TRUNK, added={GONE_PATH: CLEAN_BYTES}, message=UPSTREAM_MESSAGE)
+    world.branch_commit(cwd=upstream, branch=TRUNK, removed=(GONE_PATH,), message=REMOVE_MESSAGE)
+    world.git_ok(cwd=upstream, args=(PUSH, QUIET_FLAG, REMOTE_NAME, refspec(branch=TRUNK)))
+    world.git_ok(cwd=checkout, args=FETCH_ORIGIN)
+    world.branch_commit(
+        cwd=checkout, branch=CLEAN_BRANCH, start=guarded.base, added={APP_PATH: CLEAN_BYTES}, message=CLEAN_MESSAGE
+    )
+    world.git_ok(cwd=checkout, args=(*MERGE_NO_EDIT, added))
+    merge = world.object_name(cwd=checkout)
+    world.git_ok(cwd=checkout, args=(*VERIFY_QUIET, f"{merge}{SECOND_PARENT}"))
+    world.git_ok(cwd=checkout, args=(*CAT_FILE_EXISTS, f"{merge}:{GONE_PATH}"))
+    held = world.run_git(cwd=checkout, args=(*CAT_FILE_EXISTS, f"{TRACKING_REF}:{GONE_PATH}"))
+    assert held.returncode != EXIT_OK, f"{TRACKING_REF} holds {GONE_PATH}, which this row needs it to lack"
+
+    assert_passed(
+        world=world, guarded=guarded, args=(PUSH, REMOTE_NAME, refspec(branch=CLEAN_BRANCH, target=FEATURE_BRANCH))
+    )
+
+    assert_contrast_refused(world=world, guarded=guarded, remote=remote, location=REMOTE_NAME)
 
 
 def test_a_mixed_case_path_where_core_ignorecase_is_false_passes(world: World) -> None:
@@ -3797,10 +3905,11 @@ def test_a_deleted_ref_is_not_judged_and_a_new_ref_is_judged_by_its_new_commits(
     ),
 )
 def test_an_exclude_file_that_gives_no_framework_path_refuses_the_push(case: str, world: World) -> None:
-    """#176 AC-5: with ``<common>/info/exclude`` missing, a directory in its place, or holding only lines that name no
-    framework path (``ENTRYLESS_EXCLUDE``), the push of the checkout's one commit exits 1 with a ``BLOCKED`` line of
-    standard error saying the framework paths cannot be read and naming the exclude file; neither the chained pre-push
-    nor a full check starts, and the remote holds no ref."""
+    """#176 AC-5 (verify-iteration-01 V4): with ``<common>/info/exclude`` missing, a directory in its place, or holding
+    only lines that name no framework path (``ENTRYLESS_EXCLUDE``), the push of the checkout's one commit exits 1 with a
+    ``BLOCKED`` line of standard error saying the framework paths cannot be read, naming the exclude file and, after
+    it, the case's why (``EXCLUDE_WHY``); neither the chained pre-push nor a full check starts, and the remote holds no
+    ref."""
     guarded = guard_world(world=world)
     path = guarded.common / EXCLUDE_RELATIVE
     path.unlink()
@@ -3814,7 +3923,7 @@ def test_an_exclude_file_that_gives_no_framework_path_refuses_the_push(case: str
 
     shown = outcome(completed=pushed)
     assert pushed.returncode == EXIT_FAILED, f"with {case} the push did not exit 1: {shown}"
-    parts = (TEXT_PATHS_UNREADABLE, EXCLUDE_SHOWN)
+    parts = (TEXT_PATHS_UNREADABLE, f"{EXCLUDE_SHOWN} {EXCLUDE_WHY[case]}")
     read = pushed.stderr.replace(WINDOWS_SEPARATOR, POSIX_SEPARATOR)
     assert has_blocked_line(text=read, parts=parts), f"no BLOCKED line of standard error holds {parts}: {shown}"
     assert_nothing_started(world=world, guarded=guarded, remote=remote, before="", shown=shown)

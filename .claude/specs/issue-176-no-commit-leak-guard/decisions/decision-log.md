@@ -80,3 +80,12 @@
 **Evidence:** review/combined/iteration-02.md#B1, #C1, #D1, #D2
 **Supersedes:** none
 **Artifacts touched:** `change.md` AC-3, AC-5, UB-1, Tests
+
+## DL-010 — 2026-12-31T22:58:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Answer verify-iteration-01 with test rows only: V1 a root commit, V2 the remote's own history through a tracking ref and through the remote oid, V3 a merge whose path one parent holds, V4 the why of each exclude case; V5 (a ref naming a tree or a blob) is a ledger row, V6 stays as DL-003 designs it.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md: every probe inside the Terms was refused or passed as designed, so the B findings are test gaps, not product defects; V5 lies outside the Terms (commits only) and needs plumbing, V6 needs an unguarded push the residuals name.
+**Alternatives considered:** Judging tree and blob refs in the guard; rejected, it adds a mechanism the frozen scope does not ask for.
+**Evidence:** verify-iteration-01.md#V1..#V6; mutant run of the new rows, evidence/green/proof-gate-01-mutants.txt
+**Supersedes:** none
+**Artifacts touched:** `test/test_git_hooks.py`, `change.md` Tests and Residuals, `docs/findings-ledger.md`

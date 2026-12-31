@@ -73,25 +73,24 @@ sets `push.default nothing` (#166 AC-4).
 ## Tests
 
 Scratch repositories, a local bare remote. Hook rows run the real program through git; AC-5's malformed line and
-missing oid start it directly (`World.run_fed`). Mixed-case commits use `git update-index --cacheinfo`.
+missing oid start it directly (`World.run_fed`).
 
 - AC-1: a force-added excluded file; a file below an excluded directory; a mixed-case path, `core.ignorecase` true; a
-  framework path added before the tip and deleted at it; a push after the remote oid moved; two refs, both named. Each
-  asserts exit 1, the path, commit, ref and remedy line, the remote ref unmoved, no chained hook or full checks.
-- AC-2: no framework path; a clean merge of an upstream branch; a held path under `/.claude`; a mixed-case path,
-  `core.ignorecase` false; an excluded line with a glob, a `!` or no anchor. Each asserts the chained hook got the
-  bytes and the full checks ran.
+  framework path added before the tip and deleted at it; a push after the remote oid moved; two refs, both named; a
+  root commit. Each asserts exit 1, the path, commit, ref and remedy, the remote ref unmoved, nothing started.
+- AC-2: no framework path; a clean merge of an upstream branch; a merge of an upstream commit whose path the upstream
+  deleted since; a path only the remote's history carries, via a tracking ref or the remote oid; a held path
+  under `/.claude`; a mixed-case path, `core.ignorecase` false; an excluded line with a glob, a `!` or no anchor.
+  Each asserts the chained hook got the bytes and the full checks ran.
 - AC-3: `git config --local --get push.default` prints `nothing`; the printed line; `git push` with no refspec fails;
-  a failing write and a wrong read-back exit 1. The four #179 rows asserting one printed line (iteration-01 B1)
-  expect the set line, then the `push.default` line.
+  a failing write and a wrong read-back exit 1. The four #179 one-line rows (iteration-01 B1) expect it.
 - AC-4: a delete-only push passes; a new branch with and without a framework path; both oid lengths.
 - AC-5: a missing, an unreadable and an entry-less exclude file; a malformed line; a local oid the clone lacks. Each
-  asserts exit 1, the reason and no chained hook. The pre-push cases of the two #179 rows of iteration-01 A1 feed
-  pushed lines of commits the checkout holds, the byte-for-byte row still over a pipe buffer of them; their pre-commit
-  cases are unedited.
+  asserts exit 1, the reason and no chained hook. The two #179 rows of iteration-01 A1 feed pushed lines of the
+  checkout's own commits.
 - UB-1: the committed pre-push rows; committed setup and `--session-start` rows leave `push.default` unset.
-- UB-2: `src/hooks/tests/test_bypass_spellings.py`. UB-3: the other #179 rows, unedited; #179 V-A1 for a push (the
-  stand-ins at the work tree's top, a guarded push runs none). UB-4: `test/test_toolchain_integrity.py`.
+- UB-2: `src/hooks/tests/test_bypass_spellings.py`. UB-3: the other #179 rows, unedited; #179 V-A1 for a guarded
+  push. UB-4: `test/test_toolchain_integrity.py`.
 - E2E: after the no-commit setup in a scratch clone, a force-added excluded file is committed and the push to a local
   bare remote is refused, the remote ref unmoved; `git push` with no refspec fails.
 
@@ -110,6 +109,6 @@ One wave, TEST red before IMPL; each task owns its files.
 ## Residuals
 
 - Not covered, said in Rule 8: a person's `push --no-verify`; a push from another clone; a moved `core.hooksPath`.
-- Ledger rows: `gate_tdd.py` refusing `push.default` overrides (DL-007); a new file the target means to track under a
-  directory hidden whole is refused until the upstream holds it (DL-008); a file hidden only by an unanchored or glob
-  line (`scripts/__pycache__/`) is not judged.
+- Ledger rows: `gate_tdd.py` refusing `push.default` overrides (DL-007); a new file under a directory hidden whole is
+  refused until the upstream holds it (DL-008); a file hidden only by an unanchored or glob line
+  (`scripts/__pycache__/`) is not judged; a ref naming a tree or a blob is not judged (DL-010).
