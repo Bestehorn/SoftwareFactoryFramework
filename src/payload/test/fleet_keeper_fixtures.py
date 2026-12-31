@@ -46,6 +46,17 @@ the directory of the file it is given, which every row places under ``tmp_path``
   land), the ``--host-root`` it was given (``host_root``) and its own ``try_lock`` answer, through this checkout's
   ``suite_semaphore``, on the host lock file ``<host root>/fleet/host/keeper.lock`` (``locked``, None with a
   ``lock_error`` when it could not open one). ``stub_calls(root=...)`` reads those lines (design P-1.4).
+
+Run files, file trees and a copy of the keeper (wave 3, ``tasks.md`` task 3.1):
+
+* ``write_run(base=..., run_id=..., fields=...)``: ``<base>/runs/<run_id>/resume_state.md`` holding one plain
+  ``Name: value`` line per field, as a run's state file holds them and ``hooklib.StateCache`` reads them; `base` is an
+  orchestrator's state directory, ``hooklib.agent_state_dir(directory=...) / hooklib.ORCHESTRATOR_DIRNAME``, where
+  design D10 step 2 reads the runs (``RUNS_DIRNAME`` and ``RESUME_FILENAME`` repeat ``hooklib``'s, which a row pins).
+* ``tree_bytes(root=...)``: every file under `root`, by its POSIX path relative to `root`, with its bytes; none when
+  `root` is no directory (design P-2.7, P-4.3, P-UB-5).
+* ``copy_root(root=...)``: a copy root whose ``scripts`` holds this checkout's ``fleet.py`` (``ENTRY_SCRIPT``) and
+  ``fleet_keeper/`` and nothing else, so ``hooks_copy`` can give it the hooks directories a row needs (design P-5.2).
 """
 
 from __future__ import annotations
@@ -235,6 +246,21 @@ with RECORD.open(mode="a", encoding="utf-8") as stream:
     stream.write(json.dumps(record) + "\\n")
 sys.exit({exit_code!r})
 '''
+
+# --- Run files, file trees and a copy of the keeper (wave 3, design D10, P-2.7, P-5.2) -----------------------------
+#: ``hooklib.RUNS_DIRNAME`` and ``hooklib.RESUME_FILENAME``: the runs directory under an orchestrator's state directory
+#: and a run's state file in its own directory there.
+RUNS_DIRNAME = "runs"
+RESUME_FILENAME = "resume_state.md"
+#: What separates a field's name from its value on a plain ``Name: value`` line of a run file.
+FIELD_SEPARATOR = ": "
+#: The keeper's entry script beside its package, which ``copy_root`` copies.
+ENTRY_SCRIPT = SCRIPTS_DIR / FLEET_SCRIPT
+MISSING_ENTRY = f"{ENTRY_SCRIPT} is not a file: the keeper's entry script is not written yet (issue #107, design D1)"
+#: What ``copy_root`` leaves out of the copied package: the interpreter's byte-code caches.
+BYTECODE_CACHE_DIRNAME = "__pycache__"
+#: Every entry under a directory, for ``Path.rglob``.
+EVERY_ENTRY = "*"
 
 
 # --- Restoring sys.modules ------------------------------------------------------------------------------------------
@@ -558,3 +584,41 @@ def stub_calls(*, root: Path) -> List[Dict[str, Any]]:
         return []
     lines = record.read_text(encoding=TEXT_ENCODING).splitlines()
     return [json.loads(s=line) for line in lines if line.strip()]
+
+
+# --- Run files, file trees and a copy of the keeper (design D10, P-2.7, P-5.2) --------------------------------------
+
+
+def write_run(*, base: Path, run_id: str, fields: Mapping[str, str]) -> Path:
+    """``<base>/runs/<run_id>/resume_state.md`` holding one plain ``Name: value`` line per entry of `fields`, in their
+    order, as a run's state file holds them and ``hooklib.StateCache`` reads them (design D10 step 2). `base` is an
+    orchestrator's state directory, ``hooklib.agent_state_dir(directory=...) / hooklib.ORCHESTRATOR_DIRNAME``. Answers
+    the file."""
+    directory = base / RUNS_DIRNAME / run_id
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / RESUME_FILENAME
+    lines = [f"{name}{FIELD_SEPARATOR}{value}{LINE_FEED}" for name, value in fields.items()]
+    path.write_text(data="".join(lines), encoding=TEXT_ENCODING)
+    return path
+
+
+def tree_bytes(*, root: Path) -> Dict[str, bytes]:
+    """Every file under `root`, by its POSIX path relative to `root`, with its bytes; none when `root` is no
+    directory."""
+    if not root.is_dir():
+        return {}
+    files = [path for path in sorted(root.rglob(pattern=EVERY_ENTRY)) if path.is_file()]
+    return {path.relative_to(root).as_posix(): path.read_bytes() for path in files}
+
+
+def copy_root(*, root: Path) -> Path:
+    """The copy root `root` whose ``scripts`` holds this checkout's ``fleet.py`` and ``fleet_keeper/`` (without
+    byte-code caches) and nothing else, as an installed copy holds the keeper; ``hooks_copy`` adds its hooks
+    directories (design D1, D3). Answers `root`."""
+    assert ENTRY_SCRIPT.is_file(), MISSING_ENTRY
+    assert PACKAGE_INIT.is_file(), MISSING_PACKAGE
+    scripts = root / COPY_SCRIPTS_DIRNAME
+    scripts.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src=ENTRY_SCRIPT, dst=scripts / FLEET_SCRIPT)
+    shutil.copytree(src=PACKAGE_DIR, dst=scripts / PACKAGE, ignore=shutil.ignore_patterns(BYTECODE_CACHE_DIRNAME))
+    return root

@@ -161,7 +161,7 @@ Red: the new rows fail on `Package.module`'s assertion, and the real-process row
 row on the workflow's `paths`, and `test/test_layout.py` `test_every_framework_path_named_in_a_live_file_exists` on
 `src/payload/scripts/fleet.py`.
 
-- [ ] 3.1 TEST: `…fixtures.py` gains `write_run(*, base, run_id, fields)`, a `runs/<id>/resume_state.md` of plain
+- [x] 3.1 TEST: `…fixtures.py` gains `write_run(*, base, run_id, fields)`, a `runs/<id>/resume_state.md` of plain
   `Name: value` lines; `tree_bytes(*, root)`, every file under `root` with its bytes; `copy_root(*, root)`,
   `fleet.py` and `fleet_keeper/` copied into `<root>/scripts/`. `…keeper.py` gains:
   `test_runnable_matches_the_table` (P-2.5, exhaustive over class × condition subset × earlier failure);
@@ -180,11 +180,11 @@ row on the workflow's `paths`, and `test/test_layout.py` `test_every_framework_p
   directory lacks `supervisor.py` exits `EXIT_FAILED`, its standard error naming every candidate). — Files:
   src/payload/test/fleet_keeper_fixtures.py, src/payload/test/test_fleet_keeper.py — Validates: AC-2.5, AC-2.7,
   AC-3.2, AC-4.1 to AC-4.3, AC-5.2, AC-5.3 — Pair: 3.3
-- [ ] 3.2 TEST: `test/test_client_contract_layout.py`: `SUITE_PATHS` gains `src/payload/scripts/fleet.py` and
+- [x] 3.2 TEST: `test/test_client_contract_layout.py`: `SUITE_PATHS` gains `src/payload/scripts/fleet.py` and
   `src/payload/scripts/fleet_keeper/**` (P-5.8); the docstring of
   `test_the_workflow_runs_on_suite_pull_requests_and_weekly_only` names the keeper; every other row (pins, P-UB-6).
   — Files: test/test_client_contract_layout.py — Validates: AC-5.8, UB-6 — Pair: 3.4
-- [ ] 3.3 IMPL: `stage.py` (D9: `STAGE_CLASSES`, the conditions, `runnable`; D7 `TickContext` and the entry of its
+- [x] 3.3 IMPL: `stage.py` (D9: `STAGE_CLASSES`, the conditions, `runnable`; D7 `TickContext` and the entry of its
   `projects`: the D4 `Project`, D10's `cache` and D15's `projects` fields, which 4.3 fills and 4.2 writes to the
   snapshot; D2 `check_stage_module`); `state.py` (D10: `CACHE_FORMAT`, `STATE_CURRENT_ISSUE`, `IssueCache`,
   `FleetRun`, `load_cache`, `write_cache`, `append_event`, `fleet_runs`); `cli.py` (D14: the parser from discovered
@@ -192,7 +192,7 @@ row on the workflow's `paths`, and `test/test_layout.py` `test_every_framework_p
   root); `commands/status.py` (D14 `status.py`); `fleet.py` (D1). — Files: fleet_keeper/stage.py,
   fleet_keeper/state.py, fleet_keeper/cli.py, fleet_keeper/commands/__init__.py, fleet_keeper/commands/status.py,
   fleet.py — Validates: AC-2.5, AC-2.7, AC-3.2, AC-4.1 to AC-4.3, AC-5.2, AC-5.3 — Pair: 3.1
-- [ ] 3.4 IMPL: `on.pull_request.paths` gains the two paths in `SUITE_PATHS`' order; nothing else changes (D16). —
+- [x] 3.4 IMPL: `on.pull_request.paths` gains the two paths in `SUITE_PATHS`' order; nothing else changes (D16). —
   Files: .github/workflows/client-contract.yml — Validates: AC-5.8, UB-6 — Pair: 3.2
 
 ## Wave 4 — the tick loop and the project-state stage

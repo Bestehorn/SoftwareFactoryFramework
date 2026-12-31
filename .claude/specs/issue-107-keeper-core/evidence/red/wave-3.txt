@@ -1,0 +1,126 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 31 items
+
+src\payload\test\test_fleet_keeper.py ........................FFFFFFF    [100%]
+
+================================== FAILURES ===================================
+_______________________ test_runnable_matches_the_table _______________________
+src\payload\test\test_fleet_keeper.py:3078: in test_runnable_matches_the_table
+    stage = package.module(name=STAGE_MODULE, names=STAGE_RUNNABLE_NAMES)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:367: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:339: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\stage.py is not a file: fleet_keeper.stage is not written yet (issue #107, design § Components)
+_______________ test_stage_and_command_contracts_refuse_a_miss ________________
+src\payload\test\test_fleet_keeper.py:3177: in test_stage_and_command_contracts_refuse_a_miss
+    probe.module: package.module(name=probe.module, names=(probe.check,)) for probe in CORE_CONTRACT_PROBES
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:367: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:339: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\stage.py is not a file: fleet_keeper.stage is not written yet (issue #107, design § Components)
+___________________ test_cache_holds_only_the_named_fields ____________________
+src\payload\test\test_fleet_keeper.py:3496: in test_cache_holds_only_the_named_fields
+    state = package.module(name=STATE_MODULE, names=(*CACHE_NAMES, *FLEET_RUNS_NAMES))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:367: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:339: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\state.py is not a file: fleet_keeper.state is not written yet (issue #107, design § Components)
+___________________________ test_cache_round_trips ____________________________
+src\payload\test\test_fleet_keeper.py:3536: in test_cache_round_trips
+    state = package.module(name=STATE_MODULE, names=CACHE_NAMES)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:367: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:339: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\state.py is not a file: fleet_keeper.state is not written yet (issue #107, design § Components)
+___________________________ test_load_cache_refuses ___________________________
+src\payload\test\test_fleet_keeper.py:3703: in test_load_cache_refuses
+    state = package.module(name=STATE_MODULE, names=CACHE_NAMES)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:367: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:339: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\state.py is not a file: fleet_keeper.state is not written yet (issue #107, design § Components)
+___________________ test_status_reports_and_writes_nothing ____________________
+src\payload\test\test_fleet_keeper.py:4194: in test_status_reports_and_writes_nothing
+    cli = package.module(name=CLI_MODULE, names=CLI_NAMES)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\fleet_keeper_fixtures.py:367: in module
+    return import_checked(
+src\payload\test\fleet_keeper_fixtures.py:339: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet_keeper\cli.py is not a file: fleet_keeper.cli is not written yet (issue #107, design § Components)
+___________________ test_fleet_py_refuses_incomplete_hooks ____________________
+src\payload\test\test_fleet_keeper.py:4253: in test_fleet_py_refuses_incomplete_hooks
+    assert fx.ENTRY_SCRIPT.is_file(), fx.MISSING_ENTRY
+E   AssertionError: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107\src\payload\scripts\fleet.py is not a file: the keeper's entry script is not written yet (issue #107, design D1)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-107/src/payload/scripts/fleet.py').is_file
+E    +      where WindowsPath('D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-107/src/payload/scripts/fleet.py') = fx.ENTRY_SCRIPT
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_keeper.py::test_runnable_matches_the_table
+FAILED src/payload/test/test_fleet_keeper.py::test_stage_and_command_contracts_refuse_a_miss
+FAILED src/payload/test/test_fleet_keeper.py::test_cache_holds_only_the_named_fields
+FAILED src/payload/test/test_fleet_keeper.py::test_cache_round_trips - Assert...
+FAILED src/payload/test/test_fleet_keeper.py::test_load_cache_refuses - Asser...
+FAILED src/payload/test/test_fleet_keeper.py::test_status_reports_and_writes_nothing
+FAILED src/payload/test/test_fleet_keeper.py::test_fleet_py_refuses_incomplete_hooks
+======================== 7 failed, 24 passed in 28.28s ========================
+exit=1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-107
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [132 items]
+
+..........................................F......................F...... [ 54%]
+............................................................             [100%]
+================================== FAILURES ===================================
+________ test_the_workflow_runs_on_suite_pull_requests_and_weekly_only ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2040: in test_the_workflow_runs_on_suite_pull_requests_and_weekly_only
+    assert isinstance(paths, list) and sorted(paths) == sorted(SUITE_PATHS), (
+E   AssertionError: `pull_request.paths` is ['test/client_contract/**', 'test/fleet_support/**', '.github/workflows/client-contract.yml'], not exactly ['test/client_contract/**', 'test/fleet_support/**', '.github/workflows/client-contract.yml', 'src/payload/scripts/fleet.py', 'src/payload/scripts/fleet_keeper/**']
+E   assert (True and ['.github/wor...t_support/**'] == ['.github/wor...t_support/**']
+E    +  where True = isinstance(['test/client_contract/**', 'test/fleet_support/**', '.github/workflows/client-contract.yml'], list)
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mtest/client_contract/**[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33msrc/payload/scripts/fleet.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mtest/client_contract/**[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff)
+____________ test_every_framework_path_named_in_a_live_file_exists ____________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_layout.py:98: in test_every_framework_path_named_in_a_live_file_exists
+    assert not missing, "framework paths that do not exist:\n" + "\n".join(missing)
+E   AssertionError: framework paths that do not exist:
+E     test/test_client_contract_layout.py:469: src/payload/scripts/fleet.py
+E     test/test_client_contract_layout.py:2025: src/payload/scripts/fleet.py
+E   assert not ['test/test_client_contract_layout.py:469: src/payload/scripts/fleet.py', 'test/test_client_contract_layout.py:2025: src/payload/scripts/fleet.py']
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_workflow_runs_on_suite_pull_requests_and_weekly_only
+FAILED test/test_layout.py::test_every_framework_path_named_in_a_live_file_exists
+======================= 2 failed, 130 passed in 37.68s ========================
+exit=1
+capture=done

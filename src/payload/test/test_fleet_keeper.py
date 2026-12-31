@@ -1,7 +1,8 @@
 """Unit tests of the keeper core (issue #107). Wave 1, ``tasks.md`` task 1.1: AC-1.3, AC-2.1, AC-2.3, AC-3.1, AC-3.3,
 AC-5.2, AC-5.3, AC-5.5, UB-5; design D2, D3, D4, D7, D9, D11 and § Correctness Properties P-2.1, P-2.3, P-3.1/3.3,
 P-5.2 and P-5.3. Wave 2, task 2.1: AC-1.1 to AC-1.5, AC-2.2, AC-2.7, AC-3.4, AC-4.2, AC-4.4, AC-5.3 to AC-5.6; design
-D4 to D6, D11 to D15 and P-1.2, P-1.4, P-2.7, P-3.4, P-5.3 to P-5.6.
+D4 to D6, D11 to D15 and P-1.2, P-1.4, P-2.7, P-3.4, P-5.3 to P-5.6. Wave 3, task 3.1: AC-2.5, AC-2.7, AC-3.2, AC-4.1
+to AC-4.3, AC-5.2, AC-5.3; design D1, D2, D7, D9, D10, D14 and P-2.5, P-2.7, P-4.1, P-4.3, P-5.2, P-5.3.
 
 Loading (``tasks.md`` § Every wave): ``fleet_keeper_fixtures.py`` is loaded by path at import, as
 ``test_framework_installer_lock.py`` ``_load_fixtures`` loads its fixtures, and each row loads the keeper with
@@ -9,10 +10,13 @@ Loading (``tasks.md`` § Every wave): ``fleet_keeper_fixtures.py`` is loaded by 
 never in a ``@given`` function. Until ``fleet_keeper/__init__.py`` exists under ``src/payload/scripts`` every row fails
 on that assertion; each module a row reads is then asserted by ``Package.module``, with each name it reads, before the
 row reads anything else of it. Every host root and copy root lies under ``tmp_path``. The real-process rows
-(``test_host_lock_excludes_another_process``, ``test_delegate_runs_the_copy``) run with their working directory under
-``tmp_path``; their helpers (``fx.lock_attempt``, ``fx.holding_lock``, the ``fx.stub_copy`` that ``delegate`` runs) run
-in a directory under it, each bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or ending by itself. No other row starts a
-process: ``subprocess.run``, ``subprocess.Popen`` and ``os.killpg`` are doubles where a row reaches them.
+(``test_host_lock_excludes_another_process``, ``test_delegate_runs_the_copy``,
+``test_fleet_py_refuses_incomplete_hooks``) run with their working directory under ``tmp_path``; their helpers
+(``fx.lock_attempt``, ``fx.holding_lock``, the ``fx.stub_copy`` that ``delegate`` runs, the ``fleet.py`` of an
+``fx.copy_root``) run in a directory under it, each bounded by ``fx.CHILD_TIMEOUT_SECONDS`` or ending by itself. No
+other row starts a process: ``subprocess.run``, ``subprocess.Popen`` and ``os.killpg`` are doubles where a row reaches
+them. ``test_status_reports_and_writes_nothing`` runs ``cli.main`` in process from a project directory under
+``tmp_path``; it reaches no start-up, so it replaces no ``signal``.
 
 What the rows read (design § Components; the interface tasks 1.2 to 1.5 build):
 
@@ -75,6 +79,39 @@ choice is stated here and the rows hold it):
   False when the write fails; ``read_status(*, path)`` answers the snapshot as written, and None when the file is
   absent or holds no JSON object.
 
+What the wave-3 rows read (the interface task 3.3 builds; where the design leaves a name or a shape open, the choice is
+stated here and the rows hold it):
+
+* ``stage``: ``STAGE_CLASSES``, a tuple of the three class names ``observe``, ``act`` and ``admit``, the strings a
+  stage's ``CLASS`` and the snapshot's ``class`` hold; ``CONDITION_STOP``, ``CONDITION_DRAIN`` and ``CONDITION_PAUSE``,
+  the names of their files (``STOP``, ``DRAIN``, ``PAUSE``, design D4), and ``CONDITION_SAFE_MODE``, a fourth string;
+  ``runnable(*, stage_class, conditions, earlier_failure)`` answers a ``bool``, ``conditions`` any collection of the
+  condition constants held, read by membership; ``check_stage_module(*, module)`` answers ``(STAGE,)``.
+* ``state``: ``CACHE_FORMAT``, the ``format`` design D10 shows (1); ``STATE_CURRENT_ISSUE``, ``CURRENT_ISSUE``;
+  ``IssueCache(forge=..., read_at=..., issues=..., runs=...)``, compared by value, ``issues`` a tuple of
+  ``forge.IssueRecord`` and ``runs`` a tuple of ``FleetRun(session=..., issue=..., phase=..., parked_on=...)``, each a
+  string; ``write_cache(*, path, cache)`` writes ``issues.json`` as D10 shows it, every object's keys sorted, the issues
+  sorted by number with their label names and logins sorted whatever order ``cache`` holds them in (``StateWriteError``
+  when the write fails, D10 step 5); ``load_cache(*, path)`` answers the ``IssueCache`` of such a file, raises
+  ``CacheMissingError`` when there is none and ``CacheUnreadableError`` for any file that is not such a cache (an
+  ``int`` field takes no ``bool``, as D11 reads an answer's ``number``); ``fleet_runs(*, base)``, `base` a project's
+  agent-state directory (``hooklib.agent_state_dir``), answers the ``FleetRun`` of every run under ``base /
+  hooklib.ORCHESTRATOR_DIRNAME / hooklib.RUNS_DIRNAME`` whose ``MODE`` passes ``hooklib.mode_is_fleet``, sorted by
+  session, a field its file lacks read as the empty string ``hooklib.StateCache`` answers.
+* ``cli``: ``EXIT_OK`` 0, ``EXIT_FAILED`` 1, ``EXIT_USAGE`` 2, ``EXIT_BUSY`` ``suite_semaphore.EXIT_BUSY`` (75);
+  ``CommandContext``; ``check_command_module(*, module)`` answers ``(COMMAND,)``; ``main(*, argv, hooks, scripts_dir)``,
+  `argv` the arguments after the script and `hooks` an ``installed_hooks.InstalledHooks``, answers the exit code, a
+  usage error answering ``EXIT_USAGE`` or raising argparse's ``SystemExit`` with it.
+* ``commands.status``: ``COMMAND`` is ``status``. Plain, it writes ``Name: value`` lines, the names read without case
+  and with ``_`` and ``-`` as spaces: one ``keeper`` (the liveness and, with a heartbeat, its ``keeper_id``), one
+  ``mode`` (the snapshot's), one ``conditions`` (the names of the condition files that exist, nothing of the
+  snapshot's), one ``last tick`` (the snapshot's last tick's ``outcome`` and ``started_at``), one ``idle`` (``true`` or
+  ``yes``, ``false`` or ``no``) and one ``project`` per entry of the snapshot's ``projects``, in its order (its
+  ``directory`` as the snapshot holds it and its ``state``). With ``--json`` it writes one JSON object of exactly
+  ``keeper`` (the liveness), ``heartbeat`` (the heartbeat file's JSON, null with no file), ``conditions`` (the list of
+  the existing condition files' names) and ``status`` (the snapshot as written, null with no file).
+* ``fleet.py``, run as a real process, logs a ``HooksImportError`` (no traceback) and exits ``EXIT_FAILED``.
+
 Rows:
 
 * ``test_hooks_load_from_the_first_complete_candidate`` (P-5.2 in process, AC-5.2, D3).
@@ -101,6 +138,13 @@ Rows:
 * ``test_package_contracts_refuse_a_miss`` (P-5.3, AC-5.3, D2).
 * ``test_liveness_follows_the_gates`` (P-2.7, AC-2.7, D14).
 * ``test_status_snapshot_round_trips`` (AC-2.7, D15).
+* ``test_runnable_matches_the_table`` (P-2.5, exhaustive; AC-2.5, AC-3.2; D9).
+* ``test_stage_and_command_contracts_refuse_a_miss`` (P-5.3, AC-5.3, D2).
+* ``test_cache_holds_only_the_named_fields`` (Hypothesis over issue lists, P-4.3; AC-4.3; D10).
+* ``test_cache_round_trips`` (Hypothesis, P-4.1; AC-4.1; D10).
+* ``test_load_cache_refuses`` (AC-4.1, D10 step 3).
+* ``test_status_reports_and_writes_nothing`` (P-2.7, AC-2.7, D4, D14).
+* ``test_fleet_py_refuses_incomplete_hooks`` (P-5.2, AC-5.2, D1, D3; a real process).
 
 Run: ``python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_keeper.py``.
 """
@@ -110,6 +154,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 import re
@@ -122,7 +167,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePath
 from types import ModuleType
-from typing import Any, Callable, Collection, Dict, List, Mapping, Optional, Sequence, Tuple, Type
+from typing import Any, Callable, Collection, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Type
 
 import hypothesis
 import pytest
@@ -2946,4 +2991,1291 @@ def test_status_snapshot_round_trips(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     refused = snapshot.write_status(path=blocked, status=status_sample(mode=MODE_RUNNING))
     if refused is not False:
         problems.append(f"write_status onto the non-empty directory {blocked} answered {refused!r}, not False")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# ====================================================================================================================
+# Wave 3 (tasks.md task 3.1): the stage classes and the stage contract, the issue cache and the fleet runs, the
+# command line and ``status``, and the entry script's hooks check.
+# ====================================================================================================================
+
+# --- Design D9: the stage classes and the host conditions (P-2.5) ---------------------------------------------------
+STAGE_MODULE = "stage"
+NAME_STAGE_CLASSES = "STAGE_CLASSES"
+#: The constants of the three file conditions, in the order of their files in ``CONDITION_NAMES``.
+FILE_CONDITION_CONSTANTS = ("CONDITION_STOP", "CONDITION_DRAIN", "CONDITION_PAUSE")
+NAME_CONDITION_SAFE_MODE = "CONDITION_SAFE_MODE"
+STAGE_RUNNABLE_NAMES = (NAME_STAGE_CLASSES, *FILE_CONDITION_CONSTANTS, NAME_CONDITION_SAFE_MODE, "runnable")
+CLASS_OBSERVE = "observe"
+CLASS_ACT = "act"
+CLASS_ADMIT = "admit"
+STAGE_CLASS_NAMES = (CLASS_OBSERVE, CLASS_ACT, CLASS_ADMIT)
+EARLIER_FAILURES = (False, True)
+
+
+@dataclass(frozen=True)
+class HostConditions:
+    """The four conditions of design D9 as ``stage`` names them."""
+
+    stop: str
+    drain: str
+    pause: str
+    safe_mode: str
+
+    def every(self) -> Tuple[str, ...]:
+        """All four, safe mode last."""
+        return (self.stop, self.drain, self.pause, self.safe_mode)
+
+    def files(self) -> Tuple[str, ...]:
+        """STOP, DRAIN and PAUSE, the conditions that hold an ``admit`` stage beside safe mode."""
+        return (self.stop, self.drain, self.pause)
+
+
+def table_runnable(
+    *, stage_class: str, held: Collection[str], earlier_failure: bool, conditions: HostConditions
+) -> bool:
+    """Design D9's table: ``observe`` is never held; ``act`` runs unless safe mode is held or an earlier stage of the
+    tick failed; ``admit`` runs unless safe mode, STOP, DRAIN or PAUSE is held or an earlier stage failed."""
+    if stage_class == CLASS_OBSERVE:
+        return True
+    if earlier_failure or conditions.safe_mode in held:
+        return False
+    if stage_class == CLASS_ACT:
+        return True
+    return not any(condition in held for condition in conditions.files())
+
+
+def condition_subsets(*, conditions: Sequence[str]) -> List[Tuple[str, ...]]:
+    """Every subset of `conditions`, the empty one and the whole included."""
+    return [
+        subset for size in range(len(conditions) + 1) for subset in itertools.combinations(iterable=conditions, r=size)
+    ]
+
+
+def stage_constant_problems(*, stage: ModuleType) -> List[str]:
+    """``STAGE_CLASSES`` is a tuple of the three class names; the file conditions are named as their files (design
+    D4); safe mode is a fourth string."""
+    classes = stage.STAGE_CLASSES
+    problems: List[str] = []
+    if not isinstance(classes, tuple) or sorted(classes) != sorted(STAGE_CLASS_NAMES):
+        problems.append(f"STAGE_CLASSES is {classes!r}, not a tuple of {STAGE_CLASS_NAMES} (design D9)")
+    files = tuple(getattr(stage, name) for name in FILE_CONDITION_CONSTANTS)
+    if files != CONDITION_NAMES:
+        problems.append(f"the file conditions are {files}, not the names of their files {CONDITION_NAMES} (design D4)")
+    safe_mode = stage.CONDITION_SAFE_MODE
+    if not isinstance(safe_mode, str) or safe_mode in files:
+        problems.append(f"CONDITION_SAFE_MODE is {safe_mode!r}, not a string apart from {files} (design D9)")
+    return problems
+
+
+def test_runnable_matches_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """P-2.5 (AC-2.5, AC-3.2, design D9), exhaustive over every class, every subset of the four conditions and both
+    earlier-failure values: ``runnable`` answers D9's table as a ``bool``, given the subset as a ``frozenset`` and as a
+    tuple. ``STAGE_CLASSES`` holds ``observe``, ``act`` and ``admit``; ``CONDITION_STOP``, ``CONDITION_DRAIN`` and
+    ``CONDITION_PAUSE`` are ``STOP``, ``DRAIN`` and ``PAUSE``, the names of their files; ``CONDITION_SAFE_MODE`` is a
+    fourth string."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    stage = package.module(name=STAGE_MODULE, names=STAGE_RUNNABLE_NAMES)
+    problems = stage_constant_problems(stage=stage)
+    conditions = HostConditions(
+        stop=stage.CONDITION_STOP,
+        drain=stage.CONDITION_DRAIN,
+        pause=stage.CONDITION_PAUSE,
+        safe_mode=stage.CONDITION_SAFE_MODE,
+    )
+    domain = itertools.product(STAGE_CLASS_NAMES, condition_subsets(conditions=conditions.every()), EARLIER_FAILURES)
+    for stage_class, held, earlier_failure in domain:
+        expected = table_runnable(
+            stage_class=stage_class, held=held, earlier_failure=earlier_failure, conditions=conditions
+        )
+        for given in (frozenset(held), tuple(held)):
+            answer = stage.runnable(stage_class=stage_class, conditions=given, earlier_failure=earlier_failure)
+            if not isinstance(answer, bool) or answer != expected:
+                problems.append(
+                    f"runnable({stage_class!r}, {given!r}, earlier failure {earlier_failure}) answered {answer!r}; "
+                    f"the table says {expected} (design D9)"
+                )
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D2: the stage and command contracts (P-5.3) -------------------------------------------------------------
+STAGE_PROBE_HEADER = '''"""A throwaway stages module of the keeper suite."""
+
+
+def probe_run(*, tick):
+    return None
+
+'''
+COMMAND_PROBE_HEADER = '''"""A throwaway commands module of the keeper suite."""
+
+
+def probe_run(*, context, args):
+    return 0
+
+
+def probe_register(*, subparsers):
+    parser = subparsers.add_parser(name={key!r})
+    parser.set_defaults(handler=probe_run)
+
+'''
+CLI_MODULE = "cli"
+NAME_STAGE = "STAGE"
+NAME_CLASS = "CLASS"
+NAME_ORDER = "ORDER"
+NAME_RUN = "run"
+NAME_COMMAND = "COMMAND"
+NAME_REGISTER = "register"
+COMMAND_MODULE_NAMES = (NAME_COMMAND, NAME_REGISTER, NAME_RUN)
+COMMANDS_PACKAGE = f"{fx.PACKAGE}{MODULE_SEPARATOR}commands"
+STATUS_COMMAND_MODULE = "commands.status"
+VERB_STATUS = "status"
+STAGE_CONTRACT_PROBE = ContractProbe(
+    package="keeper_stage_probe",
+    module=STAGE_MODULE,
+    check="check_stage_module",
+    header=STAGE_PROBE_HEADER,
+    members={NAME_STAGE: "{key!r}", NAME_CLASS: repr(CLASS_OBSERVE), NAME_ORDER: "10", NAME_RUN: "probe_run"},
+    wrong={NAME_STAGE: "7", NAME_CLASS: "'watch'", NAME_ORDER: "'10'", NAME_RUN: "'probe_run'"},
+    keys=("{key}",),
+)
+COMMAND_CONTRACT_PROBE = ContractProbe(
+    package="keeper_command_probe",
+    module=CLI_MODULE,
+    check="check_command_module",
+    header=COMMAND_PROBE_HEADER,
+    members={NAME_COMMAND: "{key!r}", NAME_REGISTER: "probe_register", NAME_RUN: "probe_run"},
+    wrong={NAME_COMMAND: "7", NAME_REGISTER: "'probe_register'", NAME_RUN: "None"},
+    keys=("{key}",),
+)
+CORE_CONTRACT_PROBES = (STAGE_CONTRACT_PROBE, COMMAND_CONTRACT_PROBE)
+
+
+def shipped_command_problems(*, discovery: ModuleType, cli: ModuleType, status: ModuleType) -> List[str]:
+    """The shipped ``fleet_keeper.commands`` keeps ``status`` and fails nothing; its check answers ``("status",)``."""
+    discovered = discovery.discover(package=COMMANDS_PACKAGE, check=cli.check_command_module)
+    kept = [module_label(module=module) for module in discovered.modules]
+    expected = f"{fx.PACKAGE}{MODULE_SEPARATOR}{STATUS_COMMAND_MODULE}"
+    problems = [] if expected in kept else [f"fleet_keeper.commands keeps {kept}, not {expected} (design D14)"]
+    if discovered.failures:
+        problems.append(f"fleet_keeper.commands fails discovery: {list(discovered.failures)}")
+    keys = tuple(cli.check_command_module(module=status))
+    if keys != (VERB_STATUS,):
+        problems.append(f"check_command_module answers {keys} for the status command, not ({VERB_STATUS!r},)")
+    return problems
+
+
+def test_stage_and_command_contracts_refuse_a_miss(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-5.3 (AC-5.3, design D2), over throwaway packages: ``stage.check_stage_module`` and ``cli.check_command_module``
+    accept a module meeting D2's contract and answer its key (``STAGE``; ``COMMAND``), and refuse, so discovery skips
+    and reports, a module lacking any one member or holding a wrong one: a ``STAGE`` that is no string, a ``CLASS``
+    outside ``STAGE_CLASSES``, an ``ORDER`` that is no ``int``, a ``run`` that is not callable; a ``COMMAND`` that is
+    no string, a ``register`` or a ``run`` that is not callable. The shipped ``fleet_keeper.commands`` keeps ``status``
+    and fails nothing."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    discovery = package.module(name=DISCOVERY_MODULE, names=DISCOVERY_NAMES)
+    contracts = {
+        probe.module: package.module(name=probe.module, names=(probe.check,)) for probe in CORE_CONTRACT_PROBES
+    }
+    status = package.module(name=STATUS_COMMAND_MODULE, names=COMMAND_MODULE_NAMES)
+    root = tmp_path / CONTRACTS_ROOT_DIRNAME
+    sources = {probe.package: probe_modules(probe=probe) for probe in CORE_CONTRACT_PROBES}
+    for probe in CORE_CONTRACT_PROBES:
+        fx.throwaway_package(root=root, name=probe.package, modules=sources[probe.package])
+        package.restore_on_undo(name=probe.package)
+    monkeypatch.syspath_prepend(path=str(root))
+    problems: List[str] = []
+    for probe in CORE_CONTRACT_PROBES:
+        check = getattr(contracts[probe.module], probe.check)
+        problems += contract_problems(discovery=discovery, check=check, probe=probe, modules=sources[probe.package])
+    problems += shipped_command_problems(discovery=discovery, cli=contracts[CLI_MODULE], status=status)
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D10: the issue cache and the fleet runs (P-4.1, P-4.3) --------------------------------------------------
+STATE_MODULE = "state"
+NAME_CACHE_FORMAT = "CACHE_FORMAT"
+NAME_STATE_CURRENT_ISSUE = "STATE_CURRENT_ISSUE"
+NAME_ISSUE_CACHE = "IssueCache"
+NAME_FLEET_RUN = "FleetRun"
+NAME_ISSUE_RECORD = "IssueRecord"
+CACHE_NAMES = (NAME_CACHE_FORMAT, NAME_ISSUE_CACHE, NAME_FLEET_RUN, "load_cache", "write_cache")
+FLEET_RUNS_NAMES = (NAME_STATE_CURRENT_ISSUE, NAME_FLEET_RUN, "fleet_runs")
+NAME_CACHE_MISSING_ERROR = "CacheMissingError"
+NAME_CACHE_UNREADABLE_ERROR = "CacheUnreadableError"
+FLEET_RUN_HOOKLIB_NAMES = (
+    "agent_state_dir",
+    "ORCHESTRATOR_DIRNAME",
+    "RUNS_DIRNAME",
+    "RESUME_FILENAME",
+    "STATE_MODE",
+    "STATE_SESSION_ID",
+    "STATE_PHASE",
+    "STATE_PARKED_ON",
+    "FLEET_MODE",
+    "mode_is_fleet",
+)
+#: Design D10: the issue cache's file, its ``format`` and the keeper's own name of the run field it reads.
+CACHE_FILENAME = "issues.json"
+EVENTS_FILENAME = "events.jsonl"
+CACHE_FORMAT_VALUE = 1
+STATE_CURRENT_ISSUE_VALUE = "CURRENT_ISSUE"
+CACHE_FIELD_FORMAT = "format"
+CACHE_FIELD_FORGE = "forge"
+CACHE_FIELD_READ_AT = "read_at"
+CACHE_FIELD_ISSUES = "issues"
+CACHE_FIELD_RUNS = "runs"
+RUN_FIELD_SESSION = "session"
+RUN_FIELD_ISSUE = "issue"
+RUN_FIELD_PHASE = "phase"
+RUN_FIELD_PARKED_ON = "parked_on"
+FLEET_RUN_FIELDS = (RUN_FIELD_SESSION, RUN_FIELD_ISSUE, RUN_FIELD_PHASE, RUN_FIELD_PARKED_ON)
+CACHE_DIRNAME = "cache"
+#: ``hooklib.HEARTBEAT_FORMAT``, the format of ``read_at`` (``hooklib.utc_stamp``).
+STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+EARLIEST_STAMP = datetime(year=2020, month=1, day=1)
+LATEST_STAMP = datetime(year=2040, month=12, day=31)
+MAX_CACHE_TEXT = 12
+#: The examples of a property that writes a file per example.
+FILE_EXAMPLES = 100
+#: A fleet run as the cache keeps it: its session, issue, phase and parked-on value.
+RunSummary = Tuple[str, str, str, str]
+#: A mode that is no fleet mode, and a spelling of the fleet mode ``hooklib.mode_is_fleet`` accepts (#104 design D3).
+OTHER_MODE = "SINGLE_ISSUE"
+FLEET_MODE_SPELLING = "single-issue-fleet"
+RUNS_CHECKOUT_DIRNAME = "runs-checkout"
+
+
+def cache_texts() -> st.SearchStrategy[str]:
+    """Any text UTF-8 encodes, the empty string included."""
+    return st.text(alphabet=st.characters(codec=TEXT_ENCODING), max_size=MAX_CACHE_TEXT)
+
+
+def name_tuples(*, canonical: bool) -> st.SearchStrategy[Tuple[str, ...]]:
+    """Label names or logins, each once: sorted when `canonical`, else in the order drawn."""
+    names = st.lists(elements=cache_texts(), unique=True, max_size=MAX_NAMES)
+    if canonical:
+        return names.map(lambda drawn: tuple(sorted(drawn)))
+    return names.map(lambda drawn: tuple(drawn))
+
+
+def issue_summaries(*, canonical: bool) -> st.SearchStrategy[List[IssueSummary]]:
+    """Issue lists, each number once: sorted by number with sorted names when `canonical`, else in the order drawn."""
+    entry = st.tuples(
+        st.integers(min_value=1, max_value=MAX_ISSUE_NUMBER),
+        name_tuples(canonical=canonical),
+        name_tuples(canonical=canonical),
+        cache_texts(),
+    )
+    issues = st.lists(elements=entry, unique_by=lambda drawn: drawn[0], max_size=MAX_ENTRIES)
+    if canonical:
+        return issues.map(lambda drawn: sorted(drawn, key=lambda issue: issue[0]))
+    return issues
+
+
+def run_summaries() -> st.SearchStrategy[List[RunSummary]]:
+    """Fleet runs, each session once, sorted by session as ``fleet_runs`` answers them (design D10 step 2)."""
+    run = st.tuples(cache_texts(), cache_texts(), cache_texts(), cache_texts())
+    runs = st.lists(elements=run, unique_by=lambda drawn: drawn[0], max_size=MAX_ENTRIES)
+    return runs.map(lambda drawn: sorted(drawn, key=lambda summary: summary[0]))
+
+
+def stamps() -> st.SearchStrategy[str]:
+    """``read_at`` stamps, as ``hooklib.utc_stamp`` writes them."""
+    moments = st.datetimes(min_value=EARLIEST_STAMP, max_value=LATEST_STAMP)
+    return moments.map(lambda moment: moment.strftime(STAMP_FORMAT))
+
+
+def forge_names() -> st.SearchStrategy[str]:
+    """The forge a cache names: GitHub's, or any text."""
+    return st.one_of(st.just(GITHUB_FORGE), cache_texts())
+
+
+def build_cache(
+    *,
+    state: ModuleType,
+    forge: ModuleType,
+    forge_name: str,
+    read_at: str,
+    issues: Sequence[IssueSummary],
+    runs: Sequence[RunSummary],
+) -> Any:
+    """The ``IssueCache`` of `issues` (as ``forge.IssueRecord``) and `runs` (as ``FleetRun``), in their order."""
+    records = tuple(
+        forge.IssueRecord(number=number, labels=labels, assignees=assignees, updated_at=updated_at)
+        for number, labels, assignees, updated_at in issues
+    )
+    fleet_runs = tuple(
+        state.FleetRun(session=session, issue=issue, phase=phase, parked_on=parked_on)
+        for session, issue, phase, parked_on in runs
+    )
+    return state.IssueCache(forge=forge_name, read_at=read_at, issues=records, runs=fleet_runs)
+
+
+def expected_document(
+    *, forge_name: str, read_at: str, issues: Sequence[IssueSummary], runs: Sequence[RunSummary]
+) -> Dict[str, Any]:
+    """``issues.json`` as design D10 shows it: its five members, the issues sorted by number, each with exactly its
+    number, its sorted label names and logins and its update time, and each fleet run with exactly its four fields."""
+    ordered = sorted(issues, key=lambda issue: issue[0])
+    return {
+        CACHE_FIELD_FORMAT: CACHE_FORMAT_VALUE,
+        CACHE_FIELD_FORGE: forge_name,
+        CACHE_FIELD_READ_AT: read_at,
+        CACHE_FIELD_ISSUES: [
+            {
+                ANSWER_NUMBER: number,
+                ANSWER_LABELS: sorted(labels),
+                ANSWER_ASSIGNEES: sorted(assignees),
+                ANSWER_UPDATED_AT: updated_at,
+            }
+            for number, labels, assignees, updated_at in ordered
+        ],
+        CACHE_FIELD_RUNS: [dict(zip(FLEET_RUN_FIELDS, run)) for run in runs],
+    }
+
+
+def with_key_orders(*, text: str) -> Tuple[Any, List[List[str]]]:
+    """The JSON value of `text`, and the keys of each object it holds in the order the text gives them."""
+    orders: List[List[str]] = []
+
+    def keep(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+        orders.append([key for key, _ in pairs])
+        return dict(pairs)
+
+    return json.loads(s=text, object_pairs_hook=keep), orders
+
+
+def fresh_cache_path(*, directory: Path, examples: Iterator[int]) -> Path:
+    """``<directory>/<n>/issues.json`` for the next `n` of `examples`, in a new directory: each example writes its own
+    file, because on Windows a write onto the file the previous example wrote can be refused and leave that file."""
+    example_dir = directory / str(next(examples))
+    example_dir.mkdir(parents=True)
+    return example_dir / CACHE_FILENAME
+
+
+def cache_file_problems(*, path: Path, expected: Dict[str, Any]) -> List[str]:
+    """`path` holds exactly `expected`, every object's keys in sorted order (design D10: sorted keys)."""
+    if not path.is_file():
+        return [f"write_cache wrote no {path} (design D10 step 5)"]
+    try:
+        document, orders = with_key_orders(text=path.read_text(encoding=TEXT_ENCODING))
+    except ValueError as error:
+        return [f"{path} holds no JSON: {error}"]
+    problems = [] if document == expected else [f"{path.name} holds {document!r}, not exactly {expected!r}"]
+    unsorted = [order for order in orders if order != sorted(order)]
+    if unsorted:
+        problems.append(f"{path.name} holds objects whose keys are not sorted: {unsorted} (design D10)")
+    return problems
+
+
+@dataclass(frozen=True)
+class RunFile:
+    """One run file of the fleet-runs example: its run directory, its ``MODE`` and the four fields the cache keeps,
+    ``parked_on`` None for a file without a ``PARKED_ON`` line."""
+
+    run_id: str
+    mode: str
+    session: str
+    issue: str
+    phase: str
+    parked_on: Optional[str]
+
+
+def run_fields(*, hooklib: ModuleType, state: ModuleType, run: RunFile) -> Dict[str, str]:
+    """The ``Name: value`` fields of `run`'s file, named as ``hooklib`` and ``state`` name them."""
+    fields = {
+        hooklib.STATE_MODE: run.mode,
+        hooklib.STATE_SESSION_ID: run.session,
+        state.STATE_CURRENT_ISSUE: run.issue,
+        hooklib.STATE_PHASE: run.phase,
+    }
+    if run.parked_on is not None:
+        fields[hooklib.STATE_PARKED_ON] = run.parked_on
+    return fields
+
+
+def fleet_run_cases(*, fleet_mode: str) -> Dict[str, Tuple[Tuple[RunFile, ...], Tuple[RunSummary, ...]]]:
+    """Each set of run files and the fleet runs ``fleet_runs`` answers for it, in order (design D10 step 2): one run in
+    fleet ``MODE`` and one not; two fleet runs whose directories are in the other order than their sessions, one in a
+    spelling ``mode_is_fleet`` accepts and lacking ``PARKED_ON``."""
+    return {
+        "one fleet run and one not": (
+            (
+                RunFile(
+                    run_id="run-fleet",
+                    mode=fleet_mode,
+                    session="session-fleet",
+                    issue="107",
+                    phase="PARKED",
+                    parked_on="ci 4242",
+                ),
+                RunFile(
+                    run_id="run-other",
+                    mode=OTHER_MODE,
+                    session="session-other",
+                    issue="99",
+                    phase="IMPLEMENT",
+                    parked_on="answer",
+                ),
+            ),
+            (("session-fleet", "107", "PARKED", "ci 4242"),),
+        ),
+        "two fleet runs out of session order": (
+            (
+                RunFile(
+                    run_id="run-a",
+                    mode=FLEET_MODE_SPELLING,
+                    session="session-zeta",
+                    issue="12",
+                    phase="IMPLEMENT",
+                    parked_on=None,
+                ),
+                RunFile(
+                    run_id="run-b",
+                    mode=fleet_mode,
+                    session="session-alpha",
+                    issue="7",
+                    phase="PARKED",
+                    parked_on="drain",
+                ),
+            ),
+            (("session-alpha", "7", "PARKED", "drain"), ("session-zeta", "12", "IMPLEMENT", "")),
+        ),
+    }
+
+
+def fleet_answer_problems(
+    *, case: str, state: ModuleType, answer: Sequence[Any], expected: Sequence[RunSummary]
+) -> List[str]:
+    """`answer` is exactly the ``FleetRun`` entries of `expected`, in order."""
+    wrong = [
+        run
+        for run in answer
+        if not isinstance(run, state.FleetRun) or missing_members(value=run, names=FLEET_RUN_FIELDS)
+    ]
+    if wrong:
+        return [f"{case}: fleet_runs answered {wrong!r}, no FleetRun with {FLEET_RUN_FIELDS} (design D10 step 2)"]
+    shown = [tuple(getattr(run, field) for field in FLEET_RUN_FIELDS) for run in answer]
+    if shown != list(expected):
+        return [f"{case}: fleet_runs answered {shown}, not {list(expected)} (design D10 step 2)"]
+    return []
+
+
+def fleet_runs_problems(*, state: ModuleType, hooklib: ModuleType, tmp_path: Path) -> List[str]:
+    """P-4.3's example (design D10 step 2): over each case of ``fleet_run_cases``, written with ``fx.write_run`` where
+    D10 reads, ``fleet_runs`` answers that case's runs, and every run file is byte-equal afterwards."""
+    layout = (fx.RUNS_DIRNAME, fx.RESUME_FILENAME)
+    problems = [] if layout == (hooklib.RUNS_DIRNAME, hooklib.RESUME_FILENAME) else [f"write_run writes {layout}"]
+    if state.STATE_CURRENT_ISSUE != STATE_CURRENT_ISSUE_VALUE:
+        problems.append(f"STATE_CURRENT_ISSUE is {state.STATE_CURRENT_ISSUE!r}, not {STATE_CURRENT_ISSUE_VALUE!r}")
+    if hooklib.mode_is_fleet(mode=OTHER_MODE) or not hooklib.mode_is_fleet(mode=FLEET_MODE_SPELLING):
+        problems.append(f"hooklib.mode_is_fleet does not refuse {OTHER_MODE!r} and accept {FLEET_MODE_SPELLING!r}")
+    for index, (case, (runs, expected)) in enumerate(fleet_run_cases(fleet_mode=hooklib.FLEET_MODE).items()):
+        agent_state = hooklib.agent_state_dir(directory=tmp_path / f"{RUNS_CHECKOUT_DIRNAME}-{index}")
+        for run in runs:
+            fields = run_fields(hooklib=hooklib, state=state, run=run)
+            fx.write_run(base=agent_state / hooklib.ORCHESTRATOR_DIRNAME, run_id=run.run_id, fields=fields)
+        before = fx.tree_bytes(root=agent_state)
+        answer = list(state.fleet_runs(base=agent_state))
+        problems += fleet_answer_problems(case=case, state=state, answer=answer, expected=expected)
+        if fx.tree_bytes(root=agent_state) != before:
+            problems.append(f"{case}: fleet_runs changed the run files under {agent_state} (design D10 step 2)")
+    return problems
+
+
+def test_cache_holds_only_the_named_fields(tmp_path: Path) -> None:
+    """P-4.3 (AC-4.3, design D10). Hypothesis over issue lists in any order: ``write_cache`` writes ``issues.json``
+    holding exactly D10's five top-level members, its ``format`` ``CACHE_FORMAT`` (1), per issue exactly ``number``,
+    ``labels``, ``assignees`` and ``updated_at``, sorted by number with the names sorted, and per fleet run exactly
+    ``session``, ``issue``, ``phase`` and ``parked_on``, every object's keys sorted. Example: ``fleet_runs`` over one
+    run in fleet ``MODE`` and one not answers exactly the first's ``SESSION_ID``, ``CURRENT_ISSUE``, ``PHASE`` and
+    ``PARKED_ON``; over two fleet runs, one in another spelling ``hooklib.mode_is_fleet`` accepts and lacking
+    ``PARKED_ON``, both, sorted by session, the missing field empty; the run files are byte-equal afterwards."""
+    with pytest.MonkeyPatch.context() as patch:
+        package = fx.load_package(monkeypatch=patch)
+        state = package.module(name=STATE_MODULE, names=(*CACHE_NAMES, *FLEET_RUNS_NAMES))
+        forge = package.module(name=FORGE_MODULE, names=(NAME_ISSUE_RECORD,))
+        hooklib = package.hooks_module(name=fx.HOOKLIB, names=FLEET_RUN_HOOKLIB_NAMES)
+        assert state.CACHE_FORMAT == CACHE_FORMAT_VALUE, (
+            f"CACHE_FORMAT is {state.CACHE_FORMAT!r}, not the format {CACHE_FORMAT_VALUE} design D10 shows"
+        )
+        directory = tmp_path / CACHE_DIRNAME
+        examples = itertools.count()
+
+        @hypothesis.settings(max_examples=FILE_EXAMPLES, deadline=None)
+        @hypothesis.given(
+            forge_name=forge_names(), read_at=stamps(), issues=issue_summaries(canonical=False), runs=run_summaries()
+        )
+        @hypothesis.example(
+            forge_name=GITHUB_FORGE,
+            read_at="2026-12-31T12:00:00Z",
+            issues=[(12, ("zeta", "alpha"), ("octocat", "hubot"), "2026-12-30T10:00:00Z"), (7, (), (), "")],
+            runs=[("session-fleet", "107", "PARKED", "ci 4242")],
+        )
+        def the_fields(forge_name: str, read_at: str, issues: List[IssueSummary], runs: List[RunSummary]) -> None:
+            cache = build_cache(
+                state=state, forge=forge, forge_name=forge_name, read_at=read_at, issues=issues, runs=runs
+            )
+            path = fresh_cache_path(directory=directory, examples=examples)
+            state.write_cache(path=path, cache=cache)
+            expected = expected_document(forge_name=forge_name, read_at=read_at, issues=issues, runs=runs)
+            problems = cache_file_problems(path=path, expected=expected)
+            assert not problems, LINE_FEED.join(problems)
+
+        the_fields()
+        problems = fleet_runs_problems(state=state, hooklib=hooklib, tmp_path=tmp_path)
+        assert not problems, LINE_FEED.join(problems)
+
+
+def test_cache_round_trips(tmp_path: Path) -> None:
+    """P-4.1 (AC-4.1, design D10), Hypothesis over issue caches as the keeper writes them (issues sorted by number,
+    names sorted, runs sorted by session): ``load_cache(path=...)`` after ``write_cache(path=..., cache=c)`` answers an
+    ``IssueCache`` equal to ``c``."""
+    with pytest.MonkeyPatch.context() as patch:
+        package = fx.load_package(monkeypatch=patch)
+        state = package.module(name=STATE_MODULE, names=CACHE_NAMES)
+        forge = package.module(name=FORGE_MODULE, names=(NAME_ISSUE_RECORD,))
+        directory = tmp_path / CACHE_DIRNAME
+        examples = itertools.count()
+
+        @hypothesis.settings(max_examples=FILE_EXAMPLES, deadline=None)
+        @hypothesis.given(
+            forge_name=forge_names(), read_at=stamps(), issues=issue_summaries(canonical=True), runs=run_summaries()
+        )
+        @hypothesis.example(forge_name=GITHUB_FORGE, read_at="2026-12-31T12:00:00Z", issues=[], runs=[])
+        @hypothesis.example(
+            forge_name=GITHUB_FORGE,
+            read_at="2026-12-31T12:00:00Z",
+            issues=[(7, ("alpha", "zeta"), ("octocat",), "2026-12-30T10:00:00Z")],
+            runs=[("session-alpha", "7", "IMPLEMENT", ""), ("session-zeta", "", "", "")],
+        )
+        def the_round_trip(forge_name: str, read_at: str, issues: List[IssueSummary], runs: List[RunSummary]) -> None:
+            cache = build_cache(
+                state=state, forge=forge, forge_name=forge_name, read_at=read_at, issues=issues, runs=runs
+            )
+            path = fresh_cache_path(directory=directory, examples=examples)
+            state.write_cache(path=path, cache=cache)
+            loaded = state.load_cache(path=path)
+            assert isinstance(loaded, state.IssueCache) and loaded == cache, (
+                f"load_cache(write_cache(c)) is {loaded!r}, not c = {cache!r} (design P-4.1)"
+            )
+
+        the_round_trip()
+
+
+#: The valid cache the refusals of ``test_load_cache_refuses`` are made from, one issue and one fleet run.
+VALID_STAMP = "2026-12-31T12:00:00Z"
+VALID_ISSUE: Mapping[str, Any] = {
+    ANSWER_NUMBER: 7,
+    ANSWER_LABELS: ["alpha", "zeta"],
+    ANSWER_ASSIGNEES: ["octocat"],
+    ANSWER_UPDATED_AT: "2026-12-30T10:00:00Z",
+}
+VALID_RUN: Mapping[str, Any] = {
+    RUN_FIELD_SESSION: "session-fleet",
+    RUN_FIELD_ISSUE: "107",
+    RUN_FIELD_PHASE: "PARKED",
+    RUN_FIELD_PARKED_ON: "ci 4242",
+}
+#: Bytes that are no UTF-8.
+NOT_UTF8 = b"\xff\xfe{"
+REFUSED_CACHES_DIRNAME = "refused-caches"
+VALID_CACHE_DIRNAME = "valid"
+ABSENT_CACHE_DIRNAME = "absent"
+#: What ``cache_variant`` reads as "remove the member".
+REMOVED = object()
+#: Where a member lies in a cache document: keys and list indexes from the top.
+MemberPath = Tuple[Any, ...]
+FIRST_ISSUE: MemberPath = (CACHE_FIELD_ISSUES, 0)
+FIRST_RUN: MemberPath = (CACHE_FIELD_RUNS, 0)
+
+
+def valid_cache_document() -> Dict[str, Any]:
+    """The valid cache as ``write_cache`` writes it: D10's five members, ``VALID_ISSUE`` and ``VALID_RUN``."""
+    return {
+        CACHE_FIELD_FORMAT: CACHE_FORMAT_VALUE,
+        CACHE_FIELD_FORGE: GITHUB_FORGE,
+        CACHE_FIELD_READ_AT: VALID_STAMP,
+        CACHE_FIELD_ISSUES: [dict(VALID_ISSUE)],
+        CACHE_FIELD_RUNS: [dict(VALID_RUN)],
+    }
+
+
+def cache_bytes(*, value: Any) -> bytes:
+    """`value` as a cache file's bytes."""
+    return json.dumps(obj=value).encode(encoding=TEXT_ENCODING)
+
+
+def cache_variant(*, path: MemberPath, value: Any = REMOVED) -> bytes:
+    """The valid cache with the member at `path` removed, or set to `value`, as a file's bytes."""
+    document: Any = valid_cache_document()
+    holder = document
+    for step in path[:-1]:
+        holder = holder[step]
+    if value is REMOVED:
+        del holder[path[-1]]
+    else:
+        holder[path[-1]] = value
+    return cache_bytes(value=document)
+
+
+def cache_refusals() -> Dict[str, bytes]:
+    """Each file ``load_cache`` refuses with ``CacheUnreadableError`` (design D10 step 3): no JSON, another ``format``,
+    a missing or mistyped list, and an issue or a run entry with a field missing, extra or mistyped."""
+    refusals: Dict[str, bytes] = {
+        "no JSON": NOT_JSON.encode(encoding=TEXT_ENCODING),
+        "no UTF-8": NOT_UTF8,
+        "a list": cache_bytes(value=[valid_cache_document()]),
+        "another format": cache_variant(path=(CACHE_FIELD_FORMAT,), value=CACHE_FORMAT_VALUE + 1),
+        "a format that is a string": cache_variant(path=(CACHE_FIELD_FORMAT,), value=str(CACHE_FORMAT_VALUE)),
+        "no format": cache_variant(path=(CACHE_FIELD_FORMAT,)),
+        "no issues": cache_variant(path=(CACHE_FIELD_ISSUES,)),
+        "no runs": cache_variant(path=(CACHE_FIELD_RUNS,)),
+        "issues that are an object": cache_variant(path=(CACHE_FIELD_ISSUES,), value={}),
+        "runs that are a string": cache_variant(path=(CACHE_FIELD_RUNS,), value=RUN_FIELD_SESSION),
+        "an issue that is no object": cache_variant(path=FIRST_ISSUE, value=7),
+        "a run that is no object": cache_variant(path=FIRST_RUN, value=[VALID_RUN[RUN_FIELD_SESSION]]),
+        "an issue with a title": cache_variant(path=(*FIRST_ISSUE, ANSWER_TITLE), value="a title"),
+        "a run with a mode": cache_variant(path=(*FIRST_RUN, FIELD_MODE), value=OTHER_MODE),
+        "a number that is a string": cache_variant(path=(*FIRST_ISSUE, ANSWER_NUMBER), value="7"),
+        "a number that is a bool": cache_variant(path=(*FIRST_ISSUE, ANSWER_NUMBER), value=True),
+        "labels that are a string": cache_variant(path=(*FIRST_ISSUE, ANSWER_LABELS), value="alpha"),
+        "a label that is a number": cache_variant(path=(*FIRST_ISSUE, ANSWER_LABELS), value=[7]),
+        "a label that is an object": cache_variant(path=(*FIRST_ISSUE, ANSWER_LABELS), value=[{LABEL_NAME: "alpha"}]),
+        "an assignee that is null": cache_variant(path=(*FIRST_ISSUE, ANSWER_ASSIGNEES), value=[None]),
+        "an updated_at that is a number": cache_variant(path=(*FIRST_ISSUE, ANSWER_UPDATED_AT), value=7),
+        "a session that is a number": cache_variant(path=(*FIRST_RUN, RUN_FIELD_SESSION), value=7),
+        "a parked_on that is null": cache_variant(path=(*FIRST_RUN, RUN_FIELD_PARKED_ON), value=None),
+    }
+    for field in ISSUE_RECORD_FIELDS:
+        refusals[f"an issue without {field}"] = cache_variant(path=(*FIRST_ISSUE, field))
+    for field in FLEET_RUN_FIELDS:
+        refusals[f"a run without {field}"] = cache_variant(path=(*FIRST_RUN, field))
+    return refusals
+
+
+def cache_file(*, directory: Path, content: bytes) -> Path:
+    """``<directory>/issues.json`` holding `content`."""
+    directory.mkdir(parents=True)
+    path = directory / CACHE_FILENAME
+    path.write_bytes(data=content)
+    return path
+
+
+def valid_load_problems(*, state: ModuleType, forge: ModuleType, path: Path) -> List[str]:
+    """``load_cache`` of the valid cache answers its ``IssueCache``."""
+    issue = forge.IssueRecord(
+        number=VALID_ISSUE[ANSWER_NUMBER],
+        labels=tuple(VALID_ISSUE[ANSWER_LABELS]),
+        assignees=tuple(VALID_ISSUE[ANSWER_ASSIGNEES]),
+        updated_at=VALID_ISSUE[ANSWER_UPDATED_AT],
+    )
+    run = state.FleetRun(**{field: VALID_RUN[field] for field in FLEET_RUN_FIELDS})
+    expected = state.IssueCache(forge=GITHUB_FORGE, read_at=VALID_STAMP, issues=(issue,), runs=(run,))
+    try:
+        loaded = state.load_cache(path=path)
+    except Exception as error:
+        return [f"load_cache refused the valid cache {path}: {type(error).__name__}: {error}"]
+    return [] if loaded == expected else [f"load_cache of the valid cache answered {loaded!r}, not {expected!r}"]
+
+
+def load_refusal_problems(
+    *, case: str, state: ModuleType, path: Path, refusal: Type[BaseException], other: Type[BaseException]
+) -> List[str]:
+    """``load_cache`` of `path` raises `refusal`, and not `other`."""
+    try:
+        loaded = state.load_cache(path=path)
+    except refusal as error:
+        if isinstance(error, other):
+            return [f"{case}: load_cache raised {type(error).__name__}, which is also a {other.__name__}"]
+        return []
+    except Exception as error:
+        return [f"{case}: load_cache raised {type(error).__name__}: {error}, not {refusal.__name__} (design D10)"]
+    return [f"{case}: load_cache answered {loaded!r}, not {refusal.__name__} (design D10 step 3)"]
+
+
+def test_load_cache_refuses(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Design D10 step 3 (AC-4.1): ``load_cache`` answers the valid cache's ``IssueCache``; an absent file raises
+    ``CacheMissingError``; a file that is no JSON or no UTF-8, a list, another ``format``, a missing or mistyped
+    ``issues`` or ``runs``, and an entry with a field missing, extra or mistyped (a ``bool`` number among them) each
+    raise ``CacheUnreadableError``, each error a ``KeeperError`` and neither the other."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    state = package.module(name=STATE_MODULE, names=CACHE_NAMES)
+    forge = package.module(name=FORGE_MODULE, names=(NAME_ISSUE_RECORD,))
+    errors = package.module(
+        name=ERRORS_MODULE, names=(NAME_KEEPER_ERROR, NAME_CACHE_MISSING_ERROR, NAME_CACHE_UNREADABLE_ERROR)
+    )
+    problems = subclass_problems(errors=errors, names=(NAME_CACHE_MISSING_ERROR, NAME_CACHE_UNREADABLE_ERROR))
+    if state.CACHE_FORMAT != CACHE_FORMAT_VALUE:
+        problems.append(f"CACHE_FORMAT is {state.CACHE_FORMAT!r}, not {CACHE_FORMAT_VALUE} (design D10)")
+    missing, unreadable = errors.CacheMissingError, errors.CacheUnreadableError
+    root = tmp_path / REFUSED_CACHES_DIRNAME
+    valid = cache_file(directory=root / VALID_CACHE_DIRNAME, content=cache_bytes(value=valid_cache_document()))
+    problems += valid_load_problems(state=state, forge=forge, path=valid)
+    absent = root / ABSENT_CACHE_DIRNAME / CACHE_FILENAME
+    problems += load_refusal_problems(case="no file", state=state, path=absent, refusal=missing, other=unreadable)
+    for index, (case, content) in enumerate(cache_refusals().items()):
+        path = cache_file(directory=root / str(index), content=content)
+        problems += load_refusal_problems(case=case, state=state, path=path, refusal=unreadable, other=missing)
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D14: the command line and ``status`` (P-2.7) ------------------------------------------------------------
+NAME_EXIT_OK = "EXIT_OK"
+NAME_EXIT_FAILED = "EXIT_FAILED"
+NAME_EXIT_USAGE = "EXIT_USAGE"
+NAME_EXIT_BUSY = "EXIT_BUSY"
+EXIT_NAMES = (NAME_EXIT_OK, NAME_EXIT_FAILED, NAME_EXIT_USAGE, NAME_EXIT_BUSY)
+CLI_NAMES = ("main", "CommandContext", "check_command_module", *EXIT_NAMES)
+#: Design D14: the exit codes, ``EXIT_BUSY`` that of ``suite_semaphore``.
+SUITE_SEMAPHORE_MODULE = "suite_semaphore"
+SUITE_SEMAPHORE_BUSY = 75
+EXPECTED_EXIT_CODES: Mapping[str, int] = {
+    NAME_EXIT_OK: 0,
+    NAME_EXIT_FAILED: 1,
+    NAME_EXIT_USAGE: 2,
+    NAME_EXIT_BUSY: SUITE_SEMAPHORE_BUSY,
+}
+NAME_TRY_LOCK = "try_lock"
+NAME_DEFAULT_HOST_ROOT = "default_host_root"
+NAME_INSTALLED_HOOKS = "InstalledHooks"
+ATTRIBUTE_HOME = "home"
+STATUS_HOOKLIB_NAMES = (
+    "utc_stamp",
+    "agent_state_dir",
+    "ORCHESTRATOR_DIRNAME",
+    "STATE_MODE",
+    "STATE_SESSION_ID",
+    "FLEET_MODE",
+    "HostRootUnavailableError",
+    NAME_DEFAULT_HOST_ROOT,
+)
+JSON_OPTION = "--json"
+JSON_KEEPER = "keeper"
+JSON_HEARTBEAT = "heartbeat"
+JSON_CONDITIONS = "conditions"
+JSON_STATUS = "status"
+STATUS_JSON_KEYS = (JSON_KEEPER, JSON_HEARTBEAT, JSON_CONDITIONS, JSON_STATUS)
+#: The plain lines, by their names read without case and with ``_`` and ``-`` as spaces (design D14).
+LINE_KEEPER = "keeper"
+LINE_MODE = "mode"
+LINE_CONDITIONS = "conditions"
+LINE_LAST_TICK = "last tick"
+LINE_IDLE = "idle"
+LINE_PROJECT = "project"
+PLAIN_SEPARATOR = ": "
+NAME_SPACING = r"[\s_-]+"
+SPACE = " "
+TOKEN_SEPARATORS = r"[\s,;:=()\[\]{}'\"]+"
+TRUE_WORDS = ("true", "yes")
+LIVENESS_WORDS = (LIVE_RUNNING, LIVE_STALE, LIVE_STOPPED, LIVE_ABSENT)
+MODE_WORDS = (MODE_RUNNING, MODE_SAFE, MODE_STOPPED)
+#: The snapshot's ``last_tick`` and what the full host root's snapshot holds that a default never would.
+FIELD_LAST_TICK = "last_tick"
+FIELD_STARTED_AT = "started_at"
+FIELD_OUTCOME = "outcome"
+FIELD_CONDITIONS = "conditions"
+FIELD_IDLE = "idle"
+FIELD_PROJECTS = "projects"
+FIELD_AVAILABLE = "available"
+FIELD_FORGE = "forge"
+FIELD_STATE = "state"
+FIELD_OPEN_ISSUES = "open_issues"
+FIELD_FLEET_RUNS = "fleet_runs"
+FIELD_REASON = "reason"
+HEARTBEAT_COPY = "copy"
+HEARTBEAT_RELEASE = "release"
+SNAPSHOT_RELEASE = "v2026.12.31"
+LAST_TICK_STARTED = "2026-12-31T11:59:00Z"
+LAST_TICK_OUTCOME = "failing"
+STATE_REBUILT = "rebuilt"
+STATE_UNAVAILABLE = "unavailable"
+#: The condition the snapshot names, and the one whose file exists: status reports the file's alone.
+SNAPSHOT_CONDITION = "PAUSE"
+FILE_CONDITION = "DRAIN"
+STATUS_PROJECT_DIRNAME = "status-project"
+GONE_DIRNAME = "gone"
+FULL_ROOT_DIRNAME = "full-host-root"
+FAKE_HOME_DIRNAME = "home"
+RELATIVE_HOST_ROOT = "relative-host-root"
+UNAVAILABLE_MESSAGE = "the home directory cannot be resolved (a double of the keeper suite)"
+EVERY_ENTRY = "*"
+#: A ``rebuilt`` record of a project's event log (design D10 step 6).
+EVENT_FIELD_AT = "at"
+EVENT_FIELD_KIND = "kind"
+EVENT_FIELD_CAUSE = "cause"
+REBUILT_EVENT: Mapping[str, str] = {
+    EVENT_FIELD_AT: VALID_STAMP,
+    EVENT_FIELD_KIND: STATE_REBUILT,
+    FIELD_KEEPER_ID: KEEPER_ID,
+    EVENT_FIELD_CAUSE: "missing",
+}
+#: Each host root a ``status`` reads beside the full one: its directory, the heartbeat file's text (None: no host
+#: root at all), the liveness due and whether ``--json`` is checked whole (else its ``keeper`` alone).
+LivenessScenario = Tuple[str, Optional[str], str, bool]
+LIVENESS_SCENARIOS: Mapping[str, LivenessScenario] = {
+    "no host root": ("absent-host-root", None, LIVE_ABSENT, True),
+    "a heartbeat that is no JSON": ("garbled-host-root", NOT_JSON, LIVE_STALE, False),
+    "a heartbeat of JSON null": ("null-host-root", json.dumps(obj=None), LIVE_STALE, False),
+}
+#: ``status --json`` with no host root at all: no heartbeat, no condition, no snapshot.
+EMPTY_STATUS_JSON: Mapping[str, Any] = {
+    JSON_KEEPER: LIVE_ABSENT,
+    JSON_HEARTBEAT: None,
+    JSON_CONDITIONS: [],
+    JSON_STATUS: None,
+}
+
+
+class ForbiddenCall:
+    """A double of a callable a row forbids: it records each call and raises, so the row fails even when the caller
+    absorbs the exception."""
+
+    def __init__(self, *, name: str) -> None:
+        self.name = name
+        self.calls: List[ProcessCall] = []
+
+    def __call__(self, *arguments: Any, **keywords: Any) -> Any:
+        self.calls.append(ProcessCall(arguments=arguments, keywords=dict(keywords)))
+        raise AssertionError(f"{self.name} was called with {arguments} {keywords} (design D14: status reads only)")
+
+
+@dataclass(frozen=True)
+class MainRun:
+    """One ``cli.main`` call: the code it answered, or the code of the ``SystemExit`` it raised (`exited`), and what it
+    wrote to standard output and standard error."""
+
+    code: Any
+    exited: bool
+    out: str
+    err: str
+
+
+def run_main(*, cli: ModuleType, hooks: Any, argv: Sequence[str], capsys: pytest.CaptureFixture[str]) -> MainRun:
+    """``cli.main(argv=..., hooks=..., scripts_dir=...)`` with this checkout's scripts directory, output captured."""
+    capsys.readouterr()
+    try:
+        code = cli.main(argv=list(argv), hooks=hooks, scripts_dir=fx.SCRIPTS_DIR)
+    except SystemExit as stopped:
+        captured = capsys.readouterr()
+        return MainRun(code=stopped.code, exited=True, out=captured.out, err=captured.err)
+    captured = capsys.readouterr()
+    return MainRun(code=code, exited=False, out=captured.out, err=captured.err)
+
+
+def main_exit_problems(*, label: str, run: MainRun, expected: int, usage: bool = False) -> List[str]:
+    """`run` answered `expected`; a usage error (`usage`) may raise argparse's ``SystemExit`` with it instead."""
+    if run.exited and not usage:
+        return [f"{label}: cli.main raised SystemExit({run.code!r}) instead of answering {expected}: {run.err!r}"]
+    if run.code != expected:
+        return [f"{label}: cli.main exited {run.code!r}, not {expected}; standard error {run.err!r}"]
+    return []
+
+
+def line_name(*, name: str) -> str:
+    """A plain line's name without case, ``_`` and ``-`` read as spaces."""
+    return re.sub(pattern=NAME_SPACING, repl=SPACE, string=name.strip().lower())
+
+
+def plain_items(*, text: str) -> Dict[str, List[str]]:
+    """The values of the ``Name: value`` lines of `text`, by name, in order."""
+    items: Dict[str, List[str]] = {}
+    for line in text.splitlines():
+        name, separator, value = line.partition(PLAIN_SEPARATOR)
+        if separator and name.strip():
+            items.setdefault(line_name(name=name), []).append(value.strip())
+    return items
+
+
+def value_tokens(*, value: str) -> List[str]:
+    """The words of a line's value, without case."""
+    return [token.lower() for token in re.split(pattern=TOKEN_SEPARATORS, string=value) if token]
+
+
+def single_value(*, items: Mapping[str, List[str]], name: str, label: str) -> Tuple[Optional[str], List[str]]:
+    """The value of the one `name` line, and a problem when there is not exactly one."""
+    values = items.get(name, [])
+    if len(values) != 1:
+        return None, [f"{label}: status wrote {len(values)} {name!r} lines, not one: {values} (design D14)"]
+    return values[0], []
+
+
+def words_problems(*, label: str, name: str, value: str, words: Sequence[str], expected: str) -> List[str]:
+    """The `name` line's value names `expected` and no other of `words`."""
+    named = sorted(set(value_tokens(value=value)) & set(words))
+    return (
+        [] if named == [expected] else [f"{label}: the {name!r} line {value!r} names {named}, not {expected!r} alone"]
+    )
+
+
+def keeper_line_problems(*, label: str, items: Mapping[str, List[str]], liveness: str) -> List[str]:
+    """The one ``keeper`` line names `liveness`, and no ``project`` line is written."""
+    value, problems = single_value(items=items, name=LINE_KEEPER, label=label)
+    if value is not None:
+        problems += words_problems(label=label, name=LINE_KEEPER, value=value, words=LIVENESS_WORDS, expected=liveness)
+    if items.get(LINE_PROJECT):
+        problems.append(f"{label}: status wrote the project lines {items[LINE_PROJECT]} with no snapshot")
+    return problems
+
+
+def project_line_problems(*, label: str, items: Mapping[str, List[str]], entries: Sequence[Any]) -> List[str]:
+    """One ``project`` line per entry, in order, each naming the entry's directory and state."""
+    values = items.get(LINE_PROJECT, [])
+    if len(values) != len(entries):
+        return [f"{label}: status wrote the project lines {values}, not one per project of the snapshot {entries}"]
+    return [
+        f"{label}: the project line {value!r} lacks the directory {entry[FIELD_DIRECTORY]!r} or the state "
+        f"{entry[FIELD_STATE]!r}"
+        for value, entry in zip(values, entries)
+        if entry[FIELD_DIRECTORY] not in value or entry[FIELD_STATE] not in value_tokens(value=value)
+    ]
+
+
+def keeper_value_problems(*, label: str, value: str, safe_mode: str) -> List[str]:
+    """The full host root's ``keeper`` line: ``running`` and the heartbeat's ``keeper_id``."""
+    problems = words_problems(label=label, name=LINE_KEEPER, value=value, words=LIVENESS_WORDS, expected=LIVE_RUNNING)
+    if KEEPER_ID not in value:
+        problems.append(f"{label}: the keeper line {value!r} does not name the heartbeat's {KEEPER_ID!r}")
+    return problems
+
+
+def mode_value_problems(*, label: str, value: str, safe_mode: str) -> List[str]:
+    """The full host root's ``mode`` line: the snapshot's ``safe``."""
+    return words_problems(label=label, name=LINE_MODE, value=value, words=MODE_WORDS, expected=MODE_SAFE)
+
+
+def conditions_value_problems(*, label: str, value: str, safe_mode: str) -> List[str]:
+    """The full host root's ``conditions`` line: the DRAIN file's condition alone, not the snapshot's PAUSE and not
+    `safe_mode`, which has no file."""
+    files = [name.lower() for name in CONDITION_NAMES]
+    problems = words_problems(
+        label=label, name=LINE_CONDITIONS, value=value, words=files, expected=FILE_CONDITION.lower()
+    )
+    if safe_mode.lower() in value.lower():
+        problems.append(f"{label}: the conditions line {value!r} names {safe_mode!r}, which has no file")
+    return problems
+
+
+def last_tick_value_problems(*, label: str, value: str, safe_mode: str) -> List[str]:
+    """The full host root's ``last tick`` line: the snapshot's last tick's outcome and start."""
+    if LAST_TICK_OUTCOME in value_tokens(value=value) and LAST_TICK_STARTED in value:
+        return []
+    return [f"{label}: the last tick line {value!r} lacks {LAST_TICK_OUTCOME!r} or {LAST_TICK_STARTED}"]
+
+
+def idle_value_problems(*, label: str, value: str, safe_mode: str) -> List[str]:
+    """The full host root's ``idle`` line: the snapshot's true."""
+    first = (value_tokens(value=value) or [""])[0]
+    return [] if first in TRUE_WORDS else [f"{label}: the idle line {value!r} is not one of {TRUE_WORDS}"]
+
+
+#: The check of each line the full host root's plain report writes once.
+FULL_LINE_CHECKS: Mapping[str, Callable[..., List[str]]] = {
+    LINE_KEEPER: keeper_value_problems,
+    LINE_MODE: mode_value_problems,
+    LINE_CONDITIONS: conditions_value_problems,
+    LINE_LAST_TICK: last_tick_value_problems,
+    LINE_IDLE: idle_value_problems,
+}
+
+
+def full_plain_problems(*, label: str, text: str, safe_mode: str, snapshot: Mapping[str, Any]) -> List[str]:
+    """The plain report of the full host root: each line of ``FULL_LINE_CHECKS`` once, as its check says, and one
+    ``project`` line per project of the snapshot."""
+    items = plain_items(text=text)
+    problems: List[str] = []
+    for name, check in FULL_LINE_CHECKS.items():
+        value, missing = single_value(items=items, name=name, label=label)
+        problems += missing
+        if value is not None:
+            problems += check(label=label, value=value, safe_mode=safe_mode)
+    return problems + project_line_problems(label=label, items=items, entries=snapshot[FIELD_PROJECTS])
+
+
+def json_problems(*, label: str, text: str, expected: Mapping[str, Any]) -> List[str]:
+    """``status --json`` wrote one object of exactly ``STATUS_JSON_KEYS``, holding each value of `expected`."""
+    try:
+        document = json.loads(s=text)
+    except ValueError:
+        return [f"{label}: status --json wrote {text!r}, no JSON"]
+    if not isinstance(document, dict) or sorted(document) != sorted(STATUS_JSON_KEYS):
+        return [f"{label}: status --json wrote {document!r}, not an object of exactly {STATUS_JSON_KEYS} (design D14)"]
+    return [
+        f"{label}: status --json {key} is {document[key]!r}, not {value!r}"
+        for key, value in expected.items()
+        if document[key] != value
+    ]
+
+
+def status_project(*, paths: ModuleType, hooklib: ModuleType, project: Path) -> None:
+    """A registered checkout with fleet state: ``.git``, an issue cache and an event log in its fleet state directory,
+    and one fleet run file."""
+    (project / GIT_DIRNAME).mkdir(parents=True)
+    state_dir = paths.project_state_dir(framework_root=project)
+    state_dir.mkdir(parents=True)
+    (state_dir / CACHE_FILENAME).write_bytes(data=cache_bytes(value=valid_cache_document()))
+    (state_dir / EVENTS_FILENAME).write_text(data=f"{json.dumps(obj=REBUILT_EVENT)}{LINE_FEED}", encoding=TEXT_ENCODING)
+    fields = {hooklib.STATE_MODE: hooklib.FLEET_MODE, hooklib.STATE_SESSION_ID: VALID_RUN[RUN_FIELD_SESSION]}
+    fx.write_run(
+        base=hooklib.agent_state_dir(directory=project) / hooklib.ORCHESTRATOR_DIRNAME, run_id="run", fields=fields
+    )
+
+
+def status_entries(*, project: Path, gone: Path) -> List[Dict[str, Any]]:
+    """The projects of the full host root's snapshot: the checkout, rebuilt, and a directory that is gone."""
+    return [
+        {
+            FIELD_DIRECTORY: str(project),
+            FIELD_AVAILABLE: True,
+            FIELD_FORGE: GITHUB_FORGE,
+            FIELD_STATE: STATE_REBUILT,
+            FIELD_OPEN_ISSUES: 1,
+            FIELD_FLEET_RUNS: 1,
+            FIELD_REASON: "",
+        },
+        {
+            FIELD_DIRECTORY: str(gone),
+            FIELD_AVAILABLE: False,
+            FIELD_FORGE: None,
+            FIELD_STATE: STATE_UNAVAILABLE,
+            FIELD_OPEN_ISSUES: 0,
+            FIELD_FLEET_RUNS: 0,
+            FIELD_REASON: "no .git",
+        },
+    ]
+
+
+def full_host_root(
+    *, paths: ModuleType, hooklib: ModuleType, root: Path, project: Path, gone: Path
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """The full host root: a live heartbeat, a ``safe`` snapshot naming PAUSE, a failing last tick, ``idle`` true and
+    two projects, the DRAIN file, and the project's record. Answers the heartbeat and the snapshot as written."""
+    host_paths = paths.HostPaths(root=root)
+    host_paths.create_directories()
+    heartbeat = {
+        **beat(beat_at=hooklib.utc_stamp()),
+        FIELD_PID: FIRST_PID,
+        HEARTBEAT_COPY: str(project),
+        HEARTBEAT_RELEASE: SNAPSHOT_RELEASE,
+    }
+    host_paths.heartbeat.write_text(data=json.dumps(obj=heartbeat), encoding=TEXT_ENCODING)
+    snapshot = status_sample(mode=MODE_SAFE)
+    snapshot[FIELD_CONDITIONS] = [SNAPSHOT_CONDITION]
+    snapshot[FIELD_LAST_TICK] = {
+        **snapshot[FIELD_LAST_TICK],
+        FIELD_STARTED_AT: LAST_TICK_STARTED,
+        FIELD_OUTCOME: LAST_TICK_OUTCOME,
+    }
+    snapshot[FIELD_IDLE] = True
+    snapshot[FIELD_PROJECTS] = status_entries(project=project, gone=gone)
+    host_paths.status.write_text(data=json.dumps(obj=snapshot), encoding=TEXT_ENCODING)
+    host_paths.condition_file(name=FILE_CONDITION).write_text(data="", encoding=TEXT_ENCODING)
+    record = json.dumps(obj={RECORD_FIELD_PROJECT: str(project)})
+    host_paths.project_record(directory=project).write_text(data=record, encoding=TEXT_ENCODING)
+    return heartbeat, snapshot
+
+
+def liveness_root(*, paths: ModuleType, root: Path, heartbeat_text: Optional[str]) -> None:
+    """A host root holding the heartbeat text alone; for None, no host root at all."""
+    if heartbeat_text is None:
+        return
+    host_paths = paths.HostPaths(root=root)
+    host_paths.create_directories()
+    host_paths.heartbeat.write_text(data=heartbeat_text, encoding=TEXT_ENCODING)
+
+
+def tree_listing(*, root: Path) -> Tuple[Dict[str, bytes], Tuple[str, ...]]:
+    """Every file under `root` with its bytes, and every directory under it."""
+    directories = sorted(path.relative_to(root).as_posix() for path in root.rglob(pattern=EVERY_ENTRY) if path.is_dir())
+    return fx.tree_bytes(root=root), tuple(directories)
+
+
+def listing_problems(
+    *, root: Path, before: Tuple[Dict[str, bytes], Tuple[str, ...]], after: Tuple[Dict[str, bytes], Tuple[str, ...]]
+) -> List[str]:
+    """Nothing under `root` was added, removed or rewritten between `before` and `after`."""
+    (files_before, directories_before), (files_after, directories_after) = before, after
+    added = sorted({*files_after, *directories_after} - {*files_before, *directories_before})
+    removed = sorted({*files_before, *directories_before} - {*files_after, *directories_after})
+    rewritten = sorted(name for name in set(files_before) & set(files_after) if files_before[name] != files_after[name])
+    if added or removed or rewritten:
+        return [f"status changed {root}: added {added}, removed {removed}, rewritten {rewritten} (design P-2.7)"]
+    return []
+
+
+def exit_code_problems(*, cli: ModuleType, suite_semaphore: ModuleType) -> List[str]:
+    """Design D14's exit codes, ``EXIT_BUSY`` that of ``suite_semaphore``."""
+    codes = {name: getattr(cli, name) for name in EXIT_NAMES}
+    problems = [] if codes == dict(EXPECTED_EXIT_CODES) else [f"the exit codes are {codes}, not {EXPECTED_EXIT_CODES}"]
+    busy = getattr(suite_semaphore, NAME_EXIT_BUSY, None)
+    if busy != SUITE_SEMAPHORE_BUSY:
+        problems.append(f"suite_semaphore.EXIT_BUSY is {busy!r}, not {SUITE_SEMAPHORE_BUSY}")
+    return problems
+
+
+@dataclass(frozen=True)
+class StatusReads:
+    """What ``status`` runs with for one host root: the command line, the hooks, the captured output and the root."""
+
+    cli: ModuleType
+    hooks: Any
+    capsys: pytest.CaptureFixture[str]
+    root: Path
+
+    def run(self, *, as_json: bool) -> MainRun:
+        """``status`` with ``--host-root`` this root, plain or with ``--json``."""
+        argv = [HOST_ROOT_OPTION, str(self.root), VERB_STATUS, *([JSON_OPTION] if as_json else [])]
+        return run_main(cli=self.cli, hooks=self.hooks, argv=argv, capsys=self.capsys)
+
+
+def full_scenario_problems(
+    *, reads: StatusReads, safe_mode: str, heartbeat: Mapping[str, Any], snapshot: Mapping[str, Any]
+) -> List[str]:
+    """``status`` over the full host root: both forms exit ``EXIT_OK``; the plain report as ``full_plain_problems``
+    reads it; ``--json`` the liveness ``running``, the heartbeat and the snapshot as written, and DRAIN alone."""
+    plain = reads.run(as_json=False)
+    problems = main_exit_problems(label="full, plain", run=plain, expected=EXPECTED_EXIT_CODES[NAME_EXIT_OK])
+    problems += full_plain_problems(label="full, plain", text=plain.out, safe_mode=safe_mode, snapshot=snapshot)
+    as_json = reads.run(as_json=True)
+    problems += main_exit_problems(label="full, --json", run=as_json, expected=EXPECTED_EXIT_CODES[NAME_EXIT_OK])
+    expected = {
+        JSON_KEEPER: LIVE_RUNNING,
+        JSON_HEARTBEAT: dict(heartbeat),
+        JSON_CONDITIONS: [FILE_CONDITION],
+        JSON_STATUS: dict(snapshot),
+    }
+    return problems + json_problems(label="full, --json", text=as_json.out, expected=expected)
+
+
+def liveness_scenario_problems(*, case: str, reads: StatusReads, liveness: str, whole: bool) -> List[str]:
+    """``status`` over one of ``LIVENESS_SCENARIOS``: both forms exit ``EXIT_OK`` and name `liveness`, the plain form
+    writes no project line, and ``--json`` is ``EMPTY_STATUS_JSON`` when `whole`."""
+    plain = reads.run(as_json=False)
+    problems = main_exit_problems(label=f"{case}, plain", run=plain, expected=EXPECTED_EXIT_CODES[NAME_EXIT_OK])
+    problems += keeper_line_problems(label=f"{case}, plain", items=plain_items(text=plain.out), liveness=liveness)
+    as_json = reads.run(as_json=True)
+    problems += main_exit_problems(label=f"{case}, --json", run=as_json, expected=EXPECTED_EXIT_CODES[NAME_EXIT_OK])
+    expected = dict(EMPTY_STATUS_JSON) if whole else {JSON_KEEPER: liveness}
+    return problems + json_problems(label=f"{case}, --json", text=as_json.out, expected=expected)
+
+
+def unavailable_run(
+    *, cli: ModuleType, hooks: Any, hooklib: ModuleType, home: Path, capsys: pytest.CaptureFixture[str]
+) -> MainRun:
+    """``status`` with no ``--host-root`` while ``hooklib.default_host_root`` raises ``HostRootUnavailableError``;
+    ``Path.home`` answers `home` meanwhile, so a status that went around ``hooklib`` reads no real host root."""
+
+    def refuse() -> Path:
+        raise hooklib.HostRootUnavailableError(message=UNAVAILABLE_MESSAGE)
+
+    def fake_home(cls: Any) -> Path:
+        return home
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=hooklib, name=NAME_DEFAULT_HOST_ROOT, value=refuse)
+        patch.setattr(target=Path, name=ATTRIBUTE_HOME, value=classmethod(fake_home))
+        return run_main(cli=cli, hooks=hooks, argv=[VERB_STATUS], capsys=capsys)
+
+
+def test_status_reports_and_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """P-2.7 (AC-2.7, design D4, D14), ``cli.main`` in process from a registered checkout, with ``subprocess.Popen``
+    and ``suite_semaphore.try_lock`` doubles that fail the row when called. For a host root holding a live heartbeat,
+    a ``safe`` snapshot naming PAUSE and two projects, and the DRAIN file, ``status`` writes the plain lines (the keeper
+    ``running`` with its ``keeper_id``, mode ``safe``, the conditions DRAIN alone, the last tick's outcome and start,
+    idle, one line per project) and ``status --json`` exactly ``keeper``, ``heartbeat``, ``conditions`` and
+    ``status``, holding the liveness, the heartbeat, ``["DRAIN"]`` and the snapshot; with no host root the keeper is
+    ``absent`` and ``--json`` holds no heartbeat, condition or snapshot; a heartbeat that is no JSON, or JSON null, is
+    ``stale``. Each exits ``EXIT_OK``; with ``hooklib.default_host_root`` raising ``HostRootUnavailableError`` it exits
+    ``EXIT_FAILED``; a relative ``--host-root`` exits ``EXIT_USAGE``. Nothing under ``tmp_path`` (the host roots and
+    the checkout with its agent state) is added, removed or rewritten, and neither double is called."""
+    package = fx.load_package(monkeypatch=monkeypatch)
+    cli = package.module(name=CLI_MODULE, names=CLI_NAMES)
+    package.module(name=STATUS_COMMAND_MODULE, names=COMMAND_MODULE_NAMES)
+    stage = package.module(name=STAGE_MODULE, names=(NAME_CONDITION_SAFE_MODE,))
+    paths = package.module(name=PATHS_MODULE, names=PATHS_NAMES)
+    installed_hooks = package.module(name=INSTALLED_HOOKS_MODULE, names=(NAME_INSTALLED_HOOKS,))
+    hooklib = package.hooks_module(name=fx.HOOKLIB, names=STATUS_HOOKLIB_NAMES)
+    supervisor = package.hooks_module(name=fx.SUPERVISOR)
+    suite_semaphore = importlib.import_module(name=SUITE_SEMAPHORE_MODULE)
+    hooks = installed_hooks.InstalledHooks(directory=fx.HOOKS_DIR, hooklib=hooklib, supervisor=supervisor)
+    problems = exit_code_problems(cli=cli, suite_semaphore=suite_semaphore)
+    project = tmp_path / STATUS_PROJECT_DIRNAME
+    status_project(paths=paths, hooklib=hooklib, project=project)
+    monkeypatch.chdir(path=project)
+    full_root = tmp_path / FULL_ROOT_DIRNAME
+    heartbeat, snapshot = full_host_root(
+        paths=paths, hooklib=hooklib, root=full_root, project=project, gone=tmp_path / GONE_DIRNAME
+    )
+    for directory, heartbeat_text, _, _ in LIVENESS_SCENARIOS.values():
+        liveness_root(paths=paths, root=tmp_path / directory, heartbeat_text=heartbeat_text)
+    popen = ForbiddenCall(name="subprocess.Popen")
+    try_lock = ForbiddenCall(name="suite_semaphore.try_lock")
+    monkeypatch.setattr(target=subprocess, name=ATTRIBUTE_POPEN, value=popen)
+    monkeypatch.setattr(target=suite_semaphore, name=NAME_TRY_LOCK, value=try_lock)
+    before = tree_listing(root=tmp_path)
+    full = StatusReads(cli=cli, hooks=hooks, capsys=capsys, root=full_root)
+    problems += full_scenario_problems(
+        reads=full, safe_mode=stage.CONDITION_SAFE_MODE, heartbeat=heartbeat, snapshot=snapshot
+    )
+    for case, (directory, _, liveness, whole) in LIVENESS_SCENARIOS.items():
+        reads = StatusReads(cli=cli, hooks=hooks, capsys=capsys, root=tmp_path / directory)
+        problems += liveness_scenario_problems(case=case, reads=reads, liveness=liveness, whole=whole)
+    unavailable = unavailable_run(
+        cli=cli, hooks=hooks, hooklib=hooklib, home=tmp_path / FAKE_HOME_DIRNAME, capsys=capsys
+    )
+    problems += main_exit_problems(
+        label="no resolvable default host root", run=unavailable, expected=EXPECTED_EXIT_CODES[NAME_EXIT_FAILED]
+    )
+    relative = run_main(cli=cli, hooks=hooks, argv=[HOST_ROOT_OPTION, RELATIVE_HOST_ROOT, VERB_STATUS], capsys=capsys)
+    problems += main_exit_problems(
+        label="a relative --host-root", run=relative, expected=EXPECTED_EXIT_CODES[NAME_EXIT_USAGE], usage=True
+    )
+    problems += listing_problems(root=tmp_path, before=before, after=tree_listing(root=tmp_path))
+    for double in (popen, try_lock):
+        if double.calls:
+            problems.append(f"status called {double.name}: {double.calls} (design D14: no process, no lock)")
+    assert not problems, LINE_FEED.join(problems)
+
+
+# --- Design D1 and D3: the entry script refuses incomplete hooks (P-5.2, a real process) ----------------------------
+COPY_ROOT_DIRNAME = "copy-root"
+TRACEBACK_MARKER = "Traceback (most recent call last)"
+
+
+def test_fleet_py_refuses_incomplete_hooks(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """P-5.2 (AC-5.2, design D1, D3), a real process: ``fleet.py status`` run from a copy root whose one hooks
+    directory, ``.claude/hooks``, lacks ``supervisor.py`` exits ``EXIT_FAILED``, its standard error naming both
+    candidates, ``.claude/hooks`` and ``.kiro/hooks-bin``, as a logged refusal, not a traceback, and it creates no host
+    root. It runs this interpreter from a working directory under ``tmp_path``, bounded by
+    ``fx.CHILD_TIMEOUT_SECONDS``."""
+    assert fx.ENTRY_SCRIPT.is_file(), fx.MISSING_ENTRY
+    package = fx.load_package(monkeypatch=monkeypatch)
+    cli = package.module(name=CLI_MODULE, names=(NAME_EXIT_FAILED,))
+    root = fx.copy_root(root=tmp_path / COPY_ROOT_DIRNAME)
+    fx.hooks_copy(root=root, directories={fx.CLAUDE_HOOKS: (fx.HOOKLIB_FILE,)})
+    working = tmp_path / WORKING_DIRNAME
+    working.mkdir()
+    monkeypatch.chdir(path=working)
+    host_root = tmp_path / HOST_ROOT_DIRNAME
+    script = root / fx.COPY_SCRIPTS_DIRNAME / fx.FLEET_SCRIPT
+    completed = fx.run_helper(arguments=(str(script), HOST_ROOT_OPTION, str(host_root), VERB_STATUS), cwd=working)
+    problems: List[str] = []
+    if completed.returncode != cli.EXIT_FAILED:
+        problems.append(
+            f"fleet.py exited {completed.returncode}, not EXIT_FAILED {cli.EXIT_FAILED}; standard error "
+            f"{completed.stderr!r} (design D1)"
+        )
+    unnamed = [
+        relative
+        for relative in (fx.CLAUDE_HOOKS, fx.KIRO_HOOKS)
+        if not names_path(text=completed.stderr, path=root / relative)
+    ]
+    if unnamed:
+        problems.append(f"the refusal {completed.stderr!r} does not name the candidates {unnamed} under {root}")
+    if TRACEBACK_MARKER in completed.stderr:
+        problems.append(f"fleet.py ended in a traceback, not a logged HooksImportError: {completed.stderr!r}")
+    if host_root.exists():
+        problems.append(f"fleet.py created {host_root} although it found no complete hooks directory (design D1)")
     assert not problems, LINE_FEED.join(problems)
