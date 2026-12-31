@@ -281,6 +281,8 @@ OTHER_DIR_VALUE = "other-hooks"
 # --- The lines (design C2, the table of forms) ----------------------------------------------------------------------
 LINE_SET = "core.hooksPath: set the local value to .githooks"
 REPLACING = "{line}, replacing the {scope} value {value}"
+#: What `REPLACING` adds to a line, which a line that replaced no value does not hold.
+REPLACING_WORD = ", replacing the "
 LINE_SYSTEM_NOTE = "note: the system core.hooksPath {value} no longer applies to this clone"
 LINE_BASELINE_NOTE = (
     "note: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: "
@@ -1805,6 +1807,39 @@ def test_no_commit_setup_run_again_keeps_the_chain_record(world: World) -> None:
     assert record.read_bytes() == recorded
     assert read_record(path=record) == record_holds(scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
     assert printed_lines(text=second.stdout) in expected, described(completed=second)
+
+
+def test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record(world: World) -> None:
+    """AC-1.5, review/adversarial-verifier/verify-iteration-01.md V1: after a first run over a global value naming
+    another directory, which holds a `commit-msg`, `<common>/framework-hooks` is deleted, as AC-5.3's lost framework
+    hooks are, and the command line runs again. The local value it set still names that directory, so the second run
+    exits 0, leaves the chain record's bytes unchanged (it still holds the global value, never the framework hook
+    directory), replaces no value, and puts both hooks and the `commit-msg` mirror copy back, each holding the
+    source's bytes."""
+    require_script()
+    project = world.no_commit_project()
+    chained = world.base / TARGET_HOOKS_DIR_NAME
+    write_chained(directory=chained, names=(COMMIT_MSG,))
+    world.set_scopes(global_values=(chained.as_posix(),))
+    hooks = world.framework_hooks(cwd=project)
+    record = world.chain_record(cwd=project)
+    first = run_setup(cwd=project)
+    assert first.returncode == EXIT_OK, described(completed=first)
+    recorded = record.read_bytes()
+    assert read_record(path=record) == record_holds(scope=SCOPE_GLOBAL, value=chained.as_posix())
+    shutil.rmtree(path=hooks)
+
+    second = run_setup(cwd=project)
+
+    shown = described(completed=second)
+    assert second.returncode == EXIT_OK, shown
+    assert record.read_bytes() == recorded, f"the chain record became {read_record(path=record)}; {shown}"
+    assert REPLACING_WORD not in second.stdout, f"the second run replaced a value; {shown}"
+    assert entry_names(directory=hooks) == sorted((*HOOK_NAMES, COMMIT_MSG)), shown
+    sources = {name: HOOK_SOURCE / name for name in HOOK_NAMES}
+    sources[COMMIT_MSG] = HOOK_SOURCE / HOOK_PRE_COMMIT
+    wrong = sorted(name for name, source in sources.items() if (hooks / name).read_bytes() != source.read_bytes())
+    assert not wrong, f"{wrong} in {hooks} do not hold the source's bytes; {shown}"
 
 
 def test_no_commit_setup_writes_nothing_in_the_work_tree(world: World) -> None:

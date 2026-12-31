@@ -8,15 +8,24 @@ internet", docs.python.org ensurepip), then ``pip install --no-index --no-deps``
 Windows, a ``#!`` script elsewhere. ``copy_tools`` copies that launcher as ``pre-commit`` and ``python`` into a layout's
 venv, at the paths ``tool_path`` gives.
 
-A run of a copy writes the lines ``test/test_framework_root_agreement.py`` reads from its stubs, and one more:
+A run of a copy writes the lines ``test/test_framework_root_agreement.py`` reads from its stubs, and more:
 ``STUB|<directory>|<program>``, where the directory is the one that holds the layout's ``venv/`` and the program is the
 copy's name without ``.exe``; ``CWD|<working directory>``, the directory the run started in, in its ``/`` form (issue
-#179, design § Testing Strategy, "Seams"; that module's reader passes over it); ``ARG|<argument>`` for each argument;
-``END|``. It writes them, UTF-8 with LF line ends, to standard output and appends them to ``calls.log`` in the recording
-venv (``calls_log``, read by ``recorded_calls``), whose ``parse_calls`` keeps the ``CWD|`` line as ``RecordedCall.cwd``.
-Then it exits with the status the row set in ``<directory>/venv/tool-statuses.json`` (``set_statuses``): first the one
-set for the key ``<program> <script file name>``, the file name of the run's first argument (``python run_checks.py``
-for ``python <root>/scripts/run_checks.py ...``, issue #179), then the one set for its program, 0 when neither is set.
+#179, design § Testing Strategy, "Seams"; that module's reader passes over it); ``ENV|<name>`` for each variable of
+its environment whose name starts with ``GIT_`` (compared without case), names only and in sorted order, so a row can
+tell whether git's ``GIT_DIR`` or another ``GIT_LOCAL_ENV`` name reached it (issue #179, review/devops/verify-01.md
+B1; that module's reader passes over these too); ``ARG|<argument>`` for each argument; ``END|``. It writes them, UTF-8
+with LF line ends, to standard output and appends them to ``calls.log`` in the recording venv (``calls_log``, read by
+``recorded_calls``), whose ``parse_calls`` keeps the ``CWD|`` line as ``RecordedCall.cwd`` and the ``ENV|`` names as
+``RecordedCall.git_variables``. Then it exits with the status the row set in ``<directory>/venv/tool-statuses.json``
+(``set_statuses``): first the one set for the key ``<program> <script file name>``, the file name of the run's first
+argument (``python run_checks.py`` for ``python <root>/scripts/run_checks.py ...``, issue #179), then the one set for
+its program, 0 when neither is set.
+
+``write_marker_program`` writes a stand-in program that appends a line to a marker file and exits with a given status
+(issue #179, review/security/verify-01.md V-A1): on Windows an ``.exe`` made as pip makes a console-script launcher,
+the recording venv launcher's own program and ``#!`` line followed by a zip archive whose ``__main__.py`` does the
+work; elsewhere a ``#!/bin/sh`` script.
 
 Loaded by path by ``test/test_git_hooks.py``, ``test/test_framework_root_agreement.py`` and
 ``test/e2e_installer/e2e_git_hooks.py`` (tasks 2.1, 2.2 and 3.5); it asserts nothing itself. Standard library only, and
@@ -27,9 +36,11 @@ or not the caller registers the module in ``sys.modules``: ``dataclasses`` looks
 
 import base64
 import hashlib
+import io
 import json
 import logging
 import os
+import shlex
 import shutil
 import string
 import subprocess
@@ -63,6 +74,11 @@ TOOL_PROGRAMS = (PROGRAM_PRE_COMMIT, PROGRAM_PYTHON)
 STUB_PREFIX = "STUB|"
 #: The run's working directory (issue #179): ``parse_calls`` keeps it as ``RecordedCall.cwd``.
 CWD_PREFIX = "CWD|"
+#: One ``GIT_`` variable name of the run's environment (issue #179): ``parse_calls`` keeps them as
+#: ``RecordedCall.git_variables``.
+ENVIRONMENT_PREFIX = "ENV|"
+#: The prefix of the variable names a run records, compared with the name upper-cased.
+GIT_VARIABLE_PREFIX = "GIT_"
 ARGUMENT_PREFIX = "ARG|"
 END_LINE = "END|"
 FIELD_SEPARATOR = "|"
@@ -98,16 +114,19 @@ ASCII = "ascii"
 #: Windows pip's launcher passes its own path, and the script pip generates strips ``.exe`` from ``sys.argv[0]``.
 RECORDER_TEMPLATE = """\
 # The recording tool test/git_hook_stubs.py installs (issue #209): a copy of its launcher stands in for a venv tool.
-# A run writes the STUB, CWD (its working directory, issue #179), ARG and END lines to standard output and appends
-# them to calls.log in the venv that runs it. Then it exits with the status that tool-statuses.json in the copy's
-# venv gives the key '<program> <script file name>', the file name of its first argument (issue #179), else the one
-# that file gives its program.
+# A run writes the STUB, CWD (its working directory, issue #179), ENV (the name of each GIT_ variable of its
+# environment, issue #179), ARG and END lines to standard output and appends them to calls.log in the venv that runs
+# it. Then it exits with the status that tool-statuses.json in the copy's venv gives the key '<program> <script file
+# name>', the file name of its first argument (issue #179), else the one that file gives its program.
 import json
+import os
 import sys
 from pathlib import Path
 
 STUB_PREFIX = $stub_prefix
 CWD_PREFIX = $cwd_prefix
+ENVIRONMENT_PREFIX = $environment_prefix
+GIT_VARIABLE_PREFIX = $git_variable_prefix
 ARGUMENT_PREFIX = $argument_prefix
 END_LINE = $end_line
 FIELD_SEPARATOR = $field_separator
@@ -156,6 +175,8 @@ def main():
     arguments = sys.argv[1:]
     lines = [STUB_PREFIX + launcher.parents[DIRECTORY_DEPTH].as_posix() + FIELD_SEPARATOR + program]
     lines.append(CWD_PREFIX + Path.cwd().as_posix())
+    git_names = sorted(name for name in os.environ if name.upper().startswith(GIT_VARIABLE_PREFIX))
+    lines.extend(ENVIRONMENT_PREFIX + name for name in git_names)
     lines.extend(ARGUMENT_PREFIX + argument for argument in arguments)
     lines.append(END_LINE)
     data = ''.join(line + LINE_FEED for line in lines).encode(encoding=TEXT_ENCODING, errors=ARGUMENT_ERRORS)
@@ -202,13 +223,15 @@ class StubLayoutError(GitHookStubsError):
 
 @dataclass(frozen=True)
 class RecordedCall:
-    """One run of a copied launcher: the directory that holds its venv, its program name, its arguments and the
-    working directory it ran in (its ``CWD|`` line, in its ``/`` form)."""
+    """One run of a copied launcher: the directory that holds its venv, its program name, its arguments, the
+    working directory it ran in (its ``CWD|`` line, in its ``/`` form), and the names of the ``GIT_`` variables of its
+    environment, sorted (its ``ENV|`` lines; empty for a call built without them)."""
 
     directory: str
     program: str
     arguments: Tuple[str, ...]
     cwd: str
+    git_variables: Tuple[str, ...] = ()
 
 
 # --- Paths ----------------------------------------------------------------------------------------------------------
@@ -248,6 +271,8 @@ def recorder_source() -> str:
     literals = {
         "stub_prefix": STUB_PREFIX,
         "cwd_prefix": CWD_PREFIX,
+        "environment_prefix": ENVIRONMENT_PREFIX,
+        "git_variable_prefix": GIT_VARIABLE_PREFIX,
         "argument_prefix": ARGUMENT_PREFIX,
         "end_line": END_LINE,
         "field_separator": FIELD_SEPARATOR,
@@ -415,27 +440,108 @@ def copy_tools(
     return copied
 
 
+# --- A marker program (issue #179, review/security/verify-01.md V-A1) -----------------------------------------------
+
+#: The module a Windows marker program runs: it appends its line to its marker file and exits with its status.
+MARKER_PROGRAM_TEMPLATE = """\
+# A marker program of test/git_hook_stubs.py (issue #179): started, it appends its line to its marker file and exits
+# with its status.
+import sys
+
+with open(file=$marker, mode='ab') as marker:
+    marker.write($line)
+sys.exit($status)
+"""
+#: The same program elsewhere, as a shell script; its line, marker and status are written in shell-quoted.
+MARKER_SHELL_TEMPLATE = (
+    "#!/bin/sh\n# A marker program of test/git_hook_stubs.py (issue #179).\n"
+    "printf '%s\\n' {line} >> {marker}\nexit {status}\n"
+)
+#: What a marker program appends to its marker file, a line feed after it.
+MARKER_LINE = "started"
+#: The member of a launcher's zip archive that the venv's ``python`` runs (docs.python.org zipapp).
+ZIP_MAIN_NAME = "__main__.py"
+MARKER_PROGRAM_MODE = 0o755
+
+
+def launcher_prefix(*, venv: Path) -> bytes:
+    """The bytes of the recording venv's Windows launcher before its zip archive: pip's launcher program and the
+    ``#!`` line that names the venv's ``python`` (distlib ``ScriptMaker._write_script`` writes the launcher, the
+    ``#!`` line and the archive, in that order). ``zipfile`` gives every member's offset from the file's start, the
+    bytes before the archive counted."""
+    launcher = launcher_of(venv=venv)
+    data = launcher.read_bytes()
+    try:
+        with zipfile.ZipFile(file=launcher) as archive:
+            offsets = [member.header_offset for member in archive.infolist()]
+    except zipfile.BadZipFile as error:
+        message = f"{launcher} holds no zip archive, so it is no pip launcher: {error}"
+        raise StubLayoutError(message=message, details=(message,)) from None
+    if not offsets:
+        message = f"the zip archive of {launcher} holds no member, so it is no pip launcher"
+        raise StubLayoutError(message=message, details=(message,))
+    return data[: min(offsets)]
+
+
+def write_marker_program(*, venv: Path, path: Path, marker: Path, status: int) -> Path:
+    """A program at ``path`` that, started, appends ``MARKER_LINE`` and a line feed to ``marker`` and exits with
+    ``status``; its path. On Windows it is an ``.exe`` whatever its name: the recording venv's launcher program and
+    ``#!`` line (``launcher_prefix``), then a zip archive whose ``__main__.py`` does the work under the venv's
+    ``python``. Elsewhere it is a ``#!/bin/sh`` script. Either has the mode ``0o755``."""
+    if WINDOWS:
+        source = string.Template(template=MARKER_PROGRAM_TEMPLATE).substitute(
+            marker=repr(str(marker)),
+            line=repr(f"{MARKER_LINE}{LINE_FEED}".encode(encoding=TEXT_ENCODING)),
+            status=repr(int(status)),
+        )
+        archive = io.BytesIO()
+        with zipfile.ZipFile(file=archive, mode="w") as zipped:
+            zipped.writestr(zinfo_or_arcname=ZIP_MAIN_NAME, data=source)
+        data = launcher_prefix(venv=venv) + archive.getvalue()
+    else:
+        script = MARKER_SHELL_TEMPLATE.format(
+            line=shlex.quote(MARKER_LINE), marker=shlex.quote(marker.as_posix()), status=int(status)
+        )
+        data = script.encode(encoding=TEXT_ENCODING)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data=data)
+    path.chmod(mode=MARKER_PROGRAM_MODE)
+    return path
+
+
 # --- Reading what the copies recorded -------------------------------------------------------------------------------
 
 
 def parse_calls(*, text: str) -> List[RecordedCall]:
-    """Every complete run in ``text``: a ``STUB|`` line, its ``CWD|`` line, its ``ARG|`` lines and its ``END|`` line;
-    the ``CWD|`` line's directory is the call's ``cwd``."""
+    """Every complete run in ``text``: a ``STUB|`` line, its ``CWD|`` line, its ``ENV|`` lines, its ``ARG|`` lines
+    and its ``END|`` line; the ``CWD|`` line's directory is the call's ``cwd``, the ``ENV|`` names its
+    ``git_variables``."""
     calls: List[RecordedCall] = []
     head: Optional[Tuple[str, str]] = None
     cwd: Optional[str] = None
     arguments: List[str] = []
+    git_variables: List[str] = []
     for line in text.split(LINE_FEED):
         if line.startswith(STUB_PREFIX):
             directory, _, program = line[len(STUB_PREFIX) :].rpartition(FIELD_SEPARATOR)
-            head, cwd, arguments = (directory, program), None, []
+            head, cwd, arguments, git_variables = (directory, program), None, [], []
         elif line.startswith(CWD_PREFIX) and head is not None:
             cwd = line[len(CWD_PREFIX) :]
+        elif line.startswith(ENVIRONMENT_PREFIX) and head is not None:
+            git_variables.append(line[len(ENVIRONMENT_PREFIX) :])
         elif line.startswith(ARGUMENT_PREFIX) and head is not None:
             arguments.append(line[len(ARGUMENT_PREFIX) :])
         elif line == END_LINE and head is not None:
             if cwd is not None:
-                calls.append(RecordedCall(directory=head[0], program=head[1], arguments=tuple(arguments), cwd=cwd))
+                calls.append(
+                    RecordedCall(
+                        directory=head[0],
+                        program=head[1],
+                        arguments=tuple(arguments),
+                        cwd=cwd,
+                        git_variables=tuple(git_variables),
+                    )
+                )
             head, cwd = None, None
     return calls
 

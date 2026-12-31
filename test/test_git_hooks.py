@@ -48,6 +48,17 @@ assert the names they use: ``chained_argv`` (with ``windows=True`` for AC-2.5's 
 ``src/payload/scripts/setup_hooks.py`` by path the same way; ``test_the_copied_record_constants_equal_their_sources``
 reads ``install_mode.py``, ``setup_hooks.py`` and the template with ``ast``.
 
+The rows of #179's verify iteration 01 look each name the rework adds up with ``getattr(module, name, None)`` and
+assert it first (``defined``). V-A1 (review/security/verify-01.md): ``git_argv`` with ``lookup`` replaced, ``git_path``
+with ``git_argv`` replaced, and a commit whose work tree's top holds ``git.exe`` and ``git`` stand-ins
+(``git_hook_stubs.write_marker_program``), its children started without ``NoDefaultCurrentDirectoryInExePath``
+(``World.omitted``). Devops B1: the recorder's ``RecordedCall.git_variables`` names the ``GIT_`` variables each full
+check got, judged against ``setup_hooks.GIT_LOCAL_ENV`` and ``GIT_CONFIG_PAIR_PREFIXES`` read with ``ast``, and the
+chained stub logs its ``GIT_DIR``. Best-practice B1: ``msys2_quoted`` and ``is_msys2_shell`` in process; a chain seam
+row that sets ``ON_WINDOWS``, wraps ``chained_argv`` with ``windows=True`` and replaces ``start_child``, so it runs on
+every OS; and a chained ``#!/bin/sh`` pre-push whose directory and remote location hold the characters the MSYS2
+runtime reads. The real rows of V-A1 and best-practice B1 hold by construction outside Windows.
+
 Isolation (design § Testing Strategy): this host's system config sets ``core.hooksPath`` and the temporary directory
 lies inside a work tree. Every hook row therefore points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at empty files
 of its own under ``tmp_path``, sets ``GIT_CEILING_DIRECTORIES`` to ``tmp_path.parent`` and removes
@@ -80,7 +91,7 @@ import subprocess
 import sys
 import threading
 from dataclasses import dataclass
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import ModuleType
 from typing import IO, Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -229,15 +240,18 @@ STUB_FIELD_TOP = "top"
 STUB_FIELD_INDEX = "index"
 STUB_FIELD_SENTINEL = "sentinel"
 STUB_FIELD_STDIN = "stdin"
+STUB_FIELD_GIT_DIR = "git_dir"
 INDEX_VARIABLE = "GIT_INDEX_FILE"
+#: The variable with which git points a hook's git calls at the repository of a linked worktree (git-scm githooks).
+GIT_DIR_VARIABLE = "GIT_DIR"
 #: Put in git's child mapping by a row, and logged by the chained stub: it reached the stub through the framework hook.
 SENTINEL_VARIABLE = "TEST_GIT_HOOKS_CHAINED_SENTINEL"
 CHAINED_STUB_TEMPLATE = string.Template(
     template="""#!/usr/bin/env python
 # A chained stub of test/test_git_hooks.py (issue #179, design Testing Strategy, "Seams"). It appends one JSON line to
 # <its file name>.log beside itself: its directory, its arguments, the top that git rev-parse --show-toplevel prints
-# (empty where that fails), GIT_INDEX_FILE, the sentinel variable and its standard input in hexadecimal. Then it exits
-# with the status in <its file name>.status beside itself, 0 where there is none.
+# (empty where that fails), GIT_INDEX_FILE, the sentinel variable, GIT_DIR and its standard input in hexadecimal. Then
+# it exits with the status in <its file name>.status beside itself, 0 where there is none.
 import json
 import os
 import subprocess
@@ -283,6 +297,7 @@ def main():
         $field_top: top(),
         $field_index: os.environ.get($index_variable),
         $field_sentinel: os.environ.get($sentinel_variable),
+        $field_git_dir: os.environ.get($git_dir_variable),
         $field_stdin: data.hex(),
     }
     with open(file=LOG, mode="ab") as log:
@@ -359,6 +374,111 @@ OWN_COPIES = (
     ("FIELD_VALUE", FIELD_VALUE),
     ("FRAMEWORK_HOOKS_DIR_NAME", FRAMEWORK_HOOKS_DIR_NAME),
 )
+
+# --- #179 verify iteration 01: the names the rework adds to the template -------------------------------------------
+
+NAME_GIT_LOCAL_ENV = "GIT_LOCAL_ENV"
+NAME_GIT_CONFIG_PAIR_PREFIXES = "GIT_CONFIG_PAIR_PREFIXES"
+#: The environment constants the template copies from `setup_hooks` (review/devops/verify-01.md B1).
+ENVIRONMENT_COPIES = (NAME_GIT_LOCAL_ENV, NAME_GIT_CONFIG_PAIR_PREFIXES)
+NAME_CHECKS_ENVIRONMENT = "checks_environment"
+NAME_GIT_ARGV = "git_argv"
+NAME_GIT_PATH = "git_path"
+NAME_GIT_QUERY_ERROR = "GitQueryError"
+NAME_IS_MSYS2_SHELL = "is_msys2_shell"
+NAME_MSYS2_QUOTED = "msys2_quoted"
+NAME_START_CHILD = "start_child"
+NAME_ON_WINDOWS = "ON_WINDOWS"
+NAME_PRE_PUSH_HOOK_CLASS = "PrePushHook"
+#: The keywords the template's seams are called with.
+KEYWORD_ARGV = "argv"
+KEYWORD_ARGUMENTS = "arguments"
+KEYWORD_NAME = "name"
+KEYWORD_SEARCH_PATH = "search_path"
+PATH_VARIABLE = "PATH"
+
+# --- #179 V-A1: git is never started from the work tree's top (review/security/verify-01.md) ------------------------
+
+#: A query of the hook program's own (`git_path`).
+GIT_QUERY = ("rev-parse", "--git-common-dir")
+FOUND_GIT_DIR_NAME = "found-git"
+FOUND_GIT_NAME = "git.exe"
+#: The text `MESSAGE_GIT_NOT_STARTED` gives a query that finds no git: `ERROR: git <arguments> could not be started`.
+TEXT_GIT_NOT_STARTED = "ERROR: git rev-parse --git-common-dir could not be started"
+#: What a stand-in `git_argv` starts in place of git: a program that prints a relative path, as `git rev-parse` does.
+ANSWERED_DIR_NAME = "answered-common-dir"
+ANSWERING_SOURCE = f"import sys; sys.stdout.write({ANSWERED_DIR_NAME!r} + '\\n')"
+PYTHON_CODE_FLAG = "-c"
+#: The stand-ins at the work tree's top: CreateProcess finds `git.exe` for the name `git` in the working directory
+#: (Microsoft Learn `NeedCurrentDirectoryForExePathW`); `git` is what a `PATH` entry of `.` would find elsewhere.
+GIT_STAND_IN_NAMES = ("git.exe", "git")
+GIT_STAND_IN_MARKER_NAME = "git-stand-in.marker"
+GIT_STAND_IN_STATUS = 1
+#: Set, it keeps CreateProcess out of the working directory, so a row that keeps it passes without the fix.
+NO_DEFAULT_CURRENT_DIRECTORY_VARIABLE = "NoDefaultCurrentDirectoryInExePath"
+
+# --- #179 B1 (devops): the full checks get no variable that points git at the pushed repository ---------------------
+
+#: A ref of the reference push, in which git runs the chained pre-push itself.
+REFERENCE_PUSH_REFSPEC = "HEAD:refs/heads/reference"
+CONFIG_PAIR_KEY = "GIT_CONFIG_KEY_0"
+CONFIG_PAIR_VALUE = "GIT_CONFIG_VALUE_0"
+#: A git variable outside `GIT_LOCAL_ENV`, which `checks_environment` keeps (`setup_hooks.local_git_env` keeps it).
+KEPT_GIT_VARIABLE = "GIT_CONFIG_GLOBAL"
+CHECKS_ENVIRONMENT_VALUE = "set by test_checks_environment_drops_the_variables_that_point_git_at_a_repository"
+
+# --- #179 B1 (best practice): the MSYS2 command line (git-for-windows compat/mingw.c quote_arg_msys2) ---------------
+
+#: The whitespace of git's `isspace` (git `ctype.c`, `GIT_SPACE`).
+MSYS2_WHITESPACE = " \t\n\r"
+#: An argument holding one of these goes in double quotes (`quote_arg_msys2`); each of `MSYS2_ESCAPED` gets a
+#: backslash in front.
+MSYS2_QUOTED = frozenset(MSYS2_WHITESPACE + "\\\"{'?*~")
+MSYS2_ESCAPED = frozenset('\\"')
+MSYS2_QUOTE = '"'
+MSYS2_ESCAPE = "\\"
+MSYS2_EMPTY_ARGUMENT = '""'
+MSYS2_SEPARATOR = " "
+MSYS2_QUOTED_ROWS = (
+    pytest.param("plain", "plain", id="plain"),
+    pytest.param("", '""', id="empty"),
+    pytest.param("a b", '"a b"', id="a-space"),
+    pytest.param("x{y,z}", '"x{y,z}"', id="a-brace"),
+    pytest.param("it's", '"it\'s"', id="a-single-quote"),
+    pytest.param("a\\b", '"a\\\\b"', id="a-backslash"),
+    pytest.param('a"b', '"a\\"b"', id="a-double-quote"),
+    pytest.param("~u", '"~u"', id="a-tilde"),
+    pytest.param("?", '"?"', id="a-question-mark"),
+    pytest.param("*", '"*"', id="an-asterisk"),
+)
+#: Git for Windows' MSYS2 shell, the `sh.exe` in a `usr/bin` directory (`is_msys2_sh`), and two that are not it.
+MSYS2_SHELL = "C:/Program Files/Git/usr/bin/sh.exe"
+GIT_BIN_SHELL = "C:/Program Files/Git/bin/sh.exe"
+WINDOWS_PYTHON = "C:/Python/python.exe"
+IS_MSYS2_SHELL_ROWS = (
+    pytest.param(MSYS2_SHELL, True, id="git-for-windows-usr-bin-sh"),
+    pytest.param("C:/X/USR/BIN/SH.EXE", True, id="upper-case"),
+    pytest.param("C:/Git/bin/sh.exe", False, id="bin-sh-not-usr-bin"),
+    pytest.param("C:/usr/bin/bash.exe", False, id="usr-bin-bash"),
+)
+#: The chain seam row's cases: a chained hook's first line, the interpreter `lookup` finds, and whether git starts it
+#: with the MSYS2 command line (else with the MS C runtime's quoting of a list).
+CHAIN_SEAM_CASES = (
+    ("an-msys2-shell", "#!/bin/sh", MSYS2_SHELL, True),
+    ("gits-bin-sh", "#!/bin/sh", GIT_BIN_SHELL, False),
+    ("a-python", "#!/usr/bin/env python", WINDOWS_PYTHON, False),
+)
+#: A space-free profile name with a `'`, as review/best-practice/verify-01.md measured it.
+QUOTE_DIR_NAME = "O'Brien"
+#: The arguments of review/best-practice/verify-01.md's measurement: a remote name, a brace and a `'`.
+CHAIN_SEAM_ARGUMENTS = ("origin", "x{y,z}", "it's")
+#: The real row's chained directory and remote: a `'` and a brace in the one, a `~` and a brace in the other.
+SPECIAL_HOOKS_DIR_NAME = "O'Brien-{a,b}"
+SPECIAL_REMOTE_DIR_NAME = "remote~{y,z}.git"
+SPECIAL_REMOTE_LOCATION = f"../{SPECIAL_REMOTE_DIR_NAME}"
+SHELL_ARGUMENTS_LOG_NAME = "chained-arguments.log"
+#: A chained `#!/bin/sh` hook that appends each of its arguments to a log, one per line.
+SHELL_ARGUMENTS_TEMPLATE = '#!/bin/sh\nprintf "%s\\n" "$@" >> "{log}"\nexit 0\n'
 
 # --- Rule 8's Part 4 row (prompts/setup-claude.txt) -----------------------------------------------------------------
 
@@ -573,6 +693,14 @@ def require(*, module: ModuleType, names: Sequence[str], what: str) -> None:
     assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
 
 
+def defined(*, module: ModuleType, name: str, what: str) -> Any:
+    """``module``'s ``name``, which ``what`` names, looked up with ``getattr(module, name, None)`` and asserted to be
+    there first, so a row whose name the program lacks fails on an assertion, never an ``AttributeError``."""
+    value = getattr(module, name, None)
+    assert value is not None, f"{what} defines no {name} (issue #179, verify iteration 01)"
+    return value
+
+
 # --- The templates --------------------------------------------------------------------------------------------------
 
 
@@ -615,6 +743,11 @@ def first_difference(*, left: bytes, right: bytes) -> int:
 class NotAConstantError(ValueError):
     """A module-level value that is no literal, no name of an earlier constant, and no tuple or list of those."""
 
+    def __init__(self, message: str, details: Optional[Any] = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.details = details
+
 
 def constant_value(*, node: ast.expr, known: Mapping[str, object]) -> object:
     """The value of a module-level expression made of literals, names of earlier constants, tuples and lists (a list
@@ -625,7 +758,7 @@ def constant_value(*, node: ast.expr, known: Mapping[str, object]) -> object:
         return known[node.id]
     if isinstance(node, (ast.Tuple, ast.List)):
         return tuple(constant_value(node=element, known=known) for element in node.elts)
-    raise NotAConstantError(ast.dump(node))
+    raise NotAConstantError(message=ast.dump(node=node))
 
 
 def module_constants(*, path: Path) -> Dict[str, object]:
@@ -728,7 +861,7 @@ def work_tree_files(*, top: Path) -> Dict[str, bytes]:
     """Every file of the work tree at ``top`` but those under its ``.git``, by its ``/``-separated relative path."""
     return {
         path.relative_to(top).as_posix(): path.read_bytes()
-        for path in sorted(top.rglob("*"))
+        for path in sorted(top.rglob(pattern="*"))
         if path.is_file() and path.relative_to(top).parts[0] != GIT_DIR_NAME
     }
 
@@ -743,16 +876,18 @@ def chained_stub_source() -> bytes:
         "field_top": STUB_FIELD_TOP,
         "field_index": STUB_FIELD_INDEX,
         "field_sentinel": STUB_FIELD_SENTINEL,
+        "field_git_dir": STUB_FIELD_GIT_DIR,
         "field_stdin": STUB_FIELD_STDIN,
         "index_variable": INDEX_VARIABLE,
         "sentinel_variable": SENTINEL_VARIABLE,
+        "git_dir_variable": GIT_DIR_VARIABLE,
     }
     source = CHAINED_STUB_TEMPLATE.substitute(**{name: repr(value) for name, value in literals.items()})
     return source.encode(encoding=TEXT_ENCODING)
 
 
 def stub_log(*, stub: Path) -> Path:
-    return stub.with_name(f"{stub.name}{STUB_LOG_SUFFIX}")
+    return stub.with_name(name=f"{stub.name}{STUB_LOG_SUFFIX}")
 
 
 def stub_entries(*, stub: Path) -> List[Dict[str, Any]]:
@@ -920,7 +1055,7 @@ def rule_8_pip_words() -> List[str]:
 class World:
     """One hook row's git world under ``base``: its system and global config files, an empty hooks directory for the
     fixture's own git commands, a copy of the templates, the recording venv whose ``calls.log`` it empties, the
-    entries a row adds to every child's mapping, and the chained stubs it wrote."""
+    entries a row adds to every child's mapping, the names a row drops from it, and the chained stubs it wrote."""
 
     def __init__(self, *, base: Path, recording: Path) -> None:
         assert shutil.which(cmd=GIT_PROGRAM) is not None, GIT_MISSING
@@ -936,6 +1071,8 @@ class World:
             destination=base / HOOKS_COPY_DIR_NAME, pairs=tuple((name, name) for name in GIT_HOOK_NAMES)
         )
         self.extra: Dict[str, str] = {}
+        #: Names dropped from every child's mapping, compared without case (Windows keeps no case in them).
+        self.omitted: List[str] = []
         self.stubs: List[Path] = []
         stubs().calls_log(venv=recording).write_bytes(data=b"")
 
@@ -955,12 +1092,15 @@ class World:
 
     def environment(self) -> Dict[str, str]:
         """A child's environment: this process's less every ``GIT_`` variable (a ``GIT_DIR`` set by a hook that runs
-        the suite would point git elsewhere), the project-dir variables and ``PYTHONPATH``, then the isolation and the
-        row's own entries."""
+        the suite would point git elsewhere), the project-dir variables, ``PYTHONPATH`` and the row's ``omitted``
+        names, then the isolation and the row's own entries."""
+        omitted = {name.upper() for name in self.omitted}
         inherited = {
             name: value
             for name, value in os.environ.items()
-            if not name.upper().startswith(GIT_VARIABLE_PREFIX) and name.upper() not in REMOVED_VARIABLES
+            if not name.upper().startswith(GIT_VARIABLE_PREFIX)
+            and name.upper() not in REMOVED_VARIABLES
+            and name.upper() not in omitted
         }
         return {**inherited, **self.variables(), **self.extra}
 
@@ -1042,7 +1182,7 @@ class World:
         write_file(path=stub, data=chained_stub_source())
         os.chmod(path=stub, mode=mode)
         if status is not None:
-            write_file(path=stub.with_name(f"{name}{STUB_STATUS_SUFFIX}"), data=str(status).encode(encoding=ASCII))
+            write_file(path=stub.with_name(name=f"{name}{STUB_STATUS_SUFFIX}"), data=str(status).encode(encoding=ASCII))
         self.stubs.append(stub)
         return stub
 
@@ -2334,3 +2474,377 @@ def test_no_commit_pre_push_refuses_an_unusable_root_record(world: World) -> Non
     assert len(stub_entries(stub=stub)) == 1, f"the chained pre-push did not run first: {shown}"
     assert ROOT_RECORD_NAME in output_of(completed=pushed), f"the output does not name {ROOT_RECORD_NAME}: {shown}"
     assert world.recorded() == [], f"a full check started: {world.recorded()}; {shown}"
+
+
+# --- #179 verify iteration 01, V-A1: git by its absolute path on Windows (review/security/verify-01.md) -------------
+
+
+def recording_lookup(*, found: Optional[Path], asked: List[Dict[str, Any]]) -> Callable[..., Optional[Path]]:
+    """A stand-in for the program's ``lookup`` seam: it keeps the keywords of each call in ``asked`` and answers
+    ``found``."""
+
+    def lookup(**keywords: Any) -> Optional[Path]:
+        asked.append(dict(keywords))
+        return found
+
+    return lookup
+
+
+def test_git_argv_starts_the_git_lookup_finds_on_windows_and_the_bare_name_elsewhere(
+    program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """V-A1, design § Security Considerations: ``git_argv(arguments=..., windows=True)``, ``lookup`` replaced, asks it
+    for ``git`` over this process's ``PATH`` and gives the absolute path it found, then the arguments. With
+    ``windows=False`` it gives the bare name ``git``, which ``subprocess`` looks up over ``PATH`` only, and asks
+    ``lookup`` nothing."""
+    git_argv = defined(module=program, name=NAME_GIT_ARGV, what="the hook program")
+    found = tmp_path / FOUND_GIT_DIR_NAME / FOUND_GIT_NAME
+    asked: List[Dict[str, Any]] = []
+    monkeypatch.setattr(target=program, name=NAME_LOOKUP, value=recording_lookup(found=found, asked=asked))
+
+    on_windows = git_argv(arguments=GIT_QUERY, windows=True)
+    asked_on_windows = list(asked)
+    elsewhere = git_argv(arguments=GIT_QUERY, windows=False)
+
+    expected_ask = [{KEYWORD_NAME: GIT_PROGRAM, KEYWORD_SEARCH_PATH: os.environ.get(PATH_VARIABLE, "")}]
+    assert found.is_absolute(), f"{found} is not absolute"
+    assert [str(part) for part in on_windows] == [str(found), *GIT_QUERY], f"git_argv(windows=True) is {on_windows}"
+    assert asked_on_windows == expected_ask, f"lookup was asked {asked_on_windows}, not {expected_ask}"
+    assert [str(part) for part in elsewhere] == [GIT_PROGRAM, *GIT_QUERY], f"git_argv(windows=False) is {elsewhere}"
+    assert asked == asked_on_windows, f"git_argv(windows=False) asked lookup {asked[len(asked_on_windows) :]}"
+
+
+def test_git_argv_raises_where_lookup_finds_no_git(program: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    """V-A1, design § Security Considerations: with ``lookup`` answering None, ``git_argv(windows=True)`` raises
+    ``GitQueryError``, a ``GitHookError``, whose lines hold ``MESSAGE_GIT_NOT_STARTED`` for the query: ``ERROR: git
+    rev-parse --git-common-dir could not be started``."""
+    git_argv = defined(module=program, name=NAME_GIT_ARGV, what="the hook program")
+    query_error = defined(module=program, name=NAME_GIT_QUERY_ERROR, what="the hook program")
+    hook_error = defined(module=program, name=NAME_GIT_HOOK_ERROR, what="the hook program")
+    monkeypatch.setattr(target=program, name=NAME_LOOKUP, value=recording_lookup(found=None, asked=[]))
+
+    with pytest.raises(expected_exception=query_error) as raised:
+        git_argv(arguments=GIT_QUERY, windows=True)
+
+    assert isinstance(raised.value, hook_error), "GitQueryError is no GitHookError, so no hook exits 1"
+    text = "\n".join(raised.value.lines())
+    assert TEXT_GIT_NOT_STARTED in text, f"{text!r} does not hold {TEXT_GIT_NOT_STARTED!r}"
+
+
+def test_git_path_starts_the_argument_list_git_argv_gives(
+    program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """V-A1, design § Security Considerations ("every git query of the hook runs the absolute path"): with
+    ``git_argv`` replaced by a stand-in whose list starts this suite's interpreter printing a relative path, as ``git
+    rev-parse`` prints one, ``git_path(flag=--git-common-dir)`` asks it once for ``rev-parse --git-common-dir`` and
+    gives that path joined to the working directory, on every OS."""
+    defined(module=program, name=NAME_GIT_ARGV, what="the hook program")
+    git_path = defined(module=program, name=NAME_GIT_PATH, what="the hook program")
+    asked: List[Dict[str, Any]] = []
+
+    def answering_argv(**keywords: Any) -> List[str]:
+        asked.append(dict(keywords))
+        return [sys.executable, PYTHON_CODE_FLAG, ANSWERING_SOURCE]
+
+    monkeypatch.setattr(target=program, name=NAME_GIT_ARGV, value=answering_argv)
+    monkeypatch.chdir(path=tmp_path)
+
+    path = git_path(flag=GIT_QUERY[1])
+
+    queries = [tuple(keywords.get(KEYWORD_ARGUMENTS, ())) for keywords in asked]
+    assert queries == [GIT_QUERY], f"git_path asked git_argv for {asked}, not once for {GIT_QUERY}"
+    assert Path(path).resolve() == (tmp_path / ANSWERED_DIR_NAME).resolve(), f"git_path gave {path}"
+
+
+def test_a_no_commit_hook_never_starts_a_git_from_the_work_trees_top(world: World) -> None:
+    """V-A1 (review/security/verify-01.md), design § Security Considerations: with stand-ins ``git.exe`` and ``git``
+    at the work tree's top, each appending to a marker file and exiting 1, a no-commit commit whose children start
+    without ``NoDefaultCurrentDirectoryInExePath`` (with it set, CreateProcess skips the working directory and the row
+    passes without the fix) exits 0, and no stand-in ran. Started directly, the stand-in for this platform's name
+    appends to the marker and exits 1, so the row cannot pass on a stand-in that never runs. Outside Windows
+    ``subprocess`` looks the bare name up over ``PATH`` only, so the row holds there by construction."""
+    checkout = world.no_commit_checkout()
+    common = checkout / GIT_DIR_NAME
+    framework = world.framework_hooks(common=common)
+    marker = world.base / GIT_STAND_IN_MARKER_NAME
+    for name in GIT_STAND_IN_NAMES:
+        stubs().write_marker_program(
+            venv=world.recording, path=checkout / name, marker=marker, status=GIT_STAND_IN_STATUS
+        )
+    world.omitted.append(NO_DEFAULT_CURRENT_DIRECTORY_VARIABLE)
+    kept = [name for name in world.environment() if name.upper() == NO_DEFAULT_CURRENT_DIRECTORY_VARIABLE.upper()]
+    assert not kept, f"the children's mapping keeps {kept}"
+
+    committed = world.commit(cwd=checkout, hooks=framework)
+
+    shown = outcome(completed=committed)
+    ran = marker.read_bytes().decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS) if marker.is_file() else ""
+    assert ran == "", f"a git stand-in at the work tree's top ran ({ran!r} in {marker}); {shown}"
+    assert committed.returncode == EXIT_OK, f"the commit failed: {shown}"
+    stand_in = checkout / (GIT_STAND_IN_NAMES[0] if ON_WINDOWS else GIT_STAND_IN_NAMES[1])
+    control = run_bounded(argv=(str(stand_in),), cwd=world.base, environment=world.environment())
+    control_shown = outcome(completed=control)
+    assert control.returncode == GIT_STAND_IN_STATUS, f"the stand-in {stand_in} does not exit 1: {control_shown}"
+    assert marker.is_file(), f"the stand-in {stand_in} wrote no {marker}: {control_shown}"
+
+
+# --- #179 verify iteration 01, B1 (devops): the full checks without git's repository variables ----------------------
+
+
+def git_environment_constants() -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+    """``setup_hooks.GIT_LOCAL_ENV`` and ``GIT_CONFIG_PAIR_PREFIXES``, read with ``ast``: the variables with which git
+    points its children at its repository (``git rev-parse --local-env-vars``), and the prefixes of its numbered
+    config pairs."""
+    constants = module_constants(path=SETUP_HOOKS_PATH)
+    local_env = constants.get(NAME_GIT_LOCAL_ENV)
+    prefixes = constants.get(NAME_GIT_CONFIG_PAIR_PREFIXES)
+    assert isinstance(local_env, tuple) and local_env, f"setup_hooks.py has no constant {NAME_GIT_LOCAL_ENV}"
+    assert isinstance(prefixes, tuple) and prefixes, f"setup_hooks.py has no constant {NAME_GIT_CONFIG_PAIR_PREFIXES}"
+    return tuple(str(name) for name in local_env), tuple(str(prefix) for prefix in prefixes)
+
+
+def repository_variables(*, names: Sequence[str], local_env: Sequence[str], prefixes: Sequence[str]) -> List[str]:
+    """The names among ``names`` that point git at a repository: those of ``local_env`` and those that start with one
+    of ``prefixes``, compared upper-cased."""
+    listed = {name.upper() for name in local_env}
+    starts = tuple(prefix.upper() for prefix in prefixes)
+    return sorted(name for name in names if name.upper() in listed or name.upper().startswith(starts))
+
+
+def test_the_copied_environment_constants_equal_their_sources() -> None:
+    """B1 (review/devops/verify-01.md), design C3 step 5: read with ``ast``, the template's ``GIT_LOCAL_ENV`` and
+    ``GIT_CONFIG_PAIR_PREFIXES`` equal ``setup_hooks``' constants of those names: the template imports nothing from the
+    framework, so it carries copies."""
+    setup_hooks = module_constants(path=SETUP_HOOKS_PATH)
+    hook = module_constants(path=template(name=PRE_COMMIT_HOOK))
+    needed = ((SETUP_HOOKS_PATH.name, setup_hooks), ("templates/githooks/pre-commit", hook))
+    missing = [
+        f"{source}: {name}" for source, constants in needed for name in ENVIRONMENT_COPIES if name not in constants
+    ]
+    assert not missing, f"no constant module-level value for {missing} (issue #179, review/devops/verify-01.md B1)"
+
+    differing = [
+        (name, hook[name], setup_hooks[name]) for name in ENVIRONMENT_COPIES if hook[name] != setup_hooks[name]
+    ]
+    assert not differing, f"(name, the template's copy, setup_hooks' value) that differ: {differing}"
+
+
+def test_checks_environment_drops_the_variables_that_point_git_at_a_repository(
+    program: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B1 (review/devops/verify-01.md), design C3 step 5: with ``GIT_DIR``, ``GIT_CONFIG_KEY_0`` and
+    ``GIT_CONFIG_VALUE_0`` set in this process (``pytest.MonkeyPatch``, undone after the row), ``checks_environment()``
+    holds none of them, and keeps ``PATH`` and ``GIT_CONFIG_GLOBAL``, a git variable outside ``GIT_LOCAL_ENV``, with
+    their values."""
+    checks_environment = defined(module=program, name=NAME_CHECKS_ENVIRONMENT, what="the hook program")
+    dropped = (GIT_DIR_VARIABLE, CONFIG_PAIR_KEY, CONFIG_PAIR_VALUE)
+    for name in dropped:
+        monkeypatch.setenv(name=name, value=CHECKS_ENVIRONMENT_VALUE)
+    monkeypatch.setenv(name=KEPT_GIT_VARIABLE, value=CHECKS_ENVIRONMENT_VALUE)
+    search_path = os.environ.get(PATH_VARIABLE)
+    assert search_path, f"this process has no {PATH_VARIABLE}, so the row cannot show it is kept"
+
+    environment = checks_environment()
+
+    upper = {name.upper() for name in dropped}
+    kept = sorted(name for name in environment if name.upper() in upper)
+    assert not kept, f"checks_environment() keeps {kept}"
+    assert environment.get(PATH_VARIABLE) == search_path, f"checks_environment() does not keep {PATH_VARIABLE}"
+    assert environment.get(KEPT_GIT_VARIABLE) == CHECKS_ENVIRONMENT_VALUE, (
+        f"checks_environment() drops {KEPT_GIT_VARIABLE}"
+    )
+
+
+def test_a_linked_worktree_push_runs_the_full_checks_without_gits_repository_variables(world: World) -> None:
+    """B1 (review/devops/verify-01.md), AC-6.1, AC-2.1, design C3 step 5: in a linked worktree git gives a hook its
+    ``GIT_DIR`` (git-scm githooks). A no-commit push from there chains the pre-push with the ``GIT_DIR`` git gives the
+    hook it runs itself (a reference push) and the row's sentinel, then runs the two full checks from the main
+    checkout's venv with the linked worktree's top as their ``cwd``, and neither check sees a variable of
+    ``setup_hooks.GIT_LOCAL_ENV`` or a ``GIT_CONFIG_KEY_*`` or ``GIT_CONFIG_VALUE_*`` pair, so a git call of the checks
+    in another repository finds that repository, as it does from the main checkout."""
+    local_env, prefixes = git_environment_constants()
+    main = world.no_commit_checkout()
+    common = main / GIT_DIR_NAME
+    framework = world.framework_hooks(common=common)
+    stub = world.chained_stub(directory=common / DEFAULT_HOOKS_DIR_NAME, name=PRE_PUSH_HOOK)
+    linked = world.linked_worktree(checkout=main)
+    remote = world.remote()
+    sentinel = "the sentinel of a push from a linked worktree"
+    world.extra[SENTINEL_VARIABLE] = sentinel
+    reference = world.run_git(cwd=linked, args=(PUSH, remote.as_posix(), REFERENCE_PUSH_REFSPEC), hooks=stub.parent)
+    reference_shown = outcome(completed=reference)
+    assert reference.returncode == EXIT_OK, f"git did not run {stub} itself; {reference_shown}"
+    given = stub_entries(stub=stub)
+    assert len(given) == 1, f"run by git itself, {stub} logged {described_entries(entries=given)}; {reference_shown}"
+    stub_log(stub=stub).unlink()
+    git_dir = given[0][STUB_FIELD_GIT_DIR]
+    assert git_dir, f"git gave the pre-push of a linked worktree no {GIT_DIR_VARIABLE}: {given[0]}; {reference_shown}"
+
+    pushed = world.push(cwd=linked, remote=remote, hooks=framework)
+
+    shown = outcome(completed=pushed)
+    assert pushed.returncode == EXIT_OK, f"the push failed: {shown}"
+    entries = stub_entries(stub=stub)
+    assert len(entries) == 1, f"{stub} logged {described_entries(entries=entries)}; {shown}"
+    assert entries[0][STUB_FIELD_GIT_DIR] == git_dir, (
+        f"the chained pre-push's {GIT_DIR_VARIABLE} is {entries[0][STUB_FIELD_GIT_DIR]!r}, git gives {git_dir!r}"
+    )
+    assert entries[0][STUB_FIELD_SENTINEL] == sentinel, f"the chained pre-push lost the sentinel: {entries[0]}"
+    calls = stubs().recorded_calls(venv=world.recording)
+    expected = full_checks(root=main, top=linked)
+    recorded = [check_key(call=call) for call in calls]
+    assert recorded == expected, f"the push recorded {recorded}, not {expected}: {shown}"
+    leaked = [
+        (
+            Path(call.arguments[0]).name,
+            repository_variables(names=call.git_variables, local_env=local_env, prefixes=prefixes),
+        )
+        for call in calls
+    ]
+    assert all(not names for _, names in leaked), f"(full check, the repository variables it got): {leaked}; {shown}"
+
+
+# --- #179 verify iteration 01, B1 (best practice): the MSYS2 command line (review/best-practice/verify-01.md) --------
+
+
+def msys2_expected(*, argument: str) -> str:
+    """``argument`` as git-for-windows ``compat/mingw.c`` ``quote_arg_msys2`` writes it, this module's own statement of
+    the rule: ``""`` where it is empty; unchanged where it holds none of ``MSYS2_QUOTED``; else in double quotes, with
+    a backslash before each backslash and double quote."""
+    if not argument:
+        return MSYS2_EMPTY_ARGUMENT
+    if not any(character in MSYS2_QUOTED for character in argument):
+        return argument
+    escaped = "".join(
+        f"{MSYS2_ESCAPE}{character}" if character in MSYS2_ESCAPED else character for character in argument
+    )
+    return f"{MSYS2_QUOTE}{escaped}{MSYS2_QUOTE}"
+
+
+def msys2_expected_line(*, argv: Sequence[str]) -> str:
+    """The command line git builds for its MSYS2 shell: every element quoted by ``msys2_expected``, one space
+    between."""
+    return MSYS2_SEPARATOR.join(msys2_expected(argument=argument) for argument in argv)
+
+
+@pytest.mark.parametrize(argnames=("argument", "expected"), argvalues=MSYS2_QUOTED_ROWS)
+def test_msys2_quoted_quotes_an_argument_as_git_for_windows_does(
+    argument: str, expected: str, program: ModuleType
+) -> None:
+    """B1 (review/best-practice/verify-01.md), design C2 step 4: ``msys2_quoted`` is ``quote_arg_msys2``. An argument
+    holding whitespace, a backslash, ``"``, ``{``, ``'``, ``?``, ``*`` or ``~`` goes in double quotes, with a
+    backslash before each backslash and ``"``; an empty one is ``""``; any other is unchanged. This module's own
+    statement of the rule (``msys2_expected``), which the chain seam row uses, gives the same answer."""
+    msys2_quoted = defined(module=program, name=NAME_MSYS2_QUOTED, what="the hook program")
+
+    quoted = msys2_quoted(argument=argument)
+
+    assert quoted == expected, f"msys2_quoted({argument!r}) is {quoted!r}, not {expected!r}"
+    assert msys2_expected(argument=argument) == expected, (
+        f"this module's rule gives {msys2_expected(argument=argument)!r}"
+    )
+
+
+@pytest.mark.parametrize(argnames=("path", "expected"), argvalues=IS_MSYS2_SHELL_ROWS)
+def test_is_msys2_shell_takes_the_sh_exe_of_a_usr_bin_directory(path: str, expected: bool, program: ModuleType) -> None:
+    """B1 (review/best-practice/verify-01.md), design C2 step 4: ``is_msys2_shell`` is ``is_msys2_sh``: True where the
+    last three parts are ``usr``, ``bin`` and ``sh.exe``, compared without case, whether the path is read as a Windows
+    or a POSIX path; False for Git's ``bin/sh.exe`` and for ``usr/bin/bash.exe``."""
+    is_msys2_shell = defined(module=program, name=NAME_IS_MSYS2_SHELL, what="the hook program")
+
+    answers = [is_msys2_shell(path=form(path)) for form in (PureWindowsPath, PurePosixPath)]
+
+    assert answers == [expected, expected], f"is_msys2_shell({path!r}) is {answers} as (Windows, POSIX), not {expected}"
+
+
+def started_argv(*, keywords: Mapping[str, Any]) -> Any:
+    """What a ``start_child`` call was given to start: a command line as it is, an argument list as a list of text."""
+    given = keywords.get(KEYWORD_ARGV)
+    if isinstance(given, str) or given is None:
+        return given
+    return [str(part) for part in given]
+
+
+def test_a_chain_through_the_msys2_shell_starts_it_with_gits_command_line(
+    program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B1 (review/best-practice/verify-01.md), AC-2.1, AC-2.5, design C2 step 4: on Windows (``ON_WINDOWS`` set and
+    ``chained_argv`` given ``windows=True``, so the row runs on every OS), with ``lookup`` answering and
+    ``start_child`` replaced by a recorder, ``GitHook.chain`` of a ``pre-push`` in ``<case>/O'Brien/.git/hooks``
+    with the arguments ``origin``, ``x{y,z}`` and ``it's`` starts Git for Windows' MSYS2 shell
+    (``.../usr/bin/sh.exe``) with one string, the command line ``quote_arg_msys2`` builds from the interpreter, the
+    hook's ``/`` path and the arguments. It still starts Git's ``bin/sh.exe`` and a ``python`` with the argument
+    list, whose MS C runtime quoting is git's ``quote_arg_msvc``."""
+    hook_class = defined(module=program, name=NAME_PRE_PUSH_HOOK_CLASS, what="the hook program")
+    chained_argv = defined(module=program, name=NAME_CHAINED_ARGV, what="the hook program")
+    defined(module=program, name=NAME_START_CHILD, what="the hook program")
+    started: List[Dict[str, Any]] = []
+
+    def recording_start(**keywords: Any) -> int:
+        started.append(dict(keywords))
+        return EXIT_OK
+
+    monkeypatch.setattr(target=program, name=NAME_ON_WINDOWS, value=True)
+    monkeypatch.setattr(target=program, name=NAME_CHAINED_ARGV, value=functools.partial(chained_argv, windows=True))
+    monkeypatch.setattr(target=program, name=NAME_START_CHILD, value=recording_start)
+    results: List[Tuple[str, Any, List[Any]]] = []
+    expected: List[Tuple[str, Any, List[Any]]] = []
+
+    for label, line, found, through_msys2 in CHAIN_SEAM_CASES:
+        common = tmp_path / label / QUOTE_DIR_NAME / GIT_DIR_NAME
+        hook = common / DEFAULT_HOOKS_DIR_NAME / PRE_PUSH_HOOK
+        write_file(path=hook, data=line.encode(encoding=ASCII) + LINE_END + SECOND_LINE)
+        copy = tmp_path / label / FRAMEWORK_HOOKS_DIR_NAME / PRE_PUSH_HOOK
+        write_file(path=copy, data=b"")
+        monkeypatch.setattr(target=program, name=NAME_LOOKUP, value=recording_lookup(found=Path(found), asked=[]))
+        started.clear()
+        status = hook_class(program=copy, arguments=CHAIN_SEAM_ARGUMENTS).chain(common=common, data=None)
+        results.append((label, status, [started_argv(keywords=keywords) for keywords in started]))
+        argv = [str(Path(found)), hook.as_posix(), *CHAIN_SEAM_ARGUMENTS]
+        expected.append((label, EXIT_OK, [msys2_expected_line(argv=argv) if through_msys2 else argv]))
+
+    assert results == expected, f"(case, chain's status, what start_child was given) are {results}, not {expected}"
+
+
+def logged_lines(*, log: Path) -> List[str]:
+    """The lines of ``log``; none where it does not exist."""
+    if not log.is_file():
+        return []
+    return log.read_bytes().decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).splitlines()
+
+
+def test_a_chained_sh_hook_gets_the_arguments_git_gives_it(world: World) -> None:
+    """B1 (review/best-practice/verify-01.md), AC-2.1, AC-2.5: a chained ``#!/bin/sh`` pre-push in a directory
+    named ``O'Brien-{a,b}``, which the chain record names, logs its arguments. A push to the remote
+    ``../remote~{y,z}.git`` in which git runs that hook itself (the reference) logs that location twice, the remote's
+    name and location as git passes them to a pre-push; the no-commit push to it exits 0, and its chained hook logs
+    the same arguments. On Windows the hook gets them only from the command line git builds for its MSYS2 shell;
+    elsewhere the kernel starts the hook with the list, so the row holds by construction."""
+    checkout = world.no_commit_checkout()
+    common = checkout / GIT_DIR_NAME
+    framework = world.framework_hooks(common=common)
+    directory = world.base / SPECIAL_HOOKS_DIR_NAME
+    log = world.base / SHELL_ARGUMENTS_LOG_NAME
+    script = SHELL_ARGUMENTS_TEMPLATE.format(log=log.as_posix())
+    write_executable(path=directory / PRE_PUSH_HOOK, data=script.encode(encoding=TEXT_ENCODING))
+    write_chain_record(common=common, scope=SCOPE_GLOBAL, value=directory.as_posix())
+    remote = world.base / SPECIAL_REMOTE_DIR_NAME
+    remote.mkdir()
+    world.git_ok(cwd=remote, args=INIT_BARE)
+    reference = world.run_git(
+        cwd=checkout, args=(PUSH, SPECIAL_REMOTE_LOCATION, REFERENCE_PUSH_REFSPEC), hooks=directory
+    )
+    reference_shown = outcome(completed=reference)
+    assert reference.returncode == EXIT_OK, f"git did not run {directory / PRE_PUSH_HOOK} itself; {reference_shown}"
+    given = logged_lines(log=log)
+    assert given == [SPECIAL_REMOTE_LOCATION, SPECIAL_REMOTE_LOCATION], (
+        f"run by git itself, the hook logged {given}; {reference_shown}"
+    )
+    log.unlink()
+
+    pushed = world.run_git(cwd=checkout, args=(PUSH, SPECIAL_REMOTE_LOCATION, PUSH_REFSPEC), hooks=framework)
+
+    shown = outcome(completed=pushed)
+    chained = logged_lines(log=log)
+    assert chained == given, f"the chained hook logged {chained}, git gives it {given}; {shown}"
+    assert pushed.returncode == EXIT_OK, f"the push failed: {shown}"

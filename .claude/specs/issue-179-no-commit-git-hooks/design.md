@@ -95,18 +95,24 @@ the chain and the mirror names.
      `path_lookup(interpr, 1)` does (`compat/mingw.c` `path_lookup`, `lookup_prog`): over the entries of
      `search_path` (`PATH`, split on `os.pathsep`) in order, skipping an entry that is not absolute, the first
      `<entry>/<name>.exe` that is a file, or `<entry>/<name>` where the name ends in `.exe`, compared without case. The
-     working directory is never searched; `shutil.which` is not used, because on Windows it searches the working
-     directory first (docs.python.org `shutil.which`). `lookup`, a module-level seam, is bound to `path_lookup`;
+     working directory is never searched, so `shutil.which`, which on Windows searches it first, is not used
+     (docs.python.org `shutil.which`). `lookup`, a module-level seam, is bound to `path_lookup`;
      `first_line` is looked up at call time too, so a row replaces it. When the interpreter is found, the list is
      `[found, hook.as_posix(), *arguments]`: the `/`-separated path git passes (git `hook.c` `find_hook`), which a
      husky stub splits on `/`. When it is not found, `InterpreterNotFoundError` prints
      `ERROR: <hook> names the interpreter <name> on its first line, which is not on PATH` and exits 1 (AC-2.5).
+     Where `found` is git's MSYS2 shell, a path whose last parts are `usr`, `bin` and `sh.exe`, each after a separator
+     and compared without case (`compat/mingw.c` `is_msys2_sh`), the hook is started with the command line that git's
+     `quote_arg_msys2` builds from every element of the list, `found` included: one holding whitespace, `\`, `"`, `{`,
+     `'`, `?`, `*` or `~` goes in `"`, with a `\` before each `\` and `"`; an empty one is `""`; any other is left as
+     it is. Every other Windows start keeps the list, whose MS C runtime quoting (docs.python.org `subprocess`) matches
+     git's `quote_arg_msvc` (review/best-practice/verify-01.md#B1).
    - Windows, with any other first line, or no name: `[str(hook), *arguments]`, started with `executable=hook` so that
      CreateProcess runs the file as named.
-5. **The start.** `run_child` gains three keywords: `executable`, `data` and `retry_argv`. With `data` (pre-push), the
+5. **The start.** `run_child` gains the keywords `executable`, `data` and `retry_argv`. With `data` (pre-push), the
    bytes go to the chained hook's standard input through `subprocess.run(input=...)`. Without it, standard input is
-   inherited. There is no shell and no `env` or `cwd` argument, so the environment git set (`GIT_INDEX_FILE` and the
-   rest) and the working directory pass through (AC-2.1). Where `os.name != "nt"`, `chain` passes
+   inherited. `chain` starts no shell and passes no `env` or `cwd`, so the environment git set (`GIT_INDEX_FILE` and
+   the rest) and the working directory pass through (AC-2.1). Where `os.name != "nt"`, `chain` passes
    `retry_argv=["/bin/sh", str(hook), *arguments]`: a start that raises an `OSError` whose `errno` is `errno.ENOEXEC`
    starts `retry_argv` instead, with the same `data`, as git's `start_command` retries through `SHELL_PATH` (git
    `run-command.c` `prepare_cmd`, `start_command`; AC-2.7). Any other `OSError` raises today's `ChildStartError`. The
@@ -130,17 +136,20 @@ return `self.chain(common=common, data=None)`. They resolve no framework root, l
    raises `MissingChecksError` naming it (AC-4.4).
 5. It prints `LINE_FULL_CHECKS`, then runs `run_child(argv=(str(python), str(checks), "--group", "lint", "--group",
    "types", "--group", "security"))` and then `run_child(argv=(str(python), str(runner)))`, both always, from the
-   inherited working directory, which is the work tree's top (AC-4.1). `run_tests.py` with no argument runs its bounded
-   workers in one host-wide suite slot (`run_tests.py` module docstring, `suite_semaphore.py`); the push runs neither
-   `--workers auto` nor the `tests` group (DL-013).
+   inherited working directory, which is the work tree's top (AC-4.1). Both get this program's environment less
+   `GIT_LOCAL_ENV` and the `GIT_CONFIG_KEY_*` and `GIT_CONFIG_VALUE_*` pairs: copies of `setup_hooks.GIT_LOCAL_ENV`
+   and `GIT_CONFIG_PAIR_PREFIXES`, which a test holds equal, as the template imports nothing from the framework. A git
+   call of the checks in another repository then finds that repository, as it does from the main checkout (git-scm
+   githooks; AC-6.1; review/devops/verify-01.md#B1). The chained hook keeps the inherited environment (AC-2.1).
+   `run_tests.py` with no argument runs its bounded workers in one host-wide suite slot (`run_tests.py` module
+   docstring, `suite_semaphore.py`); the push runs neither `--workers auto` nor the `tests` group (DL-013).
 6. A non-zero status of either raises `ChecksBlockedError`, and the hook exits 1 (AC-4.2). Two statuses 0 print
    `LINE_CHECKS_PASSED` and return 0 (AC-4.3).
 
 It reads no `ci-outage-mode` marker and runs no `pre-commit` stage (AC-4.5, DL-008). With no framework
-`.pre-commit-config.yaml`, `memory-reconcile` does not run; the ledger and the lessons still roll at write time through
-`memory_compile.py`. The secret scan runs in the `security` group: `NoCommitCommands.detect_secrets` scans the tracked
-files of the checked-out work tree against a copy of the target's baseline, and passes with a note where the target
-configures no scan (DL-006, AC-3.3). Other pushed commits and refs are not scanned (§ Residuals).
+`.pre-commit-config.yaml`, `memory-reconcile` does not run. The secret scan runs in the `security` group:
+`NoCommitCommands.detect_secrets` scans the tracked files of the checked-out work tree against a copy of the target's
+baseline, and passes with a note where the target configures no scan (DL-006, AC-3.3).
 
 | Line | Stream |
 |---|---|
@@ -174,7 +183,7 @@ Three are new, shared by `enable` and the repair:
   `test_both_chained_directory_rules_agree` (AC-2.1).
 - `mirror_names(*, chained, hooks)` gives the `GITHOOKS_NAMES` outside `HOOK_NAMES` that `chained` holds as a file,
   and with `hooks` given, only those that `hooks` does not hold. Its callers join a relative value to the work tree's
-  top (`top=root`), also for the hooks of a received push, whose relative base is `$GIT_DIR` (§ Residuals).
+  top (`top=root`), also for a received push's hooks (§ Residuals).
 
 `enable(*, root, git, hook_source=None)` works in this order:
 
@@ -186,10 +195,12 @@ Three are new, shared by `enable` and the repair:
    1. When `DIR/pre-commit` or `DIR/pre-push` is not a file, it raises `NoHookSourceError` naming that path (AC-1.7).
    2. It reads `before = effective(git=git)`. When `before.scope` is `worktree`, it raises `WorktreeValueError` with
       `core.hooksPath is <value> from the worktree scope, which outranks any local value` (AC-1.8, DL-014).
-   3. `hooks = common / "framework-hooks"`. The chained directory is `chained_directory(top=root, common=common,
-      value=...)`, given `before`'s value when `before` does not resolve to `hooks`, else `read_chain`'s value.
-   4. It creates `hooks`, copies both files there and `DIR/pre-commit` under each of `mirror_names(chained=<that
-      directory>)` with `shutil.copyfile`, replacing what is there. Where `os.name != "nt"`, it calls
+   3. It creates `hooks = common / "framework-hooks"`, then tests whether `before` resolves to it, so a value naming
+      a deleted `hooks` still resolves to it (AC-1.5; DL-022; review/adversarial-verifier/verify-iteration-01.md#V1).
+      The chained directory is `chained_directory(top=root, common=common, value=...)`, given `before`'s value when
+      it does not resolve, else `read_chain`'s value.
+   4. It copies both files into `hooks` and `DIR/pre-commit` under each of `mirror_names(chained=<that directory>)`
+      with `shutil.copyfile`, replacing what is there. Where `os.name != "nt"`, it calls
       `_add_execute_bits(hooks=hooks)` (AC-1.1, AC-1.9). A directory or copy that fails raises `SetupHooksError`
       naming the path and `_reason(error=error)`, as `_add_execute_bits` does.
    5. When `before` does not resolve to `hooks`, it calls `write_chain(common=common, replaced=before)` (AC-1.2).
@@ -240,16 +251,15 @@ install takes the framework hook directory. EXIT CODES says that `--session-star
    2. It reads `before = effective(git=git)`. A `worktree` scope raises `WorktreeValueError` as C4 step 3.2 does, before
       any write (AC-5.5).
    3. It takes the chained directory as C4 step 3.3 does, and copies `framework-hooks/pre-commit` under each of
-      `mirror_names(chained=<that directory>, hooks=<common>/framework-hooks)` with `shutil.copy`, which keeps the
-      source's mode (AC-5.6).
+      `mirror_names(chained=<that directory>, hooks=<common>/framework-hooks)` with `shutil.copyfile`, then
+      `shutil.copymode`, which keeps the source's mode (AC-5.6, DL-022).
    4. When `before` resolves to the framework hook directory and no copy was added, it returns None: status 0,
       nothing printed (AC-5.1).
    5. When `before` does not resolve, it calls `write_chain(common=common, replaced=before)`, then `write_local` with
       the absolute directory, then reads the value back (AC-5.2).
    6. It returns the repaired line.
 
-   Each failure, an `OSError` mapped to `SetupHooksError` included, prints `SESSION_FAILED` with the setup command
-   followed by ` --hook-source <staging>/templates/githooks` (AC-5.3).
+   Each failure, an `OSError` mapped to `SetupHooksError` included, prints the failure line, `SESSION_FAILED` (AC-5.3).
 4. Otherwise it runs today's `_repair` (UB-2).
 
 As today, it changes no executable bit of an existing file and prints no note.
@@ -262,8 +272,7 @@ As today, it changes no executable bit of an existing file and prints no note.
 **`gate_git_hooks.py`.** The code paths do not change. Its docstring's first sentence names the framework hook
 directory of a no-commit install, and it now says that the child's exit 3 means only "not the top level". A no-commit
 install now gives status 0 or 1, so the gate passes on the child's line, followed by the interpreter line when
-`GIT_HOOK_INTERPRETER` is not usable (AC-5.4). That line holds for a no-commit install too, because the framework hooks
-start with the same `#!/usr/bin/env python`. `INTERPRETER_LINE` reads "the git hooks start with" instead of "the
+`GIT_HOOK_INTERPRETER` is not usable (AC-5.4). `INTERPRETER_LINE` reads "the git hooks start with" instead of "the
 tracked hooks start with", and its pin in `test_gate_git_hooks.py` follows.
 
 ### C6 — `gate_tdd.py`
@@ -288,8 +297,7 @@ for it".
 | Part 11 checklist items 5b, 14 | skipped: #172 |
 
 The closing "lacks capabilities" paragraph does not change, because it names no #179. In Part 12.1, the bullet for
-`gate_git_hooks.py` loses "; a no-commit install is skipped", which would be false (AC-7.4). That bullet describes the
-gate, not a no-commit step.
+`gate_git_hooks.py` loses "; a no-commit install is skipped", which would be false (AC-7.4).
 
 ### Data flow
 
@@ -323,12 +331,12 @@ gate, not a no-commit step.
    "left untouched". `--session-start` now exits 0 or 1; it exited 3. The callers are Rule 8, which C7 rewrites, the
    gate, whose handling of 0 and 1 already fits, and `prompts/update.txt` step 3, whose no-commit run is #183's.
 3. **More copied constants and one copied rule.** The hook program carries `install_mode`'s record constants,
-   `setup_hooks`' chain constants and `GITHOOKS_NAMES`; `setup_hooks` carries the chained-directory rule.
+   `setup_hooks`' chain and environment constants and `GITHOOKS_NAMES`; `setup_hooks` carries the chained-directory
+   rule.
 4. **The Windows interpreter rule** follows `parse_interpreter` and `path_lookup` with `exe_only`, but resolves the
    word after `env` itself, because Git for Windows runs its own `env.exe` and this program does not, and it skips a
    `PATH` entry that is not absolute.
-5. **Every no-commit push runs the full checks locally.** That is the cost #166 decision 2 accepted for stage 1; the
-   suite runs with `run_tests.py`'s bounded workers in one host-wide slot (DL-013).
+5. **Every no-commit push runs the full checks locally**: the cost #166 decision 2 accepted for stage 1 (DL-013).
 6. **A malformed install-mode record now makes every hook exit 1**, a committed install's too, as `setup_hooks.py` and
    `run_checks.py` already refuse it (UB-1 covers an absent or `committed` record).
 7. **Ids whose meaning changed in a revision.** Iteration 01: AC-2.2 (every hook but pre-push passes on its input),
@@ -364,9 +372,9 @@ so the e2e is what starts a chained hook through C2's Windows rule on Windows.
 | Texts | `test/test_install_mode_texts.py` (changed) | Rule 8's table and Part 12.1 |
 | End to end | `test/e2e_installer/e2e_no_commit_git_hooks.py` (new) | below |
 
-**End to end.** The `installer-e2e` job runs `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` on
-`ubuntu-latest` and `windows-latest`. `test/e2e_installer/pytest.ini` already collects `e2e_*.py`, so the workflow does
-not change. The module follows `e2e_git_hooks.py`. It loads `test_framework_update_check_e2e.py` and
+**End to end.** The `installer-e2e` job runs `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`.
+`test/e2e_installer/pytest.ini` already collects `e2e_*.py`, so the workflow does not change. The module follows
+`e2e_git_hooks.py`. It loads `test_framework_update_check_e2e.py` and
 `git_hook_stubs.py` by path, builds its world once and lazily, records every step and judges it in the rows. Every
 fixture git call carries `UpdateProject.identity` (hooks off) and an empty `core.excludesFile`. Every judged command is
 a literal with no `-c` option and no `--no-verify`.
@@ -423,9 +431,6 @@ The rows:
 - `test_a_husky_value_is_replaced_at_session_start_and_chained` (AC-5.2). The repair exits 0 and prints one line that
   names the directory and `local value .husky/_`. Step 7's commit exits 0. `.husky/_/pre-commit`'s log holds its
   entry, and the log of `.git/hooks/pre-commit` gains none.
-
-On `windows-latest`, the framework hooks start the `#!/bin/sh` hooks through C2's Windows rule; on `ubuntu-latest`, the
-kernel starts them.
 
 **Existing tests that change.**
 
@@ -609,17 +614,20 @@ Every entry is an example test unless it says otherwise. "Listing" is
   Nothing is written at system or global scope, nothing is unset, and nothing is written in the work tree (AC-1.6).
 - **The chained hook gains no trust.** It is the hook git would have run without the framework: a value from the
   clone's own configuration scopes, or `.git/hooks`, under a name git itself runs. A value is only joined, resolved and
-  compared, and never reaches a shell. The chained hook is started with an argument list. On Windows, the interpreter
-  is a name looked up in the absolute `PATH` entries only, `.exe` only, as `path_lookup` looks it up with `exe_only`;
-  no file of the work tree is searched (AC-2.5). A chain through another copy of the program stops at the copy whose
-  chained hook is itself (AC-2.4).
+  compared, and never reaches a shell. A chain through another copy of the program stops at the copy whose chained
+  hook is itself (AC-2.4). On Windows, the interpreter is a name looked up in the absolute `PATH` entries only, `.exe`
+  only, as `path_lookup` looks it up with `exe_only`; no file of the work tree is searched (AC-2.5). The program
+  starts `git` the same way: on Windows every git query of the hook runs the absolute path that `path_lookup` finds
+  for `git`, never the bare name, so a `git.exe` at the work tree's top, which CreateProcess would find first
+  (Microsoft Learn `NeedCurrentDirectoryForExePathW`), never runs; with none found, the query raises `GitQueryError`
+  with `MESSAGE_GIT_NOT_STARTED`. Outside Windows the bare name stays: `subprocess` starts it as `os.execvpe` does,
+  over `PATH` only (docs.python.org `subprocess`; review/security/verify-01.md#V-A1).
 - **The hook source.** The operator names it: the `templates/githooks` of the release export that Rule 7 pins. Its
   files are copied byte for byte.
 - **The full checks** run the target's own configured tools and its suite, which CI would run, from the framework
-  root's venv, the suite in one host-wide slot.
-- **Secrets.** There is no scan at the commit. At the push, the full checks scan the tracked files of the checked-out
-  work tree against a copy of the target's baseline, and nothing where the target configures no scan (DL-006). Other
-  pushed commits and refs are not scanned (§ Residuals); the leak guard is #176.
+  root's venv.
+- **Secrets.** There is no scan at the commit. At the push, the `security` group scans the checked-out tracked files
+  (C3, DL-006). Other pushed commits and refs are not scanned (§ Residuals); the leak guard is #176.
 - **Agent bypass.** `gate_tdd` still refuses an agent's `core.hooksPath` writes (UB-7). The repair's writes are its
   own children.
 - **No credential and no network.** The e2e passes git's configuration files in child mappings only
@@ -643,7 +651,6 @@ Every entry is an example test unless it says otherwise. "Listing" is
   `<git common dir>/framework-hooks-chain.json`. Until the install runs a release without this change, its session
   start prints the `GIT HOOKS NOT ENABLED` line naming `--hook-source`. The line is expected, and running its command
   undoes the rollback.
-- **Cost.** Every no-commit push runs the full checks locally (Deviation 5).
 
 ## Acceptance Criteria Mapping
 

@@ -117,11 +117,11 @@ def test_non_bypass_is_allowed(tmp_path: Path, command: str) -> None:
     assert decision.exit_code == 0, f"{command!r} was refused: {decision.stderr}"
 
 
-@pytest.mark.parametrize("command", HOOKS_PATH_BYPASSES)
+@pytest.mark.parametrize(argnames="command", argvalues=HOOKS_PATH_BYPASSES)
 def test_the_hooks_path_refusal_names_no_hooks_directory(tmp_path: Path, command: str) -> None:
     """A no-commit install keeps its hooks outside the tree, so the refusal may not name one directory as the only
     hooks the project has (AC-7.5) — while it still refuses the spelling (UB-7)."""
-    decision = gate_tdd.run(_ctx(tmp_path, command))
+    decision = gate_tdd.run(ctx=_ctx(tmp_path=tmp_path, command=command))
     assert decision.exit_code == 2, f"{command!r} was allowed"
     assert "hooksPath" in decision.stderr, f"{command!r} was refused for another reason: {decision.stderr}"
     assert HOOKS_DIRECTORY_NAME not in decision.stderr, f"the refusal of {command!r} names a hooks directory"

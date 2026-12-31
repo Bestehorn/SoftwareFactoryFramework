@@ -150,7 +150,7 @@ DEFAULT_HOOKS_DIR_NAME = "hooks"
 HOOK_PRE_COMMIT = "pre-commit"
 HOOK_PRE_PUSH = "pre-push"
 #: The names the hook program runs as itself; under every other githooks name it only chains (#179 design C1).
-HOOK_NAMES: Tuple[str, ...] = ("pre-commit", "pre-push")
+HOOK_NAMES: Tuple[str, ...] = (HOOK_PRE_COMMIT, HOOK_PRE_PUSH)
 #: The githooks names, in the order of git-scm githooks, HOOKS; the hook program's `HOOKS` keys are a copy.
 GITHOOKS_NAMES: Tuple[str, ...] = (
     "applypatch-msg",
