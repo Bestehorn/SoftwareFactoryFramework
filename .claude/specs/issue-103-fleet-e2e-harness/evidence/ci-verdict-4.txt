@@ -1,0 +1,18 @@
+$ python scripts/github_wrapper.py wait-run 52881103744 --timeout-seconds 540
+{"run_id": 52881103744, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52881103744"}
+exit=0
+
+$ python scripts/github_wrapper.py get-run 52881103744
+head_sha: afd808ddf303cae120754abebda525ca1d62f059  event: pull_request  head_branch: issue-103-fleet-e2e-harness  run_number: 318  run_attempt: 1
+
+$ python scripts/github_wrapper.py get-jobs 52881103744
+163709760290   completed    success      forge
+163709760619   completed    success      verify (security)
+163709760644   completed    success      installer-e2e (windows-latest)
+163709760663   completed    success      e2e
+163709760692   completed    success      forge-gitlab
+163709760732   completed    success      verify (types)
+163709760750   completed    success      installer-e2e (ubuntu-latest)
+163709760879   completed    success      verify (lint)
+163709760999   completed    success      verify (tests)
+163714214411   completed    success      report

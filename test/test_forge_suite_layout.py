@@ -23,6 +23,13 @@ workflow file and runs no workflow (UB-11).
 Issue #168 (design.md D15): ``report`` also waits for the installer's ``installer-e2e`` job (AC-11.4), whose job and
 verdict guard ``test/test_framework_install_ci_job.py`` reads through this module's workflow reader.
 
+Issue #103 (design.md D11, D12; AC-5.4): ``ci.yml`` gains the job ``e2e`` (``JOB_E2E_GROUP``), which writes both test
+credential files and runs ``E2E_GROUP_COMMAND``, and ``report`` waits for exactly the five jobs of ``REPORT_NEEDS``.
+The report's ``needs`` check (``report_needs_problems``) and the secret's check (``secret_step_problems``, which
+``test/test_forge_gitlab_layout.py`` and ``test/test_e2e_layout.py`` also apply) are functions of the workflow text;
+each also runs on an altered copy that must give a problem: ``e2e`` dropped from ``needs`` (``without_need``), or the
+secret handed to the ``e2e`` job's group step too (``with_secret_on_step``).
+
 Run: ``python scripts/run_tests.py test/test_forge_suite_layout.py``.
 """
 
@@ -67,7 +74,12 @@ JOB_FORGE = "forge"
 JOB_FORGE_GITLAB = "forge-gitlab"
 # The installer's end-to-end job, which `report` also waits for (issue #168 D15, AC-11.4).
 JOB_E2E = "installer-e2e"
+# The fleet end-to-end harness's job, named for the e2e group it runs; `report` also waits for it (issue #103 D11,
+# AC-5.1, AC-5.2). `JOB_E2E` keeps `installer-e2e`, which test/test_framework_install_ci_job.py reads.
+JOB_E2E_GROUP = "e2e"
 JOB_REPORT = "report"
+# AC-5.2: exactly the jobs `report` waits for.
+REPORT_NEEDS = (JOB_VERIFY, JOB_FORGE, JOB_FORGE_GITLAB, JOB_E2E, JOB_E2E_GROUP)
 
 TRIGGER_PUSH = "push"
 TRIGGER_PULL_REQUEST = "pull_request"
@@ -81,11 +93,22 @@ EXPECTED_TRIGGERS = {
 }
 
 FORGE_COMMAND = "python scripts/run_tests.py --workers 1 test/forge"
+# The `e2e` job's one check command (issue #103 D11, AC-5.1).
+E2E_GROUP_COMMAND = "python scripts/run_checks.py --group e2e"
 CREDENTIAL_COMMAND = "python test/forge/write_credential.py"
 SECRET_NAME = "SFF_TEST_TOKEN"  # pragma: allowlist secret
 # Both expression spellings of the secret: the property (`secrets.NAME`) and the index (`secrets['NAME']`).
 SECRET_REFERENCE = re.compile(r"\bsecrets\s*(?:\.\s*SFF_TEST_TOKEN\b|\[\s*['\"]SFF_TEST_TOKEN['\"]\s*\])")
 SECRET_EXPRESSION = re.compile(r"^\$\{\{\s*secrets\.SFF_TEST_TOKEN\s*\}\}$")
+# D12: the jobs whose step running `CREDENTIAL_COMMAND` takes the secret, and no other step does (AC-5.4).
+SECRET_JOBS = (JOB_FORGE, JOB_E2E_GROUP)
+# The altered copies (design.md § Testing Strategy): a `needs:` written as a one-line flow sequence, a step's `run:`
+# line on the step's dash line or under it, and the expression an altered step hands a secret.
+NEEDS_FLOW_LINE = re.compile(pattern=r"^(?P<head> *" + KEY_NEEDS + r":[ \t]*\[)(?P<body>[^\]]*)(?P<tail>\].*)$")
+RUN_LINE = re.compile(pattern=r"^(?P<indent> *)(?P<dash>-[ \t]+)?" + KEY_RUN + r":[ \t]+(?P<command>\S.*)$")
+SECRET_EXPRESSION_TEMPLATE = "${{{{ secrets.{name} }}}}"
+FLOW_JOINER = ", "
+NESTED_INDENT = "  "
 CHECKOUT_ACTION = "actions/checkout@"
 YAML_FALSE = "false"
 # A command that installs the job's tools rather than checking anything.
@@ -541,6 +564,111 @@ def assert_fails_unless_forge_succeeded(*, script: str) -> None:
     overwrites = [line for line in lines[guards[-1] + 1 :] if STATUS_ASSIGNMENT.match(line)]
     assert not overwrites, f"the verdict overwrites the forge job's failing status afterwards: {overwrites}"
     assert STATUS_EXIT.match(lines[-1]), f'the verdict ends with `{lines[-1]}`, not with `exit "$status"`'
+
+
+def report_needs_problems(*, text: str) -> list[str]:
+    """AC-5.2, AC-5.4: in the workflow ``text``, ``report`` waits for exactly the jobs of ``REPORT_NEEDS``."""
+    report = job_named(workflow=WorkflowReader(text=text).read(), name=JOB_REPORT)
+    needs = needs_of(job=report)
+    if sorted(needs) == sorted(REPORT_NEEDS):
+        return []
+    return [f"`{JOB_REPORT}` needs {needs}, not {list(REPORT_NEEDS)}"]
+
+
+def mapping_steps(*, job: Any) -> list[dict[str, Any]]:
+    """The steps of ``job`` that are mappings; empty for a job with no ``steps:`` sequence."""
+    steps = job.get(KEY_STEPS) if isinstance(job, dict) else None
+    return [step for step in steps if isinstance(step, dict)] if isinstance(steps, list) else []
+
+
+def secret_step_problems(
+    *,
+    text: str,
+    workflow: dict[str, Any],
+    reference: re.Pattern[str],
+    expression: re.Pattern[str],
+    secret: str,
+    command: str,
+    jobs: Sequence[str],
+) -> list[str]:
+    """D12 (AC-5.4): each of ``jobs`` has exactly one step that runs ``command``, and its ``env:`` hands ``secret`` the
+    secret ``expression``; and the workflow ``text`` references the secret (``reference``) exactly as many times as
+    those steps, so every textual reference lies in one of them. A job of ``jobs`` that ``workflow`` lacks is a
+    problem, never an exception."""
+    defined = workflow.get(KEY_JOBS)
+    all_jobs = defined if isinstance(defined, dict) else {}
+    problems = []
+    carriers = 0
+    for name in jobs:
+        if not isinstance(all_jobs.get(name), dict):
+            problems.append(f"{WORKFLOW_NAME} has no job `{name}`, whose step running `{command}` takes {secret}")
+            continue
+        writers = [step for step in mapping_steps(job=all_jobs[name]) if run_of(step=step) == command]
+        if len(writers) != 1:
+            problems.append(f"{len(writers)} steps of `{name}` run `{command}`, not one")
+            continue
+        environment = writers[0].get(KEY_ENV)
+        value = environment.get(secret) if isinstance(environment, dict) else None
+        if isinstance(value, str) and expression.match(string=value):
+            carriers += 1
+        else:
+            problems.append(
+                f"the step of `{name}` that runs `{command}` does not hand {secret} the secret: {writers[0]}"
+            )
+    references = len(reference.findall(string=text))
+    if references != carriers:
+        problems.append(
+            f"{WORKFLOW_NAME} references the secret {secret} {references} times, not once per step of {list(jobs)} "
+            f"that runs `{command}` with it ({carriers})"
+        )
+    return problems
+
+
+def forge_secret_problems(*, text: str) -> list[str]:
+    """``secret_step_problems`` for ``SFF_TEST_TOKEN``, its writer ``CREDENTIAL_COMMAND`` and the jobs of
+    ``SECRET_JOBS``, on the workflow ``text``."""
+    return secret_step_problems(
+        text=text,
+        workflow=WorkflowReader(text=text).read(),
+        reference=SECRET_REFERENCE,
+        expression=SECRET_EXPRESSION,
+        secret=SECRET_NAME,
+        command=CREDENTIAL_COMMAND,
+        jobs=SECRET_JOBS,
+    )
+
+
+def without_need(*, text: str, job: str) -> str:
+    """An altered copy of the workflow ``text``: ``job`` dropped from every ``needs:`` written as a one-line flow
+    sequence."""
+    lines: list[str] = []
+    for line in text.splitlines():
+        needs = NEEDS_FLOW_LINE.match(string=line)
+        if needs is None:
+            lines.append(line)
+            continue
+        kept = [need for need in split_flow(body=needs.group("body")) if unquote(text=need) != job]
+        lines.append(needs.group("head") + FLOW_JOINER.join(kept) + needs.group("tail"))
+    return "\n".join(lines) + "\n"
+
+
+def with_secret_on_step(*, text: str, command: str, secret: str) -> str:
+    """An altered copy of the workflow ``text``: every step whose ``run:`` line is ``command`` also hands ``secret``
+    the secret, in an ``env:`` of its own."""
+    lines: list[str] = []
+    for line in text.splitlines():
+        step = RUN_LINE.match(string=strip_comment(text=line))
+        if step is None or unquote(text=step.group("command")) != command:
+            lines.append(line)
+            continue
+        dash = step.group("dash") or ""
+        column = " " * (len(step.group("indent")) + len(dash))
+        lines += [
+            f"{step.group('indent')}{dash}{KEY_ENV}:",
+            f"{column}{NESTED_INDENT}{secret}: {SECRET_EXPRESSION_TEMPLATE.format(name=secret)}",
+            f"{column}{KEY_RUN}: {step.group('command')}",
+        ]
+    return "\n".join(lines) + "\n"
 
 
 @dataclass(frozen=True)
@@ -1183,9 +1311,10 @@ def test_the_forge_job_runs_beside_verify() -> None:
 
 
 def test_the_secret_reaches_one_step() -> None:
-    references = SECRET_REFERENCE.findall(WORKFLOW.read_text(encoding=SOURCE_ENCODING))
-    assert len(references) == 1, f"{WORKFLOW_NAME} references the secret {SECRET_NAME} {len(references)} times"
-    forge = job_named(workflow=read_workflow(), name=JOB_FORGE)
+    """AC-5.4: the ``forge`` job's checks, then ``secret_step_problems`` over ``forge`` and ``e2e``."""
+    text = WORKFLOW.read_text(encoding=SOURCE_ENCODING)
+    workflow = WorkflowReader(text=text).read()
+    forge = job_named(workflow=workflow, name=JOB_FORGE)
     steps = steps_of(job=forge, name=JOB_FORGE)
     credential_steps = [step for step in steps if run_of(step=step) == CREDENTIAL_COMMAND]
     assert len(credential_steps) == 1, f"{len(credential_steps)} steps of `{JOB_FORGE}` run `{CREDENTIAL_COMMAND}`"
@@ -1207,20 +1336,47 @@ def test_the_secret_reaches_one_step() -> None:
         if command != CREDENTIAL_COMMAND and not INSTALL_COMMAND.match(command)
     ]
     assert checks == [FORGE_COMMAND], f"the check commands of `{JOB_FORGE}` are {checks}, expected [{FORGE_COMMAND}]"
+    for name in SECRET_JOBS:
+        job_named(workflow=workflow, name=name)
+    problems = forge_secret_problems(text=text)
+    assert not problems, f"{SECRET_NAME} reaches more than the steps that write a credential with it:\n" + "\n".join(
+        problems
+    )
+
+
+def test_the_secret_check_fails_on_a_step_that_writes_no_credential() -> None:
+    """AC-5.4, the altered copy: with the secret handed to the ``e2e`` job's group step too, the check gives a
+    problem."""
+    text = WORKFLOW.read_text(encoding=SOURCE_ENCODING)
+    altered = with_secret_on_step(text=text, command=E2E_GROUP_COMMAND, secret=SECRET_NAME)
+    assert forge_secret_problems(text=altered), (
+        f"the secret's check finds nothing on a copy of {WORKFLOW_NAME} whose step running `{E2E_GROUP_COMMAND}` "
+        f"also takes {SECRET_NAME}:\n{altered}"
+    )
 
 
 def test_the_report_judges_the_forge_job() -> None:
-    report = job_named(workflow=read_workflow(), name=JOB_REPORT)
-    needs = needs_of(job=report)
-    assert sorted(needs) == sorted([JOB_VERIFY, JOB_FORGE, JOB_FORGE_GITLAB, JOB_E2E]), (
-        f"`{JOB_REPORT}` needs {needs}, not [verify, forge, forge-gitlab, installer-e2e]"
-    )
+    """AC-5.4: ``report`` waits for exactly the five jobs of ``REPORT_NEEDS``, always runs, and fails unless the forge
+    job succeeded."""
+    text = WORKFLOW.read_text(encoding=SOURCE_ENCODING)
+    problems = report_needs_problems(text=text)
+    assert not problems, "\n".join(problems)
+    report = job_named(workflow=WorkflowReader(text=text).read(), name=JOB_REPORT)
     assert condition_of(job=report) == ALWAYS, f"`{JOB_REPORT}` runs `{KEY_IF}: {report.get(KEY_IF)}`, not {ALWAYS}"
     verdicts = [
         command for command in run_commands(steps=steps_of(job=report, name=JOB_REPORT)) if SUMMARY_COMMAND in command
     ]
     assert len(verdicts) == 1, f"{len(verdicts)} steps of `{JOB_REPORT}` run `{SUMMARY_COMMAND}`"
     assert_fails_unless_forge_succeeded(script=verdicts[0])
+
+
+def test_the_report_check_fails_on_a_job_it_does_not_judge() -> None:
+    """AC-5.4, the altered copy: with ``e2e`` dropped from ``report``'s ``needs``, the check gives a problem."""
+    altered = without_need(text=WORKFLOW.read_text(encoding=SOURCE_ENCODING), job=JOB_E2E_GROUP)
+    assert report_needs_problems(text=altered), (
+        f"the `{KEY_NEEDS}` check finds nothing on a copy of {WORKFLOW_NAME} whose `{JOB_REPORT}` does not wait for "
+        f"`{JOB_E2E_GROUP}`:\n{altered}"
+    )
 
 
 def test_the_default_configuration_collects_no_forge_test() -> None:
