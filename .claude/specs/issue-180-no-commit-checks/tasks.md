@@ -108,7 +108,7 @@ Every wave:
 
 ## Wave 3 — D3's read, the no-commit inventory (D4, D5, D7, D8), the end-to-end check, the map, the ledger rows
 
-- [ ] 3.1 TEST: `src/payload/test/test_run_checks.py`: `test_no_commit_inventory_names_both_halves`,
+- [x] 3.1 TEST: `src/payload/test/test_run_checks.py`: `test_no_commit_inventory_names_both_halves`,
   `test_no_commit_commands_name_no_framework_section`, `test_target_halves_take_the_target_configuration` (each
   configured tool's command written out as D5's no-commit row),
   `test_an_unconfigured_tool_passes_with_a_note`, `test_target_halves_exclude_every_hidden_path_under_their_paths`,
@@ -122,23 +122,23 @@ Every wave:
   `test_an_unreadable_state_refuses_before_any_check`.
   — Files: `src/payload/test/test_run_checks.py` — Validates: AC-1.1, AC-1.2, AC-2.1, AC-2.2, AC-2.3, AC-3.1,
   AC-4.3, AC-5.1, AC-6.2, AC-7.1, UB-2, UB-3
-- [ ] 3.2 TEST: `src/payload/test/test_run_checks_no_commit_e2e.py` (new), § Test plan's End-to-end as written there,
+- [x] 3.2 TEST: `src/payload/test/test_run_checks_no_commit_e2e.py` (new), § Test plan's End-to-end as written there,
   every child under `child_environment()` of `src/payload/test/test_framework_update_check_e2e.py` with its own `HOME`
   and `USERPROFILE`. It fails red on a step 4 assertion. — Files:
   `src/payload/test/test_run_checks_no_commit_e2e.py` — Validates: AC-1.1, AC-1.2, AC-2.1, AC-2.2, AC-2.3, AC-3.1,
   AC-4.1, AC-4.2, AC-5.1, UB-2
-- [ ] 3.3 IMPL: in `run_checks.py`, D3's `TargetConfiguration` read with § Error handling's unreadable-configuration
+- [x] 3.3 IMPL: in `run_checks.py`, D3's `TargetConfiguration` read with § Error handling's unreadable-configuration
   row; `inventory`'s no-commit rows of D5's table over D2's `H` and `F`, with D4's flags and D5's notes; D5's
   `FILE_LIST_FIXED_ARGS` and `RELAYED_REPORTS` entries and `run_check`'s baseline copy and exit-3 reading (DL-010),
   with § Error handling's failed-copy row; D7's report paths; D8's SKIP reason from `PIP_PACKAGES` and
   `emit_summary`'s skipped sentence; the module docstring's no-commit section. `run_groups`, `write_reports` and
   `summarize_from` stay unchanged (D5). — Files: `src/payload/scripts/run_checks.py` — Validates: AC-1.1, AC-1.2,
   AC-2.1, AC-2.2, AC-2.3, AC-3.1, AC-4.3, AC-5.1, AC-6.2, AC-7.1, UB-2, UB-3
-- [ ] 3.4 IMPL: the map's `src/payload/scripts/install_mode.py` bullet names the no-commit checks of `run_checks.py`
+- [x] 3.4 IMPL: the map's `src/payload/scripts/install_mode.py` bullet names the no-commit checks of `run_checks.py`
   and `run_tests.py` and `src/payload/test/test_run_checks_no_commit_e2e.py`, keeping what
   `test_the_map_names_the_script` reads; the map stays under its cap. — Files: `docs/forLLMConsumption.md`
   — Validates: design § Files (no criterion)
-- [ ] 3.5 IMPL (ledger): one `python scripts/memory_compile.py ledger add --subject "no-commit checks" --finding …
+- [x] 3.5 IMPL (ledger): one `python scripts/memory_compile.py ledger add --subject "no-commit checks" --finding …
   --evidence … --why …` per row, `--evidence` naming `requirements.md` § Residuals and its bullet, `--why` that it
   lies outside the frozen scope: the source and configurations not judged; the findings judged otherwise (another
   formatter, a failing git, mypy into a hidden module, DL-013); a root record's shared baseline copy and exit 3's

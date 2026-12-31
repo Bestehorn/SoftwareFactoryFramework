@@ -119,3 +119,11 @@
 **Alternatives considered:** keep 1.2 as a guard that passes red — rejected, no capture would show the equality assertion can fail.
 **Evidence:** `review/spec-review/tasks-iteration-02.md` and `review/test-architect/tasks-iteration-02.md` (Verdict lines).
 **Artifacts touched:** tasks.md, review/review-latest.md
+
+## DL-016 — 2026-12-31T01:34:15Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Leave `summarize_from` printing the committed skipped sentence even in a no-commit clone, as a findings-ledger row. Leave `listed` cutting the ruff framework halves at `LIST_MAX_ARGS`: they are file-list checks, which its docstring says show a head and a count.
+**Driver:** the 3.3 implementer's notes: `--summary-from` in a no-commit clone prints `SKIPPED_SENTENCE`, and `--list` cuts the framework ruff commands.
+**Alternatives considered:** pass `no_commit` into `summarize_from`: rejected, D5 keeps `summarize_from` unchanged (frozen scope), and the CI report job never runs in a no-commit target.
+**Evidence:** `run_checks.py` `summarize_from` (calls `emit_summary(results)`) and `listed` (docstring); `evidence/wave-3-green.txt` (707 passed).
+**Artifacts touched:** docs/findings-ledger.md
