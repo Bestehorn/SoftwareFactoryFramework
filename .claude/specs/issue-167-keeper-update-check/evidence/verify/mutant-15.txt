@@ -1,0 +1,48 @@
+Mutant 15: the WARNING omits the standard error
+Clause: AC-3 WARNING names the standard error
+Owning row: test_a_failing_step_leaves_the_tick_healthy
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -161,7 +161,7 @@
+ ) -> UpdateCheckOutcome:
+     """The outcome of a step that printed no line, its line the stage's own text `line`, logged at WARNING naming the
+     project, the step, its `cause` and its standard error `stderr` (AC-3)."""
+-    logger.warning(LOG_NO_LINE, step.name, entry.directory, cause, stream_text(stream=stderr))
++    logger.warning(LOG_NO_LINE, step.name, entry.directory, cause, "")
+     return UpdateCheckOutcome(step=step.name, exit_status=exit_status, line=line, at=tick.started_at)
+ 
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ........F......          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\a-check-error', the step 'check', the status 1 or the cause None, and the standard error 'STDERR OF THE CHECK \ufffd\ufffd: the listing was refused'; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: ', 'the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: ', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: ', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error: ']
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\d-file-error', the step 'file', the status 1 or the cause None, and the standard error 'STDERR OF THE FILE STEP: the forge refused the label'; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: ', 'the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: ', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: ', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38805\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error: ']
+E   assert not ["no WARNING record names 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-38805\\\\te...test_a_failing_step_leaves_the0\\\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error: ']"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38805\test_a_failing_step_leaves_the0\a-check-error printed no line (exit 1); standard error: 
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38805\test_a_failing_step_leaves_the0\d-file-error printed no line (exit 1); standard error: 
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38805\test_a_failing_step_leaves_the0\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: 
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38805\test_a_failing_step_leaves_the0\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error:
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+======================== 1 failed, 72 passed in 41.36s ========================
+exit=1
+seconds=44.0

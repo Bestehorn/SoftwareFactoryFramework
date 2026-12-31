@@ -1,0 +1,42 @@
+Mutant 32: ORDER below project_state
+Clause: AC-1 ORDER above project_state.ORDER
+Owning row: test_the_stage_meets_the_contract
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -51,7 +51,7 @@
+ STAGE = "framework-update"
+ CLASS = CLASS_ACT
+ #: Above ``project_state.ORDER`` (0): the stage runs after the project-state stage.
+-ORDER = 100
++ORDER = -1
+ 
+ # --- The time limit (DL-003) ----------------------------------------------------------------------------------------
+ #: The share of the tick's remaining time at the stage's start that the stage's steps may take together.
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py F..............          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+______________________ test_the_stage_meets_the_contract ______________________
+src\payload\test\test_fleet_framework_update.py:1068: in test_the_stage_meets_the_contract
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the stage's ORDER is -1, not an int above project_state's 0
+E   assert not ["the stage's ORDER is -1, not an int above project_state's 0"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_meets_the_contract
+======================== 1 failed, 72 passed in 42.62s ========================
+exit=1
+seconds=45.8

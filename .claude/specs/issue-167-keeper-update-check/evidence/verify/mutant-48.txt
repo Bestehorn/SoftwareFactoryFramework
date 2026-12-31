@@ -1,0 +1,130 @@
+Mutant 48: snapshot entry without update_check
+Clause: AC-5 snapshot_entry writes update_check
+Owning row: test_only_an_available_project_with_the_script_is_checked
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stage.py mutated as below, then its saved bytes written back:
+sha256 before 498c96759353897291529e39fa644c002dc04d53bcd847530b00cb313c0ce78d, after 498c96759353897291529e39fa644c002dc04d53bcd847530b00cb313c0ce78d, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stage.py
++++ src/payload/scripts/fleet_keeper/stage.py
+@@ -235,7 +235,6 @@
+             FIELD_OPEN_ISSUES: self.open_issues,
+             FIELD_FLEET_RUNS: self.fleet_runs,
+             FIELD_REASON: self.reason,
+-            FIELD_UPDATE_CHECK: None if self.update_check is None else self.update_check.snapshot_entry(),
+         }
+ 
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ..FFFFFFFFFFF..          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+__________ test_only_an_available_project_with_the_script_is_checked __________
+src\payload\test\test_fleet_framework_update.py:1130: in test_only_an_available_project_with_the_script_is_checked
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the three projects, a-unavailable: the snapshot entry {'available': False, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_only_an_available_project0\\a-unavailable', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the three projects, b-without-script: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_only_an_available_project0\\b-without-script', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the three projects, c-served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_only_an_available_project0\\c-served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the three projects, a-unavailable: the snapshot entry {'available': False, 'directory': 'D:\\\\Users\\\\bestem\\\\Ap...ed', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+_______________________ test_every_tick_runs_the_check ________________________
+src\payload\test\test_fleet_framework_update.py:1167: in test_every_tick_runs_the_check
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the two ticks, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_every_tick_runs_the_check0\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the two ticks, served: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\\\Loca...ed', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+___________ test_the_stage_is_held_after_a_failure_and_in_safe_mode ___________
+src\payload\test\test_fleet_framework_update.py:1210: in test_the_stage_is_held_after_a_failure_and_in_safe_mode
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: after a failure, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_the_stage_is_held_after_a0\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     in safe mode, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_the_stage_is_held_after_a0\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["after a failure, served: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\\\Lo...ed', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper f1a72497c97144d684a4e2ef55a20828: the tick started 2026-12-31T12:00:00Z was failing: stage fails-once: RuntimeError: the first tick of the framework-update rows fails here
+WARNING  fleet_keeper.loop:loop.py:619 keeper f1a72497c97144d684a4e2ef55a20828 entered safe mode: 1 failing ticks in a row
+___________ test_available_files_the_update_issue_in_the_same_tick ____________
+src\payload\test\test_fleet_framework_update.py:1257: in test_available_files_the_update_issue_in_the_same_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the available check, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_available_files_the_updat0\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the available check, served: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\...ed', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+____________________ test_no_other_exit_runs_the_file_step ____________________
+src\payload\test\test_fleet_framework_update.py:1308: in test_no_other_exit_runs_the_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check exiting 0, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-0\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the check exiting 1, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-1\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the check exiting 2, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-2\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the check exiting 11, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-11\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the check exiting 12, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-12\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the check exiting 13, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-13\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the check exiting 14, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_other_exit_runs_the_fi0\\exit-14\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the check exiting 0, served: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\...'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38890\test_no_other_exit_runs_the_fi0\exit-1\served printed no line (exit 1); standard error: usage: framework_update_check.py [-h] {record-source} ...
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38890\test_no_other_exit_runs_the_fi0\exit-2\served printed no line (exit 2); standard error: usage: framework_update_check.py [-h] {record-source} ...
+_________________________ test_off_runs_no_file_step __________________________
+src\payload\test\test_fleet_framework_update.py:1339: in test_off_runs_no_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check that is off, served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_off_runs_no_file_step0\\served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the check that is off, served: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData...ed', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps, a-check-error: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\a-check-error', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, b-check-busy: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\b-check-busy', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, c-check-not-configured: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, d-file-error: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\d-file-error', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, e-file-busy: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\e-file-busy', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, f-file-not-configured: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, g-check-cannot-start: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the failing steps, h-check-timed-out: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\h-check-timed-out', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the failing steps, a-check-error: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppD...'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: \nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error:
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1506: in test_each_timeout_is_what_is_left_of_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the moving clock, a-first: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_each_timeout_is_what_is_l0\\a-first', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the moving clock, b-second: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_each_timeout_is_what_is_l0\\b-second', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the moving clock, a-first: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\\\...nd', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+_________________ test_no_step_starts_once_the_limit_is_spent _________________
+src\payload\test\test_fleet_framework_update.py:1542: in test_no_step_starts_once_the_limit_is_spent
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the spent limit, a-first: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_step_starts_once_the_l0\\a-first', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the spent limit, b-second: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_step_starts_once_the_l0\\b-second', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the spent limit, a-first: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\\\L...nd', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+________________ test_no_step_starts_once_the_tick_has_expired ________________
+src\payload\test\test_fleet_framework_update.py:1575: in test_no_step_starts_once_the_tick_has_expired
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the expired tick, a-first: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_step_starts_once_the_t0\\a-first', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the expired tick, b-second: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_no_step_starts_once_the_t0\\b-second', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E   assert not ["the expired tick, a-first: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\\\...nd', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)"]
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1626: in test_the_snapshot_and_status_show_the_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the shown outcome, a-served: the snapshot entry {'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_the_snapshot_and_status_s0\\a-served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the shown outcome, b-unavailable: the snapshot entry {'available': False, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_the_snapshot_and_status_s0\\b-unavailable', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None} has no member update_check (AC-5)
+E     the shown outcome: plain status wrote [('keeper', 'stale, keeper_id 20b05aeaf7134c66a1dc248014703a5d'), ('mode', 'running'), ('conditions', 'none'), ('last tick', 'healthy, started 2026-12-31T12:00:00Z'), ('idle', 'true'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_the_snapshot_and_status_s0\\a-served (none)'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38890\\test_the_snapshot_and_status_s0\\b-unavailable (none)')], not exactly one update line (AC-5)
+E   assert not ["the shown outcome, a-served: the snapshot entry {'available': True, 'directory': 'D:\\\\Users\\\\bestem\\\\AppData\\...tem\\\\pytest-38890\\\\test_the_snapshot_and_status_s0\\\\b-unavailable (none)')], not exactly one update line (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_only_an_available_project_with_the_script_is_checked
+FAILED src/payload/test/test_fleet_framework_update.py::test_every_tick_runs_the_check
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_is_held_after_a_failure_and_in_safe_mode
+FAILED src/payload/test/test_fleet_framework_update.py::test_available_files_the_update_issue_in_the_same_tick
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_other_exit_runs_the_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_off_runs_no_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_limit_is_spent
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_tick_has_expired
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+======================= 11 failed, 62 passed in 50.07s ========================
+exit=1
+seconds=53.0

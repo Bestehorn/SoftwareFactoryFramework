@@ -1,0 +1,33 @@
+Mutant 10: a project left without a step gets an outcome
+Clause: AC-3/DL-012 a project left without a step has no outcome
+Owning row: test_no_step_starts_once_the_limit_is_spent
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -206,6 +206,7 @@
+     later step starts."""
+     checked = run_step(tick=tick, entry=entry, step=CHECK_STEP, limit=limit)
+     if checked is None:
++        entry.update_check = UpdateCheckOutcome(step=STEP_CHECK, exit_status=None, line="the time limit is spent", at=tick.started_at)
+         return False
+     entry.update_check = checked
+     if checked.exit_status != EXIT_AVAILABLE:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ...............          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+============================= 73 passed in 33.42s =============================
+exit=0
+seconds=35.7

@@ -1,0 +1,206 @@
+Mutant 58-e2e: TIME_SHARE 0.0001 (a 30 ms limit)
+Clause: AC-1/AC-2/AC-4 in a real tick (DL-003 0.5)
+Owning row: test_the_keeper_tick_files_the_framework_update
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -55,7 +55,7 @@
+ 
+ # --- The time limit (DL-003) ----------------------------------------------------------------------------------------
+ #: The share of the tick's remaining time at the stage's start that the stage's steps may take together.
+-TIME_SHARE = 0.5
++TIME_SHARE = 0.0001
+ NO_TIME_LEFT = 0.0
+ 
+ # --- The steps (DL-002, DL-008; docs/framework-update-check.md) -----------------------------------------------------
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper_update.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper_update.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper_update.py F                                          [100%]
+
+================================== FAILURES ===================================
+_______________ test_the_keeper_tick_files_the_framework_update _______________
+test\e2e\e2e_keeper_update.py:585: in test_the_keeper_tick_files_the_framework_update
+    assert not problems, _failure_message(problems=problems, runs=runs)
+E   AssertionError: the keeper's update scenario found these problems:
+E     - with update.mode off the clone's update_check is {'at': '2026-12-31T23:09:41Z', 'exit_status': None, 'line': 'the check step did not end within 0.0295713 s: TimeoutExpired', 'step': 'check'}, not {'step': 'check', 'exit_status': 13, 'line': 'off: update.mode is off; nothing checked', 'at': '2026-12-31T23:09:41Z'} (AC-4)
+E     - the clone's update_check is {'at': '2026-12-31T23:09:47Z', 'exit_status': None, 'line': 'the check step did not end within 0.0296191 s: TimeoutExpired', 'step': 'check'}, not file, 0 at '2026-12-31T23:09:47Z' (AC-2)
+E     - the clone's outcome line 'the check step did not end within 0.0296191 s: TimeoutExpired' is not `^in-progress v2026\.01\.07: issue #(?P<number>[0-9]+) \((created|reconciled|found)\)$` (AC-2)
+E     - the open issues labelled framework-update are [], not [(None, 'Framework update to v2026.01.07')]: exit 0
+E     standard output:
+E     []
+E     
+E     standard error:
+E     
+E     - plain `status`'s update line 'D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-5c03dwj2\\clone: the check step did not end within 0.0296191 s: TimeoutExpired (check, exit none, at 2026-12-31T23:09:47Z)' does not name ['file', '0'] (AC-5)
+E     --- `tick`, update.mode off ---
+E     exit code 0, killed at its bound: False; standard output:
+E     
+E     standard error:
+E     INFO: keeper ce37a1968451497282ccb03560b201e8 started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\clone, release v2026.01.05, adapter None
+E     WARNING: the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\clone printed no line (TimeoutExpired after 0.0295713 s); standard error: 
+E     INFO: keeper ce37a1968451497282ccb03560b201e8 stopped: exit code 0
+E     
+E     --- `status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "stopped",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-5c03dwj2\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 0,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "ce37a1968451497282ccb03560b201e8",
+E         "last_forge_pass_at": "2026-12-31T23:09:41Z",
+E         "last_tick": {
+E           "ended_at": "2026-12-31T23:09:43Z",
+E           "errors": [],
+E           "forge_pass": true,
+E           "outcome": "healthy",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             },
+E             {
+E               "class": "act",
+E               "result": "ran",
+E               "stage": "framework-update"
+E             }
+E           ],
+E           "started_at": "2026-12-31T23:09:41Z"
+E         },
+E         "legs": [],
+E         "mode": "stopped",
+E         "pid": 18324,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-5c03dwj2\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "missing",
+E             "state": "rebuilt",
+E             "update_check": {
+E               "at": "2026-12-31T23:09:41Z",
+E               "exit_status": null,
+E               "line": "the check step did not end within 0.0295713 s: TimeoutExpired",
+E               "step": "check"
+E             }
+E           }
+E         ],
+E         "release": "v2026.01.05",
+E         "skipped_records": [],
+E         "started_at": "2026-12-31T23:09:41Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E     --- `tick`, update.mode auto ---
+E     exit code 0, killed at its bound: False; standard output:
+E     
+E     standard error:
+E     INFO: keeper 4486757436fb4ee0be4f2813a0f68be3 started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\clone, release v2026.01.05, adapter None
+E     WARNING: the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\clone printed no line (TimeoutExpired after 0.0296191 s); standard error: 
+E     INFO: keeper 4486757436fb4ee0be4f2813a0f68be3 stopped: exit code 0
+E     
+E     --- `status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "stopped",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-5c03dwj2\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 0,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "4486757436fb4ee0be4f2813a0f68be3",
+E         "last_forge_pass_at": "2026-12-31T23:09:47Z",
+E         "last_tick": {
+E           "ended_at": "2026-12-31T23:09:48Z",
+E           "errors": [],
+E           "forge_pass": true,
+E           "outcome": "healthy",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             },
+E             {
+E               "class": "act",
+E               "result": "ran",
+E               "stage": "framework-update"
+E             }
+E           ],
+E           "started_at": "2026-12-31T23:09:47Z"
+E         },
+E         "legs": [],
+E         "mode": "stopped",
+E         "pid": 28280,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-5c03dwj2\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "",
+E             "state": "ok",
+E             "update_check": {
+E               "at": "2026-12-31T23:09:47Z",
+E               "exit_status": null,
+E               "line": "the check step did not end within 0.0296191 s: TimeoutExpired",
+E               "step": "check"
+E             }
+E           }
+E         ],
+E         "release": "v2026.01.05",
+E         "skipped_records": [],
+E         "started_at": "2026-12-31T23:09:47Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E     --- `status` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     keeper: stopped
+E     mode: stopped
+E     conditions: none
+E     last tick: healthy, started 2026-12-31T23:09:47Z
+E     idle: true
+E     project: D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\clone (ok)
+E     update: D:\Users\bestem\AppData\Local\Temp\sff-e2e-5c03dwj2\clone: the check step did not end within 0.0296191 s: TimeoutExpired (check, exit none, at 2026-12-31T23:09:47Z)
+E     
+E     standard error:
+E     
+E   assert not ["with update.mode off the clone's update_check is {'at': '2026-12-31T23:09:41Z', 'exit_status': None, 'line': 'the ch...nd within 0.0296191 s: TimeoutExpired (check, exit none, at 2026-12-31T23:09:47Z)' does not name ['file', '0'] (AC-5)"]
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_keeper_update.py::test_the_keeper_tick_files_the_framework_update
+============================= 1 failed in 45.35s ==============================
+exit=1
+seconds=48.5

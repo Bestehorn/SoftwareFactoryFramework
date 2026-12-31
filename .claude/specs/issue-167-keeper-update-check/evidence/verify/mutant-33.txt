@@ -1,0 +1,114 @@
+Mutant 33: EXIT_AVAILABLE 11
+Clause: AC-2/DL-008 10 pinned to the check's
+Owning row: test_exit_available_is_the_checks
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -60,7 +60,7 @@
+ 
+ # --- The steps (DL-002, DL-008; docs/framework-update-check.md) -----------------------------------------------------
+ #: The check's exit when a newer release may be installed: ``framework_update_check.py`` ``EXIT_AVAILABLE``.
+-EXIT_AVAILABLE = 10
++EXIT_AVAILABLE = 11
+ SCRIPTS_DIRNAME = "scripts"
+ CHECK_SCRIPT = "framework_update_check.py"
+ FILE_SCRIPT = "framework_update_issue.py"
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py .F...FF.FF..F.F          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+______________________ test_exit_available_is_the_checks ______________________
+src\payload\test\test_fleet_framework_update.py:1079: in test_exit_available_is_the_checks
+    assert is_number(value=stage_value) and stage_value == assigned[0], (
+E   AssertionError: the stage's EXIT_AVAILABLE is 11, not the check's 10 (DL-008)
+E   assert (True and 11 == 10)
+E    +  where True = is_number(value=11)
+___________ test_available_files_the_update_issue_in_the_same_tick ____________
+src\payload\test\test_fleet_framework_update.py:1257: in test_available_files_the_update_issue_in_the_same_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the available check: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_available_files_the_updat0\\served', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_available_files_the_updat0\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_available_files_the_updat0\\served', 'framework_update_issue.py')]
+E     the available check: the timeouts are [150.0], not what is left of the limit, [150.0, 150.0]
+E     the available check, served: the outcome's step is 'check', not 'file' (AC-5)
+E     the available check, served: the outcome's exit status is 10, not 0 (AC-5)
+E     the available check, served: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E   assert not ["the available check: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\...2.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)"]
+____________________ test_no_other_exit_runs_the_file_step ____________________
+src\payload\test\test_fleet_framework_update.py:1308: in test_no_other_exit_runs_the_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check exiting 11: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_no_other_exit_runs_the_fi0\\exit-11\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_no_other_exit_runs_the_fi0\\exit-11\\served', 'framework_update_issue.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_no_other_exit_runs_the_fi0\\exit-11\\served', 'framework_update_check.py')]
+E     the check exiting 11, served: the outcome's step is 'file', not 'check' (AC-5)
+E     the check exiting 11, served: the outcome's exit status is 0, not 11 (AC-5)
+E     the check exiting 11, served: the outcome's line is 'the file step exited 0 and printed no line', not the step's first line 'held v2026.12.31: cooldown until 2027-01-07 (listed)' (AC-5)
+E   assert not ["the check exiting 11: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\...xited 0 and printed no line', not the step's first line 'held v2026.12.31: cooldown until 2027-01-07 (listed)' (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38851\test_no_other_exit_runs_the_fi0\exit-1\served printed no line (exit 1); standard error: usage: framework_update_check.py [-h] {record-source} ...
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38851\test_no_other_exit_runs_the_fi0\exit-2\served printed no line (exit 2); standard error: usage: framework_update_check.py [-h] {record-source} ...
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38851\test_no_other_exit_runs_the_fi0\exit-11\served printed no line (exit 0); standard error:
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\b-check-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\h-check-timed-out', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\b-check-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\h-check-timed-out', 'framework_update_check.py')]
+E     the failing steps, d-file-error: the outcome's step is 'check', not 'file' (AC-5)
+E     the failing steps, d-file-error: the outcome's exit status is 10, not 1 (AC-5)
+E     the failing steps, d-file-error: the stage's line 'available v2026.12.31; installed v2026.12.30 (listed)' does not name the exit status 1
+E     the failing steps, e-file-busy: the outcome's step is 'check', not 'file' (AC-5)
+E     the failing steps, e-file-busy: the outcome's exit status is 10, not 12 (AC-5)
+E     the failing steps, e-file-busy: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'busy: another update step of this clone is running' (AC-5)
+E     the failing steps, f-file-not-configured: the outcome's step is 'check', not 'file' (AC-5)
+E     the failing steps, f-file-not-configured: the outcome's exit status is 10, not 14 (AC-5)
+E     the failing steps, f-file-not-configured: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'not configured: delivery.trunk' (AC-5)
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\d-file-error', the step 'file', the status 1 or the cause None, and the standard error 'STDERR OF THE FILE STEP: the forge refused the label'; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: ', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error: ']
+E   assert not ["the failing steps: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\py... is 'check', not 'file' (AC-5)", "the failing steps, e-file-busy: the outcome's exit status is 10, not 12 (AC-5)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: \nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error:
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1506: in test_each_timeout_is_what_is_left_of_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the moving clock: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_each_timeout_is_what_is_l0\\b-second', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_each_timeout_is_what_is_l0\\b-second', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_each_timeout_is_what_is_l0\\b-second', 'framework_update_issue.py')]
+E     the moving clock: the timeouts are [150.0, 131.25], not what is left of the limit, [150.0, 131.25, 112.5, 93.75]
+E     the moving clock, a-first: the outcome's step is 'check', not 'file' (AC-5)
+E     the moving clock, a-first: the outcome's exit status is 10, not 0 (AC-5)
+E     the moving clock, a-first: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E     the moving clock, b-second: the outcome's step is 'check', not 'file' (AC-5)
+E     the moving clock, b-second: the outcome's exit status is 10, not 0 (AC-5)
+E     the moving clock, b-second: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E   assert not ["the moving clock: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pyt...2.31: issue #7 (created)' (AC-5)", "the moving clock, b-second: the outcome's step is 'check', not 'file' (AC-5)", ...]
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1626: in test_the_snapshot_and_status_show_the_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the tick's entry of a-served: the outcome's step is 'check', not 'file' (AC-5)
+E     the tick's entry of a-served: the outcome's exit status is 10, not 0 (AC-5)
+E     the tick's entry of a-served: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E     the shown outcome, a-served: the outcome's step is 'check', not 'file' (AC-5)
+E     the shown outcome, a-served: the outcome's exit status is 10, not 0 (AC-5)
+E     the shown outcome, a-served: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E   assert not ["the tick's entry of a-served: the outcome's step is 'check', not 'file' (AC-5)", "the tick's entry of a-served: the ...2.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)"]
+_____________________ test_a_tick_writes_only_fleet_state _____________________
+src\payload\test\test_fleet_framework_update.py:1735: in test_a_tick_writes_only_fleet_state
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the two written ticks: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_tick_writes_only_fleet_0\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_tick_writes_only_fleet_0\\served', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_tick_writes_only_fleet_0\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_tick_writes_only_fleet_0\\served', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38851\\test_a_tick_writes_only_fleet_0\\served', 'framework_update_check.py')]
+E   assert not ["the two written ticks: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\...Temp\\\\pytest-of-bestem\\\\pytest-38851\\\\test_a_tick_writes_only_fleet_0\\\\served', 'framework_update_check.py')]"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_exit_available_is_the_checks
+FAILED src/payload/test/test_fleet_framework_update.py::test_available_files_the_update_issue_in_the_same_tick
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_other_exit_runs_the_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_tick_writes_only_fleet_state
+======================== 7 failed, 66 passed in 50.65s ========================
+exit=1
+seconds=53.5

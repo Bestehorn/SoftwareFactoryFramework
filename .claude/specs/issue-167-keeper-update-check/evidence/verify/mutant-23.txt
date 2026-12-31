@@ -1,0 +1,42 @@
+Mutant 23: no marker options in the argv
+Clause: AC-1 argv
+Owning row: test_only_an_available_project_with_the_script_is_checked
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -96,7 +96,7 @@
+         """``[sys.executable, *marker_options(), <framework_root>/scripts/<script>, *arguments]``, the marker options
+         read now."""
+         script = framework_root / SCRIPTS_DIRNAME / self.script
+-        return [sys.executable, *interpreter.marker_options(), str(script), *self.arguments]
++        return [sys.executable, str(script), *self.arguments]
+ 
+ 
+ CHECK_STEP = Step(name=STEP_CHECK, script=CHECK_SCRIPT, arguments=CHECK_ARGUMENTS)
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ..F............          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+__________ test_only_an_available_project_with_the_script_is_checked __________
+src\payload\test\test_fleet_framework_update.py:1130: in test_only_an_available_project_with_the_script_is_checked
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the three projects, call 0 (framework_update_check.py of c-served): the argv is ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38822\\test_only_an_available_project0\\c-framework-root\\scripts\\framework_update_check.py'], not ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'sff_test_marker', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38822\\test_only_an_available_project0\\c-framework-root\\scripts\\framework_update_check.py'] (AC-1)
+E   assert not ["the three projects, call 0 (framework_update_check.py of c-served): the argv is ['D:\\\\Users\\\\bestem\\\\CodeWorks...\pytest-38822\\\\test_only_an_available_project0\\\\c-framework-root\\\\scripts\\\\framework_update_check.py'] (AC-1)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_only_an_available_project_with_the_script_is_checked
+======================== 1 failed, 72 passed in 45.72s ========================
+exit=1
+seconds=49.2

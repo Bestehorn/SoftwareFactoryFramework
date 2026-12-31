@@ -1,0 +1,68 @@
+Mutant 38: exit 1 raises out of the stage
+Clause: AC-3 any exit leaves the tick healthy
+Owning row: test_a_failing_step_leaves_the_tick_healthy
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -189,6 +189,8 @@
+         cause = CAUSE_ERROR.format(kind=type(error).__name__, error=error)
+         line = LINE_NOT_STARTED.format(step=step.name, cause=cause)
+         return no_line(tick=tick, entry=entry, step=step, exit_status=None, line=line, cause=cause, stderr=None)
++    if completed.returncode == 1:
++        raise RuntimeError("the step exited 1")
+     printed = first_line(stream=completed.stdout)
+     if printed:
+         return UpdateCheckOutcome(step=step.name, exit_status=completed.returncode, line=printed, at=tick.started_at)
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ......F.F......          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+____________________ test_no_other_exit_runs_the_file_step ____________________
+src\payload\test\test_fleet_framework_update.py:1308: in test_no_other_exit_runs_the_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check exiting 1: the tick answered 'failing', its last tick {'ended_at': '2026-12-31T12:00:00Z', 'errors': ['stage framework-update: RuntimeError: the step exited 1'], 'forge_pass': True, 'outcome': 'failing', 'stages': [{'class': 'act', 'result': 'error', 'stage': 'framework-update'}], 'started_at': '2026-12-31T12:00:00Z'}, not healthy
+E     the check exiting 1, served: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E   assert not ["the check exiting 1: the tick answered 'failing', its last tick {'ended_at': '2026-12-31T12:00:00Z', 'errors': ['sta... check exiting 1, served: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 3a3c6a79e8d24da590cc79109b60846e: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: RuntimeError: the step exited 1
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38865\test_no_other_exit_runs_the_fi0\exit-2\served printed no line (exit 2); standard error: usage: framework_update_check.py [-h] {record-source} ...
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps: the tick answered 'failing', its last tick {'ended_at': '2026-12-31T12:00:00Z', 'errors': ['stage framework-update: RuntimeError: the step exited 1'], 'forge_pass': True, 'outcome': 'failing', 'stages': [{'class': 'act', 'result': 'error', 'stage': 'framework-update'}], 'started_at': '2026-12-31T12:00:00Z'}, not healthy
+E     the failing steps: the stage framework-update is ('act', 'error') in the last tick, not ('act', 'ran')
+E     the failing steps: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\b-check-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\h-check-timed-out', 'framework_update_check.py')]
+E     the failing steps, a-check-error: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, b-check-busy: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, c-check-not-configured: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, d-file-error: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, e-file-busy: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, f-file-not-configured: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, g-check-cannot-start: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, h-check-timed-out: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\a-check-error', the step 'check', the status 1 or the cause None, and the standard error 'STDERR OF THE CHECK \ufffd\ufffd: the listing was refused'; the WARNING records are ['keeper 98448dc460a1454cb5126fb169f4ef73: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: RuntimeError: the step exited 1']
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\d-file-error', the step 'file', the status 1 or the cause None, and the standard error 'STDERR OF THE FILE STEP: the forge refused the label'; the WARNING records are ['keeper 98448dc460a1454cb5126fb169f4ef73: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: RuntimeError: the step exited 1']
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\g-check-cannot-start', the step 'check', the status None or the cause 'OSError', and the standard error ''; the WARNING records are ['keeper 98448dc460a1454cb5126fb169f4ef73: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: RuntimeError: the step exited 1']
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38865\\test_a_failing_step_leaves_the0\\h-check-timed-out', the step 'check', the status None or the cause 'TimeoutExpired', and the standard error ''; the WARNING records are ['keeper 98448dc460a1454cb5126fb169f4ef73: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: RuntimeError: the step exited 1']
+E   assert not ["the failing steps: the tick answered 'failing', its last tick {'ended_at': '2026-12-31T12:00:00Z', 'errors': ['stage...heck-not-configured: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.loop:loop.py:617 keeper 98448dc460a1454cb5126fb169f4ef73: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: RuntimeError: the step exited 1
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_other_exit_runs_the_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+======================== 2 failed, 71 passed in 43.80s ========================
+exit=1
+seconds=46.9

@@ -1,0 +1,81 @@
+Mutant 44: the check's outcome kept after the file step
+Clause: AC-5 step the last
+Owning row: test_available_files_the_update_issue_in_the_same_tick
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -213,7 +213,6 @@
+     filed = run_step(tick=tick, entry=entry, step=FILE_STEP, limit=limit)
+     if filed is None:
+         return False
+-    entry.update_check = filed
+     return True
+ 
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py .....F..FF..F..          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+___________ test_available_files_the_update_issue_in_the_same_tick ____________
+src\payload\test\test_fleet_framework_update.py:1257: in test_available_files_the_update_issue_in_the_same_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the available check, served: the outcome's step is 'check', not 'file' (AC-5)
+E     the available check, served: the outcome's exit status is 10, not 0 (AC-5)
+E     the available check, served: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E   assert not ["the available check, served: the outcome's step is 'check', not 'file' (AC-5)", "the available check, served: the ou...2.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)"]
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps, d-file-error: the outcome's step is 'check', not 'file' (AC-5)
+E     the failing steps, d-file-error: the outcome's exit status is 10, not 1 (AC-5)
+E     the failing steps, d-file-error: the stage's line 'available v2026.12.31; installed v2026.12.30 (listed)' does not name the exit status 1
+E     the failing steps, e-file-busy: the outcome's step is 'check', not 'file' (AC-5)
+E     the failing steps, e-file-busy: the outcome's exit status is 10, not 12 (AC-5)
+E     the failing steps, e-file-busy: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'busy: another update step of this clone is running' (AC-5)
+E     the failing steps, f-file-not-configured: the outcome's step is 'check', not 'file' (AC-5)
+E     the failing steps, f-file-not-configured: the outcome's exit status is 10, not 14 (AC-5)
+E     the failing steps, f-file-not-configured: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'not configured: delivery.trunk' (AC-5)
+E   assert not ["the failing steps, d-file-error: the outcome's step is 'check', not 'file' (AC-5)", "the failing steps, d-file-error...led v2026.12.30 (listed)', not the step's first line 'busy: another update step of this clone is running' (AC-5)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38880\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38880\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38880\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: \nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38880\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error:
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1506: in test_each_timeout_is_what_is_left_of_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the moving clock, a-first: the outcome's step is 'check', not 'file' (AC-5)
+E     the moving clock, a-first: the outcome's exit status is 10, not 0 (AC-5)
+E     the moving clock, a-first: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E     the moving clock, b-second: the outcome's step is 'check', not 'file' (AC-5)
+E     the moving clock, b-second: the outcome's exit status is 10, not 0 (AC-5)
+E     the moving clock, b-second: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E   assert not ["the moving clock, a-first: the outcome's step is 'check', not 'file' (AC-5)", "the moving clock, a-first: the outcom...2.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)"]
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1626: in test_the_snapshot_and_status_show_the_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the tick's entry of a-served: the outcome's step is 'check', not 'file' (AC-5)
+E     the tick's entry of a-served: the outcome's exit status is 10, not 0 (AC-5)
+E     the tick's entry of a-served: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E     the shown outcome, a-served: the outcome's step is 'check', not 'file' (AC-5)
+E     the shown outcome, a-served: the outcome's exit status is 10, not 0 (AC-5)
+E     the shown outcome, a-served: the outcome's line is 'available v2026.12.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)
+E   assert not ["the tick's entry of a-served: the outcome's step is 'check', not 'file' (AC-5)", "the tick's entry of a-served: the ...2.31; installed v2026.12.30 (listed)', not the step's first line 'in-progress v2026.12.31: issue #7 (created)' (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_available_files_the_update_issue_in_the_same_tick
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+======================== 4 failed, 69 passed in 45.44s ========================
+exit=1
+seconds=48.4
