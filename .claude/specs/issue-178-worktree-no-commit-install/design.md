@@ -1,7 +1,7 @@
 # Design — issue #178: give framework-created worktrees a working no-commit install
 
 Tier: M (DL-001). Satisfies `requirements.md` AC-1.1 to AC-7.2 and UB-1 to UB-5, nothing more. Inputs:
-`research/worktree-install.md`, `research/issue-body.md`, `decisions/decision-log.md` DL-001 to DL-006.
+`research/worktree-install.md`, `research/issue-body.md`, `decisions/decision-log.md` DL-001 to DL-014.
 
 ## User Prompts
 
@@ -28,11 +28,12 @@ the main checkout, it copies the hidden install's `.claude/hooks/`, `.claude/rul
 `scripts/` into a linked worktree of the same clone at the same paths and, where Claude Code keeps the local settings
 file with the worktree (Windows), writes the worktree's `.claude/settings.local.json` from the main checkout's with
 its temp-directory values re-pointed. It judges everything before it writes anything, and undoes its own writes when
-a write fails. Every carried path is matched by an anchored line of the clone's one exclude file, so it is ignored in
-the worktree: the worktree's status stays empty and a plain `git worktree remove` deletes it with the worktree — no
-teardown verb. `/work-issue` Step 3 and the orchestrator's `## PREPARE` step 2 run the step right after their
-`git worktree add` when `install_mode.py get` prints `no-commit`; every teardown text states that the removal takes
-the carried install with it; the setup prompt drops #178 from Rule 8's not-yet-available list and names the step.
+a write fails. Every carried path is matched by an anchored line of the clone's one exclude file, and the step confirms
+with `git check-ignore` that it is ignored in the worktree: the worktree's status stays empty and a plain
+`git worktree remove` deletes it with the worktree — no teardown verb. `/work-issue` Step 3 and the orchestrator's
+`## PREPARE` step 2 run the step right after their `git worktree add` when `install_mode.py get` prints `no-commit`;
+every teardown text states that the removal takes the carried install with it; the setup prompt drops #178 from Rule
+8's not-yet-available list and names the step.
 
 Nothing under `src/hooks/` changes: `hooks.LAUNCHER`, `installed_project_dir`, `registration`, `selftest`,
 `hooklib.local_settings_file` and `gate_claim.WORKTREE_ADD_RE` are used as they are. Nothing in the clone's git common
@@ -49,22 +50,26 @@ Symbols: `CMD_WORKTREE_INSTALL = "worktree-install"`, registered in `_parser` wi
 existing `OPTION_PATH` (`--path`, `DEST_PATH`), metavar `WORKTREE`; handler `_command_worktree_install`; request
 `worktree_request`; plan `worktree_plan`; writes `place_worktree`; output `LINE_PLACED = "placed {path}"` and
 `LINE_INSTALLED = "installed {worktree}"`. The module docstring gains the verb under USAGE and its reasons under
-REFUSALS; EXIT CODES is unchanged.
+REFUSALS; EXIT CODES keeps its codes and gains, for worktree-install, a failed write or read-back (the run's writes
+undone, or each path `_undo` could not delete named); the docstring's first line names the worktree install.
 
 Behaviour, from the working directory (the session's directory, the main checkout's top):
 
-1. `worktree_request` judges the clone (D5 refusals R1 to R3): the working directory is the top of the main checkout
-   of its clone; `read_mode` is `no-commit`; `--path`, resolved against the working directory, is a linked worktree of
-   this clone, listed by `_working_trees` and not its first (main) entry.
-2. `worktree_plan` surveys the main checkout (D3, D4), reads every source's bytes into memory, and judges each
-   destination under the worktree (R4 to R9). Every reason found is collected (`_collected`) and refused together.
+1. `worktree_request` judges the clone (Error handling, refusals R1 to R3): the working directory is the top of the
+   main checkout of its clone; `read_mode` is `no-commit`; `--path`, resolved against the working directory, is a
+   linked worktree of this clone, listed by `_working_trees` and not its first (main) entry.
+2. `worktree_plan` surveys the main checkout (D3, D4), reads every source's bytes into memory (`_read_bytes`), and
+   judges each destination under the worktree (R4 to R9). Every reason found is collected (`_collected`) and refused
+   together.
 3. `place_worktree` writes each planned file (D5); on success it prints one `placed <relative path>` line per file in
    plan order, then `installed <worktree, forward slashes>`, and exits 0.
 
-The readers this verb shares with `companion bind` — `CheckoutWalk`, `found_set`, `_tracked`, `_working_trees` and the
-main-top judgement of `_refuse_not_main_top` (factored into `_main_top_problem`, which returns the reason or None) —
-take a keyword `command` naming the running verb in their messages; its default is `companion bind`, so the bind's
-messages and behaviour are unchanged.
+The readers this verb shares with `companion bind` — `CheckoutWalk`, `found_set`, `_tracked`, `_working_trees`,
+`_read_bytes` and the main-top judgement of `_refuse_not_main_top` (factored into `_main_top_problem`, which returns
+the reason or None) — take a keyword `command` naming the running verb in their messages; its default is
+`companion bind`, so the bind's messages and behaviour are unchanged. `worktree_request` and `worktree_plan` collect
+(`_collected`) every error these readers raise into the one `WorktreeRefusalError`, so no companion class leaves
+`worktree-install`.
 
 Decision: a verb of `install_mode.py`.
 Alternatives considered:
@@ -103,8 +108,8 @@ is a snapshot of the main install at the step; refreshing it is #183 (requiremen
 
 ### D3 — The carried set
 
-`carried_roots(*, clone)` returns `_runtime_roots(clone)` — `HOOKS_RELATIVE` (`.claude/hooks`), then each
-`hidden_paths` entry that is `scripts` or lies under it — followed by `RULES_RELATIVE = ".claude/rules"`.
+`carried_roots(*, clone)` returns `_runtime_roots(clone=clone)` — `HOOKS_RELATIVE` (`.claude/hooks`), then each
+`hidden_paths` entry that is `scripts` or lies under it — followed by `RULES_RELATIVE = f"{CLAUDE_DIR_NAME}/rules"`.
 `found_set(checkout=<main>, roots=carried_roots(...), command=...)` walks them (`CheckoutWalk`: `__pycache__` never
 entered; a path that resolves out of the main checkout is named and never read) and drops every path the main
 checkout tracks. A kept file is carried only where it lies at or under an entry `hidden_paths` lists; one that does
@@ -125,7 +130,9 @@ Decision: the minimum of DL-004 and nothing else.
 - Not carried, the git hooks: the hook directory, its chain record and `core.hooksPath` are the common directory's
   (research §1; `PrePushHook` reads the framework root from it).
 - Not carried, `.claude/agents`, `.claude/commands`, `.claude/skills`: read through from the main checkout
-  (code.claude.com/docs/en/worktrees, "What worktrees share with the main checkout"; DL-004).
+  (code.claude.com/docs/en/worktrees, "What worktrees share with the main checkout"; DL-004). The read-through holds
+  where the worktree has no such directory at its root: the step creates none of them, and a branch that tracks one of
+  them loads only its own copy, which is outside this ask.
 - Not carried, `CLAUDE.local.md`, `.claude/docs/`, `.mcp.json`, `config/framework.json`, `.claude/FRAMEWORK_COMMIT`:
   `selftest` reads none of them and no command the flows run in the worktree needs one (of the settings module
   `run_checks.py` calls only `framework_settings.framework_roots`; `run_tests.py` reads the mode record and
@@ -135,10 +142,11 @@ Decision: the minimum of DL-004 and nothing else.
 
 ### D4 — The local settings file on Windows
 
-Symbols: `LOCAL_SETTINGS_RELATIVE = ".claude/settings.local.json"`; `LOCAL_SETTINGS_PER_WORKTREE = os.name == "nt"`,
-the rule of `hooklib._local_settings_root` and of code.claude.com/docs/en/settings ("Where Claude Code keeps the local
-file in a git repository"), a module constant the unit tests set to exercise both branches on any OS; `FIELD_ENV =
-"env"`; `TEMP_VARIABLES = ("TMPDIR", "TEMP", "TMP")`; `SCOPED_TEMP_PARTS = ("tmp", "os-temp")`;
+Symbols: `LOCAL_SETTINGS_RELATIVE = f"{CLAUDE_DIR_NAME}/settings.local.json"`;
+`LOCAL_SETTINGS_PER_WORKTREE = os.name == framework_settings.WINDOWS_OS_NAME`, the rule of
+`hooklib._local_settings_root` and of code.claude.com/docs/en/settings ("Where Claude Code keeps the local file in a
+git repository"), a module constant the unit tests set to exercise both branches on any OS; `FIELD_ENV = "env"`;
+`TEMP_VARIABLES = ("TMPDIR", "TEMP", "TMP")`; `SCOPED_TEMP_PARTS = (SCRATCH_DIR_NAME, "os-temp")`;
 `local_settings_bytes(*, data, worktree, name)`.
 
 Where `LOCAL_SETTINGS_PER_WORKTREE` holds, the plan adds one file: `local_settings_bytes` of the main checkout's
@@ -147,10 +155,11 @@ read as UTF-8 JSON and must be an object (R9). The written object is that object
 where its `env` member is an object, each of `TEMP_VARIABLES` it holds is replaced by
 `str(<worktree resolved> / "tmp" / "os-temp")`, the form `gate_scoped_temp.run` writes (`str(scoped.resolve())`); no
 variable is added, and every other member — the full local registration in `hooks`, `permissions` — is kept as it is.
-It is serialized as `hooks.local_registration` writes the file (`hooklib.write_json_atomic` with `sort_keys=False`):
-indent 2, members unsorted, a final line feed. The
-registration holds no path (`hooks.registration_block(no_commit=True)`: `<interpreter> -I -X utf8 -c <LAUNCHER>
-<event> --no-commit`), so it is valid in the worktree as written. The temp directory itself is not created:
+It is serialized as JSON with indent 2, members unsorted and a final line feed, which is the object
+`hooks.local_registration` writes. That writer's text mode gives CRLF line ends on Windows; every reader parses the
+JSON, so the line ends do not matter, and the tests compare parsed objects. The registration holds no path
+(`hooks.registration_block(no_commit=True)`: `<interpreter> -I -X utf8 -c <LAUNCHER> <event> --no-commit`), so it is
+valid in the worktree as written. The temp directory itself is not created:
 `gate_scoped_temp.run` creates it at the first session start there.
 
 Elsewhere the step writes no local settings file: Claude Code and `hooklib.local_settings_file` read the main
@@ -163,16 +172,20 @@ write the file on every OS (a file no reader reads on macOS and Linux).
 ### D5 — Judge first, write second, undo on failure
 
 `worktree_plan` returns a `WorktreePlan` (Data and records) only when no reason R4 to R9 was found. Every destination
-is `<worktree>/<relative>`, the relative path a `CheckoutWalk` path, so it holds no `..` part. A destination is
-planned only where nothing is there (`_holds` false), the worktree does not track it, and its nearest existing parent
-(`_nearest_existing`), resolved, is a directory at or under the resolved worktree. The plan records, deepest first,
-each directory on a destination's path below the worktree's top that does not exist yet.
+is `<worktree>/<relative>`, the relative path a `CheckoutWalk` path; a carried path holding a `..` part is refused
+(R5). A destination is planned only where nothing is there (`_holds` false), the worktree does not track it, its
+nearest existing parent (`_nearest_existing`), resolved, is a directory equal to that parent's own path under the
+resolved worktree (no link or `..` on the path), and `git check-ignore` in the worktree reports it ignored (R7, R8).
+The plan records, deepest first, each directory on a destination's path below the worktree's top that does not exist
+yet.
 
 `place_worktree` writes each file with `_write` (`framework_settings.write_atomically`: a temporary file beside the
-destination, fsync, replace; a failed write removes its temporary file) and reads it back. On the first write or
-read-back that fails it calls `_undo`: every file this run wrote is deleted, last first, then every directory the plan
-recorded that is now empty, deepest first; then it raises `WorktreePlaceError`. A deletion that fails is named, never
-retried. The worktree is left as `git worktree add` made it, which is what DL-005's removal then takes away.
+destination, fsync, replace; a failed write removes its temporary file) and reads it back. Each file is written
+owner-only (the mode `mkstemp` gives) and the source's mode is not copied: no carried file is executed directly, and
+AC-2.3 compares bytes. On the first write or read-back that fails it calls `_undo`: every file this run wrote is
+deleted, last first, then every directory the plan recorded that is now empty, deepest first; then it raises
+`WorktreePlaceError`. A deletion that fails is named, never retried. The worktree is left as `git worktree add` made
+it, which is what DL-005's removal then takes away.
 
 Decision: refuse an existing destination rather than overwrite or accept equal bytes. Alternative: hold a destination
 with equal bytes, as `_planned` does for `companion bind` (a re-run writes nothing). Rejected: a flow never re-runs
@@ -183,10 +196,12 @@ the step — a non-zero step removes the worktree (AC-4.2) — and a fresh workt
 `git worktree remove` checks cleanliness with `status --porcelain --ignore-submodules=none --untracked-files=normal`,
 without `--ignored`, and then deletes the work tree with `remove_dir_recursively` (`builtin/worktree.c`
 `check_clean_worktree`, `delete_git_work_tree`, github.com/git/git master; git-scm.com/docs/git-worktree "remove"). The exclude file is the common directory's and serves every worktree (git-scm.com/docs/gitrepository-layout
-`info`; git-scm.com/docs/gitignore). Every carried file lies under an anchored entry (D3), so it is ignored, does not
-block a plain removal (AC-3.2) and is deleted with the directory (AC-3.1); being copies, nothing outside the worktree
-is reached (AC-3.3). That anchored entries anchor at each linked worktree's top is not quoted in git's documentation
-(research Open point 4); the end-to-end check asserts it.
+`info`; git-scm.com/docs/gitignore). Every carried file lies under an anchored entry (D3), and R8 has confirmed with
+`git check-ignore` in the worktree that it is ignored, so it does not block a plain removal (AC-3.2) and is deleted
+with the directory (AC-3.1); being copies, nothing outside the worktree is reached (AC-3.3). gitignore(5), PATTERN
+FORMAT: patterns of `$GIT_COMMON_DIR/info/exclude` "are treated as if they are specified at the root of the working
+tree, i.e. a leading "/" in such patterns anchors the match at the root of the repository", so each anchored entry
+anchors at the linked worktree's top; the end-to-end check asserts it.
 
 Decision: no teardown verb; the teardown texts keep today's commands (UB-1). Alternative: a `worktree-uninstall` verb
 deleting the carried files before the removal — it adds a command to four teardowns and protects nothing git does not
@@ -198,7 +213,7 @@ Files: `clients/claude/commands/work-issue.md`, `clients/claude/agents/issue-wor
 `clients/claude/commands/close-session.md`.
 
 The step's text, the same in both creation sites (AC-1.3, AC-7.1), placed directly after the `git worktree add`
-command and before every other command of the site:
+command and before every command the site names after it:
 - the condition: `python scripts/install_mode.py get`, run from the session's directory; it prints `no-commit` → run
   `python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>` from the session's directory,
   as its own command, before any other command runs in the worktree — its venv included — and before any delegate is
@@ -214,8 +229,9 @@ Sites:
 - `work-issue.md` "Step 3: Worktree off freshly-fetched `origin/<main>`": a new bullet directly after the
   `git worktree add` bullet, before the `WORKTREE`/`BRANCH` record bullet and the per-worktree venv bullet; its
   escalation is "Escalation and the ambiguous-issue path".
-- `issue-work-orchestrator.md` `## PREPARE` step 2: the same sentences at the end of step 2, so step 3 (the venv)
-  follows; no step is renumbered; its escalation is `# Escalation`.
+- `issue-work-orchestrator.md` `## PREPARE` step 2: the same sentences directly after the `git worktree add …`
+  command sentence, before "Resolve and record"; step 3 (the venv) follows; no step is renumbered; its escalation is
+  `# Escalation`.
 - The rework worktree "cut from `origin/<main>`" — `work-issue.md` Step 8 (`verification: session`) and
   `## MERGE_CLEANUP` step 4 — gains "as Step 3 cuts it" / "as PREPARE step 2 cuts it", so the step runs there too
   (AC-1.1, the Glossary's per-issue worktree).
@@ -259,7 +275,7 @@ No record is added. What the step reads and writes:
 | `<common>/framework-install-mode.json` | `read_mode` | never |
 | `<common>/info/exclude` | `hidden_paths` | never |
 | `<common>/framework-root.json`, `framework-hooks/`, `framework-hooks-chain.json`, `core.hooksPath` | never | never (UB-3) |
-| `git worktree list --porcelain`, `git rev-parse --show-toplevel`/`--absolute-git-dir`, `git ls-files` in both checkouts (`run_git`, `isolated_git_env`) | yes | never |
+| `git worktree list --porcelain`, `git rev-parse --show-toplevel`/`--absolute-git-dir`, `git ls-files` in both checkouts, `git check-ignore` in the worktree (`run_git`, `isolated_git_env`) | yes | never |
 | the main checkout's carried files, and on Windows its `.claude/settings.local.json` | bytes, once, at the plan | never |
 | `<worktree>/<relative>` for each planned file | read back | once |
 
@@ -282,10 +298,16 @@ Refusals, all collected, each line starting `worktree-install:` and naming its p
 - R2 the install state is not `no-commit` (the state named: `committed`, `not-installed`, or the record's error);
 - R3 `--path` resolves to no linked worktree of this clone (not listed by `git worktree list`, or the main checkout);
 - R4 the main checkout holds no `.claude/hooks/hooks.py` file (no install to carry);
-- R5 a carried source resolves out of the main checkout (`CheckoutWalk.escaped`), named and never read;
+- R5 a carried source whose relative path holds a `..` part, or whose resolved path is not
+  `<main checkout resolved>/<relative>` as the OS compares paths (it resolves out of the main checkout, or a link inside
+  it points elsewhere), named and never read — judged in `worktree_plan`, so `CheckoutWalk` and `companion bind` are
+  unchanged;
 - R6 a carried source lies under no `hidden_paths` entry;
 - R7 a destination the worktree tracks (`_tracked` in the worktree over the carried roots; AC-6.2);
-- R8 a destination where anything exists, or whose nearest existing parent is no directory at or under the worktree;
+- R8 a destination where anything exists, or whose nearest existing parent, resolved, is not its own path under the
+  resolved worktree (a link or a `..` on the path) or is no directory, or that `git -C <worktree> check-ignore --stdin
+  -z` does not report ignored (the call `ignore_problems` makes for `companion bind`), judged once over every planned
+  destination;
 - R9 on Windows, the main checkout's `.claude/settings.local.json` missing, unreadable, not UTF-8 JSON or not an
   object.
 A git call that fails or does not finish is a reason naming its command (`GitRun.failure`).
@@ -299,9 +321,12 @@ The flows read only the exit status and quote standard error (AC-4.2, D7).
 
 ## Correctness Properties
 
-- **P-1.1** (AC-1.1, AC-1.3, AC-7.1, UB-1) In `work-issue.md` Step 3 and in `## PREPARE` step 2 the step's command
-  follows the `git worktree add` command and precedes every other command of the passage, under the condition `get`
-  prints `no-commit`, with "before any other command" and "delegate". Oracle: text positions (T1).
+- **P-1.1** (AC-1.1, AC-1.2, AC-1.3, AC-7.1, UB-1) In `work-issue.md` Step 3 and in `## PREPARE` step 2 the `get`
+  condition, then the step's command, lie after the `git worktree add` command and before every command the passage
+  names after it, with "before any other command" and "delegate"; `no-commit` → the step, `committed` or
+  `not-installed` → no step (UB-1), whether or not a companion is bound (AC-1.2). The rework sentence of
+  `work-issue.md` Step 8 ("a FRESH worktree cut from `origin/<main>`") names "as Step 3 cuts it", and that of
+  `## MERGE_CLEANUP` step 4 "as PREPARE step 2 cuts it". Oracle: text positions (T1).
 - **P-1.2** (AC-1.2) With a root record naming a companion checkout, the step exits 0 and places the same paths and
   bytes as without one. Oracle: the two runs' placed sets compared (U3).
 - **P-2.1** (AC-2.1) After the step, `python .claude/hooks/hooks.py selftest` from the worktree's top, with no
@@ -326,14 +351,16 @@ The flows read only the exit status and quote standard error (AC-4.2, D7).
 - **P-3.2** (AC-3.3, UB-3) Every file of the main checkout's hidden install holds its bytes after the step and after
   the removal; the records UB-3 names and `git config --local --get core.hooksPath` are unchanged. Oracle: snapshots
   (E1, E7, U7).
-- **P-4.1** (AC-4.1) Each refusal R1 to R9 exits 1, names its path on standard error and writes nothing; a write
-  failing at any planned file exits 1, names that path and its error, and leaves the worktree's file listing as before
-  the step. Oracle: the listing before and after (U5, U6).
-- **P-4.2** (AC-4.2) Both creation passages name the failure path: no other command, no delegate, the removal, one
-  escalation quoting standard error. Oracle: phrases (T2).
-- **P-5.1** (AC-5.1, AC-5.2) `test/e2e_installer/e2e_worktree_install.py` matches `pytest.ini`'s `python_files`, and
-  the `installer-e2e` job's command is unchanged (`test/test_framework_install_ci_job.py` `E2E_COMMAND`, existing).
-  Oracle: `fnmatch` (T7) and the existing pin.
+- **P-4.1** (AC-4.1) Each refusal R1 to R9 exits 1, names its path on standard error and writes nothing; a write or
+  read-back failing at any planned file exits 1, names that path and its error, and leaves the worktree's listing of
+  files and directories as before the step. Oracle: the listing before and after (U5, U6).
+- **P-4.2** (AC-4.2) Both creation passages name the failure path for either trigger — `get` exits non-zero, or the
+  step exits non-zero — with no other command, no delegate, the removal, and one escalation quoting standard error.
+  Oracle: phrases (T2).
+- **P-5.1** (AC-5.1, AC-5.2) `test/e2e_installer/e2e_worktree_install.py` exists, defines each row § End to end names,
+  and matches `pytest.ini`'s `python_files`, and the `installer-e2e` job's command is unchanged
+  (`test/test_framework_install_ci_job.py` `E2E_COMMAND`, existing). Oracle: the file's own text and `fnmatch` (T7),
+  and the existing pin.
 - **P-6.1** (AC-6.1) After the step `<worktree>/.claude` is a directory that is no symbolic link and no reparse point,
   and `<worktree>/.claude/worktrees` does not exist. Oracle: `os.lstat` — `stat.S_ISLNK`, and on Windows
   `st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT` (docs.python.org/3.9/library/os.html, `os.lstat` "Changed
@@ -341,11 +368,15 @@ The flows read only the exit status and quote standard error (AC-4.2, D7).
 - **P-6.2** (AC-6.2) The worktree's tracked files and their bytes, and every file under the fixture outside the
   worktree (`__pycache__/` excepted), are the same before and after the step; a tracked destination and a destination
   whose parent lies out of the worktree are refused before any write. Oracle: snapshots (E3) and the refusal rows (U5).
-- **P-7.1** (AC-7.1) Each teardown passage holds `git worktree remove` and the carried-install clause. Oracle: phrases
-  (T3).
+- **P-7.1** (AC-7.1, UB-1) Each teardown passage holds the carried-install clause. `work-issue.md` "Close out — every
+  mode" and `## MERGE_CLEANUP` step 2 still hold `git worktree remove .claude/worktrees/issue-<X>`, and
+  `close-session.md` Step 6 `git worktree remove`, each unchanged (UB-1); `## HAND_OFF` step 4 still holds "as
+  MERGE_CLEANUP step 2" and the escalation bullet "remove the worktree"; no teardown passage names `worktree-install`.
+  Oracle: phrases (T3).
 - **P-7.2** (AC-7.2) Rule 8's sentence names #176, #183 and #172 and not #178; Part 13's paragraph and item 3 each
   name the step's command and the no-commit mode. Oracle: phrases (T4) and the updated pin (`RULE_8_TEXT`).
-- **P-8.1** (UB-1) `worktree-install` in a `committed` clone refuses (R2) and writes nothing (U5); T1 and T3 hold.
+- **P-8.1** (UB-1) `worktree-install` in a `committed` clone refuses (R2) and writes nothing (U5); T1 and T3 (today's
+  removal commands) hold.
 - **P-8.2** (UB-4) `gate_claim.WORKTREE_ADD_RE` matches the `git worktree add` command of each creation passage and
   not the step's command. Oracle: the gate's own pattern (T5).
 - **P-8.3** (UB-5) No file under `clients/kiro/` and not `prompts/setup-kiro.txt` names `worktree-install`. Oracle:
@@ -366,11 +397,15 @@ per example (the `PropertyClone` pattern).
 - U3 `test_a_bound_companion_changes_nothing_the_step_places` — P-1.2.
 - U4 `test_the_local_settings_file_is_rewritten_for_the_worktree` — P-2.5: property-based over
   `local_settings_bytes`, then the command with `LOCAL_SETTINGS_PER_WORKTREE` set true and false.
-- U5 `test_a_refusal_names_its_path_and_writes_nothing` — P-4.1, P-6.2, P-8.1, one example per R1 to R9 (R8's
-  out-of-worktree case judged with a base the destination does not lie under, so no link is needed).
+- U5 `test_a_refusal_names_its_path_and_writes_nothing` — P-4.1, P-6.2, P-8.1, one example per R1 to R9 (R5's source
+  a directory link inside `.claude/hooks/` pointing out of the main checkout, made with `test_install_mode_companion.py`
+  `make_directory_link`, a junction on Windows, which needs no privilege; R8's out-of-worktree case judged with a base
+  the destination does not lie under, so no link is needed).
 - U6 `test_a_failed_write_undoes_every_write_and_names_the_path` — P-4.1: `framework_settings.write_atomically`
-  replaced to raise `SettingsError` at a chosen planned file.
-- U7 `test_the_step_leaves_the_clone_records_unchanged` — P-3.2 (UB-3).
+  replaced to raise `SettingsError` at a chosen planned file, and in a second example to write other bytes there, so
+  the read-back fails; each time the worktree's listing of files and directories equals the one before the step.
+- U7 `test_the_step_leaves_the_clone_records_unchanged` — P-3.2 (UB-3), in a clone holding each UB-3 record: a root
+  record as U3 writes it, a `framework-hooks/` file, the chain record and a local `core.hooksPath`.
 - U8 `test_the_step_makes_no_link` — P-6.1.
 Regression: `src/payload/test/test_install_mode.py` and `test_install_mode_companion.py` run unchanged (the shared
 readers' `command` keyword).
@@ -378,9 +413,9 @@ readers' `command` keyword).
 ### Text — `test/test_worktree_install_texts.py` (new); `test/test_companion_texts.py` (edited)
 
 Passages cut as `test_companion_texts.py` cuts them (its `Cut`/`Section` pattern, folded text, backticks dropped):
-`work-issue.md` from `**Step 3:` to `**Step 4:`, its "Close out — every mode" bullet and "Escalation and the
-ambiguous-issue path"; the orchestrator's `## PREPARE` step 2, `## MERGE_CLEANUP` steps 2 and 4, `## HAND_OFF` step 4;
-`close-session.md` Step 6; `setup-claude.txt` Rule 8, Part 13's paragraph and item 3.
+`work-issue.md` from `**Step 3:` to `**Step 4:`, its Step 8, its "Close out — every mode" bullet and "Escalation and
+the ambiguous-issue path"; the orchestrator's `## PREPARE` step 2, `## MERGE_CLEANUP` steps 2 and 4, `## HAND_OFF`
+step 4; `close-session.md` Step 6; `setup-claude.txt` Rule 8, Part 13's paragraph and item 3.
 - T1 P-1.1 · T2 P-4.2 · T3 P-7.1 · T4 P-7.2 · T5 P-8.2, `src/hooks/gate_claim.py` loaded by path with `src/hooks/`
   first on `sys.path`, restored after (as `test/test_framework_root_agreement.py` loads the hook library) · T6 P-8.3
   · T7 P-5.1.
@@ -418,18 +453,20 @@ Sequence and assertions:
   (UB-2; on Windows the worktree has no such file yet, so the target's args are used). Then the E3 snapshot's "before"
   half.
 - E3 `python scripts/install_mode.py get` from the target's top prints `no-commit`; `python scripts/install_mode.py
-  worktree-install --path .claude/worktrees/issue-7` from there exits 0 (AC-1.3); the worktree's status is empty
-  (AC-2.2); `<worktree>/.claude` passes P-6.1's oracle and `<worktree>/.claude/worktrees` is absent (AC-6.1); the
-  worktree's tracked files with their bytes and every file outside the worktree, `__pycache__/` excepted, equal the
-  "before" half (AC-6.2).
+  worktree-install --path .claude/worktrees/issue-7` from there exits 0 (AC-1.3); directly after it, before any other
+  git call, the worktree's tracked files with their bytes and every file outside the worktree, `__pycache__/` excepted,
+  equal the "before" half (AC-6.2); then the worktree's status is empty (AC-2.2); `<worktree>/.claude` passes P-6.1's
+  oracle and `<worktree>/.claude/worktrees` is absent (AC-6.1).
 - E4 on Windows, `<worktree>/.claude/settings.local.json`: `hooks` and `permissions` equal the target's, and each
   `TMPDIR`, `TEMP` and `TMP` is `Path` equal to `<worktree resolved>/tmp/os-temp` (AC-2.5); elsewhere the step wrote
   no such file (D4).
 - E5 `python .claude/hooks/hooks.py selftest` from the worktree's top: exit 0, no line holding `FAIL` (AC-2.1).
-- E6 the E2 launch again: exit 2, standard error holding `forbidden` (AC-2.4).
-- E7 the E1 files hold their bytes (AC-3.3); `git worktree remove .claude/worktrees/issue-7`, plain, exits 0 (AC-3.2);
-  the directory is gone and `git worktree list --porcelain` does not name it (AC-3.1); the E1 files and records again
-  hold their bytes (AC-3.3, UB-3).
+- E6 the E2 launch again, on Windows with the PreToolUse args of the worktree's own local settings file, which the
+  step wrote: exit 2, standard error holding `forbidden` (AC-2.4).
+- E7 the E1 files hold their bytes (AC-3.3); the worktree's `git status --porcelain --untracked-files=all` output is
+  recorded and quoted in the removal's assertion message; `git worktree remove .claude/worktrees/issue-7`, plain,
+  exits 0 (AC-3.2); the directory is gone and `git worktree list --porcelain` does not name it (AC-3.1); the E1 files
+  and records again hold their bytes (AC-3.3, UB-3).
 
 Rows: `test_the_step_places_a_clean_install` (E3), `test_the_windows_local_settings_file_is_the_worktrees` (E4),
 `test_selftest_passes_in_the_worktree` (E5), `test_the_worktree_dispatcher_blocks_a_bypass` (E2, E6),
@@ -457,12 +494,6 @@ toolchain path.
 
 ## Deviations flagged
 
-1. AC-2.3 reads "each file of the main checkout's `.claude/hooks/` and `.claude/rules/`". The step carries the hidden
-   (untracked) files only; a file the target tracks under those directories comes with the worktree's branch, with the
-   branch's bytes (D3). In a no-commit install the framework writes no tracked file there (Rule 8).
-2. AC-6.2 "no path outside the worktree": CPython writes the bytecode cache of the main checkout's imported scripts
-   beside them (`scripts/__pycache__/`, ignored by Rule 8's `__pycache__/` line), as any `install_mode.py` run does;
-   the oracle excepts `__pycache__/`, as AC-2.3 does.
 3. `test/test_companion_texts.py` pins Rule 8's whole text (`RULE_8_TEXT`, #174's UB-5); AC-7.2 changes that text, so
    the pin is updated to the new text, not weakened.
 4. The rework worktree sentences (`work-issue.md` Step 8, `## MERGE_CLEANUP` step 4) are edited although AC-7.1 names
@@ -475,3 +506,7 @@ toolchain path.
 - A session started in a worktree has no `.claude/docs/`, marker or `config/framework.json`, and reaches the main
   checkout's `CLAUDE.local.md` only through the directory walk (research Open point 2). Not this ask: a ledger row.
 - Requirements' residuals stand unchanged (the stage-1 spec directory under the worktree; the not-owned local file).
+- On Windows the copied `./`-relative `Read` deny rules (Part 5.1) anchor at the worktree: a findings-ledger row.
+- A branch tracking `.claude/agents`, `commands` or `skills` loads only its copy in a worktree: a findings-ledger row.
+- Promotion installs `src/payload/test/test_install_mode*.py` in `test/` unless `not_installed`: a findings-ledger row.
+- A refusal the main checkout or the trunk causes recurs for every issue selected next: a findings-ledger row.

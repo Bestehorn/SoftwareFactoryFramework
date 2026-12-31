@@ -125,3 +125,48 @@
 **Evidence:** `test/test_companion_texts.py` `RULE_8_TEXT`, `test_rule_8_keeps_its_text`
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-015 — 2026-12-31T23:20:50Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The shared readers' errors are collected into the one `WorktreeRefusalError` under `worktree-install` (standards C1), not left as companion classes with a changed message (spec-review C3).
+**Driver:** `coding-standards.md` items 6 and 9 (errors grouped under a visible base class); design § Error handling names `WorktreeInstallError` as the verb's base.
+**Alternatives considered:** spec-review C3, readers keep `CompanionBindRefusalError`/`CompanionGitError` (a companion class would leave the verb).
+**Evidence:** review/standards/iteration-01.md#C1; review/spec-review/iteration-01.md#C3; review/review-latest.md
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
+
+## DL-016 — 2026-12-31T23:20:50Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Security C1 and C2 (each resolved path equals its plain path; each destination ignored per `git check-ignore`) are applied as restatements of refusals R5 and R8, not recorded as residuals.
+**Driver:** AC-6.3 (no `credentials/` carried) and AC-2.2 (carried files ignored) are frozen criteria the unrestated R5/R8 do not guarantee.
+**Alternatives considered:** residual rows (would leave AC-6.3 and AC-2.2 unmet for a `..` exclude line or a tracked negation).
+**Evidence:** review/security/iteration-01.md#C1, #C2; git-scm.com/docs/gitignore (order of precedence)
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md
+
+## DL-017 — 2026-12-31T23:50:00Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** Design Deviations flagged 3 and 4 keep their numbers after 1 and 2 are deleted (B3).
+**Driver:** review iteration 01 cites "Deviations flagged 4" (test-architect B1 Location); renumbering would break that reference.
+**Alternatives considered:** renumber to 1 and 2.
+**Evidence:** review/test-architect/iteration-01.md#B1
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-018 — 2026-12-31T23:50:00Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** R8's added `git check-ignore` call is accepted inside the step although E3 now compares every file outside the worktree directly after it, because `check-ignore` reads the index and never writes it.
+**Driver:** security C2 (R8 gains the call) with spec-review B3 (the AC-6.2 comparison before any other git call).
+**Alternatives considered:** none
+**Evidence:** git/git `builtin/check-ignore.c` (calls `repo_read_index`, no index write)
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-019 — 2026-12-31T23:50:00Z — spec-author — phase:DESIGN_REVIEW
+
+**Decision:** P-1.1 lists AC-1.2 among its criteria, since the restated ordering names the companion case.
+**Driver:** spec-review C1 = test-architect C1 (the restated P-1.1 wording cites AC-1.2).
+**Alternatives considered:** none
+**Evidence:** design.md § Correctness Properties P-1.1
+**Supersedes:** none
+**Artifacts touched:** design.md

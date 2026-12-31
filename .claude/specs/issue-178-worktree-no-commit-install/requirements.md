@@ -78,9 +78,10 @@ clean, so that work done there is checked and its status shows only that work.
   variable resolves"), SHALL exit 0 with no FAIL line.
 - **AC-2.2** WHEN the step has exited 0, `git -C <worktree> status --porcelain --untracked-files=all` SHALL print
   nothing.
-- **AC-2.3** WHEN the step has exited 0, each file of the main checkout's `.claude/hooks/` and `.claude/rules/`, and
-  each path `install_mode.hidden_paths` lists under `scripts/` for the main checkout, SHALL be readable at the same path
-  below the worktree's top with the bytes the main checkout held at the step, Python caches (`__pycache__/`) excepted.
+- **AC-2.3** WHEN the step has exited 0, each file of the hidden install under `.claude/hooks/` and `.claude/rules/` (a
+  file there the main checkout does not track), and each path `install_mode.hidden_paths` lists under `scripts/` for the
+  main checkout, SHALL be readable at the same path below the worktree's top with the bytes the main checkout held at
+  the step, Python caches (`__pycache__/`) excepted.
 - **AC-2.4** WHEN the step has exited 0 and no companion is bound, `hooks.LAUNCHER`, started as the harness starts a
   registered PreToolUse hook with `CLAUDE_PROJECT_DIR` naming the worktree, SHALL start the worktree's dispatcher,
   which blocks `git commit --no-verify`.
@@ -134,7 +135,8 @@ file and no secret, so that the carried install costs nothing outside the worktr
 - **AC-6.1** The step SHALL make neither `<worktree>/.claude` nor `<worktree>/.claude/worktrees` a symbolic link or a
   junction: Claude Code refuses to create a worktree when `.claude`, `.claude/worktrees` or the worktree directory
   itself is a symlink (code.claude.com/docs/en/worktrees, "Worktree creation fails on a symlinked path").
-- **AC-6.2** The step SHALL write no path that `git -C <worktree> ls-files` lists and no path outside the worktree.
+- **AC-6.2** The step SHALL write no path that `git -C <worktree> ls-files` lists and no path outside the worktree,
+  Python caches (`__pycache__/`) excepted.
 - **AC-6.3** The step SHALL place no file of the main checkout's `credentials/` in the worktree, except one that a
   command the flows run with the worktree as working directory reads; the design names each such command.
 - **AC-6.4** The carried install SHALL hold nothing of the main checkout's `.claude/worktrees/`, `.claude/agent-state/`
