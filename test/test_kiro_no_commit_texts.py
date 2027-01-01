@@ -55,7 +55,9 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
 - ``test_rule_8_holds_the_step_a_remedy`` (TXT-12; AC-2.7): exactly one fenced block of Rule 8 names ``python
   scripts/install_mode.py exclude``; one of its sentences opens as Step A's paragraph does and adds an anchored entry
   to the exclude file with that command, with no negation word in the clause before it, never to ``.gitignore``; one
-  verifies that ``git status`` no longer lists the file.
+  verifies that ``git status`` no longer lists the file. Issue #231 AC-4 has the command take the entry ``/<path>``
+  from a file under ``tmp/`` (excluded as ``/tmp``) with ``--entries-file <file>``, in place of ``exclude /<path>``
+  run on Windows from PowerShell or Command Prompt.
 - ``test_part_6_2_copies_the_mode_script`` (TXT-13; AC-2.7, UB-1): exactly one top-level bullet of Part 6.2 opens with
   ``- scripts/install_mode.py:``; it is the bullet right after the ``- scripts/framework_settings.py:`` one and copies
   ``src/payload/scripts/install_mode.py`` in every install with ``scripts/framework_settings.py``; exactly one bullet
@@ -80,7 +82,10 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
   ``RULE_8_TEXT`` (D5: its prose, its table as the header line ``| Diverging step | No-commit branch |``, the rule
   line ``|---|---|`` and one line per row R1 to R27, and its fenced blocks) and ``ITEM_14_TEXT`` (D7), since a
   rewording that reverses an obligation passes every phrase check above; a mismatch names the first sentence, in
-  folded form, where each side differs (design DL-017). The same pin holds Rule 6's staging paragraph to
+  folded form, where each side differs (design DL-017). Issue #231 AC-4 replaces Rule 8's paragraph that ran every
+  ``install_mode.py exclude`` from PowerShell or Command Prompt with the rule that every one setup runs takes its
+  entries from a file under ``<staging>`` with ``--entries-file``, and Step A's remedy with the file form; PART 13
+  item 14 keeps its text. The same pin holds Rule 6's staging paragraph to
   ``RULE_6_STAGING_TEXT`` (D3; AC-1.1, UB-3) and Part 6.2's mode-script bullet to ``MODE_SCRIPT_BULLET_TEXT`` (D6;
   AC-2.7, UB-1), whose phrase checks TXT-1 and TXT-13 a negation passes (design DL-023), and, in plain form, Rule 6's
   one-message sentence to ``RULE_6_ONE_MESSAGE_TEXT`` (D3; AC-1.4) and PART 13's no-commit marker sentence to
@@ -164,6 +169,8 @@ UB_2 = "UB-2"
 UB_3 = "UB-3"
 # The criterion of issue #196 that restates TXT-9 (its requirements AC-6.5).
 ISSUE_196_AC_6_5 = "issue #196 AC-6.5"
+# Issue #231's criterion: its ids repeat those of #194, so it names its issue.
+AC_4_OF_231 = "#231 AC-4"
 CRITERIA_SEPARATOR = ", "
 
 LINE_FEED = "\n"
@@ -936,14 +943,19 @@ def test_rule_8_holds_the_search_bullet() -> None:
     assert not gaps, _gap_report(where=RULE_8_SECTION.where, gaps=gaps)
 
 
+# #231 AC-4: the remedy's command takes its entry from a file under `tmp/` with `--entries-file`, never as an argument.
+STEP_A_REMEDY_FILE_COMMAND = f"{STEP_A_REMEDY_COMMAND} {texts.ENTRIES_FILE_OPTION} <file>"
 STEP_A_REMEDY_SENTENCES = (
     (
-        AC_2_7,
+        CRITERIA_SEPARATOR.join((AC_2_7, AC_4_OF_231)),
         (
             STEP_A_OPENING,
             "add an anchored entry",
             "exclude file",
-            f"{STEP_A_REMEDY_COMMAND} /<path>",
+            "/<path>",
+            "a file under tmp/",
+            "excluded as /tmp",
+            STEP_A_REMEDY_FILE_COMMAND,
             "never to .gitignore",
         ),
     ),
@@ -1185,12 +1197,13 @@ RULE_8_TEXT = (
     "directory appears when a later Part writes a file into it; - of PART 3's lines, only those that match what setup "
     "or a tool it installs writes go to the exclude file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the "
     "tool caches, `/reports/`, `tmp/`, `credentials/*`); the `!` lines and the build-output and root-directory lines "
-    "(`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out. On Windows, every "
-    "`install_mode.py exclude` runs from PowerShell or Command Prompt, never from Git Bash. Git Bash's MSYS2 runtime "
-    "rewrites an argument that starts with `/` into a Windows path before Python reads it "
-    "(msys2.org/docs/filesystem-paths/): `exclude /venv` writes `C:/Program Files/Git/venv`. Every `excluded` line the "
-    "command prints names an entry as given; one that does not stops setup before that Part writes. No entry is "
-    "written to the "
+    "(`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are left out. Every `install_mode.py "
+    'exclude` setup runs (the list above, the "PART 3: `.gitignore` lines" row, PART 13 item 14) takes its entries '
+    "from a file under `<staging>`, one entry per line, with `--entries-file <file>`, never as arguments, because on "
+    "Windows Kiro's default terminal can be Git Bash, which rewrites an argument that starts with `/` into a Windows "
+    "path (msys2.org/docs/filesystem-paths/), the rule `clients/common/docs/wrapper-text.md` § 4 gives the wrappers' "
+    "file options; `exclude` refuses an entry so rewritten and writes nothing, and setup stops before that Part "
+    "writes. No entry is written to the "
     "global excludes file (`core.excludesFile`), whose paths Kiro's read tool refuses (kiro.dev/docs/kiroignore/). The "
     "kept lines also cover what the tools generate, such as the `scripts/__pycache__/` a script's own import writes; "
     "PART 13 item 14 catches a path setup created without an entry. | Diverging step | No-commit branch | |---|---| | "
@@ -1265,9 +1278,9 @@ RULE_8_TEXT = (
     "--no-exclude-standard -n -e <pattern> -- <framework path>`. ``` **Step A's remedy.** In `git-workflow-shared.md` "
     "(9.4), Step A's paragraph \"For each file that doesn't belong, add an entry to .gitignore (preserve existing). "
     "Verify `git status` no longer lists ignored files.\" reads: ```markdown For each file that doesn't belong, add an "
-    "anchored entry for it to the clone's exclude file with `python scripts/install_mode.py exclude /<path>`, on "
-    "Windows from PowerShell or Command Prompt, never to `.gitignore`, which the target tracks. Verify `git status` "
-    "no longer lists it. ```"
+    "anchored entry for it to the clone's exclude file, never to `.gitignore`, which the target tracks: write "
+    "`/<path>` to a file under `tmp/` (excluded as `/tmp`), one entry per line, and run `python "
+    "scripts/install_mode.py exclude --entries-file <file>`. Verify `git status` no longer lists it. ```"
 )
 ITEM_14_TEXT = (
     "14. **No-commit mode** (Rule 8) — `git status --porcelain --untracked-files=all` prints nothing (it lists one "
@@ -1378,7 +1391,7 @@ REVIEWED_TEXTS = (
         reviewed=RULE_8_TEXT,
         constant="RULE_8_TEXT",
         design="D5",
-        criteria=CRITERIA_SEPARATOR.join((AC_2_6, AC_2_9)),
+        criteria=CRITERIA_SEPARATOR.join((AC_2_6, AC_2_9, AC_4_OF_231)),
     ),
     ReviewedText(
         label="PART 13 item 14",

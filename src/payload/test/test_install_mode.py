@@ -3,8 +3,11 @@ clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, 
 ``hidden_paths``, the paths of the hidden install (issue #180, its design D2 and § Test plan, AC-2.3); the
 ``disclosure`` member of the mode record (issue #172, its design C2 and § Correctness Properties, AC-6.1 to AC-6.3);
 its ``claims`` member, the team's claims place (issue #191, its design C1 and § Correctness Properties, AC-1.1 to
-AC-1.3); and the Kiro marker (issue #194, its design D1 and D2 and § Testing Strategy "Unit rows", UB-2 and AC-3.1):
-``get`` reading ``.kiro/FRAMEWORK_COMMIT`` as a committed install, ``marker --client`` and ``MARKER_OF``.
+AC-1.3); the Kiro marker (issue #194, its design D1 and D2 and § Testing Strategy "Unit rows", UB-2 and AC-3.1):
+``get`` reading ``.kiro/FRAMEWORK_COMMIT`` as a committed install, ``marker --client`` and ``MARKER_OF``; and the
+entries file of ``exclude`` (issue #231, its change.md § Tests "Unit", AC-1.1, AC-1.2, AC-3 and UB-2): ``exclude
+--entries-file FILE`` judged against the positional call, its refusals, and the drive path Git Bash makes of an
+argument that starts with ``/``.
 
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, after asserting that
 the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test ends (``Clone`` is
@@ -29,7 +32,8 @@ write-failure rows replace the module attribute ``add_excludes`` with a function
 rev-parse --git-common-dir``; the #180 resolution-failure row then replaces ``pathlib.Path.resolve``, around the one
 ``hidden_paths`` call, with a function that raises ``OSError`` for the one path its entry names and resolves every
 other path as before. The #191 AC-1.2 property reads the errors ``main`` logs through a handler attached to the root
-logger for its one run (``collected_messages``), since its ``@given`` signature takes no ``caplog``.
+logger for its one run (``collected_messages``), since its ``@given`` signature takes no ``caplog``. The #231 usage rows
+read argparse's error line from standard error, captured with ``contextlib.redirect_stderr`` (``run_main_with_errors``).
 
 Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` with the identity options of
 ``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children name their directory with
@@ -40,9 +44,10 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 isolated_git_env`` passes on to the script's git, so no repository around the temporary directory is found.
 
 The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.2 property, #180's
-AC-2.3 property and #191's AC-1.2 property only: each ``@given`` signature takes a module-scoped clone
-(``property_clone``, ``hidden_clone``, ``record_clone``) and no function-scoped fixture; no entry the AC-2.2 property
-draws starts with ``-``, which ``argparse`` reads as an option; before each example the AC-2.3 property removes
+AC-2.3 property, #191's AC-1.2 property and #231's AC-1.1 property only: each ``@given`` signature takes a module-scoped
+clone (``property_clone``, ``hidden_clone``, ``record_clone``; the AC-1.1 property shares ``property_clone``) and no
+function-scoped fixture; no entry the AC-2.2 and AC-1.1 properties draw starts with ``-``, which ``argparse`` reads as
+an option, or is a drive path, which #231's AC-3 refuses; before each example the AC-2.3 property removes
 everything under its clone's root but ``.git``, makes the drawn tree there, and judges the result by an oracle of this
 module that applies #180's design D2 to the drawn tree. The AC-1.2 property seeds the record before each example,
 passes each drawn text in the ``--claims=<text>`` form, so argparse never reads a text that starts with ``-`` as an
@@ -328,6 +333,16 @@ MARKER_OF_NAMES = (NAME_MARKER_OF, NAME_UPDATE_CHECK)
 
 # --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
 VALID_ENTRIES = ("/valid-first", "/valid-second")
+#: Issue #231 AC-3: what Git Bash passes for the argument `/venv` (msys2.org/docs/filesystem-paths/, DL-004), a drive
+#: path: it starts with an ASCII letter, `:` and `/`.
+DRIVE_PATH_ENTRY = "C:/Program Files/Git/venv"
+#: AC-3's "an ASCII letter" holds for a lower-case one too.
+LOWER_DRIVE_PATH_ENTRY = "c:/Program Files/Git/venv"
+DRIVE_PATH_ENTRIES = (DRIVE_PATH_ENTRY, LOWER_DRIVE_PATH_ENTRY)
+DRIVE_PATH_IDS = ("upper-case-letter", "lower-case-letter")
+#: AC-3: the refusal says a drive path is what Git Bash makes of an argument that starts with `/`.
+GIT_BASH_CLAUSE = "a drive path is what Git Bash makes of an argument that starts with"
+DRIVE_SEPARATOR = ":/"
 REFUSED_ENTRIES: Tuple[Tuple[str, str], ...] = (
     ("", "empty"),
     (" /leading-space", "leading-space"),
@@ -338,11 +353,48 @@ REFUSED_ENTRIES: Tuple[Tuple[str, str], ...] = (
     ("/back\\slash", "backslash"),
     ("#comment", "comment"),
     ("!/negation", "negation"),
+    (DRIVE_PATH_ENTRY, "drive-path"),
 )
 REFUSED_PREFIXES: Tuple[Tuple[str, ...], ...] = ((), VALID_ENTRIES)
 REFUSED_PREFIX_IDS = ("alone", "after-valid-entries")
 #: What no drawn entry starts with: a comment, a negation (design D3), and an option to `argparse`.
 UNDRAWN_STARTS = ("#", "!", "-")
+
+# --- The entries file of `exclude` (issue #231, AC-1.1, AC-1.2, AC-3, UB-2) -----------------------------------------
+OPTION_ENTRIES_FILE = "--entries-file"
+#: The name of `exclude`'s positional entries in its usage, which a usage error names beside `--entries-file` (AC-1.2).
+ENTRY_METAVAR = "ENTRY"
+#: argparse's error line is `<prog>: error: <message>`.
+USAGE_ERROR_MARK = ": error: "
+ENTRIES_FILENAME = "exclude-entries.txt"
+#: FILE relative to the working directory, the root: under its scratch directory, where Kiro setup writes it (AC-4).
+RELATIVE_ENTRIES_FILE = f"tmp/{ENTRIES_FILENAME}"
+#: AC-1.1: FILE given relative to the working directory, or absolute (in the staging directory beside the root).
+FORM_RELATIVE = "relative"
+FORM_ABSOLUTE = "absolute"
+ENTRIES_FILE_FORMS = (FORM_RELATIVE, FORM_ABSOLUTE)
+#: The two channels of `exclude`'s entries: the positional `ENTRY...`, and `--entries-file FILE`.
+CHANNEL_ARGUMENTS = "arguments"
+CHANNEL_FILE = "entries-file"
+ENTRY_CHANNELS = (CHANNEL_ARGUMENTS, CHANNEL_FILE)
+BYTE_ORDER_MARK = "\ufeff"
+#: AC-1.1's examples: the entries each FILE holds, appended once each, in order.
+FILE_ENTRIES = ("/venv", "/tmp")
+#: AC-1.1: a line that is not UTF-8, decoded with `surrogateescape` and refused by `_entry_problem` (DL-003).
+UNDECODABLE_ENTRY_BYTES = b"/caf\xe9"
+UNDECODABLE_ENTRY_START = "/caf"
+NOT_UNICODE = "not valid Unicode text"
+#: UB-2: the unanchored lines Rule 8 keeps.
+UNANCHORED_RULE_8_ENTRIES = ("__pycache__/", "*.py[cod]", "venv/")
+#: AC-1.2: a FILE that cannot be read, and one that holds no line.
+FILE_STATE_MISSING = "missing"
+FILE_STATE_EMPTY = "empty"
+FILE_STATES = (FILE_STATE_MISSING, FILE_STATE_EMPTY)
+#: AC-1.2: both channels at once, in either order, and neither.
+USAGE_ENTRY_THEN_FILE = "an-entry-then-the-file"
+USAGE_FILE_THEN_ENTRY = "the-file-then-an-entry"
+USAGE_NEITHER = "neither"
+USAGE_CASES = (USAGE_ENTRY_THEN_FILE, USAGE_FILE_THEN_ENTRY, USAGE_NEITHER)
 
 # --- Git ------------------------------------------------------------------------------------------------------------
 GIT_PROGRAM = "git"
@@ -824,6 +876,16 @@ def run_main(*, module: ModuleType, root: Path, argv: Sequence[str], monkeypatch
         except SystemExit as exit_request:
             code = exit_request.code
     return Outcome(code=code, out=captured.getvalue())
+
+
+def run_main_with_errors(
+    *, module: ModuleType, root: Path, argv: Sequence[str], monkeypatch: pytest.MonkeyPatch
+) -> Tuple[Outcome, str]:
+    """`run_main`, and what `main` wrote to standard error meanwhile: argparse's usage and its error line."""
+    errors = io.StringIO()
+    with contextlib.redirect_stderr(new_target=errors):
+        outcome = run_main(module=module, root=root, argv=argv, monkeypatch=monkeypatch)
+    return outcome, errors.getvalue()
 
 
 # --- AC-5.1: set writes the record, get returns it ------------------------------------------------------------------
@@ -1357,10 +1419,22 @@ class ExcludeCase:
     entries: Tuple[str, ...]
 
 
+def is_drive_path(*, text: str) -> bool:
+    """Issue #231 AC-3's drive path: a text that starts with an ASCII letter, `:` and `/`."""
+    return len(text) > len(DRIVE_SEPARATOR) and text[0] in string.ascii_letters and text[1:].startswith(DRIVE_SEPARATOR)
+
+
 def is_drawable_entry(text: str) -> bool:
     """A valid entry (design D3) that `argparse` reads as an argument: non-empty, no leading or trailing whitespace, no
-    backslash, starting with none of `#`, `!` and `-` (the alphabet holds no line break)."""
-    return bool(text) and text == text.strip() and BACKSLASH not in text and not text.startswith(UNDRAWN_STARTS)
+    backslash, starting with none of `#`, `!` and `-` (the alphabet holds no line break), and no drive path, which
+    issue #231's AC-3 refuses."""
+    return (
+        bool(text)
+        and text == text.strip()
+        and BACKSLASH not in text
+        and not text.startswith(UNDRAWN_STARTS)
+        and not is_drive_path(text=text)
+    )
 
 
 #: Printable text as `str.isprintable` defines it: no category C or Z character but the ASCII space.
@@ -1529,6 +1603,272 @@ def test_a_failed_exclude_leaves_the_written_file_absent(
     assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
     assert WRITE_FAILURE_DETAIL in caplog.text, f"the raised error's detail was not logged: {caplog.text!r}"
     assert not (project / TARGET_OF[command]).exists()
+
+
+# --- AC-1.1, AC-1.2, AC-3, UB-2 (issue #231): the entries file of exclude -------------------------------------------
+
+
+def entries_file_bytes(*, entries: Sequence[str], ending: str = LINE_FEED, last_ended: bool = True) -> bytes:
+    """FILE of `exclude --entries-file`: each of `entries` on a line of its own, each line ended by `ending`, the last
+    with its ending only where `last_ended`; no entries, no bytes."""
+    text = ending.join(entries)
+    return encoded(text=f"{text}{ending}" if entries and last_ended else text)
+
+
+def appended_bytes(*, entries: Sequence[str]) -> bytes:
+    """What `exclude` appends for `entries`: each entry and a line feed, in order (design D3)."""
+    return NO_BYTES.join(encoded(text=one_line(text=entry)) for entry in entries)
+
+
+def staged_entries_path(*, base: Path) -> Path:
+    """FILE in the staging directory under `base`, beside the root, outside the target: an absolute path."""
+    return base / STAGING_DIR_NAME / ENTRIES_FILENAME
+
+
+def placed_entries_file(*, project: Path, base: Path, form: str, data: bytes) -> str:
+    """FILE written with `data`, and the `--entries-file` argument that names it: relative to the working directory,
+    the root (`tmp/exclude-entries.txt` under it), or absolute (in the staging directory under `base`)."""
+    if form == FORM_RELATIVE:
+        write_bytes(path=project / RELATIVE_ENTRIES_FILE, data=data)
+        return RELATIVE_ENTRIES_FILE
+    path = staged_entries_path(base=base)
+    assert path.is_absolute(), f"{path} is not absolute"
+    write_bytes(path=path, data=data)
+    return str(path)
+
+
+def channel_argv(*, channel: str, entries: Sequence[str], base: Path) -> List[str]:
+    """`exclude` of `entries`: as positional arguments, or through `--entries-file` of the staged FILE under `base`,
+    written first with one entry per line."""
+    if channel == CHANNEL_ARGUMENTS:
+        return [CMD_EXCLUDE, *entries]
+    path = staged_entries_path(base=base)
+    write_bytes(path=path, data=entries_file_bytes(entries=entries))
+    return [CMD_EXCLUDE, OPTION_ENTRIES_FILE, str(path)]
+
+
+def usage_argv(*, case: str, entries_file: str) -> List[str]:
+    """AC-1.2's usage errors: an entry and `--entries-file` in either order, or `exclude` with neither."""
+    if case == USAGE_ENTRY_THEN_FILE:
+        return [CMD_EXCLUDE, VALID_ENTRIES[0], OPTION_ENTRIES_FILE, entries_file]
+    if case == USAGE_FILE_THEN_ENTRY:
+        return [CMD_EXCLUDE, OPTION_ENTRIES_FILE, entries_file, VALID_ENTRIES[0]]
+    return [CMD_EXCLUDE]
+
+
+#: AC-1.1's examples: FILE's bytes, each holding `FILE_ENTRIES`: CRLF lines, a last line with no line feed, and a
+#: leading UTF-8 byte-order mark, which the first entry is appended without.
+ENTRIES_FILE_LAYOUTS: Tuple[Tuple[bytes, str], ...] = (
+    (entries_file_bytes(entries=FILE_ENTRIES, ending=CRLF), "crlf-lines"),
+    (entries_file_bytes(entries=FILE_ENTRIES, last_ended=False), "no-final-line-feed"),
+    (encoded(text=BYTE_ORDER_MARK) + entries_file_bytes(entries=FILE_ENTRIES), "a-byte-order-mark"),
+)
+
+
+@hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(case=exclude_cases(), ending=LINE_ENDINGS, last_ended=st.booleans())
+@hypothesis.example(case=CASE_CRLF_LINE_PRESENT, ending=LINE_FEED, last_ended=True)
+@hypothesis.example(case=CASE_NO_FINAL_LINE_FEED, ending=CRLF, last_ended=False)
+@hypothesis.example(case=CASE_EMPTY_FILE, ending=CRLF, last_ended=True)
+@hypothesis.example(case=CASE_MIXED, ending=LINE_FEED, last_ended=False)
+def test_an_entries_file_excludes_what_its_entries_as_arguments_exclude(
+    property_clone: PropertyClone, case: ExcludeCase, ending: str, last_ended: bool
+) -> None:
+    """Issue #231 AC-1.1: for any prior exclude content and any valid entries, `exclude --entries-file FILE`, FILE
+    holding the entries one per line (each line ended by a line feed or a carriage return and a line feed, the last
+    with or without its ending), exits, prints and leaves the exclude file exactly as the positional `exclude ENTRY...`
+    of the same entries over the same prior bytes, which gives AC-2.2's lines and bytes."""
+    entries_file = property_clone.root.parent / ENTRIES_FILENAME
+    write_bytes(path=entries_file, data=entries_file_bytes(entries=case.entries, ending=ending, last_ended=last_ended))
+    expected, appended = expected_exclude(prior=case.prior, entries=case.entries)
+
+    with pytest.MonkeyPatch.context() as patch:
+        module = load_script(monkeypatch=patch)
+        write_bytes(path=property_clone.exclude, data=case.prior)
+        positional = run_main(
+            module=module, root=property_clone.root, argv=[CMD_EXCLUDE, *case.entries], monkeypatch=patch
+        )
+        after_positional = read_or_absent(path=property_clone.exclude)
+        write_bytes(path=property_clone.exclude, data=case.prior)
+        argv = [CMD_EXCLUDE, OPTION_ENTRIES_FILE, str(entries_file)]
+        from_file = run_main(module=module, root=property_clone.root, argv=argv, monkeypatch=patch)
+        after_file = read_or_absent(path=property_clone.exclude)
+
+    assert positional == Outcome(code=EXIT_OK, out=excluded_output(entries=appended)), case
+    assert after_positional == expected, f"{case}: the positional call left {after_positional!r}"
+    assert from_file == positional, (
+        f"{case}: {OPTION_ENTRIES_FILE} gave {from_file!r}, the positional call {positional!r}"
+    )
+    assert after_file == after_positional, (
+        f"{case}: {OPTION_ENTRIES_FILE} left {after_file!r}, the positional call {after_positional!r}"
+    )
+
+
+@pytest.mark.parametrize(argnames="form", argvalues=ENTRIES_FILE_FORMS)
+@pytest.mark.parametrize(
+    argnames="data",
+    argvalues=[data for data, _ in ENTRIES_FILE_LAYOUTS],
+    ids=[label for _, label in ENTRIES_FILE_LAYOUTS],
+)
+def test_an_entries_file_appends_its_whole_lines(
+    data: bytes, form: str, repos: Repositories, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #231 AC-1.1: FILE's whole lines, as `whole_lines` reads the exclude file (one carriage return at a line's
+    end dropped, a last line with no line feed included), a leading UTF-8 byte-order mark dropped, are the entries:
+    `exclude --entries-file FILE`, FILE given relative to the working directory or absolute, prints `excluded <entry>`
+    for each and appends each and a line feed after every byte the exclude file held."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    argument = placed_entries_file(project=project, base=tmp_path, form=form, data=data)
+
+    outcome = run_main(
+        module=module, root=project, argv=[CMD_EXCLUDE, OPTION_ENTRIES_FILE, argument], monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=FILE_ENTRIES)), (
+        f"{OPTION_ENTRIES_FILE} {argument} holding {data!r} gave {outcome!r}"
+    )
+    after = exclude.read_bytes()
+    assert after == SEEDED_EXCLUDE + appended_bytes(entries=FILE_ENTRIES), f"{data!r}: the exclude file holds {after!r}"
+
+
+@pytest.mark.parametrize(argnames="form", argvalues=ENTRIES_FILE_FORMS)
+@pytest.mark.parametrize(argnames="before", argvalues=REFUSED_PREFIXES, ids=REFUSED_PREFIX_IDS)
+def test_an_entries_file_line_that_is_not_utf_8_writes_no_entry(
+    before: Tuple[str, ...],
+    form: str,
+    repos: Repositories,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #231 AC-1.1, DL-003: a FILE line holding the bytes `/caf\\xe9`, alone and after valid entries, decoded
+    with `surrogateescape`, meets `_entry_problem`'s refusal: `exclude --entries-file FILE` exits 1, prints nothing,
+    logs the line as not valid Unicode text, and leaves the exclude file byte-identical."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    data = entries_file_bytes(entries=before) + UNDECODABLE_ENTRY_BYTES
+    argument = placed_entries_file(project=project, base=tmp_path, form=form, data=data)
+
+    outcome = run_main(
+        module=module, root=project, argv=[CMD_EXCLUDE, OPTION_ENTRIES_FILE, argument], monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{data!r} gave {outcome!r}: {caplog.text!r}"
+    assert exclude.read_bytes() == SEEDED_EXCLUDE, f"{data!r}: the refused exclude changed {exclude}"
+    assert UNDECODABLE_ENTRY_START in caplog.text, f"the error does not name the line: {caplog.text!r}"
+    assert NOT_UNICODE in caplog.text, f"the error does not say {NOT_UNICODE!r}: {caplog.text!r}"
+
+
+@pytest.mark.parametrize(argnames="drive_path", argvalues=DRIVE_PATH_ENTRIES, ids=DRIVE_PATH_IDS)
+@pytest.mark.parametrize(argnames="before", argvalues=REFUSED_PREFIXES, ids=REFUSED_PREFIX_IDS)
+@pytest.mark.parametrize(argnames="channel", argvalues=ENTRY_CHANNELS)
+def test_a_drive_path_is_refused_naming_the_entries_file(
+    channel: str,
+    before: Tuple[str, ...],
+    drive_path: str,
+    repos: Repositories,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #231 AC-3: a drive path, `C:/Program Files/Git/venv` (what Git Bash makes of `/venv`) or the same with a
+    lower-case letter, alone and after valid entries, as an argument or a line of FILE, makes `exclude` exit 1 and
+    print nothing; the exclude file stays byte-identical, and the error names the entry, says a drive path is what Git
+    Bash makes of an argument that starts with `/`, and names `--entries-file`, where the entries go."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    argv = channel_argv(channel=channel, entries=(*before, drive_path), base=tmp_path)
+
+    outcome = run_main(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+    assert exclude.read_bytes() == SEEDED_EXCLUDE, f"{argv}: the refused exclude changed {exclude}"
+    assert drive_path in caplog.text, f"the error does not name {drive_path!r}: {caplog.text!r}"
+    assert GIT_BASH_CLAUSE in caplog.text, f"the error does not say {GIT_BASH_CLAUSE!r}: {caplog.text!r}"
+    assert OPTION_ENTRIES_FILE in caplog.text, f"the error does not name {OPTION_ENTRIES_FILE}: {caplog.text!r}"
+
+
+@pytest.mark.parametrize(argnames="state", argvalues=FILE_STATES)
+def test_a_missing_or_empty_entries_file_exits_1_naming_it(
+    state: str, repos: Repositories, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Issue #231 AC-1.2: `exclude --entries-file FILE`, FILE missing or empty (it holds no line), exits 1, prints
+    nothing and logs an error naming FILE; the exclude file stays byte-identical."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    entries_file = staged_entries_path(base=tmp_path)
+    if state == FILE_STATE_EMPTY:
+        write_bytes(path=entries_file, data=NO_BYTES)
+    assert entries_file.is_file() == (state == FILE_STATE_EMPTY), f"{entries_file} is not {state}"
+
+    outcome = run_main(
+        module=module,
+        root=project,
+        argv=[CMD_EXCLUDE, OPTION_ENTRIES_FILE, str(entries_file)],
+        monkeypatch=monkeypatch,
+    )
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"the {state} FILE gave {outcome!r}: {caplog.text!r}"
+    assert str(entries_file) in caplog.text, f"the error does not name {entries_file}: {caplog.text!r}"
+    assert exclude.read_bytes() == SEEDED_EXCLUDE, f"the {state} FILE changed {exclude}"
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=USAGE_CASES)
+def test_both_channels_or_neither_is_a_usage_error_naming_both(
+    case: str, repos: Repositories, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #231 AC-1.2: `exclude` given a positional entry and `--entries-file FILE` (in either order), or neither,
+    is argparse's usage exit, 2: nothing is printed on standard output, the error line names both `ENTRY` and
+    `--entries-file`, and the exclude file stays byte-identical, though FILE holds valid entries."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    entries_file = staged_entries_path(base=tmp_path)
+    write_bytes(path=entries_file, data=entries_file_bytes(entries=FILE_ENTRIES))
+    argv = usage_argv(case=case, entries_file=str(entries_file))
+
+    outcome, errors = run_main_with_errors(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
+
+    error_lines = [line for line in errors.splitlines() if USAGE_ERROR_MARK in line]
+    assert outcome == Outcome(code=EXIT_USAGE, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {errors!r}"
+    assert any(ENTRY_METAVAR in line and OPTION_ENTRIES_FILE in line for line in error_lines), (
+        f"{argv}: no error line names both {ENTRY_METAVAR} and {OPTION_ENTRIES_FILE}: {error_lines!r}"
+    )
+    assert exclude.read_bytes() == SEEDED_EXCLUDE, f"{argv}: the usage error changed {exclude}"
+
+
+@pytest.mark.parametrize(argnames="channel", argvalues=ENTRY_CHANNELS)
+def test_the_unanchored_rule_8_lines_are_appended_on_each_channel(
+    channel: str, repos: Repositories, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #231 UB-2: `__pycache__/`, `*.py[cod]` and `venv/`, the unanchored lines Rule 8 keeps, are appended as
+    arguments and through `--entries-file`: `exclude` prints `excluded <entry>` for each and appends each and a line
+    feed after every byte the exclude file held. The positional row passes before the change as well."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    argv = channel_argv(channel=channel, entries=UNANCHORED_RULE_8_ENTRIES, base=tmp_path)
+
+    outcome = run_main(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
+
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=UNANCHORED_RULE_8_ENTRIES)), (
+        f"{argv} gave {outcome!r}"
+    )
+    after = exclude.read_bytes()
+    assert after == SEEDED_EXCLUDE + appended_bytes(entries=UNANCHORED_RULE_8_ENTRIES), (
+        f"{argv}: the exclude file holds {after!r}"
+    )
 
 
 # --- AC-2.1: a tracked path is never written --------------------------------------------------------------------------

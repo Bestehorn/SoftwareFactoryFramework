@@ -57,7 +57,8 @@ Rows:
 * ``test_the_kiro_layout_is_in_place`` (E2E-5, AC-4.1, AC-4.2): each agent config parses, its ``name`` is its stem and
   its ``file://`` prompt lies beside it; the prompts, ``kiro_hooks.py``, ``hooklib.py``, every ``gate_*.py``, the
   phases and the docs are in place; both steering files open with front matter, 8.37's ``inclusion: always`` and
-  holding ``git grep --untracked --no-exclude-standard``, 9.4's holding the remedy's command.
+  holding ``git grep --untracked --no-exclude-standard``, 9.4's holding the remedy's command in its file form,
+  ``python scripts/install_mode.py exclude --entries-file <file>``, and naming ``tmp/`` (issue #231 AC-4).
 * ``test_the_record_holds_no_commit_and_the_disclosure`` (E2E-6, AC-1.2, AC-2.7, AC-6.2): ``get`` prints
   ``not-installed`` before ``set``; both ``set`` calls print their lines; the record in the git common directory holds
   ``no-commit`` and ``required``; ``get`` and ``get --disclosure`` from the copied script print them.
@@ -247,7 +248,10 @@ INCLUSION_ALWAYS = "inclusion: always"
 SEARCH_BULLET_OPENING = "- Search with the search tools"
 CONTINUATION_INDENT = "  "
 GIT_GREP = "git grep --untracked --no-exclude-standard"
-REMEDY_COMMAND = "python scripts/install_mode.py exclude /<path>"
+#: Step A's remedy names `exclude`'s file form, its file under `tmp/` (issue #231 AC-4): an anchored entry given as an
+#: argument is rewritten by Git Bash, which can be Kiro's terminal.
+REMEDY_COMMAND = "python scripts/install_mode.py exclude --entries-file <file>"
+REMEDY_FILE_PLACE = "tmp/"
 
 # --- 9.5's hook, read from the prompt (PART 9's schema) -------------------------------------------------------------
 HOOK_HEADING = "#### 9.5 `git-commit.kiro.hook`"
@@ -1082,17 +1086,18 @@ def front_matter(*, text: str) -> Optional[List[str]]:
 
 def steering_failures(*, root: Path) -> List[str]:
     """Both steering files open with front matter; 8.37's is `inclusion: always` and holds Rule 8's `git grep`; 9.4's
-    holds the remedy's command."""
+    holds the remedy's command in its file form and names `tmp/`, where its file goes (issue #231 AC-4)."""
     failures = []
-    holding = ((NATIVE_TOOLS_STEERING, GIT_GREP), (GIT_WORKFLOW_STEERING, REMEDY_COMMAND))
-    for relative, phrase in holding:
+    holding = ((NATIVE_TOOLS_STEERING, (GIT_GREP,)), (GIT_WORKFLOW_STEERING, (REMEDY_COMMAND, REMEDY_FILE_PLACE)))
+    for relative, phrases in holding:
         data = read_optional(path=root / relative)
         text = (data or b"").decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS)
         matter = front_matter(text=text)
+        missing = [phrase for phrase in phrases if phrase not in text]
         if data is None or matter is None:
             failures.append(f"{root / relative} is not written or opens with no front matter: {data!r}")
-        elif phrase not in text:
-            failures.append(f"{root / relative} does not hold {phrase!r}")
+        elif missing:
+            failures.append(f"{root / relative} does not hold {missing}")
         if relative == NATIVE_TOOLS_STEERING and INCLUSION_ALWAYS not in (matter or []):
             failures.append(f"{root / relative}'s front matter {matter} is not {INCLUSION_ALWAYS!r}")
     return failures
@@ -1102,7 +1107,8 @@ def test_the_kiro_layout_is_in_place(world: LazyWorld) -> None:
     """E2E-5, AC-4.1, AC-4.2: each agent config of `clients/kiro/agents/` under `.kiro/agents/` parses, its `name` is
     its stem and each `file://` prompt lies beside it; each prompt of `clients/kiro/prompts/`, `kiro_hooks.py`,
     `hooklib.py`, every `gate_*.py` of `src/hooks/`, each phase file and each doc are in place; both steering files
-    open with front matter, 8.37's `inclusion: always` and holding `git grep --untracked --no-exclude-standard`."""
+    open with front matter, 8.37's `inclusion: always` and holding `git grep --untracked --no-exclude-standard`, 9.4's
+    holding Step A's remedy in its file form, its file under `tmp/` (issue #231 AC-4)."""
     assert_script_present()
     built = world.result()
     root = built.target.root
