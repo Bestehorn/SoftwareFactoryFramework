@@ -32,7 +32,9 @@ The oracles of design D9 and D10, a parametrized test taking one row per section
   ``- Companion:`` line naming ``<checkout>``, ``created``, ``bound`` and ``none``.
 - ``test_rule_8_keeps_its_text`` (UB-5): Rule 8's folded section, the whole section with whitespace folded and
   backticks kept, is ``RULE_8_TEXT``, the text of this change's base; Rules 6 and 7 are pinned by
-  ``test/test_install_mode_texts.py``.
+  ``test/test_install_mode_texts.py``. Issue #172's design C6 ends Rule 8's list of missing capabilities at the update
+  of this install (#183) and adds the disclosure paragraph and question after it (#172 AC-6.6, AC-6.7), and
+  ``RULE_8_TEXT`` holds that text.
 - ``test_a_spec_step_takes_the_bound_branch`` (AC-2.2, AC-3.2, UB-2): each passage design D9's table names holds the
   phrases of its bound branch, each phrase looked for in its passage only: ``work-issue.md`` from ``**Step 3:`` to
   ``**Step 4:``, from ``**Step 5:`` to ``**Step 6:`` and from ``**Step 6:`` to ``**Step 7:``; the orchestrator's
@@ -233,7 +235,9 @@ AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
 # holds issue #179's rows (its design C7) since #179 was rebased onto this change: Part 2.2 items 1, 2, 4, Part 2.3 and
 # Part 11 items 3 and 5a take a shipped command, and items 5b, 14 keep their own row. It holds issue #176's guard: the
 # Part 2.3 row sets `push.default` and names the guard, the item 3 row checks both, and what the guard does not cover
-# follows the table in place of the leak guard among the missing capabilities.
+# follows the table in place of the leak guard among the missing capabilities. It holds issue #172's disclosure question
+# (its design C6): the list of missing capabilities ends at the update of this install (#183), and the paragraph of the
+# disclosure question and its fenced block follow it.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -301,7 +305,17 @@ RULE_8_TEXT = (
     "`core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or "
     "glob line, such as `scripts/__pycache__/`. The no-commit mode also lacks capabilities that are no step of this "
     "prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of "
-    "this install (#183), and the work session's tracker writes and merge (#172)."
+    "this install (#183). **The disclosure question**, in the five-line shape of `continuous-work.md`, goes in the "
+    "one message of Rule 6 when Rule 6 asks the install-mode question, and applies only to a `no-commit` answer. "
+    "Where Rule 6's `install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`, run the same "
+    "way, prints `unasked`, it is asked without Rule 6's question, in one message with Rule 9's question where "
+    "that is asked too. The answer is recorded with `install_mode.py set --mode no-commit --disclosure <answer>` "
+    "right after Rule 6's `set`, and "
+    '"Situation" names it. A work session on a target that requires a disclosure stops before its branch push and '
+    "tells the operator; the framework writes no disclosure. ``` Does this repository require contributors to "
+    "disclose AI-assisted work in their pull requests? - required (Recommended): each work session stops before its "
+    "push; you disclose and open the pull request by hand. - not-required: each work session pushes its branch and "
+    "opens the pull request itself. ```"
 )
 
 

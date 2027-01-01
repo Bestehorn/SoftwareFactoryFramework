@@ -1,0 +1,526 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_wrapper_verb_instructions.py test/test_selection_dependencies.py test/test_no_ai_attribution_rule.py test/test_toolchain_manifest.py test/test_layout.py test/test_run_identity_parked.py test/test_session_title.py test/test_git_hooks.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_framework_entries.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1352 items]
+
+........................................F............................... [  5%]
+........................................................................ [ 10%]
+....................................................F.........FFFFFFFFFF [ 15%]
+FFFFFFF.F..FFFFFFFFFFFFFFF....F....F.................................... [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+........................................................                 [100%]
+================================== FAILURES ===================================
+_________________________ test_rule_8_keeps_its_text __________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:697: in test_rule_8_keeps_its_text
+    assert found == RULE_8_TEXT, LINE_FEED.join(
+E   AssertionError: UB-5: prompts/setup-claude.txt Rule 8 is not the text of this change's base (RULE_8_TEXT); Rule 9 is added after it and Rule 8 keeps its text.
+E     first differing sentence, kept:  "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of this install (#183)."
+E     first differing sentence, found: "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E   assert '### Rule 8: ...merge (#172).' == '### Rule 8: ...t itself. ```'
+E     
+E     Skipping 7120 identical leading characters in diff, use -v to show
+E     [0m[91m- all (#183). **The disclosure question**, in the five-line shape of `continuous-work.md`, goes in the one message of Rule 6 when Rule 6 asks the install-mode question, and applies only to a `no-commit` answer. Where Rule 6's `install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`, run the same way, prints `unasked`, it is asked without Rule 6's question, in one message with Rule 9's question where that is asked too. The answer is recorded with `install_mode.py set --mode ...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________________ test_rule_8_asks_the_disclosure_question ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:991: in test_rule_8_asks_the_disclosure_question
+    assert not gaps, f"{RULE_8_SECTION.where} does not ask as design #172 C6 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: prompts/setup-claude.txt Rule 8 does not ask as design #172 C6 states:
+E     #172 AC-6.6: 0 fenced blocks, expected exactly one, a question block (a fenced block whose first line asks a question)
+E     #172 AC-6.6: no prose sentence names 'install_mode.py set --mode no-commit --disclosure <answer>'
+E     #172 AC-6.7: still names "the work session's tracker writes and merge (#172)" among the capabilities the mode lacks
+E   assert not ['#172 AC-6.6: 0 fenced blocks, expected exactly one, a question block (a fenced block whose first line asks a questio...'#172 AC-6.7: still names "the work session\'s tracker writes and merge (#172)" among the capabilities the mode lacks']
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:563: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:563: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/auto-work.md non-negotiable 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:564: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    assert not gaps, (
+E   AssertionError: AC-1.4: clients/claude/commands/auto-work.md non-negotiable 3 does not state the local claim and the local notes as C5 does:
+E     does not say 'no-commit install'
+E     does not say 'local lock only'
+E   assert not ["does not say 'no-commit install'", "does not say 'local lock only'"]
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/auto-work.md Keep issue N itself updated live] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:564: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    assert not gaps, (
+E   AssertionError: AC-1.4: clients/claude/commands/auto-work.md Keep issue N itself updated live does not state the local claim and the local notes as C5 does:
+E     does not say 'no-commit install'
+E     does not say 'qa_log.md'
+E   assert not ["does not say 'no-commit install'", "does not say 'qa_log.md'"]
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/continue-work.md Step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:564: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    assert not gaps, (
+E   AssertionError: AC-1.4: clients/claude/commands/continue-work.md Step 2 does not state the local claim and the local notes as C5 does:
+E     does not say 'no-commit install'
+E     does not say 'no framework_update_issue.py file'
+E   assert not ["does not say 'no-commit install'", "does not say 'no framework_update_issue.py file'"]
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/close-session.md no-commit block Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:563: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/close-session.md no-commit block Step 3: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/rules/issue-tracking.md Trackers differ] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:564: in test_a_no_commit_text_claims_locally_and_keeps_the_notes
+    assert not gaps, (
+E   AssertionError: AC-1.4: clients/claude/rules/issue-tracking.md Trackers differ does not state the local claim and the local notes as C5 does:
+E     does not say 'no-commit install'
+E     does not say 'takes no write'
+E     does not say 'the claim is the local lock'
+E     does not say 'qa_log.md'
+E     does not say 'resume_state.md'
+E   assert not ["does not say 'no-commit install'", "does not say 'takes no write'", "does not say 'the claim is the local lock'", "does not say 'qa_log.md'", "does not say 'resume_state.md'"]
+_ test_a_no_commit_text_keeps_the_spec_out_of_the_commits[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:579: in test_a_no_commit_text_keeps_the_spec_out_of_the_commits
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_keeps_the_spec_out_of_the_commits[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:579: in test_a_no_commit_text_keeps_the_spec_out_of_the_commits
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_leaves_the_ledger_rows_uncommitted[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:594: in test_a_no_commit_text_leaves_the_ledger_rows_uncommitted
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_leaves_the_ledger_rows_uncommitted[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:594: in test_a_no_commit_text_leaves_the_ledger_rows_uncommitted
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_leaves_the_ledger_rows_uncommitted[clients/claude/rules/issue-filing-discipline.md The findings ledger rows] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:595: in test_a_no_commit_text_leaves_the_ledger_rows_uncommitted
+    assert not gaps, f"{AC_3_2}: {row.where} does not leave the ledger rows uncommitted:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-3.2: clients/claude/rules/issue-filing-discipline.md The findings ledger rows does not leave the ledger rows uncommitted:
+E     does not say 'no-commit install'
+E     does not say 'issue-filing-gate'
+E     does not say 'refuses every create'
+E     does not say 'no companion bound'
+E     does not say 'stays uncommitted'
+E   assert not ["does not say 'no-commit install'", "does not say 'issue-filing-gate'", "does not say 'refuses every create'", "does not say 'no companion bound'", "does not say 'stays uncommitted'"]
+_ test_the_no_commit_pull_request_body_names_the_change_only[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:605: in test_the_no_commit_pull_request_body_names_the_change_only
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_names_the_exclude_remedy[clients/claude/rules/keep-git-clean.md What to commit] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:620: in test_a_no_commit_text_names_the_exclude_remedy
+    assert not gaps, f"{AC_4_2}: {row.where} does not name the exclude entry as the remedy:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.2: clients/claude/rules/keep-git-clean.md What to commit does not name the exclude entry as the remedy:
+E     does not say 'no-commit install'
+E     does not say 'exclude file'
+E     does not say 'python scripts/install_mode.py exclude <entry>'
+E     does not say 'instead'
+E   assert not ["does not say 'no-commit install'", "does not say 'exclude file'", "does not say 'python scripts/install_mode.py exclude <entry>'", "does not say 'instead'"]
+_ test_a_no_commit_text_names_the_exclude_remedy[clients/claude/commands/close-session.md no-commit block Step 4] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:619: in test_a_no_commit_text_names_the_exclude_remedy
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/close-session.md no-commit block Step 4: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_awaits_every_run_of_the_head[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:633: in test_a_no_commit_text_awaits_every_run_of_the_head
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_awaits_every_run_of_the_head[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:633: in test_a_no_commit_text_awaits_every_run_of_the_head
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_ends_at_the_end_state_row[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:647: in test_a_no_commit_text_ends_at_the_end_state_row
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_ends_at_the_end_state_row[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:647: in test_a_no_commit_text_ends_at_the_end_state_row
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_blocks_a_head_whose_ci_did_not_pass[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:658: in test_a_no_commit_text_blocks_a_head_whose_ci_did_not_pass
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_runs_no_delivery_mode[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:672: in test_a_no_commit_text_runs_no_delivery_mode
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_runs_no_delivery_mode[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:672: in test_a_no_commit_text_runs_no_delivery_mode
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_close_out_keeps_the_worktree[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:688: in test_a_no_commit_close_out_keeps_the_worktree
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_close_out_keeps_the_worktree[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:688: in test_a_no_commit_close_out_keeps_the_worktree
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_close_out_keeps_the_worktree[clients/claude/commands/close-session.md no-commit block Step 6] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:688: in test_a_no_commit_close_out_keeps_the_worktree
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/close-session.md no-commit block Step 6: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_close_out_keeps_the_worktree[clients/claude/rules/keep-git-clean.md worktree bullet] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:689: in test_a_no_commit_close_out_keeps_the_worktree
+    assert not gaps, f"{AC_5_5}: {row.where} does not keep what a no-commit close-out keeps:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.5: clients/claude/rules/keep-git-clean.md worktree bullet does not keep what a no-commit close-out keeps:
+E     does not say 'no-commit'
+E     does not say 'pushes nothing'
+E     no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock') in their order
+E   assert not ["does not say 'no-commit'", "does not say 'pushes nothing'", "no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock') in their order"]
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/common/docs/delivery.md section 1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/common/docs/delivery.md section 1 does not name the no-commit end state:
+E     does not say 'no-commit install'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'no-commit install'", "does not say 'pull request open — target CI green'"]
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/common/docs/delivery.md section 7] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/common/docs/delivery.md section 7 does not name the no-commit end state:
+E     does not say 'no-commit install'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'no-commit install'", "does not say 'pull request open — target CI green'"]
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/claude/docs/run-identity.md section 5 HANDED_OFF bullet] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/claude/docs/run-identity.md section 5 HANDED_OFF bullet does not name the no-commit end state:
+E     does not say 'no-commit install'
+E     does not say 'end state'
+E   assert not ["does not say 'no-commit install'", "does not say 'end state'"]
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/claude/agents/issue-work-orchestrator.md The SESSION verdict] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/claude/agents/issue-work-orchestrator.md The SESSION verdict does not name the no-commit end state:
+E     does not say 'no-commit install'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'no-commit install'", "does not say 'pull request open — target CI green'"]
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/claude/commands/close-session.md Issues grammar] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/claude/commands/close-session.md Issues grammar does not name the no-commit end state:
+E     does not say 'worked \u2192 pull request open, target CI green'
+E   assert not ["does not say 'worked \u2192 pull request open, target CI green'"]
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/claude/commands/auto-work.md /goal condition] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/claude/commands/auto-work.md /goal condition does not name the no-commit end state:
+E     does not say 'no-commit install'
+E     does not say "pull request open with the target's CI green"
+E   assert not ["does not say 'no-commit install'", 'does not say "pull request open with the target\'s CI green"']
+_ test_a_session_end_text_names_the_no_commit_end_state[clients/claude/commands/continue-work.md definition of done] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:708: in test_a_session_end_text_names_the_no_commit_end_state
+    assert not gaps, f"{AC_5_8}: {row.where} does not name the no-commit end state:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-5.8: clients/claude/commands/continue-work.md definition of done does not name the no-commit end state:
+E     does not say 'no-commit install'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'no-commit install'", "does not say 'pull request open — target CI green'"]
+_ test_a_no_commit_text_stops_before_the_push_without_a_disclosure[clients/claude/commands/work-issue.md No-commit install block] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:721: in test_a_no_commit_text_stops_before_the_push_without_a_disclosure
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/commands/work-issue.md No-commit install block: '\n**No-commit install**' occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_no_commit_text_stops_before_the_push_without_a_disclosure[clients/claude/agents/issue-work-orchestrator.md The no-commit install] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:721: in test_a_no_commit_text_stops_before_the_push_without_a_disclosure
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:444: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:424: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:399: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+E   assert 0 == 1
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_rule_8_keeps_its_text - AssertionEr...
+FAILED test/test_install_mode_texts.py::test_rule_8_asks_the_disclosure_question
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/auto-work.md non-negotiable 3]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/auto-work.md Keep issue N itself updated live]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/continue-work.md Step 2]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/commands/close-session.md no-commit block Step 3]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_claims_locally_and_keeps_the_notes[clients/claude/rules/issue-tracking.md Trackers differ]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_keeps_the_spec_out_of_the_commits[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_keeps_the_spec_out_of_the_commits[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_leaves_the_ledger_rows_uncommitted[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_leaves_the_ledger_rows_uncommitted[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_leaves_the_ledger_rows_uncommitted[clients/claude/rules/issue-filing-discipline.md The findings ledger rows]
+FAILED test/test_no_commit_work_texts.py::test_the_no_commit_pull_request_body_names_the_change_only[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_names_the_exclude_remedy[clients/claude/rules/keep-git-clean.md What to commit]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_names_the_exclude_remedy[clients/claude/commands/close-session.md no-commit block Step 4]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_awaits_every_run_of_the_head[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_awaits_every_run_of_the_head[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_ends_at_the_end_state_row[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_ends_at_the_end_state_row[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_blocks_a_head_whose_ci_did_not_pass[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_runs_no_delivery_mode[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_runs_no_delivery_mode[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_close_out_keeps_the_worktree[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_close_out_keeps_the_worktree[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_close_out_keeps_the_worktree[clients/claude/commands/close-session.md no-commit block Step 6]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_close_out_keeps_the_worktree[clients/claude/rules/keep-git-clean.md worktree bullet]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/common/docs/delivery.md section 1]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/common/docs/delivery.md section 7]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/claude/docs/run-identity.md section 5 HANDED_OFF bullet]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/claude/agents/issue-work-orchestrator.md The SESSION verdict]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/claude/commands/close-session.md Issues grammar]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/claude/commands/auto-work.md /goal condition]
+FAILED test/test_no_commit_work_texts.py::test_a_session_end_text_names_the_no_commit_end_state[clients/claude/commands/continue-work.md definition of done]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_stops_before_the_push_without_a_disclosure[clients/claude/commands/work-issue.md No-commit install block]
+FAILED test/test_no_commit_work_texts.py::test_a_no_commit_text_stops_before_the_push_without_a_disclosure[clients/claude/agents/issue-work-orchestrator.md The no-commit install]
+================= 37 failed, 1315 passed in 167.20s (0:02:47) =================
+exit=1
