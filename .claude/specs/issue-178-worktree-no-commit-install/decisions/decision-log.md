@@ -277,3 +277,12 @@
 **Evidence:** evidence/verify/full-suite-02.txt; evidence/verify/mutant-02-26.txt; evidence/verify/mutant-02-46.txt
 **Supersedes:** DL-030
 **Artifacts touched:** review/adversarial-verifier/verify-iteration-02.md, evidence/verify/
+
+## DL-032 — 2027-01-01T06:48:48Z — issue-work-orchestrator — phase:PR
+
+**Decision:** The merge of origin/main 397ac99 (#172) is accepted as cedd96b: Rule 8's "not yet available" sentence names only #183, since #172 shipped and its design C6 removes its clause, and `STILL_NOT_AVAILABLE` in test/test_worktree_install_texts.py narrows to ("#183",); design D8 and P-7.2's "#183 and #172" stand superseded by that merge.
+**Driver:** the code-merge-reviewer's report (conflicts in prompts/setup-claude.txt, test/test_companion_texts.py, docs/forLLMConsumption.md); #172's test `test_rule_8_asks_the_disclosure_question` fails while the #172 clause stands.
+**Alternatives considered:** keep the #172 clause — fails #172's shipped test and names a capability that now exists.
+**Evidence:** .claude/specs/issue-172-no-commit-work-session/design.md C6; evidence/green/final-merged.txt
+**Supersedes:** none
+**Artifacts touched:** prompts/setup-claude.txt, test/test_companion_texts.py, test/test_worktree_install_texts.py, docs/forLLMConsumption.md (merge commit cedd96b)
