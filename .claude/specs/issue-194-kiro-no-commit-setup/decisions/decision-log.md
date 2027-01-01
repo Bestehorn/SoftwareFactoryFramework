@@ -80,3 +80,66 @@
 **Evidence:** docs/reports/no-commit-install-research-2026-12-19.md section 8.1 (the Claude and Kiro columns)
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-010 — 2027-01-01T07:06:21Z — spec-author — phase:DESIGN
+
+**Decision:** `install_mode.py` learns Kiro: with no record `read_mode` gives `committed` where any of `framework_update_check.MARKER_PATHS` exists, and `marker --client {claude,kiro}` (default `claude`) writes the client's fixed marker untracked (UB-2, AC-3.1).
+**Driver:** DL-005 left the mechanism to the design; UB-2 and AC-3.1 need a unit-testable behaviour.
+**Alternatives considered:** the prompt checks `.kiro/FRAMEWORK_COMMIT` and writes the marker itself — no unit test, and `get` stays wrong for every caller; `marker --path` — writes any path the caller names.
+**Evidence:** src/payload/scripts/install_mode.py `read_mode`, `write_marker`; src/payload/scripts/framework_update_check.py `MARKER_PATHS`; github_wrapper.py, gitlab_wrapper.py, run_checks.py, run_tests.py compare `read_mode` only with `MODE_NO_COMMIT`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-011 — 2027-01-01T07:06:21Z — spec-author — phase:DESIGN
+
+**Decision:** The no-commit steering texts (the 8.37 search bullet, the 9.4 Step A remedy) are held in Rule 8 and written only in the no-commit mode; the committed install writes 8.37 and 9.4 unchanged (UB-1, AC-4.2).
+**Driver:** UB-1; the steering files are inline blocks of `prompts/setup-kiro.txt` PART 8 and PART 9, not files under `clients/kiro/`.
+**Alternatives considered:** editing 8.37 and 9.4 in place with a conditional clause for both modes — changes the committed install's bytes.
+**Evidence:** prompts/setup-kiro.txt PART 8 (8.37) and PART 9 (9.4); clients/kiro/ holds only `agents/`, `prompts/`, `README.md`; prompts/setup-claude.txt Rule 8 ("no Part's own text changes")
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-012 — 2027-01-01T07:06:21Z — spec-author — phase:DESIGN
+
+**Decision:** The shell search for an excluded path is `git grep --untracked --no-exclude-standard -n -e <pattern> -- <path>` (AC-4.2).
+**Driver:** Kiro's grep and glob skip paths `info/exclude` hides (DL-002); the form must search them and pass the pattern safely.
+**Alternatives considered:** `git grep --no-index` — git documents it for searching files not managed by git, not ignored files of a clone; `rg --no-ignore` — a tool the setup neither installs nor checks, and 8.37 names `rg` as forbidden.
+**Evidence:** git-scm.com/docs/git-grep (`--no-exclude-standard`: "Also search in ignored files by not honoring the .gitignore mechanism. Only useful with --untracked."); git-scm.com/docs/gitignore (`$GIT_COMMON_DIR/info/exclude` is one of those sources)
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-013 — 2027-01-01T07:06:21Z — spec-author — phase:DESIGN
+
+**Decision:** PART 13 item 3 in the no-commit mode checks the configuration only and makes no commit or push; items 5b and 12 and item 11's post-deploy clause are `skipped: #196` (AC-2.1, AC-2.8).
+**Driver:** AC-2.1 (no commit in the target); AC-2.8 (the work-session and CI steps name #196).
+**Alternatives considered:** setup-claude Rule 8's Part 11 item-3 row verbatim — it proves the split with a commit and a push.
+**Evidence:** prompts/setup-claude.txt Rule 8 (the Part 11 item 3 row); prompts/setup-kiro.txt PART 13 items 3, 5b, 11, 12
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-014 — 2027-01-01T07:06:21Z — spec-author — phase:DESIGN
+
+**Decision:** In the no-commit mode PART 12's `.gitattributes` union lines are not written (AC-2.6).
+**Driver:** AC-2.6 ("No ... `.gitattributes` line ... SHALL be written") read as binding every Part, PART 12 included.
+**Alternatives considered:** untracked only, as setup-claude Rule 8's Part 9 row does — contradicts AC-2.6's wording.
+**Evidence:** requirements.md AC-2.6; prompts/setup-claude.txt Rule 8 (the Part 9 row); prompts/setup-kiro.txt PART 12
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-015 — 2027-01-01T07:06:21Z — spec-author — phase:DESIGN
+
+**Decision:** Rule 8 carries setup-claude Rule 8's disclosure block byte for byte; its prose names the wrappers' refusal to open a pull request, not the Claude work session's stop (AC-6.1).
+**Driver:** AC-6.1; the refusal is #172's `_refuse_no_commit`, shared by every client, while the Kiro work session is #196.
+**Alternatives considered:** a Kiro-specific disclosure wording — two texts for one recorded answer.
+**Evidence:** prompts/setup-claude.txt Rule 8 (the disclosure block); src/payload/scripts/github_wrapper.py `_refuse_no_commit`, `DISCLOSURE_REQUIRED_REFUSAL`, `DISCLOSURE_UNASKED_REFUSAL`; .claude/specs/issue-172-no-commit-work-session/design.md C3 step 4
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-016 — 2027-01-01T07:08:22Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The author's open question is settled without the operator: the 8.37 search bullet reaches the no-commit install only, through Rule 8, as design.md already says.
+**Driver:** UB-1 (the committed install's files unchanged); a conditional clause in 8.37 changes the committed install's bytes.
+**Alternatives considered:** one conditional 8.37 text for both modes — breaks UB-1.
+**Evidence:** requirements.md UB-1; design.md D5 (the 8.37 search bullet) and DL-011
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
