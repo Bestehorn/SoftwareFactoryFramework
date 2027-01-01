@@ -251,8 +251,8 @@ install"); `close-session.md` "Step 6 — Your worktree, branch, lock AND claim 
 ### D8 — The setup prompt
 
 File: `prompts/setup-claude.txt`.
-- Rule 8, the sentence after the table: "the per-issue worktree's install (#178), " is removed; the leak guard
-  (#176), the update (#183) and the work session (#172) stay (AC-7.2).
+- Rule 8, the sentence "The no-commit mode also lacks capabilities …": "the per-issue worktree's install (#178), "
+  is removed; the update (#183) and the work session (#172) stay (AC-7.2).
 - Part 13's paragraph "Per issue the orchestrator works in a git worktree under `.claude/worktrees/issue-<n>/`" and
   the `/work-issue` mode's item 3 "**Per-issue worktree for parallel work.**" each gain one sentence: in the no-commit
   mode (Rule 8) the flows run `python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<n>` right
@@ -381,8 +381,9 @@ The flows read only the exit status and quote standard error (AC-4.2, D7).
   `close-session.md` Step 6 `git worktree remove`, each unchanged (UB-1); `## HAND_OFF` step 4 still holds "as
   MERGE_CLEANUP step 2" and the escalation bullet "remove the worktree"; no teardown passage names `worktree-install`.
   Oracle: phrases (T3).
-- **P-7.2** (AC-7.2) Rule 8's sentence names #176, #183 and #172 and not #178; Part 13's paragraph and item 3 each
-  name the step's command and the no-commit mode. Oracle: phrases (T4) and the updated pin (`RULE_8_TEXT`).
+- **P-7.2** (AC-7.2) Rule 8's "lacks capabilities" sentence names #183 and #172 and not #178; Part 13's paragraph and
+  item 3 each name the step's command and the no-commit mode. Oracle: phrases (T4) and the updated pin
+  (`RULE_8_TEXT`).
 - **P-8.1** (UB-1) `worktree-install` in a `committed` clone refuses (R2) and writes nothing (U5); T1 and T3 (today's
   removal commands) hold.
 - **P-8.2** (UB-4) `gate_claim.WORKTREE_ADD_RE` matches the `git worktree add` command of each creation passage and

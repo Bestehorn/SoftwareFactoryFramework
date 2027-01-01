@@ -233,3 +233,21 @@
 **Evidence:** tasks.md F.1 step 4
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-027 — 2027-01-01T00:13:21Z — spec-author — phase:TASKS
+
+**Decision:** The approved design's D8 first bullet and P-7.2 drop #176 and name Rule 8's "lacks capabilities" sentence by its text, matching the merged trunk.
+**Driver:** review/spec-review/tasks-iteration-01.md#A1; trunk 859c318 (PR #223, issue #176) removed "the leak guard (#176)" from that sentence.
+**Alternatives considered:** none (keeping #176 makes T4 red against the trunk's text).
+**Evidence:** `prompts/setup-claude.txt` Rule 8; `test/test_companion_texts.py` `RULE_8_TEXT` at b1584eb
+**Supersedes:** none
+**Artifacts touched:** design.md, tasks.md
+
+## DL-028 — 2027-01-01T00:13:21Z — spec-author — phase:TASKS
+
+**Decision:** Task 1.1 narrows U6's failing write to a planned file after the first, while design U6 keeps "a chosen planned file" under the design freeze.
+**Driver:** review/test-architect/tasks-iteration-01.md#C1 (a failure at the first file tests no undo of earlier writes).
+**Alternatives considered:** edit design U6 as well (the design is approved; P-4.1's "at any planned file" already covers it).
+**Evidence:** design.md P-4.1
+**Supersedes:** none
+**Artifacts touched:** tasks.md
