@@ -1,0 +1,70 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_team_claims.py src/payload/test/test_gitlab_wrapper_no_commit.py test/test_gitlab_api_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [209 items]
+
+........................................................................ [ 34%]
+.........F..F........................................................... [ 68%]
+.................................................................        [100%]
+================================== FAILURES ===================================
+___ test_the_list_verb_leaves_out_a_listed_item_that_is_no_object[a-string] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1242: in test_the_list_verb_leaves_out_a_listed_item_that_is_no_object
+    run = harness.run(argv=CLAIMS_LIST, record=TEAM_RECORD, project=TARGET_PATH, answers=answers)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:548: in run
+    exit_code = fx.run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_wrapper.py:888: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_wrapper.py:870: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_api\commands\issue.py:836: in claims_issue
+    entries = [entry for entry in (_claim_entry(label=label) for label in labels) if entry is not None]
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_api\commands\issue.py:836: in <genexpr>
+    entries = [entry for entry in (_claim_entry(label=label) for label in labels) if entry is not None]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_api\commands\issue.py:681: in _claim_entry
+    name = label.get(FIELD_NAME)
+           ^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'get'
+___ test_the_list_verb_leaves_out_a_listed_item_that_is_no_object[an-array] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:1242: in test_the_list_verb_leaves_out_a_listed_item_that_is_no_object
+    run = harness.run(argv=CLAIMS_LIST, record=TEAM_RECORD, project=TARGET_PATH, answers=answers)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_gitlab_wrapper_team_claims.py:548: in run
+    exit_code = fx.run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_wrapper.py:888: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_wrapper.py:870: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_api\commands\issue.py:836: in claims_issue
+    entries = [entry for entry in (_claim_entry(label=label) for label in labels) if entry is not None]
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_api\commands\issue.py:836: in <genexpr>
+    entries = [entry for entry in (_claim_entry(label=label) for label in labels) if entry is not None]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\gitlab_api\commands\issue.py:681: in _claim_entry
+    name = label.get(FIELD_NAME)
+           ^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'get'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_list_verb_leaves_out_a_listed_item_that_is_no_object[a-string]
+FAILED src/payload/test/test_gitlab_wrapper_team_claims.py::test_the_list_verb_leaves_out_a_listed_item_that_is_no_object[an-array]
+======================= 2 failed, 207 passed in 41.41s ========================
+exit=1

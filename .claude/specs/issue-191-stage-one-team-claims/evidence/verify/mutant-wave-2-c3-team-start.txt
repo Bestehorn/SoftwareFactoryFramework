@@ -1,0 +1,99 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_team_claims.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [141 items]
+
+.F.F.................F.F.F.............................................. [ 51%]
+.....................................................................    [100%]
+================================== FAILURES ===================================
+_ test_team_start_claims_on_the_place_and_only_reads_the_target[start-issue] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:520: in test_team_start_claims_on_the_place_and_only_reads_the_target
+    assert_after_the_target_check(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:456: in assert_after_the_target_check
+    assert rest == list(expected), (
+E   AssertionError: after the target check the run sent not [('GET', '/repos/o/r/issues/5'), ('GET', '/repos/team/claims/labels/sff-claim-5'), ('POST', '/repos/team/claims/labels'), ('GET', '/repos/team/claims/labels/sff-claim-5')]: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "claims": "team/claims",\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...sff-claim-5')]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/team/claims/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_team_start_claims_on_the_place_and_only_reads_the_target[issue-start] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:520: in test_team_start_claims_on_the_place_and_only_reads_the_target
+    assert_after_the_target_check(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:456: in assert_after_the_target_check
+    assert rest == list(expected), (
+E   AssertionError: after the target check the run sent not [('GET', '/repos/o/r/issues/5'), ('GET', '/repos/team/claims/labels/sff-claim-5'), ('POST', '/repos/team/claims/labels'), ('GET', '/repos/team/claims/labels/sff-claim-5')]: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "claims": "team/claims",\n  "claimed": true,\n  "verified": true\n}\n'; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log []
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...sff-claim-5')]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/team/claims/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+______ test_team_start_loses_a_concurrent_create[re-read-names-another] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:654: in test_team_start_loses_a_concurrent_create
+    assert_after_the_target_check(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:456: in assert_after_the_target_check
+    assert rest == list(expected), (
+E   AssertionError: after the target check the run sent not [('GET', '/repos/o/r/issues/5'), ('GET', '/repos/team/claims/labels/sff-claim-5'), ('POST', '/repos/team/claims/labels'), ('GET', '/repos/team/claims/labels/sff-claim-5')]: exit 1; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log ['Claim on issue #5 did NOT land: a re-read of the claims place team/claims shows its claim label sff-claim-5 naming host worker-b, run e5f6a7b8 (expected it naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.', 'Details: {\n  "number": 5,\n  "claims": "team/claims",\n  "claim_label": "host=worker-b run=e5f6a7b8",\n  "verified": false\n}']
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...sff-claim-5')]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/team/claims/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:873 Claim on issue #5 did NOT land: a re-read of the claims place team/claims shows its claim label sff-claim-5 naming host worker-b, run e5f6a7b8 (expected it naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:875 Details: {
+  "number": 5,
+  "claims": "team/claims",
+  "claim_label": "host=worker-b run=e5f6a7b8",
+  "verified": false
+}
+________ test_team_start_loses_a_concurrent_create[re-read-shows-none] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:654: in test_team_start_loses_a_concurrent_create
+    assert_after_the_target_check(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:456: in assert_after_the_target_check
+    assert rest == list(expected), (
+E   AssertionError: after the target check the run sent not [('GET', '/repos/o/r/issues/5'), ('GET', '/repos/team/claims/labels/sff-claim-5'), ('POST', '/repos/team/claims/labels'), ('GET', '/repos/team/claims/labels/sff-claim-5')]: exit 1; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log ['Claim on issue #5 did NOT land: a re-read of the claims place team/claims shows its claim label sff-claim-5 absent (expected it naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.', 'Details: {\n  "number": 5,\n  "claims": "team/claims",\n  "claim_label": null,\n  "verified": false\n}']
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...sff-claim-5')]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/team/claims/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:873 Claim on issue #5 did NOT land: a re-read of the claims place team/claims shows its claim label sff-claim-5 absent (expected it naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:875 Details: {
+  "number": 5,
+  "claims": "team/claims",
+  "claim_label": null,
+  "verified": false
+}
+__________ test_team_start_fails_when_the_fresh_read_shows_no_label ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:685: in test_team_start_fails_when_the_fresh_read_shows_no_label
+    assert_after_the_target_check(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:456: in assert_after_the_target_check
+    assert rest == list(expected), (
+E   AssertionError: after the target check the run sent not [('GET', '/repos/o/r/issues/5'), ('GET', '/repos/team/claims/labels/sff-claim-5'), ('POST', '/repos/team/claims/labels'), ('GET', '/repos/team/claims/labels/sff-claim-5')]: exit 1; stdout ''; requests ['GET https://api.github.com/repos/team/claims', 'GET https://api.github.com/repos/o/r', 'GET https://api.github.com/repos/o/r/issues/5', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5', 'POST https://api.github.com/repos/o/r/labels', 'GET https://api.github.com/repos/team/claims/labels/sff-claim-5']; log ['Claim on issue #5 did NOT land: a re-read of the claims place team/claims shows its claim label sff-claim-5 absent (expected it naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.', 'Details: {\n  "number": 5,\n  "claims": "team/claims",\n  "claim_label": null,\n  "verified": false\n}']
+E   assert [('GET', '/re...sff-claim-5')] == [('GET', '/re...sff-claim-5')]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/o/r/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mPOST[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/repos/team/claims/labels[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:873 Claim on issue #5 did NOT land: a re-read of the claims place team/claims shows its claim label sff-claim-5 absent (expected it naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:875 Details: {
+  "number": 5,
+  "claims": "team/claims",
+  "claim_label": null,
+  "verified": false
+}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_claims_on_the_place_and_only_reads_the_target[start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_claims_on_the_place_and_only_reads_the_target[issue-start]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[re-read-names-another]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_loses_a_concurrent_create[re-read-shows-none]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_team_start_fails_when_the_fresh_read_shows_no_label
+======================= 5 failed, 136 passed in 26.89s ========================
+exit=1

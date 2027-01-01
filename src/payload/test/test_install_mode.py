@@ -2,8 +2,9 @@
 clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2;
 ``hidden_paths``, the paths of the hidden install (issue #180, its design D2 and § Test plan, AC-2.3); the
 ``disclosure`` member of the mode record (issue #172, its design C2 and § Correctness Properties, AC-6.1 to AC-6.3);
-and the Kiro marker (issue #194, its design D1 and D2 and § Testing Strategy "Unit rows", UB-2 and AC-3.1): ``get``
-reading ``.kiro/FRAMEWORK_COMMIT`` as a committed install, ``marker --client`` and ``MARKER_OF``.
+its ``claims`` member, the team's claims place (issue #191, its design C1 and § Correctness Properties, AC-1.1 to
+AC-1.3); and the Kiro marker (issue #194, its design D1 and D2 and § Testing Strategy "Unit rows", UB-2 and AC-3.1):
+``get`` reading ``.kiro/FRAMEWORK_COMMIT`` as a committed install, ``marker --client`` and ``MARKER_OF``.
 
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, after asserting that
 the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test ends (``Clone`` is
@@ -14,9 +15,11 @@ at collection. The #172 rows that call ``read_disclosure`` assert it after ``mai
 (``load_disclosure_reader``); the #172 row that calls ``record_mode`` with a disclosure that is no answer, which
 ``set``'s ``--disclosure`` choices never pass on, asserts ``Clone``, ``ModeRecordError`` and ``record_mode``; the other
 #172 rows run ``set`` and ``get`` through ``main`` alone, so an option the parser does not take ends in argparse's usage
-exit, 2, which their exit-status assertion reads. The #194 rows that run ``marker --client`` do the same; the #194 row
-that reads ``MARKER_OF`` asserts it, then ``framework_update_check``, the script's own import of the update check,
-whose ``MARKER_PATHS`` it compares ``MARKER_OF`` with (issue #194 design D1).
+exit, 2, which their exit-status assertion reads. The #191 rows do the same with ``--claims``: each runs ``main`` and
+asserts its exit status first, and the rows that call ``read_claims`` assert it after that (``MISSING_READ_CLAIMS``).
+The #194 rows that run ``marker --client`` do the same; the #194 row that reads ``MARKER_OF`` asserts it, then
+``framework_update_check``, the script's own import of the update check, whose ``MARKER_PATHS`` it compares
+``MARKER_OF`` with (issue #194 design D1).
 
 Seams: ``main(argv=...)`` runs one command in-process from the working directory, the project root (design D1); its
 standard output is captured with ``contextlib.redirect_stdout``, since ``_emit`` writes to ``sys.stdout`` as
@@ -25,7 +28,8 @@ write-failure rows replace the module attribute ``add_excludes`` with a function
 #180 rows call ``hidden_paths(clone=Clone.at(root=...))`` with no command line, so ``Clone.at`` runs the real ``git
 rev-parse --git-common-dir``; the #180 resolution-failure row then replaces ``pathlib.Path.resolve``, around the one
 ``hidden_paths`` call, with a function that raises ``OSError`` for the one path its entry names and resolves every
-other path as before.
+other path as before. The #191 AC-1.2 property reads the errors ``main`` logs through a handler attached to the root
+logger for its one run (``collected_messages``), since its ``@given`` signature takes no ``caplog``.
 
 Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` with the identity options of
 ``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children name their directory with
@@ -35,11 +39,14 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 ``GIT_CEILING_DIRECTORIES`` set to its parent by ``monkeypatch.setenv``, a variable ``framework_settings.
 isolated_git_env`` passes on to the script's git, so no repository around the temporary directory is found.
 
-The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.2 property and #180's
-AC-2.3 property only: each ``@given`` signature takes a module-scoped clone (``property_clone``, ``hidden_clone``) and
-no function-scoped fixture; no entry the AC-2.2 property draws starts with ``-``, which ``argparse`` reads as an
-option; before each example the AC-2.3 property removes everything under its clone's root but ``.git``, makes the drawn
-tree there, and judges the result by an oracle of this module that applies #180's design D2 to the drawn tree. Every
+The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.2 property, #180's
+AC-2.3 property and #191's AC-1.2 property only: each ``@given`` signature takes a module-scoped clone
+(``property_clone``, ``hidden_clone``, ``record_clone``) and no function-scoped fixture; no entry the AC-2.2 property
+draws starts with ``-``, which ``argparse`` reads as an option; before each example the AC-2.3 property removes
+everything under its clone's root but ``.git``, makes the drawn tree there, and judges the result by an oracle of this
+module that applies #180's design D2 to the drawn tree. The AC-1.2 property seeds the record before each example,
+passes each drawn text in the ``--claims=<text>`` form, so argparse never reads a text that starts with ``-`` as an
+option, and judges the result by AC-1.2's words (``is_claims_place``). Every
 instruction text given as FILE ends without a line feed, so design D3's "FILE's text with a final line feed" names one
 string.
 
@@ -53,14 +60,16 @@ import importlib.util
 import io
 import itertools
 import json
+import logging
 import os
 import shutil
+import string
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -186,6 +195,64 @@ DISCLOSURES = (DISCLOSURE_REQUIRED, DISCLOSURE_NOT_REQUIRED)
 STATE_UNASKED = "unasked"
 OTHER_DISCLOSURE = "optional"
 NUMBER_DISCLOSURE = 1
+
+# --- The claims member of the mode record (issue #191, design C1) --------------------------------------------------
+FIELD_CLAIMS = "claims"
+OPTION_CLAIMS = "--claims"
+#: What `get --claims` prints where the record or its `claims` member is absent (AC-1.3).
+STATE_NO_CLAIMS = "none"
+#: Design C1: `set` given `--claims` prints `recorded claims <place>` after its other lines.
+WORD_RECORDED_CLAIMS = f"{WORD_RECORDED} claims"
+NAME_READ_CLAIMS = "read_claims"
+MISSING_READ_CLAIMS = f"{SCRIPT.name} defines no {NAME_READ_CLAIMS} (issue #191 design C1)"
+#: The names the #191 rows read besides `read_claims`: `main`, `Clone.at` to find the clone, and the error
+#: `read_claims` raises (design C1).
+CLAIMS_NAMES = (NAME_MAIN, NAME_CLONE, NAME_MODE_RECORD_ERROR)
+#: Claims places (requirements Glossary): a GitHub repository, a GitLab project path in nested groups, a GitLab
+#: project id.
+CLAIMS_REPOSITORY = "team-owner/team-claims"
+CLAIMS_NESTED_PATH = "team-group/subgroup/team-claims"
+CLAIMS_PROJECT_ID = "4242"
+CLAIMS_PLACES = (CLAIMS_REPOSITORY, CLAIMS_NESTED_PATH, CLAIMS_PROJECT_ID)
+CLAIMS_PLACE_IDS = ("a-repository", "a-nested-project-path", "a-project-id")
+#: The disclosure answer `set --claims` is given with (None: no `--disclosure`).
+CLAIMS_DISCLOSURES: Tuple[Optional[str], ...] = (None, *DISCLOSURES)
+CLAIMS_DISCLOSURE_IDS = ("no-disclosure", *DISCLOSURES)
+#: Members that are no claims place (AC-1.2, DL-010): one part, a part holding a space, an empty part, and the project
+#: id as a JSON number, which a string of its digits would be a place.
+ONE_PART_CLAIMS = "team-claims"
+SPACED_CLAIMS = "team-owner/team claims"
+EMPTY_PART_CLAIMS = "team-owner//team-claims"
+NUMBER_CLAIMS = int(CLAIMS_PROJECT_ID)
+#: AC-1.2's "a string of ASCII digits".
+ASCII_DIGITS = string.digits
+#: The AC-1.2 property: a drawn part's characters, a name's first (ASCII letters and digits, `-`, `_`, `.`, a non-ASCII
+#: letter and a non-ASCII digit), then whitespace, ASCII and not (space, tab, line feed, no-break space, em space and
+#: the unit separator, each one `str.isspace` reads as whitespace).
+PART_CHARACTERS = (
+    "a",
+    "Z",
+    "0",
+    "7",
+    "-",
+    "_",
+    ".",
+    "\u00e9",
+    "\u0663",
+    SPACE,
+    "\t",
+    LINE_FEED,
+    "\u00a0",
+    "\u2003",
+    "\x1f",
+)
+#: The AC-1.2 property: a drawn number's characters, ASCII digits first, then a non-ASCII digit, a full-width digit, a
+#: sign and a line feed.
+NUMBER_CHARACTERS = ("0", "1", "9", "\u0663", "\uff11", "+", "-", LINE_FEED)
+PARTS_MAX_SIZE = 4
+PART_MAX_SIZE = 4
+NUMBER_MAX_SIZE = 6
+RECORD_BASE_NAME = "claims-property"
 
 # --- Fixed contents -------------------------------------------------------------------------------------------------
 SEEDED_EXCLUDE = b"# the clone's own lines\n/kept-by-the-operator\n"
@@ -379,12 +446,36 @@ def disclosure_record_bytes(*, mode: str, disclosure: object) -> bytes:
     return json_bytes(document={FIELD_MODE: mode, FIELD_DISCLOSURE: disclosure})
 
 
-def recorded_output(*, mode: str, disclosure: Optional[str] = None) -> str:
-    """Design C2: `set` prints `recorded <mode>`, then `recorded disclosure <answer>` where `--disclosure` was given."""
+def claims_record_bytes(*, mode: str, claims: object, disclosure: Optional[str] = None) -> bytes:
+    """Issue #191 design C1's record holding `mode`, then `disclosure` where one is given, then `claims`: one JSON
+    object, indent 2, LF."""
+    document: Dict[str, object] = {FIELD_MODE: mode}
+    if disclosure is not None:
+        document[FIELD_DISCLOSURE] = disclosure
+    document[FIELD_CLAIMS] = claims
+    return json_bytes(document=document)
+
+
+def recorded_output(*, mode: str, disclosure: Optional[str] = None, claims: Optional[str] = None) -> str:
+    """Design C2: `set` prints `recorded <mode>`, then `recorded disclosure <answer>` where `--disclosure` was given;
+    issue #191 design C1: then `recorded claims <place>` where `--claims` was given."""
     lines = [f"{WORD_RECORDED} {mode}"]
     if disclosure is not None:
         lines.append(f"{WORD_RECORDED_DISCLOSURE} {disclosure}")
+    if claims is not None:
+        lines.append(f"{WORD_RECORDED_CLAIMS} {claims}")
     return NO_OUTPUT.join(one_line(text=line) for line in lines)
+
+
+def set_argv(*, mode: str, disclosure: Optional[str] = None, claims: Optional[str] = None) -> List[str]:
+    """`set --mode <mode>`, then `--disclosure <answer>` and `--claims <place>` where given, each option and its value
+    two arguments."""
+    argv = [CMD_SET, OPTION_MODE, mode]
+    if disclosure is not None:
+        argv.extend((OPTION_DISCLOSURE, disclosure))
+    if claims is not None:
+        argv.extend((OPTION_CLAIMS, claims))
+    return argv
 
 
 def whole_lines(*, data: bytes) -> List[bytes]:
@@ -472,6 +563,54 @@ NO_ANSWER_DISCLOSURES: Tuple[Tuple[str, str], ...] = (
 )
 #: What every refusal of `record_mode` says, so the operator knows the record was left as it was.
 NOTHING_WRITTEN = "nothing was written"
+#: Issue #191: a team record, holding `no-commit`, the answer `required` and a claims place; and a solo no-commit
+#: record, holding `no-commit` and the answer `not-required`.
+TEAM_RECORD = claims_record_bytes(mode=MODE_NO_COMMIT, claims=CLAIMS_REPOSITORY, disclosure=DISCLOSURE_REQUIRED)
+SOLO_RECORD = disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=DISCLOSURE_NOT_REQUIRED)
+#: AC-1.2: the record before a `set --claims`: none, a solo record and a team record.
+CLAIMS_PRIOR_RECORDS: Tuple[Optional[bytes], ...] = (None, SOLO_RECORD, TEAM_RECORD)
+CLAIMS_PRIOR_RECORD_IDS = ("no-record", "a-no-commit-record", "a-team-record")
+#: AC-1.1: a `set` without `--claims` over the team record: its mode, and its disclosure answer (None: none).
+SETS_WITHOUT_CLAIMS: Tuple[Tuple[str, Optional[str]], ...] = (
+    (MODE_COMMITTED, None),
+    (MODE_NO_COMMIT, None),
+    (MODE_NO_COMMIT, DISCLOSURE_NOT_REQUIRED),
+)
+SET_WITHOUT_CLAIMS_IDS = ("committed", "no-commit", "no-commit-with-a-disclosure")
+#: AC-1.3, design C1: a record's bytes (None: no record) and the claims place it holds, which `get --claims` prints and
+#: `read_claims` returns (None: `get --claims` prints `none`, and `read_claims` returns None).
+CLAIMS_ANSWERS: Tuple[Tuple[Optional[bytes], Optional[str]], ...] = (
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=CLAIMS_REPOSITORY), CLAIMS_REPOSITORY),
+    (TEAM_RECORD, CLAIMS_REPOSITORY),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=CLAIMS_NESTED_PATH), CLAIMS_NESTED_PATH),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=CLAIMS_PROJECT_ID), CLAIMS_PROJECT_ID),
+    (record_bytes(mode=MODE_NO_COMMIT), None),
+    (SOLO_RECORD, None),
+    (record_bytes(mode=MODE_COMMITTED), None),
+    (None, None),
+)
+CLAIMS_ANSWER_IDS = (
+    "a-repository",
+    "a-team-record-with-a-disclosure",
+    "a-nested-project-path",
+    "a-project-id",
+    "no-member",
+    "a-disclosure-and-no-member",
+    "committed-and-no-member",
+    "no-record",
+)
+#: AC-1.3, design C1, DL-010: records whose `claims` member is no claims place (null, a number, a list, a string of one
+#: part, one holding a space, one with an empty part, the empty string), and a record that is not JSON.
+BAD_CLAIMS_RECORDS: Tuple[Tuple[bytes, str], ...] = (
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=None), "a-null"),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=NUMBER_CLAIMS), "a-number"),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=[CLAIMS_REPOSITORY]), "a-list"),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=ONE_PART_CLAIMS), "one-part"),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=SPACED_CLAIMS), "a-space"),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=EMPTY_PART_CLAIMS), "an-empty-part"),
+    (claims_record_bytes(mode=MODE_NO_COMMIT, claims=NO_OUTPUT), "the-empty-string"),
+    (NOT_JSON_BYTES, "not-json"),
+)
 
 
 # --- Files ----------------------------------------------------------------------------------------------------------
@@ -958,6 +1097,253 @@ def test_record_mode_refuses_a_disclosure_that_is_no_answer(
     assert repr(value) in refused, f"the error does not name the value {value!r}: {refused!r}"
     assert NOTHING_WRITTEN in refused, f"the error does not say {NOTHING_WRITTEN!r}: {refused!r}"
     assert after == prior, f"the refused record_mode changed {record}: {prior!r} became {after!r}"
+
+
+# --- AC-1.1 to AC-1.3 (issue #191, design C1): the claims member ----------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="disclosure", argvalues=CLAIMS_DISCLOSURES, ids=CLAIMS_DISCLOSURE_IDS)
+@pytest.mark.parametrize(argnames="place", argvalues=CLAIMS_PLACES, ids=CLAIMS_PLACE_IDS)
+def test_set_records_the_claims_place(
+    place: str, disclosure: Optional[str], repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.1, design C1: over a record holding `committed`, `set --mode no-commit [--disclosure <answer>] --claims
+    <place>` prints `recorded no-commit`, then `recorded disclosure <answer>` where the answer is given, then `recorded
+    claims <place>`, and replaces the record with one JSON object holding `mode`, then `disclosure` where given, then
+    `claims`, indent 2 and LF; `get` then prints the mode, `get --disclosure` the answer (`unasked` with none), and
+    `get --claims` the place."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    write_bytes(path=record, data=record_bytes(mode=MODE_COMMITTED))
+    argv = set_argv(mode=MODE_NO_COMMIT, disclosure=disclosure, claims=place)
+
+    recorded = run_main(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
+    mode = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+    answer = run_main(module=module, root=project, argv=[CMD_GET, OPTION_DISCLOSURE], monkeypatch=monkeypatch)
+    claims = run_main(module=module, root=project, argv=[CMD_GET, OPTION_CLAIMS], monkeypatch=monkeypatch)
+
+    expected_out = recorded_output(mode=MODE_NO_COMMIT, disclosure=disclosure, claims=place)
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+    assert read_or_absent(path=record) == claims_record_bytes(mode=MODE_NO_COMMIT, claims=place, disclosure=disclosure)
+    assert mode == Outcome(code=EXIT_OK, out=one_line(text=MODE_NO_COMMIT))
+    assert answer == Outcome(code=EXIT_OK, out=one_line(text=STATE_UNASKED if disclosure is None else disclosure))
+    assert claims == Outcome(code=EXIT_OK, out=one_line(text=place))
+
+
+@pytest.mark.parametrize(argnames=("mode", "disclosure"), argvalues=SETS_WITHOUT_CLAIMS, ids=SET_WITHOUT_CLAIMS_IDS)
+def test_set_without_claims_writes_no_claims_member(
+    mode: str, disclosure: Optional[str], repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.1, design C1: over a team record holding `no-commit`, the answer `required` and a claims place, seeded as
+    bytes, `set --mode <mode>` with no `--claims` prints its lines alone and replaces the record with the object holding
+    `mode`, and `disclosure` where one is given, and no `claims` member: no place is carried over, as no answer is
+    (issue #172 AC-6.1). It judges the bytes written, so it passes before the change as well."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    write_bytes(path=record, data=TEAM_RECORD)
+    if disclosure is None:
+        expected = record_bytes(mode=mode)
+    else:
+        expected = disclosure_record_bytes(mode=mode, disclosure=disclosure)
+
+    recorded = run_main(
+        module=module, root=project, argv=set_argv(mode=mode, disclosure=disclosure), monkeypatch=monkeypatch
+    )
+
+    after = read_or_absent(path=record)
+    assert recorded == Outcome(code=EXIT_OK, out=recorded_output(mode=mode, disclosure=disclosure))
+    assert after == expected, f"the record holds {after!r}, expected {expected!r} with no {FIELD_CLAIMS} member"
+
+
+def joined_parts(parts: List[str]) -> str:
+    """Drawn parts joined with `/`: a single part is no path, and an empty part is one of AC-1.2's empty parts."""
+    return PATH_SEPARATOR.join(parts)
+
+
+def is_claims_place(*, text: str) -> bool:
+    """AC-1.2's words: a non-empty string of ASCII digits, or a path of two or more non-empty `/`-separated parts
+    holding no whitespace (each character `str.isspace` reads as whitespace)."""
+    if text and all(character in ASCII_DIGITS for character in text):
+        return True
+    parts = text.split(sep=PATH_SEPARATOR)
+    return len(parts) > 1 and all(part and not any(character.isspace() for character in part) for part in parts)
+
+
+PART_TEXTS = st.text(alphabet=st.sampled_from(elements=PART_CHARACTERS), max_size=PART_MAX_SIZE)
+PATH_TEXTS = st.lists(elements=PART_TEXTS, min_size=1, max_size=PARTS_MAX_SIZE).map(pack=joined_parts)
+NUMBER_TEXTS = st.text(alphabet=st.sampled_from(elements=NUMBER_CHARACTERS), max_size=NUMBER_MAX_SIZE)
+#: AC-1.2's domain: paths of drawn parts (empty parts, whitespace and a leading `-` among them), drawn numbers
+#: (non-ASCII digits, signs and a line feed among them), and any text.
+CLAIMS_TEXTS = st.one_of(PATH_TEXTS, NUMBER_TEXTS, st.text(max_size=TEXT_MAX_SIZE))
+CLAIMS_PRIOR_DRAWS = st.sampled_from(elements=CLAIMS_PRIOR_RECORDS)
+
+
+class MessageCollector(logging.Handler):
+    """The message of every record logged while it is attached to the root logger: the AC-1.2 property reads the
+    errors `main` logs through it, since its `@given` signature takes no function-scoped fixture such as `caplog`."""
+
+    def __init__(self) -> None:
+        super().__init__(level=logging.NOTSET)
+        self.messages: List[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.messages.append(record.getMessage())
+
+
+@contextlib.contextmanager
+def collected_messages() -> Iterator[List[str]]:
+    """A `MessageCollector` attached to the root logger for the block, which receives its messages."""
+    collector = MessageCollector()
+    root_logger = logging.getLogger()
+    root_logger.addHandler(hdlr=collector)
+    try:
+        yield collector.messages
+    finally:
+        root_logger.removeHandler(hdlr=collector)
+
+
+def seed_record(*, path: Path, data: Optional[bytes]) -> None:
+    """The record at `path` made to hold `data`, or removed where `data` is None."""
+    if data is None:
+        path.unlink(missing_ok=True)
+    else:
+        write_bytes(path=path, data=data)
+
+
+@dataclass(frozen=True)
+class RecordClone:
+    """The one repository the AC-1.2 property (issue #191) rewrites the mode record of before each example."""
+
+    root: Path
+    record: Path
+
+
+@pytest.fixture(scope="module")
+def record_clone(tmp_path_factory: pytest.TempPathFactory) -> RecordClone:
+    """Module-scoped, as `property_clone` is, so the AC-1.2 property's `@given` signature holds no function-scoped
+    fixture."""
+    repositories = Repositories(base=tmp_path_factory.mktemp(basename=RECORD_BASE_NAME))
+    root = repositories.repository()
+    return RecordClone(root=root, record=record_path(common=repositories.common(project=root)))
+
+
+@hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(text=CLAIMS_TEXTS, prior=CLAIMS_PRIOR_DRAWS)
+@hypothesis.example(text=CLAIMS_REPOSITORY, prior=None)
+@hypothesis.example(text=CLAIMS_NESTED_PATH, prior=TEAM_RECORD)
+@hypothesis.example(text=CLAIMS_PROJECT_ID, prior=SOLO_RECORD)
+@hypothesis.example(text="0", prior=None)
+@hypothesis.example(text="1/2", prior=TEAM_RECORD)
+@hypothesis.example(text="-owner/name", prior=SOLO_RECORD)
+@hypothesis.example(text="", prior=TEAM_RECORD)
+@hypothesis.example(text=ONE_PART_CLAIMS, prior=None)
+@hypothesis.example(text="owner/", prior=SOLO_RECORD)
+@hypothesis.example(text="/name", prior=TEAM_RECORD)
+@hypothesis.example(text=EMPTY_PART_CLAIMS, prior=None)
+@hypothesis.example(text=SPACED_CLAIMS, prior=SOLO_RECORD)
+@hypothesis.example(text=f"{CLAIMS_REPOSITORY}{LINE_FEED}", prior=TEAM_RECORD)
+@hypothesis.example(text=f"{CLAIMS_PROJECT_ID}{LINE_FEED}", prior=None)
+@hypothesis.example(text="\u0663\u0664", prior=SOLO_RECORD)
+@hypothesis.example(text="owner/\u00a0name", prior=TEAM_RECORD)
+@hypothesis.example(text="-1", prior=None)
+def test_set_accepts_exactly_the_claims_places(record_clone: RecordClone, text: str, prior: Optional[bytes]) -> None:
+    """AC-1.2, design C1 and § Correctness Properties: for any drawn text, over no record, a no-commit record or a team
+    record, `set --mode no-commit --claims=<text>` exits 0, prints `recorded no-commit` and `recorded claims <text>`,
+    and replaces the record with one holding `mode`, then `claims` exactly the text, where the text is a claims place
+    by AC-1.2's words (`is_claims_place`); for any other text it exits 1, prints nothing, logs an error naming
+    `--claims`, and leaves the record as it was, absent or byte-identical."""
+    seed_record(path=record_clone.record, data=prior)
+    argv = [CMD_SET, OPTION_MODE, MODE_NO_COMMIT, f"{OPTION_CLAIMS}={text}"]
+    place = is_claims_place(text=text)
+
+    with pytest.MonkeyPatch.context() as patch, collected_messages() as messages:
+        module = load_script(monkeypatch=patch)
+        outcome = run_main(module=module, root=record_clone.root, argv=argv, monkeypatch=patch)
+    after = read_or_absent(path=record_clone.record)
+
+    if place:
+        expected_out = recorded_output(mode=MODE_NO_COMMIT, claims=text)
+        assert outcome == Outcome(code=EXIT_OK, out=expected_out), f"{text!r} is a claims place: {messages}"
+        assert after is not None, f"{text!r} is a claims place, and set wrote no record"
+        members = list(json.loads(s=after.decode(encoding=TEXT_ENCODING)).items())
+        assert members == [(FIELD_MODE, MODE_NO_COMMIT), (FIELD_CLAIMS, text)], f"{text!r}: the record holds {after!r}"
+    else:
+        assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{text!r} is no claims place: {messages}"
+        assert any(OPTION_CLAIMS in message for message in messages), f"no error names {OPTION_CLAIMS}: {messages}"
+        assert after == prior, f"{text!r}: the refused set changed the record: {prior!r} became {after!r}"
+
+
+@pytest.mark.parametrize(argnames="prior", argvalues=CLAIMS_PRIOR_RECORDS, ids=CLAIMS_PRIOR_RECORD_IDS)
+@pytest.mark.parametrize(argnames="place", argvalues=CLAIMS_PLACES, ids=CLAIMS_PLACE_IDS)
+def test_committed_with_claims_is_refused_and_writes_nothing(
+    place: str,
+    prior: Optional[bytes],
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1.2, design C1: `set --mode committed --claims <place>`, the place a claims place, exits 1, prints nothing
+    and logs an error naming `--claims`; the record stays as it was, absent or byte-identical."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    seed_record(path=record, data=prior)
+
+    refused = run_main(
+        module=module, root=project, argv=set_argv(mode=MODE_COMMITTED, claims=place), monkeypatch=monkeypatch
+    )
+
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert OPTION_CLAIMS in caplog.text, f"the error does not name {OPTION_CLAIMS}: {caplog.text!r}"
+    assert read_or_absent(path=record) == prior, f"the refused set changed {record}"
+
+
+@pytest.mark.parametrize(argnames=("data", "place"), argvalues=CLAIMS_ANSWERS, ids=CLAIMS_ANSWER_IDS)
+def test_get_claims_prints_the_place_or_none(
+    data: Optional[bytes], place: Optional[str], repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.3, design C1: `get --claims` prints the record's `claims` member, and `none` for a record without the member
+    and for no record; `read_claims`, which the wrappers call, returns the place, and None where `get --claims` prints
+    `none`."""
+    module = load_script(monkeypatch=monkeypatch, names=CLAIMS_NAMES)
+    project = repos.repository()
+    seed_record(path=record_path(common=repos.common(project=project)), data=data)
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET, OPTION_CLAIMS], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+    assert hasattr(module, NAME_READ_CLAIMS), MISSING_READ_CLAIMS
+    read = module.read_claims(clone=module.Clone.at(root=project))
+    assert read == place, f"read_claims gave {read!r}, expected {place!r}"
+
+
+@pytest.mark.parametrize(
+    argnames="data", argvalues=[data for data, _ in BAD_CLAIMS_RECORDS], ids=[label for _, label in BAD_CLAIMS_RECORDS]
+)
+def test_a_bad_claims_member_exits_1_naming_the_record(
+    data: bytes, repos: Repositories, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-1.3, design C1, DL-010: a record whose `claims` member is no claims place (null, a number, a list, a string of
+    one part, one holding a space, one with an empty part, the empty string), or that is not JSON, makes `get --claims`
+    exit 1, print nothing and log an error naming `framework-install-mode.json`; `read_claims` raises `ModeRecordError`
+    naming it."""
+    module = load_script(monkeypatch=monkeypatch, names=CLAIMS_NAMES)
+    project = repos.repository()
+    write_bytes(path=record_path(common=repos.common(project=project)), data=data)
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET, OPTION_CLAIMS], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert RECORD_FILENAME in caplog.text, f"the error does not name {RECORD_FILENAME}: {caplog.text!r}"
+    assert hasattr(module, NAME_READ_CLAIMS), MISSING_READ_CLAIMS
+    clone = module.Clone.at(root=project)
+    with pytest.raises(expected_exception=module.ModeRecordError) as caught:
+        module.read_claims(clone=clone)
+    assert RECORD_FILENAME in caught.value.message, (
+        f"the error does not name {RECORD_FILENAME}: {caught.value.message!r}"
+    )
 
 
 # --- AC-2.2: the exclude file ---------------------------------------------------------------------------------------

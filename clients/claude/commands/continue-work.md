@@ -96,7 +96,11 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    wait; merged but not cleaned →
    resume at MERGE_CLEANUP; issue closed → RESOLVE then the next iteration; between issues →
    LOAD_ISSUES. In a no-commit install this step re-claims and re-enqueues nothing, and a
-   green pull request goes to the end state, not to QUEUE.
+   green pull request goes to the end state, not to QUEUE. Where
+   `python scripts/install_mode.py get --claims` prints a claims place, the team's claim stays on
+   that claims place under the claiming run's id, and it is released with
+   `release-issue <N> --run-id <run id>` / `issue release <iid> --run-id <run id>` (the claiming
+   run's `RUN_ID:` as `<run id>`) right before the issue's local lock is removed.
 
 **Re-apply the session title once** (Claude desktop app; `.claude/docs/session-title.md` is the rule): from the
 reconciled state — the subject from `SESSION_ISSUES` (or `MODE`, or `CURRENT_SPEC`), the activity from `Phase` in

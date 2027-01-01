@@ -1,0 +1,161 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_wrapper_verb_instructions.py test/test_selection_dependencies.py test/test_no_ai_attribution_rule.py test/test_toolchain_manifest.py test/test_layout.py test/test_run_identity_parked.py test/test_session_title.py test/test_git_hooks.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_framework_entries.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1360 items]
+
+............................................F........................... [  5%]
+........................................................................ [ 10%]
+....................................................F................... [ 15%]
+.........................FFFFFFF........................................ [ 21%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+................................................................         [100%]
+================================== FAILURES ===================================
+_________________________ test_rule_8_keeps_its_text __________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:715: in test_rule_8_keeps_its_text
+    assert found == RULE_8_TEXT, LINE_FEED.join(
+E   AssertionError: UB-5: prompts/setup-claude.txt Rule 8 is not the text of this change's base (RULE_8_TEXT); Rule 9 is added after it and Rule 8 keeps its text.
+E     first differing sentence, kept:  '``` **The team question**, in the five-line shape of `continuous-work.md`, goes in the one message that asks the disclosure question, whenever that is asked.'
+E     first differing sentence, found: '(none)'
+E   assert '### Rule 8: ...t itself. ```' == '### Rule 8: ...el there. ```'
+E     
+E     Skipping 8142 identical leading characters in diff, use -v to show
+E     [0m[91m- itself. ``` **The team question**, in the five-line shape of `continuous-work.md`, goes in the one message that asks the disclosure question, whenever that is asked. A team answer names the claims place, a private GitHub repository `<owner>/<name>` or GitLab project path or id that is not the target, where every contributor holds the Write role (GitHub, https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________________ test_rule_8_asks_the_team_question ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:1143: in test_rule_8_asks_the_team_question
+    assert not gaps, f"{RULE_8_SECTION.where} does not ask as design #191 C7 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: prompts/setup-claude.txt Rule 8 does not ask as design #191 C7 states:
+E     #191 AC-6.2: 0 question blocks (a fenced block whose first line asks a question) ask a question naming 'team', expected exactly one
+E     #191 AC-6.2: no prose sentence holds all of ('team question', 'five-line shape', 'continuous-work.md', 'one message', 'disclosure question', 'whenever that is asked') with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before 'one message'
+E     #191 AC-6.2: no prose sentence holds all of ('team answer', 'claims place', 'private', '--claims <place>', 'install_mode.py set --mode no-commit --disclosure <answer>'); the closest does not name 'team answer', does not name 'claims place', does not name 'private', does not name '--claims <place>'
+E     #191 AC-6.3: no prose sentence holds all of ('every contributor', 'Write role', 'https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization', 'deleting a label', 'Planner or above', 'https://docs.gitlab.com/user/project/labels/'); the closest does not name 'every contributor', does not name 'Write role', does not name 'https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization', does not name 'deleting a label', does not name 'Planner or above', does not name 'https://docs.gitlab.com/user/project/labels/'
+E     #191 AC-6.3: no prose sentence holds all of ('fine-grained personal access token', '"is limited to access resources owned by a single user or organization"', 'https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens', "target's owner", 'selects both', 'another owner', 'personal access token (classic)', '"can access every repository that you can access"'); the closest does not name 'fine-grained personal access token', does not name '"is limited to access resources owned by a single user or organization"', does not name 'https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens', does not name "target's owner", does not name 'selects both', does not name 'another owner', does not name 'personal access token (classic)', does not name '"can access every repository that you can access"'
+E   assert not ["#191 AC-6.2: 0 question blocks (a fenced block whose first line asks a question) ask a question naming 'team', expec...oes not name \'personal access token (classic)\', does not name \'"can access every repository that you can access"\'']
+_ test_the_team_claim_at_each_site[clients/claude/commands/work-issue.md No-commit install block Step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/work-issue.md No-commit install block Step 2 does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'releases the lock'
+E     does not say 'none'
+E     does not say 'any other exit'
+E     does not say 'standard error'
+E     does not say 'right before'
+E     does not say 'claims place'
+E     does not say 'not taken'
+E     does not run 'start-issue <issue> --run-id <run id>'
+E     does not run 'issue start <issue> --run-id <run id>'
+E     does not run 'release-issue <issue> --run-id <run id>'
+E     does not run 'issue release <issue> --run-id <run id>'
+E     no sentence holds ('none', 'local lock only')
+E     no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order
+E     no sentence holds ('not started: locked', 'merged or closed', 'release-issue or issue release <issue> --run-id <run id>', 'lock') in their order
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'releases the lock'", "does not say 'none'", "does not say 'any other exit'", "does not say 'standard error'", "does not say 'right before'", ...]
+_ test_the_team_claim_at_each_site[clients/claude/agents/issue-work-orchestrator.md The no-commit install SELECT] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/agents/issue-work-orchestrator.md The no-commit install SELECT does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'releases the lock'
+E     does not say 'none'
+E     does not say 'any other exit'
+E     does not say 'standard error'
+E     does not say 'next candidate'
+E     does not run 'start-issue <issue> --run-id <run id>'
+E     does not run 'issue start <issue> --run-id <run id>'
+E     no sentence holds ('none', 'local lock only')
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'releases the lock'", "does not say 'none'", "does not say 'any other exit'", "does not say 'standard error'", "does not say 'next candidate'", ...]
+_ test_the_team_claim_at_each_site[clients/claude/commands/auto-work.md non-negotiable 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/auto-work.md non-negotiable 3 does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'releases the lock'
+E     does not say 'none'
+E     does not say 'any other exit'
+E     does not say 'standard error'
+E     no sentence holds ('none', 'local lock only')
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'releases the lock'", "does not say 'none'", "does not say 'any other exit'", "does not say 'standard error'", "no sentence holds ('none', 'local lock only')"]
+_ test_the_team_claim_at_each_site[clients/claude/commands/auto-work.md the ambiguous-issue drop] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/auto-work.md the ambiguous-issue drop does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'right before'
+E     no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'right before'", "no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order"]
+_ test_the_team_claim_at_each_site[clients/claude/commands/continue-work.md Step 5] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/continue-work.md Step 5 does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'right before'
+E     does not say 'claims place'
+E     does not say 'claiming run'
+E     does not run 'release-issue <issue> --run-id <run id>'
+E     does not run 'issue release <issue> --run-id <run id>'
+E     no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'right before'", "does not say 'claims place'", "does no...does not run 'release-issue <issue> --run-id <run id>'", "does not run 'issue release <issue> --run-id <run id>'", ...]
+_ test_the_team_claim_at_each_site[clients/claude/commands/close-session.md no-commit block Step 6] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/close-session.md no-commit block Step 6 does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'right before'
+E     does not run 'release-issue <issue> --run-id <run id>'
+E     does not run 'issue release <issue> --run-id <run id>'
+E     no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'right before'", "does not run 'release-issue <issue> --...no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order"]
+_ test_the_team_claim_at_each_site[clients/claude/rules/issue-tracking.md Trackers differ] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/rules/issue-tracking.md Trackers differ does not state the team claim as C6 does:
+E     does not say 'install_mode.py get --claims'
+E     does not say 'right before'
+E     does not say 'claims place'
+E     does not say 'claim label'
+E     does not run 'start-issue <issue> --run-id <run id>'
+E     does not run 'issue start <issue> --run-id <run id>'
+E     does not run 'release-issue <issue> --run-id <run id>'
+E     does not run 'issue release <issue> --run-id <run id>'
+E     no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order
+E   assert not ["does not say 'install_mode.py get --claims'", "does not say 'right before'", "does not say 'claims place'", "does no...", "does not run 'start-issue <issue> --run-id <run id>'", "does not run 'issue start <issue> --run-id <run id>'", ...]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_rule_8_keeps_its_text - AssertionEr...
+FAILED test/test_install_mode_texts.py::test_rule_8_asks_the_team_question - ...
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/commands/work-issue.md No-commit install block Step 2]
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/agents/issue-work-orchestrator.md The no-commit install SELECT]
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/commands/auto-work.md non-negotiable 3]
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/commands/auto-work.md the ambiguous-issue drop]
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/commands/continue-work.md Step 5]
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/commands/close-session.md no-commit block Step 6]
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/rules/issue-tracking.md Trackers differ]
+================= 9 failed, 1351 passed in 234.29s (0:03:54) ==================
+exit=1

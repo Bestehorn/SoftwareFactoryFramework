@@ -15,7 +15,10 @@ product-wrapper processes at once, through ``_invoke_together``, for the claim r
 pushes one branch of the clone with one new file for the pull-request tests, ``forge_subcommands.py`` and
 ``forge_issue_search.py`` (issue #84 D10). ``create_pull_request`` and ``create_issue`` are the suite's one way to open
 a pull request or an issue: a creation GitHub answers a 5xx is read back before it is resent, within
-``SERVER_ERROR_ATTEMPTS``, and the teardown resends its deletion the same way (issue #215).
+``SERVER_ERROR_ATTEMPTS``, and the teardown resends its deletion the same way (issue #215). ``claims_repository`` is
+the context manager around a run's second repository, the claims place of the team claim race (issue #191 design C8):
+named by ``claims_name``, created as the run's repository is, and deleted through the one guard and resend loop both
+teardowns share, ``_delete_owned``.
 
 Loaded by path, never imported by name and never collected: its name matches neither the default ``python_files`` nor
 the suite's ``forge_*.py``, and under ``--import-mode=importlib`` a test directory's utility module is not importable.
@@ -115,6 +118,8 @@ COMMIT_IDENTITY = (
 RUN_ID_TIME_FORMAT = "%Y%m%d%H%M%S"
 RUN_ID_SEPARATOR = "-"
 TEST_ORGANIZATION = "bestehorn-sff-test"
+#: Issue #191 design C8: what the name of a run's claims place adds to the name of its repository.
+CLAIMS_SUFFIX = "-claims"
 
 # D9: the records the teardown and the sweep send, as ``call`` arguments, and the listed repository's fields
 # (docs.github.com "List organization repositories").
@@ -655,6 +660,13 @@ def ephemeral_name(*, run_id: str) -> str:
     return _ephemeral_prefix() + run_id
 
 
+def claims_name(*, run_id: str) -> str:
+    """Issue #191 design C8: the name of the run's claims place, ``ephemeral_name(run_id=run_id)`` then ``-claims``;
+    it starts with the product wrapper's ``EPHEMERAL_REPOSITORY_PREFIX``, so the test marker lets it through as a claims
+    place and the sweep's ``is_leftover`` reads it as a leftover target is read."""
+    return ephemeral_name(run_id=run_id) + CLAIMS_SUFFIX
+
+
 def _path_argument(*, parameter: str, value: str) -> List[str]:
     """A ``call`` path parameter, ``--path <parameter>=<value>``."""
     return [PATH_OPTION, parameter + PARAMETER_ASSIGNMENT + value]
@@ -706,22 +718,18 @@ def _server_errors_spent(*, action: str, sent: str, last: str) -> ForgeCommandEr
     )
 
 
-def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedRepository], run_id: str) -> None:
-    """D9 step 7, the teardown guard: deletes the repository this run created, and only it.
+def _delete_owned(*, wrapper: WrapperRunner, created: CreatedRepository, own: str) -> None:
+    """D9 step 7's guard and resend loop, shared by the two teardowns of a run (issue #191 design C8): deletes
+    ``created``, a repository this run created, when it is ``bestehorn-sff-test/<own>``, and nothing else.
 
-    ``created`` is ``None`` when the creation never succeeded: nothing is sent (AC-2.3). A record that is not
-    ``bestehorn-sff-test/<ephemeral_name(run_id)>`` raises ``ForgeTeardownRefusedError`` naming it and this run's
-    repository, nothing sent (AC-2.2). Otherwise ``call repos/delete`` is sent (AC-2.1), and a success ends the
-    teardown. Issue #215: a deletion answered a 5xx is resent after a pause of ``SERVER_ERROR_PAUSE_SECONDS``, through
-    the module's ``time``, at most ``SERVER_ERROR_ATTEMPTS`` sent in all (AC-4); once every one was answered a 5xx,
-    ``ForgeCommandError`` names the last ``ERROR:`` line and their count (AC-6). A deletion answered ``HTTP 404``, the
-    first or a resend, counts the repository deleted, as ``delete_leftover`` counts it, and nothing more is sent (AC-5);
-    any other failure raises ``ForgeCommandError`` naming the target on its first answer (UB-3).
+    A record that is not ``bestehorn-sff-test/<own>`` raises ``ForgeTeardownRefusedError`` naming it and the
+    repository ``own`` names, nothing sent (AC-2.2). Otherwise ``call repos/delete`` is sent (AC-2.1), and a success
+    ends the teardown. Issue #215: a deletion answered a 5xx is resent after a pause of ``SERVER_ERROR_PAUSE_SECONDS``,
+    through the module's ``time``, at most ``SERVER_ERROR_ATTEMPTS`` sent in all (AC-4); once every one was answered a
+    5xx, ``ForgeCommandError`` names the last ``ERROR:`` line and their count (AC-6). A deletion answered ``HTTP 404``,
+    the first or a resend, counts the repository deleted, as ``delete_leftover`` counts it, and nothing more is sent
+    (AC-5); any other failure raises ``ForgeCommandError`` naming the target on its first answer (UB-3).
     """
-    if created is None:
-        logger.info("This run created no repository; the teardown deletes nothing")
-        return
-    own = ephemeral_name(run_id=run_id)
     target = created.owner + FULL_NAME_SEPARATOR + created.name
     if (created.owner, created.name) != (TEST_ORGANIZATION, own):
         raise ForgeTeardownRefusedError(
@@ -745,6 +753,21 @@ def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedReposit
             return
         last = _server_error(action=action, invocation=invocation, sent=sent)
     raise _server_errors_spent(action=action, sent="deletions", last=last)
+
+
+def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedRepository], run_id: str) -> None:
+    """D9 step 7, the teardown guard: deletes the repository this run created, and only it.
+
+    ``created`` is ``None`` when the creation never succeeded: nothing is sent (AC-2.3). Otherwise ``_delete_owned``
+    of ``created`` with the own name ``ephemeral_name(run_id=run_id)``: a record of another owner or name raises
+    ``ForgeTeardownRefusedError`` naming it and this run's repository, nothing sent (AC-2.2); this run's repository is
+    sent ``call repos/delete`` (AC-2.1), resent on a 5xx and counted deleted on ``HTTP 404``, as ``_delete_owned``
+    states (issue #215 AC-4 to AC-6, UB-3).
+    """
+    if created is None:
+        logger.info("This run created no repository; the teardown deletes nothing")
+        return
+    _delete_owned(wrapper=wrapper, created=created, own=ephemeral_name(run_id=run_id))
 
 
 def is_leftover(*, record: RepositoryRecord, now: datetime) -> bool:
@@ -1113,6 +1136,40 @@ def provision(
             delete_ephemeral(wrapper=wrapper, created=created, run_id=run_id)
         finally:
             remove_tree(path=workspace)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The claims place of a run (issue #191 design C8)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+@contextmanager
+def claims_repository(*, repository: EphemeralRepository) -> Iterator[CreatedRepository]:
+    """Issue #191 design C8: the run's claims place around the ``with`` body, a second repository of the test
+    organization named ``claims_name`` of ``repository``'s run id, created and deleted through ``repository``'s
+    wrapper, the fixture's runner; the session fixture is unchanged (DL-011).
+
+    Inside the ``try``: ``create_ephemeral`` of that name, private, with an initial commit; a refused creation's kept
+    record (``_kept_record``) taken as the record; then the yield of the record. In the ``finally``, whether the
+    creation or the body returned or raised: ``_delete_owned`` of the record, its own name ``claims_name``, so nothing
+    but this run's claims place is deleted; ``None``, a creation that never succeeded, deletes nothing, as ``provision``
+    deletes nothing then. A failure of the deletion is raised.
+    """
+    name = claims_name(run_id=repository.run_id)
+    created: Optional[CreatedRepository] = None
+    try:
+        try:
+            record = create_ephemeral(wrapper=repository.wrapper, name=name)
+        except ForgeSetupError as refused:
+            created = _kept_record(error=refused)
+            raise
+        created = record
+        yield record
+    finally:
+        if created is None:
+            logger.info("This run created no claims place; its teardown deletes nothing")
+        else:
+            _delete_owned(wrapper=repository.wrapper, created=created, own=name)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

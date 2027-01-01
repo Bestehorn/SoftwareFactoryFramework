@@ -33,8 +33,9 @@ The oracles of design D9 and D10, a parametrized test taking one row per section
 - ``test_rule_8_keeps_its_text`` (UB-5): Rule 8's folded section, the whole section with whitespace folded and
   backticks kept, is ``RULE_8_TEXT``, the text of this change's base; Rules 6 and 7 are pinned by
   ``test/test_install_mode_texts.py``. Issue #172's design C6 ends Rule 8's list of missing capabilities at the update
-  of this install (#183) and adds the disclosure paragraph and question after it (#172 AC-6.6, AC-6.7), and
-  ``RULE_8_TEXT`` holds that text.
+  of this install (#183) and adds the disclosure paragraph and question after it (#172 AC-6.6, AC-6.7); issue #191's
+  design C7 adds the team question's paragraph and its block after the disclosure question's block (#191 AC-6.2,
+  AC-6.3); and ``RULE_8_TEXT`` holds that text.
 - ``test_a_spec_step_takes_the_bound_branch`` (AC-2.2, AC-3.2, UB-2): each passage design D9's table names holds the
   phrases of its bound branch, each phrase looked for in its passage only: ``work-issue.md`` from ``**Step 3:`` to
   ``**Step 4:``, from ``**Step 5:`` to ``**Step 6:`` and from ``**Step 6:`` to ``**Step 7:``; the orchestrator's
@@ -238,7 +239,9 @@ AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
 # follows the table in place of the leak guard among the missing capabilities. It holds issue #172's disclosure question
 # (its design C6): the list of missing capabilities ends at the update of this install (#183), and the paragraph of the
 # disclosure question and its fenced block follow it. Issue #178's design D8 drops the per-issue worktree's install
-# from that list.
+# from that list. It holds issue #191's team question (its design C7): after the disclosure question's block, the
+# paragraph of the team question, the roles and the token a team answer needs, and its fenced block, `alone` the
+# recommended option. Each cited page is split across two literals only to keep 120 columns.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -316,7 +319,22 @@ RULE_8_TEXT = (
     "tells the operator; the framework writes no disclosure. ``` Does this repository require contributors to "
     "disclose AI-assisted work in their pull requests? - required (Recommended): each work session stops before its "
     "push; you disclose and open the pull request by hand. - not-required: each work session pushes its branch and "
-    "opens the pull request itself. ```"
+    "opens the pull request itself. ``` **The team question**, in the five-line shape of `continuous-work.md`, goes "
+    "in the one message that asks the disclosure question, whenever that is asked. A team answer names the claims "
+    "place, a private GitHub repository `<owner>/<name>` or GitLab project path or id that is not the target, where "
+    "every contributor holds the Write role (GitHub, https://docs.github.com/en/organizations/"
+    "managing-user-access-to-your-organizations-repositories/managing-repository-roles/"
+    "repository-roles-for-an-organization), which deleting a label requires, or Planner or above (GitLab, "
+    "https://docs.gitlab.com/user/project/labels/), and is recorded by adding `--claims <place>` to that same "
+    "`install_mode.py set --mode no-commit --disclosure <answer>`. The token prerequisite: on GitHub a fine-grained "
+    'personal access token "is limited to access resources owned by a single user or organization" '
+    "(https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/"
+    "managing-your-personal-access-tokens), so a claims repository with the target's owner is covered by the one "
+    "fine-grained token that selects both repositories, and one of another owner needs a personal access token "
+    '(classic), which "can access every repository that you can access" (same page). ``` Who claims this '
+    "repository's issues through this install: you alone, or a team? - alone (Recommended): the claim is this "
+    "clone's local lock; no other machine sees it. - team: name the claims place, a private repository or project "
+    "every contributor can write; each claim is a label there. ```"
 )
 
 

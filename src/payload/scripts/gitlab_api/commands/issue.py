@@ -8,6 +8,7 @@
     issue claim-check <iid>    read only: exit 0 when claimed or not open, 3 when open and unclaimed
     issue release <iid> [--host H] [--run-id R] [--claim-host H]   the claim retired, then the in-progress label
                                removed and the token's user unassigned; the other assignees stay
+    issue claims               read only: every claim label of the claims project, or of this project outside a team
     issue label-add <iid> --labels L / issue label-remove <iid> --labels L   additive; never the replacing `labels`
     issue assign <iid> --me | --user <username> | --unassign
     issue close <iid>
@@ -16,7 +17,8 @@
                  [--created-to TIME] [--limit N]   added by ``_issue_search.add_search_verb`` (issue #84, D1)
 
 Each handler composes records by id through ``gitlab_api.registry``: the ``plan`` family's issue, note and project
-label records and the ``software-supply-chain-security`` family's ``GET /user`` and ``GET /users``. ``issue search`` is
+label records, the ``software-supply-chain-security`` family's ``GET /user`` and ``GET /users``, and, in team mode, the
+``tenant-scale`` family's ``GET /projects/:id`` of the claims project. ``issue search`` is
 served by ``_issue_search.py``, which ``_register_reads`` calls to add the verb to this group. Each free text of
 ``create`` and ``comment`` is an inline option and its file option in one mutually exclusive group
 (``text_file.add_text_pair``, issue #187 design.md D3), both stored under the inline option's destination, so the
@@ -39,6 +41,28 @@ issue and the label. ``issue release`` reads the label first: its own claim, or 
 retired by the read's ``id`` before the issue step, which keeps the other assignees; another claimer's, or a label
 naming none, is refused with no write. ``issue claim-check`` counts the label as a claim.
 
+A team's claims (issue #191, design C4): in team mode the entry script sets the claims project its
+``_refuse_no_commit`` returned on ``args`` (``_common.DEST_CLAIMS_PROJECT``), and ``start``, ``release`` and
+``claim-check`` run their team function, which calls the claim-label helpers above with the claims project and reads
+the target issue only; None runs each body above unchanged. Each team function first runs
+``_refuse_the_target_as_claims``: where exactly one of the claims project and the target is a numeric ID it reads the
+claims project (``tenant-scale#retrieve-a-project``) and refuses, ``GitLabNoCommitRefusedError`` (exit 2) before any
+write, an answer whose ``id`` is the numeric target, whose ``path_with_namespace`` is the path target case folded, or
+that holds no integer ``id`` / string ``path_with_namespace`` to compare (DL-009, DL-015). The team ``start`` reads the
+target issue (a closed one refused, exit 1) and the claims project's label: none is created there, a label naming this
+claimer is a re-claim, one naming another claimer or none is refused; a create answered ``409`` whose re-read shows no
+label is refused naming ``sff-claim-<N>`` and not the create's answer, any other create error is the create's own
+(DL-014); a fresh read must name this claimer; it prints ``{iid, state, claims, claimed}``, with no user read, ``PUT``
+or note. The team ``release`` reads the claims project's label: none, or ``--claim-host H`` with a label not naming
+host H, writes nothing; a plain release refuses another claimer's label or one naming none; a retire goes to the claims
+project, its ``404`` counted as retired; no issue step; it prints ``{iid, claims, claimed}``. The team ``claim-check``
+reads the target issue and the claims project's label, ``claimed`` that label alone, and prints ``{iid, state, claims,
+claimed}``. A refusal of a label naming no claimer names the claims project and the label in place of the ``call`` that
+deletes it. ``issue claims``, the list verb (DL-006), reads every page of the claims project's labels, or the target's
+outside team mode (``plan#list-all-project-labels``, ``include_ancestor_groups=false``, ``search`` the claim-label
+prefix), and prints the claim labels among them (``claim_label.issue_of_label``) sorted by iid, ``{iid, host, run}``
+where the description names a claimer, else ``{iid, description}``.
+
 Standard library only; Python 3.9.
 """
 
@@ -60,8 +84,11 @@ from gitlab_api.claim_label import (
     claimer_of,
     claimer_run,
     description_of,
+    issue_of_label,
 )
 from gitlab_api.commands._common import (
+    ACTION_DEST,
+    DEST_CLAIMS_PROJECT,
     FIELD_DESCRIPTION,
     FIELD_ID,
     FIELD_TITLE,
@@ -70,9 +97,10 @@ from gitlab_api.commands._common import (
     add_group,
     add_iid,
     print_json,
+    project_number,
 )
 from gitlab_api.commands._issue_search import add_search_verb
-from gitlab_api.errors import GitLabAPIError, GitLabClaimError
+from gitlab_api.errors import GitLabAPIError, GitLabClaimError, GitLabNoCommitRefusedError
 from gitlab_api.text_file import add_text_pair
 
 if TYPE_CHECKING:
@@ -92,6 +120,10 @@ OP_LIST_USERS = "software-supply-chain-security#as-a-regular-user"
 OP_READ_LABEL = "plan#retrieve-a-project-label"
 OP_CREATE_LABEL = "plan#create-a-project-label"
 OP_DELETE_LABEL = "plan#delete-a-project-label"
+# Issue #191 design C4: the list verb's read of a project's labels, and the one read of the claims project that
+# decides a mixed form (DL-009; rest/tenant-scale.md "Retrieve a project").
+OP_LIST_LABELS = "plan#list-all-project-labels"
+OP_RETRIEVE_PROJECT = "tenant-scale#retrieve-a-project"
 
 # The `:issue_iid` path parameter of the issue records, and the `:label_id` one of the label records: a label's title
 # for its read, its integer `id` for its retire (issue #101 design.md D1, D4).
@@ -117,6 +149,13 @@ FIELD_CLAIMED = "claimed"
 FIELD_NAME = "name"
 FIELD_COLOR = "color"
 FIELD_INCLUDE_ANCESTOR_GROUPS = "include_ancestor_groups"
+# Issue #191 design C4: the list verb's `search` query, the project read's member a path target is compared with, and
+# the keys the team verbs and the list verb print (`claims` the claims project; `host` and `run` a label's holder).
+FIELD_SEARCH = "search"
+FIELD_PATH_WITH_NAMESPACE = "path_with_namespace"
+FIELD_CLAIMS = "claims"
+FIELD_HOST = "host"
+FIELD_RUN = "run"
 
 STATE_OPENED = "opened"
 STATE_CHOICES = (STATE_OPENED, "closed", "all")
@@ -145,6 +184,18 @@ OPTION_CLAIM_HOST = "--claim-host"
 # What a refused start or release leaves behind: nothing (issue #101 design.md "Correctness Properties" P2).
 NOT_CLAIMED = "not claimed, nothing changed"
 NOT_RELEASED = f"not released, nothing changed; {OPTION_CLAIM_HOST} <host> retires the claim of that host"
+# Issue #191 design C4 (DL-009, DL-015): the refusals of a claims place that the read of the claims project shows to be
+# the target, or that answers no member to compare with it; `GitLabNoCommitRefusedError`, exit 2, nothing written.
+CLAIMS_ARE_THE_TARGET_LINE = (
+    "{verb}: the claims place {place} is the target project {project}: its read answers the {member} {value}; a "
+    "team's claims live in a project that is not the target; nothing was written"
+)
+CLAIMS_UNCOMPARED_LINE = (
+    "{verb}: the claims place {place} could not be compared with the target project {project}: its read answers no "
+    "{kind} {member}; nothing was written"
+)
+KIND_INTEGER = "integer"
+KIND_STRING = "string"
 # The free-text options of `create` and `comment`, each beside its file option (issue #187 design.md D3), and the
 # destinations the handlers read.
 OPTION_TITLE = "--title"
@@ -387,40 +438,70 @@ def _refuse_legacy_claim(*, issue: Mapping[str, Any], iid: int, in_progress_labe
     )
 
 
-def _retire_hint(*, label: ClaimLabel, iid: int) -> str:
+def _retire_hint(*, label: ClaimLabel, iid: int, claims: Optional[str] = None) -> str:
     """How a refusal tells the operator to free an abandoned claim, as GitHub's ``_retire_hint`` does: the
-    retire-by-host of the holder's host, or, for a label that names no claimer, its deletion by the read's ``id``."""
+    retire-by-host of the holder's host, or, for a label that names no claimer, its deletion by the read's ``id``. In
+    team mode (``claims`` the claims project, issue #191 design C4) a label naming no claimer is deleted on the claims
+    project by a person who can write there, so the hint names that project and the label, and no ``call``."""
     if label.claimer is None:
+        if claims is not None:
+            return (
+                f"only deleting the label {claim_label_name(iid=iid)} on the claims project {claims} frees the issue: "
+                "a person who can write there deletes it"
+            )
         deletion = f"call {OP_DELETE_LABEL} --path {PATH_LABEL_ID}={label.label_id}"
         return f"only deleting the label frees the issue (`{deletion}`)"
     retire = f"{GROUP} release {iid} {OPTION_CLAIM_HOST} {label.claimer.host}"
     return f"retire it, only when it is abandoned, with `{retire}`"
 
 
-def _refuse_unless_named(*, label: ClaimLabel, iid: int, claimer: Claimer, outcome: str) -> None:
+def _refuse_unless_named(
+    *, label: ClaimLabel, iid: int, claimer: Claimer, outcome: str, claims: Optional[str] = None
+) -> None:
     """Raise ``GitLabClaimError`` naming the holder unless the claim label names ``claimer``; ``outcome`` says what the
     refusal left behind. A refused start, and a refused release of a label that names no claimer, end with how to
-    free the claim (``_retire_hint``)."""
+    free the claim (``_retire_hint``, of the claims project ``claims`` in team mode)."""
     if label.claimer == claimer:
         return
-    hint = f"; {_retire_hint(label=label, iid=iid)}" if outcome == NOT_CLAIMED or label.claimer is None else ""
+    if outcome == NOT_CLAIMED or label.claimer is None:
+        hint = f"; {_retire_hint(label=label, iid=iid, claims=claims)}"
+    else:
+        hint = ""
     raise GitLabClaimError(
         f"issue #{iid} is held elsewhere: {_label_names(label=label, iid=iid)}, not "
         f"{_claimer_text(claimer=claimer)}: {outcome}{hint}"
     )
 
 
-def _acquire(*, transport: Transport, project: str, iid: int, claimer: Claimer) -> None:
+def _refuse_unreadable_taken_label(*, iid: int, claims: str) -> GitLabClaimError:
+    """Issue #191 DL-014: the refusal of a team start whose create answered ``409`` (conventions.md: the resource
+    already exists) while the re-read shows no label: another claimer's create landed a moment before and the read does
+    not show it yet, as GitHub's ``_refuse_unreadable_taken_label`` refuses. The holder is unknown, so the refusal names
+    the claim label and the re-run that reads it, and not the create's answer."""
+    name = claim_label_name(iid=iid)
+    return GitLabClaimError(
+        f"issue #{iid} is claimed: creating its claim label {name} on the claims project {claims} answered that it "
+        f"already exists, but a re-read does not show the label yet, so its holder is unknown: {NOT_CLAIMED}; run "
+        f"`{GROUP} start {iid}` again: it reads the label, and re-claims it if it names this claimer"
+    )
+
+
+def _acquire(*, transport: Transport, project: str, iid: int, claimer: Claimer, claims: Optional[str] = None) -> None:
     """D3 step 5: create the claim label. On any create error the label is read once more: naming ``claimer``, it was
     acquired (a create whose answer was lost); naming another claimer or none, the race was lost and the start is
-    refused naming the holder; absent, the create's error is raised."""
+    refused naming the holder; absent, the create's error is raised. In team mode (``claims`` the claims project, which
+    ``project`` then is; issue #191 DL-014) an absent label after a create answered ``409`` is a race lost to a create
+    the read does not show yet, refused naming the label (``_refuse_unreadable_taken_label``); any other create error is
+    raised as it is."""
     try:
         _create_claim_label(transport=transport, project=project, iid=iid, claimer=claimer)
-    except GitLabAPIError:
+    except GitLabAPIError as create_error:
         label = _read_claim_label(transport=transport, project=project, iid=iid)
         if label is None:
+            if claims is not None and create_error.status_code == HTTPStatus.CONFLICT:
+                raise _refuse_unreadable_taken_label(iid=iid, claims=claims) from None
             raise
-        _refuse_unless_named(label=label, iid=iid, claimer=claimer, outcome=NOT_CLAIMED)
+        _refuse_unless_named(label=label, iid=iid, claimer=claimer, outcome=NOT_CLAIMED, claims=claims)
 
 
 def _holds_claim(*, issue: Mapping[str, Any], me_id: int, label: str) -> bool:
@@ -471,6 +552,151 @@ def _release_issue_step(*, transport: Transport, project: str, iid: int, in_prog
     return _update_issue(transport=transport, project=project, iid=iid, changes=changes)
 
 
+# --- The team's claims place (issue #191, design C4) ----------------------------------------------------------------
+
+
+def _claims_place(*, args: argparse.Namespace) -> Optional[str]:
+    """The claims project the entry script set on ``args`` (``DEST_CLAIMS_PROJECT``), the one ``_refuse_no_commit``
+    returned; None outside team mode, and where no entry script set it."""
+    place = getattr(args, DEST_CLAIMS_PROJECT, None)
+    return place if isinstance(place, str) else None
+
+
+def _verb(*, args: argparse.Namespace) -> str:
+    """The verb a refusal names: this group and its subcommand (``issue start``)."""
+    return f"{GROUP} {getattr(args, ACTION_DEST)}"
+
+
+def _refuse_uncompared(*, verb: str, place: str, project: str, kind: str, member: str) -> GitLabNoCommitRefusedError:
+    """The refusal of a claims project whose read answers no ``kind`` ``member`` to compare with the target."""
+    return GitLabNoCommitRefusedError(
+        message=CLAIMS_UNCOMPARED_LINE.format(verb=verb, place=place, project=project, kind=kind, member=member)
+    )
+
+
+def _refuse_the_target_as_claims(*, transport: Transport, project: str, claims: str, verb: str) -> None:
+    """DL-009, DL-015: where exactly one of the target ``project`` and the claims project ``claims`` is a numeric ID
+    (``project_number``), read the claims project once (``tenant-scale#retrieve-a-project``) and raise
+    ``GitLabNoCommitRefusedError`` (exit 2, nothing written) when its ``id`` is the numeric target, when its
+    ``path_with_namespace`` is the path target case folded, or when the member it compares is not an integer ``id`` or
+    a string ``path_with_namespace``. Where both are paths or both numeric the entry script's text check has decided,
+    and nothing is sent. A read that fails raises its ``GitLabAPIError``."""
+    target_number = project_number(project_id=project)
+    if (target_number is None) == (project_number(project_id=claims) is None):
+        return
+    answer = registry.call(transport=transport, operation_id=OP_RETRIEVE_PROJECT, values={PATH_PROJECT: claims})
+    found: Mapping[str, Any] = answer if isinstance(answer, Mapping) else {}
+    if target_number is not None:
+        member, kind = FIELD_ID, KIND_INTEGER
+        project_id = found.get(FIELD_ID)
+        if not isinstance(project_id, int) or isinstance(project_id, bool):
+            raise _refuse_uncompared(verb=verb, place=claims, project=project, kind=kind, member=member)
+        same, value = project_id == target_number, str(project_id)
+    else:
+        member, kind = FIELD_PATH_WITH_NAMESPACE, KIND_STRING
+        path = found.get(FIELD_PATH_WITH_NAMESPACE)
+        if not isinstance(path, str):
+            raise _refuse_uncompared(verb=verb, place=claims, project=project, kind=kind, member=member)
+        same, value = path.casefold() == project.casefold(), path
+    if same:
+        raise GitLabNoCommitRefusedError(
+            message=CLAIMS_ARE_THE_TARGET_LINE.format(
+                verb=verb, place=claims, project=project, member=member, value=value
+            )
+        )
+
+
+def _team_output(*, iid: int, claims: str, claimed: bool, issue: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """What a team verb prints: ``{iid, claims, claimed}``, and the target issue's ``state`` where ``issue`` is
+    given (start and claim-check)."""
+    output: Dict[str, Any] = {FIELD_IID: iid}
+    if issue is not None:
+        output[FIELD_STATE] = issue.get(FIELD_STATE)
+    output.update({FIELD_CLAIMS: claims, FIELD_CLAIMED: claimed})
+    return output
+
+
+def _team_start(*, transport: Transport, project: str, claims: str, args: argparse.Namespace) -> None:
+    """``issue start`` in team mode (AC-2.1, AC-2.2): the mixed-form check (``_refuse_the_target_as_claims``); the
+    target issue read, a closed one refused; the claimer; the claim label read on the claims project. None: the label
+    created there (``_acquire``, DL-014's ``409``); a label: a re-claim when it names this claimer, else refused naming
+    the holder. A fresh read of the claims project's label must name this claimer (``_verify_claim_label``). It prints
+    ``{iid, state, claims, claimed}``. The target receives its issue's read only: no user read, no ``PUT``, no note."""
+    _refuse_the_target_as_claims(transport=transport, project=project, claims=claims, verb=_verb(args=args))
+    issue = _read_issue(transport=transport, project=project, iid=args.iid)
+    _refuse_not_open(issue=issue, iid=args.iid)
+    claimer = resolve_claimer(host=args.host, run_id=args.run_id)
+    label = _read_claim_label(transport=transport, project=claims, iid=args.iid)
+    if label is None:
+        _acquire(transport=transport, project=claims, iid=args.iid, claimer=claimer, claims=claims)
+    else:
+        _refuse_unless_named(label=label, iid=args.iid, claimer=claimer, outcome=NOT_CLAIMED, claims=claims)
+    verified = _read_claim_label(transport=transport, project=claims, iid=args.iid)
+    _verify_claim_label(label=verified, iid=args.iid, claimer=claimer)
+    print_json(value=_team_output(iid=args.iid, claims=claims, claimed=True, issue=issue))
+
+
+def _team_retires(*, label: ClaimLabel, claims: str, args: argparse.Namespace) -> bool:
+    """Whether a team release retires ``label`` (AC-2.3): a plain release retires it where it names this claimer
+    (``resolve_claimer``) and refuses one naming another claimer or none (``NOT_RELEASED``); ``--claim-host H``
+    retires it where it names host H, whatever its run, and otherwise writes nothing."""
+    if args.claim_host is None:
+        claimer = resolve_claimer(host=args.host, run_id=args.run_id)
+        _refuse_unless_named(label=label, iid=args.iid, claimer=claimer, outcome=NOT_RELEASED, claims=claims)
+        return True
+    return label.claimer is not None and label.claimer.host == args.claim_host
+
+
+def _team_release(*, transport: Transport, project: str, claims: str, args: argparse.Namespace) -> None:
+    """``issue release`` in team mode (AC-2.3): the mixed-form check, then the claim label read on the claims project;
+    a label ``_team_retires`` retires is retired there by its ``id``, a ``404`` counting as retired; no label writes
+    nothing. It prints ``{iid, claims, claimed}``, ``claimed`` whether a label still stands. No issue step: no request
+    reaches the target, as the mixed-form check reads the claims project."""
+    _refuse_the_target_as_claims(transport=transport, project=project, claims=claims, verb=_verb(args=args))
+    label = _read_claim_label(transport=transport, project=claims, iid=args.iid)
+    if label is not None and _team_retires(label=label, claims=claims, args=args):
+        _retire_claim_label(transport=transport, project=claims, label=label)
+        label = None
+    print_json(value=_team_output(iid=args.iid, claims=claims, claimed=label is not None))
+
+
+def _team_claim_check(*, transport: Transport, project: str, claims: str, args: argparse.Namespace) -> Optional[int]:
+    """``issue claim-check`` in team mode (AC-2.4): the mixed-form check, the target issue read and the claims
+    project's claim label read, both ``GET``; ``claimed`` is that label alone, so the target's in-progress label and
+    assignees do not count. It prints ``{iid, state, claims, claimed}`` and returns ``EXIT_CLAIM_UNCLAIMED`` when the
+    issue is open and unclaimed."""
+    _refuse_the_target_as_claims(transport=transport, project=project, claims=claims, verb=_verb(args=args))
+    issue = _read_issue(transport=transport, project=project, iid=args.iid)
+    label = _read_claim_label(transport=transport, project=claims, iid=args.iid)
+    claimed = label is not None
+    print_json(value=_team_output(iid=args.iid, claims=claims, claimed=claimed, issue=issue))
+    if issue.get(FIELD_STATE) == STATE_OPENED and not claimed:
+        return EXIT_CLAIM_UNCLAIMED
+    return None
+
+
+def _claim_entry(*, label: Any) -> Optional[Dict[str, Any]]:
+    """The list verb's entry of one listed label (AC-3.1): for a claim label (``issue_of_label``) ``{iid, host, run}``
+    where its description names a claimer (``claimer_of``), else ``{iid, description}``; None for any other label."""
+    if not isinstance(label, Mapping):
+        return None
+    name = label.get(FIELD_NAME)
+    iid = issue_of_label(name=name) if isinstance(name, str) else None
+    if iid is None:
+        return None
+    description = label.get(FIELD_DESCRIPTION)
+    claimer = claimer_of(description=description) if isinstance(description, str) else None
+    if claimer is None:
+        return {FIELD_IID: iid, FIELD_DESCRIPTION: description}
+    return {FIELD_IID: iid, FIELD_HOST: claimer.host, FIELD_RUN: claimer.run_id}
+
+
+def _entry_iid(entry: Mapping[str, Any]) -> int:
+    """The sort key of a list verb's entry: its iid. ``list.sort`` passes the entry positionally."""
+    iid: int = entry[FIELD_IID]
+    return iid
+
+
 # --- The handlers (design.md D6) ----------------------------------------------------------------------------------
 
 
@@ -514,7 +740,12 @@ def start_issue(*, transport: Transport, project: str, in_progress_label: str, a
     No label: a legacy claim is refused, else the label is created (``_acquire``) and the claim record comment posted.
     Then ONE claim ``PUT`` (the in-progress label added, the user assigned) only where either is missing; the issue and
     the label are re-read, and the issue printed only when both confirm the claim. Every refusal before the create
-    writes nothing; an unconfirmed claim is refused naming what was observed."""
+    writes nothing; an unconfirmed claim is refused naming what was observed. In team mode (a claims project on
+    ``args``, issue #191 design C4) ``_team_start`` runs instead."""
+    claims = _claims_place(args=args)
+    if claims is not None:
+        _team_start(transport=transport, project=project, claims=claims, args=args)
+        return
     issue = _read_issue(transport=transport, project=project, iid=args.iid)
     _refuse_not_open(issue=issue, iid=args.iid)
     me = _current_user(transport=transport)
@@ -543,7 +774,11 @@ def claim_check_issue(
 ) -> Optional[int]:
     """``issue claim-check <iid>``, read only: the issue, then the claim label; prints ``{iid, state, claimed}``;
     ``claimed`` is the claim label, the in-progress label or any assignee being present (issue #101 design.md D5).
-    Exit 0 when claimed or not open, ``EXIT_CLAIM_UNCLAIMED`` when open and unclaimed."""
+    Exit 0 when claimed or not open, ``EXIT_CLAIM_UNCLAIMED`` when open and unclaimed. In team mode (a claims project
+    on ``args``, issue #191 design C4) ``_team_claim_check`` runs instead."""
+    claims = _claims_place(args=args)
+    if claims is not None:
+        return _team_claim_check(transport=transport, project=project, claims=claims, args=args)
     issue = _read_issue(transport=transport, project=project, iid=args.iid)
     state = issue.get(FIELD_STATE)
     label = _read_claim_label(transport=transport, project=project, iid=args.iid)
@@ -563,7 +798,11 @@ def release_issue(*, transport: Transport, project: str, in_progress_label: str,
     its run, is retired, and any other label, or none, leaves everything as it is. The issue step
     (``_release_issue_step``) follows a retire, and a plain release of an issue with no label. The ``PUT``'s issue is
     printed, or, when nothing was written (a ``--claim-host`` matching nothing, a retire answering ``404``), the read
-    issue."""
+    issue. In team mode (a claims project on ``args``, issue #191 design C4) ``_team_release`` runs instead."""
+    claims = _claims_place(args=args)
+    if claims is not None:
+        _team_release(transport=transport, project=project, claims=claims, args=args)
+        return
     label = _read_claim_label(transport=transport, project=project, iid=args.iid)
     if args.claim_host is None:
         if label is not None:
@@ -580,6 +819,25 @@ def release_issue(*, transport: Transport, project: str, in_progress_label: str,
             transport=transport, project=project, iid=args.iid, in_progress_label=in_progress_label
         )
     )
+
+
+def claims_issue(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> None:
+    """``issue claims``, read only (issue #191 design C4, DL-006; AC-3.1): every page of the claims project's labels,
+    or the configured project's outside team mode, searched for ``CLAIM_LABEL_PREFIX`` as project labels only
+    (``include_ancestor_groups=false``), printed as one JSON list sorted by iid of the claim labels among them
+    (``_claim_entry``). In team mode the mixed-form check (``_refuse_the_target_as_claims``) comes first."""
+    claims = _claims_place(args=args)
+    if claims is not None:
+        _refuse_the_target_as_claims(transport=transport, project=project, claims=claims, verb=_verb(args=args))
+    values = {
+        PATH_PROJECT: project if claims is None else claims,
+        FIELD_INCLUDE_ANCESTOR_GROUPS: False,
+        FIELD_SEARCH: CLAIM_LABEL_PREFIX,
+    }
+    labels = registry.pages(transport=transport, operation_id=OP_LIST_LABELS, values=values)
+    entries = [entry for entry in (_claim_entry(label=label) for label in labels) if entry is not None]
+    entries.sort(key=_entry_iid)
+    print_json(value=entries)
 
 
 def label_add_issue(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> None:
@@ -673,8 +931,9 @@ def _add_claimer_options(*, parser: argparse.ArgumentParser) -> None:
 
 
 def _register_claims(*, group: SubParsers) -> None:
-    """``start``, ``claim-check``, ``release``, ``label-add`` and ``label-remove``; ``start`` and ``release`` take the
-    claimer's options, and ``release`` ``--claim-host`` (issue #101 design.md D8)."""
+    """``start``, ``claim-check``, ``release``, ``claims``, ``label-add`` and ``label-remove``; ``start`` and
+    ``release`` take the claimer's options, and ``release`` ``--claim-host`` (issue #101 design.md D8); ``claims``, the
+    list verb (issue #191 design C4, DL-006), takes no argument."""
     start = add_command(
         subparsers=group,
         name="start",
@@ -707,6 +966,13 @@ def _register_claims(*, group: SubParsers) -> None:
         default=None,
         metavar="HOST",
         help=f"retire the claim of host HOST, whatever its run; {OPTION_HOST} and {OPTION_RUN_ID} are not read",
+    )
+    add_command(
+        subparsers=group,
+        name="claims",
+        handler=claims_issue,
+        help_text="read only: list every claim label sff-claim-<iid> of the claims project (outside a team, of this "
+        "project) with its holder's host and run",
     )
     labelling = (
         ("label-add", label_add_issue, "add labels; the issue's other labels stay"),

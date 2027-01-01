@@ -19,7 +19,12 @@ argv with no record, which sends its request or starts the steward, so a refusal
 The golden cases of ``github_wrapper_fixtures.CASES`` give most argv and their host routes. No test opens a connection.
 
 ``test_every_subcommand_is_classified`` walks the entry script's parser and judges each leaf with the classifier design
-C3 step 1 names, ``_no_commit_kind(*, args)``, which returns ``REFUSED``, ``OPENS_PULL`` or None.
+C3 step 1 names, ``_no_commit_kind(*, args)``, which returns ``REFUSED``, ``OPENS_PULL`` or None, and, since issue #191
+(design C3 § Classification), ``CLAIMS_WRITE`` for the start and release verbs and ``CLAIMS_READ`` for the claim check
+and the list verb. Issue #191's rows here keep the rest as it was in a team clone (a no-commit record holding the
+claims place ``team/claims``): a ``call`` of a write record naming the place stays refused (UB-3), the marker's refusal
+still comes first (UB-6), and a failing import leaves the claim check and the list verb reading the target (UB-1);
+the team verbs themselves are ``test_github_wrapper_team_claims.py``'s.
 
 Design C3 step 2's import of ``install_mode`` is judged through the wrapper's own import statement: a meta path finder
 put first on ``sys.meta_path`` (``InstallModeImport``) answers for ``install_mode`` alone, as a missing module
@@ -83,6 +88,7 @@ GIT_DIR_NAME = ".git"
 RECORD_FILENAME = "framework-install-mode.json"
 FIELD_MODE = "mode"
 FIELD_DISCLOSURE = "disclosure"
+FIELD_CLAIMS = "claims"
 MODE_COMMITTED = "committed"
 MODE_NO_COMMIT = "no-commit"
 DISCLOSURE_REQUIRED = "required"
@@ -92,6 +98,14 @@ DISCLOSURE_OF_ANOTHER_VALUE = "maybe"
 RECORD_INDENT = 2
 RECORD_ENCODING = "utf-8"
 LINE_FEED = "\n"
+#: Issue #191: a team's claims place, a repository beside the target, and its labels.
+TEAM_PLACE_OWNER = "team"
+TEAM_PLACE_NAME = "claims"
+TEAM_PLACE = f"{TEAM_PLACE_OWNER}/{TEAM_PLACE_NAME}"
+TEAM_LABELS_PATH = f"/repos/{TEAM_PLACE}/labels"
+TEAM_CLAIM_LABEL_PATH = f"{TEAM_LABELS_PATH}/{fx.CLAIM_LABEL_NAME}"
+#: What every refusal of issue #191 design C3 steps 4 to 6 names: the claims place.
+NAMED_CLAIMS_PLACE = "claims place"
 
 # --- git ----------------------------------------------------------------------------------------------------------
 GIT_PROGRAM = "git"
@@ -124,6 +138,9 @@ NAMED_DISCLOSURE_MEMBER = FIELD_DISCLOSURE
 CLASSIFIER = "_no_commit_kind"
 KIND_REFUSED = "REFUSED"
 KIND_OPENS_PULL = "OPENS_PULL"
+#: Issue #191 design C3 § Classification: the kinds of the claim verbs that write on the claims place and read it.
+KIND_CLAIMS_WRITE = "CLAIMS_WRITE"
+KIND_CLAIMS_READ = "CLAIMS_READ"
 ATTRIBUTE_HANDLER = "handler"
 DEST_TICK = "tick"
 DEST_UNTICK = "untick"
@@ -136,6 +153,7 @@ MARKER_REPOSITORY_SHOWN = f"{fx.OWNER}/{fx.REPOSITORY}"
 # --- The directories a test builds under `tmp_path` ---------------------------------------------------------------
 CONTROL_DIR = "no-record"
 NO_COMMIT_DIR = "no-commit"
+TEAM_DIR = "team"
 COMMITTED_DIR = "committed"
 UNREADABLE_DIR = "unreadable"
 
@@ -293,16 +311,21 @@ def golden_case(*, name: str) -> Any:
     return cases[name]
 
 
-def record_bytes(*, mode: str, disclosure: Optional[str] = None) -> bytes:
-    """The mode record as ``install_mode.record_mode`` writes it: one JSON object, indent 2 and a line feed."""
+def record_bytes(*, mode: str, disclosure: Optional[str] = None, claims: Optional[str] = None) -> bytes:
+    """The mode record as ``install_mode.record_mode`` writes it: one JSON object, its members in the order mode,
+    disclosure, claims (issue #191 design C1), indent 2 and a line feed."""
     document: Dict[str, str] = {FIELD_MODE: mode}
     if disclosure is not None:
         document[FIELD_DISCLOSURE] = disclosure
+    if claims is not None:
+        document[FIELD_CLAIMS] = claims
     return (json.dumps(obj=document, indent=RECORD_INDENT) + LINE_FEED).encode(encoding=RECORD_ENCODING)
 
 
 NO_COMMIT_RECORD = record_bytes(mode=MODE_NO_COMMIT)
 COMMITTED_RECORD = record_bytes(mode=MODE_COMMITTED)
+#: A team's record (issue #191): a no-commit install whose claims place is ``team/claims``.
+TEAM_RECORD = record_bytes(mode=MODE_NO_COMMIT, claims=TEAM_PLACE)
 
 
 def record_path(*, root: Path) -> Path:
@@ -629,17 +652,14 @@ def test_every_refused_verb_exits_2_and_sends_nothing(
 
 # --- test_every_subcommand_is_classified --------------------------------------------------------------------------
 
-#: The parser's leaves design C3 step 1 classifies REFUSED (the Glossary list but `checklist` and `call`).
+#: The parser's leaves design C3 step 1 classifies REFUSED (the Glossary list but `checklist`, `call` and the claim
+#: verbs, which issue #191 design C3 classifies apart).
 REFUSED_WORDS: Tuple[Tuple[str, ...], ...] = (
     ("enqueue-pr",),
     ("dequeue-pr",),
-    ("start-issue",),
-    ("release-issue",),
     ("label-add",),
     ("label-remove",),
     ("assign",),
-    ("issue", "start"),
-    ("issue", "release"),
     ("issue", "label-add"),
     ("issue", "label-remove"),
     ("issue", "assign"),
@@ -652,6 +672,22 @@ REFUSED_WORDS: Tuple[Tuple[str, ...], ...] = (
     ("merge-pr",),
 )
 OPENS_PULL_WORDS: Tuple[Tuple[str, ...], ...] = (("create-pr",),)
+#: Issue #191 design C3: the claim verbs that write on the claims place (CLAIMS_WRITE), and the claim check and the
+#: list verb, which read it (CLAIMS_READ); each in its flat and its nested spelling.
+CLAIMS_WRITE_WORDS: Tuple[Tuple[str, ...], ...] = (
+    ("start-issue",),
+    ("release-issue",),
+    ("issue", "start"),
+    ("issue", "release"),
+)
+CLAIMS_READ_WORDS: Tuple[Tuple[str, ...], ...] = (
+    ("claim-check",),
+    ("issue", "claim-check"),
+    ("list-claims",),
+    ("issue", "claims"),
+)
+#: The leaves of each kind, in the order ``REFUSED``, ``OPENS_PULL``, ``CLAIMS_WRITE``, ``CLAIMS_READ``.
+CLASSIFIED_WORDS = (REFUSED_WORDS, OPENS_PULL_WORDS, CLAIMS_WRITE_WORDS, CLAIMS_READ_WORDS)
 CHECKLIST_WORDS = ("checklist",)
 CALL_WORDS = ("call",)
 #: The leaves whose class their arguments decide: `checklist` (a tick or untick option) and `call` (the record).
@@ -669,8 +705,6 @@ ALLOWED_WORDS: Tuple[Tuple[str, ...], ...] = (
     ("wait-run",),
     ("ci", "runs"),
     ("ci", "grep"),
-    ("claim-check",),
-    ("issue", "claim-check"),
     ("issue", "search"),
     ("issue", "list"),
     ("list-issues",),
@@ -711,20 +745,26 @@ def _spelled(*, words: Tuple[str, ...]) -> str:
 
 
 def test_every_subcommand_is_classified(monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-1.1, UB-3 (design C3 step 1): every leaf of the entry script's parser is a refused verb, opens a pull
-    request, is ``call`` or ``checklist``, or is in the allowed set, and ``_no_commit_kind`` answers ``REFUSED``,
-    ``OPENS_PULL`` and None for them; ``checklist`` is ``REFUSED`` given a tick or an untick and None given neither;
-    the unparsed delivery verbs are None."""
+    """AC-1.1, UB-3 (design C3 step 1; issue #191 design C3 § Classification): every leaf of the entry script's
+    parser is a refused verb, opens a pull request, is a claims verb that writes or reads, is ``call`` or
+    ``checklist``, or is in the allowed set, and ``_no_commit_kind`` answers ``REFUSED``, ``OPENS_PULL``,
+    ``CLAIMS_WRITE``, ``CLAIMS_READ`` and None for them, four distinct kinds; ``checklist`` is ``REFUSED`` given a tick
+    or an untick and None given neither; the unparsed delivery verbs are None."""
     wrapper = fx.load_script(path=ENTRY_SCRIPT, name=WRAPPER_MODULE, monkeypatch=monkeypatch)
-    missing = [name for name in (CLASSIFIER, KIND_REFUSED, KIND_OPENS_PULL) if not hasattr(wrapper, name)]
-    assert missing == [], f"{ENTRY_SCRIPT} defines no {missing} (design C3 step 1)"
+    names = (CLASSIFIER, KIND_REFUSED, KIND_OPENS_PULL, KIND_CLAIMS_WRITE, KIND_CLAIMS_READ)
+    missing = [name for name in names if not hasattr(wrapper, name)]
+    assert missing == [], f"{ENTRY_SCRIPT} defines no {missing} (design C3 step 1, issue #191 design C3)"
     classify = getattr(wrapper, CLASSIFIER)
     refused = getattr(wrapper, KIND_REFUSED)
-    opens_pull = getattr(wrapper, KIND_OPENS_PULL)
-    assert refused is not None and opens_pull is not None and refused != opens_pull, (refused, opens_pull)
+    kinds = [getattr(wrapper, name) for name in names[1:]]
+    assert None not in kinds and len(set(kinds)) == len(kinds), f"the kinds are not four distinct values: {kinds}"
+    expected_of = {
+        **{words: kind for kind, class_words in zip(kinds, CLASSIFIED_WORDS) for words in class_words},
+        **{words: None for words in ALLOWED_WORDS},
+    }
 
     leaves = dict(parser_leaves(parser=wrapper._build_parser()))
-    listed = {*REFUSED_WORDS, *OPENS_PULL_WORDS, *JUDGED_BY_ARGUMENTS, *ALLOWED_WORDS}
+    listed = {*expected_of, *JUDGED_BY_ARGUMENTS}
     unclassified = sorted(_spelled(words=words) for words in leaves if words not in listed)
     assert unclassified == [], f"subcommands in no class of design C3: {unclassified}"
     absent = sorted(_spelled(words=words) for words in listed if words not in leaves)
@@ -734,7 +774,7 @@ def test_every_subcommand_is_classified(monkeypatch: pytest.MonkeyPatch) -> None
     for words, namespace in leaves.items():
         if words in JUDGED_BY_ARGUMENTS:
             continue
-        expected = refused if words in REFUSED_WORDS else opens_pull if words in OPENS_PULL_WORDS else None
+        expected = expected_of[words]
         answered = classify(args=namespace)
         if answered != expected:
             wrong.append(f"{_spelled(words=words)}: {answered!r}, not {expected!r}")
@@ -842,6 +882,89 @@ def test_a_write_record_call_is_refused_and_a_read_record_call_is_sent(
         assert_one_refusal(
             run=run, expected=expected_refusals(template=NO_COMMIT_REFUSAL, verb=invocation.verb, root=run.root)
         )
+
+
+OP_CREATE_LABEL = "issues/create-label"
+OP_DELETE_LABEL = "issues/delete-label"
+TEAM_PLACE_PATHS = (OPTION_PATH, f"owner={TEAM_PLACE_OWNER}", OPTION_PATH, f"repo={TEAM_PLACE_NAME}")
+#: ``call`` of the label writes the team verbs make, addressed to the claims place by ``--path owner=``/``repo=``.
+CLAIMS_PLACE_CALLS = (
+    pytest.param(
+        Invocation(
+            verb="call",
+            argv=(
+                "call",
+                OP_CREATE_LABEL,
+                *TEAM_PLACE_PATHS,
+                OPTION_RAW_FIELD,
+                f"name={fx.CLAIM_LABEL_NAME}",
+                OPTION_RAW_FIELD,
+                f"color={fx.CLAIM_LABEL_COLOR}",
+                OPTION_RAW_FIELD,
+                f"description={fx.CLAIM_DESCRIPTION}",
+            ),
+            routes=(
+                _static(
+                    method=fx.METHOD_POST,
+                    url=TEAM_LABELS_PATH,
+                    reply=fx.Reply(status=fx.CREATED, body=fx.claim_label_entry(description=fx.CLAIM_DESCRIPTION)),
+                ),
+            ),
+            operation_id=OP_CREATE_LABEL,
+        ),
+        id=OP_CREATE_LABEL,
+    ),
+    pytest.param(
+        Invocation(
+            verb="call",
+            argv=("call", OP_DELETE_LABEL, *TEAM_PLACE_PATHS, OPTION_PATH, f"name={fx.CLAIM_LABEL_NAME}"),
+            routes=(_static(method=fx.METHOD_DELETE, url=TEAM_CLAIM_LABEL_PATH, reply=fx.Reply(status=fx.NO_CONTENT)),),
+            operation_id=OP_DELETE_LABEL,
+        ),
+        id=OP_DELETE_LABEL,
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="invocation", argvalues=CLAIMS_PLACE_CALLS)
+def test_a_write_call_naming_the_claims_place_is_refused(
+    invocation: Invocation,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """UB-3 (issue #191 design C3 § Classification): in team mode ``call`` of a write record naming the claims place
+    by ``--path owner=``/``repo=`` (the create and the delete of a claim label there) stays refused as every refused
+    verb is: exit 2, nothing sent, one record ``call: this clone is a no-commit install (<record>): ...``. Each argv
+    is first run with no record, where it writes on the place."""
+    caplog.set_level(level=logging.DEBUG)
+    control = run_in_clone(
+        invocation=invocation,
+        root=tmp_path / CONTROL_DIR,
+        record=None,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    assert_the_control_writes(control=control, invocation=invocation)
+    assert [request.path for request in writes_of(run=control)] == [invocation.routes[0].url], outcome_of(run=control)
+    assert invocation.operation_id is not None
+    assert_a_plain_write_record(wrapper=control.wrapper, operation_id=invocation.operation_id)
+
+    run = run_in_clone(
+        invocation=invocation,
+        root=tmp_path / TEAM_DIR,
+        record=TEAM_RECORD,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    assert_sent_nothing(run=run)
+    assert_one_refusal(
+        run=run, expected=expected_refusals(template=NO_COMMIT_REFUSAL, verb=invocation.verb, root=run.root)
+    )
 
 
 COMPANION_CREATIONS = (
@@ -1158,6 +1281,13 @@ def test_a_committed_record_sends_as_before(
     assert_sent_as_the_control(run=run, control=control)
 
 
+#: The claims reads of issue #191 design C3, as a refusal or a row names them.
+CLAIMS_READ_VERBS = ("claim-check", "issue claim-check", "list-claims", "issue claims")
+#: The one process the mode read starts (`install_mode.Clone.at`, `framework_update_check.REV_PARSE_COMMON_DIR`).
+MODE_READ_COMMAND = (GIT_PROGRAM, "rev-parse", "--git-common-dir")
+#: What a claims read may hand ``subprocess.run`` in a no-commit install: nothing, or the mode read's one process.
+MODE_READ_PROCESSES: Tuple[Tuple[Tuple[str, ...], ...], ...] = ((), (MODE_READ_COMMAND,))
+
 #: Subcommands outside the Glossary's refused verbs: reads, the CI and ref writes the design leaves unrefused, and the
 #: delivery verbs that land nothing.
 UNREFUSED_INVOCATIONS = (
@@ -1238,9 +1368,11 @@ def test_reads_and_pushes_are_unchanged_in_no_commit(
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """UB-3 (design C3 step 1): in a no-commit install every subcommand outside the refused verbs exits, prints, sends
-    and starts the steward exactly as with no record, and hands ``subprocess.run`` no command: the classifier returns
-    at once, reading no record and starting no git process."""
+    """UB-3 (design C3 step 1), UB-2: in a no-commit install every subcommand outside the refused verbs exits, prints,
+    sends and starts the steward exactly as with no record, and hands ``subprocess.run`` no command: the classifier
+    returns at once, reading no record and starting no git process. The claim check, a claims read (issue #191 design
+    C3), reads the record, so it may start the one ``git rev-parse --git-common-dir`` that read starts and no other
+    (design § Deviations)."""
     caplog.set_level(level=logging.DEBUG)
     resolved = invocation.resolved()
     control = run_in_clone(
@@ -1262,25 +1394,45 @@ def test_reads_and_pushes_are_unchanged_in_no_commit(
     )
 
     assert_sent_as_the_control(run=run, control=control)
-    assert run.commands == (), f"an unrefused subcommand started processes: {list(run.commands)}"
+    accepted = MODE_READ_PROCESSES if resolved.verb in CLAIMS_READ_VERBS else ((),)
+    assert run.commands in accepted, f"an unrefused subcommand started processes: {list(run.commands)}"
 
 
+MARKER_FIRST_ROWS = (
+    pytest.param(COMMENT_ISSUE, NO_COMMIT_RECORD, id="comment-issue-no-commit"),
+    pytest.param(COMMENT_ISSUE, TEAM_RECORD, id="comment-issue-team"),
+    pytest.param(
+        Invocation(verb="start-issue", golden="start-issue/exit-0/open-and-unclaimed"), TEAM_RECORD, id="start-team"
+    ),
+    pytest.param(
+        Invocation(verb="claim-check", golden="claim-check/exit-3/open-and-unclaimed"),
+        TEAM_RECORD,
+        id="claim-check-team",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames=("invocation", "record"), argvalues=MARKER_FIRST_ROWS)
 def test_the_marker_refusal_comes_first(
+    invocation: Invocation,
+    record: bytes,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """UB-5: with the test marker set and an ``origin`` that names no ``sff-test-*`` repository, ``comment-issue`` in a
-    no-commit install is refused by the marker: exit 2, nothing sent, one log record naming the marker and the
-    origin's ``owner/repo``, and no log record naming the no-commit mode."""
+    """UB-5, UB-6 (issue #191 design C3: ``_refuse_no_commit`` stays right after ``_refuse_unless_ephemeral``): with the
+    test marker set and an ``origin`` that names no ``sff-test-*`` repository, ``comment-issue`` in a no-commit or a
+    team install, and a team start and claim check, are refused by the marker: exit 2, nothing sent, one log record
+    naming the marker and the origin's ``owner/repo``, and no log record naming the no-commit mode, the claims place
+    or ``team/claims``."""
     caplog.set_level(level=logging.DEBUG)
     monkeypatch.setitem(dic=sys._xoptions, name=MARKER_OPTION, value=True)
 
     run = run_in_clone(
-        invocation=COMMENT_ISSUE.resolved(),
+        invocation=invocation.resolved(),
         root=tmp_path / NO_COMMIT_DIR,
-        record=NO_COMMIT_RECORD,
+        record=record,
         monkeypatch=monkeypatch,
         capsys=capsys,
         caplog=caplog,
@@ -1289,8 +1441,9 @@ def test_the_marker_refusal_comes_first(
     assert_sent_nothing(run=run)
     marker = [message for message in run.messages if MARKER_OPTION in message and MARKER_REPOSITORY_SHOWN in message]
     assert len(marker) == 1, f"no single log record names {MARKER_OPTION}: {outcome_of(run=run)}"
-    no_commit = [message for message in run.messages if NAMED_NO_COMMIT in message]
-    assert no_commit == [], f"the no-commit refusal ran beside the marker's: {no_commit}"
+    named = (NAMED_NO_COMMIT, NAMED_CLAIMS_PLACE, TEAM_PLACE)
+    beside = [message for message in run.messages if any(text in message for text in named)]
+    assert beside == [], f"the no-commit or the claims place refusal ran beside the marker's: {beside}"
 
 
 # --- Design C3 step 2: the import of install_mode (UB-1 for an install older than #177; AC-1.1 fail closed) --------
@@ -1444,8 +1597,38 @@ def test_an_install_without_install_mode_sends_as_before(
     assert_sent_as_the_control(run=run, control=control)
 
 
+#: Issue #191 UB-1 (design C3 step 1): the claims reads, which a failing import leaves reading the target. Each row's
+#: no-record run exits 0 having sent a `GET`.
+CLAIMS_READ_IMPORT_INVOCATIONS = (
+    pytest.param(
+        Invocation(verb="claim-check", golden="claim-check/exit-0/claimed-by-the-in-progress-label"), id="claim-check"
+    ),
+    pytest.param(
+        Invocation(verb="issue claim-check", golden="issue/claim-check/exit-0/claimed-by-the-in-progress-label"),
+        id="issue-claim-check",
+    ),
+    pytest.param(
+        Invocation(verb="list-claims", argv=("list-claims",), routes=(fx.ListRouteSpec(url=fx.LABELS_PATH, items=()),)),
+        id="list-claims",
+    ),
+    pytest.param(
+        Invocation(
+            verb="issue claims", argv=("issue", "claims"), routes=(fx.ListRouteSpec(url=fx.LABELS_PATH, items=()),)
+        ),
+        id="issue-claims",
+    ),
+)
+
+
+def assert_the_control_reads(*, control: Run) -> None:
+    """The argv with no record is a read the wrapper sends: exit 0, and a ``GET`` sent."""
+    assert control.exit_code == fx.EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+    sent_a_read = any(request.method == fx.METHOD_GET for request in control.requests)
+    assert sent_a_read, f"the control run sent no GET: {outcome_of(run=control)}"
+
+
 @pytest.mark.parametrize(argnames="failure", argvalues=IMPORT_FAILURES)
-@pytest.mark.parametrize(argnames="invocation", argvalues=MODE_READING_INVOCATIONS)
+@pytest.mark.parametrize(argnames="invocation", argvalues=(*MODE_READING_INVOCATIONS, *CLAIMS_READ_IMPORT_INVOCATIONS))
 def test_a_failing_install_mode_import_refuses_naming_it(
     invocation: Invocation,
     failure: Callable[[], Exception],
@@ -1458,7 +1641,9 @@ def test_a_failing_install_mode_import_refuses_naming_it(
     ``ModuleNotFoundError`` naming ``install_mode`` (that error naming another module, an ``ImportError``, a
     ``RuntimeError``), ``comment-issue``, ``enqueue-pr`` and ``create-pr`` in a no-commit clone exit 2, send nothing,
     start no steward, and log one record: ``<verb>: the install mode cannot be read: importing install_mode raised
-    <kind>: <error>; nothing was sent``. The same argv with no record and ``install_mode`` importable writes."""
+    <kind>: <error>; nothing was sent``. The same argv with no record and ``install_mode`` importable writes.
+    Issue #191 UB-1 (design C3 step 1): the claim check and the list verb in a team clone read the target exactly as
+    their no-record run, which exits 0 having sent a ``GET``."""
     caplog.set_level(level=logging.DEBUG)
     resolved = invocation.resolved()
     control = run_in_clone(
@@ -1469,10 +1654,25 @@ def test_a_failing_install_mode_import_refuses_naming_it(
         capsys=capsys,
         caplog=caplog,
     )
-    assert_the_control_writes(control=control, invocation=resolved)
+    claims_read = resolved.verb in CLAIMS_READ_VERBS
+    if claims_read:
+        assert_the_control_reads(control=control)
+    else:
+        assert_the_control_writes(control=control, invocation=resolved)
     failing = FailingInstallMode(error=failure)
     failing.install(monkeypatch=monkeypatch)
 
+    if claims_read:
+        read = run_in_clone(
+            invocation=resolved,
+            root=tmp_path / TEAM_DIR,
+            record=TEAM_RECORD,
+            monkeypatch=monkeypatch,
+            capsys=capsys,
+            caplog=caplog,
+        )
+        assert_sent_as_the_control(run=read, control=control)
+        return
     run = run_in_clone(
         invocation=resolved,
         root=tmp_path / NO_COMMIT_DIR,

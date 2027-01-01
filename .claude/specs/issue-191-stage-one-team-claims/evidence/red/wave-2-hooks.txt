@@ -1,0 +1,49 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_hook_state_lib.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [385 items]
+
+........................................................................ [ 18%]
+............................F.FF........................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 74%]
+........................................................................ [ 93%]
+.........................                                                [100%]
+================================== FAILURES ===================================
+____________ test_team_mode_runs_one_claim_check[unclaimed-blocks] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:1298: in test_team_mode_runs_one_claim_check
+    assert found == [(TARGET_LABEL, CLAIM_CHECK_ARGV, arena.resolve())], (
+E   AssertionError: unclaimed-blocks: one claim-check by the arena's wrapper in the arena in team mode; recorded [], the gate said ''
+E   assert [] == [('target', [...im_0/arena'))]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m, [[33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mclaim-check[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m7[39;49;00m[33m'[39;49;00m], WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-472/popen-gw0/test_team_mode_runs_one_claim_0/arena[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_team_mode_runs_one_claim_check[claimed-allows] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:1298: in test_team_mode_runs_one_claim_check
+    assert found == [(TARGET_LABEL, CLAIM_CHECK_ARGV, arena.resolve())], (
+E   AssertionError: claimed-allows: one claim-check by the arena's wrapper in the arena in team mode; recorded [], the gate said ''
+E   assert [] == [('target', [...im_1/arena'))]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m, [[33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mclaim-check[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m7[39;49;00m[33m'[39;49;00m], WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-472/popen-gw0/test_team_mode_runs_one_claim_1/arena[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+____ test_team_mode_runs_one_claim_check[usage-error-allows-with-the-note] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:1298: in test_team_mode_runs_one_claim_check
+    assert found == [(TARGET_LABEL, CLAIM_CHECK_ARGV, arena.resolve())], (
+E   AssertionError: usage-error-allows-with-the-note: one claim-check by the arena's wrapper in the arena in team mode; recorded [], the gate said ''
+E   assert [] == [('target', [...im_2/arena'))]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mtarget[39;49;00m[33m'[39;49;00m, [[33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mclaim-check[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m7[39;49;00m[33m'[39;49;00m], WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-472/popen-gw0/test_team_mode_runs_one_claim_2/arena[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_delivery_gates.py::test_team_mode_runs_one_claim_check[unclaimed-blocks]
+FAILED src\hooks\tests\test_delivery_gates.py::test_team_mode_runs_one_claim_check[claimed-allows]
+FAILED src\hooks\tests\test_delivery_gates.py::test_team_mode_runs_one_claim_check[usage-error-allows-with-the-note]
+======================= 3 failed, 382 passed in 35.41s ========================
+exit=1

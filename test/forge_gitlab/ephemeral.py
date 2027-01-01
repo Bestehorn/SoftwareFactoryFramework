@@ -17,6 +17,14 @@ product-wrapper processes at once for the claim race tests (``issue-101-exclusiv
 teardown, the sweep and ``provision`` take a ``WrapperRunner``, and ``provision`` a ``GitRunner`` too, so a test gives
 them doubles; so do ``push_branch``, ``wait_until_checked`` and ``wait_until_served``.
 
+Issue #191 (design C8): the team race's claims place, a second project of the test group. ``claims_path`` is its path,
+the run's project path then ``-claims``, so a leftover one matches ``is_leftover``'s prefix and is swept as a leftover
+target is. ``claims_project``, the context manager the race test enters, creates it through the fixture's committed
+clone, waits until GitLab serves it (``wait_until_served`` with ``project``, the one ``--path id=`` of a project the
+clone's configuration does not name), yields its ``CreatedProject`` and always deletes it. Both teardowns go through
+``_delete_owned``, which refuses any record but the test group's project of the path it owns: ``delete_ephemeral``
+owns ``ephemeral_path``, the claims teardown ``claims_path``.
+
 What issue #10 settled is reused, not copied (design.md Overview): ``test/forge/ephemeral.py`` is loaded by path under
 its own ``sys.modules`` key ``forge_ephemeral``, with the reuse rule of ``test/forge/conftest.py`` ``_load_ephemeral``,
 and its symbols are bound here under their own names. Its keyword-only parameters are given this suite's constants:
@@ -121,6 +129,8 @@ CLONE_GIT_TOKEN_FILE = Path(GIT_METADATA_DIRECTORY) / "sff-forge-token"
 # D4, D5: the test group, the one place the suite names it, and the separator of a project's full path.
 TEST_GROUP = "bestehorn-sff-test"
 PROJECT_PATH_SEPARATOR = "/"
+# Issue #191 design C8: what follows the run's project path in the path of its claims place.
+CLAIMS_PATH_SUFFIX = "-claims"
 
 # D8: the credential file, relative to a working tree, and the secret the CI step writes it from.
 CREDENTIALS_DIRECTORY = Path("credentials")
@@ -329,6 +339,13 @@ def ephemeral_full_path(*, run_id: str) -> str:
     return TEST_GROUP + PROJECT_PATH_SEPARATOR + ephemeral_path(run_id=run_id)
 
 
+def claims_path(*, run_id: str) -> str:
+    """Issue #191 design C8: the path of the run's claims place, ``ephemeral_path(run_id=run_id)`` then ``-claims``; in
+    ``TEST_GROUP`` it is a ``<namespace>/sff-test-*`` path, the only claims place the product wrapper serves while the
+    test marker is set (AC-5.1)."""
+    return ephemeral_path(run_id=run_id) + CLAIMS_PATH_SUFFIX
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # The wrapper runner and the records (D10, D9)
 # ---------------------------------------------------------------------------------------------------------------------
@@ -496,8 +513,36 @@ def _failure(*, action: str, invocation: Invocation) -> ForgeCommandError:
     )
 
 
+def _delete_owned(*, wrapper: WrapperRunner, created: Optional[CreatedProject], own: str) -> None:
+    """D9 step 8, the teardown guard, for the test group's project of the path ``own`` (issue #191 design C8: the
+    run's project or its claims place): deletes the project ``created`` records, and only that one.
+
+    ``created`` is ``None`` when the creation never succeeded: nothing is sent (AC-2.3). A record whose
+    ``(namespace, path)`` is not ``(TEST_GROUP, own)`` raises ``ForgeTeardownRefusedError`` naming it and the project
+    this teardown owns, nothing sent (AC-2.2). Otherwise one ``call tenant-scale#delete-a-project`` is sent, which
+    gitlab.com answers by marking the project for deletion; a non-zero exit raises ``ForgeCommandError`` naming the
+    target (AC-2.1).
+    """
+    owned = TEST_GROUP + PROJECT_PATH_SEPARATOR + own
+    if created is None:
+        logger.info("This run created no project %s; the teardown deletes nothing", owned)
+        return
+    if (created.namespace, created.path) != (TEST_GROUP, own):
+        raise ForgeTeardownRefusedError(
+            message=(
+                f"The teardown refuses to delete {created.full_path}: the project this teardown owns is {owned}; "
+                "nothing was sent"
+            )
+        )
+    invocation = wrapper.run(arguments=_deletion_arguments(full_path=created.full_path))
+    if invocation.returncode != WRAPPER_EXIT_OK:
+        raise _failure(action=f"Deleting this run's project {created.full_path}", invocation=invocation)
+    logger.info("Deleted this run's project %s (marked for deletion)", created.full_path)
+
+
 def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedProject], run_id: str) -> None:
-    """D9 step 8, the teardown guard: deletes the project this run created, and only it.
+    """D9 step 8, the teardown guard: deletes the project this run created, and only it (``_delete_owned``, the path
+    it owns ``ephemeral_path(run_id=run_id)``).
 
     ``created`` is ``None`` when the creation never succeeded: nothing is sent (AC-2.3). A record whose
     ``(namespace, path)`` is not ``(TEST_GROUP, ephemeral_path(run_id=run_id))`` raises ``ForgeTeardownRefusedError``
@@ -505,21 +550,7 @@ def delete_ephemeral(*, wrapper: WrapperRunner, created: Optional[CreatedProject
     is sent, which gitlab.com answers by marking the project for deletion; a non-zero exit raises ``ForgeCommandError``
     naming the target (AC-2.1).
     """
-    if created is None:
-        logger.info("This run created no project; the teardown deletes nothing")
-        return
-    own = ephemeral_path(run_id=run_id)
-    if (created.namespace, created.path) != (TEST_GROUP, own):
-        raise ForgeTeardownRefusedError(
-            message=(
-                f"The teardown refuses to delete {created.full_path}: this run's project is "
-                f"{TEST_GROUP}{PROJECT_PATH_SEPARATOR}{own}; nothing was sent"
-            )
-        )
-    invocation = wrapper.run(arguments=_deletion_arguments(full_path=created.full_path))
-    if invocation.returncode != WRAPPER_EXIT_OK:
-        raise _failure(action=f"Deleting this run's project {created.full_path}", invocation=invocation)
-    logger.info("Deleted this run's project %s (marked for deletion)", created.full_path)
+    _delete_owned(wrapper=wrapper, created=created, own=ephemeral_path(run_id=run_id))
 
 
 def _listed_records(*, invocation: Invocation) -> List[ProjectRecord]:
@@ -1099,9 +1130,11 @@ def _not_served(*, invocation: Invocation) -> bool:
     return NOT_FOUND_ANSWER.search(string=invocation.stderr) is not None
 
 
-def wait_until_served(*, wrapper: WrapperRunner, full_path: str) -> None:
+def wait_until_served(*, wrapper: WrapperRunner, full_path: str, project: Optional[str] = None) -> None:
     """Reads this run's project record, ``call tenant-scale#retrieve-a-project`` with no ``id`` (the clone's
-    configured ``project_id``, ``full_path``), until ``SERVED_READS_IN_A_ROW`` reads in a row exit 0.
+    configured ``project_id``, ``full_path``), until ``SERVED_READS_IN_A_ROW`` reads in a row exit 0. Where ``project``
+    is given the read is ``--path id=<project>`` instead (issue #191 design C8: the run's claims place, which the
+    clone's configuration does not name).
 
     GitLab can answer a request naming a project created seconds before with ``404 Project Not Found`` while it serves
     others of the same seconds (run 52791989382), so a read failing with a 404 (``_not_served``) starts the count
@@ -1110,6 +1143,8 @@ def wait_until_served(*, wrapper: WrapperRunner, full_path: str) -> None:
     deadline and the last 404. A read failing otherwise raises ``ForgeCommandError`` at once (``_failure``).
     """
     arguments = [CALL_SUBCOMMAND, PROJECT_RECORD]
+    if project is not None:
+        arguments += [PATH_OPTION, _assignment(name=ID_PARAMETER, value=project)]
     deadline = time.monotonic() + SERVED_DEADLINE_SECONDS
     served = 0
     not_found = 0
@@ -1141,3 +1176,38 @@ def wait_until_served(*, wrapper: WrapperRunner, full_path: str) -> None:
                 )
             )
         time.sleep(SERVED_PAUSE_SECONDS)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The claims place of a run (issue #191 design C8)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+@contextmanager
+def claims_project(*, project: EphemeralProject) -> Iterator[CreatedProject]:
+    """Issue #191 design C8: the run's claims place around the ``with`` body, the test group's second project
+    ``TEST_GROUP/claims_path(run_id=project.run_id)``, created and deleted through the fixture's committed clone
+    (``project.wrapper``); ``project`` is the session's ``EphemeralProject``.
+
+    Inside the ``try``: ``read_test_group``; ``create_ephemeral`` of ``claims_path``, private and seeded with a
+    ``README.md`` as the run's project is, a refused creation's kept record (``_kept_record``) taken as the record, so
+    the teardown still deletes it; ``wait_until_served`` of the created project, read by ``--path id=<its full path>``;
+    then the yield of its ``CreatedProject``. In the ``finally``, whether a step or the body returned or raised:
+    ``_delete_owned`` of the record, the path it owns ``claims_path``, ``None`` (the creation never succeeded) deleting
+    nothing; a failure of the deletion is raised. A leftover claims place matches ``is_leftover``'s prefix, so a later
+    run's sweep deletes it as it deletes a leftover target.
+    """
+    own = claims_path(run_id=project.run_id)
+    created: Optional[CreatedProject] = None
+    try:
+        group_id = read_test_group(wrapper=project.wrapper)
+        try:
+            record = create_ephemeral(wrapper=project.wrapper, group_id=group_id, path=own)
+        except ForgeSetupError as refused:
+            created = _kept_record(error=refused)
+            raise
+        created = record
+        wait_until_served(wrapper=project.wrapper, full_path=record.full_path, project=record.full_path)
+        yield record
+    finally:
+        _delete_owned(wrapper=project.wrapper, created=created, own=own)

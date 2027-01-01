@@ -1,0 +1,18 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_gitlab_wrapper_marker.py src/payload/test/test_gitlab_wrapper_no_commit.py src/payload/test/test_gitlab_wrapper_team_claims.py test/test_gitlab_wrapper_contract.py test/test_gitlab_api_properties.py src/payload/test/test_gitlab_api_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [470 items]
+
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 61%]
+........................................................................ [ 76%]
+........................................................................ [ 91%]
+......................................                                   [100%]
+======================= 470 passed in 343.97s (0:05:43) =======================
+exit=0

@@ -21,7 +21,12 @@ Its name starts with ``_``, so the entry script's discovery (``gitlab_wrapper.co
   ``EPHEMERAL_PROJECT_PREFIX`` and ``PROJECT_PATH_SEPARATOR``; and ``is_ephemeral_project(*, project_id)``, whether a
   project ID is a ``<namespace>/sff-test-*`` path. ``gitlab_wrapper.py`` imports all of them but
   ``PROJECT_PATH_SEPARATOR`` and binds its ``_test_marker_set`` and ``_is_ephemeral_project`` to the two functions;
-  nothing here imports the entry script.
+  nothing here imports the entry script;
+- the team's claims place (issue #191, design C4): ``DEST_CLAIMS_PROJECT``, the ``args`` attribute on which the entry
+  script's ``_run`` sets the claims project its ``_refuse_no_commit`` returns (None outside team mode), which the claim
+  handlers and the list verb of ``commands/issue.py`` read; and ``project_number(*, project_id)``, the number a project
+  ID names where it is numeric (an ``int`` or a text of ASCII digits), else None, which both the entry script's text
+  check of the claims place and the handlers' read of a mixed form (DL-009) read.
 
 The handler contract (the comment above ``gitlab_wrapper.COMMAND_DEST``): ``handler(transport=, project=,
 in_progress_label=, args=)`` returns ``None`` (exit 0) or the exit code; a ``GitLabAPIError`` propagates to ``main``,
@@ -34,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from typing import TYPE_CHECKING, Any, Callable, Optional
 
@@ -64,6 +70,12 @@ TEST_MARKER_OPTION = "sff_test_marker"
 EPHEMERAL_PROJECT_PREFIX = "sff-test-"
 PROJECT_PATH_SEPARATOR = "/"
 
+# Issue #191 design C4: the `args` attribute that carries the team's claims project into the handlers (None outside
+# team mode), and a numeric project ID, applied with `re.fullmatch`: ASCII digits, as `install_mode.CLAIMS_PLACE_RE`'s
+# numeric form; `[0-9]`, not `\d`, so no non-ASCII digit matches.
+DEST_CLAIMS_PROJECT = "claims_project"
+PROJECT_NUMBER_RE = re.compile(pattern=r"[0-9]+")
+
 # A handler as the entry script calls it (design.md D6).
 Handler = Callable[..., Optional[int]]
 
@@ -85,6 +97,19 @@ def is_ephemeral_project(*, project_id: Any) -> bool:
         return False
     namespace, separator, name = project_id.rpartition(PROJECT_PATH_SEPARATOR)
     return bool(separator) and bool(namespace) and name.startswith(EPHEMERAL_PROJECT_PREFIX)
+
+
+def project_number(*, project_id: Any) -> Optional[int]:
+    """The number ``project_id`` names where it is a numeric project ID: an ``int`` (a ``bool`` is none), or a ``str``
+    that is the whole of ``PROJECT_NUMBER_RE``, read as a number, so a leading zero names the same project; None for a
+    path or any other value (issue #191 design C4, DL-009)."""
+    if isinstance(project_id, bool):
+        return None
+    if isinstance(project_id, int):
+        return project_id
+    if isinstance(project_id, str) and PROJECT_NUMBER_RE.fullmatch(string=project_id) is not None:
+        return int(project_id)
+    return None
 
 
 def print_json(*, value: Any) -> None:

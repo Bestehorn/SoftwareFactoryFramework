@@ -1,0 +1,36 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_install_mode_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [71 items]
+
+...........................................................F.........F.  [100%]
+================================== FAILURES ===================================
+_____________________ test_rule_8_asks_the_team_question ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:1143: in test_rule_8_asks_the_team_question
+    assert not gaps, f"{RULE_8_SECTION.where} does not ask as design #191 C7 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: prompts/setup-claude.txt Rule 8 does not ask as design #191 C7 states:
+E     #191 AC-6.2: the option lines offer ['alone', 'team (Recommended)'], expected exactly ['alone (Recommended)', 'team'], the recommended option first
+E   assert not ["#191 AC-6.2: the option lines offer ['alone', 'team (Recommended)'], expected exactly ['alone (Recommended)', 'team'], the recommended option first"]
+_________________________ test_rule_8_keeps_its_text __________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:715: in test_rule_8_keeps_its_text
+    assert found == RULE_8_TEXT, LINE_FEED.join(
+E   AssertionError: UB-5: prompts/setup-claude.txt Rule 8 is not the text of this change's base (RULE_8_TEXT); Rule 9 is added after it and Rule 8 keeps its text.
+E     first differing sentence, kept:  "- alone (Recommended): the claim is this clone's local lock; no other machine sees it."
+E     first differing sentence, found: "- alone: the claim is this clone's local lock; no other machine sees it."
+E   assert '### Rule 8: ...el there. ```' == '### Rule 8: ...el there. ```'
+E     
+E     Skipping 9487 identical leading characters in diff, use -v to show
+E     Skipping 109 identical trailing characters in diff, use -v to show
+E     [0m[91m- m? - alone (Recommended): the claim is this clone's local lock; no other machine sees it. - team: name th[39;49;00m[90m[39;49;00m
+E     [92m+ m? - alone: the claim is this clone's local lock; no other machine sees it. - team (Recommended): name th[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_install_mode_texts.py::test_rule_8_asks_the_team_question - ...
+FAILED test/test_companion_texts.py::test_rule_8_keeps_its_text - AssertionEr...
+======================== 2 failed, 69 passed in 8.48s =========================
+exit=1

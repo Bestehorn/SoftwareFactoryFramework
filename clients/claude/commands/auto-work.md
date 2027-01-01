@@ -32,8 +32,12 @@ issue, probably several, in less time than a human takes to answer one question.
    that run's) — additive labels only, never a hand-rolled `update-issue --labels` whole-set write
    (binding: `.claude/rules/issue-tracking.md`). Other agents are working this same
    backlog in parallel — an unclaimed issue is duplicated work. If the claim fails,
-   release the lock and select the next candidate. In a no-commit install the claim is the
-   local lock only.
+   release the lock and select the next candidate. In a no-commit install the claim follows
+   `python scripts/install_mode.py get --claims`: where it prints `none`, the claim is the local
+   lock only; where it prints a claims place (a team), the claim is the lock and then that same
+   start verb, which takes the claim label on the claims place, and a refused start releases the
+   lock; any other exit stops the claim step with its standard error quoted. A refused start or a
+   stopped claim step leaves the issue not taken: select the next candidate.
 4. **ALWAYS WORK ON THE LATEST CODE.** Other agents are merging while you work. Fetch and
    integrate at all six Remote Sync points: Discovery, before each SELECT, after creating
    the worktree, periodically during long fixes, before opening the PR, and after each
@@ -203,7 +207,10 @@ already achieves:
    `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`),
    drop the lock, remove the worktree, and move to the next issue. In a no-commit install the
    specifics and the question go to the spec's `qa_log.md` and the `AWAITING_USER` line
-   instead: no comment on the issue and no release.
+   instead, with no comment on the issue. Where `python scripts/install_mode.py get --claims`
+   prints `none` there is no release; where it prints a claims place, the team's claim is released
+   with `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`)
+   right before the lock is dropped.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason in prose, then stop with the SESSION verdict,
    `SESSION: NOT DONE — <reason>`, so the gate sees the same conclusion the block does.

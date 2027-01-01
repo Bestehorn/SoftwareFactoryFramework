@@ -1,0 +1,23 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_no_commit_work_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [42 items]
+
+........................................F.                               [100%]
+================================== FAILURES ===================================
+_ test_the_team_claim_at_each_site[clients/claude/commands/work-issue.md No-commit install block Step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_no_commit_work_texts.py:970: in test_the_team_claim_at_each_site
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/work-issue.md No-commit install block Step 2 does not state the team claim as C6 does:
+E     does not say 'right before'
+E     no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order
+E   assert not ["does not say 'right before'", "no sentence holds ('release-issue or issue release <issue> --run-id <run id>', 'right before', 'lock') in their order"]
+=========================== short test summary info ===========================
+FAILED test/test_no_commit_work_texts.py::test_the_team_claim_at_each_site[clients/claude/commands/work-issue.md No-commit install block Step 2]
+======================== 1 failed, 41 passed in 3.66s =========================
+exit=1

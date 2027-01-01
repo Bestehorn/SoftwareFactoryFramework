@@ -41,10 +41,11 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
   (#195), and it names no other issue (design DL-009).
 - ``test_rule_8_asks_the_disclosure_question`` (TXT-10; AC-6.1, AC-6.2): Rule 8 holds exactly one question block; it
   is at most five lines, its first line names ``disclose``, its option lines are exactly ``required (Recommended)``
-  then ``not-required``, and it is the one question block of ``prompts/setup-claude.txt`` Rule 8 as written; the
-  sentences of Rule 8 put it in the one message of Rule 7, ask it alone where ``get`` prints ``no-commit`` and ``get
-  --disclosure`` prints ``unasked``, and record it with ``install_mode.py set --mode no-commit --disclosure <answer>``
-  right after Rule 7's ``set``, the report's Summary naming it.
+  then ``not-required``, and it is, as written, the one question block of ``prompts/setup-claude.txt`` Rule 8 whose
+  first line names ``disclose`` (the rule also asks #191's team question); the sentences of Rule 8 put it in the one
+  message of Rule 7, ask it alone where ``get`` prints ``no-commit`` and ``get --disclosure`` prints ``unasked``, and
+  record it with ``install_mode.py set --mode no-commit --disclosure <answer>`` right after Rule 7's ``set``, the
+  report's Summary naming it.
 - ``test_rule_8_holds_the_search_bullet`` (TXT-11; AC-4.2): exactly one fenced block of Rule 8 names ``grep``,
   ``glob``, ``exclude file``, ``.kiro/``, ``read tool`` and ``git grep --untracked --no-exclude-standard``; it is one
   top-level bullet; and the branch cell of R18 names ``native-tools-over-shell.md``.
@@ -375,14 +376,19 @@ def _question_gaps(*, block: str, labels: tuple[str, ...], criterion: str) -> li
     return gaps
 
 
-def _same_block_gaps(*, block: str, source: Any, criterion: str) -> list[str]:
-    """What sets ``block`` apart from the one question block of ``source``, which it must be as written."""
-    expected = _question_blocks(section=source)
+def _same_block_gaps(*, block: str, source: Any, criterion: str, asking: str | None = None) -> list[str]:
+    """What sets ``block`` apart from the one question block of ``source``, which it must be as written; with
+    ``asking``, from the one question block of ``source`` whose question, its first line, names ``asking``, for a
+    ``source`` that asks more than one question (``prompts/setup-claude.txt`` Rule 8 also asks #191's team question)."""
+    expected = [
+        body
+        for body in _question_blocks(section=source)
+        if asking is None or texts._names(text=texts._lines(text=body)[0], phrase=asking)
+    ]
     if expected == [block]:
         return []
-    return [
-        f"{criterion}: the question block is not the one question block of {source.where}: {block!r} != {expected!r}"
-    ]
+    which = "the one question block" if asking is None else f"the one question block asking about {asking!r}"
+    return [f"{criterion}: the question block is not {which} of {source.where}: {block!r} != {expected!r}"]
 
 
 def test_rule_7_asks_the_install_mode_question() -> None:
@@ -900,7 +906,7 @@ def test_rule_8_asks_the_disclosure_question() -> None:
     question = texts._lines(text=blocks[0])[0]
     if not texts._names(text=question, phrase=texts.DISCLOSE):
         gaps.append(f"{AC_6_1}: the question {question!r} does not name {texts.DISCLOSE!r}")
-    gaps.extend(_same_block_gaps(block=blocks[0], source=texts.RULE_8_SECTION, criterion=AC_6_1))
+    gaps.extend(_same_block_gaps(block=blocks[0], source=texts.RULE_8_SECTION, criterion=AC_6_1, asking=texts.DISCLOSE))
     gaps.extend(_holding_gaps(sentences=texts._units(text=RULE_8_SECTION.found()), groups=DISCLOSURE_SENTENCES))
     assert not gaps, _gap_report(where=RULE_8_SECTION.where, gaps=gaps)
 

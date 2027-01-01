@@ -3,8 +3,10 @@
 AC-1.1, AC-1.2, AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1, AC-5.2 and UB-1 of #177, with the text oracles of its design's
 Correctness Properties and the rows of its D9; AC-7.2 of #180, with the rows of Rule 8 its design D8 writes; AC-7.1
 to AC-7.4 and UB-6 of #179, with the rows of Rule 8 and the Part 12.1 clause its design C7 writes, the messages naming
-these as ``#179 AC-7.n``; and AC-6.6 and AC-6.7 of #172, with the disclosure question of Rule 8 its design C6 writes,
-the messages naming these as ``#172 AC-6.n``. Every section is of ``prompts/setup-claude.txt`` unless named:
+these as ``#179 AC-7.n``; AC-6.6 and AC-6.7 of #172, with the disclosure question of Rule 8 its design C6 writes,
+the messages naming these as ``#172 AC-6.n``; and AC-6.2 and AC-6.3 of #191, with the team question of Rule 8 its
+design C7 writes, the messages naming these as ``#191 AC-6.n``. Every section is of ``prompts/setup-claude.txt`` unless
+named:
 
 - ``test_rule_6_asks_the_install_mode_question`` (AC-1.1, AC-1.2): Rule 6 holds exactly one question block, a fenced
   block whose first line asks a question; it is at most five lines, and its option lines are exactly
@@ -56,11 +58,21 @@ the messages naming these as ``#172 AC-6.n``. Every section is of ``prompts/setu
 - ``test_no_cell_of_rule_8_names_issue_179`` (#179 AC-7.4): no cell of Rule 8's table names #179.
 - ``test_no_text_says_the_gate_skips_a_no_commit_install`` (#179 AC-7.4): no sentence of the prompt, prose, fenced
   block or table line, names both ``gate_git_hooks.py`` and "no-commit install is skipped".
-- ``test_rule_8_asks_the_disclosure_question`` (#172 AC-6.6, AC-6.7): Rule 8 holds exactly one fenced block, a
-  question block of at most five lines whose first line names ``disclose`` and whose option lines are exactly
+- ``test_rule_8_asks_the_disclosure_question`` (#172 AC-6.6, AC-6.7): among Rule 8's question blocks exactly one
+  has a first line naming ``disclose``; it is at most five lines and its option lines are exactly
   ``required (Recommended)`` then ``not-required``, the recommended option first; one prose sentence of Rule 8 names
   ``install_mode.py set --mode no-commit --disclosure <answer>``; and Rule 8 no longer names "the work session's
   tracker writes and merge (#172)" among the capabilities the mode lacks.
+- ``test_rule_8_asks_the_team_question`` (#191 AC-6.2, AC-6.3): among Rule 8's question blocks exactly one has a first
+  line naming ``team``, and it comes after the disclosure question's block; it is at most five lines, its option lines
+  are exactly ``alone (Recommended)`` then ``team``, the alone option names the ``local lock`` and the team option the
+  ``claims place``, ``private`` and "every contributor can write". One prose sentence of Rule 8 holds the team
+  question, the five-line shape of ``continuous-work.md``, "one message", with no negation word in the clause before
+  it, the disclosure question and "whenever that is asked"; one holds the team answer, the claims place, ``private``,
+  ``--claims <place>`` and the disclosure ``set``; one holds every contributor, the ``Write role`` with GitHub's
+  role page, "deleting a label" and ``Planner or above`` with GitLab's labels page; and one holds the fine-grained
+  token with its quote and its page, the target's owner, "selects both", and for another owner the ``personal access
+  token (classic)`` with its quote (design #191 C7).
 - ``test_part_11_item_16_checks_the_status`` (AC-2.4): the one item ``16.`` of Part 11's Verification checklist names
   ``git status --porcelain --untracked-files=all``, "prints nothing", ``install_mode.py exclude``, ``.gitignore``,
   ``re-included``, ``deletes`` and "Files preserved / merged".
@@ -298,6 +310,57 @@ DISCLOSE = "disclose"
 DISCLOSURE_OPTION_LABELS = ("required (Recommended)", "not-required")
 DISCLOSURE_SET_COMMAND = f"{SET_COMMAND} {MODE_NO_COMMIT} --disclosure <answer>"
 TRACKER_WRITES_AND_MERGE = "the work session's tracker writes and merge (#172)"
+# Issue #191's Requirement 6 (its design C7): Rule 8's team question, asked in the disclosure question's message, its
+# option labels in their order and what each option names, the record of a team answer, the roles a team answer needs
+# with their pages, and the token it needs with its page and its quotes. Each id names its issue, as #172's do; each
+# page is split across two literals only to keep 120 columns.
+AC_6_2_OF_191 = "#191 AC-6.2"
+AC_6_3_OF_191 = "#191 AC-6.3"
+TEAM = "team"
+ALONE_RECOMMENDED = "alone (Recommended)"
+TEAM_OPTION_LABELS = (ALONE_RECOMMENDED, TEAM)
+CLAIMS_PLACE = "claims place"
+OPTION_PHRASES = (
+    (ALONE_RECOMMENDED, ("local lock",)),
+    (TEAM, (CLAIMS_PLACE, "private", "every contributor can write")),
+)
+TEAM_MESSAGE_SENTENCE = (
+    "team question",
+    "five-line shape",
+    "continuous-work.md",
+    ONE_MESSAGE,
+    "disclosure question",
+    "whenever that is asked",
+)
+CLAIMS_OPTION = "--claims <place>"
+TEAM_RECORD_SENTENCE = ("team answer", CLAIMS_PLACE, "private", CLAIMS_OPTION, DISCLOSURE_SET_COMMAND)
+GITHUB_ROLES_PAGE = (
+    "https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/"
+    "managing-repository-roles/repository-roles-for-an-organization"
+)
+GITLAB_LABELS_PAGE = "https://docs.gitlab.com/user/project/labels/"
+TOKENS_PAGE = (
+    "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/"
+    "managing-your-personal-access-tokens"
+)
+ROLES_SENTENCE = (
+    "every contributor",
+    "Write role",
+    GITHUB_ROLES_PAGE,
+    "deleting a label",
+    "Planner or above",
+    GITLAB_LABELS_PAGE,
+)
+TOKEN_SENTENCE = (
+    "fine-grained personal access token",
+    '"is limited to access resources owned by a single user or organization"',
+    TOKENS_PAGE,
+    "target's owner",
+    "selects both",
+    "another owner",
+    "personal access token (classic)",
+    '"can access every repository that you can access"',
+)
 
 # AC-2.4: Part 11's checklist item 16 and the report's Situation (D8).
 ITEM_16_PHRASES = (
@@ -958,37 +1021,126 @@ def test_no_text_says_the_gate_skips_a_no_commit_install() -> None:
 # --- #172 AC-6.6, AC-6.7: Rule 8 asks the disclosure question and no longer lacks the work session ----------------
 
 
-def _disclosure_question_gaps(*, bodies: list[str]) -> list[str]:
-    """What Rule 8's fenced blocks lack: exactly one, a question block of at most five lines that asks about the
-    disclosure and offers ``DISCLOSURE_OPTION_LABELS`` exactly, the recommended option first."""
-    if len(bodies) != 1 or not _is_question_block(body=bodies[0]):
-        return [
-            f"{AC_6_6_OF_172}: {len(bodies)} fenced blocks, expected exactly one, a question block (a fenced block "
-            "whose first line asks a question)"
-        ]
-    lines = _lines(text=bodies[0])
+def _question_blocks(*, text: str) -> list[list[str]]:
+    """The lines, each in plain form, of every question block among the fenced blocks of ``text``, in their order."""
+    return [_lines(text=body) for body in _fenced_bodies(text=text) if _is_question_block(body=body)]
+
+
+def _blocks_asking(*, blocks: list[list[str]], phrase: str) -> list[int]:
+    """The positions of the question blocks whose question, their first line, names ``phrase``."""
+    return [position for position, lines in enumerate(blocks) if _names(text=lines[0], phrase=phrase)]
+
+
+def _question_shape_gaps(*, lines: list[str], labels: tuple[str, ...], criterion: str) -> list[str]:
+    """What one question block lacks: at most five lines, and option lines offering ``labels`` exactly, the
+    recommended option first."""
     gaps = []
     if len(lines) > MAX_QUESTION_LINES:
-        gaps.append(f"{AC_6_6_OF_172}: the question block is {len(lines)} lines, at most {MAX_QUESTION_LINES} allowed")
-    if not _names(text=lines[0], phrase=DISCLOSE):
-        gaps.append(f"{AC_6_6_OF_172}: the question {lines[0]!r} does not name {DISCLOSE!r}")
-    labels = _option_labels(lines=lines[1:])
-    if labels != list(DISCLOSURE_OPTION_LABELS):
+        gaps.append(f"{criterion}: the question block is {len(lines)} lines, at most {MAX_QUESTION_LINES} allowed")
+    offered = _option_labels(lines=lines[1:])
+    if offered != list(labels):
         gaps.append(
-            f"{AC_6_6_OF_172}: the option lines offer {labels}, expected exactly {list(DISCLOSURE_OPTION_LABELS)}, "
-            "the recommended option first"
+            f"{criterion}: the option lines offer {offered}, expected exactly {list(labels)}, the recommended option "
+            "first"
         )
     return gaps
 
 
+def _asking_gap(*, asking: list[int], phrase: str, criterion: str) -> list[str]:
+    """The gap line, empty when exactly one question block of Rule 8 asks a question naming ``phrase``."""
+    if len(asking) == 1:
+        return []
+    return [
+        f"{criterion}: {len(asking)} question blocks (a fenced block whose first line asks a question) ask a question "
+        f"naming {phrase!r}, expected exactly one"
+    ]
+
+
+def _disclosure_question_gaps(*, blocks: list[list[str]]) -> list[str]:
+    """What Rule 8's question blocks lack: exactly one whose question names the disclosure, of at most five lines and
+    offering ``DISCLOSURE_OPTION_LABELS`` exactly, the recommended option first."""
+    asking = _blocks_asking(blocks=blocks, phrase=DISCLOSE)
+    gaps = _asking_gap(asking=asking, phrase=DISCLOSE, criterion=AC_6_6_OF_172)
+    if gaps:
+        return gaps
+    return _question_shape_gaps(lines=blocks[asking[0]], labels=DISCLOSURE_OPTION_LABELS, criterion=AC_6_6_OF_172)
+
+
 def test_rule_8_asks_the_disclosure_question() -> None:
     raw = RULE_8_SECTION.found()
-    gaps = _disclosure_question_gaps(bodies=_fenced_bodies(text=raw))
+    gaps = _disclosure_question_gaps(blocks=_question_blocks(text=raw))
     if not _sentence_holding(sentences=_units(text=raw), phrases=(DISCLOSURE_SET_COMMAND,)):
         gaps.append(f"{AC_6_6_OF_172}: no prose sentence names {DISCLOSURE_SET_COMMAND!r}")
     if _names(text=_plain(text=raw), phrase=TRACKER_WRITES_AND_MERGE):
         gaps.append(f"{AC_6_7_OF_172}: still names {TRACKER_WRITES_AND_MERGE!r} among the capabilities the mode lacks")
     assert not gaps, f"{RULE_8_SECTION.where} does not ask as design #172 C6 states:\n" + LINE_FEED.join(gaps)
+
+
+# --- #191 AC-6.2, AC-6.3: Rule 8 asks the team question and names what a team answer needs ------------------------
+
+
+def _option_phrase_gaps(*, lines: list[str]) -> list[str]:
+    """What the team question's option lines lack: each option ``OPTION_PHRASES`` names states its phrases."""
+    gaps = []
+    for label, phrases in OPTION_PHRASES:
+        for option in [line for line in lines[1:] if _option_labels(lines=[line]) == [label]]:
+            gaps.extend(
+                f"{AC_6_2_OF_191}: the {label!r} option {gap}" for gap in _missing(text=option, phrases=phrases)
+            )
+    return gaps
+
+
+def _team_question_gaps(*, blocks: list[list[str]]) -> list[str]:
+    """What Rule 8's question blocks lack: exactly one whose question names the team, after the disclosure question's
+    block, of at most five lines, offering ``TEAM_OPTION_LABELS`` exactly, each option stating its phrases."""
+    asking = _blocks_asking(blocks=blocks, phrase=TEAM)
+    gaps = _asking_gap(asking=asking, phrase=TEAM, criterion=AC_6_2_OF_191)
+    if gaps:
+        return gaps
+    position = asking[0]
+    disclosure = _blocks_asking(blocks=blocks, phrase=DISCLOSE)
+    if len(disclosure) != 1 or disclosure[0] >= position:
+        gaps.append(
+            f"{AC_6_2_OF_191}: the team question is question block {position + 1}, expected it after the one "
+            f"disclosure question's block; the question blocks asking about {DISCLOSE!r} are {disclosure}"
+        )
+    lines = blocks[position]
+    gaps.extend(_question_shape_gaps(lines=lines, labels=TEAM_OPTION_LABELS, criterion=AC_6_2_OF_191))
+    gaps.extend(_option_phrase_gaps(lines=lines))
+    return gaps
+
+
+def _sentence_gap(*, sentences: list[str], phrases: tuple[str, ...], criterion: str) -> list[str]:
+    """The gap line, empty when one prose sentence holds every phrase; it names what the closest sentence lacks."""
+    lacking = [_missing(text=sentence, phrases=phrases) for sentence in sentences]
+    if any(not missing for missing in lacking):
+        return []
+    closest = min(lacking, key=len, default=_missing(text="", phrases=phrases))
+    return [f"{criterion}: no prose sentence holds all of {phrases}; the closest {CRITERIA_SEPARATOR.join(closest)}"]
+
+
+def test_rule_8_asks_the_team_question() -> None:
+    raw = RULE_8_SECTION.found()
+    gaps = _team_question_gaps(blocks=_question_blocks(text=raw))
+    sentences = _units(text=raw)
+    in_one_message = [
+        sentence
+        for sentence in sentences
+        if not _missing(text=sentence, phrases=TEAM_MESSAGE_SENTENCE)
+        and _affirms(sentence=sentence, phrase=ONE_MESSAGE)
+    ]
+    if not in_one_message:
+        gaps.append(
+            f"{AC_6_2_OF_191}: no prose sentence holds all of {TEAM_MESSAGE_SENTENCE} with none of {NEGATIONS} in the "
+            f"clause before {ONE_MESSAGE!r}"
+        )
+    for criterion, phrases in (
+        (AC_6_2_OF_191, TEAM_RECORD_SENTENCE),
+        (AC_6_3_OF_191, ROLES_SENTENCE),
+        (AC_6_3_OF_191, TOKEN_SENTENCE),
+    ):
+        gaps.extend(_sentence_gap(sentences=sentences, phrases=phrases, criterion=criterion))
+    assert not gaps, f"{RULE_8_SECTION.where} does not ask as design #191 C7 states:\n" + LINE_FEED.join(gaps)
 
 
 # --- AC-2.4: Part 11 checks the status and the report names the mode ----------------------------------------------

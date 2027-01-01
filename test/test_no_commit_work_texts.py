@@ -46,17 +46,37 @@ the properties name for it, a row's id being ``<path> <label>``:
   the branch and worktree of the hand disclosure and the operator's ``set`` command, and runs no ``install_mode.py
   set``; the orchestrator section names ``get --disclosure`` and no ``install_mode.py set``.
 
+Issue #191 adds one test, from design C6 and the AC-6.1 row of its § Testing Strategy:
+
+- ``test_the_team_claim_at_each_site`` (AC-6.1, UB-2), one row per site of C6's table, each site in its own
+  placeholders. Every site names ``install_mode.py get --claims``. A site that takes the claim (the work-issue block's
+  Step 2 bullet, the orchestrator section's SELECT bullet, auto-work's non-negotiable 3) runs both start spans, says a
+  refused start ``releases the lock``, holds ``none`` and ``local lock only`` in one sentence, in either order as C6
+  words it both ways, and names ``any other exit`` and ``standard error``. A site that releases the claim or keeps it
+  for its release (the Step 2 bullet, auto-work's ambiguous-issue drop, continue-work's Step 5, the close-session
+  block's Step 6 bullet, the "Trackers differ" paragraph) runs both release spans and holds a release span, ``right
+  before`` and ``lock`` in one sentence, in that order. Each site also says what its own row adds: the Step 2 bullet
+  ``claims place``, ``not taken``, ``merged or closed`` and a lock stop telling the operator to release the claim and
+  then remove the lock (``not started: locked``, ``merged or closed``, a release span and ``lock`` in one sentence, in
+  that order); the SELECT bullet ``next candidate``; the drop ``no release``; Step 5 ``claims place`` and ``claiming
+  run``; "Trackers differ" ``claims place``, ``claim label`` and both start spans.
+
 A section is found by its heading, bold lead or opening words: each cut runs from its start, which occurs exactly once
 in the text cut so far, to the first match of its end after it, else to the end of that text, and a section with
 nothing after its start fails, as ``test/test_remote_sync_texts.py`` cuts. A block the change adds is cut from its lead
 at a line start, inside the text design C5 places it in: the work-issue block from ``**No-commit install**`` inside
 the text from ``**Step 0:`` up to ``**Step 1:``; the close-session block from ``**In a no-commit install**`` inside the
 text from "Scope" up to ``**Step 1``, to the next bold lead; the orchestrator section from ``# The no-commit install``
-inside the text from ``# Discovery`` up to ``# The Outer Loop``. A block written anywhere else is not found. The texts
+inside the text from ``# Discovery`` up to ``# The Outer Loop``. A block written anywhere else is not found. The
+work-issue block's Step 2 bullet and the orchestrator section's SELECT bullet end at the next bullet of their list's own
+depth, so each keeps its sub-bullets; the ambiguous-issue drop is found as the escalation item of "When you may stop"
+that holds it; continue-work's Step 5 runs to the end of its paragraph. The texts
 are read and cut inside the test bodies, so every row is collected whatever the texts say, and a missing section fails
 an assertion that names its start. Every phrase is matched on the section's plain text: whitespace runs, line breaks
 included, folded to one space, backticks dropped, the ``**`` of bold and the ``'`` of a quoted name kept, case
-ignored. A phrase that starts or ends with a word character matches only as a whole token. Where phrases must be
+ignored. A phrase that starts or ends with a word character matches only as a whole token. A claim span is its verb
+(GitHub ``start-issue`` or ``release-issue``, GitLab ``issue start`` or ``issue release``) as a whole token, a space,
+one issue placeholder of the site's own (``<X>``, ``<N>``, ``<iid>``) and `` --run-id <run id>``. Where phrases must be
 stated together, one sentence holds them in their order; a sentence never spans two paragraphs or two bullets, and
 fenced blocks and table lines are not prose. Only the product files under ``clients/`` are read, never their
 installed copies.
@@ -98,6 +118,7 @@ AC_5_3 = "AC-5.3"
 AC_5_4 = "AC-5.4"
 AC_5_5 = "AC-5.5"
 AC_5_8 = "AC-5.8"
+AC_6_1 = "AC-6.1"
 AC_6_5 = "AC-6.5"
 
 # The leads the change adds, each at a line start, and the text design C5 places each in.
@@ -133,6 +154,13 @@ DELIVERY_SECTION_7 = "## 7. How a session ends"
 VOCABULARY_HEADING = "## 5. THE FIELD VOCABULARY"
 HANDED_OFF_BULLET = "- **`HANDED_OFF` releases"
 
+# The bullets, numbered items and opening words of the sites of design C6 (issue #191) that exist today.
+WORK_ISSUE_STEP_2 = "- Step 2"
+SELECT_BULLET = "- SELECT"
+WHEN_YOU_MAY_STOP_HEADING = "\n# When you may stop"
+ESCALATION_ITEM = "2. **A single batched escalation**"
+RESUME_STEP_5 = "5. Resume the recorded outer phase"
+
 # What ends a section: the step, heading, bold lead, bullet, numbered item or paragraph named.
 STEP_1_END_RE = re.compile(pattern=r"^\*\*Step 1:", flags=re.MULTILINE)
 CLOSE_SESSION_STEP_1_END_RE = re.compile(pattern=r"^\*\*Step 1 ", flags=re.MULTILINE)
@@ -143,6 +171,10 @@ NUMBERED_ITEM_END_RE = re.compile(pattern=r"^[ \t]*\d+\. ", flags=re.MULTILINE)
 PARAGRAPH_END_RE = re.compile(pattern=r"\n[ \t]*\n", flags=re.MULTILINE)
 H1_END_RE = re.compile(pattern=r"^# ", flags=re.MULTILINE)
 H2_END_RE = re.compile(pattern=r"^#{1,2} ", flags=re.MULTILINE)
+# A bullet at its list's own depth or shallower, so a bullet keeps its sub-bullets: the work-issue block's bullets
+# stand three spaces in, the orchestrator section's at the line start.
+WORK_ISSUE_BULLET_END_RE = re.compile(pattern=r"^ {0,3}- ", flags=re.MULTILINE)
+ORCHESTRATOR_BULLET_END_RE = re.compile(pattern=r"^- ", flags=re.MULTILINE)
 
 # How text is cut and matched.
 WHITESPACE_RE = re.compile(pattern=r"\s+")
@@ -327,6 +359,46 @@ WORK_ISSUE_DISCLOSURE_PHRASES = (
 )
 ORCHESTRATOR_DISCLOSURE_PHRASES = ("get --disclosure", NO_SET_COMMAND)
 
+# AC-6.1: the team claim, in C6's words.
+CLAIMS_GET = "install_mode.py get --claims"
+CLAIMS_PLACE = "claims place"
+LOCK_RELEASE = "releases the lock"
+NOT_TAKEN = "not taken"
+RIGHT_BEFORE = "right before"
+MERGED_OR_CLOSED = "merged or closed"
+NONE_PRINTED = "none"
+ANY_OTHER_EXIT = "any other exit"
+STANDARD_ERROR = "standard error"
+NEXT_CANDIDATE = "next candidate"
+NO_RELEASE = "no release"
+CLAIMING_RUN = "claiming run"
+CLAIM_LABEL = "claim label"
+LOCK_STOP = "not started: locked"
+THE_LOCK = "lock"
+
+# The claim verbs of each forge and the run id every span of one passes (C6).
+GITHUB_START = "start-issue"
+GITLAB_START = "issue start"
+GITHUB_RELEASE = "release-issue"
+GITLAB_RELEASE = "issue release"
+EITHER_RELEASE = (GITHUB_RELEASE, GITLAB_RELEASE)
+ISSUE_PLACEHOLDER = r"<[^<>\s]+>"
+RUN_ID_ARGUMENT = " --run-id <run id>"
+
+# Where a site takes the claim: the mode read, the lock a refused start releases, the local lock only where
+# `get --claims` prints `none`, and the stop on any other exit with its standard error quoted.
+CLAIM_STEP_PHRASES = (CLAIMS_GET, LOCK_RELEASE, NONE_PRINTED, LOCAL_LOCK_ONLY, ANY_OTHER_EXIT, STANDARD_ERROR)
+# Where a site releases the claim or keeps it for its release: the mode read and the release right before the lock goes.
+CLAIM_RELEASE_PHRASES = (CLAIMS_GET, RIGHT_BEFORE)
+# What each site's row of C6's table adds.
+WORK_ISSUE_TEAM_PHRASES = (*CLAIM_STEP_PHRASES, RIGHT_BEFORE, CLAIMS_PLACE, NOT_TAKEN, MERGED_OR_CLOSED)
+ORCHESTRATOR_TEAM_PHRASES = (*CLAIM_STEP_PHRASES, NEXT_CANDIDATE)
+NON_NEGOTIABLE_3_TEAM_PHRASES = CLAIM_STEP_PHRASES
+AMBIGUOUS_DROP_TEAM_PHRASES = (*CLAIM_RELEASE_PHRASES, NO_RELEASE)
+RESUME_TEAM_PHRASES = (*CLAIM_RELEASE_PHRASES, CLAIMS_PLACE, CLAIMING_RUN)
+CLOSE_SESSION_STEP_6_TEAM_PHRASES = CLAIM_RELEASE_PHRASES
+TRACKERS_DIFFER_TEAM_PHRASES = (*CLAIM_RELEASE_PHRASES, CLAIMS_PLACE, CLAIM_LABEL)
+
 
 def _read(*, path: Path) -> str:
     assert path.is_file(), f"{path.relative_to(ROOT).as_posix()} does not exist"
@@ -351,20 +423,35 @@ def _phrase_re(*, phrase: str) -> re.Pattern[str]:
     return re.compile(pattern=head + re.escape(pattern=plain) + tail, flags=re.IGNORECASE)
 
 
+def _span_re(*, verbs: tuple[str, ...]) -> re.Pattern[str]:
+    """One of the claim ``verbs``, as a whole token, run on one issue placeholder of the site's own (``<X>``, ``<N>``,
+    ``<iid>``) with ``--run-id <run id>``, in plain form, case ignored."""
+    verb = "|".join(re.escape(pattern=name) for name in verbs)
+    return re.compile(
+        pattern=TOKEN_HEAD + f"(?:{verb}) " + ISSUE_PLACEHOLDER + re.escape(pattern=RUN_ID_ARGUMENT),
+        flags=re.IGNORECASE,
+    )
+
+
 def _holds(*, text: str, phrase: str) -> bool:
     """Whether the plain ``text`` holds ``phrase``, case ignored."""
     return _phrase_re(phrase=phrase).search(string=text) is not None
 
 
-def _in_order(*, text: str, phrases: tuple[str, ...]) -> bool:
-    """Whether the plain ``text`` holds ``phrases`` in their order, each searched from the end of the one before."""
+def _patterns_in_order(*, text: str, patterns: tuple[re.Pattern[str], ...]) -> bool:
+    """Whether the plain ``text`` matches ``patterns`` in their order, each searched from the end of the one before."""
     position = 0
-    for phrase in phrases:
-        match = _phrase_re(phrase=phrase).search(string=text, pos=position)
+    for pattern in patterns:
+        match = pattern.search(string=text, pos=position)
         if match is None:
             return False
         position = match.end()
     return True
+
+
+def _in_order(*, text: str, phrases: tuple[str, ...]) -> bool:
+    """Whether the plain ``text`` holds ``phrases`` in their order, each searched from the end of the one before."""
+    return _patterns_in_order(text=text, patterns=tuple(_phrase_re(phrase=phrase) for phrase in phrases))
 
 
 def _prose(*, text: str) -> str:
@@ -446,6 +533,67 @@ class Row:
         gaps = [f"does not say {phrase!r}" for phrase in self.phrases if not _holds(text=plain, phrase=phrase)]
         if self.together and not any(_in_order(text=unit, phrases=self.together) for unit in _units(text=text)):
             gaps.append(f"no sentence holds {self.together} in their order")
+        return gaps
+
+
+@dataclass(frozen=True)
+class Needle:
+    """What a section must hold: the name a failure message gives it, and its pattern on the plain text."""
+
+    name: str
+    pattern: re.Pattern[str]
+
+    def found_in(self, *, text: str) -> bool:
+        return self.pattern.search(string=text) is not None
+
+
+def _phrase_needle(*, phrase: str) -> Needle:
+    return Needle(name=repr(phrase), pattern=_phrase_re(phrase=phrase))
+
+
+def _span_needle(*, verbs: tuple[str, ...]) -> Needle:
+    return Needle(name=f"'{' or '.join(verbs)} <issue>{RUN_ID_ARGUMENT}'", pattern=_span_re(verbs=verbs))
+
+
+@dataclass(frozen=True)
+class Sentence:
+    """Needles one prose sentence of a section holds together: in their order, or in any order where C6 words the
+    clause both ways round."""
+
+    needles: tuple[Needle, ...]
+    ordered: bool = True
+
+    @property
+    def name(self) -> str:
+        names = ", ".join(needle.name for needle in self.needles)
+        return f"({names}) in their order" if self.ordered else f"({names})"
+
+    def held_by(self, *, unit: str) -> bool:
+        if self.ordered:
+            return _patterns_in_order(text=unit, patterns=tuple(needle.pattern for needle in self.needles))
+        return all(needle.found_in(text=unit) for needle in self.needles)
+
+
+@dataclass(frozen=True)
+class TeamRow(Row):
+    """One site of design C6: the phrases its section holds, the claim spans it runs and the sentences it holds."""
+
+    spans: tuple[Needle, ...] = ()
+    sentences: tuple[Sentence, ...] = ()
+
+    def gaps(self) -> list[str]:
+        """``Row``'s gaps, one line per claim span the section does not run, and one per ``Sentence`` that no prose
+        sentence of the section holds."""
+        gaps = super().gaps()
+        text = self.section.found()
+        plain = _plain(text=text)
+        units = _units(text=text)
+        gaps.extend(f"does not run {span.name}" for span in self.spans if not span.found_in(text=plain))
+        gaps.extend(
+            f"no sentence holds {sentence.name}"
+            for sentence in self.sentences
+            if not any(sentence.held_by(unit=unit) for unit in units)
+        )
         return gaps
 
 
@@ -542,6 +690,27 @@ RUN_IDENTITY_HANDED_OFF = Section(
     path=RUN_IDENTITY,
     label="section 5 HANDED_OFF bullet",
     cuts=(Cut(start=VOCABULARY_HEADING, end=H2_END_RE), Cut(start=HANDED_OFF_BULLET, end=BULLET_END_RE)),
+)
+
+# --- The sites of design C6 that no section above is (issue #191) ----------------------------------------------------
+
+WORK_ISSUE_STEP_2_BULLET = Section(
+    path=WORK_ISSUE,
+    label="No-commit install block Step 2",
+    cuts=(*WORK_ISSUE_BLOCK.cuts, Cut(start=WORK_ISSUE_STEP_2, end=WORK_ISSUE_BULLET_END_RE)),
+)
+ORCHESTRATOR_SELECT_BULLET = Section(
+    path=ORCHESTRATOR,
+    label="The no-commit install SELECT",
+    cuts=(*ORCHESTRATOR_SECTION.cuts, Cut(start=SELECT_BULLET, end=ORCHESTRATOR_BULLET_END_RE)),
+)
+AUTO_WORK_AMBIGUOUS_DROP = Section(
+    path=AUTO_WORK,
+    label="the ambiguous-issue drop",
+    cuts=(Cut(start=WHEN_YOU_MAY_STOP_HEADING, end=H1_END_RE), Cut(start=ESCALATION_ITEM, end=NUMBERED_ITEM_END_RE)),
+)
+CONTINUE_WORK_STEP_5 = Section(
+    path=CONTINUE_WORK, label="Step 5", cuts=(Cut(start=RESUME_STEP_5, end=PARAGRAPH_END_RE),)
 )
 
 
@@ -720,3 +889,82 @@ DISCLOSURE_ROWS = (
 def test_a_no_commit_text_stops_before_the_push_without_a_disclosure(row: Row) -> None:
     gaps = row.gaps()
     assert not gaps, f"{AC_6_5}: {row.where} does not stop before the push as C5 does:\n" + LINE_FEED.join(gaps)
+
+
+# --- AC-6.1 (issue #191): the team claim at each site of design C6 ----------------------------------------------------
+
+START_SPANS = (_span_needle(verbs=(GITHUB_START,)), _span_needle(verbs=(GITLAB_START,)))
+RELEASE_SPANS = (_span_needle(verbs=(GITHUB_RELEASE,)), _span_needle(verbs=(GITLAB_RELEASE,)))
+# The local lock only where `get --claims` prints `none`: C6's clause names `none` first, auto-work's row last.
+NONE_SENTENCE = Sentence(
+    needles=(_phrase_needle(phrase=NONE_PRINTED), _phrase_needle(phrase=LOCAL_LOCK_ONLY)), ordered=False
+)
+# The claim released with the release verb right before its local lock is removed or dropped.
+RELEASE_SENTENCE = Sentence(
+    needles=(
+        _span_needle(verbs=EITHER_RELEASE),
+        _phrase_needle(phrase=RIGHT_BEFORE),
+        _phrase_needle(phrase=THE_LOCK),
+    )
+)
+# Work-issue's lock stop: after the pull request is merged or closed the operator releases the claim, then removes
+# the lock.
+LOCK_STOP_SENTENCE = Sentence(
+    needles=(
+        _phrase_needle(phrase=LOCK_STOP),
+        _phrase_needle(phrase=MERGED_OR_CLOSED),
+        _span_needle(verbs=EITHER_RELEASE),
+        _phrase_needle(phrase=THE_LOCK),
+    )
+)
+
+TEAM_CLAIM_ROWS = (
+    TeamRow(
+        section=WORK_ISSUE_STEP_2_BULLET,
+        phrases=WORK_ISSUE_TEAM_PHRASES,
+        spans=(*START_SPANS, *RELEASE_SPANS),
+        sentences=(NONE_SENTENCE, RELEASE_SENTENCE, LOCK_STOP_SENTENCE),
+    ),
+    TeamRow(
+        section=ORCHESTRATOR_SELECT_BULLET,
+        phrases=ORCHESTRATOR_TEAM_PHRASES,
+        spans=START_SPANS,
+        sentences=(NONE_SENTENCE,),
+    ),
+    TeamRow(
+        section=AUTO_WORK_NON_NEGOTIABLE_3,
+        phrases=NON_NEGOTIABLE_3_TEAM_PHRASES,
+        spans=START_SPANS,
+        sentences=(NONE_SENTENCE,),
+    ),
+    TeamRow(
+        section=AUTO_WORK_AMBIGUOUS_DROP,
+        phrases=AMBIGUOUS_DROP_TEAM_PHRASES,
+        spans=RELEASE_SPANS,
+        sentences=(RELEASE_SENTENCE,),
+    ),
+    TeamRow(
+        section=CONTINUE_WORK_STEP_5,
+        phrases=RESUME_TEAM_PHRASES,
+        spans=RELEASE_SPANS,
+        sentences=(RELEASE_SENTENCE,),
+    ),
+    TeamRow(
+        section=CLOSE_SESSION_STEP_6_BULLET,
+        phrases=CLOSE_SESSION_STEP_6_TEAM_PHRASES,
+        spans=RELEASE_SPANS,
+        sentences=(RELEASE_SENTENCE,),
+    ),
+    TeamRow(
+        section=ISSUE_TRACKING_TRACKERS_DIFFER,
+        phrases=TRACKERS_DIFFER_TEAM_PHRASES,
+        spans=(*START_SPANS, *RELEASE_SPANS),
+        sentences=(RELEASE_SENTENCE,),
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=TEAM_CLAIM_ROWS, ids=_ids(rows=TEAM_CLAIM_ROWS))
+def test_the_team_claim_at_each_site(row: TeamRow) -> None:
+    gaps = row.gaps()
+    assert not gaps, f"{AC_6_1}: {row.where} does not state the team claim as C6 does:\n" + LINE_FEED.join(gaps)

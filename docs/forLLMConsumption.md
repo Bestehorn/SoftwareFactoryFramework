@@ -29,7 +29,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - `src/hooks/` — the agent hook runtime (dispatcher `hooks.py`, `hooklib.py`, discovered `gate_*.py`) and its suite.
   A no-commit install (issue #172) is read from the project directory by `hooklib.recorded_install_mode` (the
   `install_mode` record's `mode`; `no_commit_install`): it starts no process and never raises, and a missing or
-  malformed record changes nothing. There `gate_claim.py` allows an issue's worktree without a tracker claim,
+  malformed record changes nothing. There `gate_claim.py` allows an issue's worktree without a tracker claim (where
+  the record names a team's claims place, `hooklib.recorded_claims_place`, issue #191, it runs the one claim check),
   `gate_filing.py` refuses every create (the routes left: fix a small defect now, else one
   `memory_compile.py ledger add` row), `gate_issue_loop.py` releases a single-issue run at `Phase: DONE` without
   `check-handoff`, and `gate_session_verdict.py` (`session_verdict_problems` given `no_commit`) also closes an issue
@@ -101,7 +102,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   directory (one per clone, never committed; with no record either marker reads as `committed`), `set --mode` writes
   it; `set --mode no-commit --disclosure {required,not-required}` also records the operator's disclosure answer as its
   `disclosure` member (refused with `committed`; issue #172), which `get --disclosure` prints (`read_disclosure`:
-  `unasked` where there is none, exit 1 on any other value); `exclude` (the clone's `info/exclude`), `marker`
+  `unasked` where there is none, exit 1 on any other value); `--claims PLACE` with `no-commit` (issue #191) records a
+  team's claims place (`owner/repo`, a GitLab path or project id) as its `claims` member, which `get --claims` prints
+  (`read_claims`: `none` where there is none); `exclude` (the clone's `info/exclude`), `marker`
   (`.claude/FRAMEWORK_COMMIT`, or `.kiro/FRAMEWORK_COMMIT` with `--client kiro`) and `instructions --from`
   (`CLAUDE.local.md`) are the no-commit path's local writes, and `hidden_paths` reads the hidden install's paths back
   from that file. In `prompts/setup-claude.txt` Rule 6 asks the mode; Rule 8 is the no-commit path; Rule 9 creates or
@@ -150,8 +153,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `.claude/specs/issue-177-no-commit-install-question/design.md`, `.claude/specs/issue-180-no-commit-checks/design.md`,
   `.claude/specs/issue-174-companion-work-products/design.md`,
   `.claude/specs/issue-179-no-commit-git-hooks/design.md`, `.claude/specs/issue-176-no-commit-leak-guard/change.md`,
-  `.claude/specs/issue-172-no-commit-work-session/design.md` and
-  `.claude/specs/issue-178-worktree-no-commit-install/design.md`.
+  `.claude/specs/issue-172-no-commit-work-session/design.md`,
+  `.claude/specs/issue-178-worktree-no-commit-install/design.md` and
+  `.claude/specs/issue-191-stage-one-team-claims/design.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last
@@ -185,6 +189,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `label create`, `approve-pr`, `merge-pr`, `enqueue-pr`, `dequeue-pr`, and `call` of a record that is no read record
   (a REST `GET`, a GraphQL query) but Rule 9's companion creations; `create-pr` is sent only with the disclosure
   answer `not-required` (`required` and `unasked` exit 2 naming it), and an unreadable mode record refuses them all.
+  Where the record names a claims repository (issue #191, the `CLAIMS_WRITE` and `CLAIMS_READ` kinds), `start-issue`,
+  `release-issue` and `claim-check` take, retire and count the claim label there and only read the target, and
+  `list-claims` / `issue claims` prints its claim labels; a malformed place, one that is no `sff-test-*` repository
+  under the marker, or the target itself (two `repos/get` `id` reads) exits 2; the record and its `claims` member are
+  read for the claim check and the list verb too, which read the target where there is none.
   The `ci` group (`commands/ci_group.py`) holds `ci runs`
   (the runs `--workflow`, `--branch`, `--sha`, `--event`, `--status`, `--actor` and the created range select, at most
   `--limit`; `--sha` takes the full commit SHA, a short one exits 2) and `ci grep PATTERN [RUN_ID ...]` (the job-log
@@ -230,7 +239,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `label create`, `mr approve`, `mr merge`, `enqueue-pr`, `dequeue-pr`, and `call` of a record that is no read record
   but `tenant-scale#create-a-project` and `ai-coding#update-a-merge-request` given `description` alone and no
   `--input`; `mr create` is sent only with the disclosure answer `not-required`, and an unreadable mode record
-  refuses them all. The `ci` group (`commands/ci.py`) holds `ci runs` (the pipelines the
+  refuses them all. Where the record names a claims project (issue #191), `issue start`, `issue release` and
+  `issue claim-check` work the claim label there and only read the target, and `issue claims` prints its claim
+  labels; a malformed place, a non-test one under the marker, or the target itself exits 2 (a path against an id is
+  decided by the handler's one read of the claims project, a `409` create naming `sff-claim-<N>`).
+  The `ci` group (`commands/ci.py`) holds `ci runs` (the pipelines the
   same run filters select, at most `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular
   expression matches, with their job and section), on the parser, vocabulary and documents of the GitHub wrapper's:
   `commands/_ci_contract.py`, a byte-identical copy of `github_api/commands/_ci_contract.py`. Not installed here: the
@@ -251,7 +264,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   label `sff-claim-<N>` (never applied to an issue; description `host=<h> run=<r>`) whose atomic create is the arbiter
   of a claim: `start-issue` / `issue start` take it with `--host` (default the machine name) and `--run-id`, refuse
   another claimer's label even with `--force`, and `release-issue` / `issue release` retire it first (`--claim-host H`
-  retires only host H's claim); `claim-check` counts it and the merge steward deletes it before releasing a claim.
+  retires only host H's claim); `claim-check` counts it and the merge steward deletes it before releasing a claim;
+  `issue_of_label` reads the issue number back from a label name, and a team's labels live on its claims place
+  (issue #191).
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
 - `docs/releasing.md` — cutting a framework release with `scripts/framework_release.py` (`notes`, `publish`) and

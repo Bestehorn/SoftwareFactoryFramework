@@ -25,8 +25,16 @@ guard, and a ``StewardRecorder`` in place of ``steward_delegate``. Here the proj
 request a row scripts with its answer and any other with ``403``, queued by ``script_next``, so a wrapper without the
 refusal sends and exits 1 rather than meeting an unscripted request. A control run with no record shows each refused
 argv sends its request or starts the steward. ``test_every_subcommand_is_classified`` walks the parser and the delivery
-verbs: each is refused, opens a merge request, is ``call``, or is in this file's allowed set, as ``_no_commit_kind``
-classifies it.
+verbs: each is refused, opens a merge request, is ``call``, is a claims write or a claims read, or is in this file's
+allowed set, as ``_no_commit_kind`` classifies it.
+
+Issue #191 (design C4; UB-1, UB-3, UB-6) adds the claims kinds: ``issue start`` and ``issue release`` are claims writes
+(``CLAIMS_WRITE``), still refused in a no-commit clone with no claims place (UB-2, ``REFUSED_ARGVS``), and
+``issue claim-check`` and the list verb ``issue claims`` are claims reads (``CLAIMS_READ``). In a team's clone, whose
+record names a claims place, ``call`` of a write record naming that place with ``--path id=`` is refused as every such
+``call`` is (UB-3); the test marker's refusal still comes first (UB-6); and where ``import install_mode`` raises, the
+claim check and the list verb read the target as with no record (UB-1). Their own behaviour in team mode is
+``test_gitlab_wrapper_team_claims.py``'s.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_no_commit.py`` (needs git on PATH; no
 network).
@@ -87,6 +95,11 @@ NAME_KIND = "_no_commit_kind"
 NAME_REFUSED = "REFUSED"
 NAME_OPENS_PULL = "OPENS_PULL"
 NEW_WRAPPER_NAMES = (NAME_KIND, NAME_REFUSED, NAME_OPENS_PULL)
+#: Issue #191 design C4's kinds, asserted with `hasattr` before they are read: the claim verbs that write a claim label
+#: (on the claims place in team mode) and those that read one.
+NAME_CLAIMS_WRITE = "CLAIMS_WRITE"
+NAME_CLAIMS_READ = "CLAIMS_READ"
+TEAM_WRAPPER_NAMES = (NAME_CLAIMS_WRITE, NAME_CLAIMS_READ)
 
 EXIT_OK = 0
 #: The refusal's exit status, `gitlab_wrapper.EXIT_PROJECT_REFUSED` (design C3).
@@ -109,6 +122,9 @@ FIELD_MESSAGE = "message"
 FIELD_DATA = "data"
 FIELD_WORK_ITEM = "workItem"
 FIELD_PATH_WITH_NAMESPACE = "path_with_namespace"
+FIELD_STATE = "state"
+FIELD_LABELS = "labels"
+STATE_OPENED = "opened"
 
 TOKEN = "glpat-no-commit-refusal-test"  # pragma: allowlist secret
 PROJECT_ID = 1
@@ -119,6 +135,7 @@ GIT_DIR_NAME = ".git"
 RECORD_FILE_NAME = "framework-install-mode.json"
 FIELD_MODE = "mode"
 FIELD_DISCLOSURE = "disclosure"
+FIELD_CLAIMS = "claims"
 MODE_COMMITTED = "committed"
 MODE_NO_COMMIT = "no-commit"
 DISCLOSURE_REQUIRED = "required"
@@ -177,10 +194,13 @@ CLONE_NAME = "target"
 METHOD_GET = "GET"
 METHOD_POST = "POST"
 METHOD_PUT = "PUT"
+METHOD_DELETE = "DELETE"
 OK = 200
 CREATED = 201
 FORBIDDEN = 403
+NOT_FOUND = 404
 FORBIDDEN_ANSWER = {FIELD_MESSAGE: "403 Forbidden"}
+LABEL_NOT_FOUND = {FIELD_MESSAGE: "404 Label Not Found"}
 #: The `403` answers queued for requests no row scripts: more than the longest control sends (`label create`: the
 #: create, then the read of the label by its name).
 UNSCRIPTED_ANSWERS = 4
@@ -204,6 +224,18 @@ WORK_ITEM_ID = "gid://gitlab/WorkItem/1"
 #: dropped, `text_file.read_text_file`).
 DESCRIPTION_FILE = "description.md"
 DESCRIPTION_TEXT = "Refs #7\n\nThe change and its tests."
+#: Issue #191: a team's claims place (a GitLab project path, design C1), as ONE path segment (`/` written %2F,
+#: conventions.md "URL-encoding path parameters"); the claim label of ISSUE_IID, the `id` a label read answers, its
+#: description naming the claimer of CLAIMER_OPTIONS; the claim label's read as a project label only, and the list
+#: verb's query (design C4: `include_ancestor_groups` false, `search` the claim-label prefix).
+CLAIMS_PLACE = "group/claims"
+CLAIMS_SEGMENT = "group%2Fclaims"
+CLAIM_LABEL = "sff-claim-7"
+CLAIM_LABEL_ID = 611
+CLAIM_DESCRIPTION = "host=build-host-1 run=run-0001"
+NO_ANCESTOR_GROUPS = "include_ancestor_groups=false"
+CLAIMS_SEARCH = "search=sff-claim-"
+PER_PAGE = "per_page=100"
 
 # The argv groups whose subcommands are named by two words, and the compatibility verbs and records the rows send.
 GROUPS = frozenset({"issue", "label", "mr", "pipeline", "ci"})
@@ -261,13 +293,14 @@ MR_UPDATE_WITH_STATE = (*MR_UPDATE, "-f", "state_event=close")
 MR_UPDATE_WITH_INPUT = (*MR_UPDATE, "--input", DESCRIPTION_FILE)
 
 # The classification of every subcommand (design C3 step 1, the requirements' Glossary "Refused verb", UB-3): the
-# refused verbs, the one that opens a merge request, `call` (classified by its record), and the allowed rest.
+# refused verbs, the one that opens a merge request, `call` (classified by its record), the claim verbs (issue #191
+# design C4 Classification: `issue start` and `issue release` moved from the refused verbs to the claims writes,
+# `issue claim-check` from the allowed rest to the claims reads beside the list verb `issue claims`), and the allowed
+# rest.
 REFUSED_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset(
     {
         ("issue", "create"),
         ("issue", "comment"),
-        ("issue", "start"),
-        ("issue", "release"),
         ("issue", "label-add"),
         ("issue", "label-remove"),
         ("issue", "assign"),
@@ -281,6 +314,8 @@ REFUSED_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset(
     }
 )
 OPENS_PULL_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset({("mr", "create")})
+CLAIMS_WRITE_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset({("issue", "start"), ("issue", "release")})
+CLAIMS_READ_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset({("issue", "claim-check"), ("issue", "claims")})
 CALL_COMMAND = (CALL,)
 ALLOWED_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset(
     {
@@ -290,7 +325,6 @@ ALLOWED_COMMANDS: FrozenSet[Tuple[str, ...]] = frozenset(
         ("issue", "list"),
         ("issue", "show"),
         ("issue", "search"),
-        ("issue", "claim-check"),
         ("label", "list"),
         ("mr", "list"),
         ("mr", "get"),
@@ -311,11 +345,19 @@ def project_url(*, suffix: str = "") -> str:
     return f"{fx.REST_BASE}/projects/{PROJECT_ID}{suffix}"
 
 
-def record_bytes(*, mode: str, disclosure: Optional[str] = None) -> bytes:
-    """The mode record holding ``mode``, and ``disclosure`` where given, as ``install_mode.record_mode`` writes it:
-    indent 2 and a line feed."""
-    document = {FIELD_MODE: mode} if disclosure is None else {FIELD_MODE: mode, FIELD_DISCLOSURE: disclosure}
+def record_bytes(*, mode: str, disclosure: Optional[str] = None, claims: Optional[str] = None) -> bytes:
+    """The mode record holding ``mode``, then ``disclosure`` and ``claims`` where given, as
+    ``install_mode.record_mode`` writes it: indent 2 and a line feed."""
+    document = {FIELD_MODE: mode}
+    if disclosure is not None:
+        document[FIELD_DISCLOSURE] = disclosure
+    if claims is not None:
+        document[FIELD_CLAIMS] = claims
     return (json.dumps(obj=document, indent=RECORD_INDENT) + LINE_END).encode(encoding=TEXT_ENCODING)
+
+
+#: A team's no-commit record (issue #191 design C1): the mode, the disclosure answer and the claims place.
+TEAM_RECORD = record_bytes(mode=MODE_NO_COMMIT, disclosure=DISCLOSURE_NOT_REQUIRED, claims=CLAIMS_PLACE)
 
 
 class Answer(NamedTuple):
@@ -358,6 +400,32 @@ MR_RECORD = {FIELD_IID: MR_IID, FIELD_TITLE: MR_TITLE}
 MR_CREATE_ANSWER = Answer(method=METHOD_POST, url=MR_CREATE_URL, body=MR_RECORD, status=CREATED)
 MR_URL = project_url(suffix=f"/merge_requests/{MR_IID}")
 MR_UPDATE_ANSWER = Answer(method=METHOD_PUT, url=MR_URL, body={**MR_RECORD, FIELD_DESCRIPTION: DESCRIPTION_TEXT})
+#: Issue #191: the claim check of the configured project, open, carrying the in-progress label and no claim label
+#: (claimed, exit 0); and the list verb's one page of the configured project's labels, scripted in both orders of the
+#: caller's two query pairs (`registry.encode` keeps the caller's order; the transport appends `per_page`).
+CLAIM_CHECK = ("issue", "claim-check", str(ISSUE_IID))
+ISSUE_CLAIMS = ("issue", "claims")
+CLAIM_CHECK_ANSWERS = (
+    Answer(
+        method=METHOD_GET,
+        url=project_url(suffix=f"/issues/{ISSUE_IID}"),
+        body={FIELD_IID: ISSUE_IID, FIELD_TITLE: ISSUE_TITLE, FIELD_STATE: STATE_OPENED, FIELD_LABELS: [IN_PROGRESS]},
+    ),
+    Answer(
+        method=METHOD_GET,
+        url=project_url(suffix=f"/labels/{CLAIM_LABEL}?{NO_ANCESTOR_GROUPS}"),
+        body=LABEL_NOT_FOUND,
+        status=NOT_FOUND,
+    ),
+)
+CLAIMS_LIST_ANSWERS = tuple(
+    Answer(
+        method=METHOD_GET,
+        url=project_url(suffix=f"/labels?{first}&{second}&{PER_PAGE}"),
+        body=[{FIELD_ID: CLAIM_LABEL_ID, FIELD_NAME: CLAIM_LABEL, FIELD_DESCRIPTION: CLAIM_DESCRIPTION}],
+    )
+    for first, second in ((NO_ANCESTOR_GROUPS, CLAIMS_SEARCH), (CLAIMS_SEARCH, NO_ANCESTOR_GROUPS))
+)
 
 #: The Glossary's GitLab refused verbs, one argv each, the `call` one a write record.
 REFUSED_ARGVS = (
@@ -379,6 +447,10 @@ REFUSED_ARGVS = (
 )
 #: UB-3's subcommands that are not refused verbs: reads, a branch delete, a read record and the delivery verbs that
 #: land nothing (`pipeline wait`, `ci grep` and `issue search` are classified by `test_every_subcommand_is_classified`).
+#: `issue claim-check` is a claims read since issue #191 (design C4): with no claims place recorded it reads the
+#: configured project as with no record (UB-2), its mode read starting the one `git rev-parse --git-common-dir` of
+#: `install_mode.Clone.at` (design § Deviations); this file records no process, so the row compares with the no-record
+#: run alone.
 ALLOWED_ARGVS = (
     pytest.param(("issue", "list"), id="issue-list"),
     pytest.param(ISSUE_SHOW, id="issue-show"),
@@ -424,8 +496,18 @@ DISCLOSURE_REFUSALS = (
     pytest.param(DISCLOSURE_REQUIRED, (PHRASE_REQUIRED,), id="required"),
     pytest.param(None, (PHRASE_UNASKED, PHRASE_SET_COMMAND), id="unasked"),
 )
-#: UB-5's rows, one per branch of `_run`: the handler branch and the delivery branch.
-MARKER_ROWS = (pytest.param(ISSUE_COMMENT, id="issue-comment"), pytest.param(ENQUEUE, id="enqueue-pr"))
+#: UB-5's rows, one per branch of `_run`: the handler branch and the delivery branch, with the no-commit record; and
+#: issue #191 UB-6's, with a team's record: both branches again, a claims write and a claims read.
+NO_COMMIT_RECORD = record_bytes(mode=MODE_NO_COMMIT)
+ISSUE_START = ("issue", "start", str(ISSUE_IID), *CLAIMER_OPTIONS)
+MARKER_ROWS = (
+    pytest.param(ISSUE_COMMENT, NO_COMMIT_RECORD, id="issue-comment"),
+    pytest.param(ENQUEUE, NO_COMMIT_RECORD, id="enqueue-pr"),
+    pytest.param(ISSUE_COMMENT, TEAM_RECORD, id="team-issue-comment"),
+    pytest.param(ENQUEUE, TEAM_RECORD, id="team-enqueue-pr"),
+    pytest.param(ISSUE_START, TEAM_RECORD, id="team-issue-start"),
+    pytest.param(CLAIM_CHECK, TEAM_RECORD, id="team-issue-claim-check"),
+)
 
 
 @pytest.fixture(autouse=True)
@@ -658,9 +740,12 @@ def leaf_commands(
 
 
 def expected_kinds(*, wrapper: ModuleType) -> Dict[Tuple[str, ...], Any]:
-    """This file's classification as ``_no_commit_kind`` returns it: ``REFUSED``, ``OPENS_PULL`` or None."""
+    """This file's classification as ``_no_commit_kind`` returns it: ``REFUSED``, ``OPENS_PULL``, ``CLAIMS_WRITE``,
+    ``CLAIMS_READ`` or None."""
     kinds: Dict[Tuple[str, ...], Any] = {command: getattr(wrapper, NAME_REFUSED) for command in REFUSED_COMMANDS}
     kinds.update({command: getattr(wrapper, NAME_OPENS_PULL) for command in OPENS_PULL_COMMANDS})
+    kinds.update({command: getattr(wrapper, NAME_CLAIMS_WRITE) for command in CLAIMS_WRITE_COMMANDS})
+    kinds.update({command: getattr(wrapper, NAME_CLAIMS_READ) for command in CLAIMS_READ_COMMANDS})
     kinds.update({command: None for command in ALLOWED_COMMANDS})
     return kinds
 
@@ -685,13 +770,16 @@ def test_every_refused_verb_exits_2_and_sends_nothing(argv: Tuple[str, ...], har
 
 
 def test_every_subcommand_is_classified() -> None:
-    """AC-1.1, UB-3 (design C3 step 1): every leaf of the entry script's parser and every delivery verb is in this
-    file's refused set, opens a merge request, is ``call``, or is in its allowed set, and ``_no_commit_kind`` gives
-    each the kind this file gives it: ``REFUSED``, ``OPENS_PULL`` or None. A leaf is classified by the handler its
-    parser carries, with the namespace ``parse_args`` would give it; a delivery verb by its name, with no namespace."""
+    """AC-1.1, UB-3 (design C3 step 1; issue #191 design C4 Classification): every leaf of the entry script's parser
+    and every delivery verb is in this file's refused set, opens a merge request, is ``call``, is a claims write or a
+    claims read, or is in its allowed set, and ``_no_commit_kind`` gives each the kind this file gives it:
+    ``REFUSED``, ``OPENS_PULL``, ``CLAIMS_WRITE``, ``CLAIMS_READ`` or None. ``issue start`` and ``issue release``
+    are claims writes, ``issue claim-check`` and ``issue claims`` claims reads, and every other row is as #172 left it.
+    A leaf is classified by the handler its parser carries, with the namespace ``parse_args`` would give it; a delivery
+    verb by its name, with no namespace."""
     wrapper = fx.load_wrapper(module_name=WRAPPER_MODULE)
-    missing = [name for name in NEW_WRAPPER_NAMES if not hasattr(wrapper, name)]
-    assert missing == [], f"{fx.WRAPPER_FILE} does not define design C3's {missing}"
+    missing = [name for name in (*NEW_WRAPPER_NAMES, *TEAM_WRAPPER_NAMES) if not hasattr(wrapper, name)]
+    assert missing == [], f"{fx.WRAPPER_FILE} does not define design C3's and C4's {missing}"
     leaves = leaf_commands(parser=wrapper.build_parser())
     delivery = [(verb,) for verb in getattr(wrapper, NAME_DELIVERY_VERBS)]
     expected = expected_kinds(wrapper=wrapper)
@@ -725,6 +813,53 @@ def test_a_write_record_call_is_refused_and_a_read_record_call_is_sent(harness: 
         assert_not_gated(operation_id=argv[1])
         run = harness.run(argv=argv, record=no_commit)
         assert_refused(run=run, texts=(CALL, NO_COMMIT_WORD, harness.shown_record))
+
+
+#: Issue #191 UB-3: `call` of the project label records on the claims place, the writes the team's claim verbs send
+#: there, named with `--path id=` (the configured project is `id`'s default, `call`'s USAGE), each with the one request
+#: it sends there with no record.
+OP_CREATE_LABEL = "plan#create-a-project-label"
+OP_DELETE_LABEL = "plan#delete-a-project-label"
+CLAIMS_LABELS_URL = f"{fx.REST_BASE}/projects/{CLAIMS_SEGMENT}/labels"
+CLAIMS_PLACE_WRITE_CALLS = (
+    pytest.param(
+        (
+            CALL,
+            OP_CREATE_LABEL,
+            "--path",
+            f"id={CLAIMS_PLACE}",
+            "-f",
+            f"name={CLAIM_LABEL}",
+            "-f",
+            f"color={LABEL_COLOR}",
+        ),
+        (METHOD_POST, CLAIMS_LABELS_URL),
+        id="create-a-label-on-the-claims-place",
+    ),
+    pytest.param(
+        (CALL, OP_DELETE_LABEL, "--path", f"id={CLAIMS_PLACE}", "--path", f"label_id={CLAIM_LABEL_ID}"),
+        (METHOD_DELETE, f"{CLAIMS_LABELS_URL}/{CLAIM_LABEL_ID}"),
+        id="delete-a-label-on-the-claims-place",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames=("argv", "request_line"), argvalues=CLAIMS_PLACE_WRITE_CALLS)
+def test_a_write_call_naming_the_claims_place_is_refused(
+    argv: Tuple[str, ...], request_line: Tuple[str, str], harness: Harness
+) -> None:
+    """UB-3 (issue #191 design C4 Classification: `_call_kind` unchanged): ``call`` of a write record that names the
+    claims place with ``--path id=``, in neither ``GATED_OPERATIONS`` nor ``DESTRUCTIVE_OPERATIONS``, sends its one
+    request to the claims project with no record; with a team's record, whose claims place it is, it exits 2 with
+    nothing sent and one log record naming ``call``, ``no-commit`` and the record path, so the claim verbs stay the only
+    wrapper writes to the place."""
+    assert_not_gated(operation_id=argv[1])
+    control = harness.run(argv=argv, record=NO_RECORD)
+    assert sent(run=control) == [request_line], outcome_of(run=control)
+
+    run = harness.run(argv=argv, record=TEAM_RECORD)
+
+    assert_refused(run=run, texts=(CALL, NO_COMMIT_WORD, harness.shown_record))
 
 
 def test_the_merge_request_update_record_is_not_refused(harness: Harness) -> None:
@@ -861,20 +996,23 @@ def test_reads_and_pushes_are_unchanged_in_no_commit(argv: Tuple[str, ...], harn
     assert_same(run=run, control=control, record=harness.shown_record)
 
 
-@pytest.mark.parametrize(argnames="argv", argvalues=MARKER_ROWS)
-def test_the_marker_refusal_comes_first(argv: Tuple[str, ...], harness: Harness) -> None:
-    """UB-5 (design C3: the no-commit refusal runs after ``_refuse_unless_ephemeral`` in both branches of ``_run``):
-    with the test marker set, a project that is not an ``sff-test-*`` path and the no-commit record, a refused verb
-    exits 2 with nothing sent and no steward, and logs one record naming the marker and none naming ``no-commit``."""
+@pytest.mark.parametrize(argnames=("argv", "record"), argvalues=MARKER_ROWS)
+def test_the_marker_refusal_comes_first(argv: Tuple[str, ...], record: bytes, harness: Harness) -> None:
+    """UB-5 (design C3: the no-commit refusal runs after ``_refuse_unless_ephemeral`` in both branches of ``_run``),
+    and issue #191 UB-6 (design C4: still right after it, in both branches): with the test marker set, a project that
+    is not an ``sff-test-*`` path and the no-commit record or a team's, a refused verb, a claims write and a claims
+    read each exit 2 with nothing sent and no steward, and log one record naming the marker and none naming
+    ``no-commit`` or the claims place."""
     set_marker(monkeypatch=harness.monkeypatch, present=True)
 
-    run = harness.run(argv=argv, record=record_bytes(mode=MODE_NO_COMMIT))
+    run = harness.run(argv=argv, record=record)
 
     assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
     assert run.requests == (), outcome_of(run=run)
     assert run.steward_calls == (), outcome_of(run=run)
     assert len(naming(run=run, texts=(MARKER_OPTION,))) == 1, outcome_of(run=run)
     assert naming(run=run, texts=(NO_COMMIT_WORD,)) == [], outcome_of(run=run)
+    assert naming(run=run, texts=(CLAIMS_PLACE,)) == [], outcome_of(run=run)
 
 
 # --- AC-1.1, UB-1: the import of install_mode -------------------------------------------------------------------------
@@ -904,9 +1042,19 @@ IMPORT_FAILURES = (
     ),
     pytest.param(RUNTIME_ERROR_SOURCE, RuntimeError.__name__, RUNTIME_ERROR_TEXT, id="runtime-error"),
 )
-#: The verbs `_install_mode_module` is reached for: a handler verb, a delivery verb and the verb that opens a merge
-#: request, as AC-1.2's rows name them.
-IMPORT_FAILURE_WRITES = UNREADABLE_WRITES
+#: The verbs `_install_mode_module` is reached for, each with the answers its control run meets and whether a failing
+#: import refuses it: a handler verb, a delivery verb and the verb that opens a merge request, as AC-1.2's rows name
+#: them, are refused; the claims reads of issue #191 (design C4 step 1: a failing import returns None for
+#: `CLAIMS_READ`), the claim check (exit 0, the issue claimed by the in-progress label) and the list verb, read the
+#: configured project as with no record.
+WRITE_ANSWERS = (NOTE_ANSWER, MR_CREATE_ANSWER)
+IMPORT_FAILURE_ROWS = (
+    pytest.param(ISSUE_COMMENT, WRITE_ANSWERS, True, id="issue-comment"),
+    pytest.param(ENQUEUE, WRITE_ANSWERS, True, id="enqueue-pr"),
+    pytest.param(MR_CREATE, WRITE_ANSWERS, True, id="mr-create"),
+    pytest.param(CLAIM_CHECK, CLAIM_CHECK_ANSWERS, False, id="issue-claim-check"),
+    pytest.param(ISSUE_CLAIMS, CLAIMS_LIST_ANSWERS, False, id="issue-claims"),
+)
 
 
 def hide_install_mode(*, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -951,27 +1099,40 @@ def test_no_install_mode_beside_the_script_sends_as_before(
 
 
 @pytest.mark.parametrize(argnames=("source", "kind", "error_text"), argvalues=IMPORT_FAILURES)
-@pytest.mark.parametrize(argnames="argv", argvalues=IMPORT_FAILURE_WRITES)
+@pytest.mark.parametrize(argnames=("argv", "answers", "refused"), argvalues=IMPORT_FAILURE_ROWS)
 def test_an_import_of_install_mode_that_raises_refuses_naming_it(
-    argv: Tuple[str, ...], source: str, kind: str, error_text: str, harness: Harness
+    argv: Tuple[str, ...],
+    answers: Tuple[Answer, ...],
+    refused: bool,
+    source: str,
+    kind: str,
+    error_text: str,
+    harness: Harness,
 ) -> None:
     """AC-1.1 fail-closed (design C3 step 2: any other failure of the import refuses a ``REFUSED`` or ``OPENS_PULL``
     verb with exit 2, naming the import error): a control run with no record sends the argv's request or starts the
     steward; with the no-commit record and an ``install_mode`` whose import raises a ModuleNotFoundError naming another
     module, or a RuntimeError, the same argv exits 2, sends no request, starts no steward, prints nothing, and logs
     exactly one record naming the verb, ``install_mode``, the error's kind and its text, which is the entry script's
-    ``IMPORT_FAILED_LINE`` filled in with them."""
+    ``IMPORT_FAILED_LINE`` filled in with them. UB-1 (issue #191 design C4 step 1: a failing import returns None for a
+    ``CLAIMS_READ`` verb): the claim check and the list verb, whose control exits 0 having sent a ``GET``, are served
+    as that control was (``assert_same``)."""
     wrapper = fx.load_wrapper(module_name=WRAPPER_MODULE)
     assert hasattr(wrapper, NAME_IMPORT_FAILED_LINE), f"{fx.WRAPPER_FILE} does not define {NAME_IMPORT_FAILED_LINE}"
     verb = verb_words(argv=argv)
     expected = getattr(wrapper, NAME_IMPORT_FAILED_LINE).format(verb=verb, kind=kind, error=error_text)
-    answers = (NOTE_ANSWER, MR_CREATE_ANSWER)
     control = harness.run(argv=argv, record=NO_RECORD, answers=answers)
     assert control.requests or control.steward_calls, f"the control run sent nothing: {outcome_of(run=control)}"
+    if not refused:
+        assert control.exit_code == EXIT_OK, f"the control run failed: {outcome_of(run=control)}"
+        assert control.requests[0].method == METHOD_GET, outcome_of(run=control)
     raise_on_import(monkeypatch=harness.monkeypatch, directory=harness.root.parent / STAND_IN_DIR_NAME, source=source)
 
     run = harness.run(argv=argv, record=record_bytes(mode=MODE_NO_COMMIT), answers=answers)
 
+    if not refused:
+        assert_same(run=run, control=control, record=harness.shown_record)
+        return
     assert_refused(run=run, texts=(verb, INSTALL_MODE_MODULE, kind, error_text))
     assert [message for message in run.messages if message == expected] == [expected], outcome_of(run=run)
 

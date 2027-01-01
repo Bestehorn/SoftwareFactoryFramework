@@ -272,7 +272,14 @@ committed install none of it applies, and every phase reads as written.
 - Remote Sync 1c runs no `framework_update_issue.py file`; 3b.e's conflict note goes to `qa_log.md`; discipline C
   writes a ledger row.
 - SELECT takes no `framework-update` issue. Its steps 1 and 3 skip an issue whose `.locks/issue-<N>.lock` exists,
-  whatever its owner's state, and its step 4 is the local lock only.
+  whatever its owner's state, and its step 4 reads `python scripts/install_mode.py get --claims`:
+  - Where it prints a claims place (a team), the claim is step 3's local lock and then step 4's start verb,
+    `start-issue <N> --run-id <run id>` (GitLab `issue start <N> --run-id <run id>`), which takes the claim on the
+    claims place. A refused start releases the lock, as step 4 does on a non-zero exit, and SELECT takes the next
+    candidate.
+  - Where it prints `none`, step 4 is the local lock only.
+  - Any other exit stops the claim step with its standard error quoted: step 3's lock is released and issue N is not
+    taken.
 - CLASSIFY and FIX step 1 write their questions to `qa_log.md`. An unbound FIX runs no SPEC PUSH, and its ledger rows
   and lessons stay uncommitted in the main checkout's hidden files.
 - PROOF_GATE's whole-suite verdict is the pre-push hook's local run (#179).

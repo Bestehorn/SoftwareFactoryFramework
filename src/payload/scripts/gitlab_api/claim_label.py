@@ -2,7 +2,9 @@
 ``github_api/claim_label.py`` and ``gitlab_api/claim_label.py``.
 
 A claim of issue N creates the label ``CLAIM_LABEL_PREFIX`` + N and never applies it to an issue; both forges refuse a
-second label of one name, so that creation orders concurrent claimers. The label's description names the claimer, a
+second label of one name, so that creation orders concurrent claimers. ``issue_of_label`` reads N back from a label's
+name (issue #191, design.md C3): the number of a name that is the whole of ``CLAIM_LABEL_RE``, the prefix then a number
+in ASCII digits with no leading zero, and ``None`` for any other name. The label's description names the claimer, a
 ``Claimer`` of a host and a run id: ``description_of`` writes it as ``host=<host> run=<run>``
 (``CLAIM_DESCRIPTION_FORMAT``) and ``claimer_of`` reads it back, answering ``None`` for any description that names no
 claimer. A claimer id is ``CLAIMER_ID_RE`` within its cap: the host cap is Linux's ``HOST_NAME_MAX``
@@ -29,6 +31,12 @@ from typing import Optional
 
 #: The claim label's name is this prefix and the issue's number (GitHub) or iid (GitLab); no caller text enters it.
 CLAIM_LABEL_PREFIX = "sff-claim-"
+#: A claim label's whole name, applied with ``re.fullmatch`` (so no trailing line feed matches, as ``$`` would let it):
+#: ``CLAIM_LABEL_PREFIX`` then the number, an ASCII digit from 1 to 9 and ASCII digits after it. ``[0-9]``, not ``\d``,
+#: so no non-ASCII digit matches.
+CLAIM_LABEL_RE = re.compile(pattern=re.escape(pattern=CLAIM_LABEL_PREFIX) + r"([1-9][0-9]*)")
+#: The group of ``CLAIM_LABEL_RE`` that holds the number.
+CLAIM_LABEL_NUMBER_GROUP = 1
 #: The run id of a claimer whose caller passes no ``--run-id``.
 CLAIM_RUN_DEFAULT = "unnamed"
 #: The claim record comment, formatted with the claimer's host and run id and the claim label's name. It starts with
@@ -94,6 +102,15 @@ def claimer_of(*, description: str) -> Optional[Claimer]:
     if not _is_claimer_id(value=run_id, cap=CLAIMER_RUN_MAX_LENGTH):
         return None
     return Claimer(host=host, run_id=run_id)
+
+
+def issue_of_label(*, name: str) -> Optional[int]:
+    """The issue number (GitHub) or iid (GitLab) the claim label named ``name`` is for, or ``None`` when ``name`` is no
+    claim label's: the whole of it is not ``CLAIM_LABEL_RE``."""
+    match = CLAIM_LABEL_RE.fullmatch(string=name)
+    if match is None:
+        return None
+    return int(match.group(CLAIM_LABEL_NUMBER_GROUP))
 
 
 def _claimer_id(*, value: str, cap: int) -> str:
