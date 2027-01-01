@@ -1,0 +1,578 @@
+Wave 1 red on beea3ba with tasks 1.1 and 1.2 staged: complete output.
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_setup_hooks.py src/payload/test/test_run_checks_no_commit_e2e.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_run_checks.py src/payload/test/test_run_tests.py src/payload/test/test_setup_hooks.py src/payload/test/test_run_checks_no_commit_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [437 items]
+
+......F..F...F..F.F..F.F..F..F..F..F...F..F..F..F..FFFFF..F..F..F..F.FFF [ 16%]
+.FF..................................................................... [ 32%]
+........................................................................ [ 49%]
+........................................................................ [ 65%]
+........................................................................ [ 82%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
+================================== FAILURES ===================================
+__________ test_the_step_carries_every_hidden_file_and_nothing_else ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:1013: in test_the_step_carries_every_hidden_file_and_nothing_else
+    @hypothesis.given(layout=hidden_layouts())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_worktree.py:1036: in test_the_step_carries_every_hidden_file_and_nothing_else
+    assert_status(run=run, code=EXIT_OK)
+src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_step_carries_every_hidden_file_and_nothing_else(
+E       property_world=<src.payload.test.test_install_mode_worktree.StepWorld object at 0x000001FBBD59A7B0>,
+E       layout=HiddenLayout(files=(('.claude/hooks/hooks.py', b''),
+E         ('credentials/github-pat.txt', b'not-a-real-token\n'),
+E         ('.claude/agent-state/spec-conductor/resume_state.md',
+E          b'Phase: IMPLEMENT\n'),
+E         ('.claude/specs/feature-a/requirements.md',
+E          b'# Requirements of feature-a\n'),
+E         ('.claude/worktrees/notes-beside-the-worktrees.md',
+E          b'# a note beside the worktrees\n'),
+E         ('.claude/docs/run-identity.md', b'# the run identity\n'),
+E         ('.claude/agents/spec-author.md', b'# an agent of the install\n'),
+E         ('.claude/FRAMEWORK_COMMIT',
+E          b'0123456789abcdef0123456789abcdef01234567 2026-12-01 v2026.12.01\n'),
+E         ('CLAUDE.local.md', b'# the root instructions of the install\n'),
+E         ('config/framework.json', b'{"update": {"mode": "ask"}}\n'),
+E         ('.claude/settings.local.json', b'{\n  "permissions": {}\n}\n')),
+E        script_entries=()),
+E   )
+_ test_the_worktree_status_is_empty_after_the_step[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1065: in test_the_worktree_status_is_empty_after_the_step
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_the_worktree_status_is_empty_after_the_step[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1065: in test_the_worktree_status_is_empty_after_the_step
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+___________ test_a_bound_companion_changes_nothing_the_step_places ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1092: in test_a_bound_companion_changes_nothing_the_step_places
+    assert_status(run=first, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_________ test_the_local_settings_file_is_rewritten_for_the_worktree __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:1211: in test_the_local_settings_file_is_rewritten_for_the_worktree
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_LOCAL_SETTINGS_BYTES))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode_worktree.py:866: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode_worktree.py:860: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_install_mode_worktree.py:847: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (issue #178 design D1 to D5)"
+E   AssertionError: install_mode_worktree_under_test_7 defines no local_settings_bytes (issue #178 design D1 to D5)
+E   assert False
+E    +  where False = hasattr(<module 'install_mode_worktree_under_test_7' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-178\\src\\payload\\scripts\\install_mode.py'>, 'local_settings_bytes')
+_ test_a_refusal_names_its_path_and_writes_nothing[r1-a-linked-worktree-as-the-working-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+__ test_a_refusal_names_its_path_and_writes_nothing[r2-a-committed-install] ___
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_______ test_a_refusal_names_its_path_and_writes_nothing[r2-no-install] _______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r3-a-directory-that-is-no-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+___ test_a_refusal_names_its_path_and_writes_nothing[r3-the-main-checkout] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_____ test_a_refusal_names_its_path_and_writes_nothing[r4-no-dispatcher] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r5-a-dot-dot-exclude-line] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r5-a-rules-link-to-the-credentials] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r5-a-hooks-link-out-of-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r6-rules-under-no-hidden-entry] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r7-a-destination-the-worktree-tracks] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r8-a-destination-already-present] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r8-a-parent-that-is-a-file] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r8-a-claude-link-out-of-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r8-a-scripts-entry-a-tracked-gitignore-re-includes] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r9-no-local-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r9-a-local-settings-file-not-json] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r9-a-local-settings-file-not-an-object] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_failed_write_undoes_every_write_and_names_the_path[a-write-that-raises] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1543: in test_a_failed_write_undoes_every_write_and_names_the_path
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_a_failed_write_undoes_every_write_and_names_the_path[a-write-of-other-bytes] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1543: in test_a_failed_write_undoes_every_write_and_names_the_path
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 1
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_the_step_leaves_the_clone_records_unchanged[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1603: in test_the_step_leaves_the_clone_records_unchanged
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+_ test_the_step_leaves_the_clone_records_unchanged[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1603: in test_the_step_leaves_the_clone_records_unchanged
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+______ test_the_step_makes_no_link[settings-read-from-the-main-checkout] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1636: in test_the_step_makes_no_link
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+________ test_the_step_makes_no_link[settings-kept-with-the-worktree] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1636: in test_the_step_makes_no_link
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     ", logged=())
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()).code
+E    +    where Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()) = StepRun(outcome=Outcome(code=2, out='', err="usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: argument...ce: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n", logged=()), declared=False).outcome
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_carries_every_hidden_file_and_nothing_else
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_worktree_status_is_empty_after_the_step[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_worktree_status_is_empty_after_the_step[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_bound_companion_changes_nothing_the_step_places
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_local_settings_file_is_rewritten_for_the_worktree
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r1-a-linked-worktree-as-the-working-directory]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r2-a-committed-install]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r2-no-install]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r3-a-directory-that-is-no-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r3-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r4-no-dispatcher]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r5-a-dot-dot-exclude-line]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r5-a-rules-link-to-the-credentials]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r5-a-hooks-link-out-of-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r6-rules-under-no-hidden-entry]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r7-a-destination-the-worktree-tracks]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r8-a-destination-already-present]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r8-a-parent-that-is-a-file]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r8-a-claude-link-out-of-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r8-a-scripts-entry-a-tracked-gitignore-re-includes]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r9-no-local-settings-file]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r9-a-local-settings-file-not-json]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r9-a-local-settings-file-not-an-object]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_write_undoes_every_write_and_names_the_path[a-write-that-raises]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_write_undoes_every_write_and_names_the_path[a-write-of-other-bytes]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_leaves_the_clone_records_unchanged[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_leaves_the_clone_records_unchanged[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-kept-with-the-worktree]
+================= 29 failed, 408 passed in 675.34s (0:11:15) ==================
+exit=1
+$ python scripts/run_tests.py test/test_git_hooks.py test/test_framework_install_layout.py test/test_framework_install_ci_job.py test/test_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py test/test_framework_install_layout.py test/test_framework_install_ci_job.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [232 items]
+
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+................                                                         [100%]
+======================= 232 passed in 271.90s (0:04:31) =======================
+exit=0
+$ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 53 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [  9%]
+test\e2e_installer\e2e_companion.py .......                              [ 22%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 30%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [ 37%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 49%]
+test\e2e_installer\e2e_installer.py ........                             [ 64%]
+test\e2e_installer\e2e_no_commit_git_hooks.py ........                   [ 79%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [ 90%]
+test\e2e_installer\e2e_worktree_install.py FFFFF                         [100%]
+
+================================== FAILURES ===================================
+____________________ test_the_step_places_a_clean_install _____________________
+test\e2e_installer\e2e_worktree_install.py:1019: in test_the_step_places_a_clean_install
+    assert_the_step_exited_0(world=built)
+test\e2e_installer\e2e_worktree_install.py:948: in assert_the_step_exited_0
+    assert step.status == EXIT_SUCCESS, f"{STEP_WORKTREE_INSTALL} exits {step.status}, not 0: {step.described()}"
+E   AssertionError: E3: scripts/install_mode.py worktree-install --path .claude/worktrees/issue-7 exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_mode.py', 'worktree-install', '--path', '.claude/worktrees/issue-7'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38990\worktree-install-e2e0\target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     
+E   assert 2 == 0
+E    +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_m...gument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n").status
+____________ test_the_windows_local_settings_file_is_the_worktrees ____________
+test\e2e_installer\e2e_worktree_install.py:1076: in test_the_windows_local_settings_file_is_the_worktrees
+    assert_the_step_exited_0(world=built)
+test\e2e_installer\e2e_worktree_install.py:948: in assert_the_step_exited_0
+    assert step.status == EXIT_SUCCESS, f"{STEP_WORKTREE_INSTALL} exits {step.status}, not 0: {step.described()}"
+E   AssertionError: E3: scripts/install_mode.py worktree-install --path .claude/worktrees/issue-7 exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_mode.py', 'worktree-install', '--path', '.claude/worktrees/issue-7'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38990\worktree-install-e2e0\target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     
+E   assert 2 == 0
+E    +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_m...gument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n").status
+____________________ test_selftest_passes_in_the_worktree _____________________
+test\e2e_installer\e2e_worktree_install.py:1091: in test_selftest_passes_in_the_worktree
+    assert_the_step_exited_0(world=built)
+test\e2e_installer\e2e_worktree_install.py:948: in assert_the_step_exited_0
+    assert step.status == EXIT_SUCCESS, f"{STEP_WORKTREE_INSTALL} exits {step.status}, not 0: {step.described()}"
+E   AssertionError: E3: scripts/install_mode.py worktree-install --path .claude/worktrees/issue-7 exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_mode.py', 'worktree-install', '--path', '.claude/worktrees/issue-7'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38990\worktree-install-e2e0\target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     
+E   assert 2 == 0
+E    +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_m...gument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n").status
+________________ test_the_worktree_dispatcher_blocks_a_bypass _________________
+test\e2e_installer\e2e_worktree_install.py:1108: in test_the_worktree_dispatcher_blocks_a_bypass
+    assert_the_step_exited_0(world=built)
+test\e2e_installer\e2e_worktree_install.py:948: in assert_the_step_exited_0
+    assert step.status == EXIT_SUCCESS, f"{STEP_WORKTREE_INSTALL} exits {step.status}, not 0: {step.described()}"
+E   AssertionError: E3: scripts/install_mode.py worktree-install --path .claude/worktrees/issue-7 exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_mode.py', 'worktree-install', '--path', '.claude/worktrees/issue-7'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38990\worktree-install-e2e0\target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     
+E   assert 2 == 0
+E    +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_m...gument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n").status
+________ test_a_plain_remove_takes_the_install_and_leaves_the_main_one ________
+test\e2e_installer\e2e_worktree_install.py:1180: in test_a_plain_remove_takes_the_install_and_leaves_the_main_one
+    assert_the_step_exited_0(world=built)
+test\e2e_installer\e2e_worktree_install.py:948: in assert_the_step_exited_0
+    assert step.status == EXIT_SUCCESS, f"{STEP_WORKTREE_INSTALL} exits {step.status}, not 0: {step.described()}"
+E   AssertionError: E3: scripts/install_mode.py worktree-install --path .claude/worktrees/issue-7 exits 2, not 0: ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_mode.py', 'worktree-install', '--path', '.claude/worktrees/issue-7'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38990\worktree-install-e2e0\target: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: install_mode.py [-h] COMMAND ...
+E     install_mode.py: error: argument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)
+E     
+E   assert 2 == 0
+E    +  where 2 = Step(argv=('D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/install_m...gument COMMAND: invalid choice: 'worktree-install' (choose from get, set, exclude, marker, instructions, companion)\n").status
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_step_places_a_clean_install
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_windows_local_settings_file_is_the_worktrees
+FAILED test\e2e_installer\e2e_worktree_install.py::test_selftest_passes_in_the_worktree
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_worktree_dispatcher_blocks_a_bypass
+FAILED test\e2e_installer\e2e_worktree_install.py::test_a_plain_remove_takes_the_install_and_leaves_the_main_one
+================== 5 failed, 48 passed in 358.07s (0:05:58) ===================
+exit=1
+done=0
