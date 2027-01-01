@@ -1,6 +1,8 @@
 """The session endings (2026-11-02, docs/reports/session-endings-analysis-2026-11-01.md):
 
 * session-verdict: a released work run ENDS with `SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …` and its table;
+* session-verdict in a no-commit install (issue #172, design C4): an issue row at the end state `pull request open —
+  target CI green` can close, and the refusal names that end state;
 * archive-after-verdict: a work session is archived only after its CAN CLOSE verdict is printed in that turn;
 * issue-loop-gate: HANDED_OFF releases only after the wrapper's `check-handoff` exits 0; QUEUED says how to wait;
 * continuous-work-reinject: a released run is never told to arm a watchdog (E1);
@@ -14,12 +16,13 @@ from __future__ import annotations
 
 import datetime as dt
 import errno
+import inspect
 import json
 import os
 import shutil
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Protocol
+from typing import Any, Callable, Dict, Iterable, List, NamedTuple, Optional, Protocol, Tuple
 
 import pytest
 
@@ -1253,3 +1256,150 @@ def test_a_run_failing_one_field_test_never_reaches_the_ownership_check(
     assert lib.owned_parked_leg.__name__ not in ownership_calls.callers, ownership_calls.callers
     if not in_the_fleet_mode:
         assert ownership_calls.calls == [], "UB-4: outside the fleet mode no Stop gate reads under the host root"
+
+
+# ------------------------------------------------------------------ the no-commit end state (issue #172, design C4)
+
+
+#: The mode record `install_mode.py set` writes in the clone's git common directory (its RECORD_FILENAME, FIELD_MODE,
+#: MODE_NO_COMMIT and MODE_COMMITTED); the arena's `.git` directory is that common directory.
+GIT_DIRNAME = ".git"
+INSTALL_MODE_RECORD_FILENAME = "framework-install-mode.json"
+INSTALL_MODE_FIELD = "mode"
+NO_COMMIT_MODE = "no-commit"
+COMMITTED_MODE = "committed"
+#: The end state of a no-commit work session: design C4's NO_COMMIT_NOW_PREFIX and NO_COMMIT_END_STATE.
+END_STATE_PREFIX = "pull request open"
+END_STATE = "pull request open \u2014 target CI green"
+ISSUE_TABLE_HEAD = "| Issue | Now | Tasks | PR | Next |\n|---|---|---|---|---|\n"
+END_STATE_ROW = f"| #1486 | {END_STATE} | \u2014 | #1519 open | maintainers |\n"
+NOT_STARTED_ROW = "| #1486 | not started | \u2014 | \u2014 | backlog |\n"
+END_STATE_BLOCK = (
+    "SESSION: CAN CLOSE \u2014 #1486 at its open pull request, target CI green\n\n" + ISSUE_TABLE_HEAD + END_STATE_ROW
+)
+NOT_STARTED_BLOCK = END_STATE_BLOCK.replace(END_STATE_ROW, NOT_STARTED_ROW)
+CLOSE_SESSION_PROMPT = "<command-name>/close-session</command-name>"
+PROSE_ENDING = "Issue #1486 has its pull request open and the target's CI is green."
+#: The row refusal's words today, and the landmarks of `gate_session_verdict._message`: the problems come before
+#: SHAPE_LANDMARK, the CAN CLOSE line of the head list between HEADS_LANDMARK and NEEDS_YOU_LANDMARK, the Now values
+#: between NOW_LANDMARK and TASKS_LANDMARK.
+CAN_CLOSE_ROWS_TODAY = "only closed, landed \u2014 deploy check pending, and filed rows can close"
+SHAPE_LANDMARK = "End with exactly this shape"
+HEADS_LANDMARK = "The head is ONE of"
+NEEDS_YOU_LANDMARK = "SESSION: NEEDS YOU"
+NOW_LANDMARK = "Now is one of"
+TASKS_LANDMARK = "Tasks are"
+#: `hooklib.SESSION_TEMPLATE` as it stood before issue #172 (UB-6): the end state joins no row of the template.
+SESSION_TEMPLATE_BEFORE_172 = (
+    "SESSION: CAN CLOSE \u2014 2/2 issues delivered \u00b7 tasks 8/8 (1 post-deploy) \u00b7 1 filed\n"
+    "\n"
+    "| Issue | Now | Tasks | PR | Next |\n"
+    "|---|---|---|---|---|\n"
+    "| #1486 | landed \u2014 deploy check pending | 4/4 | #1519 landed | watcher |\n"
+    "| #1488 | closed | 4/4 | #1519 landed | \u2014 |\n"
+    "| #1517 | filed | \u2014 | \u2014 | backlog |\n"
+)
+
+
+def record_install_mode(arena: Path, mode: str) -> Path:
+    """The arena's mode record holding `mode`, as `install_mode.py set --mode <mode>` writes it; -> its path."""
+    path = arena / GIT_DIRNAME / INSTALL_MODE_RECORD_FILENAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=json.dumps(obj={INSTALL_MODE_FIELD: mode}) + "\n", encoding="utf-8")
+    return path
+
+
+def between(text: str, start: str, end: str) -> str:
+    """The part of `text` after the first `start` and before the next `end`; an assertion naming `start` when absent."""
+    assert start in text, f"the message holds no {start!r}: {text}"
+    return text.split(sep=start, maxsplit=1)[1].split(sep=end, maxsplit=1)[0]
+
+
+def refusal_parts(stderr: str) -> Tuple[str, str]:
+    """(the problems, the shape the message prints after them) of a session-verdict refusal."""
+    assert SHAPE_LANDMARK in stderr, f"the refusal holds no {SHAPE_LANDMARK!r}: {stderr}"
+    problems, shape = stderr.split(sep=SHAPE_LANDMARK, maxsplit=1)
+    return problems, shape
+
+
+def test_no_commit_end_state_row_can_close(arena: Path, tmp_path: Path) -> None:
+    """AC-5.6: in a no-commit install, `SESSION: CAN CLOSE` over an issue row at the end state ends the turn."""
+    seed_run(arena=arena, body=SINGLE_DONE)
+    record_install_mode(arena=arena, mode=NO_COMMIT_MODE)
+    decision = verdict(arena=arena, path=transcript(tmp_path, prompt(text="go"), said(text=END_STATE_BLOCK)))
+    assert decision.exit_code == 0, decision.stderr
+
+
+@pytest.mark.parametrize(
+    argnames="mode",
+    argvalues=[pytest.param(None, id="no-record"), pytest.param(COMMITTED_MODE, id="committed-record")],
+)
+def test_committed_end_state_row_is_refused(arena: Path, tmp_path: Path, mode: Optional[str]) -> None:
+    """UB-1: with no mode record, or one holding `committed`, the same end-state row is refused as today, and the
+    refusal names no end state beyond the row it quotes."""
+    seed_run(arena=arena, body=SINGLE_DONE)
+    if mode is not None:
+        record_install_mode(arena=arena, mode=mode)
+    decision = verdict(arena=arena, path=transcript(tmp_path, prompt(text="go"), said(text=END_STATE_BLOCK)))
+    assert decision.exit_code == 2 and "row #1486" in decision.stderr, decision.stderr
+    problems, shape = refusal_parts(stderr=decision.stderr)
+    assert CAN_CLOSE_ROWS_TODAY in problems, f"the row refusal's words are today's: {problems!r}"
+    assert END_STATE not in shape, f"the shape the message prints is today's: {shape!r}"
+
+
+def test_the_no_commit_message_names_the_end_state(arena: Path, tmp_path: Path) -> None:
+    """AC-5.6: in a no-commit install the refusal names the end state on the CAN CLOSE line of its head list and among
+    its Now values, and a row refusal names it among the rows that can close."""
+    seed_run(arena=arena, body=SINGLE_DONE)
+    record_install_mode(arena=arena, mode=NO_COMMIT_MODE)
+    prose = verdict(arena=arena, path=transcript(tmp_path, prompt(text="go"), said(text=PROSE_ENDING)))
+    assert prose.exit_code == 2 and NO_SESSION_LINE in prose.stderr, prose.stderr
+    heads = between(text=prose.stderr, start=HEADS_LANDMARK, end=NEEDS_YOU_LANDMARK)
+    assert END_STATE in heads, f"the CAN CLOSE line of the head list names no end state: {heads!r}"
+    nows = between(text=prose.stderr, start=NOW_LANDMARK, end=TASKS_LANDMARK)
+    assert END_STATE in nows, f"the Now values name no end state: {nows!r}"
+    row = verdict(arena=arena, path=transcript(tmp_path, prompt(text="go"), said(text=NOT_STARTED_BLOCK)))
+    assert row.exit_code == 2 and "row #1486" in row.stderr, row.stderr
+    problems, _ = refusal_parts(stderr=row.stderr)
+    assert END_STATE in problems, f"the row refusal names no end state among the rows that can close: {problems!r}"
+
+
+def test_no_commit_end_state_row_can_close_after_the_archive(arena: Path, tmp_path: Path) -> None:
+    """AC-5.6 through `_archived_after_can_close`: a /close-session turn that printed CAN CLOSE over the end-state row
+    and archived the session after it ends the turn in a no-commit install; with no record it is refused (UB-1)."""
+    seed_run(arena=arena, body=SINGLE_DONE)
+    records = (
+        prompt(text=CLOSE_SESSION_PROMPT),
+        said(text=END_STATE_BLOCK),
+        called(name=gate_archive_verdict.ARCHIVE_TOOL),
+        result(),
+        said(text="Session archived."),
+    )
+    committed = verdict(arena=arena, path=transcript(tmp_path, *records))
+    assert committed.exit_code == 2, "UB-1: without the record the end-state row closes nothing, so no archive exempts"
+    record_install_mode(arena=arena, mode=NO_COMMIT_MODE)
+    archived = verdict(arena=arena, path=transcript(tmp_path, *records))
+    assert archived.exit_code == 0, archived.stderr
+
+
+def test_the_library_closes_the_end_state_row_only_with_no_commit() -> None:
+    """AC-5.6, UB-1 (design C4): `session_verdict_problems` closes the end-state row with `no_commit` true, and without
+    it refuses the row as today; the two constants name the end state."""
+    missing = [name for name in ("NO_COMMIT_NOW_PREFIX", "NO_COMMIT_END_STATE") if not hasattr(lib, name)]
+    assert not missing, f"hooklib does not define {missing} yet"
+    assert (lib.NO_COMMIT_NOW_PREFIX, lib.NO_COMMIT_END_STATE) == (END_STATE_PREFIX, END_STATE)
+    parameters = inspect.signature(lib.session_verdict_problems).parameters
+    assert "no_commit" in parameters, f"session_verdict_problems takes no `no_commit` keyword yet: {list(parameters)}"
+    closed = lib.session_verdict_problems(
+        text=END_STATE_BLOCK, awaiting_substantive=False, allow_issues_block=False, no_commit=True
+    )
+    assert closed == ("CAN CLOSE", []), closed
+    head, problems = lib.session_verdict_problems(
+        text=END_STATE_BLOCK, awaiting_substantive=False, allow_issues_block=False
+    )
+    assert head == "CAN CLOSE" and any("row #1486" in problem for problem in problems), problems
+
+
+def test_the_session_template_is_unchanged() -> None:
+    """UB-6: `hooklib.SESSION_TEMPLATE` is the template it was before issue #172."""
+    assert lib.SESSION_TEMPLATE == SESSION_TEMPLATE_BEFORE_172

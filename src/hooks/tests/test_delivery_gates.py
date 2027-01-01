@@ -11,7 +11,11 @@
 * a framework root (issue #182, design D5): where the target clone's root record names a framework root, the gates
   load the accessor and read the settings, the wrapper and its interpreter under that root, and run git and the
   wrapper in the target. The rooted arena is a real checkout and the root its own repository, because the suite's
-  temporary directory can lie inside a repository whose branch a stray git call would read.
+  temporary directory can lie inside a repository whose branch a stray git call would read;
+* a no-commit install (issue #172, design C4): where the clone's git common directory holds the mode record naming
+  `no-commit`, the claim gate allows an issue's worktree without running the wrapper, and the loop gate releases a
+  single-issue run at a completion value without asking `check-handoff`. A malformed or `committed` record keeps
+  today's behaviour (UB-1). That arena is a real checkout too, for the same reason.
 """
 
 from __future__ import annotations
@@ -180,6 +184,38 @@ SCAN_HOME_DIRNAME = "home"
 #: The name `supervisor._archive` gives SID's request once `scan` clears it, and the field that says why.
 CLEARED_REQUEST_NAME = f"{SID[:8]}.cleared.json"
 CLEARED_FIELD = "cleared"
+# --- a no-commit install (issue #172, design C4) ----------------------------------------------------------------------
+#: The mode record in the clone's git common directory, spelled out rather than taken from hooklib (install_mode.py's
+#: RECORD_FILENAME, FIELD_MODE, MODE_NO_COMMIT and MODE_COMMITTED), and the text `install_mode.py set` writes.
+INSTALL_MODE_RECORD_NAME = "framework-install-mode.json"
+INSTALL_MODE_MEMBER = "mode"
+NO_COMMIT_MODE = "no-commit"
+COMMITTED_MODE = "committed"
+INSTALL_MODE_JSON_INDENT = 2
+INSTALL_MODE_GIT_REQUIRED = "git must be on PATH: the install-mode arena is a git checkout"
+#: Records the hooks read as no record (design C1): each names `no-commit`, so a reader that matched the text would
+#: take it for a no-commit install.
+MALFORMED_RECORDS = (
+    pytest.param(b'{"mode": "no-commit"', id="not-json"),
+    pytest.param(b'\xef\xbb\xbf{"mode": "no-commit"}', id="byte-order-mark"),
+    pytest.param(b'{"mode": "no-commit\xff"}', id="not-utf-8"),
+    pytest.param(b'["no-commit"]', id="not-an-object"),
+    pytest.param(b'{"mode": ["no-commit"]}', id="mode-not-a-string"),
+    pytest.param(b'{"mode": "No-Commit"}', id="another-mode"),
+)
+#: The hook decision log under the arena's agent state (`hooklib.decision_log`): one `<UTC date>.log` per day, one
+#: tab-separated line per entry: the stamp, the hook, the decision and the detail.
+DECISION_LOG_DIRNAME = ".hook-decisions"
+DECISION_LOG_GLOB = "*.log"
+DECISION_LOG_SEPARATOR = "\t"
+DECISION_LOG_FIELD_COUNT = 4
+ALLOW_DECISION = "ALLOW"
+#: What the claim gate's allow names in a no-commit install (design C4: `no-commit install: no tracker claim`).
+NO_COMMIT_INSTALL_TEXT = "no-commit install"
+#: The loop gate's run: single-issue, at a completion value, on the claim gate's issue.
+DONE_SINGLE_ISSUE_RUN = "MODE: SINGLE_ISSUE\nStatus: IN_PROGRESS\nPhase: DONE\nCURRENT_ISSUE: 7\n"
+CHECK_HANDOFF_ARGV = ["check-handoff", "7"]
+HANDOFF_NOT_YET_EXIT = 4  # the wrapper's check-handoff: not yet (gate_issue_loop.HANDOFF_REFUSED)
 
 
 @pytest.fixture
@@ -1069,6 +1105,134 @@ def test_the_supervisor_scan_keeps_a_parked_leg_whose_record_names_another_sessi
     assert found == ([WAITING_VERDICT], True, None), (
         "(the scanned verdicts, the request still queued, why the archived request was cleared) should be "
         f"([{WAITING_VERDICT!r}], True, None) for a record naming another session; found {found}"
+    )
+
+
+# ------------------------------------------------------------------------------- a no-commit install (#172 C4)
+
+
+def mode_record(*, mode: str) -> bytes:
+    """The bytes `install_mode.py set --mode <mode>` writes: the JSON object, indented, and a line end."""
+    text = json.dumps(obj={INSTALL_MODE_MEMBER: mode}, indent=INSTALL_MODE_JSON_INDENT) + "\n"
+    return text.encode(encoding="utf-8")
+
+
+def record_install_mode(*, arena: Path, data: bytes) -> Path:
+    """The arena made a main checkout on `main`, its `.git` (the git common directory) holding the mode record `data`;
+    the record's path."""
+    assert shutil.which(cmd=GIT) is not None, INSTALL_MODE_GIT_REQUIRED
+    git(repository=arena, args=("init", "-q", "-b", MAIN))
+    record = arena / lib.GIT_DIRNAME / INSTALL_MODE_RECORD_NAME
+    record.write_bytes(data=data)
+    return record
+
+
+def logged_decisions(*, arena: Path, hook: str) -> List[Tuple[str, str]]:
+    """(decision, detail) of every line the hook decision log under the arena's agent state holds for `hook`, in
+    order; [] when there is no log."""
+    folder = arena / ".claude" / "agent-state" / lib.ORCHESTRATOR_DIRNAME / DECISION_LOG_DIRNAME
+    logs = sorted(folder.glob(DECISION_LOG_GLOB)) if folder.is_dir() else []
+    found: List[Tuple[str, str]] = []
+    for log in logs:
+        for line in log.read_text(encoding="utf-8").splitlines():
+            fields = line.split(sep=DECISION_LOG_SEPARATOR, maxsplit=DECISION_LOG_FIELD_COUNT - 1)
+            if len(fields) == DECISION_LOG_FIELD_COUNT and fields[1] == hook:
+                found.append((fields[2], fields[3]))
+    return found
+
+
+def judge_the_worktree(*, arena: Path, calls: Path) -> lib.Decision:
+    """The claim gate on WORKTREE_COMMAND, the arena holding a recording wrapper that answers `claim-check` with the
+    exit of an open issue nobody has claimed, so that a gate which runs it blocks."""
+    install_wrapper(directory=arena, name=GITHUB_WRAPPER, label=TARGET_LABEL, calls=calls, code=UNCLAIMED_EXIT)
+    return claim(arena=arena, command=WORKTREE_COMMAND)
+
+
+def judge_done_under_the_steward(*, arena: Path, calls: Path) -> lib.Decision:
+    """The loop gate on a single-issue run at `Phase: DONE`, the arena's config/delivery.json naming the steward (read
+    through the installed accessor) and a recording wrapper that answers `check-handoff` with "not yet", so that a
+    gate which asks it refuses the stop."""
+    install_accessor(arena=arena)
+    write_delivery(arena=arena, source=LEGACY_FORM, delivery={MERGE: STEWARD})
+    install_wrapper(directory=arena, name=GITHUB_WRAPPER, label=TARGET_LABEL, calls=calls, code=HANDOFF_NOT_YET_EXIT)
+    seed_run(arena=arena, body=DONE_SINGLE_ISSUE_RUN)
+    return stop(arena=arena)
+
+
+def test_no_commit_allows_the_worktree_without_running_the_wrapper(arena: Path, tmp_path: Path) -> None:
+    """AC-2.1: with the mode record naming `no-commit`, the claim gate allows an issue's `git worktree add` without
+    running the wrapper, whose `claim-check` would block it, and logs one `claim-before-worktree` ALLOW line naming
+    the no-commit install."""
+    calls = tmp_path / CALLS_NAME
+    record_install_mode(arena=arena, data=mode_record(mode=NO_COMMIT_MODE))
+    decision = judge_the_worktree(arena=arena, calls=calls)
+    found = (decision.exit_code, recorded_calls(calls=calls))
+    assert found == (ALLOWED_EXIT, []), (
+        f"(the claim gate's exit, the wrapper calls) should be ({ALLOWED_EXIT}, []) in a no-commit install; found "
+        f"{found}, the gate said {decision.stderr!r}"
+    )
+    logged = logged_decisions(arena=arena, hook=gate_claim.HOOK)
+    allows = [detail for verdict, detail in logged if verdict == ALLOW_DECISION]
+    assert len(allows) == 1 and NO_COMMIT_INSTALL_TEXT in allows[0], (
+        f"one {gate_claim.HOOK} {ALLOW_DECISION} line naming the {NO_COMMIT_INSTALL_TEXT}; the log holds {logged}"
+    )
+
+
+@pytest.mark.parametrize(argnames="data", argvalues=MALFORMED_RECORDS)
+def test_a_malformed_record_runs_claim_check_as_before(arena: Path, tmp_path: Path, data: bytes) -> None:
+    """AC-2.1, design § Security Considerations: a mode record the hooks cannot read as `no-commit` reads as no record,
+    so the claim gate runs the wrapper's `claim-check` in the arena and blocks the unclaimed issue, as today."""
+    calls = tmp_path / CALLS_NAME
+    record_install_mode(arena=arena, data=data)
+    decision = judge_the_worktree(arena=arena, calls=calls)
+    found = (decision.exit_code, recorded_calls(calls=calls))
+    assert found == (BLOCKED_EXIT, [(TARGET_LABEL, CLAIM_CHECK_ARGV, arena.resolve())]), (
+        f"(the claim gate's exit, the wrapper calls) for a malformed record; found {found}, the gate said "
+        f"{decision.stderr!r}"
+    )
+
+
+def test_no_commit_done_is_released_without_check_handoff_under_the_steward(arena: Path, tmp_path: Path) -> None:
+    """AC-5.7: with the mode record naming `no-commit`, a single-issue run at `Phase: DONE` is released although the
+    delivery settings name the steward, and the wrapper, whose `check-handoff` would refuse it, is never run."""
+    calls = tmp_path / CALLS_NAME
+    record_install_mode(arena=arena, data=mode_record(mode=NO_COMMIT_MODE))
+    decision = judge_done_under_the_steward(arena=arena, calls=calls)
+    found = (decision.exit_code, recorded_calls(calls=calls))
+    assert found == (ALLOWED_EXIT, []), (
+        f"(the loop gate's exit, the wrapper calls) should be ({ALLOWED_EXIT}, []) in a no-commit install; found "
+        f"{found}, the gate said {decision.stderr!r}"
+    )
+
+
+class CommittedCase(NamedTuple):
+    """A gate that runs the wrapper today, and the one call it makes in the arena (UB-1)."""
+
+    name: str
+    judge: Callable[..., lib.Decision]
+    argv: List[str]
+
+
+COMMITTED_CASES = (
+    CommittedCase(name="claim-gate", judge=judge_the_worktree, argv=CLAIM_CHECK_ARGV),
+    CommittedCase(name="loop-gate", judge=judge_done_under_the_steward, argv=CHECK_HANDOFF_ARGV),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=COMMITTED_CASES, ids=[case.name for case in COMMITTED_CASES])
+def test_a_committed_record_keeps_claim_check_and_check_handoff(
+    arena: Path, tmp_path: Path, case: CommittedCase
+) -> None:
+    """UB-1: with the mode record naming `committed`, the claim gate still runs `claim-check` and blocks the unclaimed
+    issue, and the loop gate still asks `check-handoff` of a DONE single-issue run under the steward and refuses the
+    stop on its "not yet"."""
+    calls = tmp_path / CALLS_NAME
+    record_install_mode(arena=arena, data=mode_record(mode=COMMITTED_MODE))
+    decision = case.judge(arena=arena, calls=calls)
+    found = (decision.exit_code, recorded_calls(calls=calls))
+    assert found == (BLOCKED_EXIT, [(TARGET_LABEL, case.argv, arena.resolve())]), (
+        f"{case.name}: (the gate's exit, the wrapper calls) with a committed record; found {found}, the gate said "
+        f"{decision.stderr!r}"
     )
 
 

@@ -152,12 +152,20 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def capture(monkeypatch: pytest.MonkeyPatch, code: int) -> Dict[str, Any]:
+    """Fake ``subprocess.run`` for the steward's command only, the one whose second word ends with
+    ``scripts/merge_steward.py``: record it and its keyword arguments in the returned dict and answer ``code``. Every
+    other command (the git a wrapper runs to find its clone) goes to the saved real ``subprocess.run``."""
     seen: Dict[str, Any] = {}
+    real_run = subprocess.run
 
-    def fake_run(command: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
-        seen["command"] = list(command)
+    def fake_run(*args: Any, **kwargs: Any) -> Any:
+        given = args[0] if args else kwargs.get("args", ())
+        command = [str(word) for word in given]
+        if len(command) < 2 or not command[1].replace("\\", "/").endswith(STEWARD_SCRIPT_SUFFIX):
+            return real_run(*args, **kwargs)
+        seen["command"] = command
         seen.update(kwargs)
-        return subprocess.CompletedProcess(command, code)
+        return subprocess.CompletedProcess(args=command, returncode=code)
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     return seen

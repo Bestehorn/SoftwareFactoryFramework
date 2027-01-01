@@ -1,0 +1,269 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_gate_filing.py src/hooks/tests/test_session_verdict.py src/hooks/tests/test_reinject.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_root.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_hook_state_lib.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-172\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1056 items]
+
+.........................................F.............................. [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+...........F............................................................ [ 40%]
+.................................................................F..FFF. [ 47%]
+..F.F................................................................... [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+................................................                         [100%]
+================================== FAILURES ===================================
+___ test_no_commit_done_is_released_without_check_handoff_under_the_steward ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:1202: in test_no_commit_done_is_released_without_check_handoff_under_the_steward
+    assert found == (ALLOWED_EXIT, []), (
+E   AssertionError: (the loop gate's exit, the wrapper calls) should be (0, []) in a no-commit install; found (2, [('target', ['check-handoff', '7'], WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-380/popen-gw1/test_no_commit_done_is_release0/arena'))]), the gate said "issue-loop-gate: REFUSING the stop — Phase DONE, but issue 7 may not be handed off yet. check-handoff said:\n    #7: 7: refused\n\nA hand-off leaves ONLY the post-deploy check open. So:\n  * a PR has not landed: append 'Phase: QUEUED' to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-380\\popen-gw1\\test_no_commit_done_is_release0\\arena\\.claude\\agent-state\\issue-work-orchestrator\\runs\\feed1234\\resume_state.md and wait for it in the foreground —\n        python scripts/github_wrapper.py wait-landed <PR> --timeout-seconds 540     (Bash timeout 600000)\n    re-issued while it exits 11; exit 10 means it came back: fix it in one pass, push once, enqueue again;\n  * an open checklist item is not `(post-deploy)`: finish it and tick it — or, when only the operator can,\n    append an AWAITING_USER line naming it.\nThen end the turn with the SESSION verdict.\n"
+E   assert (2, [('target...se0/arena'))]) == (0, [])
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_no_commit_allows_the_worktree_without_running_the_wrapper ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:1170: in test_no_commit_allows_the_worktree_without_running_the_wrapper
+    assert found == (ALLOWED_EXIT, []), (
+E   AssertionError: (the claim gate's exit, the wrapper calls) should be (0, []) in a no-commit install; found (2, [('target', ['issue', 'claim-check', '7'], WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-380/popen-gw0/test_no_commit_allows_the_work0/arena'))]), the gate said 'BLOCKED by claim-before-worktree hook: issue #7 is OPEN and NOT yet claimed in-progress on the tracker. Creating\nits worktree now risks duplicate work. Claim it FIRST with a single verified call:\n    D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-380\\popen-gw0\\test_no_commit_allows_the_work0\\arena\\scripts\\github_wrapper.py issue start 7\n(idempotent, fail-closed). If it is already claimed elsewhere, release your local lock and select\nanother issue. claim-check said:\n'
+E   assert (2, [('target...rk0/arena'))]) == (0, [])
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________________ test_no_commit_end_state_row_can_close ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_session_verdict.py:1330: in test_no_commit_end_state_row_can_close
+    assert decision.exit_code == 0, decision.stderr
+E   AssertionError: session-verdict: REFUSING the stop — this run is done for now, so its LAST message is the SESSION verdict the
+E     operator closes the session on, and it is not: the head says CAN CLOSE, but row #1486 is 'pull request open — target CI green' — only closed, landed — deploy check pending, and filed rows can close.
+E     End with exactly this shape (an answer to anything you were asked comes BEFORE it; NOTHING after the table):
+E     
+E     SESSION: CAN CLOSE — 2/2 issues delivered · tasks 8/8 (1 post-deploy) · 1 filed
+E     
+E     | Issue | Now | Tasks | PR | Next |
+E     |---|---|---|---|---|
+E     | #1486 | landed — deploy check pending | 4/4 | #1519 landed | watcher |
+E     | #1488 | closed | 4/4 | #1519 landed | — |
+E     | #1517 | filed | — | — | backlog |
+E     
+E     The head is ONE of:
+E       SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending, or filed; nothing waits for
+E                                     the operator; the close-out is done
+E       SESSION: NEEDS YOU — <one line> exactly when an AWAITING_USER reason is recorded
+E       SESSION: NOT DONE — <one line> what is left, and who has it
+E     Now is one of: closed · landed — deploy check pending · returned: <why> · blocked: <why> · filed ·
+E     not started.
+E     Tasks are ticked/total re-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION
+E     line. (.claude/docs/delivery.md)
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n").exit_code
+_______________ test_the_no_commit_message_names_the_end_state ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_session_verdict.py:1358: in test_the_no_commit_message_names_the_end_state
+    assert END_STATE in heads, f"the CAN CLOSE line of the head list names no end state: {heads!r}"
+E   AssertionError: the CAN CLOSE line of the head list names no end state: ':\n  SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending, or filed; nothing waits for\n                                the operator; the close-out is done\n  '
+E   assert 'pull request open — target CI green' in ':\n  SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending, or filed; nothing waits for\n                                the operator; the close-out is done\n  '
+__________ test_no_commit_end_state_row_can_close_after_the_archive ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_session_verdict.py:1382: in test_no_commit_end_state_row_can_close_after_the_archive
+    assert archived.exit_code == 0, archived.stderr
+E   AssertionError: session-verdict: REFUSING the stop — this run is done for now, so its LAST message is the SESSION verdict the
+E     operator closes the session on, and it is not: the last message has no `SESSION: CAN CLOSE|NEEDS YOU|NOT DONE — …` line.
+E     End with exactly this shape (an answer to anything you were asked comes BEFORE it; NOTHING after the table):
+E     
+E     SESSION: CAN CLOSE — 2/2 issues delivered · tasks 8/8 (1 post-deploy) · 1 filed
+E     
+E     | Issue | Now | Tasks | PR | Next |
+E     |---|---|---|---|---|
+E     | #1486 | landed — deploy check pending | 4/4 | #1519 landed | watcher |
+E     | #1488 | closed | 4/4 | #1519 landed | — |
+E     | #1517 | filed | — | — | backlog |
+E     
+E     The head is ONE of:
+E       SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending, or filed; nothing waits for
+E                                     the operator; the close-out is done
+E       SESSION: NEEDS YOU — <one line> exactly when an AWAITING_USER reason is recorded
+E       SESSION: NOT DONE — <one line> what is left, and who has it
+E     Now is one of: closed · landed — deploy check pending · returned: <why> · blocked: <why> · filed ·
+E     not started.
+E     Tasks are ticked/total re-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION
+E     line. (.claude/docs/delivery.md)
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='session-verdict: REFUSING the stop — this run is done for now, so its LAST me...e-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\nline. (.claude/docs/delivery.md)\n').exit_code
+________ test_the_library_closes_the_end_state_row_only_with_no_commit ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_session_verdict.py:1389: in test_the_library_closes_the_end_state_row_only_with_no_commit
+    assert not missing, f"hooklib does not define {missing} yet"
+E   AssertionError: hooklib does not define ['NO_COMMIT_NOW_PREFIX', 'NO_COMMIT_END_STATE'] yet
+E   assert not ['NO_COMMIT_NOW_PREFIX', 'NO_COMMIT_END_STATE']
+___________________ test_no_commit_blocks_every_create_call ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:1147: in test_no_commit_blocks_every_create_call
+    assert not failures, f"{len(failures)} of {len(creates)} create calls not refused as no-commit:\n{report}"
+E   AssertionError: 127 of 127 create calls not refused as no-commit:
+E     allow/double-quoted-absolute-path-with-space: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/single-quoted-absolute-path-with-space: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/equals-joined-double-quoted: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/equals-joined-unquoted-relative: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/unquoted-relative: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-dash-F-double-quoted: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-dash-F-unquoted-relative: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/glab-description-file-double-quoted: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/backslash-newline-continuation: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/backslash-crlf-continuation: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/issue-create-split-by-continuation: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/repeated-flag-last-provenance-complete: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/then-and-chained-comment-call-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/then-semicolon-chained-git-commit-dash-F-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/then-or-chained-comment-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/then-piped-to-tee-dash-F-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/then-newline-separated-comment-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/redirect-2-to-1-then-flag: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-chained-gh-comment-provenance-free: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/create-after-a-pipe: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/inline-provenance-in-body: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/inline-provenance-and-a-provenance-free-file: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gh-dash-b-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/glab-dash-d-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/gitlab-wrapper-description-equals-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/cd-into-the-directory-holding-the-body-file: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/absolute-cd-then-activate-then-create: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/bash-c-string-with-a-provenance-complete-body-file: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/eval-nested-three-deep-provenance-complete: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/hash-inside-a-word-starts-no-comment: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/continuation-inside-the-flag-word: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     allow/ansi-c-quoted-inline-provenance: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     block/double-quoted-absolute-path-with-space: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/single-quoted-absolute-path-with-space: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/equals-joined-double-quoted: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/equals-joined-unquoted-relative: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/unquoted-relative: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-dash-F-unquoted: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/glab-description-file-quoted: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/issue-create-split-by-continuation: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/repeated-flag-last-provenance-free: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/then-and-chained-comment-provenance-complete: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/then-and-chained-second-create-provenance-complete: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/then-newline-separated-comment-provenance-complete: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/then-piped-comment-provenance-complete: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/good-then-redirect-2-to-1-then-last-flag-bad: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/name-with-hash: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/name-with-plus: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/title-mentions-the-flag-real-body-provenance-free: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/title-mentions-the-flag-no-body-file: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inline-body-without-provenance: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/quoted-create-word: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/no-body-at-all: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/flag-as-the-last-word: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/repeated-flag-last-as-last-word-after-provenance-complete-file: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/create-after-a-pipe: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/second-line-starts-with-a-text-tool: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/comment-with-apostrophe-provenance-free-file: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/comment-with-apostrophe-repeated-flag-last-provenance-free: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/comment-with-apostrophe-dash-F-inside-a-label-is-no-flag: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/comment-with-apostrophe-body-file-inside-a-label-is-no-flag: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/backtick-in-the-title: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-an-echo: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-a-printf-writing-the-body-file: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/provenance-only-in-the-title: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/provenance-only-in-a-chained-comment: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/second-create-call-provenance-free: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/cd-into-the-directory-holding-a-provenance-free-body-file: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/absolute-cd-then-activate-then-create-provenance-free: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/cd-inside-a-subshell-moves-nothing: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/single-quoted-inline-body-with-a-backtick: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-a-heredoc-feeding-another-command: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-bash-c-string: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-an-sh-lc-string: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-an-eval: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-powershell-command: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-cmd-c-string: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/venv-interpreter-exe: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/py-launcher-with-a-version: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/interpreter-option-with-a-value: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/behind-timeout: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-an-if: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-brace-group: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/script-run-directly: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/assignment-and-env-prefix: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/windows-separator-in-the-script-path: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gitlab-wrapper-issue-create: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-command-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-backtick-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-substitution-in-double-quotes: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-process-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-substitution-after-a-cd: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-a-heredoc-commit-message-in-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/quotes-backticks-and-parentheses-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/escaped-quote-keeps-the-title-open: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-inside-an-eval: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-after-an-assignment: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-inside-an-if: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-behind-env: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-behind-env-with-an-option-value: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/gh-behind-nohup-time-and-command: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/glab-behind-exec-with-a-name: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/spaced-wrapper-path-after-the-interpreter: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/comment-holding-a-variable-after-a-provenance-free-file: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-case-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/wrapper-inside-a-case-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-parenthesised-case-pattern-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-top-level-case: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-an-arithmetic-shift: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/arithmetic-shift-in-the-title: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-subshell-opening-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-a-case-argument-in-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/after-arithmetic-inside-a-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/four-parameters-in-the-title: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-substitution-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-backtick-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/wrapper-inside-a-substitution-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-parameter-inside-arithmetic: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-parameter-default: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/inside-a-double-quoted-parameter-default: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/second-create-call-in-the-eval-string-of-a-create-call: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     block/a-command-of-only-a-redirection-from-a-process-substitution: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     fail-open/quoted-missing-body-file: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: "issue-filing-gate: --body-file 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-380/popen-gw0/test_no_commit_blocks_every_cr0/Code Workspace/missing.md' is not readable from here; provenance not verified. Allowing."
+E     fail-open/unquoted-missing-body-file: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: "issue-filing-gate: --body-file 'missing.md' is not readable from here; provenance not verified. Allowing."
+E     fail-open/command-substitution-body: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: 'issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,'
+E     fail-open/variable-body: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: 'issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,'
+E     fail-open/relative-body-file-after-a-cd-whose-directory-expands: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: "issue-filing-gate: --body-file 'good.md' is not readable from here; provenance not verified. Allowing."
+E   assert not ["allow/double-quoted-absolute-path-with-space: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now...2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''", ...]
+________________ test_no_commit_blocks_an_unsplittable_create _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:1161: in test_no_commit_blocks_an_unsplittable_create
+    assert not failures, f"{len(failures)} of {len(creates)} unsplittable creates not refused as no-commit:\n{report}"
+E   AssertionError: 8 of 8 unsplittable creates not refused as no-commit:
+E     unsplittable/inline-provenance-then-an-unclosed-quote: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     unsplittable/provenance-complete-file-then-an-unclosed-quote: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     unsplittable/provenance-complete-file-nested-past-the-depth-limit: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: ''
+E     unsplittable/unreadable-file-then-an-unclosed-quote: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: "issue-filing-gate: --body-file 'missing.md' is not readable from here; provenance not verified. Allowing."
+E     unsplittable/inline-substitution-then-an-unclosed-quote: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: 'issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,'
+E     unsplittable/provenance-free-file-then-an-unclosed-single-quote: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E     unsplittable/provenance-free-file-then-a-heredoc-without-a-body: exit 0, not 2; names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add' | stderr: 'issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,'
+E     unsplittable/create-word-nested-past-the-depth-limit: names no 'no-commit'; names no fixing of the defect now; names no 'memory_compile.py ledger add'; is the provenance refusal | stderr: 'BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'
+E   assert not ["unsplittable/inline-provenance-then-an-unclosed-quote: exit 0, not 2; names no 'no-commit'; names no fixing of the d...y issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:'", ...]
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_delivery_gates.py::test_no_commit_done_is_released_without_check_handoff_under_the_steward
+FAILED src\hooks\tests\test_delivery_gates.py::test_no_commit_allows_the_worktree_without_running_the_wrapper
+FAILED src\hooks\tests\test_session_verdict.py::test_no_commit_end_state_row_can_close
+FAILED src\hooks\tests\test_session_verdict.py::test_the_no_commit_message_names_the_end_state
+FAILED src\hooks\tests\test_session_verdict.py::test_no_commit_end_state_row_can_close_after_the_archive
+FAILED src\hooks\tests\test_session_verdict.py::test_the_library_closes_the_end_state_row_only_with_no_commit
+FAILED src\hooks\tests\test_gate_filing.py::test_no_commit_blocks_every_create_call
+FAILED src\hooks\tests\test_gate_filing.py::test_no_commit_blocks_an_unsplittable_create
+================== 8 failed, 1048 passed in 94.11s (0:01:34) ==================
+exit=1

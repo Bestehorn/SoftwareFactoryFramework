@@ -18,6 +18,8 @@ Conventions of the port:
   * Section 9 (issue #106, design D2) gives the arena a host root under `tmp_path`, seeded as
     `test_stop_gates.FleetArena` seeds one; every test there asserts afterwards that the root holds only the files it
     seeded (UB-5).
+  * Section 10 (issue #172, AC-4.1, UB-2) makes the arena a real repository whose clone's exclude file covers its
+    untracked paths, and checks with `git check-ignore` that the exclude file, not a global one, is what covers them.
 """
 
 from __future__ import annotations
@@ -1038,3 +1040,95 @@ def test_session_start_without_a_live_leg_is_today_s(
     assert missing == [], f"today's session start lacks {missing}:\n{not_owned}"
     assert leg_host.files() == seeded, "session start wrote under the row's host root (UB-5)"
     assert tree_files(root=empty) == {}, "session start wrote under the empty host root (UB-5)"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# 10. The clone's exclude file (issue #172, AC-4.1, UB-2): the gate is unchanged. `git status --porcelain` omits what
+#     the exclude file covers, so a tree whose untracked paths it covers gets no uncommitted-change note, and an
+#     untracked file that neither the exclude file nor a `.gitignore` covers is still reported.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The clone's exclude file in a main checkout's git directory, as `git check-ignore --verbose` names its source.
+INFO_EXCLUDE = Path(".git") / "info" / "exclude"
+#: What a no-commit session leaves untracked in the target: the arena's orchestrator tree and a local notes file.
+EXCLUDED_PATTERNS = ("/.claude/", "/local-notes.md")
+EXCLUDED_FILE = Path("local-notes.md")
+#: The control's `git status --porcelain` before the exclude file is written: `.claude/` one entry, the notes one more.
+EXCLUDED_CHANGES = 2
+#: A file a committed `.gitignore` covers, and the one untracked file nothing covers (UB-2).
+GITIGNORE = Path(".gitignore")
+IGNORED_FILE = Path("build.log")
+UNEXCLUDED_FILE = Path("stray.txt")
+UNEXCLUDED_CHANGES = 1
+#: `git check-ignore --verbose`: `<source>:<line>:<pattern>` and a tab before the path.
+CHECK_IGNORE_SOURCE_END = ":"
+CHECK_IGNORE_PATH_START = "\t"
+#: The note's text before its count: present in every uncommitted-change note, whatever the count.
+NOTE_HEAD = DIRTY_NOTE.partition("{count}")[0]
+
+
+@pytest.fixture
+def excluded_tree(arena: Path, tmp_path: Path) -> Path:
+    """The arena as a `git init` tree: one committed file, unchanged, beside the arena's untracked orchestrator tree and
+    EXCLUDED_FILE. Its own config names an empty excludes file, so only the clone's exclude file and a `.gitignore`
+    decide what is ignored, whatever the host's global config says. No exclude entry is written yet."""
+    assert shutil.which(cmd=GIT) is not None, GIT_REQUIRED
+    excludes = tmp_path / EMPTY_EXCLUDES_NAME
+    excludes.write_text("", encoding="utf-8")
+    init_repository(repository=arena, branch=TRUNK, excludes=excludes)
+    commit_files(repository=arena, files={TARGET_FILE: TARGET_TEXT}, message="the target's own code")
+    write_file(path=arena / EXCLUDED_FILE, text=WORK_TEXT)
+    return arena
+
+
+def write_exclude(*, tree: Path) -> None:
+    """EXCLUDED_PATTERNS, one per line, as the clone's exclude file of `tree`."""
+    write_file(path=tree / INFO_EXCLUDE, text="".join(pattern + LINE_END for pattern in EXCLUDED_PATTERNS))
+
+
+def exclude_sources(*, tree: Path) -> Dict[str, str]:
+    """Every untracked file of `tree`, ignored or not, keyed to the source of the pattern that ignores it."""
+    untracked = git(repository=tree, args=("ls-files", "--others")).splitlines()
+    assert untracked, f"test setup: {tree} has no untracked file"
+    covering = git(repository=tree, args=("check-ignore", "--verbose", "--", *untracked)).splitlines()
+    sources = {
+        line.partition(CHECK_IGNORE_PATH_START)[2]: line.partition(CHECK_IGNORE_SOURCE_END)[0] for line in covering
+    }
+    return {path: sources.get(path, "") for path in untracked}
+
+
+def test_a_tree_whose_untracked_files_are_excluded_gets_no_note(excluded_tree: Path) -> None:
+    """AC-4.1: with no tracked path changed and every untracked path covered by an entry of the clone's exclude file,
+    the gate prints no uncommitted-change note. Its control, the same tree before the exclude file is written, gets the
+    note for both untracked paths."""
+    text = payload(arena=excluded_tree)
+    control = run_gate(arena=excluded_tree, payload_text=text)
+    wanted = DIRTY_NOTE.format(count=EXCLUDED_CHANGES)
+    check(label="the control reports both untracked paths", needle=wanted, wanted=True, out=control)
+
+    write_exclude(tree=excluded_tree)
+    changed = git(repository=excluded_tree, args=("status", "--porcelain", "--untracked-files=no"))
+    assert changed == "", f"test setup: a tracked path is changed:\n{changed}"
+    sources = exclude_sources(tree=excluded_tree)
+    uncovered = {path: source for path, source in sources.items() if source != INFO_EXCLUDE.as_posix()}
+    assert uncovered == {}, f"test setup: untracked paths the clone's exclude file does not cover: {uncovered}"
+
+    out = run_gate(arena=excluded_tree, payload_text=text)
+    check(label="an excluded tree gets no uncommitted-change note", needle=NOTE_HEAD, wanted=False, out=out)
+
+
+def test_an_unexcluded_untracked_file_gets_the_note(excluded_tree: Path) -> None:
+    """UB-2: beside the paths the clone's exclude file covers and a file a committed `.gitignore` covers, one untracked
+    file that neither covers is still reported: the note counts it alone."""
+    write_exclude(tree=excluded_tree)
+    ignore = {GITIGNORE: IGNORED_FILE.as_posix() + LINE_END}
+    commit_files(repository=excluded_tree, files=ignore, message="ignore the build log")
+    write_file(path=excluded_tree / IGNORED_FILE, text=WORK_TEXT)
+    write_file(path=excluded_tree / UNEXCLUDED_FILE, text=WORK_TEXT)
+    sources = exclude_sources(tree=excluded_tree)
+    assert sources[IGNORED_FILE.as_posix()] == GITIGNORE.as_posix(), f"test setup: `.gitignore` covers: {sources}"
+    assert sources[UNEXCLUDED_FILE.as_posix()] == "", f"test setup: {UNEXCLUDED_FILE} is covered: {sources}"
+
+    out = run_gate(arena=excluded_tree, payload_text=payload(arena=excluded_tree))
+    wanted = DIRTY_NOTE.format(count=UNEXCLUDED_CHANGES)
+    check(label="the unexcluded untracked file is reported", needle=wanted, wanted=True, out=out)
