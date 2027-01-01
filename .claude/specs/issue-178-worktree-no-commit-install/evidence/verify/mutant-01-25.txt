@@ -1,0 +1,24 @@
+mutant 01-25 applied: clients/claude/agents/issue-work-orchestrator.md sha256 9f20062f031e504280491e14ade5acba91f2a8a98a340071c00c2e0ba72a0850 (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+.............................F....................                       [100%]
+================================== FAILURES ===================================
+_ test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:528: in test_the_step_is_the_no_commit_branch_only
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, UB-1: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none does not state the step's condition as D7 states it:
+E     no sentence holds all of ('committed', 'not-installed', 'no step'); the closest lacks ['committed', 'not-installed', 'no step']
+E   assert not ["no sentence holds all of ('committed', 'not-installed', 'no step'); the closest lacks ['committed', 'not-installed', 'no step']"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none]
+======================== 1 failed, 49 passed in 4.44s =========================
+exit=1
+mutant 01-25 restored: clients/claude/agents/issue-work-orchestrator.md sha256 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b) OK

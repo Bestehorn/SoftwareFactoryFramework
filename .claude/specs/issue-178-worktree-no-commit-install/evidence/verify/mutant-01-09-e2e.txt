@@ -1,0 +1,25 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_worktree_install.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_worktree_install.py .F...                         [100%]
+
+================================== FAILURES ===================================
+____________ test_the_windows_local_settings_file_is_the_worktrees ____________
+test\e2e_installer\e2e_worktree_install.py:1081: in test_the_windows_local_settings_file_is_the_worktrees
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39161\worktree-install-e2e0\target\.claude\worktrees\issue-7\.claude\settings.local.json's env TMPDIR is 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39161\\worktree-install-e2e0\\target\\tmp\\os-temp', not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39161\worktree-install-e2e0\target\.claude\worktrees\issue-7\tmp\os-temp
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39161\worktree-install-e2e0\target\.claude\worktrees\issue-7\.claude\settings.local.json's env TEMP is 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39161\\worktree-install-e2e0\\target\\tmp\\os-temp', not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39161\worktree-install-e2e0\target\.claude\worktrees\issue-7\tmp\os-temp
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39161\worktree-install-e2e0\target\.claude\worktrees\issue-7\.claude\settings.local.json's env TMP is 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39161\\worktree-install-e2e0\\target\\tmp\\os-temp', not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39161\worktree-install-e2e0\target\.claude\worktrees\issue-7\tmp\os-temp
+E   assert ['D:\\Users\\...tmp\\os-temp'] == []
+E     
+E     Left contains 3 more items, first extra item: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39161\\worktree-install-e2e0\\target\\.claude\\work...\Local\\Temp\\pytest-of-bestem\\pytest-39161\\worktree-install-e2e0\\target\\.claude\\worktrees\\issue-7\\tmp\\os-temp'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_windows_local_settings_file_is_the_worktrees
+======================== 1 failed, 4 passed in 52.73s =========================
+exit=1

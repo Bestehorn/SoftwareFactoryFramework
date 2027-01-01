@@ -1,0 +1,229 @@
+Wave 2 red on 0023eab with task 2.1 staged: complete output.
+$ python scripts/run_tests.py test/test_*_texts.py test/test_setup_prompts_*.py test/test_wrapper_verb_instructions.py test/test_session_title.py test/test_selection_dependencies.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_entries.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py test/test_toolchain_manifest.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_*_contract.py test/test_git_hooks.py test/test_framework_install_ci_job.py test/test_instruction_corpus_budget.py test/test_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_remote_sync_texts.py test/test_worktree_install_texts.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py test/test_session_title.py test/test_selection_dependencies.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_entries.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py test/test_toolchain_manifest.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_gate_framework_paths_contract.py test/test_github_graphql_contract.py test/test_github_wrapper_contract.py test/test_gitlab_graphql_contract.py test/test_gitlab_wrapper_contract.py test/test_git_hooks.py test/test_framework_install_ci_job.py test/test_instruction_corpus_budget.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1530 items]
+
+................................F....................................... [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+......FFFFFFFFFFFFFFF................................................... [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+......F........F........F.............................F........F........ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+_________________________ test_rule_8_keeps_its_text __________________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:683: in test_rule_8_keeps_its_text
+    assert found == RULE_8_TEXT, LINE_FEED.join(
+E   AssertionError: UB-5: prompts/setup-claude.txt Rule 8 is not the text of this change's base (RULE_8_TEXT); Rule 9 is added after it and Rule 8 keeps its text.
+E     first differing sentence, kept:  "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E     first differing sentence, found: "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E   assert '### Rule 8: ...merge (#172).' == '### Rule 8: ...merge (#172).'
+E     
+E     Skipping 7050 identical leading characters in diff, use -v to show
+E     [0m[91m- able: the update of this install (#183), and the work session's tracker writes and merge (#172).[39;49;00m[90m[39;49;00m
+E     [92m+ able: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172).[39;49;00m[90m[39;49;00m
+_ test_the_step_comes_right_after_the_worktree_add[clients/claude/commands/work-issue.md Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:511: in test_the_step_comes_right_after_the_worktree_add
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.3, AC-7.1: clients/claude/commands/work-issue.md Step 3 does not run the step's command 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>' right after its `git worktree add` and its `get`, before everything it names after them:
+E     does not say 'python scripts/install_mode.py get'
+E     does not say 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>'
+E   assert not ["does not say 'python scripts/install_mode.py get'", "does not say 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>'"]
+_ test_the_step_comes_right_after_the_worktree_add[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:511: in test_the_step_comes_right_after_the_worktree_add
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.3, AC-7.1: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2 does not run the step's command 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>' right after its `git worktree add` and its `get`, before everything it names after them:
+E     does not say 'python scripts/install_mode.py get'
+E     does not say 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>'
+E   assert not ["does not say 'python scripts/install_mode.py get'", "does not say 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>'"]
+_ test_the_step_is_the_no_commit_branch_only[clients/claude/commands/work-issue.md Step 3: no-commit runs the step] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:528: in test_the_step_is_the_no_commit_branch_only
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, UB-1: clients/claude/commands/work-issue.md Step 3: no-commit runs the step does not state the step's condition as D7 states it:
+E     no sentence holds all of ('no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>', "from the session's directory", 'before any other command', 'delegate', 'whether or not a companion is bound'); the closest lacks ['no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>', 'before any other command', 'delegate', 'whether or not a companion is bound']
+E   assert not ["no sentence holds all of ('no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/iss...l --path .claude/worktrees/issue-<X>', 'before any other command', 'delegate', 'whether or not a companion is bound']"]
+_ test_the_step_is_the_no_commit_branch_only[clients/claude/commands/work-issue.md Step 3: committed or not-installed runs none] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:528: in test_the_step_is_the_no_commit_branch_only
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, UB-1: clients/claude/commands/work-issue.md Step 3: committed or not-installed runs none does not state the step's condition as D7 states it:
+E     no sentence holds all of ('committed', 'not-installed', 'no step'); the closest lacks ['committed', 'not-installed', 'no step']
+E   assert not ["no sentence holds all of ('committed', 'not-installed', 'no step'); the closest lacks ['committed', 'not-installed', 'no step']"]
+_ test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:528: in test_the_step_is_the_no_commit_branch_only
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, UB-1: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step does not state the step's condition as D7 states it:
+E     no sentence holds all of ('no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>', "from the session's directory", 'before any other command', 'delegate', 'whether or not a companion is bound'); the closest lacks ['no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>', "from the session's directory", 'before any other command', 'delegate', 'whether or not a companion is bound']
+E   assert not ['no sentence holds all of (\'no-commit\', \'python scripts/install_mode.py worktree-install --path .claude/worktrees/..."from the session\'s directory", \'before any other command\', \'delegate\', \'whether or not a companion is bound\']']
+_ test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:528: in test_the_step_is_the_no_commit_branch_only
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, UB-1: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none does not state the step's condition as D7 states it:
+E     no sentence holds all of ('committed', 'not-installed', 'no step'); the closest lacks ['committed', 'not-installed', 'no step']
+E   assert not ["no sentence holds all of ('committed', 'not-installed', 'no step'); the closest lacks ['committed', 'not-installed', 'no step']"]
+_ test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it[clients/claude/commands/work-issue.md Step 8] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:543: in test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it
+    assert not gaps, (
+E   AssertionError: AC-1.1: the rework worktree of clients/claude/commands/work-issue.md Step 8 is not cut as its creation passage cuts it:
+E     no sentence holds all of ('FRESH worktree cut from', 'as Step 3 cuts it'); the closest lacks ['as Step 3 cuts it']
+E   assert not ["no sentence holds all of ('FRESH worktree cut from', 'as Step 3 cuts it'); the closest lacks ['as Step 3 cuts it']"]
+_ test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it[clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP step 4] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:543: in test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it
+    assert not gaps, (
+E   AssertionError: AC-1.1: the rework worktree of clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP step 4 is not cut as its creation passage cuts it:
+E     no sentence holds all of ('FRESH worktree cut from', 'as PREPARE step 2 cuts it'); the closest lacks ['as PREPARE step 2 cuts it']
+E   assert not ["no sentence holds all of ('FRESH worktree cut from', 'as PREPARE step 2 cuts it'); the closest lacks ['as PREPARE step 2 cuts it']"]
+_ test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/commands/work-issue.md Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:560: in test_a_failed_step_removes_the_worktree_and_escalates
+    assert not gaps, f"{AC_4_2}: {row.where} does not name D7's failure path:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.2: clients/claude/commands/work-issue.md Step 3 does not name D7's failure path:
+E     does not say 'get or the step exits non-zero'
+E     does not say 'run no other command in the worktree'
+E     does not say 'dispatch no delegate'
+E     does not say 'git worktree remove .claude/worktrees/issue-<X>'
+E     does not say 'git branch -D issue-<X>-<slug>'
+E     does not say 'escalate once'
+E     does not say 'hard blocker'
+E     does not say 'quoting the standard error'
+E     does not say 'Escalation and the ambiguous-issue path'
+E   assert not ["does not say 'get or the step exits non-zero'", "does not say 'run no other command in the worktree'", "does not say...ve .claude/worktrees/issue-<X>'", "does not say 'git branch -D issue-<X>-<slug>'", "does not say 'escalate once'", ...]
+_ test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:560: in test_a_failed_step_removes_the_worktree_and_escalates
+    assert not gaps, f"{AC_4_2}: {row.where} does not name D7's failure path:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.2: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2 does not name D7's failure path:
+E     does not say 'get or the step exits non-zero'
+E     does not say 'run no other command in the worktree'
+E     does not say 'dispatch no delegate'
+E     does not say 'git worktree remove .claude/worktrees/issue-<X>'
+E     does not say 'git branch -D issue-<X>-<slug>'
+E     does not say 'escalate once'
+E     does not say 'hard blocker'
+E     does not say 'quoting the standard error'
+E     does not say 'Escalation'
+E   assert not ["does not say 'get or the step exits non-zero'", "does not say 'run no other command in the worktree'", "does not say...ve .claude/worktrees/issue-<X>'", "does not say 'git branch -D issue-<X>-<slug>'", "does not say 'escalate once'", ...]
+_ test_a_teardown_takes_the_carried_install_with_it[clients/claude/commands/work-issue.md Step 8 close-out] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:577: in test_a_teardown_takes_the_carried_install_with_it
+    assert not gaps, (
+E   AssertionError: AC-7.1: clients/claude/commands/work-issue.md Step 8 close-out does not state that the removal takes the carried install with it:
+E     no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']
+E   assert not ["no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']"]
+_ test_a_teardown_takes_the_carried_install_with_it[clients/claude/commands/work-issue.md escalation, first bullet] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:577: in test_a_teardown_takes_the_carried_install_with_it
+    assert not gaps, (
+E   AssertionError: AC-7.1: clients/claude/commands/work-issue.md escalation, first bullet does not state that the removal takes the carried install with it:
+E     no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']
+E   assert not ["no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']"]
+_ test_a_teardown_takes_the_carried_install_with_it[clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:577: in test_a_teardown_takes_the_carried_install_with_it
+    assert not gaps, (
+E   AssertionError: AC-7.1: clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2 does not state that the removal takes the carried install with it:
+E     no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']
+E   assert not ["no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']"]
+_ test_a_teardown_takes_the_carried_install_with_it[clients/claude/agents/issue-work-orchestrator.md HAND_OFF step 4] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:577: in test_a_teardown_takes_the_carried_install_with_it
+    assert not gaps, (
+E   AssertionError: AC-7.1: clients/claude/agents/issue-work-orchestrator.md HAND_OFF step 4 does not state that the removal takes the carried install with it:
+E     no sentence holds all of ('worktree, with its carried install',); the closest lacks ['worktree, with its carried install']
+E   assert not ["no sentence holds all of ('worktree, with its carried install',); the closest lacks ['worktree, with its carried install']"]
+_ test_a_teardown_takes_the_carried_install_with_it[clients/claude/commands/close-session.md Step 6] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:577: in test_a_teardown_takes_the_carried_install_with_it
+    assert not gaps, (
+E   AssertionError: AC-7.1: clients/claude/commands/close-session.md Step 6 does not state that the removal takes the carried install with it:
+E     no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']
+E   assert not ["no sentence holds all of ('no-commit mode', 'carried install'); the closest lacks ['no-commit mode', 'carried install']"]
+______________ test_rule_8_no_longer_lists_the_worktree_install _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:614: in test_rule_8_no_longer_lists_the_worktree_install
+    assert not gaps, f"{AC_7_2}: {RULE_8_SECTION.where}: {sentences[0]!r}\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-7.2: prompts/setup-claude.txt Rule 8: "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E     still lists '#178', the per-issue worktree's install, as not yet available
+E   assert not ["still lists '#178', the per-issue worktree's install, as not yet available"]
+_ test_a_setup_worktree_paragraph_names_the_step[prompts/setup-claude.txt Part 13 worktree paragraph] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:626: in test_a_setup_worktree_paragraph_names_the_step
+    assert not gaps, f"{AC_7_2}: {row.where} does not name the step for the no-commit mode:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-7.2: prompts/setup-claude.txt Part 13 worktree paragraph does not name the step for the no-commit mode:
+E     no sentence holds all of ('no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<'); the closest lacks ['no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<']
+E   assert not ["no sentence holds all of ('no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktree... closest lacks ['no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<']"]
+_ test_a_setup_worktree_paragraph_names_the_step[prompts/setup-claude.txt Part 13.1b item 3] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:626: in test_a_setup_worktree_paragraph_names_the_step
+    assert not gaps, f"{AC_7_2}: {row.where} does not name the step for the no-commit mode:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-7.2: prompts/setup-claude.txt Part 13.1b item 3 does not name the step for the no-commit mode:
+E     no sentence holds all of ('no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<'); the closest lacks ['no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<']
+E   assert not ["no sentence holds all of ('no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktree... closest lacks ['no-commit mode', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<']"]
+_ test_the_claim_gate_sees_the_worktree_add_and_not_the_step[clients/claude/commands/work-issue.md Step 3] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:682: in test_the_claim_gate_sees_the_worktree_add_and_not_the_step
+    assert not gaps, (
+E   AssertionError: UB-4: gate_claim.WORKTREE_ADD_RE ('git\\s.*worktree\\s+add') on the commands of clients/claude/commands/work-issue.md Step 3:
+E     names no step command (a code span holding 'install_mode.py worktree-install')
+E   assert not ["names no step command (a code span holding 'install_mode.py worktree-install')"]
+_ test_the_claim_gate_sees_the_worktree_add_and_not_the_step[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:682: in test_the_claim_gate_sees_the_worktree_add_and_not_the_step
+    assert not gaps, (
+E   AssertionError: UB-4: gate_claim.WORKTREE_ADD_RE ('git\\s.*worktree\\s+add') on the commands of clients/claude/agents/issue-work-orchestrator.md PREPARE step 2:
+E     names no step command (a code span holding 'install_mode.py worktree-install')
+E   assert not ["names no step command (a code span holding 'install_mode.py worktree-install')"]
+=========================== short test summary info ===========================
+FAILED test/test_companion_texts.py::test_rule_8_keeps_its_text - AssertionEr...
+FAILED test/test_worktree_install_texts.py::test_the_step_comes_right_after_the_worktree_add[clients/claude/commands/work-issue.md Step 3]
+FAILED test/test_worktree_install_texts.py::test_the_step_comes_right_after_the_worktree_add[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2]
+FAILED test/test_worktree_install_texts.py::test_the_step_is_the_no_commit_branch_only[clients/claude/commands/work-issue.md Step 3: no-commit runs the step]
+FAILED test/test_worktree_install_texts.py::test_the_step_is_the_no_commit_branch_only[clients/claude/commands/work-issue.md Step 3: committed or not-installed runs none]
+FAILED test/test_worktree_install_texts.py::test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step]
+FAILED test/test_worktree_install_texts.py::test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none]
+FAILED test/test_worktree_install_texts.py::test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it[clients/claude/commands/work-issue.md Step 8]
+FAILED test/test_worktree_install_texts.py::test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it[clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP step 4]
+FAILED test/test_worktree_install_texts.py::test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/commands/work-issue.md Step 3]
+FAILED test/test_worktree_install_texts.py::test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2]
+FAILED test/test_worktree_install_texts.py::test_a_teardown_takes_the_carried_install_with_it[clients/claude/commands/work-issue.md Step 8 close-out]
+FAILED test/test_worktree_install_texts.py::test_a_teardown_takes_the_carried_install_with_it[clients/claude/commands/work-issue.md escalation, first bullet]
+FAILED test/test_worktree_install_texts.py::test_a_teardown_takes_the_carried_install_with_it[clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2]
+FAILED test/test_worktree_install_texts.py::test_a_teardown_takes_the_carried_install_with_it[clients/claude/agents/issue-work-orchestrator.md HAND_OFF step 4]
+FAILED test/test_worktree_install_texts.py::test_a_teardown_takes_the_carried_install_with_it[clients/claude/commands/close-session.md Step 6]
+FAILED test/test_worktree_install_texts.py::test_rule_8_no_longer_lists_the_worktree_install
+FAILED test/test_worktree_install_texts.py::test_a_setup_worktree_paragraph_names_the_step[prompts/setup-claude.txt Part 13 worktree paragraph]
+FAILED test/test_worktree_install_texts.py::test_a_setup_worktree_paragraph_names_the_step[prompts/setup-claude.txt Part 13.1b item 3]
+FAILED test/test_worktree_install_texts.py::test_the_claim_gate_sees_the_worktree_add_and_not_the_step[clients/claude/commands/work-issue.md Step 3]
+FAILED test/test_worktree_install_texts.py::test_the_claim_gate_sees_the_worktree_add_and_not_the_step[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2]
+================= 21 failed, 1509 passed in 554.26s (0:09:14) =================
+exit=1
+done=0

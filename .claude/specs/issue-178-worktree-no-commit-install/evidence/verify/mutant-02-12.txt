@@ -1,0 +1,36 @@
+mutant 02-12 (AC-4.1): _read_bytes drops the path
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - 'raise CompanionBindError(message=f"{command}: {path} cannot be read: {_reason(error=error)}") from None'
+  + 'raise CompanionBindError(message=f"{command}: cannot be read: {_reason(error=error)}") from None'
+applied: sha256 a034201f64eb6dcca57442ae47c2927c82b2b27eaa6ea96f2b61f1aa5f062f33 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+........F.                                                               [100%]
+================================== FAILURES ===================================
+_______ test_a_read_back_that_fails_names_the_path_and_every_path_left ________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1925: in test_a_read_back_that_fails_names_the_path_and_every_path_left
+    assert problems == [], f"{problems}: {run.outcome}; left {left}; deletions {deletion_errors}"
+E   AssertionError: ["the first line names the failing path and the OS's read error"]: Outcome(code=1, out='', err='', logged=('worktree-install: cannot be read: Permission denied', 'worktree-install: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39273/popen-gw0/test_a_read_back_that_fails_na0/target/.claude/worktrees/issue-1/.claude/rules/no-guessing.md could not be deleted: Access is denied', 'worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39273/popen-gw0/test_a_read_back_that_fails_na0/target/.claude/worktrees/issue-1/.claude/rules could not be deleted: The directory is not empty', 'worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39273/popen-gw0/test_a_read_back_that_fails_na0/target/.claude/worktrees/issue-1/.claude could not be deleted: The directory is not empty')); left ['.claude', '.claude/rules', '.claude/rules/no-guessing.md']; deletions [('Access is denied', 'Access is denied'), ('The directory is not empty', 'The directory is not empty'), ('The directory is not empty', 'The directory is not empty')]
+E   assert ["the first l...s read error"] == []
+E     
+E     Left contains one more item: [0m[33m"[39;49;00m[33mthe first line names the failing path and the OS[39;49;00m[33m'[39;49;00m[33ms read error[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: cannot be read: Permission denied
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39273/popen-gw0/test_a_read_back_that_fails_na0/target/.claude/worktrees/issue-1/.claude/rules/no-guessing.md could not be deleted: Access is denied
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39273/popen-gw0/test_a_read_back_that_fails_na0/target/.claude/worktrees/issue-1/.claude/rules could not be deleted: The directory is not empty
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39273/popen-gw0/test_a_read_back_that_fails_na0/target/.claude/worktrees/issue-1/.claude could not be deleted: The directory is not empty
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_read_back_that_fails_names_the_path_and_every_path_left
+======================== 1 failed, 9 passed in 21.40s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

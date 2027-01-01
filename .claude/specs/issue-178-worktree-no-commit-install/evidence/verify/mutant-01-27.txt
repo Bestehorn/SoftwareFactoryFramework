@@ -1,0 +1,24 @@
+mutant 01-27 applied: clients/claude/commands/work-issue.md sha256 d4529bc633427a91dda58a6f8ad325d8f87c95a5ab14b3d60294b6cf10ffc607 (pushed 2a9cdc4faf170fcea6d23a1a4d08710f2f5661a96b7023c23163fa7cf6682539)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+............................F.....................                       [100%]
+================================== FAILURES ===================================
+_ test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it[clients/claude/commands/work-issue.md Step 8] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:543: in test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it
+    assert not gaps, (
+E   AssertionError: AC-1.1: the rework worktree of clients/claude/commands/work-issue.md Step 8 is not cut as its creation passage cuts it:
+E     no sentence holds all of ('FRESH worktree cut from', 'as Step 3 cuts it'); the closest lacks ['as Step 3 cuts it']
+E   assert not ["no sentence holds all of ('FRESH worktree cut from', 'as Step 3 cuts it'); the closest lacks ['as Step 3 cuts it']"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_a_rework_worktree_is_cut_as_its_creation_passage_cuts_it[clients/claude/commands/work-issue.md Step 8]
+======================== 1 failed, 49 passed in 3.50s =========================
+exit=1
+mutant 01-27 restored: clients/claude/commands/work-issue.md sha256 2a9cdc4faf170fcea6d23a1a4d08710f2f5661a96b7023c23163fa7cf6682539 (pushed 2a9cdc4faf170fcea6d23a1a4d08710f2f5661a96b7023c23163fa7cf6682539) OK
