@@ -20,6 +20,18 @@ U6 replaces ``write_atomically`` on ``module.framework_settings``, the module th
 ``test_install_mode_companion.py`` replaces it for its read-back row: at one planned file it raises
 ``framework_settings.SettingsError``, or writes other bytes than it was given, and every other file it writes as given.
 
+The failure paths of P-4.1 (AC-4.1) each run for real where the OS or git allows it and through one seam otherwise,
+the seam installed for the step's run only: ``test_a_failed_reader_names_its_path_and_its_error`` takes the working
+directory in no repository (``GIT_CEILING_DIRECTORIES`` set by ``monkeypatch.setenv`` to its parent, as
+``test_install_mode.py`` sets it), the local settings file under no hidden entry, an exclude file that is a directory,
+a worktree index overwritten with bytes that are no index, a carried directory whose ``Path.iterdir`` (replaced for
+that directory alone) raises ``PermissionError``, and a ``git worktree list`` or ``git check-ignore`` that ``run_git``,
+replaced on the loaded module, runs and then reports failed. The read-back row makes, through U6's replaced
+``write_atomically``, a directory where the last planned file goes, so the read-back, the deletion of that path and
+the deletion of the planned directories above it fail for real; the first-write row fails the first planned write,
+before any planned directory exists. ``ignore_problems``, which only ``companion bind`` runs, is called directly over a
+directory in no repository.
+
 The world (``StepWorld``): under the row's base, the main checkout ``target`` (``git init -b main``), whose one commit
 tracks ``README.md`` and ``scripts/tool.py``; its mode record ``no-commit`` and its exclude file holding Rule 8's
 anchored lines, both written by the fixture; and, hidden and untracked, the install: the dispatcher and three more files
@@ -51,6 +63,7 @@ Run: ``python scripts/run_tests.py src/payload/test/test_install_mode_worktree.p
 from __future__ import annotations
 
 import contextlib
+import errno
 import functools
 import importlib.util
 import io
@@ -58,6 +71,7 @@ import itertools
 import json
 import logging
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -65,7 +79,21 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePath, PurePosixPath
 from types import ModuleType
-from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    FrozenSet,
+    Iterable,
+    Iterator,
+    List,
+    Mapping,
+    Optional,
+    Protocol,
+    Sequence,
+    Set,
+    Tuple,
+)
 
 import hypothesis
 import pytest
@@ -321,6 +349,46 @@ WRITE_FAILURE_DETAIL = "the test's write refused this file"
 OTHER_BYTES = b"bytes the test's write appended\n"
 FAILURE_RAISES = "a-write-that-raises"
 FAILURE_OTHER_BYTES = "a-write-of-other-bytes"
+
+# --- The failure paths of AC-4.1 (U5's failed readers, U6's read-back and first write) ------------------------------
+#: A directory outside every repository: `GIT_CEILING_DIRECTORIES` names its parent, as `test_install_mode.py` sets it.
+CEILING_VARIABLE = "GIT_CEILING_DIRECTORIES"
+NOT_IN_GIT_DIR_NAME = "a-directory-in-no-repository"
+#: The exit status of git's `die()`: for a directory in no repository, and for an index it cannot read.
+GIT_FATAL_STATUS = 128
+EXITED_FATAL = f"exited {GIT_FATAL_STATUS}"
+REV_PARSE_COMMON_DIR = "git rev-parse --git-common-dir"
+LS_FILES_WORD = "ls-files"
+CHECK_IGNORE_WORD = "check-ignore"
+RULES_ONLY_LINE = f"{ENTRY_ANCHOR}{RULES_DIR}"
+#: The bytes a worktree's index is overwritten with: no index, so `git ls-files` in that worktree fails.
+NOT_AN_INDEX_BYTES = b"not an index\n"
+#: The git calls the replaced `run_git` reports failed after running them: `_working_trees`'s and `_unignored`'s.
+WORKTREE_LIST_ARGS: Tuple[str, ...] = ("worktree", "list", "--porcelain")
+CHECK_IGNORE_ARGS: Tuple[str, ...] = (CHECK_IGNORE_WORD, "--stdin", "-z")
+WORKTREE_LIST_TEXT = " ".join(WORKTREE_LIST_ARGS)
+REFUSED_GIT_STATUS = 97
+EXITED_REFUSED = f"exited {REFUSED_GIT_STATUS}"
+REFUSED_GIT_ERROR = "fatal: the test's git refused this call"
+#: The words of the reasons (design § Error handling), each on the line that names its path.
+NOT_IN_GIT = "is not in git"
+NO_HIDDEN_ENTRY = "no hidden entry"
+CANNOT_BE_READ = "cannot be read"
+CANNOT_BE_LISTED = "cannot be listed"
+CANNOT_BE_JUDGED = "cannot be judged"
+COULD_NOT_BE_DELETED = "could not be deleted"
+#: The verb the shared readers name by default (`install_mode.BIND_COMMAND`), which no `worktree-install` reason holds.
+BIND_VERB = "companion bind"
+BIND_PREFIX = f"{BIND_VERB}: "
+#: Design § Error handling: a line naming a file, or a directory, that `_undo` could not delete, and the OS's words.
+UNDO_LEFT_RE = re.compile(
+    pattern=rf"{re.escape(REFUSAL_PREFIX)} (?P<directory>the directory )?(?P<path>.+?) {COULD_NOT_BE_DELETED}: "
+    r"(?P<reason>.+)"
+)
+NAME_RUN_GIT = "run_git"
+NAME_GIT_RUN = "GitRun"
+NAME_IGNORE_PROBLEMS = "ignore_problems"
+NAME_ITERDIR = "iterdir"
 
 # --- U1's drawn hidden install ---------------------------------------------------------------------------------------
 HOOK_EXTRAS: Tuple[str, ...] = (CONTRACT, HOOK_LIBRARY, HOOKS_CONFIG, GATE_FILE)
@@ -1565,6 +1633,391 @@ def test_a_failed_write_undoes_every_write_and_names_the_path(
         )
     )
     assert problems == [], f"{problems}: {run.outcome}; written before it {earlier}; changed {changed}"
+
+
+# --- U5 and U6, the failure paths (P-4.1): every reader that fails names its path and its error ----------------------
+
+
+def os_failure(*, attempt: Callable[[], object]) -> Optional[str]:
+    """The OS's words for the failure of `attempt()`, as `install_mode._reason` takes them (the error's strerror, else
+    its message); None where it did not fail."""
+    try:
+        attempt()
+    except OSError as error:
+        return error.strerror or str(error)
+    return None
+
+
+class Seam(Protocol):
+    """What a failure row installs for the step's run only, undone before the world is read again."""
+
+    def __call__(self, *, patch: pytest.MonkeyPatch) -> None: ...
+
+
+def no_seam(*, patch: pytest.MonkeyPatch) -> None:
+    """A row whose arrangement alone makes the step fail."""
+
+
+@dataclass(frozen=True)
+class FailingCall:
+    """One `worktree-install` a failed reader refuses: the call, the texts the line naming its path also holds (its
+    error), and the seam installed for the run only."""
+
+    call: StepCall
+    errors: Tuple[str, ...]
+    seam: Seam = no_seam
+
+
+def refusing_git(*, module: ModuleType, refused: Sequence[str]) -> Seam:
+    """A seam replacing `run_git` on the loaded module: each call runs git as the script's own `run_git` does, and the
+    one whose arguments are `refused` is then reported failed, as a `GitRun` of the module with the real command's text,
+    exit `REFUSED_GIT_STATUS`, no output and `REFUSED_GIT_ERROR` on standard error."""
+    original = getattr(module, NAME_RUN_GIT)
+    git_run = getattr(module, NAME_GIT_RUN)
+
+    def run_git(*, directory: Path, args: Sequence[str], remote: bool = False, message: Optional[bytes] = None) -> Any:
+        ran = original(directory=directory, args=args, remote=remote, message=message)
+        if tuple(args) != tuple(refused):
+            return ran
+        return git_run(command=ran.command, code=REFUSED_GIT_STATUS, out=NO_BYTES, err=encoded(text=REFUSED_GIT_ERROR))
+
+    def seam(*, patch: pytest.MonkeyPatch) -> None:
+        patch.setattr(target=module, name=NAME_RUN_GIT, value=run_git)
+
+    return seam
+
+
+def unlistable(*, directory: Path) -> Seam:
+    """A seam replacing `Path.iterdir`: listing `directory` raises the OS's `PermissionError`; every other directory is
+    listed as before."""
+    original = Path.iterdir
+    reason = os.strerror(errno.EACCES)
+
+    def iterdir(self: Path) -> Iterator[Path]:
+        if self == directory:
+            raise PermissionError(errno.EACCES, reason, str(self))  # OSError takes its arguments by position only
+        return original(self=self)
+
+    def seam(*, patch: pytest.MonkeyPatch) -> None:
+        patch.setattr(target=Path, name=NAME_ITERDIR, value=iterdir)
+
+    return seam
+
+
+def working_directory_in_no_repository(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """R1, not in git (`_worktree_clone`): run from a directory beside the main checkout that no repository holds,
+    `GIT_CEILING_DIRECTORIES` naming the base for the run, so `git rev-parse --git-common-dir` there fails."""
+    outside = world.base / NOT_IN_GIT_DIR_NAME
+    outside.mkdir()
+    call = StepCall(
+        working=outside,
+        path=str(world.worktree()),
+        per_worktree=False,
+        named=relative_forms(relative=NOT_IN_GIT_DIR_NAME),
+    )
+
+    def seam(*, patch: pytest.MonkeyPatch) -> None:
+        patch.setenv(name=CEILING_VARIABLE, value=str(world.base))
+
+    return FailingCall(call=call, errors=(NOT_IN_GIT, REV_PARSE_COMMON_DIR, EXITED_FATAL), seam=seam)
+
+
+def settings_under_no_hidden_entry(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """R6 on the local settings file (`_settings_source` once `_source` refused it), with the constant true: the
+    exclude file hides `/.claude/hooks` and `/.claude/rules`, not `/.claude`, so `.claude/settings.local.json` lies
+    under no hidden entry while every other carried file does."""
+    claude_lines = (HOOKS_ONLY_LINE, RULES_ONLY_LINE)
+    world.write_exclude(lines=exclude_lines(script_entries=world.script_entries, claude_lines=claude_lines))
+    named = relative_forms(relative=LOCAL_SETTINGS)
+    call = call_for(world=world, worktree=world.worktree(), named=named, per_worktree=True)
+    return FailingCall(call=call, errors=(NO_HIDDEN_ENTRY,))
+
+
+def exclude_file_that_cannot_be_read(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """`_carried_sources` with no hidden paths and no roots: once the worktree exists, the clone's exclude file is a
+    directory, which `hidden_paths` cannot read."""
+    worktree = world.worktree()
+    exclude = world.common / EXCLUDE_RELATIVE
+    exclude.unlink()
+    exclude.mkdir()
+    reason = os_failure(attempt=exclude.read_bytes)
+    assert reason is not None, f"the fixture's directory {exclude} reads as a file"
+    call = call_for(world=world, worktree=worktree, named=absolute_forms(path=exclude))
+    return FailingCall(call=call, errors=(CANNOT_BE_READ, reason))
+
+
+def carried_directory_that_cannot_be_listed(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """`CheckoutWalk._names` for the step: listing the main checkout's `.claude/rules` raises `PermissionError`."""
+    listed = world.main / RULES_DIR
+    call = call_for(world=world, worktree=world.worktree(), named=relative_forms(relative=RULES_DIR))
+    errors = (CANNOT_BE_LISTED, os.strerror(errno.EACCES))
+    return FailingCall(call=call, errors=errors, seam=unlistable(directory=listed))
+
+
+def worktree_list_that_fails(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """`_working_trees` for the step (R3): `git worktree list --porcelain` in the main checkout is reported failed."""
+    call = call_for(world=world, worktree=world.worktree(), named=absolute_forms(path=world.main))
+    errors = (WORKTREE_LIST_TEXT, EXITED_REFUSED, REFUSED_GIT_ERROR)
+    return FailingCall(call=call, errors=errors, seam=refusing_git(module=module, refused=WORKTREE_LIST_ARGS))
+
+
+def worktree_ls_files_that_fails(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """R7's `_tracked` in the worktree (`_destination_problems`): the worktree's own index holds bytes that are no
+    index, so `git ls-files` there fails while the main checkout's still lists."""
+    worktree = world.worktree()
+    git_dir = Path(world.git.text(repository=worktree, args=["rev-parse", "--absolute-git-dir"]))
+    write_bytes(path=git_dir / INDEX_FILENAME, data=NOT_AN_INDEX_BYTES)
+    call = call_for(world=world, worktree=worktree, named=absolute_forms(path=worktree))
+    return FailingCall(call=call, errors=(LS_FILES_WORD, EXITED_FATAL))
+
+
+def worktree_check_ignore_that_fails(*, world: StepWorld, module: ModuleType) -> FailingCall:
+    """R8's `_unignored` in the worktree: `git check-ignore --stdin -z` there is reported failed."""
+    worktree = world.worktree()
+    call = call_for(world=world, worktree=worktree, named=absolute_forms(path=worktree))
+    errors = (CANNOT_BE_JUDGED, CHECK_IGNORE_WORD, EXITED_REFUSED, REFUSED_GIT_ERROR)
+    return FailingCall(call=call, errors=errors, seam=refusing_git(module=module, refused=CHECK_IGNORE_ARGS))
+
+
+#: Each failed reader: its arrangement and its id.
+FAILED_READERS: Tuple[Tuple[Callable[..., FailingCall], str], ...] = (
+    (working_directory_in_no_repository, "r1-a-working-directory-in-no-repository"),
+    (settings_under_no_hidden_entry, "r6-the-local-settings-file-under-no-hidden-entry"),
+    (exclude_file_that_cannot_be_read, "an-exclude-file-that-cannot-be-read"),
+    (carried_directory_that_cannot_be_listed, "a-carried-directory-that-cannot-be-listed"),
+    (worktree_list_that_fails, "r3-a-git-worktree-list-that-fails"),
+    (worktree_ls_files_that_fails, "r7-a-git-ls-files-in-the-worktree-that-fails"),
+    (worktree_check_ignore_that_fails, "r8-a-git-check-ignore-in-the-worktree-that-fails"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="arrange", argvalues=[arrange for arrange, _ in FAILED_READERS], ids=[label for _, label in FAILED_READERS]
+)
+def test_a_failed_reader_names_its_path_and_its_error(
+    arrange: Callable[..., FailingCall], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P-4.1 (AC-4.1), design § Error handling ("A git call that fails ... is a reason naming its command"): where a
+    read the step judges by fails — the working directory in no repository (R1), the local settings file `_source`
+    refuses (R6, the constant true), an exclude file that cannot be read, a carried directory that cannot be listed,
+    `git worktree list` (R3), `git ls-files` (R7) or `git check-ignore` (R8) in the worktree — `worktree-install`
+    refuses as U5 asserts (`assert_refused`: exit 1, only `worktree-install:` lines, one naming the path, nothing
+    written), one line names the path together with the error (the OS's words, or the git command and its exit
+    status), and no line names the shared readers' default verb, `companion bind`."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_RUN_GIT, NAME_GIT_RUN))
+    world = make_world(base=tmp_path)
+    failing = arrange(world=world, module=module)
+    call = failing.call
+    before = world.state()
+
+    with pytest.MonkeyPatch.context() as seam:
+        failing.seam(patch=seam)
+        run = run_step(
+            module=module, working=call.working, path=call.path, per_worktree=call.per_worktree, monkeypatch=monkeypatch
+        )
+
+    assert_refused(run=run, world=world, before=before, named=call.named)
+    logged = run.outcome.logged
+    problems = failed_checks(
+        checks=(
+            (
+                "a line names the path and its error",
+                any(
+                    names_one_of(text=line, forms=call.named) and all(error in line for error in failing.errors)
+                    for line in logged
+                ),
+            ),
+            (f"no line names {BIND_VERB}", not any(BIND_VERB in line for line in logged)),
+        )
+    )
+    assert problems == [], f"{problems}: {run.outcome}; the path {call.named}; the error {failing.errors}"
+
+
+def undo_lines(*, logged: Sequence[str]) -> List[Tuple[Path, bool, str]]:
+    """Each line naming what `_undo` could not delete: the path, whether the line calls it a directory, the reason."""
+    matches = (UNDO_LEFT_RE.fullmatch(string=line) for line in logged)
+    return [
+        (Path(match.group("path")), match.group("directory") is not None, match.group("reason"))
+        for match in matches
+        if match is not None
+    ]
+
+
+def normalized(*, paths: Iterable[Path]) -> List[str]:
+    """`paths` as the OS compares them, sorted."""
+    return sorted(os.path.normcase(str(path)) for path in paths)
+
+
+def test_a_read_back_that_fails_names_the_path_and_every_path_left(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P-4.1 (AC-4.1), design D5 and § Error handling: with `framework_settings.write_atomically` replaced on the module
+    the script imported, so that at `.claude/rules/no-guessing.md`, the last planned file, it makes a directory instead
+    of writing, the read-back there fails (`_placed`), and `_undo` can delete neither that path nor the planned
+    directories above it. `worktree-install` exits 1, prints nothing, logs only `worktree-install:` lines, the first
+    naming that path and the OS's read error, then one line per path left, each naming the path and the OS's error for
+    deleting it now; the paths those lines name are exactly what the worktree holds that it did not hold before the
+    step, and no line says nothing placed remains."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_FRAMEWORK_SETTINGS))
+    settings = getattr(module, NAME_FRAMEWORK_SETTINGS)
+    require(module=settings, names=(NAME_WRITE_ATOMICALLY,))
+    write_atomically = getattr(settings, NAME_WRITE_ATOMICALLY)
+    world = make_world(base=tmp_path)
+    worktree = world.worktree()
+    failing = (worktree / FAILING_RELATIVE).resolve()
+    reached: List[Path] = []
+
+    def unreadable_write_atomically(*, path: Path, data: bytes, name: str) -> None:
+        written = Path(path).resolve()
+        if written != failing:
+            write_atomically(path=path, data=data, name=name)
+            return
+        reached.append(written)
+        written.mkdir(parents=True)
+
+    monkeypatch.setattr(target=settings, name=NAME_WRITE_ATOMICALLY, value=unreadable_write_atomically)
+    before = tree_state(root=worktree, skipped=GIT_SKIPPED)
+
+    run = run_step(
+        module=module,
+        working=world.main,
+        path=world.relative(path=worktree),
+        per_worktree=False,
+        monkeypatch=monkeypatch,
+    )
+
+    assert_status(run=run, code=EXIT_ERROR)
+    logged = run.outcome.logged
+    left = changed_entries(before=before, after=tree_state(root=worktree, skipped=GIT_SKIPPED))
+    undone = undo_lines(logged=logged)
+    read_error = os_failure(attempt=failing.read_bytes)
+    first = logged[0] if logged else NO_OUTPUT
+    deletion_errors = [
+        (reason, os_failure(attempt=path.rmdir if directory else path.unlink)) for path, directory, reason in undone
+    ]
+    problems = failed_checks(
+        checks=(
+            ("the failing file reached once", reached == [failing]),
+            ("nothing on standard output", run.outcome.out == NO_OUTPUT),
+            (
+                f"every line a {REFUSAL_PREFIX} line",
+                logged != () and all(line.startswith(REFUSAL_PREFIX) for line in logged),
+            ),
+            (
+                "the first line names the failing path and the OS's read error",
+                read_error is not None
+                and names_one_of(text=first, forms=absolute_forms(path=failing))
+                and f"{CANNOT_BE_READ}: {read_error}" in first,
+            ),
+            ("the undo left paths in the worktree", left != []),
+            (
+                "each path left named once on a could-not-be-deleted line",
+                normalized(paths=(path for path, _, _ in undone))
+                == normalized(paths=(worktree.resolve() / key for key in left)),
+            ),
+            (
+                "each could-not-be-deleted line names the OS's error for that deletion",
+                undone != [] and all(reason == now for reason, now in deletion_errors),
+            ),
+            ("no line says nothing placed remains", not any(line.startswith(NOTHING_REMAINS) for line in logged)),
+        )
+    )
+    assert problems == [], f"{problems}: {run.outcome}; left {left}; deletions {deletion_errors}"
+
+
+def test_a_failed_first_write_leaves_no_directory_to_delete(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """P-4.1 (AC-4.1), design D5: with `framework_settings.write_atomically` replaced so that it raises `SettingsError`
+    at the first planned file, before any planned directory exists, `_undo` has no file to delete and passes over
+    every planned directory, none of which exists: `worktree-install` exits 1, prints nothing, names that path and the
+    settings error, names no path as not deleted, ends with `worktree-install: nothing placed remains in <worktree>`,
+    and leaves the worktree's listing as it was."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_FRAMEWORK_SETTINGS))
+    settings = getattr(module, NAME_FRAMEWORK_SETTINGS)
+    require(module=settings, names=(NAME_WRITE_ATOMICALLY, NAME_SETTINGS_ERROR))
+    write_atomically = getattr(settings, NAME_WRITE_ATOMICALLY)
+    settings_error = getattr(settings, NAME_SETTINGS_ERROR)
+    world = make_world(base=tmp_path)
+    worktree = world.worktree()
+    first = world.carried(per_worktree=False)[0]
+    failing = (worktree / first).resolve()
+    reached: List[Path] = []
+    earlier: List[Path] = []
+
+    def failing_write_atomically(*, path: Path, data: bytes, name: str) -> None:
+        written = Path(path).resolve()
+        if written != failing:
+            earlier.append(written)
+            write_atomically(path=path, data=data, name=name)
+            return
+        reached.append(written)
+        raise settings_error(message=f"{name}: {WRITE_FAILURE_DETAIL}")
+
+    monkeypatch.setattr(target=settings, name=NAME_WRITE_ATOMICALLY, value=failing_write_atomically)
+    before = tree_state(root=worktree, skipped=GIT_SKIPPED)
+
+    run = run_step(
+        module=module,
+        working=world.main,
+        path=world.relative(path=worktree),
+        per_worktree=False,
+        monkeypatch=monkeypatch,
+    )
+
+    assert_status(run=run, code=EXIT_ERROR)
+    logged = run.outcome.logged
+    changed = changed_entries(before=before, after=tree_state(root=worktree, skipped=GIT_SKIPPED))
+    problems = failed_checks(
+        checks=(
+            ("the first planned file reached once, nothing written before it", reached == [failing] and earlier == []),
+            ("nothing on standard output", run.outcome.out == NO_OUTPUT),
+            (
+                "a line names the failing path and the settings error",
+                any(
+                    names_one_of(text=line, forms=relative_forms(relative=first)) and WRITE_FAILURE_DETAIL in line
+                    for line in logged
+                ),
+            ),
+            ("no line names a path as not deleted", not any(COULD_NOT_BE_DELETED in line for line in logged)),
+            (
+                "the last line says nothing placed remains in the worktree",
+                logged != () and logged[-1].startswith(NOTHING_REMAINS),
+            ),
+            ("the worktree's listing as before the step", changed == []),
+        )
+    )
+    assert problems == [], f"{problems}: {run.outcome}; written before it {earlier}; changed {changed}"
+
+
+def test_the_bind_ignore_judgement_names_a_check_ignore_that_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Design D6 step 2 with the shared `_unignored` (issue #174; the readers' `command` keyword of this change):
+    `ignore_problems` over a directory in no repository (`GIT_CEILING_DIRECTORIES` naming its parent), where `git
+    check-ignore` fails, returns that one reason: a `companion bind:` line naming the directory, the command and git's
+    exit status."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_IGNORE_PROBLEMS))
+    ignore_problems = getattr(module, NAME_IGNORE_PROBLEMS)
+    base = tmp_path.resolve()
+    outside = base / NOT_IN_GIT_DIR_NAME
+    outside.mkdir()
+    monkeypatch.setenv(name=CEILING_VARIABLE, value=str(base))
+
+    reasons = ignore_problems(companion=outside, machine=())
+
+    assert isinstance(reasons, list) and len(reasons) == 1, reasons
+    reason = reasons[0]
+    problems = failed_checks(
+        checks=(
+            (f"a {BIND_PREFIX} line", isinstance(reason, str) and reason.startswith(BIND_PREFIX)),
+            ("it names the directory", names_one_of(text=str(reason), forms=absolute_forms(path=outside))),
+            (
+                "it names the command and its exit status",
+                CHECK_IGNORE_WORD in str(reason) and EXITED_FATAL in str(reason),
+            ),
+            (f"it names no {CMD_WORKTREE_INSTALL}", CMD_WORKTREE_INSTALL not in str(reason)),
+        )
+    )
+    assert problems == [], f"{problems}: {reason!r}"
 
 
 # --- U7: the clone's records (P-3.2, UB-3) --------------------------------------------------------------------------
