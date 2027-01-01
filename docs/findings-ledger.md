@@ -252,3 +252,4 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | kiro no-commit setup | pre-push MESSAGE_NO_COMMIT_VENV_REMEDY names only prompts/setup-claude.txt, also shown to Kiro installs | #194 requirements.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | setup-claude Rule 6 dir | the mkdtemp dir used when gettempdir is in the target has no operator-only rule; Windows sets 0o700 from 3.13 | #194 review/best-practice/diff-iteration-01.md C1 | unobserved; Kiro fixed | open |
 | 2027-01-01 | install_mode.py root | cwd is the root; a subdirectory target's entries anchor at the outer top level and hide nothing | #194 review/best-practice/diff-iteration-01.md | no AC names such a target | open |
+| 2027-01-01 | install_mode exclude | close-session.md, keep-git-clean.md run exclude <entry>; Git Bash meets the refusal | issue-231 change.md Residuals | refused, not a wrong line | open |
