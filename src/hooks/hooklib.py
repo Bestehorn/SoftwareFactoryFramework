@@ -6,7 +6,9 @@ Standard library only, Python 3.9+. Installed as `.claude/hooks/hooklib.py` (Cla
 Two records of the clone's git common directory are read here for the gates, each without starting a process and
 never raising: the root record (`framework_root`, issue #182) and the install-mode record (`recorded_install_mode`
 and `no_commit_install`, issue #172 design C1). Each record has readers outside the hook runtime that carry their own
-copy of its reading; the section of each names them and the test that holds this copy to their answers.
+copy of its reading; the section of each names them and the test that holds this copy to their answers. In a
+no-commit install the SESSION verdict also closes an issue row at `NO_COMMIT_END_STATE` (`session_verdict_problems`
+with `no_commit`, design C4).
 
 WHY PYTHON. The hooks were bash. Registered in exec form (`"command": "bash"`), the harness resolved `bash`
 on the Windows PATH and found the WSL launcher alias, so on hosts without a WSL distribution every hook
@@ -2195,6 +2197,13 @@ SESSION_TEMPLATE = (
     "| #1488 | closed | 4/4 | #1519 landed | \u2014 |\n"
     "| #1517 | filed | \u2014 | \u2014 | backlog |\n"
 )
+#: The Now prefixes of an issue row that closes under `SESSION: CAN CLOSE` (`_can_close_problems`).
+CAN_CLOSE_NOW_PREFIXES = ("closed", "landed", "filed")
+#: The end state of a work session in a no-commit install (issue #172, design C4): the target's maintainers merge, so
+#: the session ends at its open pull request with the target's CI green. A row whose Now cell starts with the prefix
+#: closes only where `session_verdict_problems` is given `no_commit`; `SESSION_TEMPLATE` does not carry it (UB-6).
+NO_COMMIT_NOW_PREFIX = "pull request open"
+NO_COMMIT_END_STATE = "pull request open \u2014 target CI green"
 
 
 def _after_session_head(lines: List[str], allow_issues_block: bool) -> Tuple[List[str], List[str]]:
@@ -2236,11 +2245,18 @@ def session_head(text: str) -> Optional[str]:
 
 
 def session_verdict_problems(
-    text: str, awaiting_substantive: bool, allow_issues_block: bool, phase: str = "", status: str = ""
+    text: str,
+    awaiting_substantive: bool,
+    allow_issues_block: bool,
+    phase: str = "",
+    status: str = "",
+    no_commit: bool = False,
 ) -> Tuple[Optional[str], List[str]]:
     """(the head, what is wrong) for a text that must END with the SESSION block: the head line (the LAST one in the
     text), a table with its header row, then nothing but blank lines — and an `Issues` block when allowed (the
-    /close-session form). The head agrees with the state: NEEDS YOU exactly when an AWAITING_USER is recorded."""
+    /close-session form). The head agrees with the state: NEEDS YOU exactly when an AWAITING_USER is recorded.
+    `no_commit` (a no-commit install, issue #172 design C4) is passed on to `_can_close_problems`, where an issue row at
+    `NO_COMMIT_END_STATE` also closes; without it the verdict and its messages are as before."""
     lines = (text or "").replace("\r", "").split("\n")
     at = None
     for index, line in enumerate(lines):
@@ -2266,7 +2282,7 @@ def session_verdict_problems(
             "been answered, append `AWAITING_USER: none` at the END of resume_state.md"
         )
     if head == "CAN CLOSE":
-        problems += _can_close_problems(table, phase, status)
+        problems += _can_close_problems(table=table, phase=phase, status=status, no_commit=no_commit)
     return head, problems
 
 
@@ -2274,10 +2290,13 @@ def _cells(row: str) -> List[str]:
     return [cell.strip() for cell in row.strip().strip("|").split("|")]
 
 
-def _can_close_problems(table: List[str], phase: str, status: str) -> List[str]:
-    """CAN CLOSE must be TRUE: no ESCALATED run, every row of the issue table closed / landed / filed, and no ❌ in
-    the /close-session table. Any other table gets no row check."""
+def _can_close_problems(table: List[str], phase: str, status: str, no_commit: bool = False) -> List[str]:
+    """CAN CLOSE must be TRUE: no ESCALATED run, every row of the issue table closed / landed / filed — or, with
+    `no_commit`, at `NO_COMMIT_END_STATE` (a Now cell starting with `NO_COMMIT_NOW_PREFIX`), which the row refusal
+    then names — and no ❌ in the /close-session table. Any other table gets no row check."""
     problems: List[str] = []
+    closing = CAN_CLOSE_NOW_PREFIXES + ((NO_COMMIT_NOW_PREFIX,) if no_commit else ())
+    end_state = f"{NO_COMMIT_END_STATE}, " if no_commit else ""
     if "ESCALATED" in ((phase or "").strip().upper(), (status or "").strip().upper()):
         problems.append("the head says CAN CLOSE, but this run recorded ESCALATED — the head is NOT DONE or NEEDS YOU")
     if not table:
@@ -2288,10 +2307,10 @@ def _can_close_problems(table: List[str], phase: str, status: str) -> List[str]:
         for row in rows:
             cells = _cells(row)
             now = cells[1].lstrip("*_").strip().lower() if len(cells) > 1 else ""
-            if not now.startswith(("closed", "landed", "filed")):
+            if not now.startswith(closing):
                 problems.append(
                     f"the head says CAN CLOSE, but row {cells[0]} is {cells[1] if len(cells) > 1 else '(empty)'!r} — "
-                    "only closed, landed — deploy check pending, and filed rows can close"
+                    f"only closed, landed — deploy check pending, {end_state}and filed rows can close"
                 )
     elif len(header) >= 3 and header[0] == "#" and header[1] == "check" and header[2] == "\u2713":
         for row in rows:

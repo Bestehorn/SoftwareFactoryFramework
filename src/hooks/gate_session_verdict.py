@@ -12,6 +12,11 @@ the delivery redesign): 0 of 10 `/close-session` turns printed their verdict, an
 prose or a block whose header said "FINISHED — 0 closed" next to "Status IN_PROGRESS" (docs/reports/
 session-endings-analysis-2026-11-01.md).
 
+In a no-commit install (`hooklib.no_commit_install` of the project directory, issue #172 design C4) the target's
+maintainers merge, so a session ends at its open pull request: CAN CLOSE also closes an issue row whose Now cell
+starts with `pull request open`, and the refusal names `pull request open — target CI green` among the rows that
+can close, on its CAN CLOSE line and among its Now values. Everywhere else the verdict is as before.
+
 Not judged: an unregistered or broken session, a run of any other MODE, a run that is NOT released (the issue-loop
 brake judges it), a turn that an earlier Stop gate of this dispatch already refuses, a turn a `[run-watchdog]` tick
 started (it answers `idle`), a turn that archived the session AFTER printing a valid CAN CLOSE block, and a host
@@ -29,15 +34,43 @@ ORDER = 25  # framework gates 10..90: after the issue-loop brake (20), which jud
 ARCHIVE_TOOL_SUFFIX = "archive_session"
 
 
+#: The CAN CLOSE line of `_message`'s head list and its Now values; a no-commit install's pair names its end state
+#: `lib.NO_COMMIT_END_STATE` (issue #172, design C4).
+CAN_CLOSE_LINE = (
+    "  SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending, or filed; nothing waits for\n"
+    "                                the operator; the close-out is done\n"
+)
+NOW_VALUES = (
+    "Now is one of: closed · landed — deploy check pending · returned: <why> · blocked: <why> · filed ·\nnot started.\n"
+)
+NO_COMMIT_CAN_CLOSE_LINE = (
+    "  SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending,\n"
+    f"                                {lib.NO_COMMIT_END_STATE}, or filed; nothing waits for the operator;\n"
+    "                                the close-out is done\n"
+)
+NO_COMMIT_NOW_VALUES = (
+    f"Now is one of: closed · landed — deploy check pending · {lib.NO_COMMIT_END_STATE} · returned: <why> ·\n"
+    "blocked: <why> · filed · not started.\n"
+)
+
+
 def _archived_after_can_close(
-    turn: lib.TurnView, awaiting_substantive: bool, allow_issues: bool, phase: str, status: str
+    turn: lib.TurnView, awaiting_substantive: bool, allow_issues: bool, phase: str, status: str, no_commit: bool
 ) -> bool:
     """True when the turn printed a VALID, TRUE `SESSION: CAN CLOSE` block and archived the session after it: the
-    archived session's last line may then be the harness's "archived" note — the verdict is right above it."""
+    archived session's last line may then be the harness's "archived" note — the verdict is right above it. Judged
+    with `no_commit` as the last message is."""
     valid = False
     for kind, value in turn.events:
         if kind == "text":
-            head, problems = lib.session_verdict_problems(value, awaiting_substantive, allow_issues, phase, status)
+            head, problems = lib.session_verdict_problems(
+                text=value,
+                awaiting_substantive=awaiting_substantive,
+                allow_issues_block=allow_issues,
+                phase=phase,
+                status=status,
+                no_commit=no_commit,
+            )
             if head == "CAN CLOSE" and not problems:
                 valid = True
         elif kind == "tool" and value.endswith(ARCHIVE_TOOL_SUFFIX) and valid:
@@ -45,7 +78,11 @@ def _archived_after_can_close(
     return False
 
 
-def _message(problems: list, rules_doc: str) -> str:
+def _message(problems: list, rules_doc: str, no_commit: bool = False) -> str:
+    """The refusal: the problems, then the shape to end with; with `no_commit` its CAN CLOSE line and its Now values
+    name the end state `lib.NO_COMMIT_END_STATE`."""
+    can_close = NO_COMMIT_CAN_CLOSE_LINE if no_commit else CAN_CLOSE_LINE
+    now_values = NO_COMMIT_NOW_VALUES if no_commit else NOW_VALUES
     return (
         f"{HOOK}: REFUSING the stop — this run is done for now, so its LAST message is the SESSION verdict the\n"
         f"operator closes the session on, and it is not: {'; '.join(problems)}.\n"
@@ -53,12 +90,10 @@ def _message(problems: list, rules_doc: str) -> str:
         "\n"
         f"{lib.SESSION_TEMPLATE}\n"
         "The head is ONE of:\n"
-        "  SESSION: CAN CLOSE — …        every row closed, landed — deploy check pending, or filed; nothing waits for\n"
-        "                                the operator; the close-out is done\n"
+        f"{can_close}"
         "  SESSION: NEEDS YOU — <one line> exactly when an AWAITING_USER reason is recorded\n"
         "  SESSION: NOT DONE — <one line> what is left, and who has it\n"
-        "Now is one of: closed · landed — deploy check pending · returned: <why> · blocked: <why> · filed ·\n"
-        "not started.\n"
+        f"{now_values}"
         "Tasks are ticked/total re-read from the tracker. In the desktop app the wrap_up recap repeats the SESSION\n"
         f"line. ({rules_doc})\n"
     )
@@ -93,13 +128,26 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one exemption per l
         return lib.allow()
     awaiting_substantive = lib.is_substantive_escalation(awaiting)
     allow_issues = turn.prompt is None or "/close-session" in (turn.prompt or "")
-    if _archived_after_can_close(turn, awaiting_substantive, allow_issues, phase, status):
+    no_commit = lib.no_commit_install(project_dir=ctx.project_dir)
+    if _archived_after_can_close(
+        turn=turn,
+        awaiting_substantive=awaiting_substantive,
+        allow_issues=allow_issues,
+        phase=phase,
+        status=status,
+        no_commit=no_commit,
+    ):
         lib.counter_reset(counter)
         ctx.log(HOOK, "ALLOW", f"run={sid[:8]} archived after a CAN CLOSE verdict")
         return lib.allow()
     texts = turn.texts
     head, problems = lib.session_verdict_problems(
-        texts[-1] if texts else "", awaiting_substantive, allow_issues, phase, status
+        text=texts[-1] if texts else "",
+        awaiting_substantive=awaiting_substantive,
+        allow_issues_block=allow_issues,
+        phase=phase,
+        status=status,
+        no_commit=no_commit,
     )
     if not problems:
         lib.counter_reset(counter)
@@ -121,4 +169,6 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one exemption per l
         ctx.log(HOOK, "ALLOW_COUNTER_UNWRITABLE", f"counter={counter}")
         return lib.allow()
     ctx.log(HOOK, "BLOCK", f"run={sid[:8]} blocks={blocks + 1} head={head} problems={problems}")
-    return lib.block(_message(problems, f"{ctx.host.config_dir}/docs/delivery.md"))
+    return lib.block(
+        reason=_message(problems=problems, rules_doc=f"{ctx.host.config_dir}/docs/delivery.md", no_commit=no_commit)
+    )

@@ -193,3 +193,21 @@ gives.
 **Artifacts touched:** `tasks.md`
 
 Correction, appended: DL-021 was recorded at 2027-01-01T02:26Z (`date -u`), not at the time its header gives.
+
+## DL-022 — 2027-01-01T03:13:58Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The work-issue block's Step 3 bullet writes the unbound spec path `<worktree>/.claude/specs/<slug>` that AC-3.1 names, restating C5's "the spec directory as Step 3 decides it" in the criterion's own words.
+**Driver:** T3.1 report: the AC-3.1 row on the work-issue block asserts the path, because design § Correctness Properties says that block holds every token of each criterion; C5's bullet does not spell it.
+**Alternatives considered:** Edit design C5 after approval (scope frozen; the criterion already names the path); drop the row (it is the AC-3.1 oracle).
+**Evidence:** `requirements.md` AC-3.1; `design.md` § Correctness Properties (AC-3.1 to AC-3.3 row); `test/test_no_commit_work_texts.py` AC-3.1 rows
+**Supersedes:** none
+**Artifacts touched:** `clients/claude/commands/work-issue.md` (T3.3)
+
+## DL-023 — 2027-01-01T03:30:13Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** Both wrappers import `install_mode` with a plain import statement at the point of use, and both wrappers' import scans allow it by name beside the settings accessor.
+**Driver:** T2.4 report: `test/test_gitlab_api_properties.py::test_standard_library_only` failed on `gitlab_wrapper.py: install_mode`; T2.2's `importlib.import_module` passed the GitHub scan only because the scan cannot see a dynamic import.
+**Alternatives considered:** Load the script by file path (evades the scan); keep the dynamic import on GitHub (the two scans would judge the same import differently).
+**Evidence:** design C3 step 2; `src/payload/scripts/install_mode.py` imports (standard library, `framework_settings`, `framework_update_check`, `suite_semaphore`); `test/test_github_wrapper_coverage.py` `INSTALL_MODE_SCRIPT`
+**Supersedes:** none
+**Artifacts touched:** `src/payload/scripts/github_wrapper.py`, `test/test_github_wrapper_coverage.py`, `test/test_gitlab_api_properties.py`

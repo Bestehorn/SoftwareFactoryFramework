@@ -13,6 +13,10 @@ was a duty cycle and the handshake could spend it.
 The delivery settings, the wrapper and its interpreter, the contract, the release marker and the live runs are read
 under `Context.framework_root`; every git call and the wrapper's working directory are the project directory (issue
 #182, design D5).
+
+In a no-commit install (`hooklib.no_commit_install` of the project directory, issue #172 design C4) a single-issue
+run at a completion value is released without `check-handoff`, whatever the delivery settings hold: its session ends
+at an open pull request, not at a landing. A malformed or a `committed` mode record changes nothing.
 """
 
 from __future__ import annotations
@@ -754,8 +758,12 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
 
 def _delivered_by_queue(ctx: lib.Context, issue: str) -> bool:
     """A real issue number, and a project whose delivery runs through the steward or the verdict watcher — where a
-    "done" single-issue run must have landed its PR and left only (post-deploy) items open."""
+    "done" single-issue run must have landed its PR and left only (post-deploy) items open. False in a no-commit
+    install, before the delivery settings are read: its session ends at an open pull request, so no check-handoff is
+    asked (issue #172 design C4)."""
     if lib.is_placeholder(issue) or not re.search(r"\d", issue or ""):
+        return False
+    if lib.no_commit_install(project_dir=ctx.project_dir):
         return False
     settings = lib.delivery_settings(project_dir=ctx.framework_root)
     return settings.get("merge") == "steward" or settings.get("verification") == "watcher"
