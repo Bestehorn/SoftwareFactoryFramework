@@ -1,4 +1,5 @@
-"""setup_hooks.py - point this clone's local ``core.hooksPath`` at ``.githooks`` or at the framework hook directory.
+"""setup_hooks.py - point this clone's local ``core.hooksPath`` at ``.githooks`` or at the framework hook directory,
+and record the Python command the git hooks start with.
 
 The setup step of issue #209 design C2 and, for a no-commit install, of issue #179 design C4 and C5. A committed
 install's hooks are the tracked ``.githooks``, named by the relative local value ``.githooks``. A no-commit install's
@@ -7,13 +8,23 @@ work tree, named by an absolute local value; they chain to the hooks of the valu
 holds. A no-commit install's setup also sets the local ``push.default`` to ``nothing`` (issue #176 AC-3, DL-005), so a
 push with no refspec sends nothing. Every write of ``<git common dir>/config`` is guarded (issue #229 design C3): the
 file is copied aside first, and a write after which git cannot read it, or a prior setting is missing or holds another
-value, is undone from the copy and fails. Installed from ``src/payload/scripts/setup_hooks.py`` to
-``scripts/setup_hooks.py``.
+value, is undone from the copy and fails.
+
+Before any check or write, the setup step selects the Python command the git hooks start with (issue #229 design C2 and
+C4): it probes each candidate of ``HOOK_COMMANDS`` in order, ``python`` first, found on an absolute ``PATH`` entry only,
+never starting the Microsoft Store alias, under ``-I`` and bounded by ``PROBE_TIMEOUT_SECONDS``, and records the first
+that runs Python 3.9 or later in the local ``framework.gitHookCommand`` (``RECORD_KEY``) as its last write. Where none
+does, it fails naming each candidate and what it did, having written nothing. Both hook files start the recorded
+command through their two-line ``#!/bin/sh`` header, and ``python`` where nothing is recorded. Installed from
+``src/payload/scripts/setup_hooks.py`` to ``scripts/setup_hooks.py``.
+
 It is one self-contained file: standard library only, Python 3.9+, no sibling import, so it runs from a staging export
 before anything else of the framework is installed, and under ``python -I``. It carries copies of ``install_mode``'s
-record constants and of ``framework_settings.GIT_LOCAL_ENV``, which tests hold equal to their sources; of
-``framework_settings.write_atomically``; and of the hook program's chained-directory rule
-(``templates/githooks/pre-commit`` ``chained_directory``), which a test holds to the same answers.
+record constants, of ``framework_settings.GIT_LOCAL_ENV``, and of ``hooklib``'s ``HOOK_INTERPRETERS`` and
+``STORE_ALIAS_MARK`` (as ``HOOK_COMMANDS`` and ``STORE_ALIAS_MARK``), which tests hold equal to their sources; of
+``framework_settings.write_atomically``; and of the hook program's chained-directory rule and its Windows program
+lookup (``templates/githooks/pre-commit`` ``chained_directory`` and ``path_lookup``, the latter as ``find_command``),
+which tests hold to the same answers.
 
 Its callers: ``framework_install.py install`` and ``apply`` call ``enable`` in process through
 ``framework_installer.git.ProjectGit``, with no hook source, so a no-commit install is skipped there (the no-commit
@@ -22,22 +33,30 @@ gate runs ``--session-start`` as a child.
 
 USAGE (from anywhere in a work tree)
   python scripts/setup_hooks.py
-      writes ``git config --local core.hooksPath .githooks`` at the work tree's top level and prints
-      "core.hooksPath: set the local value to .githooks", naming the scope and value it replaced; notes a system value
-      that no longer applies and a missing .secrets.baseline that the pre-commit config's detect-secrets needs
+      selects the hook command; writes ``git config --local core.hooksPath .githooks`` at the work tree's top level
+      and prints "core.hooksPath: set the local value to .githooks", naming the scope and value it replaced; notes a
+      system value that no longer applies and a missing .secrets.baseline that the pre-commit config's detect-secrets
+      needs; and last records the command and prints "framework.gitHookCommand: set the local value to <command>, the
+      command the git hooks start with"
   python scripts/setup_hooks.py --hook-source DIR
-      in a no-commit install: copies DIR/pre-commit and DIR/pre-push (a release export's templates/githooks) into the
-      framework hook directory, and DIR/pre-commit under each other githooks name the chained directory holds as a
-      file; records the value it replaces in the chain record; writes the absolute directory as the local
-      core.hooksPath, reads it back and prints "core.hooksPath: set the local value to <dir>", naming the scope and
-      value it replaced and the names it chains; then writes ``git config --local push.default nothing``, reads it back
-      and prints "push.default: set the local value to nothing" (#176 AC-3). It writes nothing in the work tree, and
-      without the option it refuses. In a committed install DIR is not read and push.default is left as it is
+      in a no-commit install: selects the hook command; copies DIR/pre-commit and DIR/pre-push (a release export's
+      templates/githooks) into the framework hook directory, and DIR/pre-commit under each other githooks name the
+      chained directory holds as a file; records the value it replaces in the chain record; writes the absolute
+      directory as the local core.hooksPath, reads it back and prints "core.hooksPath: set the local value to <dir>",
+      naming the scope and value it replaced and the names it chains; then writes ``git config --local push.default
+      nothing``, reads it back and prints "push.default: set the local value to nothing" (#176 AC-3); and last records
+      the command and prints its line, as above. It writes nothing in the work tree, and without the option it
+      refuses. In a committed install DIR is not read and push.default is left as it is
   python scripts/setup_hooks.py --session-start
-      the gate's form: judges only from the top level of a work tree, prints at most one line on standard output,
-      repairs a value that does not resolve to .githooks, or in a no-commit install to the framework hook directory
-      (recording the value it replaces and adding the mirror copies the directory lacks), and never changes the
-      executable bit of an existing file
+      the gate's form: judges only from the top level of a work tree and prints at most one hooks-path line and one
+      hook-command line on standard output. It repairs a value that does not resolve to .githooks, or in a no-commit
+      install to the framework hook directory (recording the value it replaces and adding the mirror copies the
+      directory lacks), and never changes the executable bit of an existing file. Where that part did not fail, it
+      checks the recorded command: a member of HOOK_COMMANDS that still works is left as it is, silently; otherwise,
+      never starting a recorded value that is no member, it selects again, reusing the recorded member's probe,
+      records the first working candidate and prints "GIT HOOKS: set the local framework.gitHookCommand to
+      <command>, ...", or where none works leaves the record as it is and prints "GIT HOOKS CANNOT RUN: ..." naming
+      each candidate and what it did
 
 FILES (in the clone's git common directory, which every worktree of the clone shares)
   framework-install-mode.json  install_mode.py's record: "mode": "no-commit" makes the setup step take the framework
@@ -46,13 +65,16 @@ FILES (in the clone's git common directory, which every worktree of the clone sh
                                each other githooks name the chained directory holds as a file
   framework-hooks-chain.json   the chain record: {"scope": ..., "value": ...}, the core.hooksPath the framework hook
                                directory replaced, null for both where no value was set
-  config                       git's local configuration, written only through git config --local: core.hooksPath,
-                               and in a no-commit install push.default = nothing (#176 AC-3); --session-start and a
-                               committed install leave push.default as it is (#176 UB-1). Each write is guarded: the
-                               file is copied aside, its prior settings listed (git config --local --list -z), the
-                               write run, and the settings listed again; a write after which git cannot read the
-                               file, or a prior setting is missing or holds another value, is a damaging write, and
-                               the file is restored from the copy and the write fails (#229 design C3)
+  config                       git's local configuration, written only through git config --local: core.hooksPath;
+                               framework.gitHookCommand, the record of the selected command, a member of
+                               HOOK_COMMANDS and never a path, every value of it replaced with --replace-all (#229
+                               design C2, § Data "The record"); and in a no-commit install push.default = nothing
+                               (#176 AC-3); --session-start and a committed install leave push.default as it is (#176
+                               UB-1). Each write is guarded: the file is copied aside, its prior settings listed (git
+                               config --local --list -z), the write run, and the settings listed again; a write after
+                               which git cannot read the file, or a prior setting is missing or holds another value,
+                               is a damaging write, and the file is restored from the copy and the write fails (#229
+                               design C3)
   config.framework-backup-*    the copy of config made before each write (tempfile.mkstemp, owner-only on POSIX),
                                flushed to disk before the write starts: removed after a write that git refused or
                                that did no damage, kept and named in the failure after a damaging write, whether the
@@ -61,9 +83,11 @@ FILES (in the clone's git common directory, which every worktree of the clone sh
                                mode config had, writes the copy's bytes into it and renames it over config; a lock
                                another writer holds is waited for, then the restore fails naming it
 
-EXIT CODES  the command line: 0 done; 1 a failure (the reason on standard error), a no-commit install without
---hook-source included; 2 a usage error (argparse's own exit). ``--session-start``: 0 judged (silent or the repaired
-line); 1 the failure line; 3 not judged, only where its directory is not the top level of a work tree, nothing printed.
+EXIT CODES  the command line: 0 done; 1 a failure (the reason on standard error), no working candidate and a no-commit
+install without --hook-source included; 2 a usage error (argparse's own exit). ``--session-start``: 0 judged (silent,
+or the repaired line, the hook-command line, or both); 1 where either line it printed is a failure line ("GIT HOOKS NOT
+ENABLED: ..." or "GIT HOOKS CANNOT RUN: ..."); 3 not judged, only where its directory is not the top level of a work
+tree, nothing printed.
 """
 
 from __future__ import annotations
@@ -73,16 +97,17 @@ import io
 import json
 import logging
 import os
+import re
 import shutil
 import stat
-import subprocess  # nosec B404  # git with a fixed argv (rev-parse, config), never a shell
+import subprocess  # nosec B404  # fixed argument lists, never a shell: git, and the probes of the hook command
 import sys
 import tempfile
 import time
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Protocol, Sequence, Tuple, Type
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Protocol, Sequence, Tuple, Type
 
 LOGGER_NAME = "setup_hooks"
 PROGRAM = "setup_hooks.py"
@@ -250,6 +275,37 @@ LOCK_MODE = 0o600
 #: A runner that raises counts as a git call that exited non-zero, its message as git's error (#229 design C3).
 RUNNER_RAISED = -1
 
+# --- The selection and the record (#229 design C2, § Data "The record") --------------------------------------------
+#: A copy of `hooklib.HOOK_INTERPRETERS`, held equal by `test/test_git_hooks.py` `test_the_hook_commands_agree`: the
+#: candidate commands, in the order they are tried; the first is the one the hook header starts with no record.
+HOOK_COMMANDS: Tuple[str, ...] = ("python", "python3")
+#: A copy of `hooklib.STORE_ALIAS_MARK`: a path holding it is the Microsoft Store alias, which is never started.
+STORE_ALIAS_MARK = "WindowsApps"
+#: The `PATH` the forms select on: this process's (#229 design C4), none where it has none.
+PATH_VARIABLE = "PATH"
+NO_SEARCH_PATH = ""
+#: `find_command` under the Windows rules looks for `<name>.exe`, as the hook program's `path_lookup` does.
+WINDOWS_EXECUTABLE_SUFFIX = ".exe"
+#: The probe: `-I` keeps the `PYTHON*` variables and the working directory out of it (docs.python.org, command line),
+#: and `PROBE_SOURCE` prints `<major>.<minor>` and exits non-zero below 3.9. A candidate is never started without
+#: arguments, since the Store stub would open the Store.
+PROBE_FLAGS: Tuple[str, ...] = ("-I", "-c")
+PROBE_SOURCE = 'import sys; print("%d.%d" % sys.version_info[:2]); sys.exit(sys.version_info < (3, 9))'
+#: The bound on one probe: `len(HOOK_COMMANDS)` times it stays below `gate_git_hooks.SETUP_TIMEOUT_SECONDS`, so probes
+#: that all run to their bound do not by themselves make the gate's bound fire (UB-6).
+PROBE_TIMEOUT_SECONDS = 5
+#: The oldest Python a working candidate runs, and how a probe's version is read and named.
+PYTHON_FLOOR: Tuple[int, int] = (3, 9)
+VERSION_PATTERN = re.compile(pattern=r"([0-9]+)\.([0-9]+)")
+VERSION_TEXT = "{major}.{minor}"
+FLOOR_TEXT = VERSION_TEXT.format(major=PYTHON_FLOOR[0], minor=PYTHON_FLOOR[1])
+PROBE_SUCCESS = 0
+#: The record: the local key, its read, and its write, followed by the command (`--replace-all` replaces every value).
+RECORD_KEY = "framework.gitHookCommand"
+READ_RECORD: Tuple[str, ...] = ("config", "--local", "--get", RECORD_KEY)
+WRITE_RECORD: Tuple[str, ...] = ("config", "--local", "--replace-all", RECORD_KEY)
+STEP_READ_RECORD = step_name(arguments=READ_RECORD)
+
 # --- Text -----------------------------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
 #: Git's bytes as text: a byte that is not UTF-8 keeps its value as a lone surrogate, so the value still names its path.
@@ -296,12 +352,41 @@ DAMAGE_OTHER_VALUE = "the prior setting {keys} holds another value after it"
 MESSAGE_PATH_FAILED = "{path}: {reason}"
 MESSAGE_RECORD = "{path} is not a readable install-mode record: {problem}"
 MESSAGE_CHAIN_RECORD = "{path} is not a readable hook chain record: {problem}"
+#: #229 design C2 `probe`, its table of what a candidate did.
+DID_NOT_FOUND = "not found on PATH"
+DID_STORE_ALIAS = "{path} is the Microsoft Store alias"
+DID_NOT_STARTED = "{path} could not start: {reason}"
+DID_TIMED_OUT = "{path} did not finish within {bound} seconds"
+DID_RUNS = "{path} runs Python {version}"
+DID_TOO_OLD = f"{{path}} runs Python {{version}}, older than {FLOOR_TEXT}"
+DID_EXITED = "{path} exited {status}{said}"
+DID_NO_VERSION = "{path} printed {output}, not a Python version"
+#: What a `DID_NO_VERSION` names where the candidate printed nothing at all.
+PRINTED_NOTHING = "nothing"
+#: The tail naming what a child printed on standard error, where it printed anything.
+SAID = ": {errors}"
+#: #229 design § Error handling, no working candidate: each candidate's `<name>: <did>`, joined with `; `.
+CANDIDATE_REASON = "{name}: {did}"
+REASONS_SEPARATOR = "; "
+NO_COMMAND = f"no Python command on this PATH runs Python {FLOOR_TEXT} or later"
+MESSAGE_NO_COMMAND = f"{NO_COMMAND}: {{reasons}}"
+#: #229 design § Error handling, the record read fails (session start only).
+MESSAGE_RECORD_READ = "{step} exited {status}{said}"
+#: #229 design C4: the command line's last line in both modes, in the form of the `core.hooksPath` and `push.default`
+#: lines (AC-1.3).
+LINE_COMMAND = f"{RECORD_KEY}: set the local value to {{command}}, the command the git hooks start with"
 SESSION_REPAIRED_TO = "GIT HOOKS: set the local core.hooksPath to {directory}"
 SESSION_REPAIRED = SESSION_REPAIRED_TO.format(directory=HOOKS_DIR_NAME)
 NO_VALUE_SET = "; no value was set"
 SESSION_NO_VALUE = f"{SESSION_REPAIRED}{NO_VALUE_SET}"
 SESSION_ALSO_CHAINS = "GIT HOOKS: {directory} also chains {names}"
 SESSION_FAILED = "GIT HOOKS NOT ENABLED: {reason}. Run: {command}"
+#: #229 design C4 `_reselect` and § Error handling: the session start's hook-command lines (AC-3.2, AC-3.3).
+SESSION_COMMAND_SET = f"GIT HOOKS: set the local {RECORD_KEY} to {{command}}, the command the git hooks start with"
+SESSION_NO_COMMAND = (
+    f"GIT HOOKS CANNOT RUN: {NO_COMMAND} ({{reasons}}); every commit and push fails until one of them runs Python "
+    f"{FLOOR_TEXT} or later"
+)
 SETUP_COMMAND_IN_TOP = f"python {INSTALLED_DIR_NAME}/{PROGRAM}"
 SETUP_COMMAND_ELSEWHERE = "python {path}"
 QUOTED = '"{text}"'
@@ -400,6 +485,13 @@ class NotEffectiveError(SetupHooksError):
         return f"{self.message}{MESSAGE_OUTRANKS.format(value=self.written)}"
 
 
+class NoHookCommandError(SetupHooksError):
+    """No candidate of `HOOK_COMMANDS` is a working candidate (#229 AC-3.1, design C2 `select_command`, DL-017): the
+    message is `MESSAGE_NO_COMMAND`, joining every candidate's `<name>: <did>`, so it reaches `install`'s reasons after
+    `framework_installer.commands.naming_written` wraps it; `details` holds those lines, one per candidate, in the order
+    of `HOOK_COMMANDS`."""
+
+
 # --- The git runner (Strategy; the signature of `framework_installer.git.IsolatedGit.run`) --------------------------
 
 
@@ -457,6 +549,24 @@ def local_git_env() -> Dict[str, str]:
     }
 
 
+def run_child(
+    *, argv: Sequence[str], timeout: float, cwd: Optional[Path] = None, env: Optional[Mapping[str, str]] = None
+) -> subprocess.CompletedProcess[bytes]:
+    """One child of this module, the one place it starts a process: `argv` with no shell, from `cwd` (this process's
+    working directory where None), in `env` (this process's environment where None), its standard input the null
+    device, both streams captured as bytes, bounded by `timeout`. `subprocess.run`'s `OSError` and `TimeoutExpired`
+    propagate."""
+    return subprocess.run(  # nosec B603  # a fixed argument list, no shell: git, or a probe of an absolute path
+        args=list(argv),
+        cwd=None if cwd is None else str(cwd),
+        env=None if env is None else dict(env),
+        capture_output=True,
+        stdin=subprocess.DEVNULL,
+        check=False,
+        timeout=timeout,
+    )
+
+
 class LocalGit:
     """git run from `root` with an argument list and no shell, its standard input closed, each call bounded by
     `GIT_TIMEOUT_SECONDS`, in the environment of `local_git_env`."""
@@ -465,16 +575,10 @@ class LocalGit:
         self.root = root
 
     def run(self, *, step: str, arguments: Sequence[str]) -> GitReply:
-        """One call; a git that cannot start or does not finish raises `SetupHooksError` naming `step`."""
+        """One call (`run_child`); a git that cannot start or does not finish raises `SetupHooksError` naming `step`."""
         try:
-            completed = subprocess.run(  # nosec B603  # git with a fixed argv, no shell
-                args=[GIT_PROGRAM, *arguments],
-                cwd=str(self.root),
-                env=local_git_env(),
-                capture_output=True,
-                stdin=subprocess.DEVNULL,
-                check=False,
-                timeout=GIT_TIMEOUT_SECONDS,
+            completed = run_child(
+                argv=(GIT_PROGRAM, *arguments), timeout=GIT_TIMEOUT_SECONDS, cwd=self.root, env=local_git_env()
             )
         except subprocess.TimeoutExpired:
             raise SetupHooksError(message=f"{step} did not finish within {GIT_TIMEOUT_SECONDS} seconds") from None
@@ -989,6 +1093,145 @@ def _restored_error(*, step: str, damage: str, config: Path, copy: Path, mode: i
     return GitWriteError(message=message, restored=True, copy=copy)
 
 
+# --- The selection and the record (#229 design C2, § Data "The record") --------------------------------------------
+
+
+def _is_executable(*, path: Path) -> bool:
+    """Whether this process may execute `path`, as `shutil.which` judges it (`os.access` with `os.X_OK`)."""
+    return os.access(path=path, mode=os.X_OK)
+
+
+def find_command(*, name: str, search_path: str, windows: bool) -> Optional[str]:
+    """The program `name` on `search_path`, a `PATH` value split on `os.pathsep`, its entries in order, every entry
+    that is not absolute skipped, so the working directory is never searched (Microsoft Learn
+    `NeedCurrentDirectoryForExePathW`). Under the Windows rules (`windows`), the first `<entry>/<name>.exe` that is a
+    file, or `<entry>/<name>` where the name ends in `.exe`, compared without case: this module's copy of the hook
+    program's `path_lookup` (`templates/githooks/pre-commit`), held to its answers by `test/test_git_hooks.py`
+    `test_both_path_lookups_agree`. Otherwise, the first `<entry>/<name>` that is a file this process may execute.
+    None where there is none."""
+    file_name = name
+    if windows and not name.lower().endswith(WINDOWS_EXECUTABLE_SUFFIX):
+        file_name = f"{name}{WINDOWS_EXECUTABLE_SUFFIX}"
+    for entry in search_path.split(sep=os.pathsep):
+        directory = Path(entry)
+        if not directory.is_absolute():
+            continue
+        path = directory / file_name
+        if _is_file(path=path) and (windows or _is_executable(path=path)):
+            return str(path)
+    return None
+
+
+#: The first seam (#229 design C2): how a candidate is found, read at call time, so a test replaces it.
+lookup_command: Callable[..., Optional[str]] = find_command
+
+
+def run_probe(*, program: str) -> subprocess.CompletedProcess[bytes]:
+    """The second seam (#229 design C2), read at call time: `program` started as `[program, *PROBE_FLAGS,
+    PROBE_SOURCE]` (`run_child`), with no shell, the null device on standard input, both streams captured as bytes,
+    bounded by `PROBE_TIMEOUT_SECONDS`. A start that fails raises `OSError`, a probe that does not finish
+    `subprocess.TimeoutExpired`."""
+    return run_child(argv=(program, *PROBE_FLAGS, PROBE_SOURCE), timeout=PROBE_TIMEOUT_SECONDS)
+
+
+@dataclass(frozen=True)
+class Probe:
+    """What one candidate did (#229 design C2 `probe`): its `name`, the `path` it was found at (None where it was not
+    found), whether it is `working`, and `did`, the text of the `probe` table."""
+
+    name: str
+    path: Optional[str]
+    working: bool
+    did: str
+
+
+def _judged(*, path: str, completed: subprocess.CompletedProcess[bytes]) -> Tuple[bool, str]:
+    """Whether a probe of `path` that finished as `completed` is working, and what it did, by the last four rows of the
+    `probe` table, the first that applies: exit 0 and a `<major>.<minor>` of at least 3.9 works; a version below 3.9
+    is older; any other non-zero exit names its status and its standard error folded; an exit 0 with no version names
+    what it printed."""
+    output = _folded(data=completed.stdout)
+    matched = VERSION_PATTERN.fullmatch(string=output)
+    if matched is not None:
+        major, minor = (int(part) for part in matched.groups())
+        version = VERSION_TEXT.format(major=major, minor=minor)
+        if (major, minor) < PYTHON_FLOOR:
+            return False, DID_TOO_OLD.format(path=path, version=version)
+        if completed.returncode == PROBE_SUCCESS:
+            return True, DID_RUNS.format(path=path, version=version)
+    if completed.returncode != PROBE_SUCCESS:
+        errors = _folded(data=completed.stderr)
+        said = SAID.format(errors=errors) if errors else ""
+        return False, DID_EXITED.format(path=path, status=completed.returncode, said=said)
+    return False, DID_NO_VERSION.format(path=path, output=output or PRINTED_NOTHING)
+
+
+def probe(*, name: str, search_path: str) -> Probe:
+    """Candidate `name` classified by the table of #229 design C2 `probe`, the first case that applies: not found by
+    `lookup_command` on `search_path` under this OS's rules; found at a path holding `STORE_ALIAS_MARK`, never started;
+    `run_probe` raising `OSError` (it could not start) or `subprocess.TimeoutExpired` (it did not finish within
+    `PROBE_TIMEOUT_SECONDS`); else as `_judged` judges what it printed and its exit."""
+    path = lookup_command(name=name, search_path=search_path, windows=os.name == WINDOWS_OS_NAME)
+    if path is None:
+        return Probe(name=name, path=None, working=False, did=DID_NOT_FOUND)
+    if STORE_ALIAS_MARK in path:
+        return Probe(name=name, path=path, working=False, did=DID_STORE_ALIAS.format(path=path))
+    try:
+        completed = run_probe(program=path)
+    except subprocess.TimeoutExpired:
+        did = DID_TIMED_OUT.format(path=path, bound=PROBE_TIMEOUT_SECONDS)
+        return Probe(name=name, path=path, working=False, did=did)
+    except OSError as error:
+        did = DID_NOT_STARTED.format(path=path, reason=_reason(error=error))
+        return Probe(name=name, path=path, working=False, did=did)
+    working, did = _judged(path=path, completed=completed)
+    return Probe(name=name, path=path, working=working, did=did)
+
+
+def process_search_path() -> str:
+    """The `PATH` the forms select on: this process's (#229 design C4), empty where it has none."""
+    return os.environ.get(PATH_VARIABLE, NO_SEARCH_PATH)
+
+
+def select_command(*, search_path: str, known: Optional[Mapping[str, Probe]] = None) -> str:
+    """The first member of `HOOK_COMMANDS` that is a working candidate on `search_path` (#229 design C2, DL-016):
+    each is probed in order, reusing a `Probe` that `known` holds under its name, and none after the first working
+    one. Where none works, `NoHookCommandError`, whose message joins every candidate's `<name>: <did>` and whose
+    `details` are those lines (DL-017)."""
+    probes: List[Probe] = []
+    for name in HOOK_COMMANDS:
+        reused = None if known is None else known.get(name)
+        checked = probe(name=name, search_path=search_path) if reused is None else reused
+        if checked.working:
+            return name
+        probes.append(checked)
+    reasons = [CANDIDATE_REASON.format(name=checked.name, did=checked.did) for checked in probes]
+    message = MESSAGE_NO_COMMAND.format(reasons=REASONS_SEPARATOR.join(reasons))
+    raise NoHookCommandError(message=message, details=reasons)
+
+
+def read_record(*, git: GitRunner) -> Optional[str]:
+    """The recorded command, `git config --local --get framework.gitHookCommand` (#229 design C2; `--get` emits the
+    last value), without its line end; None where git exits 1 with no output, the key absent. Any other non-zero exit
+    raises `SetupHooksError` naming the read, its status and git's error (`MESSAGE_RECORD_READ`)."""
+    answer = git.run(step=STEP_READ_RECORD, arguments=READ_RECORD)
+    if answer.returncode == GIT_KEY_ABSENT and not answer.output:
+        return None
+    if answer.returncode != GIT_SUCCESS:
+        said = SAID.format(errors=answer.errors) if answer.errors else ""
+        message = MESSAGE_RECORD_READ.format(step=STEP_READ_RECORD, status=answer.returncode, said=said)
+        raise SetupHooksError(message=message)
+    value = _decoded(data=answer.output)
+    return value[: -len(LINE_END)] if value.endswith(LINE_END) else value
+
+
+def write_record(*, git: GitRunner, common: Path, command: str) -> None:
+    """The record written: `git config --local --replace-all framework.gitHookCommand <command>`, guarded in the common
+    directory `common` (#229 design C2, C3); a refused or damaging write raises `GitWriteError` naming the write
+    (`_write_config`)."""
+    _write_config(git=git, common=common, arguments=(*WRITE_RECORD, command))
+
+
 # --- The setup step (design C2 `enable`; #179 design C4) ------------------------------------------------------------
 
 
@@ -998,7 +1241,8 @@ class EnableResult:
     effective value before the write, when that did not resolve) and, in a committed install, the system-scope value
     of the listing and whether `.secrets.baseline` is missing while `.pre-commit-config.yaml` names `detect-secrets`;
     in a no-commit install, the framework hook `directory`, the names it `mirrored`, and whether it set the local
-    `push.default` to `nothing` and read it back (`push_default_set`, #176 AC-3)."""
+    `push.default` to `nothing` and read it back (`push_default_set`, #176 AC-3); in either mode, the `command` it
+    selected and recorded (#229 design C4), None where it skipped."""
 
     skipped: bool
     replaced: Optional[ScopedValue] = None
@@ -1007,6 +1251,7 @@ class EnableResult:
     directory: Optional[Path] = None
     mirrored: Tuple[str, ...] = ()
     push_default_set: bool = False
+    command: Optional[str] = None
 
 
 def _hooks_directory(*, root: Path) -> Path:
@@ -1115,11 +1360,11 @@ def baseline_missing(*, root: Path) -> bool:
         raise SetupHooksError(message=f"{config} cannot be read: {_reason(error=error)}") from None
 
 
-def _enable_committed(*, root: Path, common: Path, git: GitRunner) -> EnableResult:
+def _enable_committed(*, root: Path, common: Path, git: GitRunner, command: str) -> EnableResult:
     """#209 design C2 `enable` from its step 3, in its order (UB-2): no `.githooks` raises (UB-8); the listing; the
     one write of `.githooks`, guarded in the common directory `common` (AC-1.3; #229 design C3); the value read back,
     which must resolve (AC-1.4); the execute bits where `os.name != "nt"` (UB-7); then what was replaced and the notes'
-    conditions (UB-8)."""
+    conditions (UB-8), and the `command` `enable` selected (#229 design C4)."""
     hooks = _hooks_directory(root=root)
     values = listing(git=git)
     before = values[-1] if values else None
@@ -1131,17 +1376,19 @@ def _enable_committed(*, root: Path, common: Path, git: GitRunner) -> EnableResu
         replaced=None if resolves(top=root, value=_value_of(scoped=before), hooks=hooks) else before,
         system_value=_system_value(values=values),
         baseline_missing=baseline_missing(root=root),
+        command=command,
     )
 
 
-def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path) -> EnableResult:
+def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path, command: str) -> EnableResult:
     """#179 design C4 step 3, in its order, writing only in `common` (AC-1.6): a source hook that is not a file raises
     `NoHookSourceError` (AC-1.7); a `worktree`-scope value raises `WorktreeValueError` (AC-1.8); the framework hook
     directory, made before the effective value is compared with it, so a value naming a deleted directory still keeps
     the chain record (AC-1.5); the chained directory and its mirror names; both copies and the mirror copies, with the
     execute bits where `os.name != "nt"` (AC-1.1, AC-1.9); the chain record where the value is replaced (AC-1.2); the
     absolute local value, read back (AC-1.3, AC-1.4); then the local `push.default nothing`, read back (#176 AC-3);
-    both config writes guarded (#229 design C3)."""
+    both config writes guarded (#229 design C3). The result carries the `command` `enable` selected (#229 design
+    C4)."""
     _require_hooks(directory=source, refusal=NoHookSourceError)
     before = effective(git=git)
     _refuse_worktree(before=before)
@@ -1165,20 +1412,30 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
         directory=hooks,
         mirrored=mirrored,
         push_default_set=True,
+        command=command,
     )
 
 
 def enable(*, root: Path, git: GitRunner, hook_source: Optional[Path] = None) -> EnableResult:
-    """The setup step proper in the work tree whose top level is `root` (#179 design C4 `enable`, in its order): the
-    common directory; a no-commit install given no `hook_source` returns `skipped` and writes nothing, the installer's
-    in-process call (UB-3); given one, the no-commit placement from it (`_enable_no_commit`); otherwise #209's steps,
-    `hook_source` unread (UB-2). Every config write is guarded in the common directory (#229 design C3)."""
+    """The setup step proper in the work tree whose top level is `root` (#179 design C4 `enable` and #229 design C4,
+    in their order): the common directory; a no-commit install given no `hook_source` returns `skipped`, with no
+    selection and no write, the installer's in-process call (UB-3); otherwise the hook command selected on this
+    process's `PATH` (`select_command`) before any check or write of either mode, so where no candidate works
+    `NoHookCommandError` leaves the config file and the record untouched (#229 AC-3.1); then, given `hook_source`, the
+    no-commit placement from it (`_enable_no_commit`), else #209's steps, `hook_source` unread (UB-2); and last the
+    record of the selected command (`write_record`), replacing any earlier one (#229 AC-1.1). Every config write is
+    guarded in the common directory (#229 design C3)."""
     common = common_dir(root=root, git=git)
-    if no_commit(common=common):
-        if hook_source is None:
-            return EnableResult(skipped=True)
-        return _enable_no_commit(root=root, common=common, git=git, source=hook_source)
-    return _enable_committed(root=root, common=common, git=git)
+    no_commit_install = no_commit(common=common)
+    if no_commit_install and hook_source is None:
+        return EnableResult(skipped=True)
+    command = select_command(search_path=process_search_path())
+    if no_commit_install and hook_source is not None:
+        result = _enable_no_commit(root=root, common=common, git=git, source=hook_source, command=command)
+    else:
+        result = _enable_committed(root=root, common=common, git=git, command=command)
+    write_record(git=git, common=common, command=command)
+    return result
 
 
 def _replacing(*, line: str, replaced: Optional[ScopedValue]) -> str:
@@ -1195,13 +1452,10 @@ def _also_chains(*, line: str, names: Sequence[str]) -> str:
     return LINE_ALSO_CHAINS.format(line=line, names=NAMES_SEPARATOR.join(names))
 
 
-def command_lines(*, result: EnableResult) -> List[str]:
-    """The command line's lines on standard output for `result` (#209 design C2 and #179 design C4, the tables of
-    lines). A no-commit install's are the set line, then the `push.default` line where the result set it (#176 AC-3),
-    and no note: a replaced system value is chained, not overridden. A skipped result, a no-commit install without
-    `--hook-source`, raises `NoHookSourceError` (#179 AC-1.7)."""
-    if result.skipped:
-        raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
+def _mode_lines(*, result: EnableResult) -> List[str]:
+    """The lines of `result`'s install mode (#209 design C2 and #179 design C4, the tables of lines). A no-commit
+    install's are the set line, then the `push.default` line where the result set it (#176 AC-3), and no note: a
+    replaced system value is chained, not overridden. A committed install's are the set line, then the notes."""
     if result.directory is not None:
         line = _replacing(line=LINE_SET_TO.format(directory=result.directory.as_posix()), replaced=result.replaced)
         no_commit_lines = [_also_chains(line=line, names=result.mirrored)]
@@ -1213,6 +1467,18 @@ def command_lines(*, result: EnableResult) -> List[str]:
         lines.append(LINE_SYSTEM_NOTE.format(value=result.system_value))
     if result.baseline_missing:
         lines.append(LINE_BASELINE_NOTE)
+    return lines
+
+
+def command_lines(*, result: EnableResult) -> List[str]:
+    """The command line's lines on standard output for `result`: those of its install mode (`_mode_lines`), then, last
+    in both modes, `LINE_COMMAND` naming the command it recorded (#229 AC-1.3, design C4). A skipped result, a
+    no-commit install without `--hook-source`, raises `NoHookSourceError` (#179 AC-1.7)."""
+    if result.skipped:
+        raise NoHookSourceError(message=MESSAGE_NO_SOURCE)
+    lines = _mode_lines(result=result)
+    if result.command is not None:
+        lines.append(LINE_COMMAND.format(command=result.command))
     return lines
 
 
@@ -1280,14 +1546,54 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
     return _also_chains(line=line, names=added)
 
 
+def _reselect(*, common: Path, git: GitRunner) -> Optional[str]:
+    """#229 design C4 `_reselect`, the session start's command part, in the clone whose common directory is `common`:
+    the record read (`read_record`); a recorded member of `HOOK_COMMANDS` whose probe is working gives None, nothing
+    written (AC-3.4); a recorded value that is no member is never started and counts as not working. Otherwise
+    `select_command` on this process's `PATH`, reusing the recorded member's probe, the first working candidate
+    recorded (`write_record`) and `SESSION_COMMAND_SET` naming it given (AC-3.2). Where none works,
+    `NoHookCommandError`, the record unchanged (AC-3.3); a failed read or record write raises `SetupHooksError`
+    naming it (AC-4.2)."""
+    recorded = read_record(git=git)
+    path_value = process_search_path()
+    known: Dict[str, Probe] = {}
+    if recorded is not None and recorded in HOOK_COMMANDS:
+        checked = probe(name=recorded, search_path=path_value)
+        if checked.working:
+            return None
+        known[recorded] = checked
+    selected = select_command(search_path=path_value, known=known)
+    write_record(git=git, common=common, command=selected)
+    return SESSION_COMMAND_SET.format(command=selected)
+
+
+def _command_part(*, common: Path, git: GitRunner, command: str) -> int:
+    """The session start's command part after a hooks-path part that did not fail (#229 design C4), returning its exit
+    status: 0 and nothing printed, or the `SESSION_COMMAND_SET` line (`_reselect`); 1 and `SESSION_NO_COMMAND` naming
+    each candidate and what it did where none works (AC-3.3); 1 and `SESSION_FAILED` naming the setup `command` where
+    the record's read or write failed (AC-4.2)."""
+    try:
+        line = _reselect(common=common, git=git)
+    except NoHookCommandError as error:
+        _emit(text=SESSION_NO_COMMAND.format(reasons=REASONS_SEPARATOR.join(error.details)))
+        return EXIT_ERROR
+    except SetupHooksError as error:
+        return _session_failure(reason=error.message, command=command)
+    if line is not None:
+        _emit(text=line)
+    return EXIT_OK
+
+
 def session_start(*, cwd: Path, git: GitRunner) -> int:
-    """The gate's form in `cwd` (#179 design C5 `session_start`, in its order), returning its exit status: 3 and
-    nothing printed only where `cwd` is not the top level of a work tree (UB-8, #179 AC-5.4); 1 and the one failure
-    line naming the setup command where the install-mode record is not readable (UB-5); in a no-commit install the
-    framework hook directory's repair (`_repair_no_commit`), whose failure line names the setup command with
-    `--hook-source`; otherwise #209's repair. 0 and nothing printed where nothing is repaired (AC-2.3, #179 AC-5.1); 0
-    and the repaired line (AC-2.1, #179 AC-5.2, AC-5.6); 1 and the one failure line (AC-2.2, UB-8, #179 AC-5.3,
-    AC-5.5). It never changes the executable bit of an existing file or prints a note."""
+    """The gate's form in `cwd` (#179 design C5 `session_start` and #229 design C4, in their order), returning its exit
+    status: 3 and nothing printed only where `cwd` is not the top level of a work tree (UB-8, #179 AC-5.4; #229
+    UB-6); 1 and the one failure line naming the setup command where the install-mode record is not readable (UB-5);
+    in a no-commit install the framework hook directory's repair (`_repair_no_commit`), whose failure line names the
+    setup command with `--hook-source`; otherwise #209's repair. Nothing printed where nothing is repaired (AC-2.3,
+    #179 AC-5.1), else the repaired line (AC-2.1, #179 AC-5.2, AC-5.6); 1 and the one failure line where the repair
+    fails (AC-2.2, UB-8, #179 AC-5.3, AC-5.5). Where the repair did not fail, the command part (`_command_part`)
+    follows, so at most two lines are printed, the hooks-path line and the hook-command line: 1 where either is a
+    failure line, else 0. It never changes the executable bit of an existing file or prints a note."""
     try:
         top = work_tree_top(git=git)
     except NotAWorkTreeError:
@@ -1313,7 +1619,7 @@ def session_start(*, cwd: Path, git: GitRunner) -> int:
         return _session_failure(reason=error.message, command=command)
     if line is not None:
         _emit(text=line)
-    return EXIT_OK
+    return _command_part(common=common, git=git, command=command)
 
 
 # --- The command line -----------------------------------------------------------------------------------------------
@@ -1353,7 +1659,10 @@ def _parser() -> argparse.ArgumentParser:
         OPTION_SESSION_START,
         dest=DEST_SESSION_START,
         action="store_true",
-        help="the session-start gate's form: judge from the top level only, print at most one line",
+        help=(
+            "the session-start gate's form: judge from the top level only, print at most one hooks-path line and one "
+            "hook-command line"
+        ),
     )
     parser.add_argument(
         OPTION_HOOK_SOURCE,

@@ -122,3 +122,30 @@
 **Evidence:** review/test-architect/tasks-iteration-02.md; tasks.md § Wave 3 (3.3, 3.6) and § Coverage.
 **Supersedes:** none
 **Artifacts touched:** tasks.md; review/review-latest.md
+
+## DL-016 — 2027-01-01T15:41:22Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `select_command` returns the winning `HOOK_COMMANDS` member (a string), and its `known` defaults to no probes; task 3.3's row removes the record key in its own clone rather than `World.project()` gaining an opt-out.
+**Driver:** TEST 2.3's report: C2 lists `select_command(*, search_path, known)`, C4's `enable` calls it with `search_path` alone, and the return type was read two ways.
+**Alternatives considered:** return the `Probe` (P2 says "returns the first member"); a required `known` (breaks C4's call).
+**Evidence:** design.md C2 `select_command`, § Correctness Properties P2, C4 `enable`.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-017 — 2027-01-01T16:05:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `NoHookCommandError`'s message itself joins every candidate's `<name>: <did>` (`MESSAGE_NO_COMMAND`), its `details` holding the same lines, so `install`'s reasons carry them after `naming_written` wraps the error.
+**Driver:** TEST 2.2's report: `framework_installer/commands.py` `naming_written` turns an error raised after a write into a `WriteError` whose details are the written paths, so per-candidate details alone never reach `install`'s reasons (AC-3.1).
+**Alternatives considered:** change `naming_written` to keep the inner details (outside design § Files).
+**Evidence:** `src/payload/scripts/framework_installer/commands.py` `naming_written`; design.md § Error handling for the selection.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-018 — 2027-01-01T18:02:51Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `PROBE_TIMEOUT_SECONDS` is 5. Two candidates probe in at most 10 s, which stays within the gate's `SETUP_TIMEOUT_SECONDS` of 15 and leaves room for the git calls. `run_probe` and `LocalGit.run` share one `run_child` call site, so the probe adds no `nosec`.
+**Driver:** IMPL 2.6's report (the design fixes no value); `test_the_setup_childs_probes_fit_within_its_bound` (task 2.3).
+**Alternatives considered:** 7 s (two probes, 14 s, leave no room for the git calls within the 15 s bound); a probe call site of its own (a second B603 suppression).
+**Evidence:** `src/payload/scripts/setup_hooks.py` `PROBE_TIMEOUT_SECONDS`, `run_child`; `src/hooks/gate_git_hooks.py` `SETUP_TIMEOUT_SECONDS`.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md

@@ -12,11 +12,17 @@ the setup step, a setup copy written by the row that exits 2, and a child run th
 gate's own ``subprocess`` reference. The no-commit rows (issue #179) also put ``pre-commit`` and ``pre-push`` in
 ``<common>/framework-hooks/``, copied from the first directory of ``HOOK_PROGRAM_SOURCES`` that holds both: this
 repository's ``templates/githooks`` and, installed, the project's tracked ``.githooks``. The suite reads nothing else
-under ``templates/``.
+under ``templates/``. Every project a row makes (``World.project``, and so ``no_commit_project``) first records, in its
+local ``framework.gitHookCommand``, the command ``host_command()`` names: the first working candidate the setup step's
+``select_command`` finds on this process's PATH, which the setup child inherits (issue #229 design § Testing Strategy).
+So the session start's command part is silent (AC-3.4), and a row's exact output is its hooks-path part's alone.
 
 Loading: the gate, and ``session_start`` from the project's copy, are loaded by path, each only after an assertion that
 the file exists, afresh under a name of their own that ``sys.modules`` holds until the row ends; each name is read only
-after an ``assert hasattr`` naming it. So before the implementation lands every row fails on an assertion, never at
+after an ``assert hasattr`` naming it. ``host_command()`` and the probe-bound row load the setup step of
+``setup_source()`` the same way, and one assertion names every one of ``select_command``, ``PROBE_TIMEOUT_SECONDS`` and
+``HOOK_COMMANDS`` it lacks before any is read; ``host_command()`` holds its load in ``sys.modules`` only while it asks,
+and runs inside a row, never at import. So before the implementation lands every row fails on an assertion, never at
 collection. The gate's module-level ``which`` (design C4: ``shutil.which``, handed to ``hooklib.hook_interpreter`` and
 never called by the gate) is replaced by a recording fake in every row that runs the gate, so no row depends on the PATH
 of the machine running the suite.
@@ -89,6 +95,19 @@ NAME_SESSION_START = "session_start"
 NAME_LOCAL_GIT = "LocalGit"
 #: Design C2 `session_start` step 1: not the top level of a work tree.
 EXIT_NOT_JUDGED = 3
+
+# --- The hook command (issue #229, design C2 and § Testing Strategy) ------------------------------------------------
+#: The record: the local key holding the command the git hooks start with.
+COMMAND_RECORD_KEY = "framework.gitHookCommand"
+NAME_SELECT_COMMAND = "select_command"
+NAME_PROBE_TIMEOUT = "PROBE_TIMEOUT_SECONDS"
+NAME_HOOK_COMMANDS = "HOOK_COMMANDS"
+NAME_SETUP_ERROR = "SetupHooksError"
+#: The selection's names this module reads, asserted together before any is read.
+SELECTION_NAMES = (NAME_SELECT_COMMAND, NAME_PROBE_TIMEOUT, NAME_HOOK_COMMANDS)
+#: `select_command` answers with the working candidate: its name, or a `Probe` holding it as `name`.
+FIELD_PROBE_NAME = "name"
+PATH_VARIABLE = "PATH"
 
 # --- The session-start payload and context --------------------------------------------------------------------------
 PROJECT_DIR_VARIABLE = "CLAUDE_PROJECT_DIR"
@@ -432,10 +451,14 @@ class World:
         return completed.stdout
 
     def project(self, *, name: str = PROJECT_DIR_NAME, with_hooks: bool = True) -> Path:
-        """A new `git init -b main` repository, holding the tracked hooks unless `with_hooks` is False."""
+        """A new `git init -b main` repository whose local `framework.gitHookCommand` records `host_command()` first,
+        so the session start's command part is silent (issue #229 AC-3.4), holding the tracked hooks unless
+        `with_hooks` is False."""
+        command = host_command()
         path = self.base / name
         path.mkdir(parents=True)
         self.git(cwd=path, args=GIT_INIT)
+        self.git(cwd=path, args=[CONFIG, LOCAL_OPTION, COMMAND_RECORD_KEY, command])
         if with_hooks:
             write_hooks(project=path)
         return path
@@ -611,6 +634,33 @@ def hook_program_source() -> Path:
     )
 
 
+def load_setup(*, monkeypatch: pytest.MonkeyPatch, names: Sequence[str]) -> ModuleType:
+    """The setup step of `setup_source()`, the file each row installs, loaded by path as `load_by_path` loads it; one
+    assertion names every one of `names` it does not define (issue #229, design C2)."""
+    setup = load_by_path(location=setup_source(), names=(), monkeypatch=monkeypatch)
+    missing = [name for name in names if not hasattr(setup, name)]
+    assert not missing, f"{setup.__file__} defines no {', '.join(missing)} (issue #229, design C2)"
+    return setup
+
+
+def host_command() -> str:
+    """The command the setup step selects on this process's PATH, the PATH the gate's setup child inherits:
+    `setup_hooks.select_command`, called as `enable` calls it (issue #229 design C4), asserted to find a working
+    candidate there (design § Testing Strategy). The setup step is held in `sys.modules` only while it is asked, and
+    each call probes anew, inside the row that calls it."""
+    with pytest.MonkeyPatch.context() as patch:
+        setup = load_setup(monkeypatch=patch, names=(*SELECTION_NAMES, NAME_SETUP_ERROR))
+        commands = setup.HOOK_COMMANDS
+        try:
+            selected = setup.select_command(search_path=os.environ.get(key=PATH_VARIABLE, default=NO_OUTPUT))
+        except setup.SetupHooksError as error:
+            found_none = f"select_command finds no working candidate on this process's PATH: {error}"
+            raise AssertionError(found_none) from error
+    chosen = selected if isinstance(selected, str) else getattr(selected, FIELD_PROBE_NAME, None)
+    assert chosen in commands, f"select_command chose {selected!r}, not one of HOOK_COMMANDS {commands!r}"
+    return str(chosen)
+
+
 class RecordingWhich:
     """A fake `shutil.which`: gives one answer to every name, and records every name asked."""
 
@@ -709,6 +759,28 @@ def test_the_setup_child_is_bounded_below_the_session_start_registration_timeout
     assert isinstance(bound, (int, float)) and not isinstance(bound, bool), f"SETUP_TIMEOUT_SECONDS is {bound!r}"
     assert 0 < bound < registered, (
         f"SETUP_TIMEOUT_SECONDS {bound} is not below the session-start registration's timeout {registered}"
+    )
+
+
+def test_the_setup_childs_probes_fit_within_its_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #229 UB-6, design C2: the setup child probes each of `HOOK_COMMANDS` at most once, each probe bounded by
+    `PROBE_TIMEOUT_SECONDS`, and `len(HOOK_COMMANDS)` times that bound is below the gate's `SETUP_TIMEOUT_SECONDS`, so
+    probes that all run to their bound do not by themselves make the gate's bound fire."""
+    gate = load_gate(monkeypatch=monkeypatch)
+    setup = load_setup(monkeypatch=monkeypatch, names=SELECTION_NAMES)
+    commands = setup.HOOK_COMMANDS
+    probe_bound = setup.PROBE_TIMEOUT_SECONDS
+    child_bound = gate.SETUP_TIMEOUT_SECONDS
+
+    assert isinstance(commands, tuple) and commands, f"HOOK_COMMANDS is {commands!r}"
+    assert all(isinstance(command, str) for command in commands), f"HOOK_COMMANDS is {commands!r}"
+    assert isinstance(probe_bound, (int, float)) and not isinstance(probe_bound, bool), (
+        f"PROBE_TIMEOUT_SECONDS is {probe_bound!r}"
+    )
+    assert probe_bound > 0, f"PROBE_TIMEOUT_SECONDS is {probe_bound!r}"
+    assert len(commands) * probe_bound < child_bound, (
+        f"{len(commands)} candidates times PROBE_TIMEOUT_SECONDS {probe_bound} is not below SETUP_TIMEOUT_SECONDS "
+        f"{child_bound}"
     )
 
 

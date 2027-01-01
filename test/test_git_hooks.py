@@ -81,6 +81,16 @@ The pre-push cases of #179's AC-2.2 and AC-2.3 rows feed lines that name the che
 iteration-01 A1). ``test_both_exclude_grammars_agree`` loads ``install_mode.py`` by path as ``load_gate`` loads the
 gate, and holds the template's ``exclude_lines`` and ``excluded_path`` to ``whole_lines`` and ``_named_path``.
 
+The rows of #229 (``.claude/specs/issue-229-host-python-hooks-config-backup/design.md``). C2's copies:
+``test_the_hook_commands_agree`` reads ``setup_hooks.py`` and ``src/hooks/hooklib.py`` with ``ast`` and holds
+``HOOK_COMMANDS`` and ``STORE_ALIAS_MARK`` to ``HOOK_INTERPRETERS`` and ``STORE_ALIAS_MARK``;
+``test_both_path_lookups_agree`` loads ``setup_hooks.py`` by path as ``test_both_chained_directory_rules_agree`` does,
+asserts ``find_command`` (and its keywords) and ``HOOK_COMMANDS`` first, and holds ``find_command(windows=True)`` and
+the template's ``path_lookup`` to one answer over the layout of ``test_path_lookup_searches_absolute_path_entries_only``
+(``lookup_layout``). ``test_the_one_candidate_path_runs_only_python3`` proves ``git_hook_stubs.python3_only_path``, the
+PATH of AC-2.1 and AC-5.1, with no setup-step name: ``python3`` runs this interpreter's Python, ``python`` is not
+found on Windows and exits 1 elsewhere, that PATH given only in each child's mapping.
+
 Isolation (design § Testing Strategy): this host's system config sets ``core.hooksPath`` and the temporary directory
 lies inside a work tree. Every hook row therefore points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at empty files
 of its own under ``tmp_path``, sets ``GIT_CEILING_DIRECTORIES`` to ``tmp_path.parent`` and removes
@@ -104,6 +114,7 @@ import ast
 import functools
 import importlib.machinery
 import importlib.util
+import inspect
 import itertools
 import json
 import os
@@ -371,6 +382,27 @@ LOOKUP_FILES = (
     ("working-directory", ("sh.exe", "only-cwd.exe")),
 )
 
+# --- #229 design C2: the setup step's copies of hooklib's names and of the template's `path_lookup` ----------------
+
+HOOKLIB_PATH = HOOKS_SOURCE / "hooklib.py"
+NAME_HOOK_COMMANDS = "HOOK_COMMANDS"
+NAME_HOOK_INTERPRETERS = "HOOK_INTERPRETERS"
+NAME_STORE_ALIAS_MARK = "STORE_ALIAS_MARK"
+NAME_FIND_COMMAND = "find_command"
+#: (setup_hooks' copy, hooklib's source) for each name the setup step copies from `hooklib`.
+HOOKLIB_COPIES = ((NAME_HOOK_COMMANDS, NAME_HOOK_INTERPRETERS), (NAME_STORE_ALIAS_MARK, NAME_STORE_ALIAS_MARK))
+#: The names of `test_path_lookup_searches_absolute_path_entries_only` found only in its absolute entry or nowhere,
+#: asked of both lookups besides each member of `setup_hooks.HOOK_COMMANDS`.
+AGREEMENT_NAMES = ("sh", "only-cmd", "only-relative", "only-cwd")
+
+# --- #229 design § Testing Strategy, "The PATH with one working candidate" -----------------------------------------
+
+ONE_CANDIDATE_DIR_NAME = "python3-only"
+PROGRAM_PYTHON3 = "python3"
+ISOLATED_FLAG = "-I"
+#: Prints `<major>.<minor>` of the Python that runs it.
+VERSION_SOURCE = "import sys; print('%d.%d' % sys.version_info[:2])"
+
 # --- The record constants the template copies (#179 design C1) ------------------------------------------------------
 
 INSTALL_MODE_COPIES = ("RECORD_FILENAME", "FIELD_MODE", "MODE_NO_COMMIT", "MODES")
@@ -419,6 +451,9 @@ KEYWORD_EXECUTABLE = "executable"
 KEYWORD_ARGUMENTS = "arguments"
 KEYWORD_NAME = "name"
 KEYWORD_SEARCH_PATH = "search_path"
+KEYWORD_WINDOWS = "windows"
+#: `setup_hooks.find_command`'s keywords (#229 design C2): `find_command(*, name, search_path, windows)`.
+FIND_COMMAND_KEYWORDS = (KEYWORD_NAME, KEYWORD_SEARCH_PATH, KEYWORD_WINDOWS)
 PATH_VARIABLE = "PATH"
 
 # --- #179 V-A1: git is never started from the work tree's top (review/security/verify-01.md) ------------------------
@@ -2031,6 +2066,39 @@ def test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it(
     )
 
 
+@dataclass(frozen=True)
+class LookupLayout:
+    """The files of ``LOOKUP_FILES`` under a row's directory: the absolute entry, the working directory (which holds
+    the relative entry), and the ``search_path`` of the relative entry, then the absolute one."""
+
+    absolute: Path
+    working_directory: Path
+    search_path: str
+
+
+def lookup_layout(*, base: Path, monkeypatch: pytest.MonkeyPatch) -> LookupLayout:
+    """``LOOKUP_FILES`` written, empty, under ``base``, the relative entry inside the working directory, which
+    ``monkeypatch`` makes this process's working directory until the row ends."""
+    directories = {label: base / label for label, _ in LOOKUP_FILES}
+    working_directory = directories["working-directory"]
+    directories["relative"] = working_directory / RELATIVE_ENTRY
+    for label, names in LOOKUP_FILES:
+        for name in names:
+            write_file(path=directories[label] / name, data=b"")
+    monkeypatch.chdir(path=working_directory)
+    absolute = directories["absolute"]
+    return LookupLayout(
+        absolute=absolute,
+        working_directory=working_directory,
+        search_path=os.pathsep.join((RELATIVE_ENTRY, str(absolute))),
+    )
+
+
+def found_path(*, answer: object) -> Optional[Path]:
+    """A lookup's answer as a ``Path``, None kept."""
+    return None if answer is None else Path(str(answer))
+
+
 def test_path_lookup_searches_absolute_path_entries_only(
     program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -2039,20 +2107,13 @@ def test_path_lookup_searches_absolute_path_entries_only(
     ``python.exe``) in the absolute entry; an ``sh.cmd`` there, an ``sh.exe`` in the relative entry and one in the
     working directory are not found, and a name only they hold is not found at all."""
     require(module=program, names=PURE_NAMES, what="the hook program")
-    directories = {label: tmp_path / label for label, _ in LOOKUP_FILES}
-    working_directory = directories["working-directory"]
-    relative = working_directory / RELATIVE_ENTRY
-    directories["relative"] = relative
-    for label, names in LOOKUP_FILES:
-        for name in names:
-            write_file(path=directories[label] / name, data=b"")
-    monkeypatch.chdir(path=working_directory)
-    absolute = directories["absolute"]
-    search_path = os.pathsep.join((RELATIVE_ENTRY, str(absolute)))
+    layout = lookup_layout(base=tmp_path, monkeypatch=monkeypatch)
+    absolute = layout.absolute
+    search_path = layout.search_path
 
     answers = {name: program.path_lookup(name=name, search_path=search_path) for name in LOOKUP_NAMES}
 
-    found = {name: None if answer is None else Path(str(answer)) for name, answer in answers.items()}
+    found = {name: found_path(answer=answer) for name, answer in answers.items()}
     expected = {
         "sh": absolute / "sh.exe",
         "python.exe": absolute / "python.exe",
@@ -2061,7 +2122,123 @@ def test_path_lookup_searches_absolute_path_entries_only(
         "only-relative": None,
         "only-cwd": None,
     }
-    assert found == expected, f"path_lookup over {search_path!r} from {working_directory} found {found}"
+    assert found == expected, f"path_lookup over {search_path!r} from {layout.working_directory} found {found}"
+
+
+# --- #229 design C2: the setup step's copies ------------------------------------------------------------------------
+
+
+def test_the_hook_commands_agree() -> None:
+    """#229 design C2, AC-1.1, AC-1.2: read with ``ast``, ``setup_hooks.HOOK_COMMANDS`` equals
+    ``hooklib.HOOK_INTERPRETERS``, so the candidates have one order, ``python`` first, and one source; and
+    ``setup_hooks.STORE_ALIAS_MARK`` equals ``hooklib.STORE_ALIAS_MARK``, so the setup step passes over the Store alias
+    that ``hooklib.is_store_alias`` judges. ``setup_hooks.py`` imports no sibling module, so it holds copies."""
+    hooklib = module_constants(path=HOOKLIB_PATH)
+    setup_hooks = module_constants(path=SETUP_HOOKS_PATH)
+    needed = (
+        (HOOKLIB_PATH.name, hooklib, tuple(source for _, source in HOOKLIB_COPIES)),
+        (SETUP_HOOKS_PATH.name, setup_hooks, tuple(copy for copy, _ in HOOKLIB_COPIES)),
+    )
+    missing = [f"{source}: {name}" for source, constants, names in needed for name in names if name not in constants]
+    assert not missing, f"no constant module-level value for {missing} (issue #229, design C2)"
+
+    differing = [
+        (copy, setup_hooks[copy], source, hooklib[source])
+        for copy, source in HOOKLIB_COPIES
+        if setup_hooks[copy] != hooklib[source]
+    ]
+    assert not differing, f"(setup_hooks' copy, its value, hooklib's name, its value) that differ: {differing}"
+
+
+def test_both_path_lookups_agree(program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """#229 design C2, AC-1.2: over the layout of ``test_path_lookup_searches_absolute_path_entries_only``, from its
+    working directory, ``setup_hooks.find_command(windows=True)`` and the template's ``path_lookup``, of which it is
+    the copy, give the same answer for each member of ``setup_hooks.HOOK_COMMANDS`` and for ``sh``, ``only-cmd``,
+    ``only-relative`` and ``only-cwd``: the ``<name>.exe`` of the absolute entry where that file exists, else None. A
+    relative entry and the working directory are never searched."""
+    require(module=program, names=(NAME_PATH_LOOKUP,), what="the hook program")
+    setup_hooks = load_setup_hooks(monkeypatch=monkeypatch)
+    absent = [name for name in (NAME_FIND_COMMAND, NAME_HOOK_COMMANDS) if not hasattr(setup_hooks, name)]
+    assert not absent, f"setup_hooks.py defines no {absent} (issue #229, design C2)"
+    find_command = getattr(setup_hooks, NAME_FIND_COMMAND)
+    parameters = inspect.signature(obj=find_command).parameters
+    keywords = [keyword for keyword in FIND_COMMAND_KEYWORDS if keyword not in parameters]
+    assert not keywords, f"{NAME_FIND_COMMAND} takes no {keywords} keyword (issue #229, design C2): {list(parameters)}"
+    commands = tuple(getattr(setup_hooks, NAME_HOOK_COMMANDS))
+    assert commands, f"setup_hooks.{NAME_HOOK_COMMANDS} is empty"
+    layout = lookup_layout(base=tmp_path, monkeypatch=monkeypatch)
+    names = (*commands, *AGREEMENT_NAMES)
+
+    answers = [
+        (
+            name,
+            found_path(answer=program.path_lookup(name=name, search_path=layout.search_path)),
+            found_path(answer=find_command(name=name, search_path=layout.search_path, windows=True)),
+        )
+        for name in names
+    ]
+
+    candidates = {name: layout.absolute / f"{name}{WINDOWS_EXECUTABLE_SUFFIX}" for name in names}
+    rule = {name: file if file.is_file() else None for name, file in candidates.items()}
+    wrong = [
+        (name, template_answer, setup_answer, rule[name])
+        for name, template_answer, setup_answer in answers
+        if not template_answer == setup_answer == rule[name]
+    ]
+    assert not wrong, (
+        f"(name, the template's path_lookup, setup_hooks.find_command, the rule's) that differ over "
+        f"{layout.search_path!r} from {layout.working_directory}: {wrong}"
+    )
+
+
+# --- #229 design § Testing Strategy: the PATH with one working candidate --------------------------------------------
+
+
+def one_candidate_environment(*, search_path: str) -> Dict[str, str]:
+    """This process's environment with ``search_path`` as the ``PATH`` of a child's mapping only (any spelling of
+    ``PATH`` dropped first: Windows keeps no case in variable names)."""
+    inherited = {name: value for name, value in os.environ.items() if name.upper() != PATH_VARIABLE}
+    return {**inherited, PATH_VARIABLE: search_path}
+
+
+def test_the_one_candidate_path_runs_only_python3(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """#229 design "The PATH with one working candidate", the PATH of AC-2.1 and AC-5.1: on
+    ``git_hook_stubs.python3_only_path``'s PATH, the ``python3`` that ``shutil.which`` finds lies in its first entry
+    and, started under ``-I``, prints this interpreter's ``<major>.<minor>``; ``python`` is not found on Windows and,
+    elsewhere, is found there and exits 1 under the same arguments. The row names no setup-step name, so it shows the
+    fixture working whatever the setup step defines. The working directory is ``tmp_path``, which holds no program."""
+    monkeypatch.chdir(path=tmp_path)
+    search_path = stubs().python3_only_path(directory=tmp_path / ONE_CANDIDATE_DIR_NAME)
+    first_entry = Path(search_path.split(sep=os.pathsep)[0])
+    environment = one_candidate_environment(search_path=search_path)
+    version = f"{sys.version_info[0]}.{sys.version_info[1]}"
+
+    python3 = shutil.which(cmd=PROGRAM_PYTHON3, path=search_path)
+    python = shutil.which(cmd=PROGRAM_PYTHON, path=search_path)
+
+    assert python3 is not None, f"shutil.which finds no {PROGRAM_PYTHON3} on {search_path!r}"
+    assert Path(python3).parent.resolve() == first_entry.resolve(), (
+        f"the {PROGRAM_PYTHON3} found on {search_path!r} is {python3}, not in its first entry {first_entry}"
+    )
+    started = run_bounded(
+        argv=(python3, ISOLATED_FLAG, PYTHON_CODE_FLAG, VERSION_SOURCE), cwd=tmp_path, environment=environment
+    )
+    assert started.returncode == EXIT_OK, f"{PROGRAM_PYTHON3} did not run Python: {outcome(completed=started)}"
+    assert started.stdout.strip() == version, (
+        f"{PROGRAM_PYTHON3} printed {started.stdout.strip()!r}, not this interpreter's {version}: "
+        f"{outcome(completed=started)}"
+    )
+    if ON_WINDOWS:
+        assert python is None, f"shutil.which finds {python} for {PROGRAM_PYTHON} on {search_path!r}"
+        return
+    assert python is not None, f"shutil.which finds no {PROGRAM_PYTHON} on {search_path!r}"
+    assert Path(python).parent.resolve() == first_entry.resolve(), (
+        f"the {PROGRAM_PYTHON} found on {search_path!r} is {python}, not in its first entry {first_entry}"
+    )
+    refused = run_bounded(
+        argv=(python, ISOLATED_FLAG, PYTHON_CODE_FLAG, VERSION_SOURCE), cwd=tmp_path, environment=environment
+    )
+    assert refused.returncode == EXIT_FAILED, f"{PROGRAM_PYTHON} did not exit 1: {outcome(completed=refused)}"
 
 
 def test_an_interpreter_not_on_path_fails_naming_it(
