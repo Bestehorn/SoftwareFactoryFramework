@@ -38,33 +38,33 @@ python scripts/run_tests.py src/payload/test/test_install_mode.py src/payload/te
   test/test_github_api_claim_label_properties.py
 ```
 
-- [ ] **T1.1 TEST — the claims member of the mode record**
+- [x] **T1.1 TEST — the claims member of the mode record**
   Files: `src/payload/test/test_install_mode.py`
   Covers: AC-1.1 to AC-1.3. Depends on: none.
   Tests: `test_set_records_the_claims_place`, `test_set_without_claims_writes_no_claims_member` (judges the bytes
   written from a record holding a `claims` member),
   `test_set_accepts_exactly_the_claims_places` (property), `test_committed_with_claims_is_refused_and_writes_nothing`,
   `test_get_claims_prints_the_place_or_none`, `test_a_bad_claims_member_exits_1_naming_the_record`.
-- [ ] **T1.2 IMPL — `install_mode.py` records and reads the claims place**
+- [x] **T1.2 IMPL — `install_mode.py` records and reads the claims place**
   Files: `src/payload/scripts/install_mode.py`
   Covers: AC-1.1 to AC-1.3, UB-5. Depends on: T1.1. Implements: C1.
   Do: C1's constants, `record_mode(..., claims=None)`, `read_claims(*, clone)`, `set --claims`, `get --claims`
   exclusive with `--disclosure`, USAGE, FILES and REFUSALS; `read_mode` and `read_disclosure` unchanged.
-- [ ] **T1.3 TEST — the hooks' claims reader agrees with `install_mode`**
+- [x] **T1.3 TEST — the hooks' claims reader agrees with `install_mode`**
   Files: `test/test_install_mode_agreement.py`
   Covers: AC-4.2, UB-5. Depends on: none.
   Tests: `test_the_claims_reader_agrees_with_install_mode` (property, on `agreement_layout`),
   `test_the_reader_copies_are_equal` (extended), `test_the_claims_reader_starts_no_process`,
   `test_a_claims_member_changes_no_mode`.
-- [ ] **T1.4 IMPL — `hooklib.recorded_claims_place`**
+- [x] **T1.4 IMPL — `hooklib.recorded_claims_place`**
   Files: `src/hooks/hooklib.py`
   Covers: AC-4.2. Depends on: T1.3. Implements: C2.
   Do: after `no_commit_install`, the copied constants with their twin comments and the reader; `selftest` stays last.
-- [ ] **T1.5 TEST — the claim-label name reader**
+- [x] **T1.5 TEST — the claim-label name reader**
   Files: `src/payload/test/test_github_api_claim_label.py`
   Covers: UB-4. Depends on: none.
   Tests: `test_issue_of_label_reads_only_claim_label_names`, over both copies (`label_copy`).
-- [ ] **T1.6 IMPL — `claim_label.py`, both copies**
+- [x] **T1.6 IMPL — `claim_label.py`, both copies**
   Files: `src/payload/scripts/github_api/claim_label.py`, `src/payload/scripts/gitlab_api/claim_label.py`
   Covers: UB-4. Depends on: T1.5. Implements: C3's `claim_label.py` paragraph.
   Do: `CLAIM_LABEL_RE` and `issue_of_label(*, name)`, one text in both files.
@@ -80,7 +80,7 @@ python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_*.py test/test_
 python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_hook_state_lib.py
 ```
 
-- [ ] **T2.1 TEST — the GitHub wrapper in team mode**
+- [x] **T2.1 TEST — the GitHub wrapper in team mode**
   Files: `src/payload/test/test_github_wrapper_team_claims.py` (new),
   `src/payload/test/test_github_wrapper_no_commit.py`
   Covers: AC-2.1 to AC-2.5, AC-3.1, AC-5.1, UB-1 to UB-4, UB-6. Depends on: none.
@@ -107,30 +107,30 @@ python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tes
   `claim-check` and `issue claim-check` rows accept no process but the one `git rev-parse --git-common-dir` the mode
   read starts (design § Deviations), so they pass before, and compare against the no-record run;
   `test_every_refused_verb_exits_2_and_sends_nothing` unchanged.
-- [ ] **T2.2 IMPL — `github_wrapper.py` and `claim.py` in team mode**
+- [x] **T2.2 IMPL — `github_wrapper.py` and `claim.py` in team mode**
   Files: `src/payload/scripts/github_wrapper.py`, `src/payload/scripts/github_api/commands/claim.py`
   Covers: as T2.1. Depends on: T1.2, T1.6, T2.1. Implements: C3, and C9's docstrings of both files.
   Do: C3's classification, `_refuse_no_commit` steps 1 to 7 (its answer on `args` as `DEST_CLAIMS_PLACE`), the team
   branch of the three claim handlers, and `list-claims` / `issue claims`.
-- [ ] **T2.3 TEST — the GitLab wrapper in team mode**
+- [x] **T2.3 TEST — the GitLab wrapper in team mode**
   Files: `src/payload/test/test_gitlab_wrapper_team_claims.py` (new),
   `src/payload/test/test_gitlab_wrapper_no_commit.py`
   Covers: as T2.1. Depends on: none.
   Tests: T2.1's, in GitLab's rows (no `--force` or `--strict` case) on the fake host of `gitlab_wrapper_fixtures.py`,
   and `test_a_mixed_form_target_is_refused_after_one_read`; in the no-commit module the import test is
   `test_an_import_of_install_mode_that_raises_refuses_naming_it` (`assert_same`).
-- [ ] **T2.4 IMPL — `gitlab_wrapper.py` and `issue.py` in team mode**
+- [x] **T2.4 IMPL — `gitlab_wrapper.py` and `issue.py` in team mode**
   Files: `src/payload/scripts/gitlab_wrapper.py`, `src/payload/scripts/gitlab_api/commands/issue.py`,
   `src/payload/scripts/gitlab_api/commands/_common.py`, `src/payload/scripts/gitlab_api/errors.py`
   Covers: as T2.1. Depends on: T1.2, T1.6, T2.3. Implements: C4, and C9's docstrings of these files.
   Do: C4's classification, `_refuse_no_commit` in both branches of `_run` (`DEST_CLAIMS_PROJECT`),
   `_refuse_the_target_as_claims`, the team branch (DL-014's `409`), and `issue claims`.
-- [ ] **T2.5 TEST — the claim gate in team mode**
+- [x] **T2.5 TEST — the claim gate in team mode**
   Files: `src/hooks/tests/test_delivery_gates.py`
   Covers: AC-4.1, UB-1, UB-2. Depends on: none.
   Tests: `test_team_mode_runs_one_claim_check` (the `install_wrapper` stub, `recorded_calls`);
   `test_no_commit_allows_the_worktree_without_running_the_wrapper` unchanged.
-- [ ] **T2.6 IMPL — `gate_claim.run`**
+- [x] **T2.6 IMPL — `gate_claim.run`**
   Files: `src/hooks/gate_claim.py`
   Covers: as T2.5. Depends on: T1.4, T2.5. Implements: C5.
   Do: the allow without the wrapper only where `recorded_claims_place` is None, else today's one claim check; the
@@ -149,30 +149,30 @@ python scripts/run_tests.py test/test_*_texts.py test/test_wrapper_verb_instruct
 Each IMPL task writes its C6 row, or C7, every start and release span naming `--run-id`, and keeps the commands' pins
 green.
 
-- [ ] **T3.1 TEST — the team claim at each site**
+- [x] **T3.1 TEST — the team claim at each site**
   Files: `test/test_no_commit_work_texts.py`
   Covers: AC-6.1, UB-2. Depends on: none.
   Tests: `test_the_team_claim_at_each_site`, one case per C6 row, failing when its section is not found;
   `test_a_no_commit_text_claims_locally_and_keeps_the_notes` unchanged.
-- [ ] **T3.2 TEST — Rule 8's team question**
+- [x] **T3.2 TEST — Rule 8's team question**
   Files: `test/test_install_mode_texts.py`, `test/test_companion_texts.py`
   Covers: AC-6.2, AC-6.3. Depends on: none.
   Tests: `test_rule_8_asks_the_team_question`; `test_rule_8_asks_the_disclosure_question` finds its block among the
   blocks; `RULE_8_TEXT` becomes C7's Rule 8.
-- [ ] **T3.3 IMPL — `work-issue.md`**
+- [x] **T3.3 IMPL — `work-issue.md`**
   Files: `clients/claude/commands/work-issue.md`
   Covers: AC-6.1. Depends on: T3.1. Implements: C6's `work-issue.md` row.
-- [ ] **T3.4 IMPL — the orchestrator**
+- [x] **T3.4 IMPL — the orchestrator**
   Files: `clients/claude/agents/issue-work-orchestrator.md`
   Covers: AC-6.1. Depends on: T3.1. Implements: C6's orchestrator row.
-- [ ] **T3.5 IMPL — `auto-work.md`, `continue-work.md` and `close-session.md`**
+- [x] **T3.5 IMPL — `auto-work.md`, `continue-work.md` and `close-session.md`**
   Files: `clients/claude/commands/auto-work.md`, `clients/claude/commands/continue-work.md`,
   `clients/claude/commands/close-session.md`
   Covers: AC-6.1. Depends on: T3.1. Implements: C6's rows of these three files.
-- [ ] **T3.6 IMPL — `issue-tracking.md`**
+- [x] **T3.6 IMPL — `issue-tracking.md`**
   Files: `clients/claude/rules/issue-tracking.md`
   Covers: AC-6.1. Depends on: T3.1. Implements: C6's "Trackers differ" row.
-- [ ] **T3.7 IMPL — Rule 8 of the setup prompt**
+- [x] **T3.7 IMPL — Rule 8 of the setup prompt**
   Files: `prompts/setup-claude.txt`
   Covers: AC-6.2, AC-6.3. Depends on: T3.2. Implements: C7.
   Do: `RULE_8_TEXT`'s paragraph and block after the disclosure question's block; Rules 6 and 7 unchanged.
@@ -187,11 +187,11 @@ python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitl
 Only the `forge` and `forge-gitlab` jobs run these; that run on the pushed head is their verdict. Their red is T2.1's
 and T2.3's. The command collects and parses both directories: W4's green capture, no red one; F.3 lints them.
 
-- [ ] **T4.1 TEST — the GitHub race on a claims place**
+- [x] **T4.1 TEST — the GitHub race on a claims place**
   Files: `test/forge/ephemeral.py`, `test/forge/forge_claim_race.py`
   Covers: AC-7.1. Depends on: T1.2, T2.2.
   Tests: `test_team_claimers_race_on_the_claims_place`, C8's steps 1 to 8, with C8's support functions.
-- [ ] **T4.2 TEST — the GitLab race on a claims place**
+- [x] **T4.2 TEST — the GitLab race on a claims place**
   Files: `test/forge_gitlab/ephemeral.py`, `test/forge_gitlab/forge_claim_race.py`
   Covers: AC-7.1. Depends on: T1.2, T2.4.
   Tests: the same test and steps, with C8's support functions.
@@ -204,17 +204,17 @@ python scripts/run_tests.py test/test_*_texts.py test/test_*_contract.py test/te
   test/test_layout.py
 ```
 
-- [ ] **F.1 DOC — `docs/forLLMConsumption.md`**
+- [x] **F.1 DOC — `docs/forLLMConsumption.md`**
   Files: `docs/forLLMConsumption.md`
   Covers: none (its reader tests are pins). Depends on: W1 to W4. Implements: C9's map bullets.
   Do: C9's map bullets; this spec's `design.md` among the Designs; the map under its cap.
-- [ ] **F.2 LEDGER — the residuals routed to the ledger**
+- [x] **F.2 LEDGER — the residuals routed to the ledger**
   Files: `docs/findings-ledger.md` and the archive file the tool rolls rows into (written by the tool only)
   Covers: none. Depends on: W1 to W4.
   Do: per ledger entry of the two § Residuals, `memory_compile.py search <terms>`, then, where nothing is found,
   `memory_compile.py ledger add --subject "team claims" --finding F --evidence "#191 <file> Residuals" --why "outside
   the frozen scope"`; #186 and #196 get no row.
-- [ ] **F.3 CHECKS — lint, types, security**
+- [x] **F.3 CHECKS — lint, types, security**
   Files: none. Depends on: F.1, F.2.
   Do: `python scripts/run_checks.py --group lint --group types --group security`; every failure it lists fixed in one
   pass.

@@ -223,3 +223,14 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | no-commit work session | the GitLab wrapper run from a companion checkout reads the companion's mode and sends refused verbs to the target project | #172 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | no-commit work session | blocked: no CI run on the head also rows a PR that conflicts with its base, or whose run the forge has not yet created | #172 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | no-commit work session | disclosure stops are text-only: the pre-push hook reads no disclosure; nothing refuses a session's own install_mode.py set (DL-014) | #172 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | A claims repo of another owner needs a classic token; no second credential file for the place | #191 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | Rule 8 omits that a fine-grained token cannot contribute as an outside collaborator | #191 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | Two targets sharing one claims place collide on sff-claim-<N> | #191 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | An abandoned team claim never expires; only a --claim-host release retires it | #191 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | A setup re-run after an earlier disclosure answer does not ask the team question | #191 requirements.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | A missing or unreadable GitLab claims place reads as holding no claim label | #191 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | A GitLab claims place naming the target by a former path passes the text check | #191 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | No setup-time check that the token can write the claims place | #191 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | The setup prompt's In-progress claim bullet names no list verb or team branch | #191 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | gate_claim's block message names issue start <N> without --run-id | #191 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | team claims | Rule 8 names no GitLab token prerequisite of a team answer | #191 design.md Residuals | outside the frozen scope | open |
