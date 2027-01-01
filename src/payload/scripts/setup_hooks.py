@@ -5,7 +5,10 @@ install's hooks are the tracked ``.githooks``, named by the relative local value
 hooks are copies of the hook program in the framework hook directory ``<git common dir>/framework-hooks``, outside every
 work tree, named by an absolute local value; they chain to the hooks of the value they replaced, which the chain record
 holds. A no-commit install's setup also sets the local ``push.default`` to ``nothing`` (issue #176 AC-3, DL-005), so a
-push with no refspec sends nothing. Installed from ``src/payload/scripts/setup_hooks.py`` to ``scripts/setup_hooks.py``.
+push with no refspec sends nothing. Every write of ``<git common dir>/config`` is guarded (issue #229 design C3): the
+file is copied aside first, and a write after which git cannot read it, or a prior setting is missing or holds another
+value, is undone from the copy and fails. Installed from ``src/payload/scripts/setup_hooks.py`` to
+``scripts/setup_hooks.py``.
 It is one self-contained file: standard library only, Python 3.9+, no sibling import, so it runs from a staging export
 before anything else of the framework is installed, and under ``python -I``. It carries copies of ``install_mode``'s
 record constants and of ``framework_settings.GIT_LOCAL_ENV``, which tests hold equal to their sources; of
@@ -45,7 +48,18 @@ FILES (in the clone's git common directory, which every worktree of the clone sh
                                directory replaced, null for both where no value was set
   config                       git's local configuration, written only through git config --local: core.hooksPath,
                                and in a no-commit install push.default = nothing (#176 AC-3); --session-start and a
-                               committed install leave push.default as it is (#176 UB-1)
+                               committed install leave push.default as it is (#176 UB-1). Each write is guarded: the
+                               file is copied aside, its prior settings listed (git config --local --list -z), the
+                               write run, and the settings listed again; a write after which git cannot read the
+                               file, or a prior setting is missing or holds another value, is a damaging write, and
+                               the file is restored from the copy and the write fails (#229 design C3)
+  config.framework-backup-*    the copy of config made before each write (tempfile.mkstemp, owner-only on POSIX),
+                               flushed to disk before the write starts: removed after a write that git refused or
+                               that did no damage, kept and named in the failure after a damaging write, whether the
+                               restore succeeded or not
+  config.lock                  git's lock on config: the restore takes it exclusively, as git does, gives it the
+                               mode config had, writes the copy's bytes into it and renames it over config; a lock
+                               another writer holds is waited for, then the restore fails naming it
 
 EXIT CODES  the command line: 0 done; 1 a failure (the reason on standard error), a no-commit install without
 --hook-source included; 2 a usage error (argparse's own exit). ``--session-start``: 0 judged (silent or the repaired
@@ -65,9 +79,10 @@ import subprocess  # nosec B404  # git with a fixed argv (rev-parse, config), ne
 import sys
 import tempfile
 import time
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Protocol, Sequence, Tuple, Type
+from typing import Dict, Iterable, List, Optional, Protocol, Sequence, Tuple, Type
 
 LOGGER_NAME = "setup_hooks"
 PROGRAM = "setup_hooks.py"
@@ -209,6 +224,32 @@ TEMPORARY_SUFFIX = ".tmp"
 REPLACE_ATTEMPTS = 5
 REPLACE_PAUSE_SECONDS = 0.05
 
+# --- The guarded config write (#229 design C3, § Data "The copy" and "Prior settings") ------------------------------
+CONFIG_FILE_NAME = "config"
+#: git's lock on a file it writes, `<file>.lock`, taken exclusively (git `lockfile.h`).
+LOCK_SUFFIX = ".lock"
+#: The copy of `<common>/config` made before each write: a `tempfile.mkstemp` file beside it (§ Data "The copy").
+BACKUP_PREFIX = "config.framework-backup-"
+#: The prior settings: each entry `key LF value NUL`, or `key NUL` for a key with no value (git-scm git-config `-z`);
+#: `--local` reads no included file, since includes default off "when a specific file is given".
+LIST_LOCAL: Tuple[str, ...] = ("config", "--local", "--list", "-z")
+STEP_LIST_LOCAL = step_name(arguments=LIST_LOCAL)
+SETTING_TERMINATOR = b"\x00"
+SETTING_KEY_END = "\n"
+#: What starts an option of a `git config` write; its first other argument after the subcommand is the written key.
+OPTION_PREFIX = "-"
+KEY_SEPARATOR = "."
+#: A key of `MASKED_PARTS` or more dot-separated parts is named `<first>.*.<last>`, so no failure names a subsection.
+MASKED_SUBSECTION = "*"
+MASKED_PARTS = 3
+#: The restore's lock: created exclusively, untranslated where `os` defines `O_BINARY` (as `tempfile`'s
+#: `_bin_openflags` adds it), owner-only until it takes the config file's mode (#229 design C3 `_restore` step 1).
+BINARY_FLAG_NAME = "O_BINARY"
+LOCK_FLAGS: int = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, BINARY_FLAG_NAME, 0)
+LOCK_MODE = 0o600
+#: A runner that raises counts as a git call that exited non-zero, its message as git's error (#229 design C3).
+RUNNER_RAISED = -1
+
 # --- Text -----------------------------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
 #: Git's bytes as text: a byte that is not UTF-8 keeps its value as a lone surrogate, so the value still names its path.
@@ -240,6 +281,18 @@ MESSAGE_WORKTREE = "core.hooksPath is {value} from the worktree scope, which out
 MESSAGE_UNSET_AFTER_WRITE = "{read} lists no value after {write}"
 MESSAGE_READ_BACK_OTHER = "{read} printed {value!r}, not {expected!r}"
 MESSAGE_WRITE_FAILED = "{step} failed: {reason}"
+#: The reason of a refused write where git printed no error.
+REASON_EXIT_STATUS = "exit status {status}"
+#: #229 design § Error handling, the guarded write: a damaging write's message starts as `MESSAGE_WRITE_FAILED` does.
+MESSAGE_RESTORED = "{step} failed: {damage}; restored {config} from {copy}"
+MESSAGE_RESTORE_FAILED = "{step} failed: {damage}; the restore of {config} failed: {reason}; the copy is {copy}"
+MESSAGE_NOT_COPIED = "{config} cannot be copied aside: {reason}"
+MESSAGE_LIST_FAILED = "{listing} failed before {step}: {reason}"
+MESSAGE_LOCK_EXISTS = "{lock} exists"
+#: The `<damage>` of a damaging write: the keys named as § Data "Prior settings" states, several joined with `, `.
+DAMAGE_UNREADABLE = "git cannot read {config} after it: {reason}"
+DAMAGE_MISSING = "the prior setting {keys} is missing after it"
+DAMAGE_OTHER_VALUE = "the prior setting {keys} holds another value after it"
 MESSAGE_PATH_FAILED = "{path}: {reason}"
 MESSAGE_RECORD = "{path} is not a readable install-mode record: {problem}"
 MESSAGE_CHAIN_RECORD = "{path} is not a readable hook chain record: {problem}"
@@ -295,8 +348,23 @@ class ModeRecordError(SetupHooksError):
 
 
 class GitWriteError(SetupHooksError):
-    """A local write exited non-zero: `git config --local core.hooksPath <value>` (AC-2.2), or a no-commit install's
-    `git config --local push.default nothing` (#176 AC-3); the message names the write and holds git's error."""
+    """A local write of `<common>/config` that git refused or that was a damaging write (#229 design C3):
+    `git config --local core.hooksPath <value>` (AC-2.2), or a no-commit install's `git config --local push.default
+    nothing` (#176 AC-3). The message names the write. After a refused write (a non-zero exit, which changed nothing)
+    it holds git's error, `restored` is false and `copy` None, and no copy is kept. After a damaging write it names the
+    damage, then the restore of the config file from the copy, or the restore's failure and the copy; `restored` says
+    whether the restore succeeded, and `copy` is the path of the copy kept (#229 AC-4.2)."""
+
+    def __init__(
+        self,
+        message: str,
+        restored: bool = False,
+        copy: Optional[Path] = None,
+        details: Optional[Sequence[str]] = None,
+    ) -> None:
+        super().__init__(message=message, details=details)
+        self.restored = restored
+        self.copy = copy
 
 
 class PushDefaultError(SetupHooksError):
@@ -735,6 +803,192 @@ def _copy(*, source: Path, target: Path, keep_mode: bool) -> None:
         raise SetupHooksError(message=MESSAGE_PATH_FAILED.format(path=target, reason=_reason(error=error))) from None
 
 
+# --- The guarded config write (#229 design C3, § Data "The copy" and "Prior settings") ------------------------------
+
+
+def _answer(*, git: GitRunner, step: str, arguments: Sequence[str]) -> GitAnswer:
+    """One git call of the guarded write. A runner that raises (a `LocalGit` or `framework_installer.git.ProjectGit`
+    whose git cannot start or does not finish) counts as a git call that exited non-zero, `RUNNER_RAISED`, its message
+    as git's error (#229 design C3)."""
+    try:
+        return git.run(step=step, arguments=arguments)
+    except Exception as error:  # every runner's own error class: this module's and the installer's
+        return GitReply(returncode=RUNNER_RAISED, output=b"", errors=str(error) or type(error).__name__)
+
+
+def _git_error(*, answer: GitAnswer) -> str:
+    """git's error, or `exit status <n>` where it printed none."""
+    return answer.errors or REASON_EXIT_STATUS.format(status=answer.returncode)
+
+
+def _written_key(*, arguments: Sequence[str]) -> str:
+    """The key a `git config` write of `arguments` sets: its first argument after the subcommand that is no option; a
+    write naming none raises `SetupHooksError` naming it."""
+    for argument in arguments[1:]:
+        if not argument.startswith(OPTION_PREFIX):
+            return argument
+    raise SetupHooksError(message=f"{step_name(arguments=arguments)} names no key")
+
+
+def prior_settings(*, output: bytes, written: str) -> Dict[str, Counter[Optional[str]]]:
+    """The entries a `git config --local --list -z` printed (`key LF value NUL`, or `key NUL` for a key with no value,
+    whose value is None), each key's values counted as a multiset, less every entry whose key equals `written`
+    compared without case (#229 design § Data "Prior settings")."""
+    settings: Dict[str, Counter[Optional[str]]] = {}
+    for entry in output.split(sep=SETTING_TERMINATOR):
+        if not entry:
+            continue
+        key, separator, value = _decoded(data=entry).partition(SETTING_KEY_END)
+        if key.lower() != written.lower():
+            settings.setdefault(key, Counter())[value if separator else None] += 1
+    return settings
+
+
+def masked_key(*, key: str) -> str:
+    """`key` as a failure names it: `<first>.*.<last>` for a key of three or more dot-separated parts, so no
+    subsection and no value is named (`remote.*.url`, `url.*.insteadof`); a key of two parts whole."""
+    parts = key.split(sep=KEY_SEPARATOR)
+    if len(parts) < MASKED_PARTS:
+        return key
+    return KEY_SEPARATOR.join((parts[0], MASKED_SUBSECTION, parts[-1]))
+
+
+def _named_keys(*, keys: Iterable[str]) -> str:
+    """The masked names of `keys`, each once, sorted and joined with `, `."""
+    return NAMES_SEPARATOR.join(sorted({masked_key(key=key) for key in keys}))
+
+
+def changed_settings(
+    *, before: Dict[str, Counter[Optional[str]]], after: Dict[str, Counter[Optional[str]]]
+) -> Optional[str]:
+    """The damage of the prior settings `before`, judged against `after` (#229 design § Data "Prior settings"): a key
+    of `before` that `after` does not hold is missing, one that `after` holds with other values holds another value;
+    None where neither applies, else the damage texts of § Error handling, joined with `, `."""
+    missing = [key for key in before if key not in after]
+    other = [key for key in before if key in after and after[key] != before[key]]
+    damages: List[str] = []
+    if missing:
+        damages.append(DAMAGE_MISSING.format(keys=_named_keys(keys=missing)))
+    if other:
+        damages.append(DAMAGE_OTHER_VALUE.format(keys=_named_keys(keys=other)))
+    return NAMES_SEPARATOR.join(damages) if damages else None
+
+
+def _copy_aside(*, config: Path) -> Tuple[Path, int]:
+    """#229 design C3 step 1: `config`'s bytes and mode read, then copied into a new `config.framework-backup-*` beside
+    it (`tempfile.mkstemp`), flushed to the disk and closed; the copy's path and the mode. A failure removes any copy
+    it made, as `_write_atomically` removes its temporary file, and raises `SetupHooksError` naming `config` and the
+    reason."""
+    try:
+        data = config.read_bytes()
+        mode = config.stat().st_mode
+        descriptor, name = tempfile.mkstemp(prefix=BACKUP_PREFIX, dir=str(config.parent))
+    except OSError as error:
+        raise SetupHooksError(message=MESSAGE_NOT_COPIED.format(config=config, reason=_reason(error=error))) from None
+    copy = Path(name)
+    try:
+        _fill(descriptor=descriptor, data=data)
+    except OSError as error:
+        _remove_quietly(path=copy)
+        raise SetupHooksError(message=MESSAGE_NOT_COPIED.format(config=config, reason=_reason(error=error))) from None
+    except BaseException:
+        _remove_quietly(path=copy)
+        raise
+    return copy, mode
+
+
+def _listed(*, git: GitRunner, step: str, written: str) -> Dict[str, Counter[Optional[str]]]:
+    """#229 design C3 step 2: the prior settings before the write `step` sets `written`; a listing that exits non-zero
+    raises `SetupHooksError` naming the listing, the write and git's error."""
+    answer = _answer(git=git, step=STEP_LIST_LOCAL, arguments=LIST_LOCAL)
+    if answer.returncode != GIT_SUCCESS:
+        reason = _git_error(answer=answer)
+        raise SetupHooksError(message=MESSAGE_LIST_FAILED.format(listing=STEP_LIST_LOCAL, step=step, reason=reason))
+    return prior_settings(output=answer.output, written=written)
+
+
+def _damage(*, git: GitRunner, config: Path, written: str, before: Dict[str, Counter[Optional[str]]]) -> Optional[str]:
+    """#229 design C3 step 4, the first that applies: a listing after the write that exits non-zero, naming `config`
+    and git's error; else the prior settings of `before` missing or holding another value (`changed_settings`); None
+    where the write did no damage."""
+    answer = _answer(git=git, step=STEP_LIST_LOCAL, arguments=LIST_LOCAL)
+    if answer.returncode != GIT_SUCCESS:
+        return DAMAGE_UNREADABLE.format(config=config, reason=_git_error(answer=answer))
+    return changed_settings(before=before, after=prior_settings(output=answer.output, written=written))
+
+
+def _take_lock(*, lock: Path) -> int:
+    """#229 design C3 `_restore` step 1: `lock` created exclusively (`LOCK_FLAGS`, `LOCK_MODE`), its descriptor; while
+    another writer holds it, retried `REPLACE_ATTEMPTS` times, pausing as `_replace` pauses. The last
+    `FileExistsError`, or any other failure, raises `SetupHooksError` naming the reason; a lock not taken is never
+    removed."""
+    for attempt in range(1, REPLACE_ATTEMPTS + 1):
+        try:
+            return os.open(path=str(lock), flags=LOCK_FLAGS, mode=LOCK_MODE)
+        except FileExistsError:
+            if attempt < REPLACE_ATTEMPTS:
+                time.sleep(REPLACE_PAUSE_SECONDS * attempt)
+        except OSError as error:
+            raise SetupHooksError(message=_reason(error=error)) from None
+    raise SetupHooksError(message=MESSAGE_LOCK_EXISTS.format(lock=lock))
+
+
+def _drop_lock(*, lock: Path, descriptor: Optional[int]) -> None:
+    """#229 design C3 `_restore` step 4: the lock's `descriptor` closed where it is still open, the lock made `0o600`
+    (on Windows a read-only file cannot be removed) and removed, each quietly."""
+    if descriptor is not None:
+        try:
+            os.close(descriptor)
+        except OSError:
+            pass
+    try:
+        lock.chmod(mode=LOCK_MODE)
+    except OSError:
+        pass
+    _remove_quietly(path=lock)
+
+
+def _restore(*, config: Path, copy: Path, mode: int) -> None:
+    """The copy's bytes written back into `config` as git writes its own config file (git `lockfile.h`, `config.c`;
+    #229 design C3 `_restore`): `<config>.lock` taken (`_take_lock`), made `stat.S_IMODE(mode)` as git's `config.c`
+    chmods its lock, filled (`_fill`: write all, fsync, close), then renamed over `config` (`_replace`), so no git
+    writer interleaves and no reader sees a half-written file. A failure after the lock was taken drops it
+    (`_drop_lock`); every failure raises `SetupHooksError` naming the reason."""
+    try:
+        data = copy.read_bytes()
+    except OSError as error:
+        raise SetupHooksError(message=_reason(error=error)) from None
+    lock = config.with_name(f"{config.name}{LOCK_SUFFIX}")
+    descriptor = _take_lock(lock=lock)
+    open_descriptor: Optional[int] = descriptor
+    try:
+        lock.chmod(mode=stat.S_IMODE(mode))
+        open_descriptor = None  # `_fill` closes it, whether it succeeds or not
+        _fill(descriptor=descriptor, data=data)
+        _replace(temporary=str(lock), path=config)
+    except OSError as error:
+        _drop_lock(lock=lock, descriptor=open_descriptor)
+        raise SetupHooksError(message=_reason(error=error)) from None
+    except BaseException:
+        _drop_lock(lock=lock, descriptor=open_descriptor)
+        raise
+
+
+def _restored_error(*, step: str, damage: str, config: Path, copy: Path, mode: int) -> GitWriteError:
+    """#229 design C3 step 6: `config` restored from `copy` (`_restore`), and the `GitWriteError` of the damaging write
+    `step`, naming `damage` and the restore (`MESSAGE_RESTORED`, `restored` true) or its failure and the copy
+    (`MESSAGE_RESTORE_FAILED`, `restored` false); `copy` is kept either way."""
+    try:
+        _restore(config=config, copy=copy, mode=mode)
+    except SetupHooksError as error:
+        message = MESSAGE_RESTORE_FAILED.format(
+            step=step, damage=damage, config=config, reason=error.message, copy=copy
+        )
+        return GitWriteError(message=message, restored=False, copy=copy)
+    message = MESSAGE_RESTORED.format(step=step, damage=damage, config=config, copy=copy)
+    return GitWriteError(message=message, restored=True, copy=copy)
+
+
 # --- The setup step (design C2 `enable`; #179 design C4) ------------------------------------------------------------
 
 
@@ -763,27 +1017,46 @@ def _hooks_directory(*, root: Path) -> Path:
     return hooks
 
 
-def _write_config(*, git: GitRunner, arguments: Sequence[str]) -> None:
-    """One local `git config` write of `arguments`; a non-zero exit raises `GitWriteError` naming the write and git's
-    error."""
+def _write_config(*, git: GitRunner, common: Path, arguments: Sequence[str]) -> None:
+    """One local `git config` write of `arguments`, guarded (#229 design C3), the one place every local write passes
+    through. In order: `<common>/config` copied aside (`_copy_aside`, step 1); its prior settings listed (`_listed`,
+    step 2); the write run (step 3), where a non-zero exit removes the copy and raises `GitWriteError` naming the write
+    and git's error, nothing judged or restored; the damage judged (`_damage`, step 4); no damage removes the copy
+    (step 5); a damaging write restores the file from the copy and raises `GitWriteError` with `restored` and `copy`
+    (`_restored_error`, step 6). A failure of step 1 or 2 removes any copy made, writes nothing and raises
+    `SetupHooksError`. A runner that raises counts as a git call that exited non-zero (`_answer`)."""
     step = step_name(arguments=arguments)
-    answer = git.run(step=step, arguments=arguments)
-    if answer.returncode != GIT_SUCCESS:
-        reason = answer.errors or f"exit status {answer.returncode}"
-        raise GitWriteError(message=MESSAGE_WRITE_FAILED.format(step=step, reason=reason))
+    written = _written_key(arguments=arguments)
+    config = common / CONFIG_FILE_NAME
+    copy, mode = _copy_aside(config=config)
+    try:
+        before = _listed(git=git, step=step, written=written)
+        answer = _answer(git=git, step=step, arguments=arguments)
+        if answer.returncode != GIT_SUCCESS:
+            raise GitWriteError(message=MESSAGE_WRITE_FAILED.format(step=step, reason=_git_error(answer=answer)))
+    except SetupHooksError:
+        _remove_quietly(path=copy)
+        raise
+    damage = _damage(git=git, config=config, written=written, before=before)
+    if damage is None:
+        _remove_quietly(path=copy)
+        return
+    raise _restored_error(step=step, damage=damage, config=config, copy=copy, mode=mode)
 
 
-def write_local(*, git: GitRunner, value: str) -> None:
-    """The `core.hooksPath` write: `git config --local core.hooksPath <value>` (AC-1.3, UB-6; #179 AC-1.3); a non-zero
-    exit raises `GitWriteError` naming the write and git's error."""
-    _write_config(git=git, arguments=(*WRITE_LOCAL_HOOKS_PATH, value))
+def write_local(*, git: GitRunner, common: Path, value: str) -> None:
+    """The `core.hooksPath` write: `git config --local core.hooksPath <value>` (AC-1.3, UB-6; #179 AC-1.3), guarded
+    in the common directory `common` (#229 design C3); a refused or damaging write raises `GitWriteError` naming the
+    write (`_write_config`)."""
+    _write_config(git=git, common=common, arguments=(*WRITE_LOCAL_HOOKS_PATH, value))
 
 
-def set_push_default(*, git: GitRunner) -> None:
-    """A no-commit install's `git config --local push.default nothing`, then `git config --local --get push.default`,
-    which must print `nothing` (#176 AC-3, DL-005). A failed write raises `GitWriteError` naming it and git's error; a
-    read that lists no value, exits non-zero or prints another value raises `PushDefaultError` naming the read."""
-    _write_config(git=git, arguments=WRITE_LOCAL_PUSH_DEFAULT)
+def set_push_default(*, git: GitRunner, common: Path) -> None:
+    """A no-commit install's `git config --local push.default nothing`, guarded in the common directory `common` (#229
+    design C3), then `git config --local --get push.default`, which must print `nothing` (#176 AC-3, DL-005). A refused
+    or damaging write raises `GitWriteError` naming it (`_write_config`); a read that lists no value, exits non-zero or
+    prints another value raises `PushDefaultError` naming the read."""
+    _write_config(git=git, common=common, arguments=WRITE_LOCAL_PUSH_DEFAULT)
     answer = git.run(step=STEP_READ_PUSH_DEFAULT, arguments=READ_LOCAL_PUSH_DEFAULT)
     if answer.returncode == GIT_KEY_ABSENT and not answer.output:
         message = MESSAGE_UNSET_AFTER_WRITE.format(read=STEP_READ_PUSH_DEFAULT, write=STEP_WRITE_PUSH_DEFAULT)
@@ -800,10 +1073,11 @@ def set_push_default(*, git: GitRunner) -> None:
         raise PushDefaultError(message=message)
 
 
-def _write_and_verify(*, root: Path, git: GitRunner, value: str, hooks: Path) -> None:
-    """The write of `value`, then the value read back, which must resolve to `hooks`: one that does not raises
-    `NotEffectiveError` naming the value and its scope (AC-1.4, AC-2.2, DL-006; #179 AC-1.4, AC-5.3)."""
-    write_local(git=git, value=value)
+def _write_and_verify(*, root: Path, common: Path, git: GitRunner, value: str, hooks: Path) -> None:
+    """The write of `value`, guarded in the common directory `common` (`write_local`, #229 design C3), then the value
+    read back, which must resolve to `hooks`: one that does not raises `NotEffectiveError` naming the value and its
+    scope (AC-1.4, AC-2.2, DL-006; #179 AC-1.4, AC-5.3)."""
+    write_local(git=git, common=common, value=value)
     after = effective(git=git)
     if after is None:
         write = step_name(arguments=(*WRITE_LOCAL_HOOKS_PATH, value))
@@ -841,14 +1115,15 @@ def baseline_missing(*, root: Path) -> bool:
         raise SetupHooksError(message=f"{config} cannot be read: {_reason(error=error)}") from None
 
 
-def _enable_committed(*, root: Path, git: GitRunner) -> EnableResult:
+def _enable_committed(*, root: Path, common: Path, git: GitRunner) -> EnableResult:
     """#209 design C2 `enable` from its step 3, in its order (UB-2): no `.githooks` raises (UB-8); the listing; the
-    one write of `.githooks` (AC-1.3); the value read back, which must resolve (AC-1.4); the execute bits where
-    `os.name != "nt"` (UB-7); then what was replaced and the notes' conditions (UB-8)."""
+    one write of `.githooks`, guarded in the common directory `common` (AC-1.3; #229 design C3); the value read back,
+    which must resolve (AC-1.4); the execute bits where `os.name != "nt"` (UB-7); then what was replaced and the notes'
+    conditions (UB-8)."""
     hooks = _hooks_directory(root=root)
     values = listing(git=git)
     before = values[-1] if values else None
-    _write_and_verify(root=root, git=git, value=HOOKS_DIR_NAME, hooks=hooks)
+    _write_and_verify(root=root, common=common, git=git, value=HOOKS_DIR_NAME, hooks=hooks)
     if os.name != WINDOWS_OS_NAME:
         _add_execute_bits(hooks=hooks)
     return EnableResult(
@@ -865,7 +1140,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
     directory, made before the effective value is compared with it, so a value naming a deleted directory still keeps
     the chain record (AC-1.5); the chained directory and its mirror names; both copies and the mirror copies, with the
     execute bits where `os.name != "nt"` (AC-1.1, AC-1.9); the chain record where the value is replaced (AC-1.2); the
-    absolute local value, read back (AC-1.3, AC-1.4); then the local `push.default nothing`, read back (#176 AC-3)."""
+    absolute local value, read back (AC-1.3, AC-1.4); then the local `push.default nothing`, read back (#176 AC-3);
+    both config writes guarded (#229 design C3)."""
     _require_hooks(directory=source, refusal=NoHookSourceError)
     before = effective(git=git)
     _refuse_worktree(before=before)
@@ -881,8 +1157,8 @@ def _enable_no_commit(*, root: Path, common: Path, git: GitRunner, source: Path)
         _add_execute_bits(hooks=hooks)
     if not kept:
         write_chain(common=common, replaced=before)
-    _write_and_verify(root=root, git=git, value=hooks.as_posix(), hooks=hooks)
-    set_push_default(git=git)
+    _write_and_verify(root=root, common=common, git=git, value=hooks.as_posix(), hooks=hooks)
+    set_push_default(git=git, common=common)
     return EnableResult(
         skipped=False,
         replaced=None if kept else before,
@@ -896,13 +1172,13 @@ def enable(*, root: Path, git: GitRunner, hook_source: Optional[Path] = None) ->
     """The setup step proper in the work tree whose top level is `root` (#179 design C4 `enable`, in its order): the
     common directory; a no-commit install given no `hook_source` returns `skipped` and writes nothing, the installer's
     in-process call (UB-3); given one, the no-commit placement from it (`_enable_no_commit`); otherwise #209's steps,
-    `hook_source` unread (UB-2)."""
+    `hook_source` unread (UB-2). Every config write is guarded in the common directory (#229 design C3)."""
     common = common_dir(root=root, git=git)
     if no_commit(common=common):
         if hook_source is None:
             return EnableResult(skipped=True)
         return _enable_no_commit(root=root, common=common, git=git, source=hook_source)
-    return _enable_committed(root=root, git=git)
+    return _enable_committed(root=root, common=common, git=git)
 
 
 def _replacing(*, line: str, replaced: Optional[ScopedValue]) -> str:
@@ -967,16 +1243,16 @@ def _session_failure(*, reason: str, command: str) -> int:
     return EXIT_ERROR
 
 
-def _repair(*, root: Path, git: GitRunner) -> Optional[str]:
+def _repair(*, root: Path, common: Path, git: GitRunner) -> Optional[str]:
     """#209 design C2 `session_start` steps 3 to 7: None where the effective value already resolves (AC-2.3); else no
-    `.githooks` raises (UB-8), the write and the read-back (AC-2.1, AC-2.2), and the repaired line, naming what it
-    replaced."""
+    `.githooks` raises (UB-8), the write, guarded in the common directory `common` (#229 design C3), and the read-back
+    (AC-2.1, AC-2.2), and the repaired line, naming what it replaced."""
     hooks = root / HOOKS_DIR_NAME
     before = effective(git=git)
     if resolves(top=root, value=_value_of(scoped=before), hooks=hooks):
         return None
     _hooks_directory(root=root)
-    _write_and_verify(root=root, git=git, value=HOOKS_DIR_NAME, hooks=hooks)
+    _write_and_verify(root=root, common=common, git=git, value=HOOKS_DIR_NAME, hooks=hooks)
     return SESSION_NO_VALUE if before is None else _replacing(line=SESSION_REPAIRED, replaced=before)
 
 
@@ -998,7 +1274,7 @@ def _repair_no_commit(*, root: Path, common: Path, git: GitRunner) -> Optional[s
     if kept:
         return SESSION_ALSO_CHAINS.format(directory=directory, names=NAMES_SEPARATOR.join(added)) if added else None
     write_chain(common=common, replaced=before)
-    _write_and_verify(root=root, git=git, value=directory, hooks=hooks)
+    _write_and_verify(root=root, common=common, git=git, value=directory, hooks=hooks)
     line = SESSION_REPAIRED_TO.format(directory=directory)
     line = f"{line}{NO_VALUE_SET}" if before is None else _replacing(line=line, replaced=before)
     return _also_chains(line=line, names=added)
@@ -1032,7 +1308,7 @@ def session_start(*, cwd: Path, git: GitRunner) -> int:
         if no_commit_install:
             line = _repair_no_commit(root=cwd, common=common, git=git)
         else:
-            line = _repair(root=cwd, git=git)
+            line = _repair(root=cwd, common=common, git=git)
     except SetupHooksError as error:
         return _session_failure(reason=error.message, command=command)
     if line is not None:

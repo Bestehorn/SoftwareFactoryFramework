@@ -3,14 +3,16 @@
 (issue #179, design C4 and C5): the clauses of #209's design § Correctness Properties for AC-1.3, AC-1.4, AC-2.1 to
 AC-2.3, AC-3.2, UB-6, UB-7, UB-8, UB-10 and UB-11 that the setup step carries, and the rows of #179's design
 § Correctness Properties for AC-1.1 to AC-1.9, AC-5.1, AC-5.2, AC-5.3, AC-5.5, AC-5.6, AC-6.2, UB-2's committed row
-given a ``--hook-source`` that does not exist, and UB-3; and the setup rows of issue #176's ``change.md`` for AC-3 and
-UB-1, the local ``push.default nothing`` of a no-commit install.
+given a ``--hook-source`` that does not exist, and UB-3; the setup rows of issue #176's ``change.md`` for AC-3 and
+UB-1, the local ``push.default nothing`` of a no-commit install; and the rows of issue #229's design § Testing Strategy
+for AC-4.1 and AC-4.2 and its property P1, the guarded config write of design C3.
 
 Loading: every row asserts that ``setup_hooks.py`` is a file of the payload scripts before it touches it, so a missing
 script fails each row on that assertion, never at collection. In-process rows load it by path, afresh under a name of
 its own that ``sys.modules`` holds until the test ends, as ``test_install_mode.py`` ``load_by_path`` does, and read each
 name only after an ``assert hasattr`` naming it; a row that passes a keyword #179's design C4 adds (``hook_source`` of
-``enable``, ``hooks`` of ``resolves``) first asserts it with ``inspect.signature``. The command line runs as a child,
+``enable``, ``hooks`` of ``resolves``) or #229's design C3 adds (``common`` of ``_write_config``) first asserts it with
+``inspect.signature``. The command line runs as a child,
 ``python -X utf8 <script>``; its ``--session-start`` form runs as the gate runs it, under ``-I`` (design C4 step 3). A
 row that judges the setup command ``python scripts/setup_hooks.py`` runs a copy of the script at
 ``<project>/scripts/setup_hooks.py``, the gate's ``<framework root>/scripts/setup_hooks.py``.
@@ -28,6 +30,23 @@ command line in process: ``main`` given ``--hook-source``, with ``PushDefaultRun
 ``push.default`` step it answers. Such a row judges ``main``'s exit status and the line ``_setup`` logs at ERROR, which
 the command line writes on standard error.
 
+The #229 rows (design C3): every config write of the setup step passes through ``_write_config``, which copies
+``<common>/config`` aside as a ``config.framework-backup-*`` first and, after a damaging write, restores the file from
+that copy and fails. The three forms run in process from the top of a work tree whose config holds a
+``[remote "origin"]`` section and no ``core.hooksPath``: the command line as ``main``, with ``OneRunner`` in place of
+the module's ``LocalGit``; ``enable`` as the installer calls it, given the hook source in a no-commit install; and
+``session_start``, over framework hooks in place in a no-commit install. Each takes a runner of the ``ConfigWriteGit``
+kind, which passes every call to the real ``LocalGit`` and counts a ``git config`` call naming ``core.hooksPath`` or
+``push.default`` with no read option as a write. ``CopyCheckingGit`` records at each write whether a copy holds the
+config's bytes; ``DamagingGit``, after ccet's ``_truncating_writer``, applies one ``Damage`` around the write it is
+given: a truncation, the removal of a line or of the ``[remote "origin"]`` section, a changed value, or ``config.lock``
+planted before the write or after it. A form's failure is read where it reports it: the line ``_setup`` logs at ERROR,
+the line ``session_start`` prints, or the message of the error ``enable`` raises, whose ``restored`` and ``copy`` a row
+reads with ``getattr``. P1 drives ``_write_config(git=, common=, arguments=)`` with a ``DamagingGit`` over one
+module-scoped clone whose config each example rewrites. A prior setting is an entry ``git config --local --list -z``
+lists before the write; the entries are compared per key as multisets, the written key aside (design § Data "Prior
+settings").
+
 Names this module pins beyond design C2's list: an error's text is its ``message``; ``ScopedValue`` has ``scope`` and
 ``value``; ``session_start`` returns its exit status; the copies of ``install_mode``'s record constants are
 ``RECORD_FILENAME``, ``FIELD_MODE`` and ``MODES``, and the copy of ``framework_settings.GIT_LOCAL_ENV`` is
@@ -43,9 +62,10 @@ variable, plus those values; their commits carry ``-c core.hooksPath=<empty dir>
 ``git config -z --show-scope --get-all core.hooksPath``, read without that option, parsed by the ``scope NUL value NUL``
 layout the ``effective`` rows pin against the git that runs the test.
 
-Hypothesis (a dev dependency) drives two properties: #209's AC-1.3 and #179's AC-1.2, both over ``foreign_cases``. Each
-``@given`` signature takes a module-scoped world and no function-scoped fixture; the AC-1.3 example isolates git through
-``pytest.MonkeyPatch.context()``, the AC-1.2 example passes its child the world's own mapping. Every drawn foreign value
+Hypothesis (a dev dependency) drives three properties: #209's AC-1.3 and #179's AC-1.2, both over ``foreign_cases``,
+and #229's P1 over ``guarded_write_cases``. Each ``@given`` signature takes a module-scoped world and no function-scoped
+fixture; the AC-1.3 and P1 examples isolate git through ``pytest.MonkeyPatch.context()``, the AC-1.2 example passes its
+child the world's own mapping. Every drawn foreign value
 passes through a ``foreign-hooks`` or ``foreign hooks`` directory and one drawn segment without a path separator, so
 none can name the work tree's ``.githooks`` or the framework hook directory.
 
@@ -67,8 +87,10 @@ import os
 import re
 import shutil
 import stat
+import string
 import subprocess
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -362,6 +384,70 @@ INSTALL_COMMITTED = "committed-install"
 INSTALL_NO_COMMIT = "no-commit-install"
 NAME_MAIN = "main"
 
+# --- The guarded config write (issue #229, design C3, § Data "The copy" and "Prior settings") ------------------------
+NAME_WRITE_CONFIG = "_write_config"
+NAME_REPLACE = "_replace"
+#: The keyword design C3 adds: `_write_config(*, git, common, arguments)`.
+KEYWORD_COMMON = "common"
+#: The design a keyword comes from, as `require_keyword` names it.
+CITED_179_C4 = "#179 design C4"
+CITED_229_C3 = "#229 design C3"
+#: `GitWriteError`'s fields (design C3 step 6): whether the restore succeeded, and the copy's path.
+ATTRIBUTE_RESTORED = "restored"
+ATTRIBUTE_COPY = "copy"
+#: The keys of the setup step's config writes: `core.hooksPath` in each mode, and `push.default`.
+WRITTEN_KEYS = (HOOKS_PATH_KEY, PUSH_DEFAULT_KEY)
+#: The copies `_write_config` makes of `<common>/config`, one per write (design § Data "The copy").
+BACKUP_GLOB = "config.framework-backup-*"
+#: `git config --local --list -z`: each entry is `key LF value NUL`, or `key NUL` for a key with no value (git-scm
+#: git-config, `-z`).
+LIST_LOCAL = (CONFIG, LOCAL_OPTION, "--list", "-z")
+KEY_VALUE_SEPARATOR = "\n"
+ENTRY_TERMINATOR = "\x00"
+SETTING_DECODE_ERRORS = "surrogateescape"
+#: The mode the damage rows give the config file where `os.name != "nt"`, which git's writes and the restore keep
+#: (design C3 `_restore` step 2).
+CONFIG_MODE = 0o640
+#: The remote every guarded work tree holds: its URL is a value no failure may name (design § Security Considerations).
+REMOTE_URL = "https://example.invalid/sff-test-remote.git"
+REMOTE_FETCH = f"+refs/heads/*:refs/remotes/{REMOTE_NAME}/*"
+REMOTE_HEADER = f'[remote "{REMOTE_NAME}"]'
+REMOTE_URL_NAME = "url"
+REMOTE_FETCH_NAME = "fetch"
+#: A key of three or more parts is named with its subsection masked (design § Data "Prior settings").
+MASKED_URL_KEY = "remote.*.url"
+MASKED_FETCH_KEY = "remote.*.fetch"
+UNMASKED_URL_KEY = f"remote.{REMOTE_NAME}.url"
+UNMASKED_FETCH_KEY = f"remote.{REMOTE_NAME}.fetch"
+#: What no failure text holds: a value of the config file, or a key with its subsection.
+NEVER_NAMED = (REMOTE_URL, UNMASKED_URL_KEY, UNMASKED_FETCH_KEY)
+#: What a value change adds to the value it changes.
+CHANGED_SUFFIX = b"-changed"
+LINE_ENDS = b"\r\n"
+SECTION_START = b"["
+#: A `name = value` line of a config file, its name the first group.
+VALUE_LINE = re.compile(pattern=rb"^[ \t]*([A-Za-z][A-Za-z0-9-]*)[ \t]*=")
+#: The texts of design § Error handling: the damage, and whether the restore succeeded.
+DAMAGE_UNREADABLE = "git cannot read "
+DAMAGE_PRIOR = "the prior setting "
+DAMAGE_MISSING = " is missing after it"
+DAMAGE_OTHER_VALUE = " holds another value after it"
+FIELD_CONFIG = "config"
+FIELD_COPY = "copy"
+RESTORED = "; restored {config} from {copy}"
+RESTORED_WORD = "; restored "
+RESTORE_FAILED = "; the restore of {config} failed: "
+COPY_IS = "; the copy is {copy}"
+#: The reason a fake `_replace` gives when it refuses the rename of the lock over the config file.
+RENAME_REFUSED_TEXT = "simulated: the rename of the lock over the config file is refused"
+#: The forms of the setup step (requirements Glossary "Setup step"), each run in process.
+FORM_COMMAND_LINE = "command-line"
+FORM_ENABLE = "enable"
+FORM_SESSION_START = "session-start"
+#: What the in-process forms read: `main`, `enable` and `session_start`, the runner class `main` builds, and the
+#: errors.
+FORM_NAMES = (NAME_MAIN, NAME_ENABLE, NAME_SESSION_START, NAME_LOCAL_GIT, NAME_BASE_ERROR, NAME_GIT_WRITE_ERROR)
+
 
 def replacing(*, line: str, scope: str, value: str) -> str:
     return REPLACING.format(line=line, scope=scope, value=value)
@@ -442,6 +528,35 @@ def parse_entries(*, output: bytes) -> List[Tuple[str, str]]:
     fields = [piece.decode(encoding=TEXT_ENCODING) for piece in pieces]
     assert len(fields) % 2 == 0, f"{output!r} is not a sequence of scope NUL value NUL entries"
     return list(zip(fields[0::2], fields[1::2]))
+
+
+def parse_settings(*, output: bytes) -> List[Tuple[str, Optional[str]]]:
+    """The entries of a `git config --list -z`, in git's order: `key LF value NUL` each, or `key NUL` for a key with
+    no value, whose value is None (#229 design § Data "Prior settings")."""
+    text = output.decode(encoding=TEXT_ENCODING, errors=SETTING_DECODE_ERRORS)
+    assert not text or text.endswith(ENTRY_TERMINATOR), f"{output!r} does not end in NUL"
+    entries: List[Tuple[str, Optional[str]]] = []
+    for piece in text.split(sep=ENTRY_TERMINATOR)[:-1]:
+        parts = piece.split(sep=KEY_VALUE_SEPARATOR, maxsplit=1)
+        entries.append((parts[0], parts[1] if len(parts) > 1 else None))
+    return entries
+
+
+def setting_values(*, entries: Sequence[Tuple[str, Optional[str]]], key: str) -> Counter[Optional[str]]:
+    """The values `entries` give `key`, counted as a multiset."""
+    return Counter(value for name, value in entries if name == key)
+
+
+def changed_settings(
+    *, before: Sequence[Tuple[str, Optional[str]]], after: Sequence[Tuple[str, Optional[str]]], written: str
+) -> List[str]:
+    """The keys of `before`, but `written` compared without case, whose values `after` does not hold as the same
+    multiset: each a prior setting missing after the write or holding another value (#229 design § Data "Prior
+    settings"), sorted."""
+    keys = {key for key, _ in before if key.lower() != written.lower()}
+    return sorted(
+        key for key in keys if setting_values(entries=before, key=key) != setting_values(entries=after, key=key)
+    )
 
 
 def scoped(*, scope: str, values: Sequence[str]) -> List[Tuple[str, str]]:
@@ -690,6 +805,11 @@ class World:
         (#176 AC-3, UB-1)."""
         return self.read_entries(cwd=cwd, read=PUSH_DEFAULT_LISTING)
 
+    def local_settings(self, *, cwd: Path) -> List[Tuple[str, Optional[str]]]:
+        """Every entry of `<common>/config`, as `git config --local --list -z` lists it, in its order (#229 design
+        § Data "Prior settings")."""
+        return parse_settings(output=self.git(cwd=cwd, args=LIST_LOCAL))
+
     def object_name(self, *, cwd: Path, ref: str) -> str:
         """The object name `ref` resolves to in the repository at `cwd`."""
         return as_text(data=self.git(cwd=cwd, args=(REV_PARSE, ref))).strip()
@@ -737,10 +857,11 @@ def require(*, module: ModuleType, names: Sequence[str]) -> None:
         assert hasattr(module, name), f"{module.__name__} defines no {name} (#209 design C2, #179 design C4)"
 
 
-def require_keyword(*, function: Any, keyword: str) -> inspect.Parameter:
-    """The parameter `keyword` of `function`, asserted to exist before a row passes it (#179 design C4)."""
+def require_keyword(*, function: Any, keyword: str, cited: str = CITED_179_C4) -> inspect.Parameter:
+    """The parameter `keyword` of `function`, asserted to exist before a row passes it; `cited` is the design that
+    adds it (#179 design C4, or #229 design C3's `common`)."""
     parameters = inspect.signature(obj=function).parameters
-    assert keyword in parameters, f"{function.__name__} takes no {keyword} keyword (#179 design C4): {list(parameters)}"
+    assert keyword in parameters, f"{function.__name__} takes no {keyword} keyword ({cited}): {list(parameters)}"
     return parameters[keyword]
 
 
@@ -2577,6 +2698,806 @@ def test_session_start_leaves_push_default_unset(install: str, world: World) -> 
     assert gated.returncode == EXIT_OK, described(completed=gated)
     assert len(lines) == 1 and lines[0].startswith(SESSION_SET_PREFIX), described(completed=gated)
     assert world.push_default(cwd=project) == [], described(completed=gated)
+
+
+# --- #229 AC-4.1, AC-4.2 and P1: the guarded config write (design C3) ------------------------------------------------
+
+
+def backup_copies(*, common: Path) -> List[Path]:
+    """The copies of `<common>/config` that writes left in `common` (design § Data "The copy"), sorted."""
+    return sorted(common.glob(pattern=BACKUP_GLOB))
+
+
+def plant_lock(*, common: Path) -> None:
+    """`<common>/config.lock` present: git refuses every config write (git `lockfile.h`), and a restore cannot take
+    the lock (design C3 `_restore` step 1)."""
+    write_bytes(path=common / LOCK_FILE_NAME, data=b"")
+
+
+def write_step(*, arguments: Sequence[str]) -> str:
+    """The step a write is named by: `git` and its arguments, as `PUSH_DEFAULT_WRITE_STEP` is built."""
+    return " ".join((GIT_PROGRAM, *arguments))
+
+
+def names_paths(*, text: str, template: str, paths: Mapping[str, Path]) -> bool:
+    """Whether `text` holds `template` with each of its fields filled by a spelling of its path (`path_forms`)."""
+    fields = list(paths)
+    spellings = itertools.product(*(path_forms(path=paths[field]) for field in fields))
+    return any(template.format(**dict(zip(fields, chosen))) in text for chosen in spellings)
+
+
+def value_name(*, line: bytes) -> Optional[str]:
+    """The name of a `name = value` line of a config file, in lower case as git lists it; None for any other line."""
+    matched = VALUE_LINE.match(string=line)
+    return None if matched is None else matched.group(1).decode(encoding=TEXT_ENCODING).lower()
+
+
+def changed_line(*, line: bytes) -> bytes:
+    """A `name = value` line with `CHANGED_SUFFIX` added to its value, its line end kept."""
+    body = line.rstrip(LINE_ENDS)
+    return body + CHANGED_SUFFIX + line[len(body) :]
+
+
+class Damage:
+    """What a `DamagingGit` does around the one write it damages (design § Testing Strategy AC-4.2, P1): this base
+    does nothing before the write, keeps the bytes git wrote, and does nothing after them; each subclass changes one
+    of the three."""
+
+    def before_write(self, *, common: Path) -> None:
+        """Called with the common directory right before the write runs."""
+
+    def damaged(self, *, data: bytes) -> bytes:
+        """The bytes the config file holds after the write, given the bytes git wrote."""
+        return data
+
+    def after_write(self, *, common: Path) -> None:
+        """Called with the common directory once the config file holds the damaged bytes."""
+
+
+@dataclass(frozen=True)
+class TruncationDamage(Damage):
+    """The config file truncated: `dropped` bytes taken from its end, modulo its length plus one, so a drawn `dropped`
+    reaches every offset; where `dropped` is None, its second half, as ccet's `_truncating_writer` truncates."""
+
+    dropped: Optional[int] = None
+
+    def damaged(self, *, data: bytes) -> bytes:
+        kept = len(data) // 2 if self.dropped is None else len(data) - self.dropped % (len(data) + 1)
+        return data[:kept]
+
+
+@dataclass(frozen=True)
+class LineRemovalDamage(Damage):
+    """One line of the config file removed: line `index`, modulo the number of lines."""
+
+    index: int = 0
+
+    def damaged(self, *, data: bytes) -> bytes:
+        lines = data.splitlines(keepends=True)
+        if lines:
+            del lines[self.index % len(lines)]
+        return b"".join(lines)
+
+
+@dataclass(frozen=True)
+class ValueChangeDamage(Damage):
+    """One value of the config file changed: `CHANGED_SUFFIX` added to the value of `name = value` line `index`,
+    modulo the number of such lines, counting only those named `name` where it is given."""
+
+    index: int = 0
+    name: Optional[str] = None
+
+    def damaged(self, *, data: bytes) -> bytes:
+        lines = data.splitlines(keepends=True)
+        names = [value_name(line=line) for line in lines]
+        chosen = [place for place, name in enumerate(names) if name is not None and self.name in (None, name)]
+        if chosen:
+            place = chosen[self.index % len(chosen)]
+            lines[place] = changed_line(line=lines[place])
+        return b"".join(lines)
+
+
+@dataclass(frozen=True)
+class SectionRemovalDamage(Damage):
+    """One section of the config file removed: the line `header` and every line after it up to the next section's
+    header."""
+
+    header: str = REMOTE_HEADER
+
+    def damaged(self, *, data: bytes) -> bytes:
+        header = self.header.encode(encoding=TEXT_ENCODING)
+        kept: List[bytes] = []
+        inside = False
+        for line in data.splitlines(keepends=True):
+            stripped = line.strip()
+            if stripped.startswith(SECTION_START):
+                inside = stripped == header
+            if not inside:
+                kept.append(line)
+        return b"".join(kept)
+
+
+@dataclass(frozen=True)
+class PlantedLockDamage(Damage):
+    """`<common>/config.lock` planted right before the write, so git refuses the write and changes nothing (design
+    § Error handling, "Refused write")."""
+
+    def before_write(self, *, common: Path) -> None:
+        plant_lock(common=common)
+
+
+@dataclass(frozen=True)
+class LockedRestoreDamage(Damage):
+    """`inner`'s damage, then `<common>/config.lock` planted, so the restore cannot take the lock (design C3
+    `_restore` step 1)."""
+
+    inner: Damage
+
+    def damaged(self, *, data: bytes) -> bytes:
+        return self.inner.damaged(data=data)
+
+    def after_write(self, *, common: Path) -> None:
+        plant_lock(common=common)
+
+
+def is_config_write(*, arguments: Sequence[str]) -> bool:
+    """Whether `arguments` is a `git config` call naming one of `WRITTEN_KEYS` and no read option (`--get`,
+    `--get-all`): a write of `<common>/config`, told from a read as `AnsweringGit` tells them."""
+    names_a_key = any(key in arguments for key in WRITTEN_KEYS)
+    reads = any(argument.startswith(GET_PREFIX) for argument in arguments)
+    return bool(arguments) and arguments[0] == CONFIG and names_a_key and not reads
+
+
+class ConfigWriteGit:
+    """A `GitRunner` (#229 design C3): every call goes to `local`, the module's `LocalGit`; `written` collects the
+    arguments of each config write (`is_config_write`), in order, and `write` passes the write on."""
+
+    def __init__(self, *, local: Any, common: Path) -> None:
+        self.local = local
+        self.common = common
+        self.config = common / CONFIG_FILE_NAME
+        self.written: List[Tuple[str, ...]] = []
+
+    def run(self, *, step: str, arguments: Sequence[str]) -> Any:
+        if not is_config_write(arguments=arguments):
+            return self.local.run(step=step, arguments=arguments)
+        self.written.append(tuple(arguments))
+        return self.write(step=step, arguments=arguments)
+
+    def write(self, *, step: str, arguments: Sequence[str]) -> Any:
+        """One config write, passed on to `local`."""
+        return self.local.run(step=step, arguments=arguments)
+
+    def written_keys(self) -> List[str]:
+        """The key each write set, in order."""
+        return [key for arguments in self.written for key in WRITTEN_KEYS if key in arguments]
+
+
+class CopyCheckingGit(ConfigWriteGit):
+    """AC-4.1's runner: at each config write, before passing it on, `copied` records whether a
+    `config.framework-backup-*` in the common directory holds the config file's bytes."""
+
+    def __init__(self, *, local: Any, common: Path) -> None:
+        super().__init__(local=local, common=common)
+        self.copied: List[bool] = []
+
+    def write(self, *, step: str, arguments: Sequence[str]) -> Any:
+        data = self.config.read_bytes()
+        self.copied.append(any(copy.read_bytes() == data for copy in backup_copies(common=self.common)))
+        return super().write(step=step, arguments=arguments)
+
+
+class DamagingGit(ConfigWriteGit):
+    """AC-4.2's runner, after ccet's `_truncating_writer`: around the first config write that names `key`, it keeps
+    its arguments as `arguments` and the config file's bytes as `before`, lets `damage` act before the write, passes
+    the write on and keeps git's answer as `answer`. Where git exited 0, it keeps the bytes git wrote as `wrote`, puts
+    `damage`'s bytes in the config file, kept as `after`, and lets `damage` act after them. Every other write is
+    passed on untouched."""
+
+    def __init__(self, *, local: Any, common: Path, key: str, damage: Damage) -> None:
+        super().__init__(local=local, common=common)
+        self.key = key
+        self.damage = damage
+        self.arguments: Optional[Tuple[str, ...]] = None
+        self.answer: Any = None
+        self.before = b""
+        self.wrote = b""
+        self.after = b""
+
+    def write(self, *, step: str, arguments: Sequence[str]) -> Any:
+        if self.arguments is not None or self.key not in arguments:
+            return super().write(step=step, arguments=arguments)
+        self.arguments = tuple(arguments)
+        self.before = self.config.read_bytes()
+        self.damage.before_write(common=self.common)
+        self.answer = super().write(step=step, arguments=arguments)
+        if self.answer.returncode == GIT_SUCCESS:
+            self.wrote = self.config.read_bytes()
+            self.after = self.damage.damaged(data=self.wrote)
+            self.config.write_bytes(data=self.after)
+            self.damage.after_write(common=self.common)
+        return self.answer
+
+    def write_step(self) -> str:
+        """The step the damaged write is named by, asserting that the write ran."""
+        assert self.arguments is not None, f"no config write of {self.key} ran"
+        return write_step(arguments=self.arguments)
+
+
+class OneRunner:
+    """What a row puts in place of the module's `LocalGit` class, as `PushDefaultRunners` is: called as
+    `LocalGit(root=<dir>)` is, it gives the one `runner`, whose own `LocalGit` runs from the work tree's top, the
+    directory the command line runs from in these rows and so every `root` it gives."""
+
+    def __init__(self, *, runner: Any) -> None:
+        self.runner = runner
+
+    def __call__(self, *, root: Path) -> Any:
+        return self.runner
+
+
+@dataclass(frozen=True)
+class FormCase:
+    """One form of the setup step in one install mode, and the keys its run writes, in order: the no-commit command
+    line and `enable` write `core.hooksPath` then `push.default`, `session_start` and a committed install only
+    `core.hooksPath` (#176 UB-1)."""
+
+    form: str
+    no_commit_install: bool
+    keys: Tuple[str, ...]
+
+    def label(self) -> str:
+        return f"{self.form}-{INSTALL_NO_COMMIT if self.no_commit_install else INSTALL_COMMITTED}"
+
+
+@dataclass(frozen=True)
+class FormOutcome:
+    """What one form gave: its exit status (`enable`'s is 0 where it returned and 1 where it raised), the text it
+    reported in (the lines the command line logged at ERROR, what `session_start` printed, the message of the error
+    `enable` raised), and the error `enable` raised."""
+
+    status: int
+    text: str
+    error: Optional[BaseException]
+
+
+FORM_CASES: Tuple[FormCase, ...] = (
+    FormCase(form=FORM_COMMAND_LINE, no_commit_install=False, keys=(HOOKS_PATH_KEY,)),
+    FormCase(form=FORM_COMMAND_LINE, no_commit_install=True, keys=(HOOKS_PATH_KEY, PUSH_DEFAULT_KEY)),
+    FormCase(form=FORM_ENABLE, no_commit_install=False, keys=(HOOKS_PATH_KEY,)),
+    FormCase(form=FORM_ENABLE, no_commit_install=True, keys=(HOOKS_PATH_KEY, PUSH_DEFAULT_KEY)),
+    FormCase(form=FORM_SESSION_START, no_commit_install=False, keys=(HOOKS_PATH_KEY,)),
+    FormCase(form=FORM_SESSION_START, no_commit_install=True, keys=(HOOKS_PATH_KEY,)),
+)
+FORM_CASE_IDS = [case.label() for case in FORM_CASES]
+#: Each write of each form case: the form case and the key of the write a row damages.
+WRITE_CASES: Tuple[Tuple[FormCase, str], ...] = tuple((case, key) for case in FORM_CASES for key in case.keys)
+WRITE_CASE_IDS = [f"{case.label()}-{key}" for case, key in WRITE_CASES]
+
+
+def guarded_project(*, world: World, case: FormCase) -> Path:
+    """A work tree of `case`'s install mode whose config holds a `[remote "origin"]` section and no scope sets
+    `core.hooksPath`, so each form writes: a committed one with the tracked hooks, or a no-commit one, whose framework
+    hooks are in place where the form is `session_start` (its repair needs them, #179 AC-5.3)."""
+    project = world.no_commit_project() if case.no_commit_install else world.project()
+    world.git(cwd=project, args=[*REMOTE_ADD, REMOTE_URL])
+    if case.no_commit_install and case.form == FORM_SESSION_START:
+        place_framework_hooks(hooks=world.framework_hooks(cwd=project))
+    return project
+
+
+def enable_outcome(*, module: ModuleType, project: Path, no_commit_install: bool, runner: Any) -> FormOutcome:
+    """`enable` in the work tree whose top is `project`, as the installer calls it, with the hook source in a
+    no-commit install, every git call through `runner`."""
+    try:
+        if no_commit_install:
+            module.enable(root=project, git=runner, hook_source=HOOK_SOURCE)
+        else:
+            module.enable(root=project, git=runner)
+    except module.SetupHooksError as error:
+        return FormOutcome(status=EXIT_ERROR, text=error.message, error=error)
+    return FormOutcome(status=EXIT_OK, text=NO_OUTPUT, error=None)
+
+
+def command_line_outcome(
+    *,
+    module: ModuleType,
+    project: Path,
+    no_commit_install: bool,
+    runner: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> FormOutcome:
+    """The command line, `main` run in process from `project` with `OneRunner(runner=runner)` in place of the
+    module's `LocalGit`, given `--hook-source` in a no-commit install, as `run_command_in_process` runs it: its exit
+    status and the lines it logged at ERROR, which the command line writes on standard error."""
+    monkeypatch.setattr(target=module, name=NAME_LOCAL_GIT, value=OneRunner(runner=runner))
+    monkeypatch.chdir(path=project)
+    caplog.set_level(level=logging.ERROR)
+    status = module.main(argv=[OPTION_HOOK_SOURCE, str(HOOK_SOURCE)] if no_commit_install else [])
+    capsys.readouterr()
+    logged = LINE_FEED.join(record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR)
+    return FormOutcome(status=status, text=logged, error=None)
+
+
+def run_form(
+    *,
+    case: FormCase,
+    module: ModuleType,
+    project: Path,
+    runner: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> FormOutcome:
+    """`case`'s form in process from the work tree's top `project`, every git call through `runner`: the command line
+    (`command_line_outcome`), `enable` (`enable_outcome`), or `session_start`, with what it printed."""
+    if case.form == FORM_COMMAND_LINE:
+        return command_line_outcome(
+            module=module,
+            project=project,
+            no_commit_install=case.no_commit_install,
+            runner=runner,
+            monkeypatch=monkeypatch,
+            caplog=caplog,
+            capsys=capsys,
+        )
+    if case.form == FORM_SESSION_START:
+        status = module.session_start(cwd=project, git=runner)
+        return FormOutcome(status=status, text=capsys.readouterr().out, error=None)
+    return enable_outcome(module=module, project=project, no_commit_install=case.no_commit_install, runner=runner)
+
+
+def assert_failed_as_reported(*, outcome: FormOutcome, case: FormCase, module: ModuleType) -> None:
+    """A failure of the write as `case`'s form reports it (requirements AC-4.2): the command line exits 1, `enable`
+    raises `GitWriteError`, and `session_start` exits 1 with its one failure line."""
+    assert outcome.status == EXIT_ERROR, f"{case.label()} exited {outcome.status}, not {EXIT_ERROR}: {outcome.text!r}"
+    if case.form == FORM_ENABLE:
+        assert isinstance(outcome.error, module.GitWriteError), f"enable raised {outcome.error!r}"
+    if case.form == FORM_SESSION_START:
+        lines = printed_lines(text=outcome.text)
+        assert len(lines) == 1 and lines[0].startswith(SESSION_FAILED), outcome.text
+
+
+def assert_kept_copy(*, error: Optional[BaseException], restored: bool, copy: Path) -> None:
+    """`GitWriteError`'s fields after a damaging write (design C3 step 6): `restored` as given, and `copy` naming the
+    copy that was kept."""
+    held = getattr(error, ATTRIBUTE_COPY, None)
+    assert getattr(error, ATTRIBUTE_RESTORED, None) is restored, f"{error!r} does not carry restored={restored}"
+    assert held is not None and Path(held).resolve() == copy.resolve(), f"{error!r} carries the copy {held!r}"
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=FORM_CASES, ids=FORM_CASE_IDS)
+def test_each_write_copies_the_config_file_first(
+    case: FormCase,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-4.1, design C3 step 1: in each form, the command line through `main`, `enable` as the installer calls it,
+    and `session_start`, in either install mode, a `CopyCheckingGit` finds, at each `core.hooksPath` and
+    `push.default` write, a `config.framework-backup-*` in the common directory holding the config file's bytes; the
+    form succeeds and writes the keys of its mode, in order."""
+    module = load_script(monkeypatch=monkeypatch, names=FORM_NAMES)
+    require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = guarded_project(world=world, case=case)
+    runner = CopyCheckingGit(local=module.LocalGit(root=project), common=world.common(cwd=project))
+
+    outcome = run_form(
+        case=case, module=module, project=project, runner=runner, monkeypatch=monkeypatch, caplog=caplog, capsys=capsys
+    )
+
+    assert outcome.status == EXIT_OK, outcome.text
+    assert runner.written_keys() == list(case.keys), f"the writes: {runner.written}"
+    assert runner.copied == [True] * len(case.keys), (
+        f"a write found no copy holding the config's bytes: {runner.copied}"
+    )
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=FORM_CASES, ids=FORM_CASE_IDS)
+def test_an_undamaged_write_leaves_no_copy(
+    case: FormCase,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Design C3 step 5, § Data "The copy": where no write is damaging, each form succeeds, writes the keys of its
+    mode, and leaves no `config.framework-backup-*` in the common directory."""
+    module = load_script(monkeypatch=monkeypatch, names=FORM_NAMES)
+    require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = guarded_project(world=world, case=case)
+    common = world.common(cwd=project)
+    runner = ConfigWriteGit(local=module.LocalGit(root=project), common=common)
+
+    outcome = run_form(
+        case=case, module=module, project=project, runner=runner, monkeypatch=monkeypatch, caplog=caplog, capsys=capsys
+    )
+
+    assert outcome.status == EXIT_OK, outcome.text
+    assert runner.written_keys() == list(case.keys), f"the writes: {runner.written}"
+    assert backup_copies(common=common) == [], f"an undamaged write left a copy; {outcome.text}"
+
+
+@dataclass(frozen=True)
+class DamageRow:
+    """A damage of AC-4.2's row and what its failure names (design § Error handling): each of `named`, and one of
+    `one_of` where that holds any."""
+
+    damage: Damage
+    named: Tuple[str, ...]
+    one_of: Tuple[str, ...] = ()
+
+
+DAMAGE_ROWS: Tuple[Tuple[DamageRow, str], ...] = (
+    (DamageRow(damage=TruncationDamage(), named=(), one_of=(DAMAGE_UNREADABLE, DAMAGE_PRIOR)), "truncated-to-half"),
+    (
+        DamageRow(
+            damage=SectionRemovalDamage(header=REMOTE_HEADER),
+            named=(DAMAGE_PRIOR, MASKED_URL_KEY, MASKED_FETCH_KEY, DAMAGE_MISSING),
+        ),
+        "remote-section-removed",
+    ),
+    (
+        DamageRow(
+            damage=ValueChangeDamage(name=REMOTE_URL_NAME), named=(DAMAGE_PRIOR, MASKED_URL_KEY, DAMAGE_OTHER_VALUE)
+        ),
+        "remote-url-changed",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="row", argvalues=[row for row, _ in DAMAGE_ROWS], ids=[label for _, label in DAMAGE_ROWS]
+)
+@pytest.mark.parametrize(argnames=("case", "key"), argvalues=WRITE_CASES, ids=WRITE_CASE_IDS)
+def test_a_damaging_write_is_restored_and_fails(
+    case: FormCase,
+    key: str,
+    row: DamageRow,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-4.2, design C3 steps 4 and 6: in each form and install mode, a `DamagingGit` damages the config file right
+    after the `core.hooksPath` or `push.default` write exits 0 (truncated to half, the `[remote "origin"]` section
+    removed, or the remote's URL changed). The form fails as it reports a failure; the config file holds the bytes it
+    held before the write, and where `os.name != "nt"` its mode `0o640`; one `config.framework-backup-*` is kept,
+    holding those bytes; the failure names the write, the damage (the keys `remote.*.url` and `remote.*.fetch` with
+    their subsection masked), and that it restored the config file from that copy, and never the remote's URL or an
+    unmasked key. `enable`'s `GitWriteError` has `restored` true and that `copy`."""
+    module = load_script(monkeypatch=monkeypatch, names=FORM_NAMES)
+    require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = guarded_project(world=world, case=case)
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    if not ON_WINDOWS:
+        config.chmod(mode=CONFIG_MODE)
+    runner = DamagingGit(local=module.LocalGit(root=project), common=common, key=key, damage=row.damage)
+
+    outcome = run_form(
+        case=case, module=module, project=project, runner=runner, monkeypatch=monkeypatch, caplog=caplog, capsys=capsys
+    )
+
+    text = outcome.text
+    step = runner.write_step()
+    copies = backup_copies(common=common)
+    assert runner.answer.returncode == GIT_SUCCESS, f"git refused {step}: {runner.answer}"
+    assert runner.after != runner.wrote, f"{row.damage} left the config file as git wrote it"
+    assert_failed_as_reported(outcome=outcome, case=case, module=module)
+    assert config.read_bytes() == runner.before, f"the config file was not restored after {step}; {text}"
+    assert len(copies) == 1 and copies[0].read_bytes() == runner.before, f"the copies {copies}; {text}"
+    assert step in text, text
+    assert names_paths(text=text, template=RESTORED, paths={FIELD_CONFIG: config, FIELD_COPY: copies[0]}), text
+    missing = [named for named in row.named if named not in text]
+    assert not missing and (not row.one_of or any(phrase in text for phrase in row.one_of)), f"{missing}; {text}"
+    assert not [secret for secret in NEVER_NAMED if secret in text], text
+    if case.form == FORM_ENABLE:
+        assert_kept_copy(error=outcome.error, restored=True, copy=copies[0])
+    if not ON_WINDOWS:
+        assert stat.S_IMODE(config.stat().st_mode) == CONFIG_MODE, f"{config}: mode {config.stat().st_mode:o}"
+
+
+@pytest.mark.parametrize(argnames=("case", "key"), argvalues=WRITE_CASES, ids=WRITE_CASE_IDS)
+def test_a_planted_config_lock_fails_the_write_with_gits_error(
+    case: FormCase,
+    key: str,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-4.2's refused write (design C3 step 3, § Error handling "Refused write"): in each form and install mode, a
+    `DamagingGit` plants `<common>/config.lock` right before the `core.hooksPath` or `push.default` write, which git
+    refuses. The form fails as it reports a failure, naming the write and git's error; the config file keeps its
+    bytes, no `config.framework-backup-*` remains, and nothing was restored (`enable`'s `GitWriteError` has no true
+    `restored` and no `copy`)."""
+    module = load_script(monkeypatch=monkeypatch, names=FORM_NAMES)
+    require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = guarded_project(world=world, case=case)
+    common = world.common(cwd=project)
+    runner = DamagingGit(local=module.LocalGit(root=project), common=common, key=key, damage=PlantedLockDamage())
+
+    outcome = run_form(
+        case=case, module=module, project=project, runner=runner, monkeypatch=monkeypatch, caplog=caplog, capsys=capsys
+    )
+
+    text = outcome.text
+    step = runner.write_step()
+    assert runner.answer.returncode != GIT_SUCCESS and runner.answer.errors, f"git wrote past config.lock: {step}"
+    assert_failed_as_reported(outcome=outcome, case=case, module=module)
+    assert step in text and runner.answer.errors in text, f"{text!r} names not {step!r} and {runner.answer.errors!r}"
+    assert (common / CONFIG_FILE_NAME).read_bytes() == runner.before
+    assert backup_copies(common=common) == [], f"a refused write left a copy; {text}"
+    assert getattr(outcome.error, ATTRIBUTE_RESTORED, False) is False, f"{outcome.error!r} says it restored"
+    assert getattr(outcome.error, ATTRIBUTE_COPY, None) is None, f"{outcome.error!r} names a copy"
+
+
+RESTORE_LOCKED = "config-lock-held"
+RESTORE_RENAME_REFUSED = "rename-refused"
+
+
+def refused_rename(**arguments: object) -> None:
+    """In place of the module's `_replace`: the rename of the restore's lock over the config file is refused."""
+    raise OSError(RENAME_REFUSED_TEXT)
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=(RESTORE_LOCKED, RESTORE_RENAME_REFUSED))
+def test_a_failed_restore_names_the_copy(failure: str, world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-4.2, design C3 step 6 and `_restore` steps 1 and 4: `enable` in a committed install, with a `DamagingGit`
+    that truncates the config file after the `core.hooksPath` write and then plants `config.lock`, which the restore
+    cannot take, or leaves the lock free while the module's `_replace` refuses the rename. `enable` raises
+    `GitWriteError` with `restored` false; its message names the write, the failed restore of the config file and
+    the copy, which is kept, is its `copy`, and holds the bytes from before the write; the config file keeps the
+    damaged bytes. The planted lock still exists afterwards; after the refused rename no `config.lock` remains and the
+    message gives the reason."""
+    module = load_script(monkeypatch=monkeypatch, names=(*FORM_NAMES, NAME_REPLACE))
+    case = FormCase(form=FORM_ENABLE, no_commit_install=False, keys=(HOOKS_PATH_KEY,))
+    project = guarded_project(world=world, case=case)
+    common = world.common(cwd=project)
+    config = common / CONFIG_FILE_NAME
+    lock = common / LOCK_FILE_NAME
+    locked = failure == RESTORE_LOCKED
+    damage: Damage = LockedRestoreDamage(inner=TruncationDamage()) if locked else TruncationDamage()
+    if not locked:
+        monkeypatch.setattr(target=module, name=NAME_REPLACE, value=refused_rename)
+    runner = DamagingGit(local=module.LocalGit(root=project), common=common, key=HOOKS_PATH_KEY, damage=damage)
+
+    outcome = enable_outcome(module=module, project=project, no_commit_install=False, runner=runner)
+
+    text = outcome.text
+    step = runner.write_step()
+    copies = backup_copies(common=common)
+    assert runner.answer.returncode == GIT_SUCCESS, f"git refused {step}: {runner.answer}"
+    assert_failed_as_reported(outcome=outcome, case=case, module=module)
+    assert len(copies) == 1 and copies[0].read_bytes() == runner.before, f"the copies {copies}; {text}"
+    assert_kept_copy(error=outcome.error, restored=False, copy=copies[0])
+    assert step in text and names_paths(text=text, template=COPY_IS, paths={FIELD_COPY: copies[0]}), text
+    assert names_paths(text=text, template=RESTORE_FAILED, paths={FIELD_CONFIG: config}), text
+    assert config.read_bytes() == runner.after, "the failed restore changed the config file"
+    if locked:
+        assert lock.is_file() and LOCK_FILE_NAME in text, f"the planted lock is gone, or unnamed; {text}"
+    else:
+        assert not lock.exists() and RENAME_REFUSED_TEXT in text, f"a lock remains, or the reason is unnamed; {text}"
+
+
+# --- #229 P1 (property-based): a guarded write keeps every prior setting or restores the file ------------------------
+
+#: P1's sections: names that do not change how git reads its configuration (no `core`, `extensions` or `include`)
+#: and hold neither written key (no `core` or `push`).
+SETTING_SECTIONS = ("remote", "branch", "user", "alias")
+#: A variable name: alphanumeric characters and `-`, starting with a letter (git-scm git-config, Syntax); lower case,
+#: as git lists it.
+NAME_TAIL_ALPHABET = f"{string.ascii_lowercase}{string.digits}-"
+#: Characters git reads back verbatim in a quoted subsection and in an unquoted value: no quote, backslash, comment
+#: character or line break. A value has no space at either end, which git drops.
+SUBSECTION_ALPHABET = f"{string.ascii_letters}{string.digits} ._/-"
+VALUE_ALPHABET = f"{string.ascii_letters}{string.digits} ._:/+*@,-"
+#: What a drawn value that is only spaces becomes.
+BLANK_VALUE_STANDIN = "value"
+VALUE_MAX_SIZE = 12
+ENTRIES_MAX_SIZE = 3
+SECTIONS_MAX_SIZE = 3
+DAMAGE_INDEX_MAX = 1024
+GUARDED_WRITE_BASE_NAME = "setup-hooks-guarded-write-property"
+WRITE_COMMITTED_HOOKS_PATH = "core.hooksPath-committed"
+WRITE_NO_COMMIT_HOOKS_PATH = "core.hooksPath-no-commit"
+WRITE_PUSH_DEFAULT = "push.default"
+GUARDED_WRITES = (WRITE_COMMITTED_HOOKS_PATH, WRITE_NO_COMMIT_HOOKS_PATH, WRITE_PUSH_DEFAULT)
+DAMAGE_TRUNCATION = "truncation"
+DAMAGE_LINE_REMOVAL = "line-removal"
+DAMAGE_VALUE_CHANGE = "value-change"
+DAMAGE_KINDS = (DAMAGE_TRUNCATION, DAMAGE_LINE_REMOVAL, DAMAGE_VALUE_CHANGE)
+GUARDED_WRITE_NAMES = (NAME_WRITE_CONFIG, NAME_LOCAL_GIT, NAME_BASE_ERROR, NAME_GIT_WRITE_ERROR)
+
+
+@dataclass(frozen=True)
+class DrawnSection:
+    """One drawn section of prior settings: its name, its subsection or None, and its `name = value` entries."""
+
+    name: str
+    subsection: Optional[str]
+    entries: Tuple[Tuple[str, str], ...]
+
+    def text(self) -> str:
+        """The section as git writes one: its header, then a tab-indented `name = value` line per entry."""
+        header = f"[{self.name}]" if self.subsection is None else f'[{self.name} "{self.subsection}"]'
+        return "".join((header, LINE_FEED, *(f"\t{name} = {value}{LINE_FEED}" for name, value in self.entries)))
+
+
+@dataclass(frozen=True)
+class GuardedWriteCase:
+    """One P1 draw: the sections of prior settings after those `git init` writes, the write, and the damage."""
+
+    sections: Tuple[DrawnSection, ...]
+    write: str
+    damage: Damage
+
+    def config_bytes(self, *, base: bytes) -> bytes:
+        """The config file of the draw: `base`, the bytes `git init` wrote, then each drawn section."""
+        drawn = "".join(section.text() for section in self.sections)
+        return base + drawn.encode(encoding=TEXT_ENCODING)
+
+
+def guarded_write(*, write: str, common: Path) -> Tuple[str, Tuple[str, ...]]:
+    """The key and the arguments of P1's write `write`: `core.hooksPath .githooks` (a committed install),
+    `core.hooksPath` naming the framework hook directory in forward slashes (a no-commit install, #179 design C4), or
+    `push.default nothing`."""
+    if write == WRITE_PUSH_DEFAULT:
+        return PUSH_DEFAULT_KEY, PUSH_DEFAULT_WRITE
+    if write == WRITE_NO_COMMIT_HOOKS_PATH:
+        return HOOKS_PATH_KEY, (CONFIG, LOCAL_OPTION, HOOKS_PATH_KEY, (common / FRAMEWORK_HOOKS_DIR_NAME).as_posix())
+    return HOOKS_PATH_KEY, LOCAL_WRITE
+
+
+@st.composite
+def setting_names(draw: st.DrawFn) -> str:
+    first = draw(strategy=st.sampled_from(elements=string.ascii_lowercase))
+    rest = draw(strategy=st.text(alphabet=NAME_TAIL_ALPHABET, max_size=SEGMENT_MAX_SIZE - 1))
+    return f"{first}{rest}"
+
+
+@st.composite
+def setting_entries(draw: st.DrawFn) -> Tuple[str, str]:
+    name = draw(strategy=setting_names())
+    value = draw(strategy=st.text(alphabet=VALUE_ALPHABET, min_size=1, max_size=VALUE_MAX_SIZE)).strip()
+    return name, value or BLANK_VALUE_STANDIN
+
+
+@st.composite
+def drawn_sections(draw: st.DrawFn) -> DrawnSection:
+    subsections = st.none() | st.text(alphabet=SUBSECTION_ALPHABET, min_size=1, max_size=SEGMENT_MAX_SIZE)
+    return DrawnSection(
+        name=draw(strategy=st.sampled_from(elements=SETTING_SECTIONS)),
+        subsection=draw(strategy=subsections),
+        entries=tuple(draw(strategy=st.lists(elements=setting_entries(), min_size=1, max_size=ENTRIES_MAX_SIZE))),
+    )
+
+
+@st.composite
+def drawn_damages(draw: st.DrawFn) -> Damage:
+    """P1's damages: a truncation at any offset, the removal of any one line, or a change of any one value."""
+    kind = draw(strategy=st.sampled_from(elements=DAMAGE_KINDS))
+    index = draw(strategy=st.integers(min_value=0, max_value=DAMAGE_INDEX_MAX))
+    if kind == DAMAGE_TRUNCATION:
+        return TruncationDamage(dropped=index)
+    if kind == DAMAGE_LINE_REMOVAL:
+        return LineRemovalDamage(index=index)
+    return ValueChangeDamage(index=index)
+
+
+@st.composite
+def guarded_write_cases(draw: st.DrawFn) -> GuardedWriteCase:
+    """P1's draws: up to three sections of prior settings, one of the writes, one damage."""
+    return GuardedWriteCase(
+        sections=tuple(draw(strategy=st.lists(elements=drawn_sections(), max_size=SECTIONS_MAX_SIZE))),
+        write=draw(strategy=st.sampled_from(elements=GUARDED_WRITES)),
+        damage=draw(strategy=drawn_damages()),
+    )
+
+
+@dataclass(frozen=True)
+class GuardedWriteWorld:
+    """The one clone P1 resets before each example: its git world, its work tree and common directory, and the config
+    bytes `git init` (and `World.project`) left."""
+
+    world: World
+    project: Path
+    common: Path
+    base_config: bytes
+
+
+@pytest.fixture(scope="module")
+def guarded_write_world(tmp_path_factory: pytest.TempPathFactory) -> GuardedWriteWorld:
+    """Module-scoped, as `property_world` is, so P1's `@given` signature holds no function-scoped fixture."""
+    made = World(base=tmp_path_factory.mktemp(basename=GUARDED_WRITE_BASE_NAME))
+    project = made.project()
+    common = made.common(cwd=project)
+    return GuardedWriteWorld(
+        world=made, project=project, common=common, base_config=(common / CONFIG_FILE_NAME).read_bytes()
+    )
+
+
+def write_config_error(*, module: ModuleType, runner: Any, common: Path, arguments: Sequence[str]) -> Optional[Any]:
+    """The `SetupHooksError` `_write_config` raised for the write of `arguments` through `runner`, or None where it
+    returned."""
+    try:
+        module._write_config(git=runner, common=common, arguments=arguments)
+    except module.SetupHooksError as error:
+        return error
+    return None
+
+
+CASE_HALF_OF_A_REMOTE = GuardedWriteCase(
+    sections=(
+        DrawnSection(
+            name="remote",
+            subsection=REMOTE_NAME,
+            entries=((REMOTE_URL_NAME, REMOTE_URL), (REMOTE_FETCH_NAME, REMOTE_FETCH)),
+        ),
+    ),
+    write=WRITE_COMMITTED_HOOKS_PATH,
+    damage=TruncationDamage(),
+)
+#: Only the last line feed dropped: git reads every setting as before, so the write is not damaging.
+CASE_LAST_LINE_FEED = GuardedWriteCase(
+    sections=(DrawnSection(name="user", subsection=None, entries=(("name", "two words"),)),),
+    write=WRITE_PUSH_DEFAULT,
+    damage=TruncationDamage(dropped=1),
+)
+#: The first value line is `core.repositoryformatversion`'s.
+CASE_FORMAT_VERSION_CHANGED = GuardedWriteCase(
+    sections=(), write=WRITE_NO_COMMIT_HOOKS_PATH, damage=ValueChangeDamage(index=0)
+)
+
+
+@hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(case=guarded_write_cases())
+@hypothesis.example(case=CASE_HALF_OF_A_REMOTE)
+@hypothesis.example(case=CASE_LAST_LINE_FEED)
+@hypothesis.example(case=CASE_FORMAT_VERSION_CHANGED)
+def test_a_guarded_write_keeps_every_prior_setting_or_restores_the_file(
+    guarded_write_world: GuardedWriteWorld, case: GuardedWriteCase
+) -> None:
+    """P1 (AC-4.2): for a drawn config of prior settings (the sections `git init` writes, then drawn sections with
+    keys and values git reads back verbatim), a drawn write (`core.hooksPath` in each mode, `push.default`) and a drawn
+    damage applied to the file after git's write (a truncation at any offset, the removal of any one line, a change of
+    any one value), `_write_config(git=DamagingGit, common=, arguments=)` does one of two things. Either it returns,
+    and every prior setting `git config --local --list -z` listed before the write is still listed with its values,
+    the written key aside; or it raises `GitWriteError` naming the write and `restored`, with `restored` true, and the
+    config file holds the bytes it held before the write. Each example starts from its own config file and no copy or
+    lock."""
+    world = guarded_write_world.world
+    project = guarded_write_world.project
+    common = guarded_write_world.common
+    config = common / CONFIG_FILE_NAME
+    for leftover in (*backup_copies(common=common), common / LOCK_FILE_NAME):
+        leftover.unlink(missing_ok=True)
+    write_bytes(path=config, data=case.config_bytes(base=guarded_write_world.base_config))
+    prior = world.local_settings(cwd=project)
+    key, arguments = guarded_write(write=case.write, common=common)
+    step = write_step(arguments=arguments)
+
+    with pytest.MonkeyPatch.context() as patch:
+        world.isolate(patch=patch)
+        module = load_script(monkeypatch=patch, names=GUARDED_WRITE_NAMES)
+        require_keyword(function=module._write_config, keyword=KEYWORD_COMMON, cited=CITED_229_C3)
+        runner = DamagingGit(local=module.LocalGit(root=project), common=common, key=key, damage=case.damage)
+        error = write_config_error(module=module, runner=runner, common=common, arguments=arguments)
+
+    assert runner.write_step() == step and runner.answer.returncode == GIT_SUCCESS, f"git refused {step}: {case}"
+    if error is None:
+        changed = changed_settings(before=prior, after=world.local_settings(cwd=project), written=key)
+        assert not changed, f"{step} reported no damage, yet the prior settings {changed} changed: {case}"
+    else:
+        message = error.message
+        assert isinstance(error, module.GitWriteError), f"{step} raised {error!r}: {case}"
+        assert step in message and RESTORED_WORD in message, f"{message!r}: {case}"
+        assert getattr(error, ATTRIBUTE_RESTORED, None) is True, f"{error!r} does not carry restored=True: {case}"
+        assert config.read_bytes() == runner.before, f"the config file was not restored after {step}: {case}"
 
 
 # --- AC-3.2 and the copied constants --------------------------------------------------------------------------------

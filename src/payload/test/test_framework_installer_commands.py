@@ -390,8 +390,9 @@ since ``fx.run_bounded`` gives a child no ``GIT_`` variable:
   ``apply`` of a release with this checkout's hooks leaves their bytes in ``.githooks/``, no
   ``scripts/setup-hooks.sh``, and the listing still ending with ``local .githooks``.
 * ``test_plan_and_plan_only_write_no_git_config`` (UB-12): ``plan`` and ``install --plan-only`` leave
-  ``<common>/config`` unchanged with no recorded ``config`` write; a real ``install`` in a twin project shows that the
-  same oracle sees the write it makes.
+  ``<common>/config`` unchanged with no recorded ``config`` write and, issue #229 UB-5, no
+  ``config.framework-backup-*`` copy in the common directory; a real ``install`` in a twin project shows that the same
+  oracle sees the write it makes.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
@@ -6771,6 +6772,9 @@ CONFIG_READ_FORMS: FrozenSet[str] = frozenset(
 CONFIG_FILE_NAME = "config"
 #: The lock git takes on `<common>/config` to write it; present, it fails the setup step's write (AC-1.1, AC-1.2).
 CONFIG_LOCK_NAME = "config.lock"
+#: The copies of `<common>/config` the setup step makes before a write (issue #229 design § Data "The copy"); `plan`
+#: and `install --plan-only` make none (issue #229 UB-5).
+CONFIG_COPY_PATTERN = "config.framework-backup-*"
 
 # --- The projects of these rows -------------------------------------------------------------------------------------
 ENABLED = "enabled"
@@ -7103,12 +7107,18 @@ def config_writes(*, record: Any) -> List[List[str]]:
 
 @dataclass(frozen=True)
 class ConfigRun:
-    """One run of UB-12's row: its outcome, whether it changed `<common>/config`, and each `config` write it
-    started."""
+    """One run of UB-12's row: its outcome, whether it changed `<common>/config`, each `config` write it started,
+    and the name of every `CONFIG_COPY_PATTERN` file in the common directory after it."""
 
     outcome: Outcome
     changed: bool
     writes: Tuple[Tuple[str, ...], ...]
+    copies: Tuple[str, ...]
+
+
+def config_copies(*, config: Path) -> Tuple[str, ...]:
+    """The sorted names of the `CONFIG_COPY_PATTERN` files beside `config`, in the git common directory."""
+    return tuple(sorted(path.name for path in config.parent.glob(CONFIG_COPY_PATTERN)))
 
 
 def config_run(*, engine: Engine, project: Any, arguments: Sequence[str]) -> ConfigRun:
@@ -7118,13 +7128,19 @@ def config_run(*, engine: Engine, project: Any, arguments: Sequence[str]) -> Con
     with fx.recording_processes() as record:
         outcome = engine.run(root=project.root, arguments=arguments)
     writes = tuple(tuple(argv) for argv in config_writes(record=record))
-    return ConfigRun(outcome=outcome, changed=config.read_bytes() != before, writes=writes)
+    return ConfigRun(
+        outcome=outcome,
+        changed=config.read_bytes() != before,
+        writes=writes,
+        copies=config_copies(config=config),
+    )
 
 
 def test_plan_and_plan_only_write_no_git_config(tmp_path: Path) -> None:
     """UB-12, issue #209 design C3 "What stays clean": `install --plan-only` and `plan` leave `<common>/config`
     unchanged and start no `git config` that writes; a real `install` in a twin project, the control, shows that the
-    same oracle sees the write the setup step makes (AC-1.1), so its silence for the other two is no blind spot."""
+    same oracle sees the write the setup step makes (AC-1.1), so its silence for the other two is no blind spot.
+    Issue #229 UB-5: neither leaves a `config.framework-backup-*` copy in the common directory."""
     world = OwnedGitConfig(tmp_path=tmp_path).build()
     framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
     fresh = {
@@ -7148,6 +7164,10 @@ def test_plan_and_plan_only_write_no_git_config(tmp_path: Path) -> None:
     assert statuses == dict.fromkeys(observed, EXIT_SUCCESS), f"runs that did not succeed: {details}"
     quiet = {name: (observed[name].changed, observed[name].writes) for name in QUIET_RUNS}
     assert quiet == dict.fromkeys(QUIET_RUNS, (False, ())), f"git config written (UB-12), (changed, writes): {quiet}"
+    copies = {name: observed[name].copies for name in QUIET_RUNS}
+    assert copies == dict.fromkeys(QUIET_RUNS, ()), (
+        f"{CONFIG_COPY_PATTERN} in the common directory (#229 UB-5): {copies}"
+    )
     control = observed[RUN_TWIN_INSTALL]
     assert control.changed and control.writes, (
         "install in the twin project wrote no git config, so this oracle is not shown to see a write (AC-1.1): "
