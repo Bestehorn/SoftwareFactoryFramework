@@ -582,6 +582,8 @@ Rollback is a revert: nothing was recorded, so the previous release's no-commit 
 - `src/payload/test/test_gitlab_wrapper_companion.py` (new)
 - `src/payload/test/test_github_wrapper_no_commit.py`
 - `src/payload/test/test_gitlab_wrapper_no_commit.py`
+- `src/payload/test/test_github_wrapper_team_claims.py` (UB-2's former-name row, DL-018)
+- `test/e2e_installer/e2e_companion.py` (the gate row C5 turns, DL-018)
 - `src/hooks/tests/test_delivery_gates.py`
 - `src/hooks/tests/test_gate_filing.py`
 - `test/test_install_mode_agreement.py`

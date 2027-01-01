@@ -131,3 +131,39 @@
 **Evidence:** design.md § C3 step 6, § C4 step 6 ("each case folded, differ"), § Correctness Properties AC-1.1, AC-3.2, AC-4.2, § Acceptance Criteria Mapping UB-2.
 **Supersedes:** none
 **Artifacts touched:** design.md; review/review-latest.md
+
+## DL-017 — 2027-01-01T13:27:06Z — spec-author — phase:TASKS
+
+**Decision:** Three waves — C1, C2 and the AC-6.1 sentence; C3 to C6; the other C7 texts, C8 and the map — with two test files design § Files omits as tasks 2.2 (`test_github_wrapper_team_claims.py`) and 2.7 (`e2e_companion.py`).
+**Driver:** disjoint files per wave; AC-7.1's places include two whose text is AC-6.1's sentence alone; Q001 pending (DL-002); C5 turns `e2e_companion.py`'s no-commit `ALLOW` row red; design § Acceptance Criteria Mapping UB-2 names a row in `test_github_wrapper_team_claims.py`.
+**Alternatives considered:** AC-6.1 last — AC-7.1's test omits two places until then; the forge modules in a wave of their own — a red capture with no failure.
+**Evidence:** `test/e2e_installer/e2e_companion.py` `test_a_gate_started_from_the_target_logs_under_the_companion`; `src/hooks/gate_claim.py` `run`; `.claude/hooks/red_for_right_reason.py` `judge`; design.md § C7, § Files.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-018 — 2027-01-01T13:32:50Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** design § Files names the two test files DL-017 found missing — `src/payload/test/test_github_wrapper_team_claims.py` (UB-2's former-name row) and `test/e2e_installer/e2e_companion.py` (the gate row C5 turns) — so tasks 2.2 and 2.7 trace to the design.
+**Driver:** DL-017; design.md § Acceptance Criteria Mapping UB-2; `test/e2e_installer/e2e_companion.py` `test_a_gate_started_from_the_target_logs_under_the_companion`.
+**Alternatives considered:** leave § Files as approved — the tasks review would flag two files no design section names.
+**Evidence:** design.md § Files.
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-019 — 2027-01-01T13:57:55Z — issue-work-orchestrator — phase:TASKS-REVIEW
+
+**Decision:** Tasks review 01 (spec READY, test NOT-READY: 1 A) — every finding of both lanes applied as its proposed restatement; the GitLab twin of A1 needs none; tasks.md cut back under its cap by removing repetition; iteration 02 is a delta pass of the test lane alone.
+**Driver:** review/test-architect/tasks-iteration-01.md#A1, C1, D1; review/spec-review/tasks-iteration-01.md C1, C2, D1, D2; `proportionality.md` (tasks cap, two tasks iterations for M).
+**Alternatives considered:** the author applies them — each edit is a word-for-word restatement its lane wrote; a full two-lane iteration 02 — the spec lane found no A or B.
+**Evidence:** `src/payload/test/test_gitlab_wrapper_no_commit.py` `test_reads_and_pushes_are_unchanged_in_no_commit` (compares against a no-record control, which makes the same `Clone.at` call); tasks.md § Wave 2 task 2.2.
+**Supersedes:** none
+**Artifacts touched:** tasks.md
+
+## DL-020 — 2027-01-01T14:03:29Z — issue-work-orchestrator — phase:TASKS-REVIEW
+
+**Decision:** The tasks are approved: the test lane's delta iteration 02 is READY with no finding and every criterion covered; implementation starts with wave 1.
+**Driver:** review/test-architect/tasks-iteration-02.md (Verdict READY); review/spec-review/tasks-iteration-01.md (Verdict READY).
+**Alternatives considered:** none
+**Evidence:** review/review-latest.md.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md

@@ -1,20 +1,18 @@
-# Review — design iteration 04 (delta, the last of tier M) — consolidated
+# Review — tasks iteration 02 (delta, test lane) — consolidated
 
-Lanes: spec-review READY (0 A, 0 B, 2 C, 1 D), test-architect NOT-READY (0 A, 1 B, 3 C); standards, security,
-best-practice and devops READY at earlier iterations. Iteration 03's T1–T3 are FIXED in both lanes (DL-016).
+Design: approved as reviewed at design iteration 04 (DL-016); § Files gained two test files (DL-018).
 
-## The B and the edit applied
+Tasks iteration 01: spec-review READY (0 A, 0 B, 2 C, 2 D), test-architect NOT-READY (1 A, 0 B, 1 C, 1 D). Every
+finding applied as its lane's proposed restatement, tasks.md cut back under its cap (DL-019).
 
-- **V1 — the other-case example names no direction, so a build that folds only one side passes it**
-  (test-architect B1). Applied as proposed: AC-1.1's property tests each way round; C3 and C4 step 6 read "each case
-  folded, differ".
+- **T1 — a passes-before UB-2 row could not stay green once the wrapper reads the mode for every tracker verb**
+  (test-architect A1): task 2.2 now lets `test_reads_and_pushes_are_unchanged_in_no_commit` accept only the mode read
+  for a tracker verb, and none for a pull-request verb. The GitLab twin compares against a no-record control and needs
+  no edit (confirmed at iteration 02).
+- test-architect C1 (2.2's red names the no-module row's tracker reads), spec-review C1 (the wave commands hold the
+  modules that load the files each wave edits), C2 (the AC-6.1 sentence keeps its key words), both D1 (DL-018), D2
+  (the Validates lines agree with § Coverage).
 
-## C/D applied as proposed
+Tasks iteration 02 (test-architect, delta): READY, 0 findings; 21 of 21 criteria covered.
 
-- spec-review C1 (`_compare_with_target` hands the companion caller the body of its first read; no third read);
-  spec-review C2 = test-architect C1 (the classes never from the first word or `CreateCall`; splitting is
-  `lexer_splits`'s answer); spec-review D1 (AC-1.1's clause has a verb).
-- test-architect C2 (AC-3.2 covers an answer with no string name), C3 (UB-2 gains
-  `test_a_claims_place_answering_another_name_runs_the_claims_verbs`).
-
-Verdict: APPROVED AS REVIEWED (tier M cap reached, every finding applied).
+Verdict: APPROVED
