@@ -77,7 +77,9 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
   ``RULE_8_TEXT`` (D5: its prose, its table as the header line ``| Diverging step | No-commit branch |``, the rule
   line ``|---|---|`` and one line per row R1 to R27, and its fenced blocks) and ``ITEM_14_TEXT`` (D7), since a
   rewording that reverses an obligation passes every phrase check above; a mismatch names the first sentence, in
-  folded form, where each side differs (design DL-017).
+  folded form, where each side differs (design DL-017). The same pin holds Rule 6's staging paragraph to
+  ``RULE_6_STAGING_TEXT`` (D3; AC-1.1, UB-3) and Part 6.2's mode-script bullet to ``MODE_SCRIPT_BULLET_TEXT`` (D6;
+  AC-2.7, UB-1), whose phrase checks TXT-1 and TXT-13 a negation passes (design DL-023).
 - ``test_the_map_names_the_kiro_no_commit_install`` (TXT-19; design D8): the one top-level bullet of the ``## Layout``
   of ``docs/forLLMConsumption.md`` that opens with ``src/payload/scripts/install_mode.py`` names
   ``.kiro/FRAMEWORK_COMMIT``, ``--client kiro``, ``prompts/setup-kiro.txt`` and ``e2e_kiro_no_commit.py``.
@@ -1258,6 +1260,48 @@ ITEM_14_TEXT = (
     '"Files preserved (existing)" lists its path, as Rule 8\'s Rule 1 row lists a tracked path. In this mode no item '
     "checks that a file is tracked or committed (Rule 8)."
 )
+RULE_6_STAGING_TEXT = (
+    "Pin the framework as `prompts/update.txt` step 1 does: its newest release, the highest `vYYYY.MM.DD[.N]` tag the "
+    "framework's `origin` lists, exported once into a staging directory (in an update, the release step 1 pinned). The "
+    "staging directory, `<staging>` below, is a new directory created for this setup that only the operator can write, "
+    "outside the target's working tree and git directory: `tempfile.mkdtemp`, given a `dir` outside the target where "
+    "`tempfile.gettempdir()` lies inside it (docs.python.org/3/library/tempfile.html). Read this prompt and every "
+    "framework file it installs from that export, never from the framework's working tree. PART 13 records the release "
+    "in the marker."
+)
+MODE_SCRIPT_BULLET_TEXT = (
+    "- `scripts/install_mode.py`: copy from `src/payload/scripts/install_mode.py` in every install, with "
+    "`scripts/framework_settings.py`: the mode script Rules 7 and 8 run from the staging export, through which "
+    "`scripts/run_checks.py` and `scripts/run_tests.py` read the install mode; it imports `framework_settings.py`, "
+    "`framework_update_check.py` and `suite_semaphore.py` from its own directory."
+)
+STAGING_DIRECTORY = "staging directory"
+
+
+def _rule_6_staging_paragraph() -> str:
+    """The one paragraph of Rule 6 that names the staging directory, as written."""
+    paragraphs = [
+        paragraph
+        for paragraph in RULE_6_SECTION.found().split(texts.PARAGRAPH_BREAK)
+        if texts._names(text=texts._plain(text=paragraph), phrase=STAGING_DIRECTORY)
+    ]
+    assert len(paragraphs) == 1, (
+        f"{AC_1_1}: {len(paragraphs)} paragraphs of {RULE_6_SECTION.where} name {STAGING_DIRECTORY!r}, expected one"
+    )
+    return paragraphs[0]
+
+
+def _mode_script_bullet() -> str:
+    """The one top-level bullet of Part 6.2 that opens with ``- scripts/install_mode.py:``, as written."""
+    bullets = [
+        bullet
+        for bullet in texts.BULLET_BOUNDARY_RE.split(string=PART_6_2_SECTION.found())
+        if texts._plain(text=bullet).lower().startswith(MODE_SCRIPT_BULLET.lower())
+    ]
+    assert len(bullets) == 1, (
+        f"{AC_2_7}: {len(bullets)} bullets of {PART_6_2_SECTION.where} open with {MODE_SCRIPT_BULLET!r}, expected one"
+    )
+    return bullets[0]
 
 
 @dataclass(frozen=True)
@@ -1300,6 +1344,24 @@ REVIEWED_TEXTS = (
         constant="ITEM_14_TEXT",
         design="D7",
         criteria=AC_2_9,
+    ),
+    ReviewedText(
+        label="Rule 6 staging paragraph",
+        where=f"{RULE_6_SECTION.where} staging paragraph",
+        found=_rule_6_staging_paragraph,
+        reviewed=RULE_6_STAGING_TEXT,
+        constant="RULE_6_STAGING_TEXT",
+        design="D3",
+        criteria=CRITERIA_SEPARATOR.join((AC_1_1, UB_3)),
+    ),
+    ReviewedText(
+        label="Part 6.2 mode-script bullet",
+        where=f"{PART_6_2_SECTION.where} mode-script bullet",
+        found=_mode_script_bullet,
+        reviewed=MODE_SCRIPT_BULLET_TEXT,
+        constant="MODE_SCRIPT_BULLET_TEXT",
+        design="D6",
+        criteria=CRITERIA_SEPARATOR.join((AC_2_7, UB_1)),
     ),
 )
 

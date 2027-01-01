@@ -411,7 +411,7 @@ every new test is an example test.
 | TXT-15 | `test_part_13_item_14_checks_the_status` | AC-2.5, AC-2.9 | `verify` (`tests`) |
 | TXT-16 | `test_the_summary_names_mode_disclosure_and_skips` | AC-1.5, AC-2.9, AC-6.2 | `verify` (`tests`) |
 | TXT-17 | `test_the_committed_install_keeps_its_wording` | UB-1 | `verify` (`tests`) |
-| TXT-18 | `test_rules_7_8_and_item_14_keep_their_reviewed_text` | AC-1.1 to AC-1.3, AC-2.6, AC-2.9 | `verify` (`tests`) |
+| TXT-18 | `test_rules_7_8_and_item_14_keep_their_reviewed_text` | AC-1.1 to AC-1.3, AC-2.6, AC-2.7, AC-2.9, UB-1, UB-3 | `verify` (`tests`) |
 | TXT-19 | `test_the_map_names_the_kiro_no_commit_install` | D8 | `verify` (`tests`) |
 | E2E-1 | `test_the_kiro_no_commit_install_leaves_the_tree_as_it_was` | AC-2.1 | `installer-e2e` |
 | E2E-2 | `test_every_written_path_is_excluded_by_the_clone_exclude_file` | AC-2.2 | `installer-e2e` |
@@ -451,8 +451,10 @@ and Rule 8 question blocks, and the map's `## Layout`. Oracles:
 - TXT-17: 8.37's own block names no `git grep` and still holds "Search with the search tools"; 9.4's Step A still
   holds "add an entry to .gitignore"; Part 2.3 still names `git config --local core.hooksPath .githooks`.
 - TXT-18 holds the folded text of Rule 7, Rule 8 and PART 13 item 14 equal to `RULE_7_TEXT` (D4), `RULE_8_TEXT` (D5:
-  its prose, rows R1 to R27 and its fenced blocks) and `ITEM_14_TEXT` (D7). It names the first sentence that differs,
-  as `test/test_install_mode_texts.py` `test_rules_6_and_7_keep_their_reviewed_text` does.
+  its prose, rows R1 to R27 and its fenced blocks) and `ITEM_14_TEXT` (D7), and Rule 6's staging paragraph and
+  Part 6.2's mode-script bullet equal to `RULE_6_STAGING_TEXT` (D3) and `MODE_SCRIPT_BULLET_TEXT` (D6), whose phrase
+  checks TXT-1 and TXT-13 a negation passes (DL-023). It names the first sentence that differs, as
+  `test/test_install_mode_texts.py` `test_rules_6_and_7_keep_their_reviewed_text` does.
 
 **The end-to-end check** (`test/e2e_installer/e2e_kiro_no_commit.py`) follows `e2e_install_mode.py`: the update
 check's end-to-end module loaded by path for `UpdateProject.identity` and `run_bounded`; every git call with `-C`, an

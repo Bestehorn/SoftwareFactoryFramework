@@ -195,3 +195,12 @@
 **Evidence:** worktree `.claude/agent-state/code-merge-reviewer/decision-log.md` DL-001 to DL-005; its run `385 passed`; `CHECK SUMMARY - 3 passed`.
 **Supersedes:** none
 **Artifacts touched:** the merge commit; test/test_kiro_no_commit_texts.py; design.md (the disclosure sentence); docs/forLLMConsumption.md (the Designs list)
+
+## DL-023 — 2027-01-01T12:45:54Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The verifier's REFUTED verdict (proof gate cycle 1 of 3) is met by pinning Rule 6's staging paragraph and Part 6.2's mode-script bullet in TXT-18's full-text pin (`RULE_6_STAGING_TEXT`, `MODE_SCRIPT_BULLET_TEXT`), not by adding negation checks to TXT-1 and TXT-13.
+**Driver:** evidence/verify/verifier-report.md AC-1.1 (W1-M6 "never outside" survived TXT-1) and AC-2.7 (W1-M7 "never copy from" survived TXT-13).
+**Alternatives considered:** an `_affirms` clause check per phrase — covers only the negation words it lists, where DL-017's full-text pin covers every rewording.
+**Evidence:** tmp mutant run on the new pin: W1-M6 and W1-M7 each `1 failed, 52 passed`, survivors=[]; unmutated `53 passed`.
+**Supersedes:** none
+**Artifacts touched:** test/test_kiro_no_commit_texts.py; design.md § Testing Strategy (TXT-18 row and oracle)
