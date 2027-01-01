@@ -39,7 +39,8 @@ The world (``World``), built once per module by the first row that asks for it (
    --spec issue-2-b --target <worktree> --message-file <file outside the target>`` from ``target``.
 5. One ``PreToolUse`` event through the launcher from ``target``, as ``e2e_framework_root.py`` step 3 starts it: the
    args of the block the companion's ``.claude/hooks/hooks.py registration`` prints, ``CLAUDE_PROJECT_DIR`` the target
-   in the child's environment only, a Bash payload of ``git worktree add ../x -b issue-7-x``.
+   in the child's environment only, a Bash payload of ``git worktree add ../x -b issue-7-x``; the target is no-commit,
+   so the claim gate allows it without a tracker claim (issue #172 AC-2.1).
 6. In the ``issue-2-b`` worktree a code file, ``.claude/specs/issue-2-b/stray.md`` and ``docs/findings-ledger.md``;
    ``git add --all``, a commit, a push of ``issue-2-b``; ``git log --branches --name-only`` of ``target-origin.git``.
 7. ``target-b`` cloned from ``target-origin.git``, ``target-b-companion`` from ``companion-origin.git``; stage 1 in
@@ -385,8 +386,10 @@ SHELL_TOOL = "Bash"
 ISSUE_NUMBER = 7
 WORKTREE_COMMAND = f"git worktree add ../x -b issue-{ISSUE_NUMBER}-x"
 CLAIM_GATE = "claim-before-worktree"
-NO_VERDICT = "NO_VERDICT"
-NO_VERDICT_NOTICE = f"{CLAIM_GATE}: no verdict for issue #{ISSUE_NUMBER}"
+#: Issue #172 AC-2.1: in the no-commit target stage 1 records, the claim gate allows the worktree without a tracker
+#: claim (`gate_claim.DECISION_ALLOW`, its detail naming the no-commit install) and runs no wrapper.
+ALLOW = "ALLOW"
+NO_COMMIT_DETAIL = "no-commit install: no tracker claim"
 ISSUE_DETAIL = f"issue={ISSUE_NUMBER}"
 #: The hook decision log under a framework root (`hooklib.decision_log`): one `<date>.log` per UTC day, each line the
 #: stamp, the gate, the decision and the detail, TAB-separated.
@@ -1519,32 +1522,34 @@ def test_bound_work_is_written_and_committed_in_the_companion(world: LazyWorld) 
 # --- Step 5: a gate -------------------------------------------------------------------------------------------------
 
 
-def is_claim_no_verdict(*, line: str) -> bool:
-    """`line` is the claim gate's `NO_VERDICT` decision for issue 7."""
+def is_claim_no_commit_allow(*, line: str) -> bool:
+    """`line` is the claim gate's no-commit `ALLOW` decision for issue 7 (issue #172 AC-2.1)."""
     fields = line.split(sep=TAB, maxsplit=DECISION_FIELDS - 1)
     return (
         len(fields) == DECISION_FIELDS
         and fields[GATE_FIELD] == CLAIM_GATE
-        and fields[DECISION_FIELD] == NO_VERDICT
+        and fields[DECISION_FIELD] == ALLOW
         and fields[DETAIL_FIELD].split()[:1] == [ISSUE_DETAIL]
+        and NO_COMMIT_DETAIL in fields[DETAIL_FIELD]
     )
 
 
 def test_a_gate_started_from_the_target_logs_under_the_companion(world: LazyWorld) -> None:
     """Step 5 (AC-2.1): the PreToolUse hook started from `target` runs the companion's dispatcher, whose claim gate
-    reads the companion's settings and runs the companion's wrapper: exit 0, no verdict for issue 7 on standard error,
-    and its `NO_VERDICT` line under `<target-companion>/.claude/agent-state/`, none under the target's."""
+    reads the no-commit record of the target stage 1 wrote and allows the worktree without a tracker claim (issue #172
+    AC-2.1): exit 0, and its no-commit `ALLOW` line under `<target-companion>/.claude/agent-state/`, none under the
+    target's."""
     built = world.result()
     failures = exit_failures(world=built, key=STEP_GATE)
-    gate = built.steps.get(STEP_GATE)
-    if gate is not None and NO_VERDICT_NOTICE not in gate.log:
-        failures.append(f"the gate's standard error holds no {NO_VERDICT_NOTICE!r}: {gate.described()}")
     lines = built.decisions.get(PLACE_COMPANION)
     if lines is None:
         failures.append(missing(world=built, what="the companion's decision log"))
-    elif not any(is_claim_no_verdict(line=line) for line in lines):
-        failures.append(f"{built.places.companion / DECISIONS_RELATIVE} holds no {NO_VERDICT} line of {CLAIM_GATE}")
-    if any(is_claim_no_verdict(line=line) for line in built.decisions.get(PLACE_TARGET, [])):
+    elif not any(is_claim_no_commit_allow(line=line) for line in lines):
+        failures.append(
+            f"{built.places.companion / DECISIONS_RELATIVE} holds no {ALLOW} line of {CLAIM_GATE} naming "
+            f"{NO_COMMIT_DETAIL!r}"
+        )
+    if any(is_claim_no_commit_allow(line=line) for line in built.decisions.get(PLACE_TARGET, [])):
         failures.append(f"{built.places.target / DECISIONS_RELATIVE} holds the gate's line: it ran from the target")
     assert failures == [], report(failures=failures)
 

@@ -211,3 +211,21 @@ Correction, appended: DL-021 was recorded at 2027-01-01T02:26Z (`date -u`), not 
 **Evidence:** design C3 step 2; `src/payload/scripts/install_mode.py` imports (standard library, `framework_settings`, `framework_update_check`, `suite_semaphore`); `test/test_github_wrapper_coverage.py` `INSTALL_MODE_SCRIPT`
 **Supersedes:** none
 **Artifacts touched:** `src/payload/scripts/github_wrapper.py`, `test/test_github_wrapper_coverage.py`, `test/test_gitlab_api_properties.py`
+
+## DL-024 — 2027-01-01T03:49:11Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The orchestrator's D3 reads the delivery settings outside a no-commit install only, and its no-commit section says neither delivery setting is read, restating AC-5.4 in that work text.
+**Driver:** T3.4 report: AC-5.4 binds every work text, but D3 read `delivery.merge` and `delivery.verification` unconditionally; C5's orchestrator bullets name only "PR step 5 is not run".
+**Alternatives considered:** Leave D3 as is (the orchestrator would contradict AC-5.4 in a no-commit install).
+**Evidence:** `requirements.md` AC-5.4; `clients/claude/agents/issue-work-orchestrator.md` D3 and "# The no-commit install"
+**Supersedes:** none
+**Artifacts touched:** `clients/claude/agents/issue-work-orchestrator.md`
+
+## DL-025 — 2027-01-01T03:52:27Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** `test/e2e_installer/e2e_companion.py` step 5 asserts the claim gate's no-commit `ALLOW` line under the companion (none under the target) instead of a wrapper run's `NO_VERDICT`, because its target is no-commit.
+**Driver:** F.1 report: `test_a_gate_started_from_the_target_logs_under_the_companion` failed after C4's claim-gate branch; AC-2.1 of #172 removes the wrapper run it observed, and the module is not in design § Testing Strategy.
+**Alternatives considered:** Record the step-5 target as committed (would change #174's stage 1 for every step); keep the assertion (it encodes behaviour this spec removes).
+**Evidence:** `requirements.md` AC-2.1; `src/hooks/gate_claim.py` `run`; `test/e2e_installer/e2e_companion.py` `is_claim_no_commit_allow`; evidence/green/installer-e2e.txt
+**Supersedes:** none
+**Artifacts touched:** `test/e2e_installer/e2e_companion.py`

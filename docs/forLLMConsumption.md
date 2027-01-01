@@ -27,6 +27,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `wrapper-text.md`: how free text holding quotes reaches a wrapper, cited by every text that passes such text).
 - `clients/claude/`, `clients/kiro/` — per-client assets, laid out like a project's `.claude/` and `.kiro/`.
 - `src/hooks/` — the agent hook runtime (dispatcher `hooks.py`, `hooklib.py`, discovered `gate_*.py`) and its suite.
+  A no-commit install (issue #172) is read from the project directory by `hooklib.recorded_install_mode` (the
+  `install_mode` record's `mode`; `no_commit_install`): it starts no process and never raises, and a missing or
+  malformed record changes nothing. There `gate_claim.py` allows an issue's worktree without a tracker claim,
+  `gate_filing.py` refuses every create (the routes left: fix a small defect now, else one
+  `memory_compile.py ledger add` row), `gate_issue_loop.py` releases a single-issue run at `Phase: DONE` without
+  `check-handoff`, and `gate_session_verdict.py` (`session_verdict_problems` given `no_commit`) also closes an issue
+  row at `pull request open — target CI green`.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
 - `src/payload/scripts/framework_settings.py` — the settings accessor (schema, `get`/`list`/`set`/`check`/`migrate`)
   over `config/framework.json` and the gitignored `config/framework.local.json`, read by the hooks, wrappers and steward.
@@ -91,7 +98,10 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `issue-170-ownership-classes-merge-gate/` and `issue-171-rollback-hold-in-lock/` under `.claude/specs/`.
 - `src/payload/scripts/install_mode.py` — the install mode (issue #177), shipped as `scripts/install_mode.py`: `get`
   answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
-  directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),
+  directory (one per clone, never committed), `set --mode` writes it; `set --mode no-commit --disclosure
+  {required,not-required}` also records the operator's disclosure answer as its `disclosure` member (refused with
+  `committed`; issue #172), which `get --disclosure` prints (`read_disclosure`: `unasked` where there is none, exit 1
+  on any other value); `exclude` (the clone's `info/exclude`),
   `marker` (`.claude/FRAMEWORK_COMMIT`) and `instructions --from` (`CLAUDE.local.md`) are the no-commit path's local
   writes, and `hidden_paths` reads the hidden install's paths back from that file. The setup prompt's Rule 6 asks the
   mode; Rule 8 is the no-commit path; Rule 9 creates or clones a private companion repository beside the clone and
@@ -120,13 +130,20 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   change a path that an anchored entry of `info/exclude` hides and no remote-tracking ref holds, naming each path,
   commit and ref and the `git rm --cached` remedy, and refuses as well on a missing, unreadable or entry-less exclude
   file, a malformed pushed line or a failed git query; the setup command also sets the local `push.default` to
-  `nothing`, which the session start leaves as it is. The
+  `nothing`, which the session start leaves as it is. A no-commit work session (issue #172) writes nothing to the
+  target's tracker and ends at its open pull request with the target's CI green: the wrappers refuse the tracker
+  writes and the landing verbs (the `github_api/` and `gitlab_api/` bullets), and the gates read the mode (the
+  `src/hooks/` bullet). The
   `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py` and
   `test/e2e_installer/e2e_no_commit_git_hooks.py`; the `verify` job's `tests` leg runs
-  `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs:
+  `src/payload/test/test_run_checks_no_commit_e2e.py`; the `forge` job runs `test/forge/forge_no_commit_session.py`
+  and the `forge-gitlab` job `test/forge_gitlab/forge_no_commit_session.py` (a no-commit clone of an ephemeral
+  `sff-test-*` repository or project: every refused verb exits 2 and the issue reads unchanged; the pull request opens
+  with `not-required` and is refused with `required`). Designs:
   `.claude/specs/issue-177-no-commit-install-question/design.md`, `.claude/specs/issue-180-no-commit-checks/design.md`,
   `.claude/specs/issue-174-companion-work-products/design.md`,
-  `.claude/specs/issue-179-no-commit-git-hooks/design.md` and `.claude/specs/issue-176-no-commit-leak-guard/change.md`.
+  `.claude/specs/issue-179-no-commit-git-hooks/design.md`, `.claude/specs/issue-176-no-commit-leak-guard/change.md`
+  and `.claude/specs/issue-172-no-commit-work-session/design.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last
@@ -152,7 +169,15 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   refuses, exit 2 and nothing sent, a record that deletes, moves, archives or changes the visibility of the
   repository, deletes a branch, tag, release, webhook, issue comment or workflow run, writes a repository secret, or
   replaces an issue's label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a
-  call whose `repo` is an `sff-test-*` repository is sent. The `ci` group (`commands/ci_group.py`) holds `ci runs`
+  call whose `repo` is an `sff-test-*` repository is sent. In a no-commit install (issue #172: `github_wrapper.py`
+  `_refuse_no_commit`, the verb classified by `_no_commit_kind` from its parsed arguments alone) a verb that writes the
+  target's tracker or lands a pull request exits 2, nothing sent, after the test marker's refusal and before the
+  steward or any handler: `start-issue`, `release-issue`, `label-add`, `label-remove`, `assign` and their `issue`
+  twins, `comment-issue`, `update-issue`, `create-issue`, `reopen-issue`, `checklist` given a tick or untick,
+  `label create`, `approve-pr`, `merge-pr`, `enqueue-pr`, `dequeue-pr`, and `call` of a record that is no read record
+  (a REST `GET`, a GraphQL query) but Rule 9's companion creations; `create-pr` is sent only with the disclosure
+  answer `not-required` (`required` and `unasked` exit 2 naming it), and an unreadable mode record refuses them all.
+  The `ci` group (`commands/ci_group.py`) holds `ci runs`
   (the runs `--workflow`, `--branch`, `--sha`, `--event`, `--status`, `--actor` and the created range select, at most
   `--limit`; `--sha` takes the full commit SHA, a short one exits 2) and `ci grep PATTERN [RUN_ID ...]` (the job-log
   lines a regular expression matches, with their job and step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and
@@ -190,7 +215,14 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   each document against `graphql/`. `call` refuses, exit 2 and nothing sent, a record that deletes, moves or changes
   the visibility of the project, deletes a branch, tag, release or project webhook, moves an issue, or replaces its
   label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a call whose `id` is a
-  `<namespace>/sff-test-*` project is sent. The `ci` group (`commands/ci.py`) holds `ci runs` (the pipelines the
+  `<namespace>/sff-test-*` project is sent. In a no-commit install (issue #172: `gitlab_wrapper.py`
+  `_refuse_no_commit`, raising `GitLabNoCommitRefusedError`) a verb that writes the target's tracker or lands a merge
+  request exits 2, nothing sent, after the test marker's refusal and before the steward or any handler: `issue`
+  `create`, `comment`, `start`, `release`, `label-add`, `label-remove`, `assign`, `close` and `reopen`,
+  `label create`, `mr approve`, `mr merge`, `enqueue-pr`, `dequeue-pr`, and `call` of a record that is no read record
+  but `tenant-scale#create-a-project` and `ai-coding#update-a-merge-request` given `description` alone and no
+  `--input`; `mr create` is sent only with the disclosure answer `not-required`, and an unreadable mode record
+  refuses them all. The `ci` group (`commands/ci.py`) holds `ci runs` (the pipelines the
   same run filters select, at most `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular
   expression matches, with their job and section), on the parser, vocabulary and documents of the GitHub wrapper's:
   `commands/_ci_contract.py`, a byte-identical copy of `github_api/commands/_ci_contract.py`. Not installed here: the

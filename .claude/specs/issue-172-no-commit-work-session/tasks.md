@@ -131,45 +131,45 @@ python scripts/run_tests.py test/test_*_texts.py test/test_wrapper_verb_instruct
 
 Each IMPL task writes C5's or C6's text at the sites they name, and keeps every pin the command runs green.
 
-- [ ] **T3.1 TEST — the no-commit phrases**
+- [x] **T3.1 TEST — the no-commit phrases**
   Files: `test/test_no_commit_work_texts.py` (new)
   Covers: AC-1.4, AC-3.1 to AC-3.3, AC-4.2, AC-5.1 to AC-5.5, AC-5.8, AC-6.5. Depends on: none.
   Do: a row per criterion and site, its section cut as `test/test_remote_sync_texts.py` `Cut` cuts one, failing when
   it is not found, asserting there the phrases and tokens § Correctness Properties lists; the work-issue block is cut
   from its lead at a line start (`\n**No-commit install**`).
-- [ ] **T3.2 TEST — Rule 8's disclosure question**
+- [x] **T3.2 TEST — Rule 8's disclosure question**
   Files: `test/test_companion_texts.py`, `test/test_install_mode_texts.py`
   Covers: AC-6.6, AC-6.7, UB-6. Depends on: none.
   Do: `RULE_8_TEXT` becomes C6's Rule 8; `test_rule_8_asks_the_disclosure_question` in `test_install_mode_texts.py`.
-- [ ] **T3.3 IMPL — `work-issue.md`**
+- [x] **T3.3 IMPL — `work-issue.md`**
   Files: `clients/claude/commands/work-issue.md`
   Covers: AC-1.4, AC-3.1 to AC-3.3, AC-5.1 to AC-5.5, AC-6.5. Depends on: T1.2, T3.1.
   Do: Step 0's install-mode bullet and the bold **No-commit install** block between Step 0 and Step 1.
-- [ ] **T3.4 IMPL — the orchestrator**
+- [x] **T3.4 IMPL — the orchestrator**
   Files: `clients/claude/agents/issue-work-orchestrator.md`
   Covers: as T3.3, and AC-5.8. Depends on: T1.2, T3.1.
   Do: `# The no-commit install` between `# Discovery` and `# The Outer Loop`, Discovery's one `install_mode.py get`,
   and the end state in "The SESSION verdict"; Remote Sync's fenced block unchanged.
-- [ ] **T3.5 IMPL — `auto-work.md` and `continue-work.md`**
+- [x] **T3.5 IMPL — `auto-work.md` and `continue-work.md`**
   Files: `clients/claude/commands/auto-work.md`, `clients/claude/commands/continue-work.md`
   Covers: AC-1.4, AC-3.1, AC-5.8. Depends on: T3.1.
   Do: C5's clauses. Continue-work Step 2's names `framework_update_issue.py file` without `python scripts/`, so
   `test_every_caller_runs_file_after_the_check` still finds the full command there once.
-- [ ] **T3.6 IMPL — `close-session.md`**
+- [x] **T3.6 IMPL — `close-session.md`**
   Files: `clients/claude/commands/close-session.md`
   Covers: AC-1.4, AC-4.2, AC-5.5, AC-5.8. Depends on: T3.1.
   Do: the bold **In a no-commit install** block after "Scope" and the Issues grammar's value.
-- [ ] **T3.7 IMPL — the three rules**
+- [x] **T3.7 IMPL — the three rules**
   Files: `clients/claude/rules/keep-git-clean.md`, `clients/claude/rules/issue-tracking.md`,
   `clients/claude/rules/issue-filing-discipline.md`
   Covers: AC-1.4, AC-3.2, AC-4.2, AC-5.5. Depends on: T3.1.
   Do: the "What to commit" sentence and the worktree bullet (the sanctioned move unchanged), the "Trackers differ"
   sentence, the rows sentence of "The findings ledger".
-- [ ] **T3.8 IMPL — `delivery.md` and `run-identity.md`**
+- [x] **T3.8 IMPL — `delivery.md` and `run-identity.md`**
   Files: `clients/common/docs/delivery.md`, `clients/claude/docs/run-identity.md`
   Covers: AC-5.8. Depends on: T3.1.
   Do: `delivery.md` §1 and §7; the `HANDED_OFF` bullet of `run-identity.md` §5.
-- [ ] **T3.9 IMPL — Rule 8 of the setup prompt**
+- [x] **T3.9 IMPL — Rule 8 of the setup prompt**
   Files: `prompts/setup-claude.txt`
   Covers: AC-6.6, AC-6.7, UB-6. Depends on: T1.2, T3.2.
   Do: C6's paragraph and fenced question after "the update of this install (#183)"; Rule 6 and the table rows
@@ -184,13 +184,13 @@ python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitl
 Written after W2's refusal, these are green when written; their red is T2.1's and T2.3's. The command runs the
 layout suites that parse them; the two jobs run them.
 
-- [ ] **T4.1 TEST — the GitHub end-to-end check**
+- [x] **T4.1 TEST — the GitHub end-to-end check**
   Files: `test/forge/forge_no_commit_session.py` (new)
   Covers: AC-1.1, AC-6.4, UB-3. Depends on: T1.2, T2.2.
   Do: "The end-to-end check" steps 1 to 8 of design § Testing Strategy: the second clone by `prepare_clone`,
   `fetch_seed` and `_invoke_together`, creations by `create_issue` and `create_pull_request`, a refusal through
   `ForgeCommandError`; no `subprocess`, no `main`, no support function added.
-- [ ] **T4.2 TEST — the GitLab end-to-end check**
+- [x] **T4.2 TEST — the GitLab end-to-end check**
   Files: `test/forge_gitlab/forge_no_commit_session.py` (new)
   Covers: AC-1.1, AC-6.4, UB-3. Depends on: T1.2, T2.4.
   Do: the same steps, with `_REUSED._invoke_together`, `mr list --source-branch`, and `issue create` and `mr create`
@@ -204,7 +204,7 @@ python scripts/run_tests.py test/test_*_texts.py test/test_*_contract.py test/te
   test/test_layout.py
 ```
 
-- [ ] **F.1 DOC — `docs/forLLMConsumption.md`**
+- [x] **F.1 DOC — `docs/forLLMConsumption.md`**
   Files: `docs/forLLMConsumption.md`
   Covers: none (its reader tests are pins). Depends on: W1 to W4.
   Do: the `disclosure` member, `set --disclosure`, `get --disclosure`; the wrappers' no-commit refusal and disclosure
