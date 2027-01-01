@@ -56,11 +56,11 @@ claim label's, and writes the fork handler's indented-JSON standard output:
   writing nothing, and one indented JSON list sorted by number of the labels whose name ``claim_label.issue_of_label``
   reads: ``{number, host, run}`` where ``claimer_of`` reads the description, else ``{number, description}``.
 
-Team mode (issue #191 design C3): in a no-commit install whose mode record names a claims place, the entry script's
-``_refuse_no_commit`` checks the place and stores it on ``args`` as ``DEST_CLAIMS_PLACE``, a ``ClaimsRepository``;
-outside team mode it stores ``None`` and every verb above runs as described. With a place, ``start-issue``,
-``release-issue`` and ``claim-check`` run their team functions, which call the same label helpers with the place's
-owner and repository and read the target only through ``issues/get``:
+Team mode (issue #191 design C3): in a no-commit install whose mode record names a claims place and to which no
+companion is bound, the entry script's ``_refuse_no_commit`` checks the place and stores it on ``args`` as
+``DEST_CLAIMS_PLACE``, a ``ClaimsRepository``; outside team mode it stores ``None`` and every verb above runs as
+described. With a place, ``start-issue``, ``release-issue`` and ``claim-check`` run their team functions, which call
+the same label helpers with the place's owner and repository and read the target only through ``issues/get``:
 
 - ``_team_start``: ``issues/get`` of the target issue, refusing one that is not open; the claimer; ``issues/get-label``
   on the place; none: the create of ``_acquire_claim_label`` on the place, its race handling unchanged; a label: the
@@ -77,6 +77,13 @@ owner and repository and read the target only through ``issues/get``:
 ``list-claims`` reads the place's labels in team mode, the target's otherwise. A team refusal over a label that names
 no claimer names the label and the claims place, to be deleted there by a person who can write there, in place of
 the ``call`` it names outside team mode.
+
+Companion mode (issue #186 design C3): where a companion is bound to the no-commit install, the entry script's
+``_route`` hands every verb here the companion's owner and repository in place of the target's and stores ``None`` as
+``DEST_CLAIMS_PLACE``, whatever claims place the mode record names, so each verb runs its committed body above on the
+companion: the claim label, the claim record, the ``in-progress`` label and the assignee are taken, checked and
+released there, and ``list-claims`` lists the companion's claim labels. No team function runs and no claims place is
+read.
 
 Every refusal raises ``GitHubAPIError`` (exit 1), its message naming the claim's holder or the claim label.
 """

@@ -14,8 +14,13 @@ In a no-commit install (`hooklib.no_commit_install` of the project directory, is
 makes no tracker claim, so the gate allows the worktree without running the wrapper and logs the allow naming the
 mode. A malformed or a `committed` mode record reads as a committed install, and the claim check runs as before.
 A no-commit clone whose record names a claims place (`hooklib.recorded_claims_place`, issue #191 design C5) is in
-team mode: the gate runs the same one claim check as in a committed install, with the same verdicts; a no-commit
-clone with no claims place is allowed without a wrapper call.
+team mode: the gate runs the same one claim check as in a committed install, with the same verdicts.
+
+A no-commit clone whose root record names the companion checkout (`install_mode.py companion bind`, issue #174) is in
+companion mode (`hooklib.companion_mode`, issue #186 design C5): whatever claims place the mode record holds, the gate
+runs the same one claim check with the wrapper of the framework root, the companion's copy, in the project directory,
+and that wrapper sends the check to the companion's tracker. Exit 3 blocks, 0 allows, any other outcome allows with
+the no-verdict note. A no-commit clone with no claims place and no companion bound is allowed without a wrapper call.
 """
 
 from __future__ import annotations
@@ -38,8 +43,10 @@ ISSUE_RE = re.compile(r"issue-(\d+)", re.IGNORECASE)
 
 def run(ctx: lib.Context) -> lib.Decision:
     """Block an issue's `git worktree add` while `claim-check` says the issue is open and unclaimed. In a no-commit
-    install with no claims place the worktree is allowed with no wrapper run (issue #172 design C4); one that records
-    a claims place is in team mode and runs the same claim check (issue #191 design C5)."""
+    install with no claims place and no companion bound the worktree is allowed with no wrapper run (issue #172 design
+    C4); one that records a claims place is in team mode and runs the same claim check (issue #191 design C5); one in
+    companion mode runs it too, whatever claims place is recorded, with the framework root's wrapper, the companion's
+    copy, which sends it to the companion (issue #186 design C5)."""
     command = ctx.payload.command
     if not command or not WORKTREE_ADD_RE.search(command):
         return lib.allow()
@@ -49,9 +56,14 @@ def run(ctx: lib.Context) -> lib.Decision:
     issue = match.group(1)
 
     project = ctx.project_dir
-    if lib.no_commit_install(project_dir=project) and lib.recorded_claims_place(project_dir=project) is None:
-        # No claim exists to check in a no-commit install without a claims place (issue #172 design C4); one with a
-        # claims place is team mode and falls through to the claim check (issue #191 design C5).
+    if (
+        lib.no_commit_install(project_dir=project)
+        and lib.recorded_claims_place(project_dir=project) is None
+        and not lib.companion_mode(project_dir=project, host=ctx.host)
+    ):
+        # No claim exists to check in a no-commit install without a claims place or a companion (issue #172 design
+        # C4); one with a claims place is team mode (issue #191 design C5), and one in companion mode claims on the
+        # companion (issue #186 design C5): both fall through to the claim check. `companion_mode` starts no process.
         ctx.log(hook=HOOK, decision=DECISION_ALLOW, detail=f"issue={issue} no-commit install: no tracker claim")
         return lib.allow()
     root = ctx.framework_root

@@ -176,3 +176,48 @@
 **Evidence:** `test/e2e_installer/e2e_companion.py` `test_a_gate_started_from_the_target_logs_under_the_companion`; design.md § Acceptance Criteria Mapping.
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-022 — 2027-01-01T19:06:50Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The GitLab wrapper's `Route` and `CompanionCheckout` are `typing.NamedTuple`, and design C4 now says so; the wrapper words both the grammar refusal and the wrong-host refusal `its origin names no project on <hostname>` (C4 step 3, § Error handling).
+**Driver:** IMPL 2.9's report: `gitlab_wrapper_fixtures.load_wrapper` loads the script outside `sys.modules`, so `@dataclass` with postponed annotations raises `AttributeError` (reproduced on Python 3.14.2).
+**Alternatives considered:** register the module in `sys.modules` in the fixture (a test-helper change outside task 2.9's Files).
+**Evidence:** `src/payload/scripts/gitlab_wrapper.py` `Route`, `NO_PROJECT_ON_HOST`; design.md C4; the wave's paired tests, 462 passed.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-023 — 2027-01-01T19:11:28Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The GitHub wrapper's `Route` and `Comparison` are `typing.NamedTuple` as well, and design C3 now says so.
+**Driver:** IMPL 2.8's report: `test_wrapper_delivery.py` `load()` runs the entry script outside `sys.modules`, and a dataclass there failed 24 of its rows with `AttributeError` on Python 3.14.
+**Alternatives considered:** none (the same cause as DL-022).
+**Evidence:** `src/payload/scripts/github_wrapper.py` `Route`, `Comparison`; `src/payload/test/test_wrapper_delivery.py`, 48 passed after the change.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-024 — 2027-01-01T19:37:03Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** C8's `prepare_companion_checkout` takes the companion's `default_branch` and writes the commit identity beside the credential helper into the companion checkout's local config, on both forges.
+**Driver:** TEST 3.2's report: `fetch_seed(*, git, default_branch)` needs the branch, and `companion bind` commits the seeded files through `run_git` with no `-c` on a runner with no global identity.
+**Alternatives considered:** pass the identity as `-c` to `companion bind` (the product's `run_git` takes none).
+**Evidence:** `test/forge/ephemeral.py` `fetch_seed`, `COMMIT_IDENTITY`; `src/payload/scripts/install_mode.py` `run_git`; `test/e2e_installer/e2e_companion.py`.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-025 — 2027-01-01T19:39:22Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** C8 restated to the forges as TEST 3.3 found them: the GitLab companion checkout is left on the companion's default branch by `fetch_seed`, step 6's credential reason is GitHub's only, and step 8's refusal line carries `ERROR:` on GitHub and no prefix on GitLab.
+**Driver:** TEST 3.3's report: the bind refuses a checkout on no branch; GitLab's token is in `config/gitlab.json`, which the bind does not move; `gitlab_wrapper.py` logs with `format="%(message)s"`.
+**Alternatives considered:** none.
+**Evidence:** `src/payload/scripts/gitlab_wrapper.py` `__main__` logging format; `src/payload/scripts/install_mode.py` `MACHINE_ROOTS`; `test/forge_gitlab/forge_companion_session.py`.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-026 — 2027-01-01T19:42:12Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** AC-7.2's "holds no `Refs #X`" is read with C7's and AC-7.2's own "in place of `Refs #X`": the row allows `Refs #` only right after "in place of"; C7's intake sentence says "never", the word AC-7.3 names.
+**Driver:** TEST 3.1's report (spec defects 1 and 2).
+**Alternatives considered:** drop "in place of `Refs #X`" from the texts (requirements.md AC-7.2 itself says it, so the property would contradict its own criterion).
+**Evidence:** requirements.md AC-7.2, AC-7.3; design.md C7 `work-issue.md` and `issue-intake-agent.md` rows; `test/test_companion_texts.py` `test_the_pull_request_body_names_the_target_item`.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md

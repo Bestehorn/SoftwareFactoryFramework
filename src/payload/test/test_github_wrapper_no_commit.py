@@ -31,6 +31,14 @@ put first on ``sys.meta_path`` (``InstallModeImport``) answers for ``install_mod
 (``MissingInstallMode``: UB-1, the verb is sent) or as a module whose import raises (``FailingInstallMode``: exit 2,
 naming the error). ``call`` of an ID no record declares is classified None and reaches ``cmd_call``'s own refusal.
 
+Issue #186 (its design C3 and § The verb routing table) adds the tracker class: ``_is_tracker(*, args)`` answers true
+for a tracker verb, a handler of ``TRACKER_HANDLERS`` or ``call`` of a tracker record, and false for a pull-request
+verb, and the classification test judges every leaf with it. Every tracker verb looks for a companion through
+``install_mode`` (C3 step 2), so the UB-1 rows gain tracker reads, which read the target as before with no record, a
+committed one, no ``install_mode`` or one whose import fails; a tracker verb may start the mode read's one process and
+a pull-request verb none. The marker's refusal still comes first in companion mode (UB-5): a clone whose root record
+names a companion checkout (``bind_companion``).
+
 Run: ``python scripts/run_tests.py src/payload/test/test_github_wrapper_no_commit.py`` (no network).
 """
 
@@ -200,6 +208,31 @@ OP_ISSUES_ADD_LABELS = "issues/add-labels"
 OP_REPOS_GET = "repos/get"
 OP_CREATE_FOR_USER = "repos/create-for-authenticated-user"
 OP_CREATE_IN_ORG = "repos/create-in-org"
+#: Issue #186 § The verb routing table: records whose path is `/repos/{owner}/{repo}/issues` or `.../labels`, or
+#: starts with one of them and `/` (tracker records), and records outside both (`/user/issues`, a pull's comments).
+OP_ISSUES_CREATE = "issues/create"
+OP_ISSUES_GET = "issues/get"
+OP_LIST_COMMENTS_FOR_REPO = "issues/list-comments-for-repo"
+OP_REACTIONS_FOR_ISSUE = "reactions/create-for-issue"
+OP_LIST_LABELS_FOR_REPO = "issues/list-labels-for-repo"
+OP_GET_LABEL = "issues/get-label"
+OP_PULLS_UPDATE = "pulls/update"
+OP_LIST_FOR_USER = "issues/list-for-authenticated-user"
+OP_REACTIONS_FOR_REVIEW_COMMENT = "reactions/create-for-pull-request-review-comment"
+
+# --- Issue #186: a companion bound to the clone (`install_mode.py companion bind`), as the root record names it ------
+ROOT_RECORD_FILENAME = "framework-root.json"
+ROOT_MEMBER = "root"
+COMPANION_DIR = "companion"
+#: The companion's `origin`, no sff-test-* repository (design § Correctness Properties AC-8.1's `owner/real`).
+COMPANION_OWNER = "owner"
+COMPANION_REPOSITORY = "real"
+COMPANION_SHOWN = f"{COMPANION_OWNER}/{COMPANION_REPOSITORY}"
+#: The companion checkout's files: the fixture credential, which the wrapper reads under the framework root the root
+#: record names (`_bind_framework_root`), and a `.git/config` naming the companion's `origin`.
+COMPANION_PROJECT = fx.Project(config=fx.git_config(origin=f"{fx.WEB_ORIGIN}/{COMPANION_SHOWN}.git"))
+#: What every companion refusal of issue #186 design § Error handling says of the companion.
+NAMED_THE_COMPANION = "the companion "
 
 
 @pytest.fixture(autouse=True)
@@ -279,7 +312,8 @@ class Run:
 class Invocation:
     """One argv of a row: ``verb``, the subcommand words a refusal names; ``argv``, its ``routes`` and its ``project``,
     or ``golden``, the name of the ``CASES`` row that holds all three; ``steward``, whether it is a delivery verb,
-    which starts the steward rather than sending a request; ``operation_id``, the record of a ``call`` row."""
+    which starts the steward rather than sending a request; ``operation_id``, the record of a ``call`` row;
+    ``reads``, whether it is a tracker read (issue #186), whose run with no record exits 0 having sent a ``GET``."""
 
     verb: str
     argv: Tuple[str, ...] = ()
@@ -288,6 +322,7 @@ class Invocation:
     golden: Optional[str] = None
     steward: bool = False
     operation_id: Optional[str] = None
+    reads: bool = False
 
     def resolved(self) -> Invocation:
         """This invocation, its argv, routes and project read from its golden case where it names one."""
@@ -301,6 +336,7 @@ class Invocation:
             project=case.project,
             steward=self.steward,
             operation_id=self.operation_id,
+            reads=self.reads,
         )
 
 
@@ -355,6 +391,17 @@ def git_init(*, root: Path) -> None:
     assert completed.returncode == GIT_SUCCESS, f"git init in {root}: {completed.stdout!r} {completed.stderr!r}"
 
 
+def bind_companion(*, root: Path, companion: Path) -> None:
+    """Bind the clone at ``root`` to the companion checkout ``companion`` as ``install_mode.py companion bind`` leaves
+    it (issue #174): ``companion`` a ``git init`` checkout holding ``COMPANION_PROJECT``, and the root record in the
+    clone's ``.git`` naming it, ``{"root": <its POSIX form>}`` and a line feed, as
+    ``framework_settings.write_root_record`` writes it."""
+    git_init(root=companion)
+    COMPANION_PROJECT.build(root=companion)
+    document = json.dumps(obj={ROOT_MEMBER: companion.as_posix()}) + LINE_FEED
+    (root / GIT_DIR_NAME / ROOT_RECORD_FILENAME).write_bytes(data=document.encode(encoding=RECORD_ENCODING))
+
+
 def run_main(*, wrapper: ModuleType, argv: Sequence[str]) -> int:
     """The exit code of ``wrapper.main(argv=argv)``: its return value, or the code of the ``SystemExit`` it raises."""
     main = getattr(wrapper, "main", None)
@@ -376,18 +423,21 @@ def run_in_clone(
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
     steward: Optional[Callable[..., int]] = None,
+    companion: Optional[Path] = None,
 ) -> Run:
     """Run ``invocation`` through a freshly loaded entry script's ``main`` in a ``git init`` directory at ``root``
     holding the invocation's project (the fixture credential and a GitHub ``origin``) and, unless ``record`` is None,
     the mode record holding ``record``, against a fake host holding the invocation's routes. ``steward_delegate`` is a
     fresh ``StewardRecorder``, ``steward`` where one is given, and the entry script's own where ``steward`` is
-    ``keep_real_steward``. Every ``subprocess.run`` call of the run is recorded and then run, a steward command
-    answered with 0 instead."""
+    ``keep_real_steward``. Where ``companion`` is given, the clone is bound to that checkout (``bind_companion``).
+    Every ``subprocess.run`` call of the run is recorded and then run, a steward command answered with 0 instead."""
     git_init(root=root)
     project = fx.PROJECT if invocation.project is None else invocation.project
     host = fx.enter_project(project=project, root=root, monkeypatch=monkeypatch, routes=invocation.routes)
     if record is not None:
         record_path(root=root).write_bytes(data=record)
+    if companion is not None:
+        bind_companion(root=root, companion=companion)
     wrapper = fx.load_script(path=ENTRY_SCRIPT, name=WRAPPER_MODULE, monkeypatch=monkeypatch)
     recorder = StewardRecorder()
     if steward is not keep_real_steward:
@@ -473,6 +523,15 @@ def assert_the_control_writes(*, control: Run, invocation: Invocation) -> None:
         assert len(control.steward_calls) == 1, f"the control run started no steward: {outcome_of(run=control)}"
     else:
         assert writes_of(run=control), f"the control run sent no write: {outcome_of(run=control)}"
+
+
+def assert_the_control_sends(*, control: Run, invocation: Invocation) -> None:
+    """The argv with no record is one the wrapper sends: for a tracker read (``reads``) as ``assert_the_control_reads``
+    judges it, for any other as ``assert_the_control_writes`` does."""
+    if invocation.reads:
+        assert_the_control_reads(control=control)
+        return
+    assert_the_control_writes(control=control, invocation=invocation)
 
 
 def call_records(*, wrapper: ModuleType) -> ModuleType:
@@ -718,6 +777,54 @@ ALLOWED_WORDS: Tuple[Tuple[str, ...], ...] = (
 #: The delivery verbs the entry script hands to the steward unparsed: `_parse` gives them `Namespace(command=verb)`.
 UNPARSED_DELIVERY_VERBS = ("wait-landed", "check-handoff", "check-landed")
 
+# --- Issue #186 design C3 and § The verb routing table: the tracker class -----------------------------------------
+TRACKER_HANDLERS_NAME = "TRACKER_HANDLERS"
+TRACKER_CLASSIFIER = "_is_tracker"
+#: The tracker verbs (the table's GitHub tracker row), each in every spelling; every other leaf but `call` is a
+#: pull-request verb, the unparsed delivery verbs included, and `call` is judged by its record (`CALL_CLASSES`).
+TRACKER_WORDS: Tuple[Tuple[str, ...], ...] = (
+    *CLAIMS_WRITE_WORDS,
+    *CLAIMS_READ_WORDS,
+    ("label-add",),
+    ("label-remove",),
+    ("assign",),
+    ("issue", "label-add"),
+    ("issue", "label-remove"),
+    ("issue", "assign"),
+    ("list-issues",),
+    ("get-issue",),
+    ("get-issue-comments",),
+    ("issue", "list"),
+    ("issue", "search"),
+    ("comment-issue",),
+    ("create-issue",),
+    ("update-issue",),
+    ("reopen-issue",),
+    CHECKLIST_WORDS,
+    ("label", "create"),
+)
+#: `call` of each record, and whether it is a tracker verb: a REST record whose path is `/repos/{owner}/{repo}/issues`
+#: or `/repos/{owner}/{repo}/labels`, or starts with one of them followed by `/`, is; every other REST record and every
+#: GraphQL record, a query or a mutation, is not. (An ID no record declares is none either: the test adds those.)
+CALL_CLASSES: Tuple[Tuple[str, bool], ...] = (
+    (OP_ISSUES_CREATE, True),
+    (OP_ISSUES_GET, True),
+    (OP_ISSUES_LOCK, True),
+    (OP_ISSUES_ADD_LABELS, True),
+    (OP_LIST_COMMENTS_FOR_REPO, True),
+    (OP_REACTIONS_FOR_ISSUE, True),
+    (OP_LIST_LABELS_FOR_REPO, True),
+    (OP_GET_LABEL, True),
+    (OP_REPOS_GET, False),
+    (OP_PULLS_UPDATE, False),
+    (OP_LIST_FOR_USER, False),
+    (OP_REACTIONS_FOR_REVIEW_COMMENT, False),
+    (OP_CREATE_FOR_USER, False),
+    (OP_CREATE_IN_ORG, False),
+    (OP_PIN_ISSUE, False),
+    (OP_MERGE_QUEUE, False),
+)
+
 
 def parser_leaves(
     *, parser: argparse.ArgumentParser, words: Tuple[str, ...] = (), values: Optional[Dict[str, Any]] = None
@@ -744,12 +851,60 @@ def _spelled(*, words: Tuple[str, ...]) -> str:
     return " ".join(words)
 
 
+#: The tracker verbs as a row's ``verb`` names them; `call`, judged by its record, is not among them.
+TRACKER_VERBS = frozenset(_spelled(words=words) for words in TRACKER_WORDS)
+
+
+def _handler_name(*, handler: Any) -> str:
+    """A handler as a failure message names it: its ``__name__``, else its ``repr``."""
+    return str(getattr(handler, "__name__", repr(handler)))
+
+
+def assert_the_tracker_class(*, wrapper: ModuleType, leaves: Mapping[Tuple[str, ...], argparse.Namespace]) -> None:
+    """Issue #186 design C3: ``wrapper`` defines ``TRACKER_HANDLERS``, the handlers of the tracker verbs'
+    ``TRACKER_WORDS`` leaves and no other, and ``_is_tracker``, which answers true for each of those leaves,
+    ``checklist`` given no option, a tick or an untick, and ``call`` of each tracker record of ``CALL_CLASSES``, and
+    false for every other leaf, each unparsed delivery verb, ``call`` of every other record of ``CALL_CLASSES`` and
+    ``call`` of an ID no record declares."""
+    missing = [name for name in (TRACKER_HANDLERS_NAME, TRACKER_CLASSIFIER) if not hasattr(wrapper, name)]
+    assert missing == [], f"{ENTRY_SCRIPT} defines no {missing} (issue #186 design C3)"
+    is_tracker = getattr(wrapper, TRACKER_CLASSIFIER)
+    held = {_handler_name(handler=handler) for handler in getattr(wrapper, TRACKER_HANDLERS_NAME)}
+    expected_held = {_handler_name(handler=getattr(leaves[words], ATTRIBUTE_HANDLER)) for words in TRACKER_WORDS}
+    assert held == expected_held, f"{TRACKER_HANDLERS_NAME} holds {sorted(held)}, not {sorted(expected_held)}"
+
+    judged: List[Tuple[str, argparse.Namespace, bool]] = [
+        (_spelled(words=words), namespace, words in TRACKER_WORDS)
+        for words, namespace in leaves.items()
+        if words != CALL_WORDS
+    ]
+    checklist = vars(leaves[CHECKLIST_WORDS])
+    judged.extend(
+        (f"checklist given {dest}", argparse.Namespace(**{**checklist, dest: A_CHECKLIST_ITEM}), True)
+        for dest in (DEST_TICK, DEST_UNTICK)
+    )
+    judged.extend((f"{verb} (unparsed)", argparse.Namespace(command=verb), False) for verb in UNPARSED_DELIVERY_VERBS)
+    call = vars(leaves[CALL_WORDS])
+    undeclared = ((UNDECLARED_REST_ID, False), (UNDECLARED_GRAPHQL_ID, False))
+    judged.extend(
+        (f"call {operation_id}", argparse.Namespace(**{**call, DEST_OPERATION_ID: operation_id}), expected)
+        for operation_id, expected in (*CALL_CLASSES, *undeclared)
+    )
+    wrong: List[str] = []
+    for named, namespace, expected in judged:
+        answered = is_tracker(args=namespace)
+        if answered is not expected:
+            wrong.append(f"{named}: {answered!r}, not {expected!r}")
+    assert wrong == [], f"_is_tracker misclassifies: {wrong}"
+
+
 def test_every_subcommand_is_classified(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-1.1, UB-3 (design C3 step 1; issue #191 design C3 § Classification): every leaf of the entry script's
     parser is a refused verb, opens a pull request, is a claims verb that writes or reads, is ``call`` or
     ``checklist``, or is in the allowed set, and ``_no_commit_kind`` answers ``REFUSED``, ``OPENS_PULL``,
     ``CLAIMS_WRITE``, ``CLAIMS_READ`` and None for them, four distinct kinds; ``checklist`` is ``REFUSED`` given a tick
-    or an untick and None given neither; the unparsed delivery verbs are None."""
+    or an untick and None given neither; the unparsed delivery verbs are None. Issue #186 AC-2.1 (its design C3): each
+    leaf is also a tracker verb or a pull-request verb, as ``assert_the_tracker_class`` judges ``_is_tracker``."""
     wrapper = fx.load_script(path=ENTRY_SCRIPT, name=WRAPPER_MODULE, monkeypatch=monkeypatch)
     names = (CLASSIFIER, KIND_REFUSED, KIND_OPENS_PULL, KIND_CLAIMS_WRITE, KIND_CLAIMS_READ)
     missing = [name for name in names if not hasattr(wrapper, name)]
@@ -789,6 +944,8 @@ def test_every_subcommand_is_classified(monkeypatch: pytest.MonkeyPatch) -> None
         if answered is not None:
             wrong.append(f"{verb} (unparsed): {answered!r}, not None")
     assert wrong == [], f"_no_commit_kind misclassifies: {wrong}"
+
+    assert_the_tracker_class(wrapper=wrapper, leaves=leaves)
 
 
 # --- call ----------------------------------------------------------------------------------------------------------
@@ -1239,6 +1396,42 @@ def test_required_and_unasked_refuse_naming_the_answer(
 
 # --- UB-1, UB-3, UB-5 ----------------------------------------------------------------------------------------------
 
+ISSUE_5_ROUTE = _static(method=fx.METHOD_GET, url=fx.ISSUE_5_PATH, reply=fx.Reply(body=fx.ISSUE_5))
+#: Issue #186 UB-1 (design C3 step 2): tracker reads, each of which looks for a companion through `install_mode` and
+#: reads the target where none is found. Each row's no-record run exits 0 having sent a `GET`.
+TRACKER_READ_INVOCATIONS = (
+    pytest.param(Invocation(verb="get-issue", golden="get-issue/exit-0/https-origin", reads=True), id="get-issue"),
+    pytest.param(
+        Invocation(verb="get-issue-comments", golden="get-issue-comments/exit-0/every-page", reads=True),
+        id="get-issue-comments",
+    ),
+    pytest.param(
+        Invocation(verb="list-issues", golden="list-issues/exit-0/open-issues-without-pull-requests", reads=True),
+        id="list-issues",
+    ),
+    pytest.param(
+        Invocation(
+            verb="issue list",
+            argv=("issue", "list"),
+            routes=(
+                fx.ListRouteSpec(url=fx.ISSUES_PATH, items=fx.LISTED_ENTRIES, query={fx.QUERY_STATE: fx.STATE_OPEN}),
+            ),
+            reads=True,
+        ),
+        id="issue-list",
+    ),
+    pytest.param(Invocation(verb="checklist", golden="checklist/exit-0/count", reads=True), id="checklist-count"),
+    pytest.param(
+        Invocation(
+            verb="call",
+            argv=("call", OP_ISSUES_GET, OPTION_PATH, ISSUE_NUMBER_PATH),
+            routes=(ISSUE_5_ROUTE,),
+            reads=True,
+        ),
+        id="call-a-tracker-read-record",
+    ),
+)
+
 
 @pytest.mark.parametrize(
     argnames="invocation",
@@ -1246,6 +1439,7 @@ def test_required_and_unasked_refuse_naming_the_answer(
         pytest.param(COMMENT_ISSUE, id="comment-issue"),
         pytest.param(ENQUEUE_PR, id="enqueue-pr"),
         pytest.param(CREATE_PR, id="create-pr"),
+        *TRACKER_READ_INVOCATIONS,
     ),
 )
 def test_a_committed_record_sends_as_before(
@@ -1256,7 +1450,8 @@ def test_a_committed_record_sends_as_before(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """UB-1: with the mode record holding ``committed``, ``comment-issue``, ``enqueue-pr`` and ``create-pr`` exit,
-    print, send and start the steward exactly as with no record, and the no-record run writes."""
+    print, send and start the steward exactly as with no record, and the no-record run writes. Issue #186 UB-1: so do
+    the tracker reads, whose no-record run reads."""
     caplog.set_level(level=logging.DEBUG)
     resolved = invocation.resolved()
     control = run_in_clone(
@@ -1267,7 +1462,7 @@ def test_a_committed_record_sends_as_before(
         capsys=capsys,
         caplog=caplog,
     )
-    assert_the_control_writes(control=control, invocation=resolved)
+    assert_the_control_sends(control=control, invocation=resolved)
 
     run = run_in_clone(
         invocation=resolved,
@@ -1283,10 +1478,9 @@ def test_a_committed_record_sends_as_before(
 
 #: The claims reads of issue #191 design C3, as a refusal or a row names them.
 CLAIMS_READ_VERBS = ("claim-check", "issue claim-check", "list-claims", "issue claims")
-#: The one process the mode read starts (`install_mode.Clone.at`, `framework_update_check.REV_PARSE_COMMON_DIR`).
+#: The one process the mode read starts (`install_mode.Clone.at`, `framework_update_check.REV_PARSE_COMMON_DIR`): what
+#: a tracker verb may hand ``subprocess.run`` in a no-commit install with no companion bound, once for each mode read.
 MODE_READ_COMMAND = (GIT_PROGRAM, "rev-parse", "--git-common-dir")
-#: What a claims read may hand ``subprocess.run`` in a no-commit install: nothing, or the mode read's one process.
-MODE_READ_PROCESSES: Tuple[Tuple[Tuple[str, ...], ...], ...] = ((), (MODE_READ_COMMAND,))
 
 #: Subcommands outside the Glossary's refused verbs: reads, the CI and ref writes the design leaves unrefused, and the
 #: delivery verbs that land nothing.
@@ -1369,10 +1563,11 @@ def test_reads_and_pushes_are_unchanged_in_no_commit(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """UB-3 (design C3 step 1), UB-2: in a no-commit install every subcommand outside the refused verbs exits, prints,
-    sends and starts the steward exactly as with no record, and hands ``subprocess.run`` no command: the classifier
-    returns at once, reading no record and starting no git process. The claim check, a claims read (issue #191 design
-    C3), reads the record, so it may start the one ``git rev-parse --git-common-dir`` that read starts and no other
-    (design § Deviations)."""
+    sends and starts the steward exactly as with no record, and a pull-request verb hands ``subprocess.run`` no
+    command: the classifier returns at once, reading no record and starting no git process. A tracker verb reads the
+    record to look for a companion (issue #186 design C3 step 2, § Deviations flagged), and the claim check, a claims
+    read, reads it again (issue #191 design C3), so a tracker verb may start ``git rev-parse --git-common-dir``, the
+    mode read's one process, and no other."""
     caplog.set_level(level=logging.DEBUG)
     resolved = invocation.resolved()
     control = run_in_clone(
@@ -1394,28 +1589,39 @@ def test_reads_and_pushes_are_unchanged_in_no_commit(
     )
 
     assert_sent_as_the_control(run=run, control=control)
-    accepted = MODE_READ_PROCESSES if resolved.verb in CLAIMS_READ_VERBS else ((),)
-    assert run.commands in accepted, f"an unrefused subcommand started processes: {list(run.commands)}"
+    if resolved.verb in TRACKER_VERBS:
+        others = [command for command in run.commands if command != MODE_READ_COMMAND]
+        assert others == [], f"a tracker verb started processes but the mode read: {list(run.commands)}"
+        return
+    assert run.commands == (), f"a pull-request verb started processes: {list(run.commands)}"
 
 
+#: Each row: the argv, the mode record, and whether a companion is bound (issue #186's companion mode).
 MARKER_FIRST_ROWS = (
-    pytest.param(COMMENT_ISSUE, NO_COMMIT_RECORD, id="comment-issue-no-commit"),
-    pytest.param(COMMENT_ISSUE, TEAM_RECORD, id="comment-issue-team"),
+    pytest.param(COMMENT_ISSUE, NO_COMMIT_RECORD, False, id="comment-issue-no-commit"),
+    pytest.param(COMMENT_ISSUE, TEAM_RECORD, False, id="comment-issue-team"),
     pytest.param(
-        Invocation(verb="start-issue", golden="start-issue/exit-0/open-and-unclaimed"), TEAM_RECORD, id="start-team"
+        Invocation(verb="start-issue", golden="start-issue/exit-0/open-and-unclaimed"),
+        TEAM_RECORD,
+        False,
+        id="start-team",
     ),
     pytest.param(
         Invocation(verb="claim-check", golden="claim-check/exit-3/open-and-unclaimed"),
         TEAM_RECORD,
+        False,
         id="claim-check-team",
     ),
+    pytest.param(COMMENT_ISSUE, NO_COMMIT_RECORD, True, id="comment-issue-companion"),
+    pytest.param(GET_ISSUE, NO_COMMIT_RECORD, True, id="get-issue-companion"),
 )
 
 
-@pytest.mark.parametrize(argnames=("invocation", "record"), argvalues=MARKER_FIRST_ROWS)
+@pytest.mark.parametrize(argnames=("invocation", "record", "bound"), argvalues=MARKER_FIRST_ROWS)
 def test_the_marker_refusal_comes_first(
     invocation: Invocation,
     record: bytes,
+    bound: bool,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
@@ -1425,7 +1631,8 @@ def test_the_marker_refusal_comes_first(
     test marker set and an ``origin`` that names no ``sff-test-*`` repository, ``comment-issue`` in a no-commit or a
     team install, and a team start and claim check, are refused by the marker: exit 2, nothing sent, one log record
     naming the marker and the origin's ``owner/repo``, and no log record naming the no-commit mode, the claims place
-    or ``team/claims``."""
+    or ``team/claims``. Issue #186 UB-5: so are a tracker write and a tracker read in companion mode, a companion
+    ``owner/real`` bound, and no log record names the companion."""
     caplog.set_level(level=logging.DEBUG)
     monkeypatch.setitem(dic=sys._xoptions, name=MARKER_OPTION, value=True)
 
@@ -1436,14 +1643,15 @@ def test_the_marker_refusal_comes_first(
         monkeypatch=monkeypatch,
         capsys=capsys,
         caplog=caplog,
+        companion=tmp_path / COMPANION_DIR if bound else None,
     )
 
     assert_sent_nothing(run=run)
     marker = [message for message in run.messages if MARKER_OPTION in message and MARKER_REPOSITORY_SHOWN in message]
     assert len(marker) == 1, f"no single log record names {MARKER_OPTION}: {outcome_of(run=run)}"
-    named = (NAMED_NO_COMMIT, NAMED_CLAIMS_PLACE, TEAM_PLACE)
+    named = (NAMED_NO_COMMIT, NAMED_CLAIMS_PLACE, TEAM_PLACE, NAMED_THE_COMPANION, COMPANION_SHOWN)
     beside = [message for message in run.messages if any(text in message for text in named)]
-    assert beside == [], f"the no-commit or the claims place refusal ran beside the marker's: {beside}"
+    assert beside == [], f"the no-commit, the claims place or a companion refusal ran beside the marker's: {beside}"
 
 
 # --- Design C3 step 2: the import of install_mode (UB-1 for an install older than #177; AC-1.1 fail closed) --------
@@ -1557,7 +1765,7 @@ IMPORT_FAILURES = (
 )
 
 
-@pytest.mark.parametrize(argnames="invocation", argvalues=MODE_READING_INVOCATIONS)
+@pytest.mark.parametrize(argnames="invocation", argvalues=(*MODE_READING_INVOCATIONS, *TRACKER_READ_INVOCATIONS))
 def test_an_install_without_install_mode_sends_as_before(
     invocation: Invocation,
     tmp_path: Path,
@@ -1569,7 +1777,8 @@ def test_an_install_without_install_mode_sends_as_before(
     ``ModuleNotFoundError`` naming ``install_mode``, ``comment-issue``, ``enqueue-pr`` and ``create-pr`` in a clone
     whose record holds ``no-commit`` exit, print, send and start the steward exactly as with no record: the wrapper
     looked for the script, found none, and left the verb unchanged. The no-record run, with ``install_mode``
-    importable, writes."""
+    importable, writes. Issue #186 UB-1 (its design C3 step 2): so do the tracker reads, each of which looks for
+    ``install_mode`` to find a companion, finds none and reads the target; their no-record run reads."""
     caplog.set_level(level=logging.DEBUG)
     resolved = invocation.resolved()
     control = run_in_clone(
@@ -1580,7 +1789,7 @@ def test_an_install_without_install_mode_sends_as_before(
         capsys=capsys,
         caplog=caplog,
     )
-    assert_the_control_writes(control=control, invocation=resolved)
+    assert_the_control_sends(control=control, invocation=resolved)
     missing = MissingInstallMode()
     missing.install(monkeypatch=monkeypatch)
 
@@ -1601,19 +1810,30 @@ def test_an_install_without_install_mode_sends_as_before(
 #: no-record run exits 0 having sent a `GET`.
 CLAIMS_READ_IMPORT_INVOCATIONS = (
     pytest.param(
-        Invocation(verb="claim-check", golden="claim-check/exit-0/claimed-by-the-in-progress-label"), id="claim-check"
+        Invocation(verb="claim-check", golden="claim-check/exit-0/claimed-by-the-in-progress-label", reads=True),
+        id="claim-check",
     ),
     pytest.param(
-        Invocation(verb="issue claim-check", golden="issue/claim-check/exit-0/claimed-by-the-in-progress-label"),
+        Invocation(
+            verb="issue claim-check", golden="issue/claim-check/exit-0/claimed-by-the-in-progress-label", reads=True
+        ),
         id="issue-claim-check",
     ),
     pytest.param(
-        Invocation(verb="list-claims", argv=("list-claims",), routes=(fx.ListRouteSpec(url=fx.LABELS_PATH, items=()),)),
+        Invocation(
+            verb="list-claims",
+            argv=("list-claims",),
+            routes=(fx.ListRouteSpec(url=fx.LABELS_PATH, items=()),),
+            reads=True,
+        ),
         id="list-claims",
     ),
     pytest.param(
         Invocation(
-            verb="issue claims", argv=("issue", "claims"), routes=(fx.ListRouteSpec(url=fx.LABELS_PATH, items=()),)
+            verb="issue claims",
+            argv=("issue", "claims"),
+            routes=(fx.ListRouteSpec(url=fx.LABELS_PATH, items=()),),
+            reads=True,
         ),
         id="issue-claims",
     ),
@@ -1628,7 +1848,10 @@ def assert_the_control_reads(*, control: Run) -> None:
 
 
 @pytest.mark.parametrize(argnames="failure", argvalues=IMPORT_FAILURES)
-@pytest.mark.parametrize(argnames="invocation", argvalues=(*MODE_READING_INVOCATIONS, *CLAIMS_READ_IMPORT_INVOCATIONS))
+@pytest.mark.parametrize(
+    argnames="invocation",
+    argvalues=(*MODE_READING_INVOCATIONS, *CLAIMS_READ_IMPORT_INVOCATIONS, *TRACKER_READ_INVOCATIONS),
+)
 def test_a_failing_install_mode_import_refuses_naming_it(
     invocation: Invocation,
     failure: Callable[[], Exception],
@@ -1643,7 +1866,8 @@ def test_a_failing_install_mode_import_refuses_naming_it(
     start no steward, and log one record: ``<verb>: the install mode cannot be read: importing install_mode raised
     <kind>: <error>; nothing was sent``. The same argv with no record and ``install_mode`` importable writes.
     Issue #191 UB-1 (design C3 step 1): the claim check and the list verb in a team clone read the target exactly as
-    their no-record run, which exits 0 having sent a ``GET``."""
+    their no-record run, which exits 0 having sent a ``GET``. Issue #186 UB-1 (its design C3 step 2: a failing import
+    gives a tracker read the target's route): so do the other tracker reads in a no-commit clone."""
     caplog.set_level(level=logging.DEBUG)
     resolved = invocation.resolved()
     control = run_in_clone(
@@ -1654,19 +1878,16 @@ def test_a_failing_install_mode_import_refuses_naming_it(
         capsys=capsys,
         caplog=caplog,
     )
-    claims_read = resolved.verb in CLAIMS_READ_VERBS
-    if claims_read:
-        assert_the_control_reads(control=control)
-    else:
-        assert_the_control_writes(control=control, invocation=resolved)
+    assert_the_control_sends(control=control, invocation=resolved)
     failing = FailingInstallMode(error=failure)
     failing.install(monkeypatch=monkeypatch)
 
-    if claims_read:
+    if resolved.reads:
+        claims_read = resolved.verb in CLAIMS_READ_VERBS
         read = run_in_clone(
             invocation=resolved,
-            root=tmp_path / TEAM_DIR,
-            record=TEAM_RECORD,
+            root=tmp_path / (TEAM_DIR if claims_read else NO_COMMIT_DIR),
+            record=TEAM_RECORD if claims_read else NO_COMMIT_RECORD,
             monkeypatch=monkeypatch,
             capsys=capsys,
             caplog=caplog,

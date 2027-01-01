@@ -15,8 +15,11 @@ check.
 `Origin: framework-release`, the update issue's own value (#93 design D1), is allowed in the body the update steps
 render, written here as text because this suite is installed where `src/payload/` does not exist; every other
 provenance decision stays as it was. The hold issue's body (#95 design D7) is allowed the same way, also as text.
-In a clone whose mode record says `no-commit` (#172 AC-1.3) every create call is refused, whatever its provenance, and
-with no record or a `committed` one every decision above stays as it is (UB-1).
+In a clone whose mode record says `no-commit` and whose root record binds no companion (#172 AC-1.3, #186 UB-2) every
+create call is refused, whatever its provenance, and with no record or a `committed` one every decision above stays as
+it is (UB-1). In companion mode (#186 AC-4.2: a `no-commit` record and a root record naming a companion checkout) a
+wrapper create is judged by its provenance as with no record, and a `gh`/`glab` create or an unsplittable command
+holding a create word is still refused as no-commit.
 Standard library + pytest only; Python 3.9 compatible.
 """
 
@@ -1195,3 +1198,175 @@ def test_committed_install_judges_provenance_as_before(project: Path, mode: Opti
         elif name.startswith(BLOCK_SOURCE):
             assert_block(decision=decision, command=command)
             assert MISSING_LINES_PREFIX in decision.stderr, f"{name}: {decision.stderr}"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# companion mode (issue #186 AC-4.2, UB-2, UB-3): a no-commit install whose root record names a companion checkout
+# ---------------------------------------------------------------------------------------------------------
+
+#: The root record in the clone's git common directory and its one member, as `install_mode.py companion bind` writes
+#: it: `json.dumps({"root": <path>})` and a line feed. Twins: `framework_settings.ROOT_RECORD_FILE_NAME`,
+#: `framework_settings.ROOT_MEMBER`.
+ROOT_RECORD_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+#: The companion checkout the root record names: a directory inside the project.
+COMPANION_DIR = "companion-checkout"
+#: The hook reader of companion mode (issue #186 design C2), asserted before it is called.
+COMPANION_MODE_READER = "companion_mode"
+#: A sample's class, read from its template (design § Correctness Properties AC-4.2): a `gh` or `glab` issue command
+#: wherever it stands, else a wrapper script.
+FORGE_CLI_TEXT_RE = re.compile(r"\b(?:gh|glab) issue\b")
+WRAPPER_SCRIPT_NAMES = ("github_wrapper.py", "gitlab_wrapper.py")
+SAMPLE_WRAPPER = "wrapper"
+SAMPLE_FORGE_CLI = "gh-or-glab"
+SAMPLE_UNSPLITTABLE = "unsplittable"
+#: Every create sample of this file, each classified by `sample_class`.
+COMPANION_SAMPLE_TABLES = (
+    (ALLOW_SOURCE, ALLOW_TEMPLATES),
+    (BLOCK_SOURCE, BLOCK_TEMPLATES),
+    (FAIL_OPEN_SOURCE, FAIL_OPEN_CREATE_TEMPLATES),
+    (UNSPLITTABLE_SOURCE, UNSPLITTABLE_CREATE_TEMPLATES),
+)
+#: A companion issue's `Target:` line (issue #186 design § Data): directly after the provenance lines, the target item's
+#: URL.
+TARGET_LINE_LEAD = "Target: "
+TARGET_GITHUB_FILE = "target-github.md"
+TARGET_GITLAB_FILE = "target-gitlab.md"
+#: Provenance-complete wrapper creates whose body file names the target item: (id, body file, target item URL,
+#: template).
+TARGET_LINE_CREATES = (
+    (
+        "github-wrapper-create-naming-the-target-issue",
+        TARGET_GITHUB_FILE,
+        "https://github.com/owner/target/issues/7",
+        CREATE + " --body-file " + TARGET_GITHUB_FILE,
+    ),
+    (
+        "gitlab-wrapper-create-naming-the-target-issue",
+        TARGET_GITLAB_FILE,
+        "https://gitlab.example.com/group/target/-/issues/7",
+        GITLAB_WRAPPER + " issue create --title t --description-file " + TARGET_GITLAB_FILE,
+    ),
+)
+#: The cases of `test_companion_mode_judges_a_create_by_its_provenance`.
+CASE_WRAPPER = "wrapper-creates-judged-as-with-no-record"
+CASE_TARGET_LINE = "a-wrapper-create-naming-the-target-item-is-allowed"
+CASE_FORGE_CLI = "gh-and-glab-creates-refused-as-no-commit"
+CASE_UNSPLITTABLE = "unsplittable-creates-refused-as-no-commit"
+COMPANION_CASES = (CASE_WRAPPER, CASE_TARGET_LINE, CASE_FORGE_CLI, CASE_UNSPLITTABLE)
+
+
+def record_companion_mode(*, project: Path) -> None:
+    """The project's clone in companion mode (issue #186 Glossary): the no-commit mode record and, beside it, the root
+    record `install_mode.py companion bind` writes, naming a companion checkout directory inside the project. Asserts
+    that `hooklib.companion_mode` reads it so, so a wrong decision after it is the gate's, never this set-up's."""
+    record_install_mode(project=project, mode=MODE_NO_COMMIT)
+    companion = project / COMPANION_DIR
+    companion.mkdir()
+    text = json.dumps(obj={ROOT_MEMBER: companion.as_posix()}) + LINE_END
+    _write(path=project / GIT_DIR / ROOT_RECORD_NAME, text=text)
+    assert hasattr(hooklib, COMPANION_MODE_READER), f"hooklib has no {COMPANION_MODE_READER}"
+    assert hooklib.companion_mode(project_dir=project), f"{project} is not in companion mode"
+
+
+def sample_class(*, template: str, command: str) -> Optional[str]:
+    """The class of a rendered sample, read from its template and never from its first word or its create calls: a
+    command the lexer cannot split whose raw text holds a create word; else one whose template holds a `gh` or `glab`
+    issue command wherever it stands; else one whose template holds a wrapper script, so every create call in it is a
+    wrapper's; else None."""
+    if not lexer_splits(command=command):
+        return SAMPLE_UNSPLITTABLE if raw_text_creates(command=command) else None
+    if FORGE_CLI_TEXT_RE.search(string=template) is not None:
+        return SAMPLE_FORGE_CLI
+    if any(name in template for name in WRAPPER_SCRIPT_NAMES):
+        return SAMPLE_WRAPPER
+    return None
+
+
+def class_samples(*, project: Path, wanted: str) -> List[Tuple[str, str]]:
+    """The samples of `COMPANION_SAMPLE_TABLES` of class `wanted`, each as (the source and the id, the command)."""
+    samples: List[Tuple[str, str]] = []
+    for source, table in COMPANION_SAMPLE_TABLES:
+        for name, template in table:
+            command = render(template=template, project=project)
+            if sample_class(template=template, command=command) == wanted:
+                samples.append((source + name, command))
+    return samples
+
+
+def assert_sources(*, samples: Sequence[Tuple[str, str]], wanted: str, sources: Sequence[str]) -> None:
+    """Each of `sources` gives at least one sample of class `wanted`, so no case below is judged on nothing."""
+    for source in sources:
+        assert any(name.startswith(source) for name, _ in samples), f"no {wanted} sample comes from {source!r}"
+
+
+def assert_decided_as_with_no_record(*, project: Path) -> None:
+    """AC-4.2, UB-3: every wrapper sample is decided in companion mode exactly as in the same project with no `.git`
+    at all: the provenance-complete ones allowed after reading their provenance, the provenance-free ones refused
+    naming their missing lines, the unreadable ones allowed with their note."""
+    samples = class_samples(project=project, wanted=SAMPLE_WRAPPER)
+    assert_sources(samples=samples, wanted=SAMPLE_WRAPPER, sources=(ALLOW_SOURCE, BLOCK_SOURCE, FAIL_OPEN_SOURCE))
+    before = [decide(command=command, tmp_path=project) for _, command in samples]
+    record_companion_mode(project=project)
+    after = [decide(command=command, tmp_path=project) for _, command in samples]
+    changed = [
+        f"{name} | stderr: {(later.stderr.splitlines() or [''])[0]!r}"
+        for (name, _), earlier, later in zip(samples, before, after)
+        if later != earlier
+    ]
+    report = LINE_END.join(changed)
+    assert not changed, (
+        f"{len(changed)} of {len(samples)} wrapper samples decided otherwise in companion mode:\n{report}"
+    )
+    for (name, command), decision in zip(samples, after):
+        assert MODE_NO_COMMIT not in decision.stderr, f"{name}: {decision.stderr}"
+        if name.startswith(ALLOW_SOURCE):
+            assert_verified_allow(decision=decision, command=command)
+        elif name.startswith(BLOCK_SOURCE):
+            assert_block(decision=decision, command=command)
+            assert MISSING_LINES_PREFIX in decision.stderr, f"{name}: {decision.stderr}"
+
+
+def assert_target_line_creates_allowed(*, project: Path) -> None:
+    """AC-4.2: a provenance-complete wrapper create whose body names the target item on a `Target:` line after the
+    provenance lines is allowed after reading its provenance, with no record and in companion mode alike."""
+    commands: List[Tuple[str, str]] = []
+    for name, body_file, url, template in TARGET_LINE_CREATES:
+        _write(path=project / body_file, text=PROVENANCE_COMPLETE + TARGET_LINE_LEAD + url + LINE_END)
+        commands.append((name, render(template=template, project=project)))
+    for _, command in commands:
+        assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)
+    record_companion_mode(project=project)
+    for _, command in commands:
+        assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)
+
+
+def assert_refused_as_no_commit(*, project: Path, wanted: str, sources: Sequence[str]) -> None:
+    """AC-4.2: in companion mode every sample of class `wanted` gets the no-commit refusal (#172 AC-1.3), whatever its
+    provenance lines."""
+    samples = class_samples(project=project, wanted=wanted)
+    assert_sources(samples=samples, wanted=wanted, sources=sources)
+    record_companion_mode(project=project)
+    failures = no_commit_refusal_failures(project=project, samples=samples)
+    report = LINE_END.join(failures)
+    assert not failures, f"{len(failures)} of {len(samples)} {wanted} samples not refused as no-commit:\n{report}"
+
+
+@pytest.mark.parametrize("case", COMPANION_CASES)
+def test_companion_mode_judges_a_create_by_its_provenance(project: Path, case: str) -> None:
+    """AC-4.2, UB-2, UB-3: in a project whose clone is in companion mode — a `no-commit` mode record and a root record
+    naming a companion checkout — every wrapper sample of this file is decided exactly as with no mode record, the
+    provenance-free ones still refused naming their missing lines (UB-3), and a provenance-complete wrapper create
+    naming the target item on a `Target:` line is allowed; every `gh`/`glab` sample, and every sample the lexer cannot
+    split whose raw text holds a create word, still gets the no-commit refusal. A no-commit record with no root record
+    is `test_no_commit_blocks_every_create_call`'s (UB-2)."""
+    if case == CASE_WRAPPER:
+        assert_decided_as_with_no_record(project=project)
+    elif case == CASE_TARGET_LINE:
+        assert_target_line_creates_allowed(project=project)
+    elif case == CASE_FORGE_CLI:
+        assert_refused_as_no_commit(project=project, wanted=SAMPLE_FORGE_CLI, sources=(ALLOW_SOURCE, BLOCK_SOURCE))
+    else:
+        assert_refused_as_no_commit(
+            project=project, wanted=SAMPLE_UNSPLITTABLE, sources=(UNSPLITTABLE_SOURCE, BLOCK_SOURCE)
+        )

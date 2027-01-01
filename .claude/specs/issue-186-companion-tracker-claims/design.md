@@ -85,7 +85,8 @@ is a tracker verb for every `--kind`, as the Glossary lists it (§ Deviations fl
 `main`: after `_refuse_unless_ephemeral` (UB-5), `route = _route(args=…, owner=…, repo=…, token=…)` takes the place of
 the `_refuse_no_commit` call inside the same `try`; `route.claims_place` is set as `DEST_CLAIMS_PLACE`, and
 `_run_command` gets `owner=route.owner, repo=route.repo`. A delivery verb is a pull-request verb, so `steward_delegate`
-is unchanged. `Route` is a frozen dataclass: `owner`, `repo`, `claims_place: Optional[ClaimsRepository]`.
+is unchanged. `Route` is an immutable `typing.NamedTuple` (as in C4; DL-023): `owner`, `repo`,
+`claims_place: Optional[ClaimsRepository]`.
 `TRACKER_HANDLERS` holds the tracker rows' handlers and `TRACKER_PATH_ROOTS` the two roots; `_is_tracker(args)` is a
 handler in `TRACKER_HANDLERS`, or `cmd_call` of a tracker record, looked up as `_call_kind` looks it up (a `graphql/`
 ID, and an ID no record declares, are none). A tracker write is a tracker verb `_no_commit_kind` answers `REFUSED` or
@@ -134,8 +135,8 @@ Each refusal is a `GitHubAPIError` raised inside `main`'s `try`: one `ERROR:` li
 `_run`'s handler path: after `_refuse_unless_ephemeral` (UB-5) the transport is built (`Transport.from_config`, which
 sends nothing), then `route = _route(argv=…, args=…, config=…, transport=…)` takes the place of the
 `_refuse_no_commit` call; `route.claims` is set as `DEST_CLAIMS_PROJECT`, and the handler gets that transport and
-`project=route.project`. The delivery path is unchanged. `Route` is a frozen dataclass: `project: str`,
-`claims: Optional[str]`. `_tracker_handlers()` imports the command modules as `_handler_kinds` does; `_is_tracker` and
+`project=route.project`. The delivery path is unchanged. `Route` is an immutable `typing.NamedTuple` (the tests load
+the script by path, outside `sys.modules`, where `@dataclass` fails; DL-022): `project: str`, `claims: Optional[str]`. `_tracker_handlers()` imports the command modules as `_handler_kinds` does; `_is_tracker` and
 the tracker write are C3's. The steps are C3's, with:
 
 - Step 3: the host, without a `:<port>` suffix and case folded, must equal that of `gitlab.hostname` or that of the
@@ -223,8 +224,8 @@ comments on companion issue X with the pull request's URL, then closes X".
 - **`issue-filing-discipline.md`, the rows paragraph** — the same sentence, and that the `issue-filing-gate` gate then
   judges a wrapper create by its provenance lines, as in a committed install.
 - **`issue-intake-agent.md`** — Issue Mechanism Detection: in companion mode (`install_mode.py get` prints
-  `no-commit` and `companion show` exits 0) the mechanism is the wrapper alone; I.2 to I.4 are not run and no `gh` or
-  `glab` fallback is ever used; the duplicate search (`issue search`) and the filing (`create-issue`, GitLab
+  `no-commit` and `companion show` exits 0) the mechanism is the wrapper alone; I.2 to I.4 are not run and a `gh` or
+  `glab` fallback is never used (AC-7.3's word, DL-026); the duplicate search (`issue search`) and the filing (`create-issue`, GitLab
   `issue create`) run on the companion. Drafting Phase: in companion mode the body carries
   `Target: <target item URL>`, the URL its dispatch gives, directly after the template's provenance lines, the one
   line the template does not show, and no `Target:` line where the dispatch gives none (AC-4.1).
@@ -239,9 +240,11 @@ The GitHub support module `test/forge/ephemeral.py` gains:
   creation's `_kept_record`, the yield, `_delete_owned` with `own` that name in the `finally`) moves into
   `_run_repository(*, repository, name)`, which `claims_repository` and `companion_repository` call with `claims_name`
   and `companion_name` of the run id.
-- `prepare_companion_checkout(*, checkout, token, name, git)`: `prepare_clone` and `fetch_seed` of the companion, then
-  the D3 credential helper written into the checkout's local git config, so the push of `companion bind`, which
-  `install_mode.run_git` starts with no `-c`, authenticates.
+- `prepare_companion_checkout(*, checkout, token, name, default_branch, git)`: `prepare_clone` and `fetch_seed` of the
+  companion (`fetch_seed` takes its `default_branch`), then the D3 credential helper and the commit identity
+  (`user.name`, `user.email`, `commit.gpgSign false`, as `COMMIT_IDENTITY` holds it) written into the checkout's local
+  git config, so the commit and the push of `companion bind`, which `install_mode.run_git` starts with no `-c`, run on
+  a runner with no global identity (DL-024).
 - `target_path_arguments(*, repository)`: `--path owner=<owner> --path repo=<name>` of the run's own repository, so no
   test module holds a targeting literal (`TARGETING_ARGUMENT`).
 
@@ -249,7 +252,8 @@ The GitHub support module `test/forge/ephemeral.py` gains:
 into `_run_project(*, project, path)`, which both call with `claims_path` and `companion_path` of the run id),
 `prepare_companion_checkout(*, checkout, token, companion, target, git)` (its `origin` the companion project, its
 `config/gitlab.json` naming the target project and its exclude line written as `prepare_clone` writes them,
-`_write_clone_config`, `_exclude_config`; the git token helper in its local config) and
+`_write_clone_config`, `_exclude_config`; the git token helper and the commit identity in its local config; left on
+the companion's default branch at its seed by `fetch_seed`, DL-024) and
 `target_path_arguments(*, project)` (`--path id=<path>`).
 
 The session, one test per forge, in order; every process is started by the support module, every wrapper with the
@@ -273,14 +277,14 @@ marker:
    `issue start`); `label-add`; `checklist --tick` (GitLab `call plan#update-an-issue` with the ticked description and
    no `id`); a second companion issue naming T's URL. Each write is read back through the reader clone: X's claim
    label, in-progress label and assignee, its label, its ticked item, the second issue.
-6. A branch pushed from the fixture's committed clone (`push_branch`: the bind moved the no-commit clone's credential
-   into the companion), its pull request opened from the no-commit clone (`create_pull_request`; GitLab `mr create`)
+6. A branch pushed from the fixture's committed clone (`push_branch`; on GitHub the bind moved the no-commit clone's
+   credential into the companion), its pull request opened from the no-commit clone (`create_pull_request`; GitLab `mr create`)
    and listed open on the target.
 7. `comment-issue X` with the pull request's URL, then the close (GitHub `update-issue X --state closed`, GitLab
    `issue close`), each read back through the reader clone.
 8. A tracker write naming the target, from the no-commit clone: `call issues/create-comment` with
-   `target_path_arguments` and T's number (GitLab `call plan#create-an-issue-note`): exit 2, one `ERROR:` line naming
-   `call` and the target.
+   `target_path_arguments` and T's number (GitLab `call plan#create-an-issue-note`): exit 2, one refusal line naming
+   `call`, the companion and the target (GitHub prefixes it `ERROR:`; GitLab logs `%(message)s` alone).
 9. Snapshot S1, read as S0, and read again every `LIST_PAUSE_SECONDS` until it holds the pull request's key, within
    `LIST_DEADLINE_SECONDS`: every issue of S0 as S0 holds it, the labels as S0's, and the kind-and-number keys S1 holds
    beyond S0 exactly the pull request's.
