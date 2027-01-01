@@ -30,15 +30,18 @@ Properties. Every section is of ``prompts/setup-kiro.txt`` unless named:
   ``/.kiro``; the three one-entry directories; the directories never hidden whole; Part 1's no empty directory; the
   global excludes file (``core.excludesFile``) that takes no entry; and the PART 3 lines left out (``!``, ``build/``,
   ``dist/``, ``/lib/``, ``/var/``, ``cdk/``).
-- ``test_every_row_of_rule_8_takes_one_branch`` (TXT-7; AC-2.4, AC-2.8): Rule 8's table, parsed row by row, has two
-  cells a row; each branch cell starts with exactly one of "untracked only", "shipped command:" and "skipped: #" and
-  names no other; a skipped cell names at least one issue and only issues of ``SKIP_ISSUES`` (#195, #196).
+- ``test_every_row_of_rule_8_takes_one_branch`` (TXT-7; AC-2.4, AC-2.8; issue #196 UB-5): Rule 8's table, parsed row
+  by row, has two cells a row; each branch cell starts with exactly one of "untracked only", "shipped command:" and
+  "skipped: #" and names no other; a skipped cell names at least one issue and only issues of ``SKIP_ISSUES`` (#195,
+  #196), which keeps #196 for the ``skipped: #196`` rows that stay once the capabilities sentence no longer names it
+  (issue #196 DL-007).
 - ``test_rule_8_has_a_row_for_each_diverging_step`` (TXT-8; AC-2.4 to AC-2.8, AC-3.1, AC-4.1), per row R1 to R27 of
   design D5: exactly one row's step cell, in plain form, is the step cell D5 gives, and its branch cell starts with
   the row's branch and names the phrases and code spans D5 gives it.
-- ``test_rule_8_names_the_capabilities_not_yet_available`` (TXT-9; AC-2.9): exactly one sentence of Rule 8 names the
-  capabilities the mode lacks as not yet available, the Kiro work session (#196) and the update of this install
-  (#195), and it names no other issue (design DL-009).
+- ``test_rule_8_names_the_capabilities_not_yet_available`` (TXT-9; AC-2.9; issue #196 AC-6.5): exactly one sentence of
+  Rule 8 names the capabilities the mode lacks as not yet available and the update of this install (#195), and it
+  names no other issue: not the Kiro work session (#196), which issue #196 provides (design DL-009, issue #196
+  DL-007).
 - ``test_rule_8_asks_the_disclosure_question`` (TXT-10; AC-6.1, AC-6.2): Rule 8 holds exactly one question block; it
   is at most five lines, its first line names ``disclose``, its option lines are exactly ``required (Recommended)``
   then ``not-required``, and it is, as written, the one question block of ``prompts/setup-claude.txt`` Rule 8 whose
@@ -159,6 +162,8 @@ AC_6_2 = "AC-6.2"
 UB_1 = "UB-1"
 UB_2 = "UB-2"
 UB_3 = "UB-3"
+# The criterion of issue #196 that restates TXT-9 (its requirements AC-6.5).
+ISSUE_196_AC_6_5 = "issue #196 AC-6.5"
 CRITERIA_SEPARATOR = ", "
 
 LINE_FEED = "\n"
@@ -862,9 +867,11 @@ def test_rule_8_has_a_row_for_each_diverging_step(diverging: DivergingStep) -> N
 CAPABILITIES_SENTENCE = (
     "lacks capabilities",
     "not yet available",
-    f"Kiro work session ({ISSUE_196})",
     f"update of this install ({ISSUE_195})",
 )
+# Issue #196 AC-6.5: the capabilities sentence names the update of this install alone, since issue #196 provides the
+# Kiro work session; ``SKIP_ISSUES`` keeps #196 for the ``skipped: #196`` rows (issue #196 DL-007, UB-5).
+CAPABILITY_ISSUES = frozenset({195})
 
 
 def test_rule_8_names_the_capabilities_not_yet_available() -> None:
@@ -878,9 +885,9 @@ def test_rule_8_names_the_capabilities_not_yet_available() -> None:
         "exactly one"
     )
     issues = sorted({int(number) for number in texts.ISSUE_RE.findall(string=holding[0])})
-    assert issues == sorted(SKIP_ISSUES), (
-        f"{AC_2_9}: the sentence {holding[0]!r} names the issues {issues}, expected exactly {sorted(SKIP_ISSUES)} "
-        "(design #194 DL-009)"
+    assert issues == sorted(CAPABILITY_ISSUES), (
+        f"{AC_2_9}, {ISSUE_196_AC_6_5}: the sentence {holding[0]!r} names the issues {issues}, expected exactly "
+        f"{sorted(CAPABILITY_ISSUES)} (design #194 DL-009, issue #196 DL-007)"
     )
 
 
@@ -1143,7 +1150,8 @@ def test_the_committed_install_keeps_its_wording(kept: KeptWording) -> None:
 
 # The folded form of Rule 7 (design D4), Rule 8 (D5, its table one line per row R1 to R27) and PART 13 item 14 (D7):
 # the whole section with its fenced blocks and backticks. The checks above sample phrases; these pin the text, so a
-# rewording that reverses an obligation of AC-2.6 or AC-2.9 cannot pass (design DL-017).
+# rewording that reverses an obligation of AC-2.6 or AC-2.9 cannot pass (design DL-017). Issue #196 restates Rule 8's
+# PART 8A row (its design C3 clause) and its capabilities sentence (its design C7, AC-6.4, AC-6.5).
 RULE_7_TEXT = (
     "### Rule 7: The install mode Right after Rule 6's pin and export, and before anything is written in the target's "
     "working tree or git directory, read the install state from the target root. Where `git rev-parse "
@@ -1217,7 +1225,9 @@ RULE_8_TEXT = (
     "delivery keys of `config/framework.json`, the labels, the bootstrap pull requests | skipped: #196 | | PART 8: the "
     "steering files and 8.25's `docs/ci-capacity-ladder.md` | untracked only: `native-tools-over-shell.md` (8.37) "
     "holds the search bullet below | | PART 8A: `.kiro/agents/`, `.kiro/specs/_workflow/phases/`, `.kiro/docs/`, "
-    "`.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted | | PART "
+    "`.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted, and "
+    "`.kiro/agents/issue-work-orchestrator.json` is written without the `\\\\.gitignore` entry of its "
+    "`toolsSettings.write.allowedPaths` | | PART "
     "9: `.kiro/hooks/` and `git-workflow-shared.md` (9.4) | untracked only: 9.4's Step A holds the remedy below | | "
     "PART 9: the migration from `.clinerules/workflows/` | untracked only: the hooks are written under `.kiro/hooks/`; "
     '`.clinerules/workflows/` is not deleted, and "Files preserved (existing)" lists it | | PARTS 10, 11: '
@@ -1236,7 +1246,7 @@ RULE_8_TEXT = (
     "hook's guard does not cover a person's `git push --no-verify`, a push from another clone, a `core.hooksPath` that "
     "no longer names the framework hook directory, or a file hidden only by an unanchored or glob line, such as "
     "`scripts/__pycache__/`. The no-commit mode also lacks capabilities that are no step of this prompt, and the "
-    "report names each as not yet available: the Kiro work session (#196) and the update of this install (#195). **The "
+    "report names each as not yet available: the update of this install (#195). **The "
     "disclosure question**, in the five-line shape of `continuous-work.md` (Part 8.33), goes in the one message of "
     "Rule 7 when Rule 7 asks the install-mode question, and applies only to a `no-commit` answer. Where Rule 7's "
     "`install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`, run the same way, prints "

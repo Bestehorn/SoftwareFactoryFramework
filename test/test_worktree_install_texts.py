@@ -1,5 +1,5 @@
-"""The texts that name the no-commit worktree step, and the Kiro and end-to-end pins (issue #178, design D7, D8, D9, §
-Testing Strategy "Text").
+"""The texts that name the no-commit worktree step, and the end-to-end pins (issue #178, design D7, D8, D9, § Testing
+Strategy "Text"; the Kiro pin removed by issue #196 task 2.3).
 
 The step is ``python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>``, run in the no-commit
 mode right after a flow's ``git worktree add``. One parametrized test per property, a row's id being ``<path>
@@ -32,8 +32,6 @@ mode right after a flow's ``git worktree add``. One parametrized test per proper
 - T5, P-8.2 (UB-4): ``test_the_claim_gate_sees_the_worktree_add_and_not_the_step``: in each creation passage,
   ``gate_claim.WORKTREE_ADD_RE`` matches every code span that opens with ``git worktree add`` and no code span that
   holds the step's command, and no code span holds both.
-- T6, P-8.3 (UB-5): ``test_no_kiro_file_names_the_step`` (a pin): no file under ``clients/kiro/``, and not
-  ``prompts/setup-kiro.txt``, holds ``worktree-install``.
 - T7, P-5.1 (AC-5.1, AC-5.2): ``test_the_end_to_end_check_is_collected_with_its_rows`` (a pin):
   ``test/e2e_installer/e2e_worktree_install.py`` exists, defines the five rows of design § Testing Strategy "End to
   end", and matches a ``python_files`` pattern of ``test/e2e_installer/pytest.ini``; the existing pin of the
@@ -79,8 +77,6 @@ WORK_ISSUE = "clients/claude/commands/work-issue.md"
 ORCHESTRATOR = "clients/claude/agents/issue-work-orchestrator.md"
 CLOSE_SESSION = "clients/claude/commands/close-session.md"
 SETUP_CLAUDE = "prompts/setup-claude.txt"
-SETUP_KIRO = "prompts/setup-kiro.txt"
-KIRO_CLIENT = "clients/kiro"
 
 # The modules and files read by path.
 HOOKS_SOURCE = ROOT / "src" / "hooks"
@@ -106,7 +102,6 @@ AC_7_1 = "AC-7.1"
 AC_7_2 = "AC-7.2"
 UB_1 = "UB-1"
 UB_4 = "UB-4"
-UB_5 = "UB-5"
 
 # The headings and opening words each section starts at.
 STEP_3 = "**Step 3:"
@@ -172,7 +167,6 @@ GET_COMMAND = "python scripts/install_mode.py get"
 STEP_COMMAND = "python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>"
 STEP_VERB = "install_mode.py worktree-install"
 STEP_NAME = "worktree-install"
-STEP_NAME_BYTES = STEP_NAME.encode(encoding=TEXT_ENCODING)
 WORKTREE_REMOVE_COMMAND = "git worktree remove .claude/worktrees/issue-<X>"
 BRANCH_DELETE_COMMAND = "git branch -D issue-<X>-<slug>"
 
@@ -683,23 +677,6 @@ def test_the_claim_gate_sees_the_worktree_add_and_not_the_step(section: Section)
     assert not gaps, (
         f"{UB_4}: gate_claim.{NAME_WORKTREE_ADD_RE} ({pattern.pattern!r}) on the commands of {section.where}:\n"
         + LINE_FEED.join(gaps)
-    )
-
-
-# --- T6, P-8.3: Kiro is unaffected ------------------------------------------------------------------------------------
-
-
-def test_no_kiro_file_names_the_step() -> None:
-    """A pin: green before and after this change's texts."""
-    kiro = ROOT / KIRO_CLIENT
-    assert kiro.is_dir(), f"{KIRO_CLIENT} does not exist"
-    files = sorted(path for path in kiro.rglob(pattern="*") if path.is_file())
-    assert files, f"{KIRO_CLIENT} holds no file"
-    setup_kiro = ROOT / SETUP_KIRO
-    assert setup_kiro.is_file(), f"{SETUP_KIRO} does not exist"
-    naming = [_relative(path=path) for path in (*files, setup_kiro) if STEP_NAME_BYTES in path.read_bytes()]
-    assert not naming, f"{UB_5}: Kiro's files name {STEP_NAME!r}, which is Claude Code's only:\n" + LINE_FEED.join(
-        naming
     )
 
 

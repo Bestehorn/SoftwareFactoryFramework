@@ -6,10 +6,11 @@ invoked in Kiro CLI as **`@continue-work`**. The Kiro IDE reaches the same body 
 `continue-work.kiro.hook` `userTriggered` hook.
 
 For a genuinely autonomous re-run, wrap it in Kiro's autonomy loop:
-`/goal continue to work until the current issue is implemented and closed` — Kiro's `/goal`
-runs an explicit plan→implement→verify→correct loop (default 5 iterations, raise it with
-`--max`). `/goal` is a CLI command recognized at the start of your input, so type it
-yourself; a prompt file cannot invoke it on your behalf.
+`/goal continue to work until the current issue is implemented and closed` (in a no-commit
+install, `/goal continue to work until the current issue is at pull request open — target CI green`
+in its place) — Kiro's `/goal` runs an explicit plan→implement→verify→correct loop (default 5
+iterations, raise it with `--max`). `/goal` is a CLI command recognized at the start of your
+input, so type it yourself; a prompt file cannot invoke it on your behalf.
 
 Claude Code has a `/goal` too, and the semantics differ — worth knowing if you switch between
 them. Kiro's is **iteration-bounded** (run N passes). Claude's is **condition-bounded**: you
@@ -53,7 +54,7 @@ been compacted since you started, so do not trust recall:
    exits. It runs once and is never re-issued: its 11 is a held release, not a wait's timeout.
    When it exits 10, run `python scripts/framework_update_issue.py file` once from the project
    root; it files or finds the release's update issue, and the step continues whatever that
-   exits too.
+   exits too. In a no-commit install the step runs no `framework_update_issue.py file`.
 3. If no state file exists, work out the current task from the git branch, the working tree,
    the open PR, and the in-progress issue, and create the state file so the next resume is
    cheap. If the following message names the work, use it; otherwise infer it — do not ask.
@@ -64,15 +65,20 @@ been compacted since you started, so do not trust recall:
    landing line → HAND_OFF (`check-handoff` first, `.kiro/docs/delivery.md` §3); handed off → that
    issue is done for this session (close-out and the SESSION verdict for a single issue, LOAD_ISSUES
    in a loop); returned as `needs-rework` / `queue-failed` → the issue is yours again: re-claim, fix,
-   re-enqueue, wait; merged but not cleaned → MERGE_CLEANUP.
+   re-enqueue, wait; merged but not cleaned → MERGE_CLEANUP. In a no-commit install, PR open with
+   CI running → re-issue the CI wait of the orchestrator's `# The no-commit install` section (PR
+   step 6), and an open pull request whose head's CI is green goes to the end state
+   `pull request open — target CI green`, with no re-claim, enqueue or MERGE_CLEANUP.
 
 **Then continue the recorded phase to a terminal state.** Never restart completed work and
 never redo a step the evidence shows is done. If an issue is in flight, drive it to its
 definition of done — merged and closed, or, under the steward or watcher mode (`delivery.merge` is
 `steward`, or `delivery.verification` is `watcher`), LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed,
 tests green with captured evidence, the PR landed, `check-handoff` passed, worktree and local branch
-torn down, the hand-off note posted), then the SESSION verdict. Honor the standing steering rules
-throughout: complete command output (`no-output-shortening`), evidence for every claim
+torn down, the hand-off note posted), then the SESSION verdict. In a no-commit install the
+definition of done is the end state `pull request open — target CI green` instead: the pull
+request open on the target, every CI run of its head passed, the maintainers merge. Honor the
+standing steering rules throughout: complete command output (`no-output-shortening`), evidence for every claim
 (`no-guessing`), wrapper-only remote operations (`use-git-wrapper-scripts`), clean git
 (`keep-git-clean`), the issue as the live record (`issue-tracking`), no AI attribution
 (`no-ai-attribution`).

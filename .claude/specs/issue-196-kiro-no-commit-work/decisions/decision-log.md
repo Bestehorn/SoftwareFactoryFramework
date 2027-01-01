@@ -205,3 +205,12 @@
 **Evidence:** review/test-architect/tasks-iteration-01.md#C1; tasks.md § Every wave.
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-024 — 2027-01-01T19:34:24Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The wave 2 texts keep three wording choices of their implementers, and design C4 and C5 are restated to match: auto-work's exit 2 keeps every escalated issue (AC-2.8 "an escalation included"), continue-work's Step 4 is one sentence so a committed install cannot read its second half, and no Kiro text cites "Resolution 2" (a design pointer a reader cannot follow).
+**Driver:** IMPL 2.4, 2.5 and 2.6 reports; every KT row on those files passes.
+**Alternatives considered:** the design's wording verbatim (C4's "An ambiguous issue keeps" narrower than AC-2.8; C5's second sentence unkeyed, against KT14's intent).
+**Evidence:** `clients/kiro/prompts/auto-work.md` exit 2; `clients/kiro/prompts/continue-work.md` Step 4; requirements.md AC-2.8.
+**Supersedes:** none
+**Artifacts touched:** design.md, decisions/decision-log.md

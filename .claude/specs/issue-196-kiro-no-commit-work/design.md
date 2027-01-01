@@ -180,14 +180,14 @@ committed wording stays.
 | "Commit the reviewed spec artifacts" bullet | No spec commit and no spec push: the spec stays in `<worktree>/.kiro/specs/<slug>`, and every commit carries code and tests only. | AC-4.2 |
 | "Keep issue N itself updated live" bullet | The tracker takes none of it: the notes, the Q&A and the progress go to the spec's `qa_log.md` and `resume_state.md`. | AC-3.4 |
 | Exit 1, DONE | Every issue worked ends at the end state `pull request open — target CI green`. | AC-5.8 |
-| Exit 2, the escalation | The specifics and the question go to the spec's `qa_log.md` and the `AWAITING_USER` line, with no comment on the issue and no release. An ambiguous issue keeps its worktree, branch, remote branch where one exists and lock, and pushes nothing (Resolution 2). | AC-3.4, AC-2.8 |
+| Exit 2, the escalation | The specifics and the question go to the spec's `qa_log.md` and the `AWAITING_USER` line, with no comment on the issue and no release; an escalated issue, an ambiguous one included, keeps its worktree, local branch, remote branch where one exists and local lock, and pushes nothing (Resolution 2; DL-024). | AC-3.4, AC-2.8 |
 
 ### C5 — `clients/kiro/prompts/continue-work.md`
 
 | Site | Statement | Criteria |
 |---|---|---|
 | Step 2 | In a no-commit install, it runs no `framework_update_issue.py file`. | AC-3.5 |
-| Step 4 | In a no-commit install, the CI wait of the orchestrator's no-commit section is re-issued when the pull request is open and CI is running. An open pull request whose head's CI is green goes to the end state, with no re-claim, enqueue or MERGE_CLEANUP. | AC-5.8 |
+| Step 4 | One sentence (DL-024): in a no-commit install, the CI wait of the orchestrator's no-commit section is re-issued when the pull request is open and CI is running, and an open pull request whose head's CI is green goes to the end state, with no re-claim, enqueue or MERGE_CLEANUP. | AC-5.8 |
 | "Then continue the recorded phase to a terminal state." | In a no-commit install, the definition of done is the end state `pull request open — target CI green` instead. | AC-5.8 |
 | The `/goal continue to work until the current issue is implemented and closed` sentence | It keeps that wording and adds: in a no-commit install, `/goal continue to work until the current issue is at pull request open — target CI green` in its place (DL-016). | AC-5.8, UB-1 |
 
@@ -516,3 +516,5 @@ runs through its `FixtureGit`. A failed part is recorded as a problem, and the l
 - The shipped `toolsSettings.write.allowedPaths` of `clients/kiro/agents/*.json` are regex-shaped, while
   kiro.dev/docs/cli/2x-reference/ documents "Gitignore-style glob patterns". This predates #196; it is a
   findings-ledger row written at implementation.
+- `prompts/setup-kiro.txt` 8A.5's "(5) … with full teardown" and 9.4a's "with full teardown" keep their committed
+  wording; C7 gives those sites the claim and the end state only (AC-6.2). It is a findings-ledger row.

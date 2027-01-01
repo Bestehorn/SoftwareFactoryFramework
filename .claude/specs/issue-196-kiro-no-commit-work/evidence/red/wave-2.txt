@@ -1,0 +1,804 @@
+# tasks: 2.1, 2.2, 2.3 (red)
+## command 1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_kiro_no_commit_texts.py test/test_kiro_no_commit_work_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_worktree_install_texts.py test/test_kiro_hook_commands.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_selection_dependencies.py test/test_wrapper_verb_instructions.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_intake_tier_twins.py test/test_agent_rule_references.py test/test_framework_entries.py test/test_session_title.py test/test_framework_install_layout.py test/test_framework_install_ci_job.py test/test_instruction_corpus_budget.py test/test_layout.py test/test_toolchain_manifest.py test/test_gate_framework_paths_contract.py test/test_github_graphql_contract.py test/test_github_wrapper_contract.py test/test_gitlab_graphql_contract.py test/test_gitlab_wrapper_contract.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py src/hooks/tests/test_gate_framework_paths.py src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_instruction_corpus_budget.py src/payload/test/test_merge_steward.py src/payload/test/test_memory_compile_root.py src/payload/test/test_framework_settings.py src/payload/test/test_framework_installer_adoption.py src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2821 items]
+
+........................................................................ [  2%]
+...............F....F.FFFFFF.F...............F.........F................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+...F............F......FFFF.FFFFFF.FFFFFFFFF.....F.....FFFF.F...F......F [ 20%]
+........F..........F............F...................F................... [ 22%]
+......F....................F.........F.....................F.....F...... [ 25%]
+..F....F........F.......F............................................... [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+================================== FAILURES ===================================
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/continue-work.md Step 4] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/prompts/continue-work.md Step 4 does not end a no-commit issue at the end state:
+E     no sentence holds ('no re-claim', 'enqueue', 'MERGE_CLEANUP') in their order
+E   assert not ["no sentence holds ('no re-claim', 'enqueue', 'MERGE_CLEANUP') in their order"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/continue-work.md definition of done] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/prompts/continue-work.md definition of done does not end a no-commit issue at the end state:
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 8A.5 @auto-work paragraph] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: prompts/setup-kiro.txt 8A.5 @auto-work paragraph does not end a no-commit issue at the end state:
+E     does not say 'local lock'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'local lock'", "does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 9.4a description] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: prompts/setup-kiro.txt 9.4a description does not end a no-commit issue at the end state:
+E     does not say 'local lock'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'local lock'", "does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 9.4a prompt] __
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: prompts/setup-kiro.txt 9.4a prompt does not end a no-commit issue at the end state:
+E     does not say 'local lock'
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'local lock'", "does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 9.4c prompt] __
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: prompts/setup-kiro.txt 9.4c prompt does not end a no-commit issue at the end state:
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.json description] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/agents/issue-work-orchestrator.json description does not end a no-commit issue at the end state:
+E     does not say 'no-commit install'
+E     does not say 'writes nothing to the tracker'
+E     does not say "open pull request with the target's CI green"
+E   assert not ["does not say 'no-commit install'", "does not say 'writes nothing to the tracker'", 'does not say "open pull request with the target\'s CI green"']
+_ test_a_kiro_no_commit_goal_names_the_end_state[clients/kiro/prompts/continue-work.md /goal paragraph] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:982: in test_a_kiro_no_commit_goal_names_the_end_state
+    _assert_site(site=site, criteria=KT11_CRITERIA, claim="does not give the /goal condition its no-commit clause")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT11, AC-5.8, UB-1: clients/kiro/prompts/continue-work.md /goal paragraph does not give the /goal condition its no-commit clause:
+E     its sentence "For a genuinely autonomous re-run, wrap it in Kiro's autonomy loop: /goal continue to work until the current issue is implemented and closed \u2014 Kiro's /goal runs an explicit plan\u2192implement\u2192verify\u2192correct loop (default 5 iterations, raise it with --max)." does not hold ('no-commit install', 'pull request open \u2014 target CI green') in their order
+E   assert not ['its sentence "For a genuinely autonomous re-run, wrap it in Kiro\'s autonomy loop: /goal continue to work until the ... raise it with --max)." does not hold (\'no-commit install\', \'pull request open — target CI green\') in their order']
+_ test_a_kiro_no_commit_goal_names_the_end_state[prompts/setup-kiro.txt 8A.5 @continue-work paragraph] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:982: in test_a_kiro_no_commit_goal_names_the_end_state
+    _assert_site(site=site, criteria=KT11_CRITERIA, claim="does not give the /goal condition its no-commit clause")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT11, AC-5.8, UB-1: prompts/setup-kiro.txt 8A.5 @continue-work paragraph does not give the /goal condition its no-commit clause:
+E     its sentence "For a fully autonomous re-run the user can wrap it in Kiro's own loop: /goal continue to work until the current issue is implemented and closed (default 5 iterations, --max to raise)." does not hold ('no-commit install', 'pull request open — target CI green') in their order
+E   assert not ['its sentence "For a fully autonomous re-run the user can wrap it in Kiro\'s own loop: /goal continue to work until t...ions, --max to raise)." does not hold (\'no-commit install\', \'pull request open — target CI green\') in their order']
+________ test_the_installed_descriptor_drops_the_gitignore_write_path _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1007: in test_the_installed_descriptor_drops_the_gitignore_write_path
+    assert not gaps, (
+E   AssertionError: KT12, AC-6.4, UB-1: the row 'PART 8A: .kiro/agents/, .kiro/specs/_workflow/phases/, .kiro/docs/, .kiro/hooks-bin/, .kiro/prompts/' of prompts/setup-kiro.txt Rule 8's table has the branch 'untracked only: a tracked .kiro/hooks-bin/*.sh is not deleted':
+E     its branch does not say 'issue-work-orchestrator.json'
+E     its branch does not say 'without'
+E     its branch does not say 'toolsSettings.write.allowedPaths'
+E     its branch does not say '\\\\.gitignore'
+E   assert not ["its branch does not say 'issue-work-orchestrator.json'", "its branch does not say 'without'", "its branch does not say 'toolsSettings.write.allowedPaths'", "its branch does not say '\\\\\\\\.gitignore'"]
+______________ test_a_kiro_no_commit_phrase_is_keyed_to_the_mode ______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:1055: in test_a_kiro_no_commit_phrase_is_keyed_to_the_mode
+    gaps = [gap for keyed in KEYED_TEXTS for gap in keyed.gaps()]
+                                                    ^^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:635: in gaps
+    for unit in work._units(text=self.text()):
+                                 ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:627: in text
+    found = part.found()
+            ^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+____________ test_rule_8_names_the_capabilities_not_yet_available _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:888: in test_rule_8_names_the_capabilities_not_yet_available
+    assert issues == sorted(CAPABILITY_ISSUES), (
+E   AssertionError: AC-2.9, issue #196 AC-6.5: the sentence 'The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the Kiro work session (#196) and the update of this install (#195).' names the issues [195, 196], expected exactly [195] (design #194 DL-009, issue #196 DL-007)
+E   assert [195, 196] == [195]
+E     
+E     Left contains one more item: [0m[94m196[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1449: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    assert found == reviewed.reviewed, _reviewed_text_report(reviewed=reviewed, found=found)
+E   AssertionError: AC-2.6, AC-2.9: prompts/setup-kiro.txt Rule 8 is not the text reviewed against design #194 D5 (RULE_8_TEXT). The text is the contract: re-review the change against design #194 D5 and update RULE_8_TEXT.
+E     first differing sentence, reviewed: '| Diverging step | No-commit branch | |---|---| | Rule 1: a merge into a file the target tracks | untracked only: a tracked path is not written, and a file the target\'s `.gitignore` re-includes is deleted at PART 13 item 14; "Files preserved (existing)" lists both | | Part 0.1: `.kiro/settings/mcp.json` | untracked only | | Part 1: the directory tree | untracked only: no empty directory is created | | Part 1: the migration from Cline / Amazon Q | untracked only: the destinations under `.kiro/` are written; `.clinerules/` and `.amazonq/` are not deleted, and "Files preserved (existing)" lists them | | Parts 2.1, 4.2: `pip install -e ".[dev,cdk]"` and `pyproject.toml` | untracked only: `pyproject.toml` is not written; the check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest pytest-xdist`, with `pytest-cov` where the target\'s pytest `addopts` carries `--cov`, and `scripts/run_checks.py` and `scripts/run_tests.py` take the target\'s own configuration (#180) | | Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its moved hooks, index mode, `.gitattributes` rule and commit, `.secrets.baseline` | shipped command: Part 2.3\'s `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` places the hooks in `<git common dir>/framework-hooks/`; no `.pre-commit-config.yaml`, `.githooks/`, `.gitattributes` line or `.secrets.baseline` is written, and nothing is moved out of `.git/hooks` | | Part 2.2 item 3: the check scripts | untracked only | | Part 2.2 item 5, Part 6.4: the `README.md` notes | untracked only: `README.md` is not written | | Part 2.3: `core.hooksPath` | shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it replaced, and sets the local `push.default` to `nothing`; the framework hooks run that value\'s hooks (else `.git/hooks`) first, and the pre-push hook refuses a push whose new commits add or change a path an anchored entry of the exclude file hides (#176) | | PART 3: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` | | Part 4.1: the migration of legacy dependency files | untracked only: nothing is migrated: `pyproject.toml` is not written, and no legacy file, document, CI file, Makefile or Dockerfile is edited or deleted | | PART 5: `config/aws_accounts.json.template`, `config/aws_accounts.json`, `src/aws_config.py` | untracked only: a tracked `src/aws_config.py` is not edited | | Part 6.2: the copies (`scripts/install_mode.py` among them), the credential stubs, `set update.mode`, the GitLab keys and `record-source` into `config/framework.json` | untracked only | | Part 6.2: `framework_update_issue.py labels` | skipped: #195 | | PART 6.1 (scoped temp): the reaper, its test, `tmp/os-temp`, a wrapper script | untracked only | | Parts 7.0 to 7.4: the CI jobs | skipped: #196 | | Part 7.5: the steward, its workflows, the delivery keys of `config/framework.json`, the labels, the bootstrap pull requests | skipped: #196 | | PART 8: the steering files and 8.25\'s `docs/ci-capacity-ladder.md` | untracked only: `native-tools-over-shell.md` (8.37) holds the search bullet below | | PART 8A: `.kiro/agents/`, `.kiro/specs/_workflow/phases/`, `.kiro/docs/`, `.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted, and `.kiro/agents/issue-work-orchestrator.json` is written without the `\\\\.gitignore` entry of its `toolsSettings.write.allowedPaths` | | PART 9: `.kiro/hooks/` and `git-workflow-shared.md` (9.4) | untracked only: 9.4\'s Step A holds the remedy below | | PART 9: the migration from `.clinerules/workflows/` | untracked only: the hooks are written under `.kiro/hooks/`; `.clinerules/workflows/` is not deleted, and "Files preserved (existing)" lists it | | PARTS 10, 11: `.kiro/specs/templates/`, `.vscode/settings.json`, `.kiro/settings.json` | untracked only | | PART 12: the docs, `test/test_instruction_corpus_budget.py`, `scripts/memory_compile.py`, the `.gitattributes` union lines, the `framework_install.py adopt` lock, the `@compile-memory` run | untracked only: no `.gitattributes` line is written, and `@compile-memory` edits no tracked file | | PART 13: the marker | untracked only: `install_mode.py marker --client kiro --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` | | PART 13 checklist items 3 and 5a\'s pre-push sentence | shipped command: item 3 checks that Part 2.3\'s `setup_hooks.py` exited 0, that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks` and that `git config --get push.default` prints `nothing`; it checks no tracked file, no commit and no pre-commit stage, and makes no commit; item 5a\'s pre-push sentence is left out, because the push reads no marker | | PART 13 checklist items 4, 5 | untracked only: run as written on the target\'s own configuration (#180); item 4 seeds its two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item 5\'s `addopts` bullet is left out | | PART 13 checklist items 5b, 12 and item 11\'s post-deploy clause | skipped: #196 | The pre-push hook\'s guard does not cover a person\'s `git push --no-verify`, a push from another clone, a `core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or glob line, such as `scripts/__pycache__/`.'
+E     first differing sentence, found:    '| Diverging step | No-commit branch | |---|---| | Rule 1: a merge into a file the target tracks | untracked only: a tracked path is not written, and a file the target\'s `.gitignore` re-includes is deleted at PART 13 item 14; "Files preserved (existing)" lists both | | Part 0.1: `.kiro/settings/mcp.json` | untracked only | | Part 1: the directory tree | untracked only: no empty directory is created | | Part 1: the migration from Cline / Amazon Q | untracked only: the destinations under `.kiro/` are written; `.clinerules/` and `.amazonq/` are not deleted, and "Files preserved (existing)" lists them | | Parts 2.1, 4.2: `pip install -e ".[dev,cdk]"` and `pyproject.toml` | untracked only: `pyproject.toml` is not written; the check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest pytest-xdist`, with `pytest-cov` where the target\'s pytest `addopts` carries `--cov`, and `scripts/run_checks.py` and `scripts/run_tests.py` take the target\'s own configuration (#180) | | Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its moved hooks, index mode, `.gitattributes` rule and commit, `.secrets.baseline` | shipped command: Part 2.3\'s `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks` places the hooks in `<git common dir>/framework-hooks/`; no `.pre-commit-config.yaml`, `.githooks/`, `.gitattributes` line or `.secrets.baseline` is written, and nothing is moved out of `.git/hooks` | | Part 2.2 item 3: the check scripts | untracked only | | Part 2.2 item 5, Part 6.4: the `README.md` notes | untracked only: `README.md` is not written | | Part 2.3: `core.hooksPath` | shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it replaced, and sets the local `push.default` to `nothing`; the framework hooks run that value\'s hooks (else `.git/hooks`) first, and the pre-push hook refuses a push whose new commits add or change a path an anchored entry of the exclude file hides (#176) | | PART 3: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with `install_mode.py exclude` | | Part 4.1: the migration of legacy dependency files | untracked only: nothing is migrated: `pyproject.toml` is not written, and no legacy file, document, CI file, Makefile or Dockerfile is edited or deleted | | PART 5: `config/aws_accounts.json.template`, `config/aws_accounts.json`, `src/aws_config.py` | untracked only: a tracked `src/aws_config.py` is not edited | | Part 6.2: the copies (`scripts/install_mode.py` among them), the credential stubs, `set update.mode`, the GitLab keys and `record-source` into `config/framework.json` | untracked only | | Part 6.2: `framework_update_issue.py labels` | skipped: #195 | | PART 6.1 (scoped temp): the reaper, its test, `tmp/os-temp`, a wrapper script | untracked only | | Parts 7.0 to 7.4: the CI jobs | skipped: #196 | | Part 7.5: the steward, its workflows, the delivery keys of `config/framework.json`, the labels, the bootstrap pull requests | skipped: #196 | | PART 8: the steering files and 8.25\'s `docs/ci-capacity-ladder.md` | untracked only: `native-tools-over-shell.md` (8.37) holds the search bullet below | | PART 8A: `.kiro/agents/`, `.kiro/specs/_workflow/phases/`, `.kiro/docs/`, `.kiro/hooks-bin/`, `.kiro/prompts/` | untracked only: a tracked `.kiro/hooks-bin/*.sh` is not deleted | | PART 9: `.kiro/hooks/` and `git-workflow-shared.md` (9.4) | untracked only: 9.4\'s Step A holds the remedy below | | PART 9: the migration from `.clinerules/workflows/` | untracked only: the hooks are written under `.kiro/hooks/`; `.clinerules/workflows/` is not deleted, and "Files preserved (existing)" lists it | | PARTS 10, 11: `.kiro/specs/templates/`, `.vscode/settings.json`, `.kiro/settings.json` | untracked only | | PART 12: the docs, `test/test_instruction_corpus_budget.py`, `scripts/memory_compile.py`, the `.gitattributes` union lines, the `framework_install.py adopt` lock, the `@compile-memory` run | untracked only: no `.gitattributes` line is written, and `@compile-memory` edits no tracked file | | PART 13: the marker | untracked only: `install_mode.py marker --client kiro --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` | | PART 13 checklist items 3 and 5a\'s pre-push sentence | shipped command: item 3 checks that Part 2.3\'s `setup_hooks.py` exited 0, that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks` and that `git config --get push.default` prints `nothing`; it checks no tracked file, no commit and no pre-commit stage, and makes no commit; item 5a\'s pre-push sentence is left out, because the push reads no marker | | PART 13 checklist items 4, 5 | untracked only: run as written on the target\'s own configuration (#180); item 4 seeds its two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item 5\'s `addopts` bullet is left out | | PART 13 checklist items 5b, 12 and item 11\'s post-deploy clause | skipped: #196 | The pre-push hook\'s guard does not cover a person\'s `git push --no-verify`, a push from another clone, a `core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or glob line, such as `scripts/__pycache__/`.'
+E   assert '### Rule 8: ...lists it. ```' == '### Rule 8: ...lists it. ```'
+E     
+E     Skipping 6002 identical leading characters in diff, use -v to show
+E     [0m[91m- ot deleted, and `.kiro/agents/issue-work-orchestrator.json` is written without the `\\.gitignore` entry of its `toolsSettings.write.allowedPaths` | | PART 9: `.kiro/hooks/` and `git-workflow-shared.md` (9.4) | untracked only: 9.4's Step A holds the remedy below | | PART 9: the migration from `.clinerules/workflows/` | untracked only: the hooks are written under `.kiro/hooks/`; `.clinerules/workflows/` is not deleted, and "Files preserved (existing)" lists it | | PARTS 10, 11: `.kiro/specs/templ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/agents/issue-work-orchestrator.md D3] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-6.1: clients/kiro/agents/issue-work-orchestrator.md D3 does not keep the no-commit install off the tracker:
+E     does not say 'python scripts/install_mode.py get'
+E     does not say 'The no-commit install'
+E   assert not ["does not say 'python scripts/install_mode.py get'", "does not say 'The no-commit install'"]
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/auto-work.md Keep issue N itself updated live] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-6.1: clients/kiro/prompts/auto-work.md Keep issue N itself updated live does not keep the no-commit install off the tracker:
+E     does not say 'qa_log.md'
+E   assert not ["does not say 'qa_log.md'"]
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/auto-work.md exit 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-6.1: clients/kiro/prompts/auto-work.md exit 2 does not keep the no-commit install off the tracker:
+E     does not say 'qa_log.md'
+E   assert not ["does not say 'qa_log.md'"]
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/continue-work.md Step 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-6.1: clients/kiro/prompts/continue-work.md Step 2 does not keep the no-commit install off the tracker:
+E     does not say 'no framework_update_issue.py file'
+E   assert not ["does not say 'no framework_update_issue.py file'"]
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/close-session.md no-commit block Step 3] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block Step 3: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/close-session.md no-commit block Step 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block Step 2: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/close-session.md no-commit block Step 7] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block Step 7: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[prompts/setup-kiro.txt 8.30 Best-effort paragraph] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-6.1: prompts/setup-kiro.txt 8.30 Best-effort paragraph does not keep the no-commit install off the tracker:
+E     does not say 'takes no write'
+E     does not say 'the claim is the local lock'
+E     does not say 'qa_log.md'
+E     does not say 'resume_state.md'
+E   assert not ["does not say 'takes no write'", "does not say 'the claim is the local lock'", "does not say 'qa_log.md'", "does not say 'resume_state.md'"]
+_ test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[prompts/setup-kiro.txt 8.32 after Route every filing] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:838: in test_a_kiro_no_commit_text_writes_nothing_to_the_tracker
+    _assert_site(site=pin, criteria=KT1_CRITERIA, claim="does not keep the no-commit install off the tracker")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-3.6, AC-6.1: prompts/setup-kiro.txt 8.32 after Route every filing does not keep the no-commit install off the tracker:
+E     does not say 'refuses every create'
+E     does not say 'stays uncommitted'
+E     does not say 'hidden ledger'
+E   assert not ["does not say 'refuses every create'", "does not say 'stays uncommitted'", "does not say 'hidden ledger'"]
+_ test_a_kiro_no_commit_claim_is_the_local_lock[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:851: in test_a_kiro_no_commit_claim_is_the_local_lock
+    _assert_site(site=pin, criteria=KT2_CRITERIA, claim="does not make the local lock the only claim")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_claim_is_the_local_lock[clients/kiro/prompts/auto-work.md non-negotiable 3] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:851: in test_a_kiro_no_commit_claim_is_the_local_lock
+    _assert_site(site=pin, criteria=KT2_CRITERIA, claim="does not make the local lock the only claim")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT2, AC-3.3: clients/kiro/prompts/auto-work.md non-negotiable 3 does not make the local lock the only claim:
+E     no sentence holds ('local lock only', '.locks/issue-<N>.lock', "whatever its owner's state", 'framework-update', 'framework_update_issue.py take') in their order
+E   assert not ['no sentence holds (\'local lock only\', \'.locks/issue-<N>.lock\', "whatever its owner\'s state", \'framework-update\', \'framework_update_issue.py take\') in their order']
+_ test_a_kiro_no_commit_text_keeps_the_spec_out_of_the_commits[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:864: in test_a_kiro_no_commit_text_keeps_the_spec_out_of_the_commits
+    _assert_site(
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_text_keeps_the_spec_out_of_the_commits[clients/kiro/prompts/auto-work.md spec bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:864: in test_a_kiro_no_commit_text_keeps_the_spec_out_of_the_commits
+    _assert_site(
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT3, AC-4.1, AC-4.2, AC-4.3, AC-4.4: clients/kiro/prompts/auto-work.md spec bullet does not keep the spec and the hidden files out of the commits:
+E     does not say 'no spec commit'
+E     does not say 'no spec push'
+E     does not say 'code and tests'
+E   assert not ["does not say 'no spec commit'", "does not say 'no spec push'", "does not say 'code and tests'"]
+_ test_a_kiro_no_commit_text_names_the_exclude_remedy[prompts/setup-kiro.txt 8.29 COMMIT paragraph] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:879: in test_a_kiro_no_commit_text_names_the_exclude_remedy
+    _assert_site(site=pin, criteria=KT4_CRITERIA, claim="does not name the exclude entry as the remedy")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT4, AC-4.1, AC-4.5, AC-6.1: prompts/setup-kiro.txt 8.29 COMMIT paragraph does not name the exclude entry as the remedy:
+E     no sentence holds ('no-commit install', 'exclude file', 'python scripts/install_mode.py exclude <entry>', 'instead') in their order
+E   assert not ["no sentence holds ('no-commit install', 'exclude file', 'python scripts/install_mode.py exclude <entry>', 'instead') in their order"]
+_ test_a_kiro_no_commit_text_names_the_exclude_remedy[clients/kiro/prompts/close-session.md no-commit block Step 4] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:879: in test_a_kiro_no_commit_text_names_the_exclude_remedy
+    _assert_site(site=pin, criteria=KT4_CRITERIA, claim="does not name the exclude entry as the remedy")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block Step 4: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: in order] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: in order does not run the Kiro step as design C2 states it:
+E     does not say 'python scripts/install_mode.py get'
+E     does not say 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>'
+E     does not say ('git worktree add .kiro/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main>', 'python scripts/install_mode.py get', 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>', 'Resolve and record') in their order
+E   assert not ["does not say 'python scripts/install_mode.py get'", "does not say 'python scripts/install_mode.py worktree-install -...nstall_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>', 'Resolve and record') in their order"]
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step does not run the Kiro step as design C2 states it:
+E     no sentence holds ('no-commit', 'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>', "from the session's directory", 'before any other command', 'delegate') in their order
+E   assert not ['no sentence holds (\'no-commit\', \'python scripts/install_mode.py worktree-install --client kiro --path .kiro/worktrees/issue-<X>\', "from the session\'s directory", \'before any other command\', \'delegate\') in their order']
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none does not run the Kiro step as design C2 states it:
+E     no sentence holds ('committed', 'not-installed', 'no step') in their order
+E   assert not ["no sentence holds ('committed', 'not-installed', 'no step') in their order"]
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: the failure path] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: the failure path does not run the Kiro step as design C2 states it:
+E     does not say 'exits non-zero'
+E     does not say 'no other command'
+E     does not say 'no delegate'
+E     does not say 'git worktree remove .kiro/worktrees/issue-<X>'
+E     does not say '--force'
+E     does not say 'git branch -D issue-<X>-<slug>'
+E     does not say 'standard error'
+E     does not say 'AWAITING_USER'
+E     does not say 'not on the issue'
+E     does not say 'the local lock is kept'
+E   assert not ["does not say 'exits non-zero'", "does not say 'no other command'", "does not say 'no delegate'", "does not say 'git ...ree remove .kiro/worktrees/issue-<X>'", "does not say '--force'", "does not say 'git branch -D issue-<X>-<slug>'", ...]
+_ test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: the claim gate] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:895: in test_the_kiro_step_comes_right_after_the_worktree_add
+    _assert_site(site=site, criteria=KT5_CRITERIA, claim="does not run the Kiro step as design C2 states it")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT5, AC-2.1, AC-2.2, AC-2.5, AC-2.8, UB-4: clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: the claim gate does not run the Kiro step as design C2 states it:
+E     names no step command (a code span holding 'install_mode.py worktree-install')
+E   assert not ["names no step command (a code span holding 'install_mode.py worktree-install')"]
+_ test_a_kiro_teardown_names_the_carried_install[clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:908: in test_a_kiro_teardown_names_the_carried_install
+    _assert_site(site=pin, criteria=KT6_CRITERIA, claim="does not keep its removal out of the no-commit mode")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT6, AC-2.7, UB-1: clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2 does not keep its removal out of the no-commit mode:
+E     no sentence holds ('not run', 'no-commit mode', 'carried install', 'excluded') in their order
+E   assert not ["no sentence holds ('not run', 'no-commit mode', 'carried install', 'excluded') in their order"]
+_ test_a_kiro_teardown_names_the_carried_install[clients/kiro/prompts/close-session.md Step 6] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:908: in test_a_kiro_teardown_names_the_carried_install
+    _assert_site(site=pin, criteria=KT6_CRITERIA, claim="does not keep its removal out of the no-commit mode")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT6, AC-2.7, UB-1: clients/kiro/prompts/close-session.md Step 6 does not keep its removal out of the no-commit mode:
+E     no sentence holds ('not run', 'no-commit mode', 'carried install', 'excluded') in their order
+E   assert not ["no sentence holds ('not run', 'no-commit mode', 'carried install', 'excluded') in their order"]
+_ test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:925: in test_a_kiro_no_commit_close_out_keeps_the_worktree
+    _assert_site(site=pin, criteria=KT7_CRITERIA, claim="does not keep what a no-commit close-out keeps")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/prompts/auto-work.md non-negotiable 5] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:925: in test_a_kiro_no_commit_close_out_keeps_the_worktree
+    _assert_site(site=pin, criteria=KT7_CRITERIA, claim="does not keep what a no-commit close-out keeps")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT7, AC-2.5, AC-2.8, AC-6.1, AC-6.2: clients/kiro/prompts/auto-work.md non-negotiable 5 does not keep what a no-commit close-out keeps:
+E     no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order
+E     no sentence holds ("PREPARE's failure path", 'keeps the local lock') in their order
+E   assert not ["no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order", 'no sentence holds ("PREPARE\'s failure path", \'keeps the local lock\') in their order']
+_ test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/prompts/auto-work.md exit 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:925: in test_a_kiro_no_commit_close_out_keeps_the_worktree
+    _assert_site(site=pin, criteria=KT7_CRITERIA, claim="does not keep what a no-commit close-out keeps")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT7, AC-2.5, AC-2.8, AC-6.1, AC-6.2: clients/kiro/prompts/auto-work.md exit 2 does not keep what a no-commit close-out keeps:
+E     no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order
+E   assert not ["no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order"]
+_ test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/prompts/close-session.md no-commit block] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:925: in test_a_kiro_no_commit_close_out_keeps_the_worktree
+    _assert_site(site=pin, criteria=KT7_CRITERIA, claim="does not keep what a no-commit close-out keeps")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_close_out_keeps_the_worktree[prompts/setup-kiro.txt 8.29 worktree bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:925: in test_a_kiro_no_commit_close_out_keeps_the_worktree
+    _assert_site(site=pin, criteria=KT7_CRITERIA, claim="does not keep what a no-commit close-out keeps")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT7, AC-2.5, AC-2.8, AC-6.1, AC-6.2: prompts/setup-kiro.txt 8.29 worktree bullet does not keep what a no-commit close-out keeps:
+E     does not say 'disclosure stop'
+E     does not say 'escalation'
+E     no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order
+E     no sentence holds ("PREPARE's failure path", 'keeps the local lock') in their order
+E   assert not ["does not say 'disclosure stop'", "does not say 'escalation'", "no sentence holds ('keeps', 'worktree', 'branch', 're...es nothing') in their order", 'no sentence holds ("PREPARE\'s failure path", \'keeps the local lock\') in their order']
+_ test_a_kiro_no_commit_close_out_keeps_the_worktree[prompts/setup-kiro.txt 9.4c prompt] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:925: in test_a_kiro_no_commit_close_out_keeps_the_worktree
+    _assert_site(site=pin, criteria=KT7_CRITERIA, claim="does not keep what a no-commit close-out keeps")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT7, AC-2.5, AC-2.8, AC-6.1, AC-6.2: prompts/setup-kiro.txt 9.4c prompt does not keep what a no-commit close-out keeps:
+E     no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order
+E   assert not ["no sentence holds ('keeps', 'worktree', 'branch', 'remote branch where one exists', 'lock', 'pushes nothing') in their order"]
+_ test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:935: in test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure
+    _assert_site(site=pin, criteria=KT8_CRITERIA, claim="does not stop before the push as design C2 does")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_no_commit_text_awaits_every_run_of_the_head[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:945: in test_a_kiro_no_commit_text_awaits_every_run_of_the_head
+    _assert_site(site=pin, criteria=KT9_CRITERIA, claim="does not await every run of the head")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The no-commit install] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md The no-commit install: '\n# The no-commit install' occurs 0 times, expected exactly once
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict Now] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict Now does not end a no-commit issue at the end state:
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict Next] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict Next does not end a no-commit issue at the end state:
+E     does not say 'maintainers'
+E   assert not ["does not say 'maintainers'"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict head] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict head does not end a no-commit issue at the end state:
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'pull request open — target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict PR] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict PR does not end a no-commit issue at the end state:
+E     does not say '!<iid> open'
+E   assert not ["does not say '!<iid> open'"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/close-session.md no-commit block Step 1] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block Step 1: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/close-session.md Issues grammar] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/prompts/close-session.md Issues grammar does not end a no-commit issue at the end state:
+E     does not say 'worked \u2192 pull request open, target CI green'
+E   assert not ["does not say 'worked \u2192 pull request open, target CI green'"]
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/close-session.md no-commit block Step 6] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:643: in _assert_site
+    gaps = site.gaps()
+           ^^^^^^^^^^^
+test\test_kiro_no_commit_work_texts.py:550: in gaps
+    gaps = [gap for row in rows for gap in row.gaps()]
+                                           ^^^^^^^^^^
+test\test_no_commit_work_texts.py:531: in gaps
+    text = self.section.found()
+           ^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:511: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_no_commit_work_texts.py:486: in apply
+    assert count == 1, f"{where}: {self.start!r} occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: clients/kiro/prompts/close-session.md no-commit block Step 6: '\n**In a no-commit install**' occurs 0 times, expected exactly once
+_ test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/auto-work.md exit 1] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_work_texts.py:972: in test_a_kiro_text_ends_at_the_end_state
+    _assert_site(site=pin, criteria=KT10_CRITERIA, claim="does not end a no-commit issue at the end state")
+test\test_kiro_no_commit_work_texts.py:644: in _assert_site
+    assert not gaps, f"{criteria}: {site.where} {claim}:\n" + LINE_FEED.join(gaps)
+E   AssertionError: KT10, AC-5.1, AC-5.4, AC-5.6, AC-5.7, AC-5.8, AC-6.2, AC-6.3: clients/kiro/prompts/auto-work.md exit 1 does not end a no-commit issue at the end state:
+E     does not say 'pull request open — target CI green'
+E   assert not ["does not say 'pull request open — target CI green'"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/continue-work.md Step 4]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/continue-work.md definition of done]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 8A.5 @auto-work paragraph]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 9.4a description]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 9.4a prompt]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[prompts/setup-kiro.txt 9.4c prompt]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.json description]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_goal_names_the_end_state[clients/kiro/prompts/continue-work.md /goal paragraph]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_goal_names_the_end_state[prompts/setup-kiro.txt 8A.5 @continue-work paragraph]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_installed_descriptor_drops_the_gitignore_write_path
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_phrase_is_keyed_to_the_mode
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_names_the_capabilities_not_yet_available
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/agents/issue-work-orchestrator.md D3]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/auto-work.md Keep issue N itself updated live]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/auto-work.md exit 2]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/continue-work.md Step 2]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/close-session.md no-commit block Step 3]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/close-session.md no-commit block Step 2]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[clients/kiro/prompts/close-session.md no-commit block Step 7]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[prompts/setup-kiro.txt 8.30 Best-effort paragraph]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_writes_nothing_to_the_tracker[prompts/setup-kiro.txt 8.32 after Route every filing]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_claim_is_the_local_lock[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_claim_is_the_local_lock[clients/kiro/prompts/auto-work.md non-negotiable 3]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_keeps_the_spec_out_of_the_commits[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_keeps_the_spec_out_of_the_commits[clients/kiro/prompts/auto-work.md spec bullet]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_names_the_exclude_remedy[prompts/setup-kiro.txt 8.29 COMMIT paragraph]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_names_the_exclude_remedy[clients/kiro/prompts/close-session.md no-commit block Step 4]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: in order]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: committed or not-installed runs none]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: the failure path]
+FAILED test/test_kiro_no_commit_work_texts.py::test_the_kiro_step_comes_right_after_the_worktree_add[clients/kiro/agents/issue-work-orchestrator.md PREPARE step 2: the claim gate]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_teardown_names_the_carried_install[clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP step 2]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_teardown_names_the_carried_install[clients/kiro/prompts/close-session.md Step 6]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/prompts/auto-work.md non-negotiable 5]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/prompts/auto-work.md exit 2]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_close_out_keeps_the_worktree[clients/kiro/prompts/close-session.md no-commit block]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_close_out_keeps_the_worktree[prompts/setup-kiro.txt 8.29 worktree bullet]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_close_out_keeps_the_worktree[prompts/setup-kiro.txt 9.4c prompt]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_stops_before_the_push_without_a_disclosure[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_no_commit_text_awaits_every_run_of_the_head[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The no-commit install]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict Now]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict Next]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict head]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict PR]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/close-session.md no-commit block Step 1]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/close-session.md Issues grammar]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/close-session.md no-commit block Step 6]
+FAILED test/test_kiro_no_commit_work_texts.py::test_a_kiro_text_ends_at_the_end_state[clients/kiro/prompts/auto-work.md exit 1]
+================ 53 failed, 2768 passed in 6284.33s (1:44:44) =================
+exit=1
+## command 2
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-196\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 63 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [  7%]
+test\e2e_installer\e2e_companion.py .......                              [ 19%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 25%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [ 31%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 41%]
+test\e2e_installer\e2e_installer.py ........                             [ 53%]
+test\e2e_installer\e2e_kiro_no_commit.py ......                          [ 63%]
+test\e2e_installer\e2e_kiro_worktree_install.py ....                     [ 69%]
+test\e2e_installer\e2e_no_commit_git_hooks.py ........                   [ 82%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [ 92%]
+test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+
+======================= 63 passed in 760.12s (0:12:40) ========================
+exit=0
