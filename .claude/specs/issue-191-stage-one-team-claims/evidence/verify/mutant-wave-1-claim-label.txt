@@ -1,0 +1,58 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_claim_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [299 items]
+
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+...............................................................FF....... [ 96%]
+...F.....F.                                                              [100%]
+================================== FAILURES ===================================
+____ test_issue_of_label_reads_only_claim_label_names[issue-0-github_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:707: in test_issue_of_label_reads_only_claim_label_names
+    assert type(number) is type(example.number) and number == example.number, (
+E   AssertionError: issue_of_label of 'sff-claim-0' is 0, not None
+E   assert (<class 'int'> is <class 'NoneType'>)
+E    +  where <class 'int'> = type(0)
+E    +  and   <class 'NoneType'> = type(None)
+E    +    where None = LabelNameExample(label='issue-0', name='sff-claim-0', number=None).number
+____ test_issue_of_label_reads_only_claim_label_names[issue-0-gitlab_api] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:707: in test_issue_of_label_reads_only_claim_label_names
+    assert type(number) is type(example.number) and number == example.number, (
+E   AssertionError: issue_of_label of 'sff-claim-0' is 0, not None
+E   assert (<class 'int'> is <class 'NoneType'>)
+E    +  where <class 'int'> = type(0)
+E    +  and   <class 'NoneType'> = type(None)
+E    +    where None = LabelNameExample(label='issue-0', name='sff-claim-0', number=None).number
+_ test_issue_of_label_reads_only_claim_label_names[a-leading-zero-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:707: in test_issue_of_label_reads_only_claim_label_names
+    assert type(number) is type(example.number) and number == example.number, (
+E   AssertionError: issue_of_label of 'sff-claim-01' is 1, not None
+E   assert (<class 'int'> is <class 'NoneType'>)
+E    +  where <class 'int'> = type(1)
+E    +  and   <class 'NoneType'> = type(None)
+E    +    where None = LabelNameExample(label='a-leading-zero', name='sff-claim-01', number=None).number
+_ test_issue_of_label_reads_only_claim_label_names[a-leading-zero-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:707: in test_issue_of_label_reads_only_claim_label_names
+    assert type(number) is type(example.number) and number == example.number, (
+E   AssertionError: issue_of_label of 'sff-claim-01' is 1, not None
+E   assert (<class 'int'> is <class 'NoneType'>)
+E    +  where <class 'int'> = type(1)
+E    +  and   <class 'NoneType'> = type(None)
+E    +    where None = LabelNameExample(label='a-leading-zero', name='sff-claim-01', number=None).number
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-0-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-0-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-leading-zero-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-leading-zero-gitlab_api]
+======================== 4 failed, 295 passed in 4.90s ========================
+exit=1

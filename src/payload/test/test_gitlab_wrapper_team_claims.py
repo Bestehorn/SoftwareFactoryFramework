@@ -449,6 +449,27 @@ def write_record(*, root: Path, data: Optional[bytes]) -> None:
         path.write_bytes(data=data)
 
 
+#: The old settings file of the one-release fallback (``framework_settings``): while ``config/framework.json`` does not
+#: exist it answers the ``gitlab.*`` keys as it holds them, with no check of their kind.
+LEGACY_CONFIG_FILE = Path(fx.CONFIG_DIR) / "gitlab.json"
+
+
+def write_settings(*, root: Path, project: Any, legacy: bool) -> None:
+    """The settings of a run under ``root`` whose ``gitlab.project_id`` is ``project``: the files ``write_config``
+    writes, or with ``legacy`` a ``config/gitlab.json`` holding ``hostname`` and ``project_id`` as given, no
+    ``config/framework.json`` and no machine file, and the token in the token file."""
+    if not legacy:
+        fx.write_config(root=root, config={FIELD_HOSTNAME: fx.HOST, FIELD_PROJECT_ID: project, FIELD_TOKEN: TOKEN})
+        return
+    for newer in (fx.PROJECT_FILE, fx.MACHINE_FILE):
+        (root / newer).unlink(missing_ok=True)
+    legacy_file = root / LEGACY_CONFIG_FILE
+    legacy_file.parent.mkdir(parents=True, exist_ok=True)
+    document = {FIELD_HOSTNAME: fx.HOST, FIELD_PROJECT_ID: project}
+    legacy_file.write_text(data=json.dumps(obj=document), encoding=TEXT_ENCODING)
+    fx.write_token(root=root, token=TOKEN)
+
+
 def set_marker(*, monkeypatch: pytest.MonkeyPatch, present: bool) -> None:
     """Put the test marker in ``sys._xoptions``, as ``-X sff_test_marker`` does, or take it out, until the test ends."""
     if present:
@@ -498,12 +519,21 @@ class Harness:
         """The mode record's path as ``install_mode`` names it (``Clone.record_path``), with ``/``."""
         return ((self.root / GIT_DIR_NAME).resolve() / RECORD_FILE_NAME).as_posix()
 
-    def run(self, *, argv: Sequence[str], record: Optional[bytes], project: Any, answers: Sequence[Answer] = ()) -> Run:
+    def run(
+        self,
+        *,
+        argv: Sequence[str],
+        record: Optional[bytes],
+        project: Any,
+        answers: Sequence[Answer] = (),
+        legacy: bool = False,
+    ) -> Run:
         """Run ``argv`` through a freshly loaded entry script's ``main`` in ``root``, whose mode record holds exactly
-        ``record`` (none for ``NO_RECORD``) and whose ``gitlab.project_id`` is ``project``, against a fresh fake host
-        serving ``answers`` (``orderings``) and ``403`` to anything else."""
+        ``record`` (none for ``NO_RECORD``) and whose ``gitlab.project_id`` is ``project`` (``write_settings``, in the
+        old ``config/gitlab.json`` with ``legacy``), against a fresh fake host serving ``answers`` (``orderings``) and
+        ``403`` to anything else."""
         write_record(root=self.root, data=record)
-        fx.write_config(root=self.root, config={FIELD_HOSTNAME: fx.HOST, FIELD_PROJECT_ID: project, FIELD_TOKEN: TOKEN})
+        write_settings(root=self.root, project=project, legacy=legacy)
         self.monkeypatch.chdir(path=self.root)
         fake = fx.FakeGitLab().install(monkeypatch=self.monkeypatch)
         for answer in answers:
@@ -1096,6 +1126,35 @@ def test_a_mixed_form_target_is_refused_after_one_read(
     assert target_writes(run=run, project=form.target) == [], outcome_of(run=run)
 
 
+#: The claims place that is the numeric ID 1, and a `project_id` the old `config/gitlab.json` holds as JSON `true`,
+#: which reaches the entry script's text check as the `bool` `True`, equal to 1 as a number.
+PLACE_ONE = "1"
+BOOLEAN_PROJECT_ID = True
+
+
+def test_a_boolean_project_id_is_not_the_project_1(harness: Harness) -> None:
+    """AC-2.5, DL-009 (design C4, the target text check, ``_common.project_number``): a ``bool`` is no numeric project
+    ID, so a ``project_id`` of ``true`` is never the project ``1``. Beside the claims place ``1`` the text check finds
+    exactly one numeric form and refuses nothing; ``issue claims`` sends the one read of the claims project, whose
+    answer is another project, then reads the place's labels and prints its claim label, exit 0."""
+    answers = (
+        project_read(place=PLACE_ONE, body={FIELD_ID: int(PLACE_ONE), FIELD_PATH_WITH_NAMESPACE: CLAIMS_PATH}),
+        claims_page(project=PLACE_ONE, labels=(label_record(description=CLAIM_DESCRIPTION),)),
+    )
+
+    run = harness.run(
+        argv=CLAIMS_LIST,
+        record=team_record(place=PLACE_ONE),
+        project=BOOLEAN_PROJECT_ID,
+        answers=answers,
+        legacy=True,
+    )
+
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+    assert sent(run=run) == expected(answers=answers), outcome_of(run=run)
+    assert printed(run=run) == [THIS_CLAIMERS_ENTRY], outcome_of(run=run)
+
+
 # --- AC-3.1 -----------------------------------------------------------------------------------------------------------
 
 #: The place's labels over two pages: a claimer's label, a label whose description names no claimer, an unrelated
@@ -1112,9 +1171,11 @@ SECOND_PAGE_LABELS = [
     label_record(name="sff-claim-07", description=CLAIM_DESCRIPTION, label_id=705),
     label_record(name="notes on sff-claim-9", description=CLAIM_DESCRIPTION, label_id=706),
 ]
+#: The list verb's entry of ``sff-claim-7`` naming this claimer.
+THIS_CLAIMERS_ENTRY = {FIELD_IID: ISSUE_IID, FIELD_HOST: CLAIM_HOST, FIELD_RUN: CLAIM_RUN}
 LISTED_CLAIMS = [
     {FIELD_IID: 3, FIELD_DESCRIPTION: FOREIGN_DESCRIPTION},
-    {FIELD_IID: ISSUE_IID, FIELD_HOST: CLAIM_HOST, FIELD_RUN: CLAIM_RUN},
+    THIS_CLAIMERS_ENTRY,
     {FIELD_IID: 12, FIELD_HOST: OTHER_CLAIM_HOST, FIELD_RUN: OTHER_CLAIM_RUN},
 ]
 
@@ -1151,6 +1212,39 @@ def test_the_list_verb_prints_every_claim_label_of_the_place(harness: Harness) -
     assert sent(run=run) == expected(answers=answers), outcome_of(run=run)
     assert target_requests(run=run, project=TARGET_PATH) == [], outcome_of(run=run)
     assert printed(run=run) == LISTED_CLAIMS, outcome_of(run=run)
+
+
+def claims_page(*, project: Any, labels: Sequence[Any]) -> Answer:
+    """``project``'s labels read as one page holding ``labels``, whose empty ``x-next-page`` ends the list."""
+    return Answer(
+        method=METHOD_GET,
+        url=claims_list_url(project=project),
+        body=list(labels),
+        headers=((HEADER_NEXT_PAGE, ""),),
+    )
+
+
+#: Listed items that are no JSON object, each beside the claim label `sff-claim-7`: a string naming a claim label, and
+#: an array holding a claim label's object.
+NOT_OBJECT_ITEMS = (
+    pytest.param("sff-claim-9", id="a-string"),
+    pytest.param([label_record(name="sff-claim-4", description=OTHER_HOST_DESCRIPTION, label_id=707)], id="an-array"),
+)
+
+
+@pytest.mark.parametrize(argnames="item", argvalues=NOT_OBJECT_ITEMS)
+def test_the_list_verb_leaves_out_a_listed_item_that_is_no_object(item: Any, harness: Harness) -> None:
+    """AC-3.1 (design C4, the list verb's ``_claim_entry``): in team mode a labels answer holding an item that is no
+    JSON object beside the claim label ``sff-claim-7`` makes ``issue claims`` exit 0, every request a ``GET`` of the
+    place and none to the target, and print the claim label's entry alone."""
+    answers = (claims_page(project=CLAIMS_PATH, labels=(item, label_record(description=CLAIM_DESCRIPTION))),)
+
+    run = harness.run(argv=CLAIMS_LIST, record=TEAM_RECORD, project=TARGET_PATH, answers=answers)
+
+    assert run.exit_code == EXIT_OK, outcome_of(run=run)
+    assert sent(run=run) == expected(answers=answers), outcome_of(run=run)
+    assert target_requests(run=run, project=TARGET_PATH) == [], outcome_of(run=run)
+    assert printed(run=run) == [THIS_CLAIMERS_ENTRY], outcome_of(run=run)
 
 
 #: Outside team mode (AC-3.1): no record, a committed one, a no-commit one without a claims place.

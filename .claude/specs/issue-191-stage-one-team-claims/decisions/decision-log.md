@@ -170,3 +170,12 @@
 **Evidence:** `clients/claude/agents/issue-work-orchestrator.md` "The no-commit install"; `clients/claude/commands/auto-work.md` non-negotiable 3.
 **Supersedes:** none
 **Artifacts touched:** clients/claude/agents/issue-work-orchestrator.md, clients/claude/commands/auto-work.md
+
+## DL-020 — 2027-01-01T10:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verify 01's REFUTED V1 to V3 are closed with tests only: the unanswered `repos/get` read, GitLab's non-object listed label and `project_number`'s bool guard are pinned so M11 and M12 are killed; the product code stays as it is.
+**Driver:** review/verify-01.md V1, V2, V3 (surviving mutants M11, M12); CI run 53117543457 green.
+**Alternatives considered:** removing the three guards (they are the fail-closed arms DL-009 and DL-015 name).
+**Evidence:** review/verify-01.md#V1, #V2, #V3; `github_wrapper.py` `_repository_id`; `gitlab_api/commands/issue.py` `_claim_entry`; `gitlab_api/commands/_common.py` `project_number`.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_github_wrapper_team_claims.py, src/payload/test/test_gitlab_wrapper_team_claims.py

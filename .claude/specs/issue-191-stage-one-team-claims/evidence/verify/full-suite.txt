@@ -1,0 +1,30 @@
+CI run 53117543457 (python scripts/github_wrapper.py get-run 53117543457), read 2027-01-01
+head_sha: 310f6ac1492e8cc392a33e15e2e1b55849fe6e81   (git rev-parse HEAD of the worktree: 310f6ac1492e8cc392a33e15e2e1b55849fe6e81)
+event: pull_request (PR #228), run_attempt: 1
+status: completed
+conclusion: success
+
+python scripts/github_wrapper.py get-jobs 53117543457
+164485146253   completed    success      forge
+164485146472   completed    success      verify (security)
+164485146588   completed    success      e2e
+164485146603   completed    success      forge-gitlab
+164485146607   completed    success      verify (lint)
+164485146635   completed    success      verify (types)
+164485146685   completed    success      installer-e2e (ubuntu-latest)
+164485146704   completed    success      verify (tests)
+164485146812   completed    success      installer-e2e (windows-latest)
+164488989347   completed    success      report
+
+python scripts/github_wrapper.py ci grep --job "verify \(tests\)" "=+ .*(passed|failed|error).* =+|SKIPPED|XFAIL" 53117543457
+  verify (tests) line 1020: ====================== 11930 passed in 235.66s (0:03:55) =======================
+  (no SKIPPED or XFAIL hit)
+
+python scripts/github_wrapper.py ci grep --job "^forge" "test_team_claimers_race_on_the_claims_place|passed|failed|skipped|error" 53117543457
+  forge line 512: test/forge/forge_claim_race.py::test_team_claimers_race_on_the_claims_place   (next verdict line 522: PASSED [ 30%])
+  forge line 750: ======================== 59 passed in 632.58s (0:10:32) ========================
+  forge-gitlab line 492: test/forge_gitlab/forge_claim_race.py::test_team_claimers_race_on_the_claims_place   (next verdict line 499: PASSED [ 26%])
+  forge-gitlab line 574: ======================== 52 passed in 496.43s (0:08:16) ========================
+  (no FAILED, SKIPPED or XFAIL verdict line in either job)
+
+Verdict: GREEN on the pushed head.

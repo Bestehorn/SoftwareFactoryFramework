@@ -25,16 +25,18 @@ Run: ``python scripts/run_tests.py src/payload/test/test_github_wrapper_team_cla
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import json
 import logging
 import re
+import socket
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple, Type
 
 import pytest
 
@@ -1046,6 +1048,29 @@ def _the_target_as(*, place: str) -> BadPlace:
     )
 
 
+class UnansweredReply:
+    """A read that gets no answer (DL-015), routed where a ``github_wrapper_fixtures.Reply`` is: the fake host records
+    the request and asks the reply for its ``response``, which raises ``kind(text)``, as a sent request raises outside
+    urllib's ``URLError`` wrapping when the host closes the connection before the status line or a read times out (the
+    entry script's ``UNANSWERED_REQUEST_ERRORS``)."""
+
+    def __init__(self, *, kind: Type[Exception], text: str) -> None:
+        self.kind = kind
+        self.text = text
+
+    def response(self, *, url: str) -> Any:
+        """Raise ``kind(text)`` in place of the answer to ``url``."""
+        del url  # no answer arrives, whatever was asked
+        raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+
+
+#: The host closed the connection before the status line; a read timed out.
+PLACE_UNANSWERED = UnansweredReply(
+    kind=http.client.RemoteDisconnected, text="Remote end closed connection without response"
+)
+TARGET_UNANSWERED = UnansweredReply(kind=socket.timeout, text="timed out")
+
+
 def _failing(*, place_reply: Any = None, target_reply: Any = None) -> BadPlace:
     """The place ``team/claims`` whose read answers ``place_reply``, or whose target's read answers ``target_reply``:
     nothing is sent after the read that fails."""
@@ -1071,8 +1096,10 @@ BAD_PLACES = (
         _failing(place_reply=fx.Reply(body=repository_body(repository_id=str(PLACE_ID), full_name=PLACE))),
         id="place-id-not-an-integer",
     ),
+    pytest.param(_failing(place_reply=PLACE_UNANSWERED), id="place-read-unanswered"),
     pytest.param(_failing(target_reply=fx.NOT_FOUND), id="target-not-found"),
     pytest.param(_failing(target_reply=fx.Reply(body={FIELD_FULL_NAME: TARGET})), id="target-without-an-id"),
+    pytest.param(_failing(target_reply=TARGET_UNANSWERED), id="target-read-unanswered"),
 )
 
 
@@ -1101,8 +1128,8 @@ def test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2(
     """AC-2.5, DL-015 (design C3 steps 5 and 6): in team mode a claims place that is no ``<owner>/<name>`` (three
     parts, digits, a ``.`` part: nothing sent), one whose ``repos/get`` answers the target's ``id`` (the target in
     other case, a former name of it: the two reads sent), and one whose read, or the target's, answers ``404`` or no
-    integer ``id`` (no request after the read that fails) make each of the four claims verbs exit 2 with no write, one
-    log record naming the place."""
+    integer ``id`` or gets no answer (no request after the read that fails) make each of the four claims verbs exit 2
+    with no write, one log record naming the place."""
     run = run_team(
         argv=argv,
         routes=(*case.routes, fx.issue_reads(entries=(OPEN_ON_THE_TARGET,)), *TARGET_BAIT),

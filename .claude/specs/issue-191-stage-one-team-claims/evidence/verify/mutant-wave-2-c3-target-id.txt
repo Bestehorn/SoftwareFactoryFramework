@@ -1,0 +1,49 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_team_claims.py src/payload/test/test_github_wrapper_no_commit.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [256 items]
+
+........................................................................ [ 28%]
+.......................F..F.F.F.F.F.F..F................................ [ 56%]
+........................................................................ [ 84%]
+........................................                                 [100%]
+================================== FAILURES ===================================
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-start-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/O/R/labels/sff-claim-5
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-release-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/O/R/labels/sff-claim-5
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-claim-check] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/O/R/labels/sff-claim-5
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/O/R/labels?per_page=100
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-start-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/wrapper-before-its-rename/labels/sff-claim-5
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-release-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/wrapper-before-its-rename/labels/sff-claim-5
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-claim-check] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/wrapper-before-its-rename/labels/sff-claim-5
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/wrapper-before-its-rename/labels?per_page=100
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[the-target-in-other-case-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[a-former-name-of-the-target-list-claims]
+======================= 8 failed, 248 passed in 50.48s ========================
+exit=1

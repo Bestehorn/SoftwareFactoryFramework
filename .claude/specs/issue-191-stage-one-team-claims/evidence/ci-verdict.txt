@@ -1,0 +1,28 @@
+CI run 53117543457 on head 310f6ac1492e8cc392a33e15e2e1b55849fe6e81 (PR #228, event pull_request)
+
+$ python scripts/github_wrapper.py wait-run 53117543457 --timeout-seconds 540
+{"run_id": 53117543457, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53117543457"}
+
+$ python scripts/github_wrapper.py get-jobs 53117543457
+164485146253   completed    success      forge
+164485146472   completed    success      verify (security)
+164485146588   completed    success      e2e
+164485146603   completed    success      forge-gitlab
+164485146607   completed    success      verify (lint)
+164485146635   completed    success      verify (types)
+164485146685   completed    success      installer-e2e (ubuntu-latest)
+164485146704   completed    success      verify (tests)
+164485146812   completed    success      installer-e2e (windows-latest)
+164488989347   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep "test_team_claimers_race_on_the_claims_place|[0-9]+ passed" 53117543457
+forge         line 512  test/forge/forge_claim_race.py::test_team_claimers_race_on_the_claims_place
+forge         line 750  ======================== 59 passed in 632.58s (0:10:32) ========================
+forge-gitlab  line 492  test/forge_gitlab/forge_claim_race.py::test_team_claimers_race_on_the_claims_place
+forge-gitlab  line 574  ======================== 52 passed in 496.43s (0:08:16) ========================
+e2e           line 493  ============================== 3 passed in 34.59s ==============================
+verify (tests) line 1020 ====================== 11930 passed in 235.66s (0:03:55) =======================
+verify (tests) line 1041 1273 passed in 13.43s
+installer-e2e (ubuntu-latest)  line 471  ============================= 48 passed in 32.25s ==============================
+installer-e2e (windows-latest) line 503  ======================== 48 passed in 97.24s (0:01:37) ========================
+report        line 227  CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
