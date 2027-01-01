@@ -11,11 +11,16 @@ This is a tier M change, delivered as PR 225.
 | Verification rework (DL-030) | the AC-4.1 rows | the survivors in `verify-iteration-01.md` | `green/rework-1.txt`: 39 passed; lint and types clean |
 | Final, before the merge of the trunk | F.1 | — | `green/final.txt`: 437, 232, 53 and 1530 passed; lint, types and security clean |
 | Final, on the merged head (DL-032) | F.1 | — | `green/final-merged.txt`: 474, 232, 53 and 1566 passed; `CHECK SUMMARY - 5 passed, 0 failed` |
+| The diff review's fixes (DL-034) | F.1 | the four B of `review/review-latest.md` | `green/diff-review-fixes.txt`: 474, 232, 53 and 1566 passed; `CHECK SUMMARY - 5 passed, 0 failed` |
 
 Wave 1's layout and hooks command was green in the red run as planned: its rows pin behaviour that already held.
 The merged head's unit and text counts grow because the merge brings in #172's new rows.
 
 ## CI verdict
+
+Run 53116465067 on d55bf3d, the head with the diff review's fixes, concluded `success` with all ten jobs green and
+the same counts as the run below (the Windows leg in 92.86 s, the forge job in 606.55 s); `e2e_worktree_install.py`
+passed its five rows on both legs.
 
 Run 53108784789 on e9720d7 concluded `success`, with all ten jobs green:
 
@@ -46,6 +51,10 @@ green. `ci-verdict.txt` quotes both runs.
   - Rule 8's "not yet available" sentence now names only #183, because #172 shipped.
   - `STILL_NOT_AVAILABLE` narrows to `("#183",)`.
   - The merge adds no behaviour of this change. The merged-head capture and run 53108784789 re-prove it.
+- The delta review of the implemented diff (DL-033, `review/review-latest.md`): security, devops, best-practice and
+  test-architect CLEAN; spec-review and standards 2 B each, all fixed in d55bf3d (DL-034). The teardown clauses now
+  say the no-commit mode keeps the worktree where #172's session keeps it, and the failure path quotes its error in
+  the `AWAITING_USER` line, because the no-commit wrapper refuses `comment-issue`.
 
 ## Residuals
 
@@ -58,6 +67,7 @@ Each line of requirements § Residuals and design § Residuals is routed as foll
   - the Windows deny-rule anchor;
   - a branch tracking `.claude/agents`;
   - the refusal that recurs for every issue;
-  - R8's reliance on `check-ignore` honouring a `!` re-include.
+  - R8's reliance on `check-ignore` honouring a `!` re-include;
+  - the diff review's test-architect C1: no committed row reads a refusal from the script's real standard error.
 - The promotion that installs `src/payload/test/test_install_mode*.py` in `test/` is already the row from #177's
   devops review, so no second row was written.

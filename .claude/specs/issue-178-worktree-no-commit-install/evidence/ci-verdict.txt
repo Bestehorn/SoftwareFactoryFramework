@@ -22,3 +22,19 @@ installer-e2e (ubuntu-latest): test/e2e_installer/e2e_worktree_install.py ..... 
 installer-e2e (ubuntu-latest): ============================= 53 passed in 36.97s ==============================
 report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
 get-logs 53108784789 searched for 'passed|skipped': every CHECK SUMMARY "0 skipped", no pytest skip or xfail; the other hits are bandit's "#nosec" counters and two forge INFO lines naming a skipped release (test data)
+
+# CI run 53116465067 on PR 225 head d55bf3d (the diff review's fixes, DL-034), read through scripts/github_wrapper.py
+wait-run 53116465067: {"run_id": 53116465067, "status": "completed", "conclusion": "success"}
+get-jobs 53116465067: 10 jobs, every one completed success (forge, installer-e2e ubuntu-latest and windows-latest, e2e, verify lint/security/tests/types, forge-gitlab, report)
+verify (tests): ====================== 11602 passed in 362.19s (0:06:02) =======================
+verify (tests): 1273 passed in 18.69s
+verify (tests): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+e2e: ============================== 3 passed in 37.50s ==============================
+forge: ======================== 58 passed in 606.55s (0:10:06) ========================
+forge-gitlab: ======================== 51 passed in 309.33s (0:05:09) ========================
+installer-e2e (windows-latest): test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+installer-e2e (windows-latest): ======================== 53 passed in 92.86s (0:01:32) ========================
+installer-e2e (ubuntu-latest): test/e2e_installer/e2e_worktree_install.py .....                         [100%]
+installer-e2e (ubuntu-latest): ============================= 53 passed in 25.64s ==============================
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+get-logs 53116465067 searched for '[0-9]+ (skipped|xfailed|xpassed|deselected)': only the CHECK SUMMARY lines, each "0 skipped"
