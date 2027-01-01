@@ -41,7 +41,7 @@ The two suites start together and hold every module that reads `prompts/setup-ki
   `### Rule 8:`, item `14.`, staging sentence, Part 6.2 bullet or Summary line). Guard: TXT-17.
   — Files: `test/test_kiro_no_commit_texts.py` — Validates: AC-1.1 to AC-1.5, AC-2.1 to AC-2.9, AC-3.1, AC-4.1,
   AC-4.2, AC-5.1, AC-6.1, AC-6.2, UB-1, UB-2, UB-3 — Pair: 1.2
-- [ ] 1.2 IMPL: D3's two sentences in Rule 6, its heading, `update.mode` question and skip condition unchanged; D4's
+- [x] 1.2 IMPL: D3's two sentences in Rule 6, its heading, `update.mode` question and skip condition unchanged; D4's
   Rule 7 and D5's Rule 8 after Rule 6, before the `---` that ends the global rules, Rule 8's table one line per row,
   R1 to R27 in D5's order; D6's Part 6.2 bullet after `scripts/framework_settings.py` and its "Shipped Python
   referenced by this prompt" entry; D7's PART 13 sentence, checklist item 14 after item 13, and the Summary's three
