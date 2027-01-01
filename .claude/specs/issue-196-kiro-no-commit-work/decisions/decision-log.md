@@ -214,3 +214,12 @@
 **Evidence:** `clients/kiro/prompts/auto-work.md` exit 2; `clients/kiro/prompts/continue-work.md` Step 4; requirements.md AC-2.8.
 **Supersedes:** none
 **Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-025 — 2027-01-01T22:03:34Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The merge of origin/main (#231) keeps both constants of the one `test/test_kiro_no_commit_texts.py` hunk (`ISSUE_196_AC_6_5`, `AC_4_OF_231`), and the Kiro work-time `install_mode.py exclude <entry>` wording stays: the #231 ledger row "install_mode exclude" already records that argument form for both clients, so no second row is written.
+**Driver:** code-merge-reviewer report (DL-011, DL-012 of its own log); `memory_compile.py search keep-git-clean` hit.
+**Alternatives considered:** move the Kiro texts to `--entries-file` (a spec change outside the frozen scope; the Claude twins keep the argument form by #231's choice).
+**Evidence:** merge commit 29ac6bf; `docs/findings-ledger.md` row "install_mode exclude"; `test/test_kiro_no_commit_work_texts.py` pins.
+**Supersedes:** none
+**Artifacts touched:** test/test_kiro_no_commit_texts.py, decisions/decision-log.md
