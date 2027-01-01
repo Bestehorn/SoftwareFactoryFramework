@@ -170,3 +170,12 @@
 **Evidence:** review/spec-review/iteration-01.md#C3; `clients/claude/commands/work-issue.md` Step 7
 **Supersedes:** none
 **Artifacts touched:** `design.md`
+
+## DL-020 — 2027-01-01T01:40:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** On GitLab a listing taken after a fix push leaves out every pipeline a listing before that push held; no filter on the head's SHA.
+**Driver:** review best-practice iteration-02 B3: `mr checks` lists the old head's red pipeline until the new one is created.
+**Alternatives considered:** Keep only pipelines whose `sha` is the head — drops every merged results pipeline (devops iteration-02).
+**Evidence:** review/best-practice/iteration-02.md#B3; review/devops/iteration-02.md "Cross-lane"; `gitlab_api/commands/mr.py` `checks_mr`
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`

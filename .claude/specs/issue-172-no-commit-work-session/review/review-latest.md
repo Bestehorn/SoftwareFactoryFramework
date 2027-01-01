@@ -1,45 +1,39 @@
-# Review — design iteration 01 (consolidated)
+# Review — design iteration 02 (consolidated delta)
 
-Subject: `requirements.md`, `design.md` at 4090b8c. Lanes: spec-review (1 A, 3 B), test-architect (0 A, 6 B),
-standards (0 A, 4 B), best-practice (0 A, 2 B), security (0 A, 2 B), devops (0 A, 2 B). Total 1 A, 19 B; after merging
-duplicates, 15 distinct A/B defects. All are accepted and fixed by restating or removing (scope frozen). None is
-rejected.
+Subject: the delta 4090b8c..bb1b689 of `requirements.md` and `design.md`. Lanes: spec-review READY, standards READY,
+security READY, devops READY, test-architect NOT-READY (0 A, 3 B), best-practice NOT-READY (0 A, 1 B). Every
+iteration-01 A/B finding is FIXED in every lane. 4 new B, all accepted and fixed by restating; none rejected.
 
-## A and B, with their disposition
+## New B, with their disposition
 
 | Id | Lane ids | Defect | Fix (restatement) | DL |
 |---|---|---|---|---|
-| R1 | spec-review A1 | `call` refusal breaks Rule 9's companion creation | exempt `repos/create-for-authenticated-user`, `repos/create-in-org`, `tenant-scale#create-a-project` | DL-012 |
-| R2 | best-practice B1, devops B2 | one CI listing, right after the PR opens | list after the close-out writes, again after the waits; "no run" only from a second empty listing | DL-013 |
-| R3 | best-practice B2 (devops C4) | GitLab `ci runs --sha` misses merged results pipelines | GitLab lists with `mr checks <iid>`, awaits the newest pipeline per ref | DL-013 |
-| R4 | security B1 | the disclosure stop names the command that lifts it | the session runs no `install_mode.py set`; messages say the operator records it | DL-014 |
-| R5 | spec-review B2, test-architect B3 | `required` message vs AC-6.4 | AC-6.4: the answer, and for `unasked` the `set` command; `required` message names the token `required` | DL-014 |
-| R6 | security B2 (best-practice C1) | GitLab MR-update exemption admits every member | exempt only when `description` is the only attribute the field options give; a whole-body file refuses | DL-015 |
-| R7 | spec-review B1, devops B1 | orchestrator PR steps misnamed; a loop ends after one issue; the kept lock keeps nothing out | PR step 5 not run, step 6's wait is the head's CI wait ending at the end state; a loop continues at refresh; in a no-commit install SELECT and work-issue Step 2 skip an issue whose lock exists; AC-5.2's DONE is the single-issue run's | DL-016 |
-| R8 | spec-review B3 | the disclosure stop's close-out pushes the branch | close-out keeps worktree, branch, remote branch where one exists, lock; pushes nothing | DL-016 |
-| R9 | standards B1 | wrong precedent (#174) | the precedent is work-issue Step 1's `framework-update` override | — |
-| R10 | standards B2 | issue-filing-discipline deviation unflagged | Deviations bullet + one clause in the product rule | DL-017 |
-| R11 | standards B3 | issue-tracking rule states the opposite | one clause in the product rule; Overview row names it | DL-017 |
-| R12 | standards B4 | positional call sites | keyword calls, a `DECISION_ALLOW_NO_COMMIT` constant | — |
-| R13 | test-architect B1 | "exit 2, nothing sent" passes with no refusal | assert the no-commit line; a control run; the `call` write record neither gated nor destructive | — |
-| R14 | test-architect B2, B4, B5 | clauses with no oracle; phrase tests bound to no site; UB-1 not covered for the wrappers | name each oracle and each site; `test_a_committed_record_sends_as_before` | — |
-| R15 | test-architect B6 (devops C3) | E2E uses what the forge layout suites forbid | the support module's `_invoke_together` and `CREATE_*_SUBCOMMAND`; a refusal through `ForgeCommandError` | — |
+| S1 | test-architect N1, spec-review C3 | AC-6.4's oracle cannot tell `required` from `unasked` | `unasked` line: `this clone records the disclosure answer unasked (<record>): the operator records it with python scripts/install_mode.py set --mode no-commit --disclosure <required\|not-required>; nothing was sent`; the rows assert `the disclosure answer required` / `the disclosure answer unasked` plus the `set` command; E2E step 7 asserts `the disclosure answer required` | — |
+| S2 | test-architect N2 | AC-5.2's loop clause asserted nowhere | the work-issue block holds every token but the loop clause; the orchestrator test asserts the single-issue `Phase: DONE`/`Status: COMPLETED`, the `pull request open` mark in `issue_queue.md` and refresh → LOAD_ISSUES | — |
+| S3 | test-architect N3 | AC-5.5 asks keep-git-clean for the watchdog; three sites have no tokens | AC-5.5: keep-git-clean states the same but the watchdog; the AC-5.5 entry lists each site's tokens (test-architect N3's edit) | — |
+| S4 | best-practice B3, spec-review C2 (devops concurs) | after a fix push, GitLab's newest pipeline of a ref is the old head's red one | a listing after a push leaves out every pipeline a listing taken before that push held (no `sha` filter: it drops merged results pipelines) | DL-020 |
 
-## C and D, applied where cheap (restatements only)
+## C and D, applied (restatements only)
 
-- spec-review C1 (UB-5 "before the no-commit refusal"), C2 (which conclusions pass; a non-success run with no failed
-  job is `blocked`), C3 (Step 7's first bullet not run), C4 (AC-4.1 "no tracked path changed"), C5 / security C2 /
-  best-practice C2 (GitLab look-up with `--endpoint`), C6 (Steps 4 to 7), C7 (continue-work Step 5), C8 (PROOF_GATE's
-  whole-suite verdict is the pre-push local run, #179), C9 (no `Name: value` line in notes); D1, D2.
-- test-architect C1 to C5; standards C1 / security C3 (any other import failure refuses), C2 (flag the
-  `remote-ci-must-pass.md` departure), C3 (one message with Rule 9), C4 (each residual routed), C5 (close-session
-  rows 6 and 7), D1; security C1 (git failure reads as no record), C4 (`merge_steward.py` bypass named), C5 (GitLab
-  from a companion checkout: residual), D1; devops C1 (Operability), C2 (second clone under the session workspace);
-  best-practice C3 (conflicting PR: residual).
+- best-practice C4: a failed job of pipeline `<id>` is read with `ci grep <pattern> <id> --failed-only`, not
+  `pipeline log`.
+- spec-review C1, devops D2: drop "and `evidence/REPORT.md` is written" from AC-5.1 and the CI bullet.
+- spec-review C4, standards C1: the filing clause, AC-3.2 and the Deviations bullet say the filing gate refuses every
+  create in every no-commit install, and that with no companion bound a row stays uncommitted.
+- spec-review D1, devops D1, security C3: close-session Step 6's row after a disclosure stop is ✅ `kept: disclosure
+  stop, no pull request`, and that bullet says it pushes nothing.
+- spec-review D2: binding decisions DL-001 to DL-020.
+- standards C2: the Kiro residual adds `prompts/setup-kiro.txt` §8.30 and §8.32. Standards D1: `DECISION_ALLOW`
+  (`= "ALLOW"`). Standards D2: the rule clause names `issue-filing-gate`.
+- security C1: the Glossary says the description-only update may carry GitLab quick actions and may name any merge
+  request the token writes; one residual line. Security C2: the orchestrator's disclosure mapping says it runs no
+  `install_mode.py set`.
+- devops C5: the lock-stop row `not started: locked (<lock path>): /continue-work resumes an unfinished run; after its
+  pull request is merged or closed the operator removes the lock`; the kept-worktree residual names the lock too.
+  Devops C6: one residual line (two back-to-back empty listings give a false `blocked`) → ledger.
+- test-architect C1: GitHub E2E asserts `create-issue` through `support.CREATE_ISSUE_SUBCOMMAND`; C2: the
+  `run-identity.md` §5 site asserts "end state".
+- Residuals stay at most ten entries: merge lines rather than add.
 
-## Residual routes (DL-018)
-
-Kiro texts, verdict words and `prompts/setup-kiro.txt` §8.29 → #196; shared claims → #191; companion tracker → #186;
-every other residual → one findings-ledger row each, written at implementation.
-
-Verdict: NOT-READY — 1 A, 19 B (15 distinct). Iteration 02 is a delta review of the fixes.
+Verdict: NOT-READY — 0 A, 4 B. Iteration 03 is a delta review by the two lanes with open B (test-architect,
+best-practice).
