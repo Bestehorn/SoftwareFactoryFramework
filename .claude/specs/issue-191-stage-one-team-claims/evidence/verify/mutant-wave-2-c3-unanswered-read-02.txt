@@ -1,0 +1,457 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_team_claims.py src/payload/test/test_github_wrapper_no_commit.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [264 items]
+
+........................................................................ [ 27%]
+F...F..F..................................................F..F..F.F..... [ 54%]
+.........F.............................................................. [ 81%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-release-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:698: in _refuse_the_target_as_claims
+    target_id = _repository_id(transport=transport, owner=owner, repo=repo, which=WHICH_TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TimeoutError: timed out
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-claim-check] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:698: in _refuse_the_target_as_claims
+    target_id = _repository_id(transport=transport, owner=owner, repo=repo, which=WHICH_TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TimeoutError: timed out
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-list-claims] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:698: in _refuse_the_target_as_claims
+    target_id = _repository_id(transport=transport, owner=owner, repo=repo, which=WHICH_TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TimeoutError: timed out
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-start-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:697: in _refuse_the_target_as_claims
+    place_id = _repository_id(transport=transport, owner=place.owner, repo=place.repo, which=WHICH_PLACE)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   http.client.RemoteDisconnected: Remote end closed connection without response
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-release-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:697: in _refuse_the_target_as_claims
+    place_id = _repository_id(transport=transport, owner=place.owner, repo=place.repo, which=WHICH_PLACE)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   http.client.RemoteDisconnected: Remote end closed connection without response
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-claim-check] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:697: in _refuse_the_target_as_claims
+    place_id = _repository_id(transport=transport, owner=place.owner, repo=place.repo, which=WHICH_PLACE)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   http.client.RemoteDisconnected: Remote end closed connection without response
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-list-claims] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:697: in _refuse_the_target_as_claims
+    place_id = _repository_id(transport=transport, owner=place.owner, repo=place.repo, which=WHICH_PLACE)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   http.client.RemoteDisconnected: Remote end closed connection without response
+_ test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-start-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1133: in test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2
+    run = run_team(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:263: in run_team
+    exit_code = run_main(wrapper=wrapper, argv=argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:233: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:906: in main
+    setattr(args, DEST_CLAIMS_PLACE, _refuse_no_commit(args=args, owner=owner, repo=repo, token=token))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:781: in _refuse_no_commit
+    return _claims_repository(verb=verb, record=record, place=place, owner=owner, repo=repo, token=token)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:725: in _claims_repository
+    _refuse_the_target_as_claims(verb=verb, record=record, place=claims, owner=owner, repo=repo, token=token)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:698: in _refuse_the_target_as_claims
+    target_id = _repository_id(transport=transport, owner=owner, repo=repo, which=WHICH_TARGET)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_wrapper.py:677: in _repository_id
+    answer = registry.call(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:297: in call
+    response = send(transport=transport, operation_id=operation_id, path_params=path_params, query=query, body=body)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\registry.py:267: in send
+    return transport.request(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:544: in request
+    return self._send(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:733: in _send
+    return self._open(request=request, url=url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\scripts\github_api\transport.py:700: in _open
+    with self._opener.open(request) as answer:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:430: in open_on_the_fake
+    return self.answer(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\github_wrapper_fixtures.py:444: in answer
+    return route.reply_to(request=recorded).response(url=recorded.url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_github_wrapper_team_claims.py:1064: in response
+    raise self.kind(self.text)  # positional: an OSError and an HTTPException take their message positionally only
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TimeoutError: timed out
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-start-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-release-issue]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-claim-check]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[place-read-unanswered-list-claims]
+FAILED src/payload/test/test_github_wrapper_team_claims.py::test_a_bad_claims_place_refuses_every_claims_verb_with_exit_2[target-read-unanswered-start-issue]
+======================= 8 failed, 256 passed in 56.95s ========================
+exit=1
