@@ -1,0 +1,39 @@
+# rework 1 (verify iteration 01, AC-4.1): the failure-path rows, on 0a64ef2 plus the test file, complete output.
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [39 items]
+
+.......................................                                  [100%]
+======================== 39 passed in 99.87s (0:01:39) ========================
+exit=0
+$ python scripts/run_checks.py --group lint --group types
+--- RUN  lint/ruff-check: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts cdk
+All checks passed!
+--- PASS lint/ruff-check (0.9s, exit 0)
+--- RUN  lint/ruff-format: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts cdk
+618 files already formatted
+--- PASS lint/ruff-format (0.6s, exit 0)
+--- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+src\payload\test\test_reap_agent_temp.py:280: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+src\payload\test\test_reap_agent_temp.py:320: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+src\payload\test\test_reap_agent_temp.py:350: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+src\payload\test\test_reap_agent_temp.py:384: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Success: no issues found in 382 source files
+--- PASS types/mypy (1.7s, exit 0)
+run_checks: wrote reports\checks-lint.json
+run_checks: wrote reports\checks-types.json
+
+========================================================================
+CHECK SUMMARY - 3 passed, 0 failed, 0 skipped
+========================================================================
+  [PASS] lint/ruff-check  exit 0
+  [PASS] lint/ruff-format  exit 0
+  [PASS] types/mypy  exit 0
+exit=0
+done=0

@@ -1,0 +1,53 @@
+mutant 02-04 (AC-4.1): _settings_source's return after _source refused skipped
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '    if carried is None:\n        return None\n    name = source.as_posix()\n'
+  + '    name = source.as_posix()\n'
+applied: sha256 812c7abfc9445b824d6dd947f681fa75c319c4bc8dd20b804b0ab72a6e054105 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+...F......                                                               [100%]
+================================== FAILURES ===================================
+_ test_a_failed_reader_names_its_path_and_its_error[r6-the-local-settings-file-under-no-hidden-entry] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1815: in test_a_failed_reader_names_its_path_and_its_error
+    run = run_step(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1010: in run_step
+    outcome = run_main(module=module, root=working, argv=step_argv(path=path), monkeypatch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:986: in run_main
+    code = module.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:2672: in main
+    return int(arguments.handler(arguments=arguments, root=Path.cwd()))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:2550: in _command_worktree_install
+    place_worktree(plan=worktree_plan(request=request))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:2395: in worktree_plan
+    roots, files = _carried_sources(request=request, problems=problems)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:2324: in _carried_sources
+    settings = _settings_source(main=main, base=base, hidden=hidden, worktree=request.worktree, problems=problems)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:2290: in _settings_source
+    data = _collected(
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:1142: in _collected
+    return read()
+           ^^^^^^
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\scripts\install_mode.py:2291: in <lambda>
+    problems=problems, read=lambda: local_settings_bytes(data=carried.data, worktree=worktree, name=name)
+                                                              ^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'data'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_reader_names_its_path_and_its_error[r6-the-local-settings-file-under-no-hidden-entry]
+======================== 1 failed, 9 passed in 22.54s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

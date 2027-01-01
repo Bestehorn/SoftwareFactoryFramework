@@ -216,6 +216,13 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | fleet keeper update stage | a held tick shows no update line; keeping the outcome across it needs a stored outcome | #167 change.md Residuals | beyond the ask | open |
 | 2027-01-01 | framework update check | a failed listing writes no stamp, so the keeper lists an unlistable source every tick | #167 change.md Residuals | bounding it is the check's (#90); no incident | open |
 | 2027-01-01 | fleet keeper tests | test_status_snapshot_round_trips failed once (write_status False) during a verify mutant run | #167 review/adversarial-verifier/verify-iteration-03.md | passed 27 reruns; not reproduced | open |
+| 2027-01-01 | worktree no-commit install | Claude Code keeps the local settings file with the worktree when the root, .git or .claude is not user-owned; hooklib encodes Windows only | #178 requirements.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | on macOS/Linux a worktree session's temp residue lands in the main checkout's tmp/os-temp | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | a worktree session has no .claude/docs, marker or config/framework.json; CLAUDE.local.md only via the directory walk | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | on Windows the copied ./-relative Read deny rules (Part 5.1) anchor at the worktree | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | a branch tracking .claude/agents, commands or skills loads only its own copy in a worktree | #178 design.md Residuals | not this ask | open |
+| 2027-01-01 | worktree no-commit install | a worktree-install refusal the main checkout or trunk causes recurs for every issue selected next | #178 design.md Residuals | not this ask; no incident | open |
+| 2027-01-01 | worktree no-commit install | R8 relies on check-ignore honouring a ! re-include (fixed in git 2.26.0); no minimum git is named | #178 design.md Residuals | not this ask | open |
 | 2027-01-01 | no-commit work session | a pull-request head in a fork, on either forge (DL-005) | #172 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | no-commit work session | Rule 8's Part 7, Part 7.1 and items 5b and 14 rows still read skipped: #172 for steps this change leaves out | #172 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | no-commit work session | after the end state nothing reads the PR: no step removes the kept worktree and lock; no resume of review feedback or a hand-opened PR | #172 design.md Residuals | outside the frozen scope | open |
@@ -234,3 +241,4 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | team claims | The setup prompt's In-progress claim bullet names no list verb or team branch | #191 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | team claims | gate_claim's block message names issue start <N> without --run-id | #191 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | team claims | Rule 8 names no GitLab token prerequisite of a team answer | #191 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | worktree install | No committed row reads a worktree-install refusal from the script's real stderr | #178 review/test-architect/diff-iteration-01.md C1 | outside the frozen scope | open |

@@ -1,0 +1,42 @@
+mutant 01-12 applied: src/payload/scripts/install_mode.py sha256 541ce29da45a195b4858f1dcc314e15a2bfebbf8e714643e8ce77ac9a1329e49 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+....................F.F......                                            [100%]
+================================== FAILURES ===================================
+_ test_a_failed_write_undoes_every_write_and_names_the_path[a-write-that-raises] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1567: in test_a_failed_write_undoes_every_write_and_names_the_path
+    assert problems == [], f"{problems}: {run.outcome}; written before it {earlier}; changed {changed}"
+E   AssertionError: ['a line names the failing path', 'a line names the settings error']: Outcome(code=1, out='', err='', logged=('worktree-install: a write failed', 'worktree-install: nothing placed remains in D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1')); written before it [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/.claude/hooks/CONTRACT_VERSION'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/.claude/hooks/hooklib.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/.claude/hooks/hooks.config.json'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/.claude/hooks/hooks.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/scripts/install_mode.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/scripts/framework_settings.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1/.claude/rules/coding-standards.md')]; changed []
+E   assert ['a line name...ttings error'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33ma line names the failing path[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: a write failed
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: nothing placed remains in D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve0/target/.claude/worktrees/issue-1
+_ test_a_failed_write_undoes_every_write_and_names_the_path[a-write-of-other-bytes] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1567: in test_a_failed_write_undoes_every_write_and_names_the_path
+    assert problems == [], f"{problems}: {run.outcome}; written before it {earlier}; changed {changed}"
+E   AssertionError: ['a line names the failing path']: Outcome(code=1, out='', err='', logged=('worktree-install: a read-back failed', 'worktree-install: nothing placed remains in D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1')); written before it [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/.claude/hooks/CONTRACT_VERSION'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/.claude/hooks/hooklib.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/.claude/hooks/hooks.config.json'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/.claude/hooks/hooks.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/scripts/install_mode.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/scripts/framework_settings.py'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1/.claude/rules/coding-standards.md')]; changed []
+E   assert ['a line name...failing path'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma line names the failing path[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: a read-back failed
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: nothing placed remains in D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39174/popen-gw1/test_a_failed_write_undoes_eve1/target/.claude/worktrees/issue-1
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_write_undoes_every_write_and_names_the_path[a-write-that-raises]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_write_undoes_every_write_and_names_the_path[a-write-of-other-bytes]
+================== 2 failed, 27 passed in 136.31s (0:02:16) ===================
+exit=1
+mutant 01-12 restored: src/payload/scripts/install_mode.py sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

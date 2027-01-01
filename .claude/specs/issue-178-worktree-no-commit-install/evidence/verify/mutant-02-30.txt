@@ -1,0 +1,31 @@
+mutant 02-30 (AC-4.1): ignore_problems passes worktree-install as the verb
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - 'read=lambda: _unignored(checkout=companion, paths=paths, command=BIND_COMMAND)'
+  + 'read=lambda: _unignored(checkout=companion, paths=paths, command=CMD_WORKTREE_INSTALL)'
+applied: sha256 b724b09e70af52a14eb9135359d7e811c973fb912cc551fafc62c49ae28527bf (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+........F.                                                               [100%]
+================================== FAILURES ===================================
+_______ test_the_bind_ignore_judgement_names_a_check_ignore_that_fails ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:2020: in test_the_bind_ignore_judgement_names_a_check_ignore_that_fails
+    assert problems == [], f"{problems}: {reason!r}"
+E   AssertionError: ['a companion bind:  line', 'it names no worktree-install']: 'worktree-install: the ignore rules of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39291\\popen-gw1\\test_the_bind_ignore_judgement0\\a-directory-in-no-repository cannot be judged for credentials/any-name, config/framework.local.json, .claude/agent-state/any-name: git -C D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39291\\popen-gw1\\test_the_bind_ignore_judgement0\\a-directory-in-no-repository check-ignore --stdin -z exited 128: fatal: not a git repository (or any of the parent directories): .git'
+E   assert ['a companion...tree-install'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33ma companion bind:  line[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_bind_ignore_judgement_names_a_check_ignore_that_fails
+======================== 1 failed, 9 passed in 14.41s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

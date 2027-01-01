@@ -1,0 +1,62 @@
+Whole-suite verdict for issue #178, VERIFY iteration 02 (read through scripts/github_wrapper.py from the main checkout)
+
+$ git -C .claude/worktrees/issue-178 rev-parse HEAD
+3eef1da0d481b00a60cabc5a8ae8a3e6b550c365
+
+$ python scripts/github_wrapper.py get-run 53091400161   (fields read, at dispatch)
+"name": "ci", "head_branch": "issue-178-worktree-no-commit-install",
+"head_sha": "3eef1da0d481b00a60cabc5a8ae8a3e6b550c365", "run_number": 361, "event": "pull_request",  # pragma: allowlist secret
+pull_requests[0].number 225, run_attempt 1, status in_progress
+
+$ python scripts/github_wrapper.py wait-run 53091400161 --timeout-seconds 540
+{"run_id": 53091400161, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53091400161"}
+exit=0
+
+SHA match: the run's head_sha equals the worktree HEAD (3eef1da0d481b00a60cabc5a8ae8a3e6b550c365).
+
+$ python scripts/github_wrapper.py get-jobs 53091400161
+164403549716   completed    success      forge-gitlab
+164403549948   completed    success      verify (tests)
+164403549959   completed    success      verify (lint)
+164403549983   completed    success      verify (types)
+164403549986   completed    success      e2e
+164403550004   completed    success      installer-e2e (windows-latest)
+164403550017   completed    success      verify (security)
+164403550049   completed    success      forge
+164403550091   completed    success      installer-e2e (ubuntu-latest)
+164406850462   completed    success      report
+exit=0
+
+$ python scripts/github_wrapper.py ci runs --sha 3eef1da0d481b00a60cabc5a8ae8a3e6b550c365
+one run: id 53091400161, workflow ci, event pull_request, status success, "cut": null
+
+$ python scripts/github_wrapper.py get-logs 53091400161 > tmp/verify-178-02/ci-logs.txt   (searched, lines quoted)
+installer-e2e (ubuntu-latest), step "5_Run python scripts_run_tests.py --workers 1 test_e2e_installer -o addopts=":
+  2027-01-01T04:58:21.3034781Z collected 53 items
+  2027-01-01T04:59:01.3613580Z test/e2e_installer/e2e_worktree_install.py .....                         [100%]
+  2027-01-01T04:59:01.3615661Z ============================= 53 passed in 40.41s ==============================
+installer-e2e (windows-latest), same step:
+  2027-01-01T04:59:23.9480140Z collected 53 items
+  2027-01-01T05:01:26.2324336Z test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+  2027-01-01T05:01:26.2325126Z ======================= 53 passed in 122.57s (0:02:02) ========================
+verify (tests), step "5_Run python scripts_run_checks.py --group tests" (ubuntu-26.04):
+  2027-01-01T05:04:55.7694643Z ====================== 11343 passed in 395.00s (0:06:34) =======================
+  (no skipped, xfailed or deselected count in the summary line)
+  coverage row of the changed module:
+  src/payload/scripts/install_mode.py  1429  65  95%  Missing: 167, 621-625, 627-628, 650-651, 662-663, 687, 722-723,
+  855-856, 859-860, 862, 908, 938-943, 952, 1073, 1094, 1123-1124, 1127-1128, 1132, 1186-1188, 1242, 1269, 1286, 1309,
+  1317, 1682-1683, 1857-1858, 1861-1862, 1897, 1923-1927, 2016-2017, 2032, 2063, 2065-2066, 2096, 2542-2545, 2682-2683
+  coverage row of the changed test module:
+  src/payload/test/test_install_mode_worktree.py  1030  18  98%  Missing: 570, 573-574, 593, 602-605, 643, 645, 691-693,
+  987-988, 1648, 1949-1951
+report job: "installer-e2e job: success", "e2e job: success", "forge job: success", "forge-gitlab job: success"
+
+Iteration 01 listed as unexecuted (run 53083428205): 1458, 1522-1523, 1540, 1614-1615, 1635, 1835-1836, 2160-2162,
+2290, 2312, 2358, 2418-2419, 2434-2435, 2438, 2441-2442 (22 lines). None is in this run's Missing list; 87 - 65 = 22.
+Every line still missing lies outside these spans, which hold every new-side hunk of `git diff -U0
+origin/main...3eef1da -- src/payload/scripts/install_mode.py` (1-2, 52-61, 126-136, 141-146, 376-389, 400-404,
+430-431, 543-556, 1421-1438, 1453-1458, 1515-1544, 1581-1585, 1616, 1630-1648, 1830-1836, 2108-2466, 2549-2555,
+2600-2612).
+
+Verdict: GREEN. Run 53091400161 (ci #361, head 3eef1da) completed success, all ten jobs success; both installer-e2e
+legs ran e2e_worktree_install.py (5 rows) and passed.

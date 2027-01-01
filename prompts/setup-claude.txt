@@ -367,8 +367,7 @@ another clone, a `core.hooksPath` that no longer names the framework hook direct
 hidden only by an unanchored or glob line, such as `scripts/__pycache__/`.
 
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report
-names each as not yet available: the per-issue worktree's install (#178), the update of this
-install (#183).
+names each as not yet available: the update of this install (#183).
 
 **The disclosure question**, in the five-line shape of `continuous-work.md`, goes in the one
 message of Rule 6 when Rule 6 asks the install-mode question, and applies only to a
@@ -3766,7 +3765,11 @@ Four things differ from the backlog command, and they are the whole point of the
 3. **Per-issue worktree for parallel work.** The fix is developed in
    `.claude/worktrees/issue-<X>/` off freshly-fetched `origin/<main>`, so several
    `/work-issue` sessions (and `/issues-work` runs) coexist on one machine and one clone
-   under the Part 13.1a concurrency model. The shared local `main` is never moved.
+   under the Part 13.1a concurrency model. The shared local `main` is never moved. In the
+   no-commit mode (Rule 8) the flows run
+   `python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>`
+   right after the worktree's `git worktree add`, which copies the hidden install into the
+   worktree, and the worktree's removal takes it with it.
 4. **Spec artifacts committed BEFORE implementation.** After the spec passes review
    (the panel the tier prescribes: one combined `spec-review-agent` pass for tier S, the
    full parallel panel with the materiality gate for M and L) and before the
@@ -3907,7 +3910,10 @@ merged together. Because a delegated subagent inherits the SESSION cwd (the main
 checkout, not the worktree), the orchestrator passes the ABSOLUTE worktree path to
 every delegate and runs git/tests with `git -C <wt>`/`cd <wt> && …`. (If path-passing
 proves fragile, the documented fallback is a headless child `cd <wt> && claude -p
---agent spec-conductor …`; see the agent README.)
+--agent spec-conductor …`; see the agent README.) In the no-commit mode (Rule 8) the flows
+run `python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<n>`
+right after that `git worktree add`, which copies the hidden install into the worktree,
+and the worktree's removal takes it with it.
 
 ### Part 13.3 — Lifecycle and merge authority
 

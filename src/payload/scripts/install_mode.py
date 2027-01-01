@@ -1,5 +1,5 @@
-"""install_mode.py - the install mode of one clone, the local writes of the no-commit install (issue #177), and the
-commands of the companion repository that holds the work products (issue #174).
+"""install_mode.py - the install mode of one clone, the worktree install (issue #178), the local writes of the
+no-commit install (issue #177), and the commands of the companion repository that holds the work products (issue #174).
 
 Installed from ``src/payload/scripts/install_mode.py`` to ``scripts/install_mode.py``, beside ``framework_settings.py``,
 ``framework_update_check.py`` and ``suite_semaphore.py``; it imports all three from its own directory, the last for the
@@ -60,6 +60,16 @@ USAGE (from the project root)
       Then it fetches the companion's origin, merges its branch where that is not an ancestor of HEAD (a merge this
       call started that stops is aborted) and pushes HEAD to it; prints "pushed <branch>". FILE is read as UTF-8, its
       byte-order mark and one final line end dropped (clients/common/docs/wrapper-text.md)
+  python scripts/install_mode.py worktree-install --path WORKTREE
+      from the top of the main checkout of a no-commit install, WORKTREE a linked worktree of its clone (absolute, or
+      relative to the working directory): copies every file of the hidden install the main checkout does not track
+      under .claude/hooks/, under each hidden entry of scripts/ and under .claude/rules/ (never a __pycache__) to the
+      same path in WORKTREE, and where Claude Code keeps the local settings file with the worktree (Windows) writes
+      WORKTREE's .claude/settings.local.json: the main checkout's object, each TMPDIR, TEMP and TMP of its env naming
+      WORKTREE's tmp/os-temp. Every reason is judged before any write; regular files only, never a link, and nothing
+      in the git common directory is written; a failed write or read-back deletes what the run wrote. Prints
+      "placed <path>" per file, then "installed <worktree>" with forward slashes. Every copy is excluded, so a plain
+      git worktree remove deletes it with the worktree
 
 READER (no command line: ``run_checks.py`` and ``run_tests.py`` call it in the no-commit mode, issue #180)
   hidden_paths(clone=...)
@@ -134,14 +144,27 @@ REFUSALS (each before any write)
                 before any write: a file to take that CHECKOUT holds with other bytes, or that resolves out of its
                 checkout or of CHECKOUT (a conflict, named and never read), and a spec directory in a checkout on no
                 branch or on a branch with no commit
+  worktree-install
+                every reason listed, each on a line starting "worktree-install:" that names its path: the working
+                directory not in git or not the top of the main checkout of its clone; an install state other than
+                no-commit; WORKTREE no linked worktree of the clone (git worktree list does not name it, or names it
+                first: the main checkout). Then, before any write: no .claude/hooks/hooks.py in the main checkout; a
+                file to carry whose path holds "..", or that resolves anywhere but its own path under the main
+                checkout (named and never read), or that lies under no hidden entry of the exclude file; on Windows
+                the main checkout's .claude/settings.local.json missing, unreadable, not UTF-8 JSON or not an object;
+                a destination WORKTREE tracks, where anything is, whose nearest existing parent is no directory or
+                resolves anywhere but its own path under WORKTREE, or that git check-ignore in WORKTREE does not
+                report ignored
 
 EXIT CODES  0 done; 1 an install-mode error (each problem on standard error, no traceback): a refusal, a failed git
 add or commit (the paths the add staged unstaged unless MERGE_HEAD is present); for companion bind also a copy that
 reads back other bytes, a machine file its seeded .gitignore does not ignore, the root record not written (nothing is
-deleted, the commit is kept) and a moved file left in the target; 2 a usage error (argparse's own exit); 3 companion
-commit or companion bind committed, not pushed: a failed fetch or push, or a merge git refused or that stopped
-(aborted, and standard error names the merge to resolve and every conflicted path), the commit kept, and companion
-bind still records and deletes; 10 companion show found no companion bound.
+deleted, the commit is kept) and a moved file left in the target; for worktree-install also a failed write or
+read-back, the path and its error named, then every write of the run undone ("nothing placed remains in <worktree>")
+or each file or directory that could not be deleted named; 2 a usage error (argparse's own exit); 3 companion commit
+or companion bind committed, not pushed: a failed fetch or push, or a merge git refused or that stopped (aborted, and
+standard error names the merge to resolve and every conflicted path), the commit kept, and companion bind still
+records and deletes; 10 companion show found no companion bound.
 """
 
 from __future__ import annotations
@@ -396,6 +419,20 @@ STATUS_SOURCE_CODES = "RC"
 #: The most path characters one batched `git status` carries, far below Windows' command-line limit (32,767).
 ARGUMENT_BUDGET = 8000
 
+# --- worktree-install (issue #178, design D3 and D4) ----------------------------------------------------------------
+#: D3: the rules, carried after the hook runtime (`_runtime_roots`).
+RULES_RELATIVE = f"{CLAUDE_DIR_NAME}/rules"
+#: D4: the local settings file, which Claude Code keeps with a linked worktree on Windows and reads from the main
+#: checkout elsewhere (`hooklib._local_settings_root`; code.claude.com/docs/en/settings, "Where Claude Code keeps the
+#: local file in a git repository"). Read when the step plans, so a test may set it to run either branch on any OS.
+LOCAL_SETTINGS_RELATIVE = f"{CLAUDE_DIR_NAME}/settings.local.json"
+LOCAL_SETTINGS_PER_WORKTREE = os.name == framework_settings.WINDOWS_OS_NAME
+#: D4: the `env` member whose temp variables name the worktree's own scoped temp directory, as
+#: `gate_scoped_temp.run` writes them (`str(<top resolved> / "tmp" / "os-temp")`).
+FIELD_ENV = "env"
+TEMP_VARIABLES: Tuple[str, ...] = ("TMPDIR", "TEMP", "TMP")
+SCOPED_TEMP_PARTS: Tuple[str, ...] = (SCRATCH_DIR_NAME, "os-temp")
+
 # --- The command line -----------------------------------------------------------------------------------------------
 CMD_GET = "get"
 CMD_SET = "set"
@@ -406,6 +443,11 @@ CMD_COMPANION = "companion"
 CMD_SHOW = "show"
 CMD_COMMIT = "commit"
 CMD_BIND = "bind"
+CMD_WORKTREE_INSTALL = "worktree-install"
+#: The command the shared readers name in their messages by default (their keyword `command`).
+BIND_COMMAND = f"{CMD_COMPANION} {CMD_BIND}"
+#: Design § Error handling: the start of every line `worktree-install` writes on standard error.
+STEP_PREFIX = f"{CMD_WORKTREE_INSTALL}: "
 OPTION_MODE = "--mode"
 OPTION_DISCLOSURE = "--disclosure"
 OPTION_CLAIMS = "--claims"
@@ -435,6 +477,8 @@ LINE_CONFLICTED = "conflicted: {path}"
 LINE_MOVED = "moved {path}"
 LINE_COPIED = "copied {path}"
 LINE_BOUND = "bound {checkout}"
+LINE_PLACED = "placed {path}"
+LINE_INSTALLED = "installed {worktree}"
 
 
 # --- Errors ---------------------------------------------------------------------------------------------------------
@@ -544,6 +588,20 @@ class CompanionRecordWriteError(CompanionBindError):
 
 class CompanionDeleteError(CompanionBindError):
     """D6 step 7: a moved file was left in the target; the record is written, and a second bind deletes it."""
+
+
+class WorktreeInstallError(InstallModeError):
+    """A `worktree-install` refused or failed (issue #178, design § Error handling): the base of the step's errors."""
+
+
+class WorktreeRefusalError(WorktreeInstallError):
+    """Refusals R1 to R9, judged before any write; ``details`` lists every reason, each a `worktree-install:` line
+    naming its path."""
+
+
+class WorktreePlaceError(WorktreeInstallError):
+    """Design D5: a write or read-back failed; ``details`` names that path and its error, then what `_undo` could not
+    delete, or that nothing placed remains in the worktree."""
 
 
 def _reason(*, error: OSError) -> str:
@@ -1514,17 +1572,24 @@ def _refuse_mode(*, clone: Clone) -> None:
         )
 
 
-def _refuse_not_main_top(*, clone: Clone) -> None:
-    """D6 step 1: the working directory is the top of the clone's main checkout, whose git directory is the clone's
-    common directory (a linked worktree's is not)."""
+def _main_top_problem(*, clone: Clone, command: str = BIND_COMMAND) -> Optional[str]:
+    """Why the working directory is not the top of the clone's main checkout, whose git directory is the clone's
+    common directory (a linked worktree's is not), `command` naming the verb; None where it is."""
     top = _named_directory(directory=clone.root, args=SHOW_TOPLEVEL)
     git_directory = _named_directory(directory=clone.root, args=ABSOLUTE_GIT_DIR)
-    if top != _resolved(path=clone.root) or git_directory != clone.common:
-        raise CompanionBindRefusalError(
-            message=f"companion bind: {clone.root} is not the top of the main checkout of its clone (git names the "
-            f"top {top} and the git directory {git_directory}; the common directory is {clone.common}): run it from "
-            "the main checkout"
-        )
+    if top == _resolved(path=clone.root) and git_directory == clone.common:
+        return None
+    return (
+        f"{command}: {clone.root} is not the top of the main checkout of its clone (git names the top {top} and the "
+        f"git directory {git_directory}; the common directory is {clone.common}): run it from the main checkout"
+    )
+
+
+def _refuse_not_main_top(*, clone: Clone) -> None:
+    """D6 step 1: the working directory is the top of the clone's main checkout (`_main_top_problem`)."""
+    problem = _main_top_problem(clone=clone)
+    if problem is not None:
+        raise CompanionBindRefusalError(message=problem)
 
 
 def _origin_url(*, checkout: Path, whose: str) -> str:
@@ -1539,11 +1604,12 @@ def _origin_url(*, checkout: Path, whose: str) -> str:
     return url
 
 
-def _working_trees(*, clone: Clone) -> Tuple[Path, ...]:
-    """Every working tree of the clone (`git worktree list --porcelain`), resolved, the main checkout first."""
+def _working_trees(*, clone: Clone, command: str = BIND_COMMAND) -> Tuple[Path, ...]:
+    """Every working tree of the clone (`git worktree list --porcelain`), resolved, the main checkout first; a failed
+    listing raises, `command` naming the verb."""
     listed = run_git(directory=clone.root, args=WORKTREE_LIST)
     if not listed.succeeded:
-        raise CompanionGitError(message=f"companion bind: {listed.failure()}")
+        raise CompanionGitError(message=f"{command}: {listed.failure()}")
     lines = listed.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).splitlines()
     named = (line[len(WORKTREE_LINE_PREFIX) :] for line in lines if line.startswith(WORKTREE_LINE_PREFIX))
     return tuple(_resolved(path=Path(tree)) for tree in named)
@@ -1600,22 +1666,36 @@ def _containment_problems(*, companion: Path, checkouts: Sequence[Path]) -> List
     return problems
 
 
+def _unignored(*, checkout: Path, paths: Sequence[str], command: str) -> List[str]:
+    """Each of `paths`, relative to `checkout` and in the order given, that `git -C <checkout> check-ignore --stdin -z`
+    does not report ignored (a path the checkout tracks is never reported); a run that fails raises
+    `InstallModeError` naming it, `command` naming the verb."""
+    asked = "".join(relative + NUL for relative in paths).encode(encoding=TEXT_ENCODING)
+    checked = run_git(directory=checkout, args=CHECK_IGNORE, message=asked)
+    if checked.code not in (GIT_SUCCESS, GIT_ANSWER_NO):
+        judged = ", ".join(paths)
+        raise InstallModeError(
+            message=f"{command}: the ignore rules of {checkout} cannot be judged for {judged}: {checked.failure()}"
+        )
+    ignored = set(checked.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL))
+    return [relative for relative in paths if relative not in ignored]
+
+
 def ignore_problems(*, companion: Path, machine: Sequence[str]) -> List[str]:
     """D6 step 2's ignore judgement: a reason for each of `IGNORE_PROBES` and of `machine`, the paths of the machine
     files the bind moves, that `git -C <companion> check-ignore` does not report ignored (a path the companion tracks
-    is never reported, so it is refused too)."""
+    is never reported, so it is refused too); a check-ignore that fails is the one reason."""
     paths = list(dict.fromkeys((*IGNORE_PROBES, *machine)))
-    asked = "".join(relative + NUL for relative in paths).encode(encoding=TEXT_ENCODING)
-    checked = run_git(directory=companion, args=CHECK_IGNORE, message=asked)
-    if checked.code not in (GIT_SUCCESS, GIT_ANSWER_NO):
-        judged = ", ".join(paths)
-        return [f"companion bind: the ignore rules of {companion} cannot be judged for {judged}: {checked.failure()}"]
-    ignored = set(checked.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL))
+    problems: List[str] = []
+    unignored = _collected(
+        problems=problems, read=lambda: _unignored(checkout=companion, paths=paths, command=BIND_COMMAND)
+    )
+    if unignored is None:
+        return problems
     return [
         f"companion bind: the ignore rules of {companion} do not ignore {relative} (git check-ignore), so a machine "
         "file moved there could be committed"
-        for relative in paths
-        if relative not in ignored
+        for relative in unignored
     ]
 
 
@@ -1652,10 +1732,11 @@ class CheckoutWalk:
     """D6 step 3's walk of one checkout: every file found under the paths it is given, relative to the checkout, in
     the order found, and each found path that resolves out of the checkout's resolved top, which is a conflict, named
     and never read. A `__pycache__` is never entered, a path is found once, and a directory a link reaches again is
-    walked once."""
+    walked once. `command` names the verb in its messages."""
 
-    def __init__(self, *, checkout: Path) -> None:
+    def __init__(self, *, checkout: Path, command: str = BIND_COMMAND) -> None:
         self.checkout = checkout
+        self.command = command
         self.base = _resolved(path=checkout)
         self.files: List[str] = []
         self.escaped: List[str] = []
@@ -1686,7 +1767,7 @@ class CheckoutWalk:
             return sorted(entry.name for entry in path.iterdir())
         except OSError as error:
             raise CompanionBindRefusalError(
-                message=f"companion bind: {relative} of {self.checkout} cannot be listed: {_reason(error=error)}"
+                message=f"{self.command}: {relative} of {self.checkout} cannot be listed: {_reason(error=error)}"
             ) from None
 
 
@@ -1700,24 +1781,25 @@ class FoundSet:
     escaped: Tuple[str, ...]
 
 
-def _tracked(*, checkout: Path, roots: Sequence[str]) -> FrozenSet[str]:
-    """Every path `git ls-files` lists under `roots` in `checkout`, the roots read as literal pathspecs."""
+def _tracked(*, checkout: Path, roots: Sequence[str], command: str = BIND_COMMAND) -> FrozenSet[str]:
+    """Every path `git ls-files` lists under `roots` in `checkout`, the roots read as literal pathspecs; a failed
+    listing raises, `command` naming the verb."""
     listed = run_git(directory=checkout, args=(*TRACKED_FILES, *roots))
     if not listed.succeeded:
-        raise CompanionGitError(message=f"companion bind: {listed.failure()}")
+        raise CompanionGitError(message=f"{command}: {listed.failure()}")
     names = listed.out.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL)
     return frozenset(name for name in names if name)
 
 
-def found_set(*, checkout: Path, roots: Sequence[str]) -> FoundSet:
+def found_set(*, checkout: Path, roots: Sequence[str], command: str = BIND_COMMAND) -> FoundSet:
     """The `FoundSet` of `roots` in `checkout`: each root walked (`CheckoutWalk`), then every path the checkout
-    tracks dropped."""
-    walk = CheckoutWalk(checkout=checkout)
+    tracks dropped; `command` names the verb in the readers' messages."""
+    walk = CheckoutWalk(checkout=checkout, command=command)
     for relative in roots:
         walk.add(relative=relative)
     if not walk.files and not walk.escaped:
         return FoundSet(checkout=checkout, files=(), escaped=())
-    tracked = _tracked(checkout=checkout, roots=roots)
+    tracked = _tracked(checkout=checkout, roots=roots, command=command)
     return FoundSet(
         checkout=checkout,
         files=tuple(relative for relative in walk.files if relative not in tracked),
@@ -1899,12 +1981,13 @@ class BindPlan:
         return list(dict.fromkeys(paths))
 
 
-def _read_bytes(*, path: Path) -> bytes:
-    """`path`'s bytes; a file that cannot be read raises `CompanionBindError` naming it, never its contents."""
+def _read_bytes(*, path: Path, command: str = BIND_COMMAND) -> bytes:
+    """`path`'s bytes; a file that cannot be read raises `CompanionBindError` naming it, never its contents, `command`
+    naming the verb."""
     try:
         return path.read_bytes()
     except OSError as error:
-        raise CompanionBindError(message=f"companion bind: {path} cannot be read: {_reason(error=error)}") from None
+        raise CompanionBindError(message=f"{command}: {path} cannot be read: {_reason(error=error)}") from None
 
 
 def _nearest_existing(*, path: Path) -> Path:
@@ -2176,6 +2259,365 @@ def delete_moved(*, plan: BindPlan, companion: Path) -> List[str]:
     return left
 
 
+# --- worktree-install: the request (issue #178, design D1 step 1, § Error handling R1 to R3) ------------------------
+
+
+@dataclass(frozen=True)
+class CarriedFile:
+    """One file `worktree-install` places: its `/`-separated path, the same below both checkouts, and its bytes."""
+
+    relative: str
+    data: bytes
+
+
+@dataclass(frozen=True)
+class WorktreeRequest:
+    """A `worktree-install` whose refusals R1 to R3 passed: the clone, its root the main checkout's top, and the linked
+    worktree, resolved."""
+
+    clone: Clone
+    worktree: Path
+
+
+@dataclass(frozen=True)
+class WorktreePlan:
+    """Design D5's plan, judged before any write: the request; the files, in `found_set` order with the local settings
+    file last; and each directory on a destination's path below the worktree's top where nothing was, deepest
+    first."""
+
+    request: WorktreeRequest
+    files: Tuple[CarriedFile, ...]
+    created: Tuple[Path, ...]
+
+
+def _passes(*, problems: List[str], judge: Callable[[], Optional[str]]) -> bool:
+    """Whether `judge()` found no reason: its reason, or every reason of the `InstallModeError` it raised, is appended
+    to `problems`."""
+    count = len(problems)
+    reason = _collected(problems=problems, read=judge)
+    if reason is not None:
+        problems.append(reason)
+    return len(problems) == count
+
+
+def _refusal(*, problems: Sequence[str]) -> WorktreeRefusalError:
+    """One `WorktreeRefusalError` holding every reason, each a `worktree-install:` line (a reason a shared reader
+    raised without that start gets it)."""
+    lines = [problem if problem.startswith(STEP_PREFIX) else f"{STEP_PREFIX}{problem}" for problem in problems]
+    return WorktreeRefusalError(message="; ".join(lines), details=lines)
+
+
+def _worktree_clone(*, working: Path) -> Clone:
+    """R1: the clone the working directory lies in; outside git, a refusal naming it."""
+    try:
+        return Clone.at(root=working)
+    except InstallModeError as error:
+        lines = [f"{STEP_PREFIX}{working} is not in git: {detail}" for detail in error.details]
+        raise WorktreeRefusalError(message=lines[0], details=lines) from None
+
+
+def _mode_problem(*, clone: Clone) -> Optional[str]:
+    """R2: why the install state is not `no-commit`, the state named, or None; a record that cannot be read raises."""
+    mode = read_mode(clone=clone)
+    if mode == MODE_NO_COMMIT:
+        return None
+    return (
+        f"{STEP_PREFIX}the install state of {clone.root} is {mode}, not {MODE_NO_COMMIT}: only the hidden files of a "
+        f"{MODE_NO_COMMIT} install are carried into a worktree"
+    )
+
+
+def _linked_worktree(*, clone: Clone, given: str) -> Path:
+    """R3: `given`, resolved against the working directory, names a linked worktree of the clone: one `git worktree
+    list` names, and not its first (the main checkout)."""
+    worktree = _resolved(path=clone.root / given)
+    trees = _working_trees(clone=clone, command=CMD_WORKTREE_INSTALL)
+    named = f"{STEP_PREFIX}{OPTION_PATH} {given} names {worktree}"
+    if trees[:1] == (worktree,):
+        raise WorktreeRefusalError(message=f"{named}, the main checkout of this clone, not a linked worktree of it")
+    if worktree not in trees:
+        raise WorktreeRefusalError(
+            message=f"{named}, which git worktree list does not name: it is no linked worktree of this clone"
+        )
+    return worktree
+
+
+def worktree_request(*, working: Path, given: str) -> WorktreeRequest:
+    """Design D1 step 1, before any write: R1 the working directory the top of the main checkout of its clone, R2 the
+    install state `no-commit`, R3 `given` a linked worktree of that clone; every reason is listed in one
+    `WorktreeRefusalError`."""
+    problems: List[str] = []
+    clone = _collected(problems=problems, read=lambda: _worktree_clone(working=working))
+    worktree: Optional[Path] = None
+    if clone is not None:
+        _passes(problems=problems, judge=lambda: _main_top_problem(clone=clone, command=CMD_WORKTREE_INSTALL))
+        _passes(problems=problems, judge=lambda: _mode_problem(clone=clone))
+        worktree = _collected(problems=problems, read=lambda: _linked_worktree(clone=clone, given=given))
+    if problems or clone is None or worktree is None:
+        raise _refusal(problems=problems)
+    return WorktreeRequest(clone=clone, worktree=worktree)
+
+
+# --- worktree-install: the plan (issue #178, design D1 step 2, D3 to D5, § Error handling R4 to R9) ----------------
+
+
+def carried_roots(*, clone: Clone) -> Tuple[str, ...]:
+    """Design D3: `_runtime_roots` (`.claude/hooks`, then each `hidden_paths` entry that is `scripts` or lies under
+    it), then `.claude/rules`."""
+    return (*_runtime_roots(clone=clone), RULES_RELATIVE)
+
+
+def local_settings_bytes(*, data: bytes, worktree: Path, name: str) -> bytes:
+    """Design D4: the worktree's local settings file from `data`, the main checkout's, read as UTF-8 JSON that must be
+    one object (else R9, a refusal naming `name`): that object with its members in their order, where its `env` member
+    is an object each of `TEMP_VARIABLES` it holds set to `str(<worktree> / "tmp" / "os-temp")`, no variable added and
+    every other member kept; JSON with indent 2, its members unsorted, and a final line feed."""
+    try:
+        document = _record_document(data=data, name=f"{STEP_PREFIX}{name}")
+    except ModeRecordError as error:
+        raise WorktreeRefusalError(message=error.message, details=error.details) from None
+    if not isinstance(document, dict):
+        raise WorktreeRefusalError(message=f"{STEP_PREFIX}{name}: must hold one JSON object")
+    rewritten = dict(document)
+    environment = rewritten.get(FIELD_ENV)
+    if isinstance(environment, dict):
+        scoped = str(worktree.joinpath(*SCOPED_TEMP_PARTS))
+        rewritten[FIELD_ENV] = {
+            variable: scoped if variable in TEMP_VARIABLES else value for variable, value in environment.items()
+        }
+    return (json.dumps(obj=rewritten, indent=JSON_INDENT) + LINE_END).encode(encoding=TEXT_ENCODING)
+
+
+def _is_hidden(*, relative: str, hidden: Sequence[str]) -> bool:
+    """D3: whether `relative` lies at or under an entry of `hidden` (`hidden_paths`), the paths an anchored line of the
+    clone's one exclude file ignores in every worktree."""
+    return any(relative == entry or relative.startswith(f"{entry}{PATH_SEPARATOR}") for entry in hidden)
+
+
+def _source_problem(*, main: Path, base: Path, relative: str, hidden: Sequence[str]) -> Optional[str]:
+    """R5 and R6 on one carried source, before it is read: a `..` part, a resolved path that is not `<base>/<relative>`
+    as the OS compares paths (`base` the main checkout resolved), or no hidden entry over it; None for a source to
+    read."""
+    if PARENT_PART in PurePosixPath(relative).parts:
+        return f"{STEP_PREFIX}{relative}: its path holds a {PARENT_PART} part, so it is never read"
+    resolved = _resolved(path=main / relative)
+    if resolved != base / relative:
+        return (
+            f"{STEP_PREFIX}{relative}: it resolves to {resolved}, not its own path under the main checkout {base} (a "
+            "link on its path points elsewhere), so it is never read"
+        )
+    if not _is_hidden(relative=relative, hidden=hidden):
+        return (
+            f"{STEP_PREFIX}{relative}: no hidden entry of the clone's exclude file lies over it, so the worktree would "
+            "not ignore its copy"
+        )
+    return None
+
+
+def _source(
+    *, main: Path, base: Path, relative: str, hidden: Sequence[str], problems: List[str]
+) -> Optional[CarriedFile]:
+    """One carried source judged (R5, R6) and, where it passes, its bytes read once; else None, its reason appended."""
+    if not _passes(
+        problems=problems, judge=lambda: _source_problem(main=main, base=base, relative=relative, hidden=hidden)
+    ):
+        return None
+    data = _collected(problems=problems, read=lambda: _read_bytes(path=main / relative, command=CMD_WORKTREE_INSTALL))
+    return None if data is None else CarriedFile(relative=relative, data=data)
+
+
+def _settings_source(
+    *, main: Path, base: Path, hidden: Sequence[str], worktree: Path, problems: List[str]
+) -> Optional[CarriedFile]:
+    """D4 where `LOCAL_SETTINGS_PER_WORKTREE` holds: the main checkout's `.claude/settings.local.json`, judged as a
+    carried source (R5, R6) and by R9, rewritten for `worktree` (`local_settings_bytes`); else None, the reason
+    appended."""
+    source = main / LOCAL_SETTINGS_RELATIVE
+    if not source.is_file():
+        problems.append(
+            f"{STEP_PREFIX}{LOCAL_SETTINGS_RELATIVE}: the main checkout {main} holds no such file, whose registration "
+            "and permissions the worktree's own local settings file takes"
+        )
+        return None
+    carried = _source(main=main, base=base, relative=LOCAL_SETTINGS_RELATIVE, hidden=hidden, problems=problems)
+    if carried is None:
+        return None
+    name = source.as_posix()
+    data = _collected(
+        problems=problems, read=lambda: local_settings_bytes(data=carried.data, worktree=worktree, name=name)
+    )
+    return None if data is None else CarriedFile(relative=LOCAL_SETTINGS_RELATIVE, data=data)
+
+
+def _carried_sources(*, request: WorktreeRequest, problems: List[str]) -> Tuple[Tuple[str, ...], List[CarriedFile]]:
+    """R4 to R6 and R9 over the main checkout (D3, D4), each reason appended: the roots whose tracked paths R7 judges
+    in the worktree, and every source kept with its bytes, in `found_set` order, the local settings file last."""
+    clone = request.clone
+    main = clone.root
+    if not (main / DISPATCHER_RELATIVE).is_file():
+        problems.append(
+            f"{STEP_PREFIX}{DISPATCHER_RELATIVE}: the main checkout {main} holds no such file, so it holds no install "
+            "to carry"
+        )
+    base = _collected(problems=problems, read=lambda: _resolved(path=main))
+    hidden = _collected(problems=problems, read=lambda: hidden_paths(clone=clone))
+    roots = _collected(problems=problems, read=lambda: carried_roots(clone=clone))
+    if base is None or hidden is None or roots is None:
+        return (), []
+    found = _collected(
+        problems=problems, read=lambda: found_set(checkout=main, roots=roots, command=CMD_WORKTREE_INSTALL)
+    )
+    files: List[CarriedFile] = []
+    if found is not None:
+        problems.extend(
+            f"{STEP_PREFIX}{relative} of {main} resolves out of the main checkout, so it is never read"
+            for relative in found.escaped
+        )
+        kept = (_source(main=main, base=base, relative=name, hidden=hidden, problems=problems) for name in found.files)
+        files.extend(carried for carried in kept if carried is not None)
+    if not LOCAL_SETTINGS_PER_WORKTREE:
+        return roots, files
+    settings = _settings_source(main=main, base=base, hidden=hidden, worktree=request.worktree, problems=problems)
+    if settings is not None:
+        files.append(settings)
+    return (*roots, LOCAL_SETTINGS_RELATIVE), files
+
+
+def _destination_problem(*, worktree: Path, relative: str) -> Optional[str]:
+    """R8 on `<worktree>/<relative>` before git is asked: nothing is there, and its nearest existing parent, resolved,
+    is its own path at or under `worktree` (no link and no `..` on the path) and a directory; the reason, or None."""
+    destination = worktree / relative
+    if _holds(path=destination):
+        return f"{STEP_PREFIX}{relative}: {destination} already exists, and the step writes only where nothing is"
+    parent = _nearest_existing(path=destination.parent)
+    resolved = _resolved(path=parent)
+    if resolved != parent or not (parent == worktree or worktree in parent.parents):
+        return (
+            f"{STEP_PREFIX}{relative}: the nearest existing parent {parent} of {destination} resolves to {resolved}, "
+            f"not its own path under the worktree {worktree}"
+        )
+    if not parent.is_dir():
+        return f"{STEP_PREFIX}{relative}: the nearest existing parent {parent} of {destination} is no directory"
+    return None
+
+
+def _destination_problems(*, worktree: Path, roots: Sequence[str], files: Sequence[CarriedFile]) -> List[str]:
+    """R7 and R8 on each destination `<worktree>/<relative>`: none the worktree tracks (`_tracked` over `roots`), each
+    passing `_destination_problem`, then one `_unignored` over those that passed; every reason."""
+    problems: List[str] = []
+    tracked = _collected(
+        problems=problems, read=lambda: _tracked(checkout=worktree, roots=roots, command=CMD_WORKTREE_INSTALL)
+    )
+    if tracked is None:
+        return problems
+    asked: List[str] = []
+    for carried in files:
+        relative = carried.relative
+        if relative in tracked:
+            problems.append(
+                f"{STEP_PREFIX}{relative}: the worktree {worktree} tracks it, and a tracked file is never written"
+            )
+        elif _passes(problems=problems, judge=lambda: _destination_problem(worktree=worktree, relative=relative)):
+            asked.append(relative)
+    if asked:
+        unignored = _collected(
+            problems=problems, read=lambda: _unignored(checkout=worktree, paths=asked, command=CMD_WORKTREE_INSTALL)
+        )
+        problems.extend(
+            f"{STEP_PREFIX}{relative}: git check-ignore in the worktree {worktree} does not report it ignored, so the "
+            "worktree's status would list its copy"
+            for relative in unignored or ()
+        )
+    return problems
+
+
+def _created(*, worktree: Path, files: Sequence[CarriedFile]) -> Tuple[Path, ...]:
+    """D5: each directory on a destination's path below the worktree's top where nothing is yet, each once, deepest
+    first; `_undo` removes it where it is empty again."""
+    missing: Dict[Path, None] = {}
+    for carried in files:
+        for parent in PurePosixPath(carried.relative).parents:
+            directory = worktree / parent.as_posix()
+            if parent.parts and not _holds(path=directory):
+                missing.setdefault(directory, None)
+    return tuple(sorted(missing, key=lambda directory: len(directory.parts), reverse=True))
+
+
+def worktree_plan(*, request: WorktreeRequest) -> WorktreePlan:
+    """Design D1 step 2 and D5: R4 to R6 on the carried sources, each source kept read once, R9 on the local settings
+    file, then R7 and R8 on their destinations; every reason is listed in one `WorktreeRefusalError`, so a plan exists
+    only where none was found."""
+    problems: List[str] = []
+    roots, files = _carried_sources(request=request, problems=problems)
+    if files:
+        problems.extend(_destination_problems(worktree=request.worktree, roots=roots, files=files))
+    if problems:
+        raise _refusal(problems=problems)
+    return WorktreePlan(request=request, files=tuple(files), created=_created(worktree=request.worktree, files=files))
+
+
+# --- worktree-install: the writes (issue #178, design D1 step 3 and D5) ---------------------------------------------
+
+
+def _placed(*, destination: Path, carried: CarriedFile, written: List[Path]) -> List[str]:
+    """D5 for one file: written (`_write`; appended to `written` once the write returned) and read back; every line of
+    its failure, none where it holds its bytes."""
+    try:
+        _write(path=destination, data=carried.data, name=destination.as_posix())
+    except InstallModeError as error:
+        return [f"{STEP_PREFIX}{detail}" for detail in error.details]
+    written.append(destination)
+    try:
+        held = _read_bytes(path=destination, command=CMD_WORKTREE_INSTALL)
+    except InstallModeError as error:
+        return list(error.details)
+    if held != carried.data:
+        return [
+            f"{STEP_PREFIX}{destination.as_posix()} reads back other bytes than the main checkout's {carried.relative}"
+        ]
+    return []
+
+
+def _undo(*, plan: WorktreePlan, written: Sequence[Path]) -> List[str]:
+    """D5: every file this run wrote deleted, last first, then every directory the plan recorded that is empty again,
+    deepest first; a line naming each that could not be deleted, which is never retried."""
+    left: List[str] = []
+    for path in reversed(written):
+        try:
+            path.unlink()
+        except OSError as error:
+            left.append(f"{STEP_PREFIX}{path.as_posix()} could not be deleted: {_reason(error=error)}")
+    for directory in plan.created:
+        if not _holds(path=directory):
+            continue
+        try:
+            directory.rmdir()
+        except OSError as error:
+            left.append(
+                f"{STEP_PREFIX}the directory {directory.as_posix()} could not be deleted: {_reason(error=error)}"
+            )
+    return left
+
+
+def place_worktree(*, plan: WorktreePlan) -> None:
+    """Design D1 step 3 and D5: each planned file written and read back, in plan order. On the first failure `_undo`,
+    then `WorktreePlaceError` naming the path and its error, then each path `_undo` could not delete, or that nothing
+    placed remains. On success one `placed <relative path>` line per file, then `installed <worktree>`, the worktree
+    with forward slashes."""
+    worktree = plan.request.worktree
+    written: List[Path] = []
+    for carried in plan.files:
+        failure = _placed(destination=worktree / carried.relative, carried=carried, written=written)
+        if failure:
+            left = _undo(plan=plan, written=written)
+            ending = left or [f"{STEP_PREFIX}nothing placed remains in {worktree.as_posix()}"]
+            details = (*failure, *ending)
+            raise WorktreePlaceError(message=details[0], details=details)
+    for carried in plan.files:
+        _emit(text=LINE_PLACED.format(path=carried.relative))
+    _emit(text=LINE_INSTALLED.format(worktree=worktree.as_posix()))
+
+
 # --- The command line -----------------------------------------------------------------------------------------------
 
 
@@ -2275,6 +2717,13 @@ def _command_companion_bind(*, arguments: argparse.Namespace, root: Path) -> int
     return _not_pushed_status(result=result, companion=companion)
 
 
+def _command_worktree_install(*, arguments: argparse.Namespace, root: Path) -> int:
+    """Issue #178 design D1: the request (R1 to R3), the plan (R4 to R9), then the writes and their lines (D5)."""
+    request = worktree_request(working=root, given=arguments.path)
+    place_worktree(plan=worktree_plan(request=request))
+    return EXIT_OK
+
+
 def _add_command(*, commands: Any, name: str, help_text: str, handler: Callable[..., int]) -> argparse.ArgumentParser:
     parser: argparse.ArgumentParser = commands.add_parser(name=name, help=help_text, description=help_text)
     parser.set_defaults(handler=handler)
@@ -2340,6 +2789,19 @@ def _parser() -> argparse.ArgumentParser:
     )
     instructions.add_argument(
         OPTION_FROM, dest=DEST_SOURCE, required=True, metavar="FILE", help="the root instructions, outside the target"
+    )
+    worktree = _add_command(
+        commands=commands,
+        name=CMD_WORKTREE_INSTALL,
+        help_text="copy this no-commit install's hidden hooks, rules and scripts into a linked worktree of its clone",
+        handler=_command_worktree_install,
+    )
+    worktree.add_argument(
+        OPTION_PATH,
+        dest=DEST_PATH,
+        required=True,
+        metavar="WORKTREE",
+        help="the linked worktree: absolute, or relative to the working directory",
     )
     _add_companion_commands(commands=commands)
     return parser

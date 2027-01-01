@@ -1,0 +1,150 @@
+mutant 01-11 applied: src/payload/scripts/install_mode.py sha256 e3d38cfb0d32ab01180b84bdd87a0fc551ab650e908457d0bb28c102ad575af9 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+.FFF.F.......FF...F......F.F.                                            [100%]
+================================== FAILURES ===================================
+__________ test_the_step_carries_every_hidden_file_and_nothing_else ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:1013: in test_the_step_carries_every_hidden_file_and_nothing_else
+    @hypothesis.given(layout=hidden_layouts())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_worktree.py:1037: in test_the_step_carries_every_hidden_file_and_nothing_else
+    assert run.outcome.out == step_output(placed=expected, worktree=worktree), f"{layout}: {run.outcome}"
+E   AssertionError: HiddenLayout(files=(('.claude/hooks/hooks.py', b''), ('credentials/github-pat.txt', b'not-a-real-token\n'), ('.claude/agent-state/spec-conductor/resume_state.md', b'Phase: IMPLEMENT\n'), ('.claude/specs/feature-a/requirements.md', b'# Requirements of feature-a\n'), ('.claude/worktrees/notes-beside-the-worktrees.md', b'# a note beside the worktrees\n'), ('.claude/docs/run-identity.md', b'# the run identity\n'), ('.claude/agents/spec-author.md', b'# an agent of the install\n'), ('.claude/FRAMEWORK_COMMIT', b'0123456789abcdef0123456789abcdef01234567 2026-12-01 v2026.12.01\n'), ('CLAUDE.local.md', b'# the root instructions of the install\n'), ('config/framework.json', b'{"update": {"mode": "ask"}}\n'), ('.claude/settings.local.json', b'{\n  "permissions": {}\n}\n')), script_entries=()): Outcome(code=0, out='installed D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw0/worktree-install-property0/target/.claude/worktrees/issue-2\n', err='', logged=())
+E   assert 'installed D:...ees/issue-2\n' == 'placed .clau...ees/issue-2\n'
+E     
+E     [0m[91m- placed .claude/hooks/hooks.py[39;49;00m[90m[39;49;00m
+E     [90m [39;49;00m installed D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw0/worktree-install-property0/target/.claude/worktrees/issue-2[90m[39;49;00m
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_step_carries_every_hidden_file_and_nothing_else(
+E       property_world=<src.payload.test.test_install_mode_worktree.StepWorld object at 0x000001402F9F9160>,
+E       layout=HiddenLayout(files=(('.claude/hooks/hooks.py', b''),
+E         ('credentials/github-pat.txt', b'not-a-real-token\n'),
+E         ('.claude/agent-state/spec-conductor/resume_state.md',
+E          b'Phase: IMPLEMENT\n'),
+E         ('.claude/specs/feature-a/requirements.md',
+E          b'# Requirements of feature-a\n'),
+E         ('.claude/worktrees/notes-beside-the-worktrees.md',
+E          b'# a note beside the worktrees\n'),
+E         ('.claude/docs/run-identity.md', b'# the run identity\n'),
+E         ('.claude/agents/spec-author.md', b'# an agent of the install\n'),
+E         ('.claude/FRAMEWORK_COMMIT',
+E          b'0123456789abcdef0123456789abcdef01234567 2026-12-01 v2026.12.01\n'),
+E         ('CLAUDE.local.md', b'# the root instructions of the install\n'),
+E         ('config/framework.json', b'{"update": {"mode": "ask"}}\n'),
+E         ('.claude/settings.local.json', b'{\n  "permissions": {}\n}\n')),
+E        script_entries=()),
+E   )
+_________ test_the_local_settings_file_is_rewritten_for_the_worktree __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1263: in test_the_local_settings_file_is_rewritten_for_the_worktree
+    assert problems == [], f"{problems}: true {written.outcome}; false {unwritten.outcome}"
+E   AssertionError: ['constant true: the placed lines end with the settings file', 'constant false: the placed lines name no settings file']: true Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\nplaced .claude/settings.local.json\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw1/test_the_local_settings_file_i0/world/target/.claude/worktrees/issue-1\n', err='', logged=()); false Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw1/test_the_local_settings_file_i0/world/target/.claude/worktrees/issue-2\n', err='', logged=())
+E   assert ['constant tr...ettings file'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mconstant true: the placed lines end with the settings file[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_worktree_status_is_empty_after_the_step[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1067: in test_the_worktree_status_is_empty_after_the_step
+    assert placed == sorted(world.carried(per_worktree=per_worktree)), f"the step placed {placed}: {run.outcome}"
+E   AssertionError: the step placed ['.claude/rules/coding-standards.md', '.claude/rules/no-guessing.md', 'scripts/framework_settings.py', 'scripts/install_mode.py']: Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw0/test_the_worktree_status_is_em0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['.claude/rul...tall_mode.py'] == ['.claude/hoo...sing.md', ...]
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33m.claude/rules/coding-standards.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m.claude/hooks/CONTRACT_VERSION[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains 4 more items, first extra item: [0m[33m'[39;49;00m[33m.claude/rules/coding-standards.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_worktree_status_is_empty_after_the_step[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1067: in test_the_worktree_status_is_empty_after_the_step
+    assert placed == sorted(world.carried(per_worktree=per_worktree)), f"the step placed {placed}: {run.outcome}"
+E   AssertionError: the step placed ['.claude/rules/coding-standards.md', '.claude/rules/no-guessing.md', '.claude/settings.local.json', 'scripts/framework_settings.py', 'scripts/install_mode.py']: Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\nplaced .claude/settings.local.json\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw0/test_the_worktree_status_is_em1/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['.claude/rul...tall_mode.py'] == ['.claude/hoo...sing.md', ...]
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33m.claude/rules/coding-standards.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m.claude/hooks/CONTRACT_VERSION[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains 4 more items, first extra item: [0m[33m'[39;49;00m[33m.claude/rules/no-guessing.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_refusal_names_its_path_and_writes_nothing[r5-a-hooks-link-out-of-the-main-checkout] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=0, out='placed scripts/install_mode.py
+E     placed scripts/framework_settings.py
+E     placed .claude/rules/coding...f-bestem/pytest-39166/popen-gw1/test_a_refusal_names_its_path_5/target/.claude/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding...f-bestem/pytest-39166/popen-gw1/test_a_refusal_names_its_path_5/target/.claude/worktrees/issue-1\n', err='', logged=()).code
+E    +    where Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding...f-bestem/pytest-39166/popen-gw1/test_a_refusal_names_its_path_5/target/.claude/worktrees/issue-1\n', err='', logged=()) = StepRun(outcome=Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .cla...39166/popen-gw1/test_a_refusal_names_its_path_5/target/.claude/worktrees/issue-1\n', err='', logged=()), declared=True).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r8-a-destination-already-present] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=0, out='placed scripts/install_mode.py
+E     placed scripts/framework_settings.py
+E     placed .claude/rules/coding...f-bestem/pytest-39166/popen-gw0/test_a_refusal_names_its_path_3/target/.claude/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding...f-bestem/pytest-39166/popen-gw0/test_a_refusal_names_its_path_3/target/.claude/worktrees/issue-1\n', err='', logged=()).code
+E    +    where Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding...f-bestem/pytest-39166/popen-gw0/test_a_refusal_names_its_path_3/target/.claude/worktrees/issue-1\n', err='', logged=()) = StepRun(outcome=Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .cla...39166/popen-gw0/test_a_refusal_names_its_path_3/target/.claude/worktrees/issue-1\n', err='', logged=()), declared=True).outcome
+_ test_a_refusal_names_its_path_and_writes_nothing[r8-a-claude-link-out-of-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1466: in assert_refused
+    assert problems == [], f"{problems}: {run.outcome}; the path {named}; changed {changed} and {changed_common}"
+E   AssertionError: ['a reason names the path']: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/rules/coding-standards.md: the nearest existing parent D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\target\\.claude\\worktrees\\issue-1\\.claude of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\target\\.claude\\worktrees\\issue-1\\.claude\\rules\\coding-standards.md resolves to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\outside-claude, not its own path under the worktree D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\target\\.claude\\worktrees\\issue-1', 'worktree-install: .claude/rules/no-guessing.md: the nearest existing parent D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\target\\.claude\\worktrees\\issue-1\\.claude of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\target\\.claude\\worktrees\\issue-1\\.claude\\rules\\no-guessing.md resolves to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\outside-claude, not its own path under the worktree D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39166\\popen-gw0\\test_a_refusal_names_its_path_5\\target\\.claude\\worktrees\\issue-1')); the path ('.claude/hooks/hooks.py', '.claude\\hooks\\hooks.py'); changed [] and []
+E   assert ['a reason names the path'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma reason names the path[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: .claude/rules/coding-standards.md: the nearest existing parent D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\target\.claude\worktrees\issue-1\.claude of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\target\.claude\worktrees\issue-1\.claude\rules\coding-standards.md resolves to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\outside-claude, not its own path under the worktree D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\target\.claude\worktrees\issue-1
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: .claude/rules/no-guessing.md: the nearest existing parent D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\target\.claude\worktrees\issue-1\.claude of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\target\.claude\worktrees\issue-1\.claude\rules\no-guessing.md resolves to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\outside-claude, not its own path under the worktree D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39166\popen-gw0\test_a_refusal_names_its_path_5\target\.claude\worktrees\issue-1
+______ test_the_step_makes_no_link[settings-read-from-the-main-checkout] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1656: in test_the_step_makes_no_link
+    assert problems == [], f"{problems}: absent {absent}, shared {shared}, links {links}; {run.outcome}"
+E   AssertionError: ['every carried file placed']: absent ['.claude/hooks/CONTRACT_VERSION', '.claude/hooks/hooklib.py', '.claude/hooks/hooks.config.json', '.claude/hooks/hooks.py'], shared [], links []; Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw0/test_the_step_makes_no_link_se0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['every carried file placed'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mevery carried file placed[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_the_step_makes_no_link[settings-kept-with-the-worktree] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1656: in test_the_step_makes_no_link
+    assert problems == [], f"{problems}: absent {absent}, shared {shared}, links {links}; {run.outcome}"
+E   AssertionError: ['every carried file placed']: absent ['.claude/hooks/CONTRACT_VERSION', '.claude/hooks/hooklib.py', '.claude/hooks/hooks.config.json', '.claude/hooks/hooks.py'], shared [], links []; Outcome(code=0, out='placed scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\nplaced .claude/settings.local.json\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39166/popen-gw0/test_the_step_makes_no_link_se1/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['every carried file placed'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mevery carried file placed[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_carries_every_hidden_file_and_nothing_else
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_local_settings_file_is_rewritten_for_the_worktree
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_worktree_status_is_empty_after_the_step[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_worktree_status_is_empty_after_the_step[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r5-a-hooks-link-out-of-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r8-a-destination-already-present]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r8-a-claude-link-out-of-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-kept-with-the-worktree]
+================== 9 failed, 20 passed in 105.08s (0:01:45) ===================
+exit=1
+mutant 01-11 restored: src/payload/scripts/install_mode.py sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

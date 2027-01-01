@@ -238,9 +238,10 @@ AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
 # Part 2.3 row sets `push.default` and names the guard, the item 3 row checks both, and what the guard does not cover
 # follows the table in place of the leak guard among the missing capabilities. It holds issue #172's disclosure question
 # (its design C6): the list of missing capabilities ends at the update of this install (#183), and the paragraph of the
-# disclosure question and its fenced block follow it. It holds issue #191's team question (its design C7): after the
-# disclosure question's block, the paragraph of the team question, the roles and the token a team answer needs, and its
-# fenced block, `alone` the recommended option. Each cited page is split across two literals only to keep 120 columns.
+# disclosure question and its fenced block follow it. Issue #178's design D8 drops the per-issue worktree's install
+# from that list. It holds issue #191's team question (its design C7): after the disclosure question's block, the
+# paragraph of the team question, the roles and the token a team answer needs, and its fenced block, `alone` the
+# recommended option. Each cited page is split across two literals only to keep 120 columns.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -307,8 +308,8 @@ RULE_8_TEXT = (
     "#172 | The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from another clone, a "
     "`core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or "
     "glob line, such as `scripts/__pycache__/`. The no-commit mode also lacks capabilities that are no step of this "
-    "prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of "
-    "this install (#183). **The disclosure question**, in the five-line shape of `continuous-work.md`, goes in the "
+    "prompt, and the report names each as not yet available: the update of this install (#183). **The disclosure "
+    "question**, in the five-line shape of `continuous-work.md`, goes in the "
     "one message of Rule 6 when Rule 6 asks the install-mode question, and applies only to a `no-commit` answer. "
     "Where Rule 6's `install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`, run the same "
     "way, prints `unasked`, it is asked without Rule 6's question, in one message with Rule 9's question where "

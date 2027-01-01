@@ -1,0 +1,80 @@
+mutant 02-43 (AC-3.1, AC-3.2): the step leaves an unignored file in the worktree
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '    _emit(text=LINE_INSTALLED.format(worktree=worktree.as_posix()))\n'
+  + '    (worktree / "install-stamp.txt").write_bytes(b"placed\\n")\n    _emit(text=LINE_INSTALLED.format(worktree=worktree.as_posix()))\n'
+applied: sha256 88775c6ed2dc5d002ae335e16f1fda132e9c0f92f2359bf2edfd90276b579edf (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [39 items]
+
+..F..F.F...............................                                  [100%]
+================================== FAILURES ===================================
+__________ test_the_step_carries_every_hidden_file_and_nothing_else ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:1081: in test_the_step_carries_every_hidden_file_and_nothing_else
+    @hypothesis.given(layout=hidden_layouts())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_worktree.py:1107: in test_the_step_carries_every_hidden_file_and_nothing_else
+    assert placed == wanted, f"{layout}: the worktree's untracked files {sorted(placed)}, expected {sorted(wanted)}"
+E   AssertionError: HiddenLayout(files=(('.claude/hooks/hooks.py', b''), ('credentials/github-pat.txt', b'not-a-real-token\n'), ('.claude/agent-state/spec-conductor/resume_state.md', b'Phase: IMPLEMENT\n'), ('.claude/specs/feature-a/requirements.md', b'# Requirements of feature-a\n'), ('.claude/worktrees/notes-beside-the-worktrees.md', b'# a note beside the worktrees\n'), ('.claude/docs/run-identity.md', b'# the run identity\n'), ('.claude/agents/spec-author.md', b'# an agent of the install\n'), ('.claude/FRAMEWORK_COMMIT', b'0123456789abcdef0123456789abcdef01234567 2026-12-01 v2026.12.01\n'), ('CLAUDE.local.md', b'# the root instructions of the install\n'), ('config/framework.json', b'{"update": {"mode": "ask"}}\n'), ('.claude/settings.local.json', b'{\n  "permissions": {}\n}\n')), script_entries=()): the worktree's untracked files ['.claude/hooks/hooks.py', 'install-stamp.txt'], expected ['.claude/hooks/hooks.py']
+E   assert {'install-sta...ooks.py': b''} == {'.claude/hoo...ooks.py': b''}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Left contains 1 more item:
+E     [0m{[33m'[39;49;00m[33minstall-stamp.txt[39;49;00m[33m'[39;49;00m: [33mb[39;49;00m[33m'[39;49;00m[33mplaced[39;49;00m[33m\n[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_step_carries_every_hidden_file_and_nothing_else(
+E       property_world=<src.payload.test.test_install_mode_worktree.StepWorld object at 0x000002E867F25550>,
+E       layout=HiddenLayout(files=(('.claude/hooks/hooks.py', b''),
+E         ('credentials/github-pat.txt', b'not-a-real-token\n'),
+E         ('.claude/agent-state/spec-conductor/resume_state.md',
+E          b'Phase: IMPLEMENT\n'),
+E         ('.claude/specs/feature-a/requirements.md',
+E          b'# Requirements of feature-a\n'),
+E         ('.claude/worktrees/notes-beside-the-worktrees.md',
+E          b'# a note beside the worktrees\n'),
+E         ('.claude/docs/run-identity.md', b'# the run identity\n'),
+E         ('.claude/agents/spec-author.md', b'# an agent of the install\n'),
+E         ('.claude/FRAMEWORK_COMMIT',
+E          b'0123456789abcdef0123456789abcdef01234567 2026-12-01 v2026.12.01\n'),
+E         ('CLAUDE.local.md', b'# the root instructions of the install\n'),
+E         ('config/framework.json', b'{"update": {"mode": "ask"}}\n'),
+E         ('.claude/settings.local.json', b'{\n  "permissions": {}\n}\n')),
+E        script_entries=()),
+E   )
+_ test_the_worktree_status_is_empty_after_the_step[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1135: in test_the_worktree_status_is_empty_after_the_step
+    assert placed == sorted(world.carried(per_worktree=per_worktree)), f"the step placed {placed}: {run.outcome}"
+E   AssertionError: the step placed ['.claude/hooks/CONTRACT_VERSION', '.claude/hooks/hooklib.py', '.claude/hooks/hooks.config.json', '.claude/hooks/hooks.py', '.claude/rules/coding-standards.md', '.claude/rules/no-guessing.md', 'install-stamp.txt', 'scripts/framework_settings.py', 'scripts/install_mode.py']: Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hooks.config.json\nplaced .claude/hooks/hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39316/popen-gw0/test_the_worktree_status_is_em0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['.claude/hoo...sing.md', ...] == ['.claude/hoo...sing.md', ...]
+E     
+E     At index 6 diff: [0m[33m'[39;49;00m[33minstall-stamp.txt[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mscripts/framework_settings.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mscripts/install_mode.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_worktree_status_is_empty_after_the_step[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1135: in test_the_worktree_status_is_empty_after_the_step
+    assert placed == sorted(world.carried(per_worktree=per_worktree)), f"the step placed {placed}: {run.outcome}"
+E   AssertionError: the step placed ['.claude/hooks/CONTRACT_VERSION', '.claude/hooks/hooklib.py', '.claude/hooks/hooks.config.json', '.claude/hooks/hooks.py', '.claude/rules/coding-standards.md', '.claude/rules/no-guessing.md', '.claude/settings.local.json', 'install-stamp.txt', 'scripts/framework_settings.py', 'scripts/install_mode.py']: Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hooks.config.json\nplaced .claude/hooks/hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\nplaced .claude/settings.local.json\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39316/popen-gw0/test_the_worktree_status_is_em1/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['.claude/hoo...sing.md', ...] == ['.claude/hoo...sing.md', ...]
+E     
+E     At index 7 diff: [0m[33m'[39;49;00m[33minstall-stamp.txt[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mscripts/framework_settings.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mscripts/install_mode.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_carries_every_hidden_file_and_nothing_else
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_worktree_status_is_empty_after_the_step[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_worktree_status_is_empty_after_the_step[settings-kept-with-the-worktree]
+=================== 3 failed, 36 passed in 67.77s (0:01:07) ===================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

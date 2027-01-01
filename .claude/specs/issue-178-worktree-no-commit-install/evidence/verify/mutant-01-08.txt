@@ -1,0 +1,36 @@
+mutant 01-08 applied: src/payload/scripts/install_mode.py sha256 329ea32e1deda3cadcd41a2dd5fb9fd15a245c799125b40e8feb1e1cfba0bbba (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+...........................FF                                            [100%]
+================================== FAILURES ===================================
+______ test_the_step_makes_no_link[settings-read-from-the-main-checkout] ______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1656: in test_the_step_makes_no_link
+    assert problems == [], f"{problems}: absent {absent}, shared {shared}, links {links}; {run.outcome}"
+E   AssertionError: ['no .claude/worktrees in the worktree']: absent [], shared [], links []; Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hooks.config.json\nplaced .claude/hooks/hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39159/popen-gw1/test_the_step_makes_no_link_se0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['no .claude/...the worktree'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mno .claude/worktrees in the worktree[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_the_step_makes_no_link[settings-kept-with-the-worktree] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1656: in test_the_step_makes_no_link
+    assert problems == [], f"{problems}: absent {absent}, shared {shared}, links {links}; {run.outcome}"
+E   AssertionError: ['no .claude/worktrees in the worktree']: absent [], shared [], links []; Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hooks.config.json\nplaced .claude/hooks/hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\nplaced .claude/settings.local.json\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39159/popen-gw0/test_the_step_makes_no_link_se0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['no .claude/...the worktree'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mno .claude/worktrees in the worktree[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-kept-with-the-worktree]
+================== 2 failed, 27 passed in 103.65s (0:01:43) ===================
+exit=1
+mutant 01-08 restored: src/payload/scripts/install_mode.py sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

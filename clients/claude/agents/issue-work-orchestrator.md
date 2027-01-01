@@ -609,7 +609,17 @@ Issue X is already locked locally and claimed on the tracker from SELECT.
    `git worktree add .claude/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main>`,
    where `<slug>` describes the issue/work (e.g. `issue-77-invoke-grant`). Always pass
    `-b <descriptive>` off
-   `origin/<main>` (not off the local `main`). Resolve and record the ABSOLUTE worktree
+   `origin/<main>` (not off the local `main`). Next, `python scripts/install_mode.py get`, run from the session's
+   directory, names the install mode: it prints `no-commit` → run
+   `python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>` from the session's directory,
+   as its own command, before any other command runs in the worktree (its venv included) and before any delegate is
+   dispatched for it, whether or not a companion is bound; it prints `committed` or `not-installed` → no step, as
+   today. If `get` or the step exits non-zero, run no other command in the worktree and dispatch no delegate for it:
+   remove the worktree and its branch (`git worktree remove .claude/worktrees/issue-<X>`, `--force` only where git
+   refuses because the step was stopped mid-write — nothing but the step has run there — then
+   `git branch -D issue-<X>-<slug>`), and escalate once as for a hard blocker ("Escalation"), quoting the standard
+   error in the `AWAITING_USER` line, never on the issue (the wrapper refuses `comment-issue` in a no-commit clone).
+   Resolve and record the ABSOLUTE worktree
    path as `WORKTREE`, the branch as `BRANCH` (and in your registry
    entry) — those exact field names, the ones the `session-register` gate seeds and the hooks read.
    The `spec-stop-gate` gate reads `WORKTREE` to locate a spec that lives inside this worktree, so a
@@ -921,7 +931,8 @@ descriptive message.
    runs the same check before it releases `Phase: HANDED_OFF`.
 3. Post the hand-off note: the landing (`landed <sha>`), the evidence path, what the post-deploy check must
    show. Append `Phase: DONE` + `Status: COMPLETED` to `workflow_state.md`.
-4. Clean up as MERGE_CLEANUP step 2 (nothing unpushed — asserted; venv first; worktree; local branch); the PR
+4. Clean up as MERGE_CLEANUP step 2 (nothing unpushed — asserted; venv first; worktree, with its carried install;
+   local branch); the PR
    landed, so its remote branch goes (`delete-remote-branch` / `delete-branch` unless the host's delete-on-merge
    removed it). KEEP the tracker claim until the watcher verifies the issue. Release the local lock ("Run
    registry & locks").
@@ -947,8 +958,10 @@ if the host didn't auto-delete):
    (release file handles — locked DLLs otherwise block `git worktree remove` on Windows).
    Then remove the worktree: `git worktree remove .claude/worktrees/issue-<X>` (use
    `--force` ONLY after confirming no uncommitted work would be lost), then
-   `git branch -D issue-<X>-<slug>`. Verify NO leftover files: `git worktree list` no
-   longer shows it and the directory is gone.
+   `git branch -D issue-<X>-<slug>`; MERGE_CLEANUP is not run in the no-commit mode ("The no-commit install"), and
+   where a no-commit worktree is removed (PREPARE step 2's failure path) the removal takes its carried install with
+   it, every carried path being excluded, so the plain removal succeeds. Verify NO leftover files: `git worktree list`
+   no longer shows it and the directory is gone.
 3. **Release the local lock and update the registry.** Release `.locks/issue-<X>.lock` ("Run
    registry & locks"), clear `CURRENT_ISSUE` in `resume_state.md` (APPEND a new block), and refresh
    this run's registry `status`/`last_heartbeat` (the registry entry has no
@@ -962,7 +975,7 @@ if the host didn't auto-delete):
    You never deploy a branch to the shared environment yourself, never hold a deploy lock
    or a merge freeze, and never ask the operator to sign in or capture anything. If the
    trunk pipeline fails, the fix is not done: rework in a FRESH worktree cut from
-   `origin/<main>` until it is green, or revert if the fix is not immediate.
+   `origin/<main>` as PREPARE step 2 cuts it, until it is green, or revert if the fix is not immediate.
 
 ## RESOLVE
 Close issue X per the **issue-tracking** rule: post a final comment linking the merged

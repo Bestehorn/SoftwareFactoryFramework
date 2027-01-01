@@ -1,0 +1,33 @@
+mutant 02-32 (AC-4.1): CheckoutWalk._names drops the OS error
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '                message=f"{self.command}: {relative} of {self.checkout} cannot be listed: {_reason(error=error)}"'
+  + '                message=f"{self.command}: {relative} of {self.checkout} cannot be listed"'
+applied: sha256 85e9eb5f242e505dd4e542adfe395374f8adf3b3ca882b51107cd6324595cc0f (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+...F......                                                               [100%]
+================================== FAILURES ===================================
+_ test_a_failed_reader_names_its_path_and_its_error[a-carried-directory-that-cannot-be-listed] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1833: in test_a_failed_reader_names_its_path_and_its_error
+    assert problems == [], f"{problems}: {run.outcome}; the path {call.named}; the error {failing.errors}"
+E   AssertionError: ['a line names the path and its error']: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/rules of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39293\\popen-gw1\\test_a_failed_reader_names_its1\\target cannot be listed',)); the path ('.claude/rules', '.claude\\rules'); the error ('cannot be listed', 'Permission denied')
+E   assert ['a line name...nd its error'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma line names the path and its error[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: .claude/rules of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39293\popen-gw1\test_a_failed_reader_names_its1\target cannot be listed
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_reader_names_its_path_and_its_error[a-carried-directory-that-cannot-be-listed]
+======================== 1 failed, 9 passed in 15.81s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK
