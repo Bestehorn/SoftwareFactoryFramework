@@ -1,5 +1,5 @@
 ---
-description: End-of-session close-out — confirm the assigned work is actually complete (landed and closed, or landed with only its post-deploy check handed off per the delivery settings) INCLUDING every task item on its issue (reopening an issue closed over unfinished items), wait out the PR's own running CI in the foreground, clean up this session's own files, temp residue, worktree/branch/lock and claim markers, record a terminal Phase, then report the SESSION verdict over one fixed nine-row table — and archive only after it.
+description: End-of-session close-out — confirm the assigned work is actually complete (landed and closed, or landed with only its post-deploy check handed off per the delivery settings) INCLUDING every task item on its issue (reopening an issue closed over unfinished items), wait out the PR's own running CI in the foreground, clean up this session's own files, temp residue, worktree/branch/lock and claim markers, record a terminal Phase, then report the SESSION verdict over one fixed nine-row table — and archive only after it. In a no-commit install the work is done at the open pull request with the target's CI green, and the worktree, branch and lock are kept.
 argument-hint: "[nothing]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion, CronList, CronDelete, mcp__ccd_session_mgmt__archive_session, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
@@ -32,6 +32,17 @@ branches, locks or issues — they are not your business and reporting them is n
 your own scope from `.claude/agent-state/issue-work-orchestrator/registry.json` → your
 `runs/<run-id>/` → the seeded `CURRENT_ISSUE` / `WORKTREE` / `BRANCH` / `PR` fields. With no
 run state, your scope is the current working tree.
+
+**In a no-commit install** (where `python scripts/install_mode.py get` prints `no-commit`), these
+replace the parts of the steps they name; every other part reads as written:
+- Step 1's done is the end state, `pull request open — target CI green`.
+- Step 2 reads nothing; its row says `no-commit: the tracker list is the maintainers'`.
+- Step 3 runs no `framework_update_issue.py file`.
+- Step 4's remedy for an unignored never-commit file is `python scripts/install_mode.py exclude <entry>`.
+- Step 6 keeps what work-issue's close-out keeps — the worktree, the local branch, the remote branch
+  where one exists and the local lock — pushes nothing and releases no claim; its row is ✅
+  `kept for open PR #<n>`, or ✅ `kept: disclosure stop, no pull request` after a disclosure stop.
+- Step 7 comments on nothing and closes nothing; its row is ✅ `no-commit: nothing written to the tracker`.
 
 **Read `.claude/docs/run-identity.md` BEFORE this run's first state write.** It is the
 binding contract for run identity, the seeded fields, the release vocabulary, and the gate
@@ -341,7 +352,7 @@ verbatim.
 worked or filed, ascending by number, `- none` if there were none:
 
 ```
-- #<n> <worked → closed | worked → landed, deploy check pending | worked → left open | filed> — <≤70 chars: PR, evidence, or why>
+- #<n> <worked → closed | worked → landed, deploy check pending | worked → pull request open, target CI green | worked → left open | filed> — <≤70 chars: PR, evidence, or why>
 ```
 
 One line each, no sub-bullets, no grouping headers. An unticked task item that legitimately
