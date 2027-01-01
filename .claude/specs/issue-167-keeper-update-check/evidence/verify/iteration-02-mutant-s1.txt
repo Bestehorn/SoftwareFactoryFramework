@@ -1,0 +1,46 @@
+Mutant s1: stream_text does not strip the decoded stream
+Clause: AC-5 / DL-013: the first line holding more than white space
+Owning row: test_the_line_is_the_first_line_holding_more_than_white_space
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -124,7 +124,7 @@
+     so a stream is bytes, or None for a step that raised."""
+     if stream is None:
+         return ""
+-    return stream.decode(encoding=STREAM_ENCODING, errors=DECODE_ERRORS).strip()
++    return stream.decode(encoding=STREAM_ENCODING, errors=DECODE_ERRORS)
+ 
+ 
+ def first_line(*, stream: Optional[bytes]) -> str:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py ...............F....     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+________ test_the_line_is_the_first_line_holding_more_than_white_space ________
+src\payload\test\test_fleet_framework_update.py:1823: in test_the_line_is_the_first_line_holding_more_than_white_space
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the white space before the first line, a-blank-first: the outcome's line is 'the check step exited 0 and printed no line', not the step's first line 'current v2026.12.31 (listed)' (AC-5)
+E     the white space before the first line, b-white-space-first: the outcome's line is 'the check step exited 11 and printed no line', not the step's first line 'held v2026.12.31: cooldown until 2027-01-07 (listed)' (AC-5)
+E   assert not ["the white space before the first line, a-blank-first: the outcome's line is 'the check step exited 0 and printed no ...ited 11 and printed no line', not the step's first line 'held v2026.12.31: cooldown until 2027-01-07 (listed)' (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:160 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38937\test_the_line_is_the_first_lin0\a-blank-first printed no line (exit 0); standard error: 
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:160 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38937\test_the_line_is_the_first_lin0\b-white-space-first printed no line (exit 11); standard error:
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_line_is_the_first_line_holding_more_than_white_space
+======================== 1 failed, 77 passed in 41.62s ========================
+exit=1
+seconds=44.7

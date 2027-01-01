@@ -1,0 +1,42 @@
+Mutant l1: the first tick's limit kept by the stage and reused in every later tick
+Clause: AC-3: the limit is TIME_SHARE of tick.remaining() at the stage's start; AC-1: no record of its own
+Owning row: none named; test_every_tick_runs_the_check runs two ticks
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -57,6 +57,7 @@
+ #: The share of the tick's remaining time at the stage's start that the stage's steps may take together.
+ TIME_SHARE = 0.5
+ NO_TIME_LEFT = 0.0
++FIRST_ENDS_AT: List[float] = []
+ 
+ # --- The steps (DL-002, DL-008; docs/framework-update-check.md) -----------------------------------------------------
+ #: The check's exit when a newer release may be installed: ``framework_update_check.py`` ``EXIT_AVAILABLE``.
+@@ -109,7 +110,9 @@
+ 
+     def __init__(self, *, tick: TickContext) -> None:
+         self.tick = tick
+-        self.ends_at = tick.monotonic() + TIME_SHARE * tick.remaining()
++        if not FIRST_ENDS_AT:
++            FIRST_ENDS_AT.append(tick.monotonic() + TIME_SHARE * tick.remaining())
++        self.ends_at = FIRST_ENDS_AT[0]
+ 
+     def left(self) -> float:
+         """The seconds left of the limit now; none once the tick has expired."""
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper_update.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper_update.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper_update.py .                                          [100%]
+
+============================= 1 passed in 50.77s ==============================
+exit=0
+seconds=53.0
