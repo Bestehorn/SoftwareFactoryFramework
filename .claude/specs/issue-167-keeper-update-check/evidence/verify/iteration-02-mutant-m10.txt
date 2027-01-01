@@ -1,0 +1,42 @@
+Mutant m10: iteration 01 mutant 10: an outcome recorded when the check finds nothing left of the limit
+Clause: AC-3 / DL-012: a project left without a step has no outcome
+Owning row: test_no_check_starts_once_an_earlier_check_spent_the_limit
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -202,6 +202,7 @@
+     later step starts."""
+     checked = run_step(tick=tick, entry=entry, step=CHECK_STEP, limit=limit)
+     if checked is None:
++        entry.update_check = UpdateCheckOutcome(step=STEP_CHECK, exit_status=None, line="the time limit is spent", at=tick.started_at)
+         return False
+     entry.update_check = checked
+     if checked.exit_status != EXIT_AVAILABLE:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py .............F......     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________ test_no_check_starts_once_an_earlier_check_spent_the_limit __________
+src\payload\test\test_fleet_framework_update.py:1741: in test_no_check_starts_once_an_earlier_check_spent_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the tick's entry of b-second: the unserved ProjectEntry's update_check is UpdateCheckOutcome(step='check', exit_status=None, line='the time limit is spent', at='2026-12-31T12:00:00Z'), not None
+E     the limit an earlier check spent, b-second: the unserved entry's update_check is {'at': '2026-12-31T12:00:00Z', 'exit_status': None, 'line': 'the time limit is spent', 'step': 'check'}, not null (AC-5)
+E   assert not ["the tick's entry of b-second: the unserved ProjectEntry's update_check is UpdateCheckOutcome(step='check', exit_stat...t': '2026-12-31T12:00:00Z', 'exit_status': None, 'line': 'the time limit is spent', 'step': 'check'}, not null (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_check_starts_once_an_earlier_check_spent_the_limit
+======================== 1 failed, 77 passed in 40.85s ========================
+exit=1
+seconds=43.9

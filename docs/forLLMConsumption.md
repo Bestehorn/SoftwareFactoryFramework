@@ -138,7 +138,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last
   tick and each project's state. Not installed into projects until issue #125 (S1) ships it. Suite:
   `src/payload/test/test_fleet_keeper.py`; the `e2e` job of `.github/workflows/ci.yml` runs `test/e2e/e2e_keeper.py`.
-  Design: `.claude/specs/issue-107-keeper-core/design.md`.
+  Design: `.claude/specs/issue-107-keeper-core/design.md`. Its `framework-update` stage
+  (`fleet_keeper/stages/framework_update.py`, issue #167) runs the framework update check every tick and, on exit 10,
+  `framework_update_issue.py file`; the outcome is the snapshot's `update_check` and `status`'s `update` line. Suite:
+  `src/payload/test/test_fleet_framework_update.py`; e2e `test/e2e/e2e_keeper_update.py`. Spec:
+  `.claude/specs/issue-167-keeper-update-check/change.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

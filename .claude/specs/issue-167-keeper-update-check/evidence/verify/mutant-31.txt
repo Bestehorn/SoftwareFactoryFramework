@@ -1,0 +1,77 @@
+Mutant 31: CLASS observe
+Clause: AC-1 held in safe mode and after a failure
+Owning row: test_the_stage_is_held_after_a_failure_and_in_safe_mode
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -49,7 +49,7 @@
+ 
+ # --- D2's stage contract (DL-001) -----------------------------------------------------------------------------------
+ STAGE = "framework-update"
+-CLASS = CLASS_ACT
++CLASS = "observe"
+ #: Above ``project_state.ORDER`` (0): the stage runs after the project-state stage.
+ ORDER = 100
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py F.F.F...F.F....          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+______________________ test_the_stage_meets_the_contract ______________________
+src\payload\test\test_fleet_framework_update.py:1068: in test_the_stage_meets_the_contract
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the stage's CLASS is 'observe', not 'act' (DL-001)
+E   assert not ["the stage's CLASS is 'observe', not 'act' (DL-001)"]
+__________ test_only_an_available_project_with_the_script_is_checked __________
+src\payload\test\test_fleet_framework_update.py:1130: in test_only_an_available_project_with_the_script_is_checked
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the three projects: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'ran')
+E   assert not ["the three projects: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'ran')"]
+___________ test_the_stage_is_held_after_a_failure_and_in_safe_mode ___________
+src\payload\test\test_fleet_framework_update.py:1210: in test_the_stage_is_held_after_a_failure_and_in_safe_mode
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: after a failure: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'held')
+E     after a failure, served: the unserved entry's update_check is {'at': '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'the check step exited 0 and printed no line', 'step': 'check'}, not null (AC-5)
+E     in safe mode: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'held')
+E     in safe mode, served: the unserved entry's update_check is {'at': '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'the check step exited 0 and printed no line', 'step': 'check'}, not null (AC-5)
+E     a held stage ran the steps [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38843\\test_the_stage_is_held_after_a0\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38843\\test_the_stage_is_held_after_a0\\served', 'framework_update_check.py')] (AC-1)
+E   assert not ["after a failure: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'held')", "after a f...\pytest-of-bestem\\\\pytest-38843\\\\test_the_stage_is_held_after_a0\\\\served', 'framework_update_check.py')] (AC-1)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38843\test_the_stage_is_held_after_a0\served printed no line (exit 0); standard error: 
+WARNING  fleet_keeper.loop:loop.py:617 keeper 56009149f54040b9a6cedd4cf5335edd: the tick started 2026-12-31T12:00:00Z was failing: stage fails-once: RuntimeError: the first tick of the framework-update rows fails here
+WARNING  fleet_keeper.loop:loop.py:619 keeper 56009149f54040b9a6cedd4cf5335edd entered safe mode: 1 failing ticks in a row
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38843\test_the_stage_is_held_after_a0\served printed no line (exit 0); standard error:
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'ran')
+E   assert not ["the failing steps: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'ran')"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38843\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38843\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38843\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: \nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38843\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error:
+_________________ test_no_step_starts_once_the_limit_is_spent _________________
+src\payload\test\test_fleet_framework_update.py:1542: in test_no_step_starts_once_the_limit_is_spent
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the spent limit: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'ran')
+E   assert not ["the spent limit: the stage framework-update is ('observe', 'ran') in the last tick, not ('act', 'ran')"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_meets_the_contract
+FAILED src/payload/test/test_fleet_framework_update.py::test_only_an_available_project_with_the_script_is_checked
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_is_held_after_a_failure_and_in_safe_mode
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_limit_is_spent
+======================== 5 failed, 68 passed in 47.56s ========================
+exit=1
+seconds=51.6

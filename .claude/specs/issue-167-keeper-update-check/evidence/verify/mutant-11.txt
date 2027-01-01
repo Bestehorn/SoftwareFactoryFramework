@@ -1,0 +1,49 @@
+Mutant 11: the check's outcome dropped when the file step cannot start
+Clause: AC-5 the last step's outcome recorded
+Owning row: test_no_step_starts_once_the_limit_is_spent
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -207,8 +207,8 @@
+     checked = run_step(tick=tick, entry=entry, step=CHECK_STEP, limit=limit)
+     if checked is None:
+         return False
+-    entry.update_check = checked
+     if checked.exit_status != EXIT_AVAILABLE:
++        entry.update_check = checked
+         return True
+     filed = run_step(tick=tick, entry=entry, step=FILE_STEP, limit=limit)
+     if filed is None:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ..........FF...          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_no_step_starts_once_the_limit_is_spent _________________
+src\payload\test\test_fleet_framework_update.py:1542: in test_no_step_starts_once_the_limit_is_spent
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the spent limit, a-first: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E   assert not ["the spent limit, a-first: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)"]
+________________ test_no_step_starts_once_the_tick_has_expired ________________
+src\payload\test\test_fleet_framework_update.py:1575: in test_no_step_starts_once_the_tick_has_expired
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the expired tick, a-first: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E   assert not ["the expired tick, a-first: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_limit_is_spent
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_tick_has_expired
+======================== 2 failed, 71 passed in 46.94s ========================
+exit=1
+seconds=49.7

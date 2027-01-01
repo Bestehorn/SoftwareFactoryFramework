@@ -1,0 +1,199 @@
+Mutant n2: subprocess.run also given input=b"" beside stdin=DEVNULL (the real run raises ValueError, the double does not)
+Clause: AC-1: no standard input; AC-3: the step leaves the tick healthy
+Owning row (expected): the e2e only (the double accepts any keyword)
+Tree: HEAD beb7b20229371c3f6441f71a5d18e47dd0ec0377; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -172,6 +172,7 @@
+             args=step.argv(framework_root=entry.project.framework_root),
+             cwd=entry.directory,
+             stdin=subprocess.DEVNULL,
++            input=b"",
+             capture_output=True,
+             timeout=timeout,
+             check=False,
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper_update.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper_update.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper_update.py F                                          [100%]
+
+================================== FAILURES ===================================
+_______________ test_the_keeper_tick_files_the_framework_update _______________
+test\e2e\e2e_keeper_update.py:585: in test_the_keeper_tick_files_the_framework_update
+    assert not problems, _failure_message(problems=problems, runs=runs)
+E   AssertionError: the keeper's update scenario found these problems:
+E     - `tick` with update.mode off exited 1, not 0
+E     - with update.mode off the clone's update_check is None, not {'step': 'check', 'exit_status': 13, 'line': 'off: update.mode is off; nothing checked', 'at': '2027-01-01T01:21:57Z'} (AC-4)
+E     - `tick` with update.mode auto exited 1, not 0
+E     - with update.mode auto the clone's update_check is None, not an object (AC-5)
+E     - the open issues labelled framework-update are [], not [(None, 'Framework update to v2026.01.07')]: exit 0
+E     standard output:
+E     []
+E     
+E     standard error:
+E     
+E     - plain `status` wrote [('keeper', 'stopped'), ('mode', 'stopped'), ('conditions', 'none'), ('last tick', 'failing, started 2027-01-01T01:22:01Z'), ('idle', 'true'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-gce9xl15\\clone (ok)')], not one update line after its one project line (AC-5)
+E     --- `tick`, update.mode off ---
+E     exit code 1, killed at its bound: False; standard output:
+E     
+E     standard error:
+E     INFO: keeper 3191b4436dc34d1aa55e81d7edddce37 started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-gce9xl15\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-gce9xl15\clone, release v2026.01.05, adapter None
+E     WARNING: keeper 3191b4436dc34d1aa55e81d7edddce37: the tick started 2027-01-01T01:21:57Z was failing: stage framework-update: ValueError: stdin and input arguments may not both be used.
+E     INFO: keeper 3191b4436dc34d1aa55e81d7edddce37 stopped: exit code 1
+E     
+E     --- `status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "stopped",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-gce9xl15\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 1,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "3191b4436dc34d1aa55e81d7edddce37",
+E         "last_forge_pass_at": "2027-01-01T01:21:57Z",
+E         "last_tick": {
+E           "ended_at": "2027-01-01T01:21:58Z",
+E           "errors": [
+E             "stage framework-update: ValueError: stdin and input arguments may not both be used."
+E           ],
+E           "forge_pass": true,
+E           "outcome": "failing",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             },
+E             {
+E               "class": "act",
+E               "result": "error",
+E               "stage": "framework-update"
+E             }
+E           ],
+E           "started_at": "2027-01-01T01:21:57Z"
+E         },
+E         "legs": [],
+E         "mode": "stopped",
+E         "pid": 8440,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-gce9xl15\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "missing",
+E             "state": "rebuilt",
+E             "update_check": null
+E           }
+E         ],
+E         "release": "v2026.01.05",
+E         "skipped_records": [],
+E         "started_at": "2027-01-01T01:21:57Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E     --- `tick`, update.mode auto ---
+E     exit code 1, killed at its bound: False; standard output:
+E     
+E     standard error:
+E     INFO: keeper eaf2c2aa2ddc4695bd284c695874866f started: host root D:\Users\bestem\AppData\Local\Temp\sff-e2e-gce9xl15\host-root, copy D:\Users\bestem\AppData\Local\Temp\sff-e2e-gce9xl15\clone, release v2026.01.05, adapter None
+E     WARNING: keeper eaf2c2aa2ddc4695bd284c695874866f: the tick started 2027-01-01T01:22:01Z was failing: stage framework-update: ValueError: stdin and input arguments may not both be used.
+E     INFO: keeper eaf2c2aa2ddc4695bd284c695874866f stopped: exit code 1
+E     
+E     --- `status --json` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     {
+E       "keeper": "stopped",
+E       "heartbeat": null,
+E       "conditions": [],
+E       "status": {
+E         "adapter": null,
+E         "conditions": [],
+E         "copy": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-gce9xl15\\clone",
+E         "discovery_failures": [],
+E         "failing_ticks": 1,
+E         "format": 1,
+E         "healthy_ticks": 0,
+E         "idle": true,
+E         "keeper_id": "eaf2c2aa2ddc4695bd284c695874866f",
+E         "last_forge_pass_at": "2027-01-01T01:22:01Z",
+E         "last_tick": {
+E           "ended_at": "2027-01-01T01:22:02Z",
+E           "errors": [
+E             "stage framework-update: ValueError: stdin and input arguments may not both be used."
+E           ],
+E           "forge_pass": true,
+E           "outcome": "failing",
+E           "stages": [
+E             {
+E               "class": "observe",
+E               "result": "ran",
+E               "stage": "project-state"
+E             },
+E             {
+E               "class": "act",
+E               "result": "error",
+E               "stage": "framework-update"
+E             }
+E           ],
+E           "started_at": "2027-01-01T01:22:01Z"
+E         },
+E         "legs": [],
+E         "mode": "stopped",
+E         "pid": 27996,
+E         "projects": [
+E           {
+E             "available": true,
+E             "directory": "D:\\Users\\bestem\\AppData\\Local\\Temp\\sff-e2e-gce9xl15\\clone",
+E             "fleet_runs": 0,
+E             "forge": "github",
+E             "open_issues": 0,
+E             "reason": "",
+E             "state": "ok",
+E             "update_check": null
+E           }
+E         ],
+E         "release": "v2026.01.05",
+E         "skipped_records": [],
+E         "started_at": "2027-01-01T01:22:01Z"
+E       }
+E     }
+E     
+E     standard error:
+E     
+E     --- `status` ---
+E     exit code 0, killed at its bound: False; standard output:
+E     keeper: stopped
+E     mode: stopped
+E     conditions: none
+E     last tick: failing, started 2027-01-01T01:22:01Z
+E     idle: true
+E     project: D:\Users\bestem\AppData\Local\Temp\sff-e2e-gce9xl15\clone (ok)
+E     
+E     standard error:
+E     
+E   assert not ['`tick` with update.mode off exited 1, not 0', "with update.mode off the clone's update_check is None, not {'step': '...\AppData\\\\Local\\\\Temp\\\\sff-e2e-gce9xl15\\\\clone (ok)')], not one update line after its one project line (AC-5)"]
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_keeper_update.py::test_the_keeper_tick_files_the_framework_update
+============================= 1 failed in 31.37s ==============================
+exit=1
+seconds=33.5

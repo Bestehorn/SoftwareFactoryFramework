@@ -1,0 +1,123 @@
+Mutant 22: shell=True
+Clause: AC-1 no shell
+Owning row: test_only_an_available_project_with_the_script_is_checked
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -179,6 +179,7 @@
+             capture_output=True,
+             timeout=timeout,
+             check=False,
++            shell=True,
+         )
+     except subprocess.TimeoutExpired as error:
+         kind = type(error).__name__
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ..FF.FFFFFFF..F          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+__________ test_only_an_available_project_with_the_script_is_checked __________
+src\payload\test\test_fleet_framework_update.py:1130: in test_only_an_available_project_with_the_script_is_checked
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the three projects, call 0 (framework_update_check.py of c-served): shell is True, not False (AC-1)
+E   assert not ['the three projects, call 0 (framework_update_check.py of c-served): shell is True, not False (AC-1)']
+_______________________ test_every_tick_runs_the_check ________________________
+src\payload\test\test_fleet_framework_update.py:1167: in test_every_tick_runs_the_check
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the two ticks, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the two ticks, call 1 (framework_update_check.py of served): shell is True, not False (AC-1)
+E   assert not ['the two ticks, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)', 'the two ticks, call 1 (framework_update_check.py of served): shell is True, not False (AC-1)']
+___________ test_available_files_the_update_issue_in_the_same_tick ____________
+src\payload\test\test_fleet_framework_update.py:1257: in test_available_files_the_update_issue_in_the_same_tick
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the available check, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the available check, call 1 (framework_update_issue.py of served): shell is True, not False (AC-1)
+E   assert not ['the available check, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)', 'the available check, call 1 (framework_update_issue.py of served): shell is True, not False (AC-1)']
+____________________ test_no_other_exit_runs_the_file_step ____________________
+src\payload\test\test_fleet_framework_update.py:1308: in test_no_other_exit_runs_the_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check exiting 0, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the check exiting 1, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the check exiting 2, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the check exiting 11, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the check exiting 12, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the check exiting 13, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the check exiting 14, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E   assert not ['the check exiting 0, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)', 'the check exit...se (AC-1)', 'the check exiting 13, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)', ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38820\test_no_other_exit_runs_the_fi0\exit-1\served printed no line (exit 1); standard error: usage: framework_update_check.py [-h] {record-source} ...
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38820\test_no_other_exit_runs_the_fi0\exit-2\served printed no line (exit 2); standard error: usage: framework_update_check.py [-h] {record-source} ...
+_________________________ test_off_runs_no_file_step __________________________
+src\payload\test\test_fleet_framework_update.py:1339: in test_off_runs_no_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check that is off, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E   assert not ['the check that is off, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)']
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps, call 0 (framework_update_check.py of a-check-error): shell is True, not False (AC-1)
+E     the failing steps, call 1 (framework_update_check.py of b-check-busy): shell is True, not False (AC-1)
+E     the failing steps, call 2 (framework_update_check.py of c-check-not-configured): shell is True, not False (AC-1)
+E     the failing steps, call 3 (framework_update_check.py of d-file-error): shell is True, not False (AC-1)
+E     the failing steps, call 4 (framework_update_issue.py of d-file-error): shell is True, not False (AC-1)
+E     the failing steps, call 5 (framework_update_check.py of e-file-busy): shell is True, not False (AC-1)
+E     the failing steps, call 6 (framework_update_issue.py of e-file-busy): shell is True, not False (AC-1)
+E     the failing steps, call 7 (framework_update_check.py of f-file-not-configured): shell is True, not False (AC-1)
+E     the failing steps, call 8 (framework_update_issue.py of f-file-not-configured): shell is True, not False (AC-1)
+E     the failing steps, call 9 (framework_update_check.py of g-check-cannot-start): shell is True, not False (AC-1)
+E     the failing steps, call 10 (framework_update_check.py of h-check-timed-out): shell is True, not False (AC-1)
+E   assert not ['the failing steps, call 0 (framework_update_check.py of a-check-error): shell is True, not False (AC-1)', 'the faili... (AC-1)', 'the failing steps, call 5 (framework_update_check.py of e-file-busy): shell is True, not False (AC-1)', ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38820\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38820\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38820\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: \nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38820\\test_a_failing_step_leaves_the0\\h-check-timed-out printed no line (TimeoutExpired after 150 s); standard error:
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1506: in test_each_timeout_is_what_is_left_of_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the moving clock, call 0 (framework_update_check.py of a-first): shell is True, not False (AC-1)
+E     the moving clock, call 1 (framework_update_issue.py of a-first): shell is True, not False (AC-1)
+E     the moving clock, call 2 (framework_update_check.py of b-second): shell is True, not False (AC-1)
+E     the moving clock, call 3 (framework_update_issue.py of b-second): shell is True, not False (AC-1)
+E   assert not ['the moving clock, call 0 (framework_update_check.py of a-first): shell is True, not False (AC-1)', 'the moving clock...not False (AC-1)', 'the moving clock, call 3 (framework_update_issue.py of b-second): shell is True, not False (AC-1)']
+_________________ test_no_step_starts_once_the_limit_is_spent _________________
+src\payload\test\test_fleet_framework_update.py:1542: in test_no_step_starts_once_the_limit_is_spent
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the spent limit, call 0 (framework_update_check.py of a-first): shell is True, not False (AC-1)
+E   assert not ['the spent limit, call 0 (framework_update_check.py of a-first): shell is True, not False (AC-1)']
+________________ test_no_step_starts_once_the_tick_has_expired ________________
+src\payload\test\test_fleet_framework_update.py:1575: in test_no_step_starts_once_the_tick_has_expired
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the expired tick, call 0 (framework_update_check.py of a-first): shell is True, not False (AC-1)
+E   assert not ['the expired tick, call 0 (framework_update_check.py of a-first): shell is True, not False (AC-1)']
+_____________________ test_a_tick_writes_only_fleet_state _____________________
+src\payload\test\test_fleet_framework_update.py:1735: in test_a_tick_writes_only_fleet_state
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the two written ticks, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)
+E     the two written ticks, call 1 (framework_update_issue.py of served): shell is True, not False (AC-1)
+E     the two written ticks, call 2 (framework_update_check.py of served): shell is True, not False (AC-1)
+E   assert not ['the two written ticks, call 0 (framework_update_check.py of served): shell is True, not False (AC-1)', 'the two writ... False (AC-1)', 'the two written ticks, call 2 (framework_update_check.py of served): shell is True, not False (AC-1)']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_only_an_available_project_with_the_script_is_checked
+FAILED src/payload/test/test_fleet_framework_update.py::test_every_tick_runs_the_check
+FAILED src/payload/test/test_fleet_framework_update.py::test_available_files_the_update_issue_in_the_same_tick
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_other_exit_runs_the_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_off_runs_no_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_limit_is_spent
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_step_starts_once_the_tick_has_expired
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_tick_writes_only_fleet_state
+======================= 10 failed, 63 passed in 43.09s ========================
+exit=1
+seconds=46.4

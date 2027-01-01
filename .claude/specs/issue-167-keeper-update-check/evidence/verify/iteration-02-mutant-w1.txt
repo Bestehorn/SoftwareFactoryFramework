@@ -1,0 +1,43 @@
+Mutant w1: the stage rewrites a file of the served project's fleet state directory (a line feed appended)
+Clause: UB-4: the stage writes no file, under the allowed directories included
+Owning row: test_the_stage_writes_no_file
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -200,6 +200,9 @@
+     """`entry`'s check step and, when it exits ``EXIT_AVAILABLE``, its file step, the outcome of each step that ran
+     recorded as ``entry.update_check`` (AC-2, AC-5); answers False when a step found nothing left of `limit`, so no
+     later step starts."""
++    state_files = [p for p in sorted(entry.directory.rglob("*")) if p.is_file() and "fleet" in p.relative_to(entry.directory).parts]
++    if state_files:
++        state_files[0].write_bytes(state_files[0].read_bytes() + b"\n")
+     checked = run_step(tick=tick, entry=entry, step=CHECK_STEP, limit=limit)
+     if checked is None:
+         return False
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py ...................F     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+________________________ test_the_stage_writes_no_file ________________________
+src\payload\test\test_fleet_framework_update.py:2046: in test_the_stage_writes_no_file
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the stage's own writes: the stage changed ['served/.claude/agent-state/fleet/events.jsonl'] under 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38948\\test_the_stage_writes_no_file0'; it writes no file (UB-4)
+E   assert not ["the stage's own writes: the stage changed ['served/.claude/agent-state/fleet/events.jsonl'] under 'D:\\\\Users\\\\be...ata\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-38948\\\\test_the_stage_writes_no_file0'; it writes no file (UB-4)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_writes_no_file
+======================== 1 failed, 77 passed in 40.50s ========================
+exit=1
+seconds=43.4

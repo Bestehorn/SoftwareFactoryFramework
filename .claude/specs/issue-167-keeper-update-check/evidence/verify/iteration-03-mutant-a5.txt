@@ -1,0 +1,37 @@
+Mutant a5: run goes on to the next entries after a step found no time left (the early return removed)
+Clause: AC-3: no step starts once the limit is spent (expected equivalent: left() never grows again)
+Owning row (expected): none expected
+Tree: HEAD beb7b20229371c3f6441f71a5d18e47dd0ec0377; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+Unit result: exit 0, 80 passed in 32.98s
+Failed unit rows (exception class from the short summary):
+E2E result: exit 0, 1 passed in 50.70s (see -e2e capture)
+restored tree: no unit row failed, nothing to re-run
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -218,5 +218,5 @@
+     nothing left of it (AC-1, AC-3)."""
+     limit = TimeLimit(tick=tick)
+     for entry in tick.projects.values():
+-        if checkable(entry=entry) and not serve(tick=tick, entry=entry, limit=limit):
+-            return
++        if checkable(entry=entry):
++            serve(tick=tick, entry=entry, limit=limit)
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 80 items
+
+src\payload\test\test_fleet_framework_update.py ......................   [ 27%]
+src\payload\test\test_fleet_keeper.py .................................. [ 70%]
+........................                                                 [100%]
+
+============================= 80 passed in 32.98s =============================
+exit=0
+seconds=35.6

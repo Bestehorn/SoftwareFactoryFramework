@@ -1,0 +1,49 @@
+Mutant 55: update line without the step
+Clause: AC-5 update line names each member
+Owning row: test_status_writes_an_update_line_per_outcome
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/commands/status.py mutated as below, then its saved bytes written back:
+sha256 before de978c05fdc1ea8fa203b57ad23ffe3a76c34650b307083da72a3c1dfeae862d, after de978c05fdc1ea8fa203b57ad23ffe3a76c34650b307083da72a3c1dfeae862d, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/commands/status.py
++++ src/payload/scripts/fleet_keeper/commands/status.py
+@@ -84,7 +84,7 @@
+ PROJECT_SHOWN = "{directory} ({state})"
+ PROJECT_WITH_REASON = "{directory} ({state}; {reason})"
+ PROJECT_NOT_OBJECT = "an entry that is no object"
+-UPDATE_SHOWN = "{directory}: {line} ({step}, exit {exit_status}, at {at})"
++UPDATE_SHOWN = "{directory}: {line} (exit {exit_status}, at {at})"
+ LIST_SEPARATOR = ", "
+ 
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ............FF.          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1626: in test_the_snapshot_and_status_show_the_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the shown outcome: the update line 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38899\\test_the_snapshot_and_status_s0\\a-served: in-progress v2026.12.31: issue #7 (created) (exit 0, at 2026-12-31T12:00:00Z)' does not name ['file'] (AC-5)
+E   assert not ["the shown outcome: the update line 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-...-served: in-progress v2026.12.31: issue #7 (created) (exit 0, at 2026-12-31T12:00:00Z)' does not name ['file'] (AC-5)"]
+________________ test_status_writes_an_update_line_per_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1687: in test_status_writes_an_update_line_per_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the written snapshot: the update line 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38899\\test_status_writes_an_update_l0\\a-off: off: update.mode is off; nothing checked (exit 13, at 2026-12-31T12:00:00Z)' does not name ['check'] (AC-5)
+E     the written snapshot: the update line 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38899\\test_status_writes_an_update_l0\\d-filed: in-progress v2026.12.31: issue #7 (created) (exit 0, at 2026-12-31T12:00:00Z)' does not name ['file'] (AC-5)
+E   assert not ["the written snapshot: the update line 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pyte...d-filed: in-progress v2026.12.31: issue #7 (created) (exit 0, at 2026-12-31T12:00:00Z)' does not name ['file'] (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+FAILED src/payload/test/test_fleet_framework_update.py::test_status_writes_an_update_line_per_outcome
+======================== 2 failed, 71 passed in 54.13s ========================
+exit=1
+seconds=59.2

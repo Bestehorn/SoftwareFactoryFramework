@@ -1,0 +1,16 @@
+The e2e scenario on the unmutated tree, after the mutants: complete output.
+Tree: HEAD beb7b20229371c3f6441f71a5d18e47dd0ec0377, unmutated; sha256 of src/payload/scripts/fleet_keeper/stages/framework_update.py: f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1
+$ python scripts/run_tests.py --workers 1 test/e2e/e2e_keeper_update.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e/e2e_keeper_update.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\e2e\e2e_keeper_update.py .                                          [100%]
+
+============================= 1 passed in 48.83s ==============================
+exit=0
+seconds=51.3

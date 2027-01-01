@@ -1,0 +1,96 @@
+Mutant a4: the stage serves only the first checkable entry of a tick
+Clause: AC-1: the check once for each checkable entry of tick.projects, in order
+Owning row (expected): every row with two or more served projects
+Tree: HEAD beb7b20229371c3f6441f71a5d18e47dd0ec0377; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+Unit result: exit 1, 4 failed, 76 passed in 40.12s
+Failed unit rows (exception class from the short summary):
+  src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy - AssertionError
+  src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit - AssertionError
+  src/payload/test/test_fleet_framework_update.py::test_the_line_is_the_first_line_holding_more_than_white_space - AssertionError
+  src/payload/test/test_fleet_framework_update.py::test_the_stage_makes_no_write_while_it_runs - AssertionError
+restored tree, the failed rows re-run: exit 0, 4 passed in 3.70s
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -218,5 +218,6 @@
+     nothing left of it (AC-1, AC-3)."""
+     limit = TimeLimit(tick=tick)
+     for entry in tick.projects.values():
+-        if checkable(entry=entry) and not serve(tick=tick, entry=entry, limit=limit):
++        if checkable(entry=entry):
++            serve(tick=tick, entry=entry, limit=limit)
+             return
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 80 items
+
+src\payload\test\test_fleet_framework_update.py .........FF.....F....F   [ 27%]
+src\payload\test\test_fleet_keeper.py .................................. [ 70%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1770: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\b-check-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\h-check-timed-out', 'framework_update_check.py')]
+E     the failing steps, b-check-busy: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, c-check-not-configured: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, d-file-error: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, e-file-busy: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, f-file-not-configured: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, g-check-cannot-start: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, h-check-timed-out: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\d-file-error', the step 'file', the status 1 or the cause None, and the standard error 'STDERR OF THE FILE STEP: the forge refused the label'; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused']
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\g-check-cannot-start', the step 'check', the status None or the cause 'OSError', and the standard error ''; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused']
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\h-check-timed-out', the step 'check', the status None or the cause 'TimeoutExpired', and the standard error 'STDERR OF THE TIMED-OUT CHECK \ufffd: the listing did not answer'; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused']
+E   assert not ["the failing steps: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\py...file-not-configured: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)", ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:160 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1810: in test_each_timeout_is_what_is_left_of_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the moving clock: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_issue.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_each_timeout_is_what_is_l0\\a-first', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_each_timeout_is_what_is_l0\\b-second', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_each_timeout_is_what_is_l0\\b-second', 'framework_update_issue.py')]
+E     the moving clock: the timeouts are [150.0, 131.25], not what is left of the limit, [150.0, 131.25, 112.5, 93.75]
+E     the moving clock, b-second: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E   assert not ["the moving clock: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pyt...e moving clock, b-second: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)"]
+________ test_the_line_is_the_first_line_holding_more_than_white_space ________
+src\payload\test\test_fleet_framework_update.py:2056: in test_the_line_is_the_first_line_holding_more_than_white_space
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the white space before the first line: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_line_is_the_first_lin0\\a-blank-first', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_line_is_the_first_lin0\\a-blank-first', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_line_is_the_first_lin0\\b-white-space-first', 'framework_update_check.py')]
+E     the white space before the first line, b-white-space-first: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E   assert not ["the white space before the first line: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\py...ine, b-white-space-first: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)"]
+_________________ test_the_stage_makes_no_write_while_it_runs _________________
+src\payload\test\test_fleet_framework_update.py:2331: in test_the_stage_makes_no_write_while_it_runs
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the writes while the stage runs: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_stage_makes_no_write_0\\a-filed', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_stage_makes_no_write_0\\a-filed', 'framework_update_issue.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_stage_makes_no_write_0\\a-filed', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_stage_makes_no_write_0\\a-filed', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39004\\test_the_stage_makes_no_write_0\\b-failing', 'framework_update_check.py')]
+E   assert not ["the writes while the stage runs: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-o...p\\\\pytest-of-bestem\\\\pytest-39004\\\\test_the_stage_makes_no_write_0\\\\b-failing', 'framework_update_check.py')]"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_line_is_the_first_line_holding_more_than_white_space
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_stage_makes_no_write_while_it_runs
+======================== 4 failed, 76 passed in 40.12s ========================
+exit=1
+seconds=42.9
+--- the failed rows on the restored tree ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit src/payload/test/test_fleet_framework_update.py::test_the_line_is_the_first_line_holding_more_than_white_space src/payload/test/test_fleet_framework_update.py::test_the_stage_makes_no_write_while_it_runs
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit src/payload/test/test_fleet_framework_update.py::test_the_line_is_the_first_line_holding_more_than_white_space src/payload/test/test_fleet_framework_update.py::test_the_stage_makes_no_write_while_it_runs
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 4 items
+
+src\payload\test\test_fleet_framework_update.py ....                     [100%]
+
+============================== 4 passed in 3.70s ==============================
+exit=0
+seconds=6.2

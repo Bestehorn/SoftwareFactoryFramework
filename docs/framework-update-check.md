@@ -98,8 +98,9 @@ A caller may run the check as often as it likes: while the stamp is younger than
 plus this host's fixed offset of less than an hour, it answers from the record, with no network call and no write.
 Otherwise it takes the lock and runs one listing,
 `git -c credential.helper= -c core.askPass= ls-remote --tags --refs <update.source_url> refs/tags/v*`, which offers
-no credential and fetches nothing. The keeper's tick calls it on every tick and runs the update steps on exit 10. The
-session callers (Remote Sync of the issue-work orchestrator, step 2 of `/continue-work`, Step 3 of `/close-session`)
+no credential and fetches nothing. The keeper's tick, through its `framework-update` stage
+(`src/payload/scripts/fleet_keeper/stages/framework_update.py`, issue #167), calls it on every tick and runs the update
+steps on exit 10. The session callers (Remote Sync of the issue-work orchestrator, step 2 of `/continue-work`, Step 3 of `/close-session`)
 run it once after their own network step and continue whatever it exits; it is never re-issued, since its 11 is a
 held release, not a wait's timeout.
 

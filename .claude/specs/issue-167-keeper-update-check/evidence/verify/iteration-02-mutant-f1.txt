@@ -1,0 +1,42 @@
+Mutant f1: first_line does not strip the line it answers
+Clause: AC-5 / DL-013: the line stripped
+Owning row: test_the_line_is_the_first_line_holding_more_than_white_space
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -131,7 +131,7 @@
+     """The first line of the captured standard output `stream` that holds more than white space, stripped; empty when
+     it holds none (DL-013). ``stream_text`` strips the stream before it is split, so its first line is that line."""
+     lines = stream_text(stream=stream).splitlines()
+-    return lines[0].strip() if lines else ""
++    return lines[0] if lines else ""
+ 
+ 
+ def checkable(*, entry: ProjectEntry) -> bool:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py ...............F....     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+________ test_the_line_is_the_first_line_holding_more_than_white_space ________
+src\payload\test\test_fleet_framework_update.py:1823: in test_the_line_is_the_first_line_holding_more_than_white_space
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the white space before the first line, b-white-space-first: the outcome's line is 'held v2026.12.31: cooldown until 2027-01-07 (listed)  ', not the step's first line 'held v2026.12.31: cooldown until 2027-01-07 (listed)' (AC-5)
+E   assert not ["the white space before the first line, b-white-space-first: the outcome's line is 'held v2026.12.31: cooldown until 2027-01-07 (listed)  ', not the step's first line 'held v2026.12.31: cooldown until 2027-01-07 (listed)' (AC-5)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_line_is_the_first_line_holding_more_than_white_space
+======================== 1 failed, 77 passed in 51.23s ========================
+exit=1
+seconds=54.7
