@@ -1,0 +1,43 @@
+mutant 02-27 (AC-4.1): _unignored drops git's failure
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '            message=f"{command}: the ignore rules of {checkout} cannot be judged for {judged}: {checked.failure()}"'
+  + '            message=f"{command}: the ignore rules of {checkout} cannot be judged for {judged}"'
+applied: sha256 72160d938c9a28ff9bd8f4af69aecad81ada4ab935c96d2b9ee37a723b286e62 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+.......FF.                                                               [100%]
+================================== FAILURES ===================================
+_ test_a_failed_reader_names_its_path_and_its_error[r8-a-git-check-ignore-in-the-worktree-that-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1833: in test_a_failed_reader_names_its_path_and_its_error
+    assert problems == [], f"{problems}: {run.outcome}; the path {call.named}; the error {failing.errors}"
+E   AssertionError: ['a line names the path and its error']: Outcome(code=1, out='', err='', logged=('worktree-install: the ignore rules of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39288\\popen-gw1\\test_a_failed_reader_names_its3\\target\\.claude\\worktrees\\issue-1 cannot be judged for .claude/hooks/CONTRACT_VERSION, .claude/hooks/hooklib.py, .claude/hooks/hooks.config.json, .claude/hooks/hooks.py, scripts/install_mode.py, scripts/framework_settings.py, .claude/rules/coding-standards.md, .claude/rules/no-guessing.md',)); the path ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39288\\popen-gw1\\test_a_failed_reader_names_its3\\target\\.claude\\worktrees\\issue-1', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39288/popen-gw1/test_a_failed_reader_names_its3/target/.claude/worktrees/issue-1'); the error ('cannot be judged', 'check-ignore', 'exited 97', "fatal: the test's git refused this call")
+E   assert ['a line name...nd its error'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma line names the path and its error[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: the ignore rules of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39288\popen-gw1\test_a_failed_reader_names_its3\target\.claude\worktrees\issue-1 cannot be judged for .claude/hooks/CONTRACT_VERSION, .claude/hooks/hooklib.py, .claude/hooks/hooks.config.json, .claude/hooks/hooks.py, scripts/install_mode.py, scripts/framework_settings.py, .claude/rules/coding-standards.md, .claude/rules/no-guessing.md
+_______ test_the_bind_ignore_judgement_names_a_check_ignore_that_fails ________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:2020: in test_the_bind_ignore_judgement_names_a_check_ignore_that_fails
+    assert problems == [], f"{problems}: {reason!r}"
+E   AssertionError: ['it names the command and its exit status']: 'companion bind: the ignore rules of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39288\\popen-gw1\\test_the_bind_ignore_judgement0\\a-directory-in-no-repository cannot be judged for credentials/any-name, config/framework.local.json, .claude/agent-state/any-name'
+E   assert ['it names th... exit status'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mit names the command and its exit status[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_reader_names_its_path_and_its_error[r8-a-git-check-ignore-in-the-worktree-that-fails]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_bind_ignore_judgement_names_a_check_ignore_that_fails
+======================== 2 failed, 8 passed in 14.41s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

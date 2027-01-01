@@ -1,0 +1,206 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -o addopts=-ra --import-mode=importlib --cov=src/payload/scripts --cov-report=term-missing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+.............................                                            [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.2-final-0 _______________
+
+Name                                                                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------------------------------------------------------
+src\payload\scripts\ci_outage_mode.py                                          77     77     0%   42-185
+src\payload\scripts\fleet.py                                                   28     28     0%   26-69
+src\payload\scripts\fleet_keeper\__init__.py                                    0      0   100%
+src\payload\scripts\fleet_keeper\adapter.py                                    82     82     0%   29-173
+src\payload\scripts\fleet_keeper\adapters\__init__.py                           0      0   100%
+src\payload\scripts\fleet_keeper\adapters\null.py                              46     46     0%   15-90
+src\payload\scripts\fleet_keeper\adapters\posix.py                             41     41     0%   24-99
+src\payload\scripts\fleet_keeper\cli.py                                       113    113     0%   37-217
+src\payload\scripts\fleet_keeper\commands\__init__.py                           0      0   100%
+src\payload\scripts\fleet_keeper\commands\_start.py                           104    104     0%   42-204
+src\payload\scripts\fleet_keeper\commands\keep.py                              14     14     0%   13-42
+src\payload\scripts\fleet_keeper\commands\status.py                           138    138     0%   32-259
+src\payload\scripts\fleet_keeper\commands\tick.py                              15     15     0%   12-41
+src\payload\scripts\fleet_keeper\config.py                                     62     62     0%   26-127
+src\payload\scripts\fleet_keeper\discovery.py                                  58     58     0%   28-120
+src\payload\scripts\fleet_keeper\errors.py                                     17     17     0%   9-62
+src\payload\scripts\fleet_keeper\forge.py                                      40     40     0%   27-96
+src\payload\scripts\fleet_keeper\forges\__init__.py                             0      0   100%
+src\payload\scripts\fleet_keeper\forges\github.py                             111    111     0%   30-214
+src\payload\scripts\fleet_keeper\host_lock.py                                  34     34     0%   22-76
+src\payload\scripts\fleet_keeper\installed_hooks.py                           101    101     0%   26-213
+src\payload\scripts\fleet_keeper\interpreter.py                                10     10     0%   15-32
+src\payload\scripts\fleet_keeper\legs.py                                       62     62     0%   24-126
+src\payload\scripts\fleet_keeper\loop.py                                      338    338     0%   70-666
+src\payload\scripts\fleet_keeper\paths.py                                      55     55     0%   36-133
+src\payload\scripts\fleet_keeper\registry.py                                   89     89     0%   28-156
+src\payload\scripts\fleet_keeper\release.py                                    75     75     0%   32-169
+src\payload\scripts\fleet_keeper\runtime.py                                    29     29     0%   27-86
+src\payload\scripts\fleet_keeper\runtimes\__init__.py                           0      0   100%
+src\payload\scripts\fleet_keeper\safe_mode.py                                  37     37     0%   24-78
+src\payload\scripts\fleet_keeper\schedule.py                                   22     22     0%   17-67
+src\payload\scripts\fleet_keeper\snapshot.py                                   58     58     0%   27-112
+src\payload\scripts\fleet_keeper\stage.py                                     132    132     0%   47-264
+src\payload\scripts\fleet_keeper\stages\__init__.py                             0      0   100%
+src\payload\scripts\fleet_keeper\stages\framework_update.py                   106    106     0%   38-222
+src\payload\scripts\fleet_keeper\stages\project_state.py                       97     97     0%   41-201
+src\payload\scripts\fleet_keeper\state.py                                     196    196     0%   44-394
+src\payload\scripts\framework_install.py                                       10     10     0%   54-70
+src\payload\scripts\framework_installer\__init__.py                             0      0   100%
+src\payload\scripts\framework_installer\adoption.py                           319    319     0%   75-678
+src\payload\scripts\framework_installer\checksums.py                           55     55     0%   18-110
+src\payload\scripts\framework_installer\cli.py                                101    101     0%   29-224
+src\payload\scripts\framework_installer\commands.py                           659    659     0%   161-1479
+src\payload\scripts\framework_installer\errors.py                              16     16     0%   10-56
+src\payload\scripts\framework_installer\git.py                                383    383     0%   55-752
+src\payload\scripts\framework_installer\layout.py                             259    259     0%   37-447
+src\payload\scripts\framework_installer\lock.py                               353    353     0%   105-795
+src\payload\scripts\framework_installer\overlays.py                           135    135     0%   32-261
+src\payload\scripts\framework_installer\ownership.py                           10     10     0%   15-32
+src\payload\scripts\framework_installer\paths.py                               66     66     0%   22-132
+src\payload\scripts\framework_installer\planning.py                           143    143     0%   41-358
+src\payload\scripts\framework_installer\project.py                             83     83     0%   31-170
+src\payload\scripts\framework_installer\release.py                            137    137     0%   32-311
+src\payload\scripts\framework_installer\structured.py                         267    267     0%   46-557
+src\payload\scripts\framework_installer\verifying.py                           58     58     0%   48-168
+src\payload\scripts\framework_settings.py                                    1027    631    39%   567, 572-575, 580-583, 588, 618-621, 625, 629, 633-636, 639-644, 653-654, 663-665, 670-681, 689-690, 694-698, 704-708, 714-721, 725-729, 739-741, 744-746, 749-753, 756, 761-764, 773-779, 783-786, 789, 796, 800, 804, 808, 812, 825-835, 840-844, 854-856, 861-870, 875-885, 889-891, 896-900, 907-914, 918-919, 925-934, 940-949, 954-961, 972-988, 992-996, 1002-1011, 1016-1017, 1022-1025, 1031-1042, 1081, 1086-1103, 1109-1120, 1125-1142, 1151-1152, 1158-1172, 1176-1181, 1186-1190, 1197-1207, 1215-1217, 1221-1231, 1235-1239, 1254, 1264-1268, 1274-1283, 1288-1291, 1298-1301, 1329-1331, 1340-1342, 1346-1352, 1356, 1361, 1367-1378, 1383-1388, 1395, 1399-1404, 1408-1410, 1414-1420, 1424, 1438, 1444-1445, 1453, 1459-1472, 1482-1499, 1507-1511, 1517-1524, 1533-1550, 1554-1558, 1562, 1566-1577, 1581-1590, 1593-1595, 1600-1606, 1614-1626, 1630-1641, 1647-1658, 1672-1674, 1678, 1682, 1686, 1689, 1692-1694, 1697, 1700, 1705, 1715-1721, 1730, 1734-1736, 1742-1746, 1751, 1769, 1777, 1779, 1781, 1784-1785, 1795-1807, 1826-1827, 1829, 1831, 1840-1843, 1845, 1866, 1870, 1874-1879, 1883-1886, 1890-1900, 1904-1906, 1910-1915, 1919-1921, 1927-1935, 1939-1994, 2002-2010, 2014-2015
+src\payload\scripts\framework_update_check.py                                 526    339    36%   108, 276-278, 283, 288, 293, 300-303, 309-315, 319-322, 327-328, 332, 338-342, 348-355, 360-361, 367-372, 378-381, 390-391, 396-402, 406, 412-413, 417, 422, 429, 436-441, 446, 451-457, 461, 465-471, 476-488, 492-494, 500-510, 515, 526-535, 542-549, 556, 562-565, 570-575, 595-612, 617-620, 625-628, 633-642, 661-665, 667-668, 671, 682-686, 692-695, 701-716, 722-736, 746-752, 761-776, 782-796, 802-805, 813-827, 831-834, 838-841, 847-854, 859-868, 874-901, 911-920, 925-933, 939-957, 964-967, 974-985, 994-1004, 1008-1009
+src\payload\scripts\framework_update_issue.py                                1316   1316     0%   186-2480
+src\payload\scripts\github_api\__init__.py                                      0      0   100%
+src\payload\scripts\github_api\claim_label.py                                  43     43     0%   23-119
+src\payload\scripts\github_api\commands\__init__.py                             0      0   100%
+src\payload\scripts\github_api\commands\_ci_contract.py                       337    337     0%   31-756
+src\payload\scripts\github_api\commands\_common.py                             49     49     0%   26-116
+src\payload\scripts\github_api\commands\_issue_list.py                         37     37     0%   18-87
+src\payload\scripts\github_api\commands\_issue_search.py                      288    288     0%   61-630
+src\payload\scripts\github_api\commands\_search_contract.py                   289    289     0%   36-697
+src\payload\scripts\github_api\commands\call.py                               259    259     0%   97-694
+src\payload\scripts\github_api\commands\ci.py                                 323    323     0%   50-678
+src\payload\scripts\github_api\commands\ci_group.py                           205    205     0%   44-479
+src\payload\scripts\github_api\commands\claim.py                              381    381     0%   59-931
+src\payload\scripts\github_api\commands\issues.py                             228    228     0%   35-449
+src\payload\scripts\github_api\commands\label.py                               59     59     0%   24-121
+src\payload\scripts\github_api\commands\list_prs.py                            36     36     0%   17-88
+src\payload\scripts\github_api\commands\pulls.py                              134    134     0%   40-330
+src\payload\scripts\github_api\comment_marker.py                               17     17     0%   20-57
+src\payload\scripts\github_api\errors.py                                        9      9     0%   8-28
+src\payload\scripts\github_api\families\__init__.py                             0      0   100%
+src\payload\scripts\github_api\families\actions.py                              7      7     0%   52-2860
+src\payload\scripts\github_api\families\activity.py                             7      7     0%   19-481
+src\payload\scripts\github_api\families\agent_automations.py                    7      7     0%   21-203
+src\payload\scripts\github_api\families\agent_merge.py                          7      7     0%   13-62
+src\payload\scripts\github_api\families\agent_tasks.py                          7      7     0%   15-90
+src\payload\scripts\github_api\families\agents.py                               7      7     0%   20-394
+src\payload\scripts\github_api\families\api_insights.py                         7      7     0%   16-157
+src\payload\scripts\github_api\families\apps.py                                 7      7     0%   19-531
+src\payload\scripts\github_api\families\billing.py                              7      7     0%   17-220
+src\payload\scripts\github_api\families\campaigns.py                            7      7     0%   16-107
+src\payload\scripts\github_api\families\checks.py                               7      7     0%   17-214
+src\payload\scripts\github_api\families\classroom.py                            7      7     0%   13-104
+src\payload\scripts\github_api\families\code_quality.py                         7      7     0%   12-79
+src\payload\scripts\github_api\families\code_scanning.py                        7      7     0%   20-416
+src\payload\scripts\github_api\families\code_security.py                        9      9     0%   18-339
+src\payload\scripts\github_api\families\codes_of_conduct.py                     7      7     0%   11-49
+src\payload\scripts\github_api\families\codespaces.py                           7      7     0%   24-707
+src\payload\scripts\github_api\families\copilot.py                              7      7     0%   18-565
+src\payload\scripts\github_api\families\copilot_spaces.py                       7      7     0%   15-366
+src\payload\scripts\github_api\families\credentials.py                          7      7     0%   12-38
+src\payload\scripts\github_api\families\dependabot.py                           7      7     0%   20-459
+src\payload\scripts\github_api\families\dependency_graph.py                     7      7     0%   17-98
+src\payload\scripts\github_api\families\emojis.py                               7      7     0%   10-35
+src\payload\scripts\github_api\families\gists.py                                7      7     0%   18-299
+src\payload\scripts\github_api\families\git.py                                  7      7     0%   19-201
+src\payload\scripts\github_api\families\gitignore.py                            7      7     0%   13-52
+src\payload\scripts\github_api\families\hosted_compute.py                       7      7     0%   16-128
+src\payload\scripts\github_api\families\interactions.py                         7      7     0%   14-246
+src\payload\scripts\github_api\families\issues.py                               7      7     0%   34-954
+src\payload\scripts\github_api\families\licenses.py                             7      7     0%   16-68
+src\payload\scripts\github_api\families\markdown.py                             7      7     0%   14-55
+src\payload\scripts\github_api\families\meta.py                                 7      7     0%   15-94
+src\payload\scripts\github_api\families\migrations.py                           7      7     0%   20-343
+src\payload\scripts\github_api\families\oidc.py                                 7      7     0%   13-134
+src\payload\scripts\github_api\families\orgs.py                                 7      7     0%   23-1526
+src\payload\scripts\github_api\families\packages.py                             7      7     0%   20-389
+src\payload\scripts\github_api\families\private_registries.py                   8      8     0%   17-140
+src\payload\scripts\github_api\families\projects.py                             7      7     0%   20-379
+src\payload\scripts\github_api\families\pull_request_stacks.py                  7      7     0%   14-91
+src\payload\scripts\github_api\families\pulls.py                                7      7     0%   21-454
+src\payload\scripts\github_api\families\rate_limit.py                           7      7     0%   11-37
+src\payload\scripts\github_api\families\reactions.py                            7      7     0%   15-225
+src\payload\scripts\github_api\families\repos.py                                7      7     0%   23-2665
+src\payload\scripts\github_api\families\search.py                               8      8     0%   16-123
+src\payload\scripts\github_api\families\secret_scanning.py                      7      7     0%   17-320
+src\payload\scripts\github_api\families\security_advisories.py                  7      7     0%   18-279
+src\payload\scripts\github_api\families\teams.py                                7      7     0%   16-489
+src\payload\scripts\github_api\families\users.py                                7      7     0%   21-648
+src\payload\scripts\github_api\graphql_only.py                                 20     20     0%   27-268
+src\payload\scripts\github_api\registry.py                                    130    130     0%   35-340
+src\payload\scripts\github_api\text_file.py                                    30     30     0%   24-87
+src\payload\scripts\github_api\transport.py                                   354    354     0%   24-743
+src\payload\scripts\github_wrapper.py                                         192    192     0%   180-552
+src\payload\scripts\gitlab_api\__init__.py                                      0      0   100%
+src\payload\scripts\gitlab_api\claim_label.py                                  43     43     0%   23-119
+src\payload\scripts\gitlab_api\commands\__init__.py                             0      0   100%
+src\payload\scripts\gitlab_api\commands\_ci_contract.py                       337    337     0%   31-756
+src\payload\scripts\gitlab_api\commands\_common.py                             39     39     0%   33-119
+src\payload\scripts\gitlab_api\commands\_issue_search.py                      171    171     0%   49-394
+src\payload\scripts\gitlab_api\commands\_search_contract.py                   289    289     0%   36-697
+src\payload\scripts\gitlab_api\commands\branch.py                              18     18     0%   13-49
+src\payload\scripts\gitlab_api\commands\call.py                               336    336     0%   161-983
+src\payload\scripts\gitlab_api\commands\ci.py                                 129    129     0%   45-378
+src\payload\scripts\gitlab_api\commands\issue.py                              352    352     0%   45-745
+src\payload\scripts\gitlab_api\commands\label.py                               50     50     0%   28-123
+src\payload\scripts\gitlab_api\commands\mr.py                                  56     56     0%   33-164
+src\payload\scripts\gitlab_api\commands\pipeline.py                           128    128     0%   31-292
+src\payload\scripts\gitlab_api\comment_marker.py                               17     17     0%   20-57
+src\payload\scripts\gitlab_api\container_registry.py                           39     39     0%   30-131
+src\payload\scripts\gitlab_api\errors.py                                       11     11     0%   9-35
+src\payload\scripts\gitlab_api\families\__init__.py                             0      0   100%
+src\payload\scripts\gitlab_api\families\agent_foundations.py                    8      8     0%   21-89
+src\payload\scripts\gitlab_api\families\ai_clients.py                           6      6     0%   14-41
+src\payload\scripts\gitlab_api\families\ai_coding.py                            7      7     0%   23-808
+src\payload\scripts\gitlab_api\families\analytics.py                            6      6     0%   21-315
+src\payload\scripts\gitlab_api\families\create.py                              20     20     0%   41-1685
+src\payload\scripts\gitlab_api\families\data_access.py                          6      6     0%   17-74
+src\payload\scripts\gitlab_api\families\deploy.py                               7      7     0%   18-49
+src\payload\scripts\gitlab_api\families\developer_experience.py                 6      6     0%   30-209
+src\payload\scripts\gitlab_api\families\facilitated_functionality.py            6      6     0%   18-78
+src\payload\scripts\gitlab_api\families\fulfillment.py                          6      6     0%   21-146
+src\payload\scripts\gitlab_api\families\gitlab_dedicated.py                    11     11     0%   39-1061
+src\payload\scripts\gitlab_api\families\gitlab_delivery.py                      6      6     0%   18-93
+src\payload\scripts\gitlab_api\families\growth.py                               6      6     0%   19-140
+src\payload\scripts\gitlab_api\families\no_stage_assigned.py                    6      6     0%   16-2899
+src\payload\scripts\gitlab_api\families\openapi_only.py                         7      7     0%   39-2557
+src\payload\scripts\gitlab_api\families\orbit.py                                6      6     0%   21-105
+src\payload\scripts\gitlab_api\families\package.py                             13     13     0%   60-1915
+src\payload\scripts\gitlab_api\families\plan.py                                 9      9     0%   39-2319
+src\payload\scripts\gitlab_api\families\runtime.py                              6      6     0%   18-268
+src\payload\scripts\gitlab_api\families\security_factory.py                     6      6     0%   16-67
+src\payload\scripts\gitlab_api\families\security_governance.py                  6      6     0%   12-33
+src\payload\scripts\gitlab_api\families\security_platform.py                    6      6     0%   14-170
+src\payload\scripts\gitlab_api\families\security_risk_management.py             6      6     0%   19-409
+src\payload\scripts\gitlab_api\families\software_supply_chain_security.py       6      6     0%   33-1632
+src\payload\scripts\gitlab_api\families\tenant_scale.py                        11     11     0%   30-1802
+src\payload\scripts\gitlab_api\families\verify.py                               8      8     0%   34-2200
+src\payload\scripts\gitlab_api\graphql_only.py                                 33     33     0%   42-285
+src\payload\scripts\gitlab_api\registry.py                                    402    402     0%   59-981
+src\payload\scripts\gitlab_api\text_file.py                                    30     30     0%   24-87
+src\payload\scripts\gitlab_api\transport.py                                   451    451     0%   44-1001
+src\payload\scripts\gitlab_wrapper.py                                         156    156     0%   201-586
+src\payload\scripts\install_mode.py                                          1429    654    54%   559, 564, 587-588, 610-629, 633-634, 644-645, 650-651, 662-663, 666, 669, 680, 686-691, 708-724, 729-733, 740-743, 749-762, 771-772, 777, 785-786, 794, 826-831, 840-845, 853-863, 869-872, 879-884, 907-911, 938-943, 950-954, 960-962, 967, 976-979, 985-997, 1008-1022, 1027, 1041-1042, 1047-1053, 1059-1065, 1070-1076, 1081-1084, 1092-1099, 1106-1114, 1120-1133, 1162-1175, 1184-1188, 1196-1204, 1211-1220, 1225-1226, 1238-1245, 1258, 1262-1263, 1268-1271, 1277-1287, 1291-1296, 1300-1302, 1307-1310, 1315-1319, 1325-1329, 1336-1343, 1347-1350, 1357-1368, 1376-1382, 1387-1393, 1413-1415, 1436-1438, 1444-1450, 1458, 1467-1468, 1475-1482, 1490-1493, 1498-1499, 1506-1512, 1522-1523, 1534-1541, 1554-1571, 1614-1615, 1635, 1647, 1677-1686, 1699-1707, 1733-1764, 1781, 1795, 1812, 1817-1827, 1835-1836, 1850-1866, 1872-1881, 1887-1902, 1909-1938, 1947, 1953-1960, 1965-1969, 1978-1992, 1997-2006, 2012-2021, 2028-2034, 2038, 2044-2054, 2060-2067, 2073-2082, 2089-2105, 2160-2162, 2290, 2312, 2358, 2418-2419, 2434-2435, 2438, 2441-2442, 2471-2472, 2476-2478, 2482-2484, 2488-2490, 2494-2496, 2501-2505, 2511-2523, 2530-2546, 2682-2683
+src\payload\scripts\memory_compile.py                                         743    743     0%   77-1226
+src\payload\scripts\merge_steward.py                                         1776   1776     0%   113-2957
+src\payload\scripts\reap_agent_temp.py                                        710    710     0%   130-1205
+src\payload\scripts\run_checks.py                                             554    554     0%   91-1324
+src\payload\scripts\run_tests.py                                              146    146     0%   66-384
+src\payload\scripts\setup_hooks.py                                            557    557     0%   55-1109
+src\payload\scripts\suite_semaphore.py                                        320    249    22%   115-119, 123-124, 129-134, 143-158, 163-177, 190, 205-211, 214, 217, 221-229, 232-246, 250-268, 272-274, 286-296, 299-300, 303, 306-315, 318-325, 330-350, 355-360, 369-400, 407-415, 426, 436-439, 443-452, 456-466, 472-532, 536-554, 558
+---------------------------------------------------------------------------------------------------------
+TOTAL                                                                       21589  20160     7%
+======================= 29 passed in 109.74s (0:01:49) ========================
+exit=0

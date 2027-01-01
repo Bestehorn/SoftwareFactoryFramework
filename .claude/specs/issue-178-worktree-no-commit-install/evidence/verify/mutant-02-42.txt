@@ -1,0 +1,85 @@
+mutant 02-42 (AC-3.3): the step moves the main checkout's files instead of copying them
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '    for carried in plan.files:\n        _emit(text=LINE_PLACED.format(path=carried.relative))\n'
+  + '    for carried in plan.files:\n        (plan.request.clone.root / carried.relative).unlink()\n        _emit(text=LINE_PLACED.format(path=carried.relative))\n'
+applied: sha256 7984655e161e244c920d042285e560af1e8aba6674180d650258853a05226ce8 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [39 items]
+
+F.............................F....FFFF                                  [100%]
+================================== FAILURES ===================================
+_________ test_the_local_settings_file_is_rewritten_for_the_worktree __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1311: in test_the_local_settings_file_is_rewritten_for_the_worktree
+    assert_status(run=unwritten, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1017: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...9311\\popen-gw1\\test_the_local_settings_file_i0\\world\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...9311\\popen-gw1\\test_the_local_settings_file_i0\\world\\target holds no such file, so it holds no install to carry',)).code
+E    +    where Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...9311\\popen-gw1\\test_the_local_settings_file_i0\\world\\target holds no such file, so it holds no install to carry',)) = StepRun(outcome=Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D...\test_the_local_settings_file_i0\\world\\target holds no such file, so it holds no install to carry',)), declared=True).outcome
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2678 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39311\popen-gw1\test_the_local_settings_file_i0\world\target holds no such file, so it holds no install to carry
+___________ test_a_bound_companion_changes_nothing_the_step_places ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1169: in test_a_bound_companion_changes_nothing_the_step_places
+    assert_status(run=second, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1017: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39311\\popen-gw0\\test_a_bound_companion_changes0\\target holds no such file, so it holds no install to carry',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39311\\popen-gw0\\test_a_bound_companion_changes0\\target holds no such file, so it holds no install to carry',)).code
+E    +    where Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D:\\Users\\bestem...ytest-39311\\popen-gw0\\test_a_bound_companion_changes0\\target holds no such file, so it holds no install to carry',)) = StepRun(outcome=Outcome(code=1, out='', err='', logged=('worktree-install: .claude/hooks/hooks.py: the main checkout D...en-gw0\\test_a_bound_companion_changes0\\target holds no such file, so it holds no install to carry',)), declared=True).outcome
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2678 worktree-install: .claude/hooks/hooks.py: the main checkout D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39311\popen-gw0\test_a_bound_companion_changes0\target holds no such file, so it holds no install to carry
+_ test_the_step_leaves_the_clone_records_unchanged[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:2065: in test_the_step_leaves_the_clone_records_unchanged
+    assert problems == [], f"{problems}: changed {changed_records} and {changed_install}; {run.outcome}"
+E   AssertionError: ["the main checkout's hidden install unchanged"]: changed [] and ['.claude/hooks/CONTRACT_VERSION', '.claude/hooks/hooklib.py', '.claude/hooks/hooks.config.json', '.claude/hooks/hooks.py', '.claude/rules/coding-standards.md', '.claude/rules/no-guessing.md', '.claude/settings.local.json', 'scripts/framework_settings.py', 'scripts/install_mode.py']; Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hooks.config.json\nplaced .claude/hooks/hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\nplaced .claude/settings.local.json\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39311/popen-gw0/test_the_step_leaves_the_clone0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['the main ch...ll unchanged'] == []
+E     
+E     Left contains one more item: [0m[33m"[39;49;00m[33mthe main checkout[39;49;00m[33m'[39;49;00m[33ms hidden install unchanged[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_step_leaves_the_clone_records_unchanged[settings-read-from-the-main-checkout] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:2065: in test_the_step_leaves_the_clone_records_unchanged
+    assert problems == [], f"{problems}: changed {changed_records} and {changed_install}; {run.outcome}"
+E   AssertionError: ["the main checkout's hidden install unchanged"]: changed [] and ['.claude/hooks/CONTRACT_VERSION', '.claude/hooks/hooklib.py', '.claude/hooks/hooks.config.json', '.claude/hooks/hooks.py', '.claude/rules/coding-standards.md', '.claude/rules/no-guessing.md', 'scripts/framework_settings.py', 'scripts/install_mode.py']; Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hooks.config.json\nplaced .claude/hooks/hooks.py\nplaced scripts/install_mode.py\nplaced scripts/framework_settings.py\nplaced .claude/rules/coding-standards.md\nplaced .claude/rules/no-guessing.md\ninstalled D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39311/popen-gw1/test_the_step_leaves_the_clone0/target/.claude/worktrees/issue-1\n', err='', logged=())
+E   assert ['the main ch...ll unchanged'] == []
+E     
+E     Left contains one more item: [0m[33m"[39;49;00m[33mthe main checkout[39;49;00m[33m'[39;49;00m[33ms hidden install unchanged[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_step_makes_no_link[settings-read-from-the-main-checkout] ______
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:2096: in test_the_step_makes_no_link
+    if relative not in absent and os.path.samefile(f1=worktree / relative, f2=world.main / relative)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen genericpath>:137: in samefile
+    ???
+E   FileNotFoundError: [WinError 2] The system cannot find the file specified: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39311\\popen-gw0\\test_the_step_makes_no_link_se0\\target\\.claude\\hooks\\CONTRACT_VERSION'
+________ test_the_step_makes_no_link[settings-kept-with-the-worktree] _________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:2096: in test_the_step_makes_no_link
+    if relative not in absent and os.path.samefile(f1=worktree / relative, f2=world.main / relative)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen genericpath>:137: in samefile
+    ???
+E   FileNotFoundError: [WinError 2] The system cannot find the file specified: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39311\\popen-gw1\\test_the_step_makes_no_link_se0\\target\\.claude\\hooks\\CONTRACT_VERSION'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_local_settings_file_is_rewritten_for_the_worktree
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_bound_companion_changes_nothing_the_step_places
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_leaves_the_clone_records_unchanged[settings-kept-with-the-worktree]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_leaves_the_clone_records_unchanged[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_makes_no_link[settings-kept-with-the-worktree]
+================== 6 failed, 33 passed in 106.28s (0:01:46) ===================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

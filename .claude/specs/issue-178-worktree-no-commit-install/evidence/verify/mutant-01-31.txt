@@ -1,0 +1,24 @@
+mutant 01-31 applied: clients/claude/agents/issue-work-orchestrator.md sha256 659b030fb211e668085c736d3f9aef9d08318452640a98e2ca002da74fb05f72 (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+...............................F..................                       [100%]
+================================== FAILURES ===================================
+_ test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:528: in test_the_step_is_the_no_commit_branch_only
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, UB-1: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step does not state the step's condition as D7 states it:
+E     no sentence holds all of ('no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>', "from the session's directory", 'before any other command', 'delegate', 'whether or not a companion is bound'); the closest lacks ['before any other command', 'delegate']
+E   assert not ["no sentence holds all of ('no-commit', 'python scripts/install_mode.py worktree-install --path .claude/worktrees/iss...mand', 'delegate', 'whether or not a companion is bound'); the closest lacks ['before any other command', 'delegate']"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_the_step_is_the_no_commit_branch_only[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2: no-commit runs the step]
+======================== 1 failed, 49 passed in 3.32s =========================
+exit=1
+mutant 01-31 restored: clients/claude/agents/issue-work-orchestrator.md sha256 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b) OK

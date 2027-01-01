@@ -1,0 +1,33 @@
+mutant 01-24 applied: clients/claude/agents/issue-work-orchestrator.md sha256 60e47b7e0ff334e05bf5dbce4f2a8ce759d733edcb896ce89e479ce8762ec48f (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+...................F.............F................                       [100%]
+================================== FAILURES ===================================
+_ test_the_step_comes_right_after_the_worktree_add[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:511: in test_the_step_comes_right_after_the_worktree_add
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.3, AC-7.1: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2 does not run the step's command 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>' right after its `git worktree add` and its `get`, before everything it names after them:
+E     first names 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>' before 'python scripts/install_mode.py get', expected after it
+E   assert not ["first names 'python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>' before 'python scripts/install_mode.py get', expected after it"]
+_ test_the_claim_gate_sees_the_worktree_add_and_not_the_step[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:682: in test_the_claim_gate_sees_the_worktree_add_and_not_the_step
+    assert not gaps, (
+E   AssertionError: UB-4: gate_claim.WORKTREE_ADD_RE ('git\\s.*worktree\\s+add') on the commands of clients/claude/agents/issue-work-orchestrator.md PREPARE step 2:
+E     'git worktree add .claude/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main> && python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>' runs the step inside the worktree add's command
+E     the gate's pattern matches the step's command 'git worktree add .claude/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main> && python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>'
+E   assert not ["'git worktree add .claude/worktrees/issue-<X> -b issue-<X>-<slug> origin/<main> && python scripts/install_mode.py wo...issue-<X>-<slug> origin/<main> && python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>'"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_the_step_comes_right_after_the_worktree_add[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2]
+FAILED test/test_worktree_install_texts.py::test_the_claim_gate_sees_the_worktree_add_and_not_the_step[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2]
+======================== 2 failed, 48 passed in 3.86s =========================
+exit=1
+mutant 01-24 restored: clients/claude/agents/issue-work-orchestrator.md sha256 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b) OK

@@ -1,0 +1,53 @@
+Whole-suite verdict for issue #178, VERIFY iteration 01 (read through scripts/github_wrapper.py from the main checkout)
+
+$ git -C .claude/worktrees/issue-178 rev-parse HEAD
+d4d6f4982fd42ddeeb17fe0bedca260a0b40cefe
+
+$ python scripts/github_wrapper.py wait-run 53083428205 --timeout-seconds 540
+{"run_id": 53083428205, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/53083428205"}
+exit=0
+
+$ python scripts/github_wrapper.py get-run 53083428205   (fields read)
+"name": "ci", "head_branch": "issue-178-worktree-no-commit-install",
+"head_sha": "d4d6f4982fd42ddeeb17fe0bedca260a0b40cefe", "run_number": 359, "event": "pull_request",  # pragma: allowlist secret
+"status": "completed", "conclusion": "success", pull_requests[0].number 225, run_attempt 1
+
+SHA match: the run's head_sha equals the worktree HEAD (d4d6f4982fd42ddeeb17fe0bedca260a0b40cefe).
+
+$ python scripts/github_wrapper.py get-jobs 53083428205
+164378262101   completed    success      forge-gitlab
+164378262332   completed    success      installer-e2e (ubuntu-latest)
+164378262345   completed    success      verify (security)
+164378262349   completed    success      verify (types)
+164378262369   completed    success      verify (lint)
+164378262376   completed    success      verify (tests)
+164378262407   completed    success      installer-e2e (windows-latest)
+164378262423   completed    success      forge
+164378262456   completed    success      e2e
+164381417930   completed    success      report
+exit=0
+
+$ python scripts/github_wrapper.py ci runs --sha d4d6f4982fd42ddeeb17fe0bedca260a0b40cefe
+one run: id 53083428205, workflow ci, event pull_request, status success ("cut": null). No client-contract run exists
+for this SHA.
+
+$ python scripts/github_wrapper.py get-logs 53083428205 > tmp/verify-178/ci-logs.txt   (searched, lines quoted)
+installer-e2e (windows-latest), step "5_Run python scripts_run_tests.py --workers 1 test_e2e_installer -o addopts=":
+  2027-01-01T03:43:09.6651257Z test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+  2027-01-01T03:43:09.6651788Z ======================= 53 passed in 122.28s (0:02:02) ========================
+installer-e2e (ubuntu-latest), step "5_Run python scripts_run_tests.py --workers 1 test_e2e_installer -o addopts=":
+  2027-01-01T03:40:46.4517943Z test/e2e_installer/e2e_worktree_install.py .....                         [100%]
+  2027-01-01T03:40:46.4518928Z ============================= 53 passed in 29.99s ==============================
+verify (tests):
+  2027-01-01T03:46:00.5923843Z ====================== 11333 passed in 352.72s (0:05:52) =======================
+  (no skipped, xfailed or deselected count in the summary line)
+  coverage row of the changed module:
+  src/payload/scripts/install_mode.py  1429  87  94%  Missing: 167, 621-625, 627-628, 650-651, 662-663, 687, 722-723,
+  855-856, 859-860, 862, 908, 938-943, 952, 1073, 1094, 1123-1124, 1127-1128, 1132, 1186-1188, 1242, 1269, 1286, 1309,
+  1317, 1458, 1522-1523, 1540, 1614-1615, 1635, 1682-1683, 1835-1836, 1857-1858, 1861-1862, 1897, 1923-1927,
+  2016-2017, 2032, 2063, 2065-2066, 2096, 2160-2162, 2290, 2312, 2358, 2418-2419, 2434-2435, 2438, 2441-2442,
+  2542-2545, 2682-2683
+report job: "installer-e2e job: success"
+
+Verdict: GREEN. Run 53083428205 (ci, head d4d6f49) completed success, all ten jobs success; both installer-e2e legs
+ran e2e_worktree_install.py (5 rows) and passed.
