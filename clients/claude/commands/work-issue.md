@@ -213,10 +213,11 @@ and every step reads as written)
      session's directory, as its own command, before any other command runs in the worktree, its venv included, and
      before any delegate is dispatched for it, whether or not a companion is bound. It prints `committed` or
      `not-installed`: no step, as today. If `get` or the step exits non-zero, run no other command in the worktree and
-     dispatch no delegate for it; remove it and its branch as Step 8's close-out does,
-     `git worktree remove .claude/worktrees/issue-<X>` (`--force` only where git refuses because the step was stopped
-     mid-write, nothing but the step having run there), then `git branch -D issue-<X>-<slug>`; then escalate once as
-     for a hard blocker, quoting the standard error on the issue, as "Escalation and the ambiguous-issue path" says.
+     dispatch no delegate for it; remove it and its branch, `git worktree remove .claude/worktrees/issue-<X>`
+     (`--force` only where git refuses because the step was stopped mid-write, nothing but the step having run there),
+     then `git branch -D issue-<X>-<slug>`; then escalate once as for a hard blocker, as "Escalation and the
+     ambiguous-issue path" and the No-commit install block's escalation line say, quoting the standard error in the
+     `AWAITING_USER` line of `resume_state.md`, never on the issue (the wrapper refuses `comment-issue` in this mode).
    - Record the ABSOLUTE worktree path as `WORKTREE` and the branch as
      `BRANCH` (also in your registry entry) — those exact field names, because they are the
      ones the hooks read. This per-issue worktree is what lets
@@ -505,8 +506,10 @@ and every step reads as written)
      (`git -C <worktree> status --porcelain` empty AND `git -C <worktree> log origin/<branch>..HEAD` empty —
      otherwise push, never discard); tear down the worktree venv FIRST if one was provisioned (locked DLLs
      otherwise block removal on Windows), `git worktree remove .claude/worktrees/issue-<X>`, `git branch -D
-     issue-<X>-<slug>` (in the no-commit mode the removal takes the worktree's carried install with it, every
-     carried path being excluded, so the plain removal succeeds); the PR has landed, so its REMOTE branch goes too
+     issue-<X>-<slug>` (the no-commit mode keeps the worktree here, as the No-commit install block says; where a
+     no-commit worktree is removed — Step 3's failure path, the ambiguous-issue path — the removal takes its carried
+     install with it, every carried path being excluded, so the plain removal succeeds); the PR has landed, so its
+     REMOTE branch goes too
      (the host's delete-on-merge setting, else `delete-remote-branch` / `delete-branch`) — a PR whose landing you
      could not wait for (NEEDS YOU) keeps it, because deleting a PR's head branch closes the GitHub PR and closes the
      GitLab MR; verify with `git worktree list`; the reaper; under `verification: session` the claim's release after

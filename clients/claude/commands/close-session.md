@@ -239,8 +239,9 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    `[run-watchdog]` entry of `CronList`), so a finished session is not woken again, and remove any
    other cron this session created to watch an issue or a deploy. Tear down a
    per-worktree venv FIRST if one exists (locked DLLs otherwise block removal on Windows);
-   `git worktree remove` plain (in the no-commit mode it takes the worktree's carried install with it, every
-   carried path being excluded, so the plain removal succeeds), `--force` only after confirming no uncommitted work
+   `git worktree remove` plain (the no-commit mode keeps the worktree at this step, as the list above says; where a
+   no-commit worktree is removed, the removal takes its carried install with it, every carried path being excluded,
+   so the plain removal succeeds), `--force` only after confirming no uncommitted work
    would be lost; then delete the branch and verify with `git worktree list`.
    Derive your claim set mechanically from evidence this run wrote — its
    `.locks/issue-<N>.lock` owner records, its registry entry, its `issue_queue.md` — **never

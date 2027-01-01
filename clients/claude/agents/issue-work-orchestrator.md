@@ -608,10 +608,11 @@ Issue X is already locked locally and claimed on the tracker from SELECT.
    as its own command, before any other command runs in the worktree (its venv included) and before any delegate is
    dispatched for it, whether or not a companion is bound; it prints `committed` or `not-installed` → no step, as
    today. If `get` or the step exits non-zero, run no other command in the worktree and dispatch no delegate for it:
-   remove the worktree and its branch as MERGE_CLEANUP step 2 does (`git worktree remove .claude/worktrees/issue-<X>`,
-   `--force` only where git refuses because the step was stopped mid-write — nothing but the step has run there —
-   then `git branch -D issue-<X>-<slug>`), and escalate once as for a hard blocker ("Escalation"), quoting the
-   standard error on the issue. Resolve and record the ABSOLUTE worktree
+   remove the worktree and its branch (`git worktree remove .claude/worktrees/issue-<X>`, `--force` only where git
+   refuses because the step was stopped mid-write — nothing but the step has run there — then
+   `git branch -D issue-<X>-<slug>`), and escalate once as for a hard blocker ("Escalation"), quoting the standard
+   error in the `AWAITING_USER` line, never on the issue (the wrapper refuses `comment-issue` in a no-commit clone).
+   Resolve and record the ABSOLUTE worktree
    path as `WORKTREE`, the branch as `BRANCH` (and in your registry
    entry) — those exact field names, the ones the `session-register` gate seeds and the hooks read.
    The `spec-stop-gate` gate reads `WORKTREE` to locate a spec that lives inside this worktree, so a
@@ -950,9 +951,10 @@ if the host didn't auto-delete):
    (release file handles — locked DLLs otherwise block `git worktree remove` on Windows).
    Then remove the worktree: `git worktree remove .claude/worktrees/issue-<X>` (use
    `--force` ONLY after confirming no uncommitted work would be lost), then
-   `git branch -D issue-<X>-<slug>`; in the no-commit mode the removal takes the worktree's carried install with it,
-   every carried path being excluded, so the plain removal succeeds. Verify NO leftover files: `git worktree list` no
-   longer shows it and the directory is gone.
+   `git branch -D issue-<X>-<slug>`; MERGE_CLEANUP is not run in the no-commit mode ("The no-commit install"), and
+   where a no-commit worktree is removed (PREPARE step 2's failure path) the removal takes its carried install with
+   it, every carried path being excluded, so the plain removal succeeds. Verify NO leftover files: `git worktree list`
+   no longer shows it and the directory is gone.
 3. **Release the local lock and update the registry.** Release `.locks/issue-<X>.lock` ("Run
    registry & locks"), clear `CURRENT_ISSUE` in `resume_state.md` (APPEND a new block), and refresh
    this run's registry `status`/`last_heartbeat` (the registry entry has no

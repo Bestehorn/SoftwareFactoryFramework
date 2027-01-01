@@ -230,3 +230,4 @@ deleted from git; what changes is what a session loads.
 | 2027-01-01 | no-commit work session | the GitLab wrapper run from a companion checkout reads the companion's mode and sends refused verbs to the target project | #172 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | no-commit work session | blocked: no CI run on the head also rows a PR that conflicts with its base, or whose run the forge has not yet created | #172 design.md Residuals | outside the frozen scope | open |
 | 2027-01-01 | no-commit work session | disclosure stops are text-only: the pre-push hook reads no disclosure; nothing refuses a session's own install_mode.py set (DL-014) | #172 design.md Residuals | outside the frozen scope | open |
+| 2027-01-01 | worktree install | No committed row reads a worktree-install refusal from the script's real stderr | #178 review/test-architect/diff-iteration-01.md C1 | outside the frozen scope | open |

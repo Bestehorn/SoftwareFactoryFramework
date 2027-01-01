@@ -382,8 +382,8 @@ BIND_VERB = "companion bind"
 BIND_PREFIX = f"{BIND_VERB}: "
 #: Design § Error handling: a line naming a file, or a directory, that `_undo` could not delete, and the OS's words.
 UNDO_LEFT_RE = re.compile(
-    pattern=rf"{re.escape(REFUSAL_PREFIX)} (?P<directory>the directory )?(?P<path>.+?) {COULD_NOT_BE_DELETED}: "
-    r"(?P<reason>.+)"
+    pattern=rf"{re.escape(pattern=REFUSAL_PREFIX)} (?P<directory>the directory )?(?P<path>.+?) "
+    rf"{COULD_NOT_BE_DELETED}: (?P<reason>.+)"
 )
 NAME_RUN_GIT = "run_git"
 NAME_GIT_RUN = "GitRun"
@@ -1226,7 +1226,11 @@ def settings_cases(draw: st.DrawFn) -> SettingsCase:
     """Any JSON object: its members drawn (an `env` among other objects' members, temp variables at any level), its
     own `env` absent, an object of drawn environment members, or any other value, at a drawn place among its members;
     its text drawn in each of `settings_case`'s forms."""
-    others = draw(strategy=st.dictionaries(keys=MEMBER_NAMES.filter(is_not_env), values=JSON_VALUES, max_size=4))
+    others = draw(
+        strategy=st.dictionaries(
+            keys=MEMBER_NAMES.filter(condition=is_not_env), values=JSON_VALUES, max_size=MEMBERS_MAX_SIZE
+        )
+    )
     members = list(others.items())
     kind = draw(strategy=st.sampled_from(elements=ENV_KINDS))
     if kind != ENV_ABSENT:
@@ -1845,7 +1849,7 @@ def undo_lines(*, logged: Sequence[str]) -> List[Tuple[Path, bool, str]]:
 
 def normalized(*, paths: Iterable[Path]) -> List[str]:
     """`paths` as the OS compares them, sorted."""
-    return sorted(os.path.normcase(str(path)) for path in paths)
+    return sorted(os.path.normcase(s=str(path)) for path in paths)
 
 
 def test_a_read_back_that_fails_names_the_path_and_every_path_left(
@@ -2073,7 +2077,7 @@ def test_the_step_makes_no_link(per_worktree: bool, tmp_path: Path, monkeypatch:
     """P-6.1 (AC-6.1), design D2: with the constant false and true, after `worktree-install` exits 0 the worktree's
     `.claude` is a directory that is no symbolic link and no reparse point (`lstat`), `.claude/worktrees` does not
     exist there, nothing under `.claude/` or `scripts/` is a link, and each carried file is a file of its own, not the
-    main checkout's (no hard link: `os.path.samefile`)."""
+    main checkout's (no hard link: `Path.samefile`)."""
     module = load_script(monkeypatch=monkeypatch)
     world = make_world(base=tmp_path)
     worktree = world.worktree()
@@ -2093,7 +2097,7 @@ def test_the_step_makes_no_link(per_worktree: bool, tmp_path: Path, monkeypatch:
     shared = [
         relative
         for relative in carried
-        if relative not in absent and os.path.samefile(f1=worktree / relative, f2=world.main / relative)
+        if relative not in absent and (worktree / relative).samefile(other_path=world.main / relative)
     ]
     links = links_under(roots=(claude, worktree / SCRIPTS_RELATIVE))
     problems = failed_checks(

@@ -397,7 +397,7 @@ def link_state(*, path: Path) -> LinkState:
     """`os.lstat` of `path`, never following a link; `st_file_attributes` exists on Windows only
     (docs.python.org/3.9/library/os.html, `stat_result.st_file_attributes`)."""
     try:
-        found = os.lstat(path=path)
+        found = path.lstat()
     except (FileNotFoundError, NotADirectoryError):
         return LinkState(exists=False, link=False, directory=False, reparse=False)
     attributes = int(getattr(found, "st_file_attributes", 0))

@@ -286,3 +286,21 @@
 **Evidence:** .claude/specs/issue-172-no-commit-work-session/design.md C6; evidence/green/final-merged.txt
 **Supersedes:** none
 **Artifacts touched:** prompts/setup-claude.txt, test/test_companion_texts.py, test/test_worktree_install_texts.py, docs/forLLMConsumption.md (merge commit cedd96b)
+
+## DL-033 — 2027-01-01T08:10:58Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The merge of PR 225 waits for the one delta-mode review-panel pass over the implemented diff that VERIFY owes after the verifier; all six lanes run on 397ac99...3347aab, and an A/B on the code reopens its task before the merge.
+**Driver:** .claude/specs/_workflow/phases/spec-phase-implement.md § VERIFY and the orchestrator's tier-M pipeline ("one verifier pass + one delta review of the diff"); tasks.md F.1 named only the verifier, so the pass was not run before the report.
+**Alternatives considered:** merge on the verifier's VERIFIED alone — skips a step the phase file makes part of VERIFY.
+**Evidence:** review/adversarial-verifier/verify-iteration-02.md; evidence/REPORT.md; CI run 53108784789
+**Supersedes:** none
+**Artifacts touched:** review/<lane>/diff-iteration-01.md (by the lanes)
+
+## DL-034 — 2027-01-01T08:20:38Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The diff review's 4 B (spec B1, B2; standards B1, B2) and its C1s and D1 are fixed in one pass, and #172's merged no-commit session supersedes AC-4.2's "on the issue" and AC-7.1's removal at the close-out: the failure path quotes its standard error in the `AWAITING_USER` line, and each teardown says the no-commit mode keeps the worktree there, the carried install leaving with a no-commit removal where one runs. Standards D2 is declined.
+**Driver:** review/spec-review/diff-iteration-01.md B1, B2, C1; review/standards/diff-iteration-01.md B1, B2, C1, D1; `github_wrapper.py` `REFUSED_HANDLERS` (`cmd_comment_issue`); work-issue.md "No-commit install" (the close-out keeps the worktree)
+**Alternatives considered:** D2 (`List[str]` for three annotations) — declined: test/test_worktree_install_texts.py writes every annotation in builtin generics under `from __future__ import annotations`, so three `typing` forms would make the module inconsistent.
+**Evidence:** evidence/green/diff-review-fixes.txt; review/review-latest.md
+**Supersedes:** none
+**Artifacts touched:** clients/claude/commands/work-issue.md, clients/claude/commands/close-session.md, clients/claude/agents/issue-work-orchestrator.md, src/payload/test/test_install_mode_worktree.py, test/e2e_installer/e2e_worktree_install.py
