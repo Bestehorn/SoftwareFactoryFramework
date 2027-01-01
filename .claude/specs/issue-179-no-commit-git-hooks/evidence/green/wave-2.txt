@@ -1,0 +1,47 @@
+===== hooks =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py test/test_framework_root_agreement.py test/test_git_hooks_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [185 items]
+
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+.........................................                                [100%]
+======================= 185 passed in 142.75s (0:02:22) =======================
+exit=0
+===== texts =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_install_mode_texts.py test/test_instruction_corpus_budget.py test/test_wrapper_verb_instructions.py test/test_toolchain_manifest.py test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [388 items]
+
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 55%]
+........................................................................ [ 74%]
+........................................................................ [ 92%]
+............................                                             [100%]
+============================ 388 passed in 14.26s =============================
+exit=0
+===== e2e =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_no_commit_git_hooks.py test/e2e_installer/e2e_git_hooks.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 10 items
+
+test\e2e_installer\e2e_no_commit_git_hooks.py ......                     [ 60%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [100%]
+
+======================== 10 passed in 83.38s (0:01:23) ========================
+exit=0

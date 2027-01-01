@@ -1,0 +1,40 @@
+MUTANT W2-M4: commands.py marker_commit: the 'release contains the commit' (is_ancestor) check dropped
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..6694251 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -789,8 +789,6 @@ def marker_commit(*, cache: CacheGit, root: Path, marker: str, release: str) ->
+     commit = cache.resolve_commit(revision=f"{first_field}{PEEL_TO_COMMIT}")
+     if commit is None:
+         return None
+-    if not cache.is_ancestor(ancestor=commit, descendant=tag_commit(tag=release)):
+-        return None
+     return commit
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 6 items
+
+src\payload\test\test_framework_installer_commands.py ....FF             [100%]
+
+================================== FAILURES ===================================
+_ test_marker_commit_gives_none_for_each_failure[the side-branch commit the target does not contain] _
+src\payload\test\test_framework_installer_commands.py:6646: in test_marker_commit_gives_none_for_each_failure
+    assert given is None, f"{case_name}: marker_commit gave {given!r}, not None (D3)"
+E   AssertionError: the side-branch commit the target does not contain: marker_commit gave '988c47d4d84e49e43c2870bd68f454b7fd45b41a', not None (D3)  # pragma: allowlist secret
+E   assert '988c47d4d84e49e43c2870bd68f454b7fd45b41a' is None  # pragma: allowlist secret
+_ test_marker_commit_gives_none_for_each_failure[the later release's commit the target does not contain] _
+src\payload\test\test_framework_installer_commands.py:6646: in test_marker_commit_gives_none_for_each_failure
+    assert given is None, f"{case_name}: marker_commit gave {given!r}, not None (D3)"
+E   AssertionError: the later release's commit the target does not contain: marker_commit gave '3e975832fe38b108f153324fdd7ad8a50b08ffa4', not None (D3)  # pragma: allowlist secret
+E   assert '3e975832fe38b108f153324fdd7ad8a50b08ffa4' is None  # pragma: allowlist secret
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[the side-branch commit the target does not contain]
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_commit_gives_none_for_each_failure[the later release's commit the target does not contain]
+=================== 2 failed, 4 passed in 99.18s (0:01:39) ====================
+exit=1

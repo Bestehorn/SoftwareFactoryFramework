@@ -1,0 +1,39 @@
+MUTANT W2-M7: commands.py with_bases: a base that cannot be read keeps the target's file instead of leaving none
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..36453a4 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -826,7 +826,7 @@ def with_bases(*, cache: CacheGit, lock: Lock, files: Sequence[ReleaseFile], roo
+             content = apply_rewrite(content=normalised(data=blob), replacements=file.rewrite)
+             # dataclasses.replace takes the instance positionally only
+             read[file.install_path] = replace(file, content=content, source_path=lock.files[file.install_path])
+-    kept = [file for file in files if file.install_path not in based or file.install_path in read]
++    kept = list(files)
+     return [read.get(file.install_path, file) for file in kept]
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py::test_with_bases_reads_each_base
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+_______________________ test_with_bases_reads_each_base _______________________
+src\payload\test\test_framework_installer_commands.py:6702: in test_with_bases_reads_each_base
+    assert failures == [], "with_bases (D5):\n" + "\n".join(failures)
+E   AssertionError: with_bases (D5):
+E     .claude/rules/added.md: ReleaseFile(install_path='.claude/rules/added.md', source_path='clients/claude/rules/added.md', content=b'# Added by the newer release\n', executable=False, file_class='seeded', rewrite=()), not no file
+E     .githooks/shared: ReleaseFile(install_path='.githooks/shared', source_path='templates/githooks/shared', content=b"#!/bin/sh\necho 'shared, as the target words it'\n", executable=True, file_class='managed', rewrite=()), not no file
+E   assert ['.claude/rul... not no file'] == []
+E     
+E     Left contains 2 more items, first extra item: ".claude/rules/added.md: ReleaseFile(install_path='.claude/rules/added.md', source_path='clients/claude/rules/added.md', content=b'# Added by the newer release\\n', executable=False, file_class='seeded', rewrite=()), not no file"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_with_bases_reads_each_base
+============================= 1 failed in 18.50s ==============================
+exit=1

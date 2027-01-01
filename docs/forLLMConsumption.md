@@ -55,16 +55,21 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   update run: it applies the release in its own session and hands a run it cannot finish to the operator with `fail`.
   Installed here since v2026.12.26 (the accessor, the check and the steps under `scripts/`): `config/framework.json`
   records `update.source_url`, this repository's own origin, and leaves `update.mode` at its default, `ask`.
-- `src/payload/scripts/framework_install.py` — the installer engine (issues #168, #170, #171), backed by the package
-  `framework_installer/`: `install [--plan-only]`, `plan --release <tag>` (categories `replace`, `add`, `remove`,
-  `merge`, `changed since install`), `apply --release <tag>` (on a `framework-update-*` branch with a clean tree),
-  `verify [--offline]`, `status`, `own PATH --reason TEXT` (records PATH as `project` with the reason; only
-  `config/framework-lock.json` changes) and `rollback --merge <commit>` (on such a branch, reverts an update merge and
-  commits). It reads a release only from a bare cache in the git common directory, takes
-  the file set from the release's own `framework_installer/layout.json`, and records the installation in
-  `config/framework-lock.json` plus `config/framework-lock.sha256` (never in `config/toolchain.json`). The lock gives
-  each path an ownership class (`ownership.py`; a layout row's `class`, default `managed`): `managed` is `replace`,
-  `add` or `remove` by its recorded digest, an edited copy `changed since install`; an edited `merged` file is `merge`,
+- `src/payload/scripts/framework_install.py` — the installer engine (issues #168 to #171), backed by the package
+  `framework_installer/`: `install [--plan-only]`, `adopt --release <tag>` (on a `framework-update-*` branch with a
+  clean tree, records an existing install that has no lock in one and changes no framework file: a `seeded` or
+  `tolerant` file keeps its class, any other copy of an earlier release or of a marker's commit is `merged` with that
+  version as its base in the lock's `bases`, which the next `apply` merges against, and any other edited copy is
+  `project`; it prints each path's class and the overlays it proposes; procedure
+  `templates/docs/framework-adoption.md`), `plan --release <tag>` (categories `replace`, `add`, `remove`, `merge`,
+  `changed since install`), `apply --release <tag>` (on such a branch with a clean tree), `verify [--offline]`,
+  `status`, `own PATH --reason TEXT` (records PATH as `project` with the reason; only `config/framework-lock.json`
+  changes) and `rollback --merge <commit>` (on such a branch, reverts an update merge and commits). It reads a release
+  only from a bare cache in the git common directory, takes the file set from the release's own
+  `framework_installer/layout.json`, and records the installation in `config/framework-lock.json` plus
+  `config/framework-lock.sha256` (never in `config/toolchain.json`). The lock gives each path an ownership class
+  (`ownership.py`; a layout row's `class`, default `managed`): `managed` is `replace`, `add` or `remove` by its
+  recorded digest, an edited copy `changed since install`; an edited `merged` file is `merge`,
   three-way merged by `apply` with `git merge-file`, a conflict left as it was and printed `conflict`; `tolerant` (the
   Kiro agents) is replaced over a Kiro rewrite when its newest Kiro backup matches the recorded digest; `seeded` is
   written only where no file is; `structured` (`.claude/settings.json`, `CLAUDE.md`, `.gitignore`: the layout's
@@ -77,12 +82,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   answer `held` `rolled-back` for it, `verify` (online) names an `unheld rollback`, and an update past it ends the
   hold. Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
   `verify --offline` as the `framework-verify` check of the `lint` group; the `installer-e2e` job of `ci.yml` runs
-  `test/e2e_installer/e2e_installer.py` and `e2e_ownership_classes.py` on Ubuntu and Windows. The shipped gate
-  `src/hooks/gate_framework_paths.py` (`framework-paths`, on `Write`, `Edit`, `MultiEdit`, `NotebookEdit` and Kiro's
-  `fs_write`) refuses a write to a `managed` file of the target worktree's lock off a `framework-update-*` branch,
-  naming both routes (an overlay, or `own`); a worktree without a lock, this repository's among them, is unaffected.
-  Designs: `.claude/specs/issue-168-installer-engine/design.md`, `.claude/specs/issue-170-ownership-classes-merge-gate/`
-  and `.claude/specs/issue-171-rollback-hold-in-lock/design.md`.
+  `test/e2e_installer/e2e_installer.py`, `e2e_ownership_classes.py` and `e2e_adopt.py` on Ubuntu and Windows. The
+  shipped gate `src/hooks/gate_framework_paths.py` (`framework-paths`, on `Write`, `Edit`, `MultiEdit`, `NotebookEdit`
+  and Kiro's `fs_write`) refuses a write to a `managed` file of the target worktree's lock off a `framework-update-*`
+  branch, naming both routes (an overlay, or `own`); a worktree without a lock, this repository's among them, is
+  unaffected.
+  Designs: the `design.md` of `issue-168-installer-engine/`, `issue-169-adopt-into-lock/`,
+  `issue-170-ownership-classes-merge-gate/` and `issue-171-rollback-hold-in-lock/` under `.claude/specs/`.
 - `src/payload/scripts/install_mode.py` — the install mode (issue #177), shipped as `scripts/install_mode.py`: `get`
   answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
   directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),
@@ -103,11 +109,24 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   the tracked files that are no framework file against a copy of `.secrets.baseline` in `reports/`) and the framework
   files by the framework's profile passed by flag (`ruff-check-framework`, `ruff-format-framework`,
   `bandit-framework`); a tool the target does not configure is a note, and `e2e` keeps the target's pytest options.
-  `run_tests.py` passes each hidden path as `--ignore` and adds no coverage option. The `installer-e2e` job runs
-  `test/e2e_installer/e2e_install_mode.py` and `e2e_companion.py`; the `verify` job's `tests` leg runs
-  `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs: `design.md` of
-  `.claude/specs/issue-177-no-commit-install-question/`, `.claude/specs/issue-180-no-commit-checks/` and
-  `.claude/specs/issue-174-companion-work-products/`.
+  `run_tests.py` passes each hidden path as `--ignore` and adds no coverage option. The no-commit git hooks (issue
+  #179): `setup_hooks.py --hook-source <staging>/templates/githooks` copies the hook program into
+  `<git common dir>/framework-hooks/`, with a mirror copy of `pre-commit` under each other hook name the target's
+  hook directory holds, records the replaced `core.hooksPath` in `framework-hooks-chain.json` and sets the local
+  value to that absolute directory; each hook chains the target's own hook of its name first, a commit runs nothing
+  else, a push then runs `run_checks.py --group lint --group types --group security` and `run_tests.py` as a local
+  run (stage 1, until #175), and the session-start gate repairs the value and the mirror copies. The no-commit
+  `pre-push` runs a leak guard (issue #176) before its chained hook: it refuses a push whose new commits add or
+  change a path that an anchored entry of `info/exclude` hides and no remote-tracking ref holds, naming each path,
+  commit and ref and the `git rm --cached` remedy, and refuses as well on a missing, unreadable or entry-less exclude
+  file, a malformed pushed line or a failed git query; the setup command also sets the local `push.default` to
+  `nothing`, which the session start leaves as it is. The
+  `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py` and
+  `test/e2e_installer/e2e_no_commit_git_hooks.py`; the `verify` job's `tests` leg runs
+  `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs:
+  `.claude/specs/issue-177-no-commit-install-question/design.md`, `.claude/specs/issue-180-no-commit-checks/design.md`,
+  `.claude/specs/issue-174-companion-work-products/design.md`,
+  `.claude/specs/issue-179-no-commit-git-hooks/design.md` and `.claude/specs/issue-176-no-commit-leak-guard/change.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last

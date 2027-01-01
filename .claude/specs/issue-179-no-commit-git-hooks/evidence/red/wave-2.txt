@@ -1,0 +1,1572 @@
+===== hooks =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_git_hooks.py test/test_framework_root_agreement.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [168 items]
+
+.................................FFF.FFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 42%]
+FFFFFFFFFFFFFFFFFFFF...F..........F........F............................ [ 85%]
+........................                                                 [100%]
+================================== FAILURES ===================================
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[bytes-that-are-not-utf-8] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[no-separator-gives-no-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-line-end-at-the-last-byte-read] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[no-line-end-within-the-bytes-read] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[no-shebang] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+____________ test_path_lookup_searches_absolute_path_entries_only _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1574: in test_path_lookup_searches_absolute_path_entries_only
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_______________ test_an_interpreter_not_on_path_fails_naming_it _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1605: in test_an_interpreter_not_on_path_fails_naming_it
+    require(module=program, names=(*PURE_NAMES, NAME_INTERPRETER_NOT_FOUND, NAME_GIT_HOOK_ERROR), what="the program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory', 'InterpreterNotFoundError'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory', 'InterpreterNotFoundError']
+___________________ test_both_chained_directory_rules_agree ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1630: in test_both_chained_directory_rules_agree
+    require(module=program, names=(NAME_CHAINED_DIRECTORY,), what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_directory']
+____________ test_the_copied_record_constants_equal_their_sources _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1684: in test_the_copied_record_constants_equal_their_sources
+    assert not missing, f"no constant module-level value for {missing} (issue #179, design C1 and C4)"
+E   AssertionError: no constant module-level value for ['templates/githooks/pre-commit: RECORD_FILENAME', 'templates/githooks/pre-commit: FIELD_MODE', 'templates/githooks/pre-commit: MODE_NO_COMMIT', 'templates/githooks/pre-commit: MODES', 'templates/githooks/pre-commit: CHAIN_RECORD_FILENAME', 'templates/githooks/pre-commit: FIELD_SCOPE', 'templates/githooks/pre-commit: FIELD_VALUE', 'templates/githooks/pre-commit: FRAMEWORK_HOOKS_DIR_NAME', 'templates/githooks/pre-commit: GITHOOKS_NAMES'] (issue #179, design C1 and C4)
+E   assert not ['templates/githooks/pre-commit: RECORD_FILENAME', 'templates/githooks/pre-commit: FIELD_MODE', 'templates/githooks/pr...mit: MODES', 'templates/githooks/pre-commit: CHAIN_RECORD_FILENAME', 'templates/githooks/pre-commit: FIELD_SCOPE', ...]
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[bin-sh] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[bin-sh-with-an-option] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[env-python] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[env-bash-with-an-option] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-forward-slash-exe-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-backslash-exe-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_ test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-crlf-line-end] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1532: in test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it
+    require(module=program, names=PURE_NAMES, what="the hook program")
+test\test_git_hooks.py:573: in require
+    assert not missing, f"{what} defines no {missing} (issue #179, design C1 and C2)"
+E   AssertionError: the hook program defines no ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory'] (issue #179, design C1 and C2)
+E   assert not ['chained_argv', 'path_lookup', 'first_line', 'lookup', 'chained_directory']
+_______ test_the_chained_directory_follows_the_chain_record[no-record] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1804: in test_the_chained_directory_follows_the_chain_record
+    assert logged == [stub], f"the stubs that logged are {logged}, not only {stub}; {shown}"
+E   AssertionError: the stubs that logged are [], not only D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol0\project\.git\hooks\pre-commit; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main e537d18] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol0\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert [] == [WindowsPath(.../pre-commit')]
+E     
+E     Right contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol0/project/.git/hooks/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_chained_directory_follows_the_chain_record[a-null-value] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1804: in test_the_chained_directory_follows_the_chain_record
+    assert logged == [stub], f"the stubs that logged are {logged}, not only {stub}; {shown}"
+E   AssertionError: the stubs that logged are [], not only D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol1\project\.git\hooks\pre-commit; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol1/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main eb2973d] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol1\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert [] == [WindowsPath(.../pre-commit')]
+E     
+E     Right contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol1/project/.git/hooks/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_a_missing_or_ignored_chained_hook_chains_nothing[no-file] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1951: in test_a_missing_or_ignored_chained_hook_chains_nothing
+    assert recorded == expected, f"the push recorded {recorded}, not {expected}: {shown}"
+E   AssertionError: the push recorded [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-commit', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai0\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-push', '--all-files', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai0\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project'))], not [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project/scripts/run_checks.py'), ('--group', 'lint', '--group', 'types', '--group', 'security'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project'))]: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 901a73d] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai0\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [(WindowsPath...i0/project'))] == [(WindowsPath...i0/project'))]
+E     
+E     At index 0 diff: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai0/project[39;49;00m[33m'[39;49;00m), [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33m--hook-stage[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--config[39;49;00m[33m'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+___ test_the_chained_directory_follows_the_chain_record[an-absolute-value] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1804: in test_the_chained_directory_follows_the_chain_record
+    assert logged == [stub], f"the stubs that logged are {logged}, not only {stub}; {shown}"
+E   AssertionError: the stubs that logged are [], not only D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol2\absolute-hooks\pre-commit; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol2/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main c01bc70] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol2/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol2/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol2\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert [] == [WindowsPath(.../pre-commit')]
+E     
+E     Right contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol2/absolute-hooks/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_missing_or_ignored_chained_hook_chains_nothing[a-file-without-the-execute-bit] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1944: in test_a_missing_or_ignored_chained_hook_chains_nothing
+    assert logged == world.stubs, f"on Windows the stubs {world.stubs} are chained; {logged} logged: {shown}"
+E   AssertionError: on Windows the stubs [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project/.git/hooks/pre-commit'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project/.git/hooks/pre-push')] are chained; [] logged: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main dd26c31] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai1\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [] == [WindowsPath(...ks/pre-push')]
+E     
+E     Right contains 2 more items, first extra item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai1/project/.git/hooks/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_chained_directory_follows_the_chain_record[a-home-value-set-before-setup] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1804: in test_the_chained_directory_follows_the_chain_record
+    assert logged == [stub], f"the stubs that logged are {logged}, not only {stub}; {shown}"
+E   AssertionError: the stubs that logged are [], not only D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol3\home\home-hooks\pre-commit; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol3/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol3/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 9713988] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol3/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol3/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol3\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert [] == [WindowsPath(.../pre-commit')]
+E     
+E     Right contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol3/home/home-hooks/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_chained_directory_follows_the_chain_record[a-relative-value-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1804: in test_the_chained_directory_follows_the_chain_record
+    assert logged == [stub], f"the stubs that logged are {logged}, not only {stub}; {shown}"
+E   AssertionError: the stubs that logged are [], not only D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol4\project\.husky\_\pre-commit; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol4/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol4/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main aef9db6] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol4/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol4/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol4\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert [] == [WindowsPath(.../pre-commit')]
+E     
+E     Right contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol4/project/.husky/_/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_missing_or_ignored_chained_hook_chains_nothing[a-record-naming-the-framework-hook-directory] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1951: in test_a_missing_or_ignored_chained_hook_chains_nothing
+    assert recorded == expected, f"the push recorded {recorded}, not {expected}: {shown}"
+E   AssertionError: the push recorded [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-commit', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai2\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-push', '--all-files', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai2\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project'))], not [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project/scripts/run_checks.py'), ('--group', 'lint', '--group', 'types', '--group', 'security'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project'))]: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 00920ec] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai2\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai2\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [(WindowsPath...i2/project'))] == [(WindowsPath...i2/project'))]
+E     
+E     At index 0 diff: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai2/project[39;49;00m[33m'[39;49;00m), [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33m--hook-stage[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--config[39;49;00m[33m'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_chained_directory_follows_the_chain_record[a-relative-value-from-a-linked-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1804: in test_the_chained_directory_follows_the_chain_record
+    assert logged == [stub], f"the stubs that logged are {logged}, not only {stub}; {shown}"
+E   AssertionError: the stubs that logged are [], not only D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol5\linked\.husky\_\pre-commit; ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol5/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol5/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [linked-worktree 56efa5f] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol5/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol5/linked
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol5\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert [] == [WindowsPath(.../pre-commit')]
+E     
+E     Right contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_the_chained_directory_fol5/linked/.husky/_/pre-commit[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_chained_directory_follows_the_chain_record[a-mirror-copy-started-in-the-git-directory] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1795: in test_the_chained_directory_follows_the_chain_record
+    assert run.returncode == EXIT_OK, f"the {name} mirror copy failed: {shown}"
+E   AssertionError: the commit-msg mirror copy failed: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_the_chained_directory_fol6\\project\\.git\\framework-hooks\\commit-msg', 'the-message-file']: exit 1, write errors []
+E     ERROR: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_the_chained_directory_fol6\project\.git\framework-hooks\commit-msg runs as pre-commit or pre-push only, not as commit-msg
+E     
+E   assert 1 == 0
+E    +  where 1 = FedRun(argv=('D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe',...directory_fol6\\project\\.git\\framework-hooks\\commit-msg runs as pre-commit or pre-push only, not as commit-msg\r\n').returncode
+_ test_a_missing_or_ignored_chained_hook_chains_nothing[a-record-naming-another-copy-of-the-program] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1951: in test_a_missing_or_ignored_chained_hook_chains_nothing
+    assert recorded == expected, f"the push recorded {recorded}, not {expected}: {shown}"
+E   AssertionError: the push recorded [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-commit', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai3\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-push', '--all-files', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai3\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'))], not [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project/scripts/run_checks.py'), ('--group', 'lint', '--group', 'types', '--group', 'security'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project/scripts/run_checks.py'), ('--group', 'lint', '--group', 'types', '--group', 'security'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project'))]: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main a4ea3aa] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai3\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai3\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [(WindowsPath...i3/project'))] == [(WindowsPath...i3/project'))]
+E     
+E     At index 0 diff: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai3/project[39;49;00m[33m'[39;49;00m), [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33m--hook-stage[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--config[39;49;00m[33m'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+__ test_no_commit_hooks_pass_their_standard_input_byte_for_byte[pre-commit] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1848: in test_no_commit_hooks_pass_their_standard_input_byte_for_byte
+    assert len(entries) == 1, f"{stub} logged {described_entries(entries=entries)}: {run.described()}"
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_hooks_pass_thei0\project\.git\hooks\pre-commit logged []: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_no_commit_hooks_pass_thei0\\project\\.git\\framework-hooks\\pre-commit']: exit 0, write errors []
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_hooks_pass_thei0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_hooks_pass_thei0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_hooks_pass_thei0\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_no_commit_hooks_pass_their_standard_input_byte_for_byte[pre-push] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1848: in test_no_commit_hooks_pass_their_standard_input_byte_for_byte
+    assert len(entries) == 1, f"{stub} logged {described_entries(entries=entries)}: {run.described()}"
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_hooks_pass_thei1\project\.git\hooks\pre-push logged []: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_no_commit_hooks_pass_thei1\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_hooks_pass_thei1/remote.git']: exit 0, write errors []
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_hooks_pass_thei1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_hooks_pass_thei1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_hooks_pass_thei1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.\r
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_missing_or_ignored_chained_hook_chains_nothing[an-empty-recorded-value] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1951: in test_a_missing_or_ignored_chained_hook_chains_nothing
+    assert recorded == expected, f"the push recorded {recorded}, not {expected}: {shown}"
+E   AssertionError: the push recorded [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-commit', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai4\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-push', '--all-files', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_missing_or_ignored_chai4\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project'))], not [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project/scripts/run_checks.py'), ('--group', 'lint', '--group', 'types', '--group', 'security'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project'))]: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 48d7987] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai4\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_missing_or_ignored_chai4\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [(WindowsPath...i4/project'))] == [(WindowsPath...i4/project'))]
+E     
+E     At index 0 diff: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_missing_or_ignored_chai4/project[39;49;00m[33m'[39;49;00m), [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33m--hook-stage[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--config[39;49;00m[33m'[...
+E     
+E     ...Full output truncated, use '-vv' to show
+____ test_a_malformed_record_fails_the_hook_naming_it[install-mode-empty] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 0448838] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_0\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_0\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+___ test_a_failing_chained_hook_fails_the_hook_with_its_status[pre-commit] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1881: in test_a_failing_chained_hook_fails_the_hook_with_its_status
+    assert through_git.returncode != EXIT_OK, f"a chained {name} that exits 3 let git through: {shown}"
+E   AssertionError: a chained pre-commit that exits 3 let git through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 173700d] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_failing_chained_hook_fa0\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_a_failing_chained_hook_fa0\\project\\.git\\framework-hooks\\pre-commit']: exit 0, write errors []
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_failing_chained_hook_fa0\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_f...p\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_a_failing_chained_hook_fa0\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+__ test_a_malformed_record_fails_the_hook_naming_it[install-mode-not-utf-8] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_1/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main ce14ea5] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_1\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_1\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+____ test_a_failing_chained_hook_fails_the_hook_with_its_status[pre-push] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:1881: in test_a_failing_chained_hook_fails_the_hook_with_its_status
+    assert through_git.returncode != EXIT_OK, f"a chained {name} that exits 3 let git through: {shown}"
+E   AssertionError: a chained pre-push that exits 3 let git through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_failing_chained_hook_fa1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E     ['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-179\\venv\\Scripts\\python.exe', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_a_failing_chained_hook_fa1\\project\\.git\\framework-hooks\\pre-push', 'origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/remote.git']: exit 0, write errors []
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_failing_chained_hook_fa1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.\r
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_f...pytest-of-bestem/pytest-140/popen-gw0/test_a_failing_chained_hook_fa1/remote.git\n * [new branch]      HEAD -> main\n').returncode
+___ test_a_malformed_record_fails_the_hook_naming_it[install-mode-not-json] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_2/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 1babb5c] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_2/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_2/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_2\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_2\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+___ test_a_malformed_record_fails_the_hook_naming_it[install-mode-an-array] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_3/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_3/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 4e7f868] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_3/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_3/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_3\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_3\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+________ test_red_full_checks_refuse_the_push_as_a_local_run[both-red] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2191: in test_red_full_checks_refuse_the_push_as_a_local_run
+    assert pushed.returncode != EXIT_OK, f"red full checks let the push through: {shown}"
+E   AssertionError: red full checks let the push through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_red_full_checks_refuse_th0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_red...pytest-of-bestem/pytest-140/popen-gw0/test_red_full_checks_refuse_th0/remote.git\n * [new branch]      HEAD -> main\n').returncode
+___ test_a_malformed_record_fails_the_hook_naming_it[install-mode-a-string] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_4/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_4/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 83a96b5] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_4/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_4/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_4\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_4\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+__ test_a_missing_venv_python_or_check_script_fails_the_push[no-venv-python] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2231: in test_a_missing_venv_python_or_check_script_fails_the_push
+    assert len(stub_entries(stub=stub)) == 1, f"the chained pre-push did not run first: {shown}"
+E   AssertionError: the chained pre-push did not run first: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: no venv interpreter found under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_missing_venv_python_or_0\project\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_0/remote.git'
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = stub_entries(stub=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_0/project/.git/hooks/pre-push'))
+___ test_a_malformed_record_fails_the_hook_naming_it[install-mode-no-mode] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_5/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_5/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main f7d5976] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_5/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_5/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_5\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_5\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+__ test_a_missing_venv_python_or_check_script_fails_the_push[no-run-checks] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2230: in test_a_missing_venv_python_or_check_script_fails_the_push
+    assert pushed.returncode == EXIT_FAILED, f"with {missing} the push did not exit 1: {shown}"
+E   AssertionError: with no scripts/run_checks.py the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_missing_venv_python_or_1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_m...pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_1/remote.git\n * [new branch]      HEAD -> main\n').returncode
+_ test_a_malformed_record_fails_the_hook_naming_it[install-mode-another-mode] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_6/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_6/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main b0bf0dc] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_6/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_6/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_6\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_6\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+_ test_a_malformed_record_fails_the_hook_naming_it[install-mode-a-number-mode] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_7/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_7/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 1e2d2e5] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_7/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_7/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_7\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_7\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+___ test_a_missing_venv_python_or_check_script_fails_the_push[no-run-tests] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2230: in test_a_missing_venv_python_or_check_script_fails_the_push
+    assert pushed.returncode == EXIT_FAILED, f"with {missing} the push did not exit 1: {shown}"
+E   AssertionError: with no scripts/run_tests.py the push did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_missing_venv_python_or_2\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_m...pytest-of-bestem/pytest-140/popen-gw0/test_a_missing_venv_python_or_2/remote.git\n * [new branch]      HEAD -> main\n').returncode
+_ test_a_malformed_record_fails_the_hook_naming_it[install-mode-a-null-mode] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_8/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_8/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main e5d0739] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_8/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_8/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_8\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_8\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+_______________ test_no_commit_pre_push_reads_no_outage_marker ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2261: in test_no_commit_pre_push_reads_no_outage_marker
+    assert world.recorded() == expected, f"the push recorded {world.recorded()}, not {expected}: {shown}"
+E   AssertionError: the push recorded [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project'), 'pre-commit', WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run'), ('--hook-stage', 'pre-push', '--all-files', '--config', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-140\\popen-gw0\\test_no_commit_pre_push_reads_0\\project\\.pre-commit-config.yaml'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project'))], not [(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project/scripts/run_checks.py'), ('--group', 'lint', '--group', 'types', '--group', 'security'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project')), (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project'), 'python', WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project/scripts/run_tests.py'), (), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project'))]: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_pre_push_reads_0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI-OUTAGE MODE is ACTIVE \ufffd the pipeline runs locally for this push.
+E               declared by test_git_hooks.py for a pre-push row
+E     pre-push: running the full suite with bounded workers (scripts/run_tests.py)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project|python
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_pre_push_reads_0\project\scripts\run_tests.py
+E     END|
+E     pre-push: suite green under CI-outage mode. Remember to run
+E               'python scripts/ci_outage_mode.py clear' once CI produces a real run.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [(WindowsPath..._0/project'))] == [(WindowsPath..._0/project'))]
+E     
+E     At index 0 diff: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_reads_0/project[39;49;00m[33m'[39;49;00m), [33m'[39;49;00m[33mpre-commit[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-179/run[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33m--hook-stage[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpre-push[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--all-files[39;49;00m[33m'...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_malformed_record_fails_the_hook_naming_it[chain-a-value-that-is-not-a-string] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_9/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_9/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main ee93a9e] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_9/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_9/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_9\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_9\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+______ test_a_malformed_record_fails_the_hook_naming_it[chain-an-array] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_10/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_10/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 657b4c3] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_10/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_10/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_10\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_10\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+____________ test_a_linked_worktree_runs_the_same_no_commit_hooks _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2289: in test_a_linked_worktree_runs_the_same_no_commit_hooks
+    assert tops == [linked.resolve(), linked.resolve()], f"the chained hooks logged the tops {tops}: {shown}"
+E   AssertionError: the chained hooks logged the tops []: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [linked-worktree 657b4c3] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/linked
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_linked_worktree_runs_th0\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/linked', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/linked
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_a_linked_worktree_runs_th0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [] == [WindowsPath(..._th0/linked')]
+E     
+E     Right contains 2 more items, first extra item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_a_linked_worktree_runs_th0/linked[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_malformed_record_fails_the_hook_naming_it[chain-bytes-that-are-not-utf-8] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2015: in test_a_malformed_record_fails_the_hook_naming_it
+    assert committed.returncode == EXIT_FAILED, f"the commit did not exit 1: {shown}"
+E   AssertionError: the commit did not exit 1: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_11/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_11/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main a8cd735] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_11/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_malformed_record_fails_11/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_malformed_record_fails_11\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 == 1
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_malformed_record_fails_11\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+____________ test_a_chained_hook_without_a_shebang_runs_through_sh ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2042: in test_a_chained_hook_without_a_shebang_runs_through_sh
+    assert committed.returncode != EXIT_OK, f"on Windows a hook with no #! line cannot start: {shown}"
+E   AssertionError: on Windows a hook with no #! line cannot start: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_chained_hook_without_a_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_chained_hook_without_a_0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 87babe8] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_chained_hook_without_a_0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_chained_hook_without_a_0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_chained_hook_without_a_0\project\.pre-commit-config.yaml
+E     END|
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_c...p\\pytest-of-bestem\\pytest-140\\popen-gw1\\test_a_chained_hook_without_a_0\\project\\.pre-commit-config.yaml\nEND|\n').returncode
+____ test_no_commit_pre_push_takes_the_full_checks_from_the_recorded_root _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2315: in test_no_commit_pre_push_takes_the_full_checks_from_the_recorded_root
+    assert len(stub_entries(stub=stub)) == 1, f"the chained pre-push did not run once: {shown}"
+E   AssertionError: the chained pre-push did not run once: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/recorded-root|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_pre_push_takes_0\recorded-root\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = stub_entries(stub=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_takes_0/project/.git/hooks/pre-push'))
+_________________ test_a_mirror_copy_chains_its_own_name_only _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2064: in test_a_mirror_copy_chains_its_own_name_only
+    assert committed.returncode == EXIT_OK, f"the commit failed: {shown}"
+E   AssertionError: the commit failed: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_mirror_copy_chains_its_0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_mirror_copy_chains_its_0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_mirror_copy_chains_its_0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_mirror_copy_chains_its_0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_mirror_copy_chains_its_0\project\.pre-commit-config.yaml
+E     END|
+E     ERROR: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_a_mirror_copy_chains_its_0\project\.git\framework-hooks\commit-msg runs as pre-commit or pre-push only, not as commit-msg
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_a_m...opy_chains_its_0\\project\\.git\\framework-hooks\\commit-msg runs as pre-commit or pre-push only, not as commit-msg\n').returncode
+___________ test_no_commit_pre_push_refuses_an_unusable_root_record ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2334: in test_no_commit_pre_push_refuses_an_unusable_root_record
+    assert len(stub_entries(stub=stub)) == 1, f"the chained pre-push did not run first: {shown}"
+E   AssertionError: the chained pre-push did not run first: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_refuse0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_refuse0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_refuse0/remote.git', 'HEAD:refs/heads/main']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw0\test_no_commit_pre_push_refuse0\project\.git\framework-root.json names no usable framework root (D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_refuse0/no-such-root is not a directory)
+E     error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_refuse0/remote.git'
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = stub_entries(stub=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw0/test_no_commit_pre_push_refuse0/project/.git/hooks/pre-push'))
+_____________ test_no_commit_hooks_write_nothing_in_the_work_tree _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2107: in test_no_commit_hooks_write_nothing_in_the_work_tree
+    assert counts == [1, 1], f"the chained pre-commit and pre-push logged {counts} entries, not one each: {shown}"
+E   AssertionError: the chained pre-commit and pre-push logged [0, 0] entries, not one each: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 469bb27] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_hooks_write_not0\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_hooks_write_not0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_write_not0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [0, 0] == [1, 1]
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_no_commit_hooks_need_no_secrets_baseline[no-secrets-baseline] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2139: in test_no_commit_hooks_need_no_secrets_baseline
+    assert counts == [1, 1], f"the chained pre-commit and pre-push logged {counts} entries, not one each: {shown}"
+E   AssertionError: the chained pre-commit and pre-push logged [0, 0] entries, not one each: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main 0d1e690] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_hooks_need_no_s0\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_hooks_need_no_s0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [0, 0] == [1, 1]
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_no_commit_hooks_need_no_secrets_baseline[a-baseline-not-json] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2139: in test_no_commit_hooks_need_no_secrets_baseline
+    assert counts == [1, 1], f"the chained pre-commit and pre-push logged {counts} entries, not one each: {shown}"
+E   AssertionError: the chained pre-commit and pre-push logged [0, 0] entries, not one each: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project/.git/framework-hooks', 'commit', '--allow-empty', '-m', 'judged by the git hooks']: exit 0
+E     --- stdout
+E     [main a76a03e] judged by the git hooks
+E     
+E     --- stderr
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-commit
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_hooks_need_no_s1\project\.pre-commit-config.yaml
+E     END|
+E     
+E     ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_hooks_need_no_s1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_hooks_need_no_s1/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert [0, 0] == [1, 1]
+E     
+E     At index 0 diff: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_no_commit_pre_push_runs_the_full_checks_as_a_local_run _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2162: in test_no_commit_pre_push_runs_the_full_checks_as_a_local_run
+    assert len(stub_entries(stub=stub)) == 1, f"the chained pre-push did not run once: {shown}"
+E   AssertionError: the chained pre-push did not run once: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_no_commit_pre_push_runs_t0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+E    +    where [] = stub_entries(stub=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_no_commit_pre_push_runs_t0/project/.git/hooks/pre-push'))
+_____ test_red_full_checks_refuse_the_push_as_a_local_run[run-checks-red] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2191: in test_red_full_checks_refuse_the_push_as_a_local_run
+    assert pushed.returncode != EXIT_OK, f"red full checks let the push through: {shown}"
+E   AssertionError: red full checks let the push through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_red_full_checks_refuse_th0\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red...pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th0/remote.git\n * [new branch]      HEAD -> main\n').returncode
+_____ test_red_full_checks_refuse_the_push_as_a_local_run[run-tests-red] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_git_hooks.py:2191: in test_red_full_checks_refuse_the_push_as_a_local_run
+    assert pushed.returncode != EXIT_OK, f"red full checks let the push through: {shown}"
+E   AssertionError: red full checks let the push through: ['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/project', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/project/.git/framework-hooks', 'push', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/remote.git', 'HEAD:refs/heads/main']: exit 0
+E     --- stdout
+E     pre-push: type-checking (pre-push stage hooks)...
+E     STUB|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/project|pre-commit
+E     CWD|D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/project
+E     ARG|run
+E     ARG|--hook-stage
+E     ARG|pre-push
+E     ARG|--all-files
+E     ARG|--config
+E     ARG|D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-140\popen-gw1\test_red_full_checks_refuse_th1\project\.pre-commit-config.yaml
+E     END|
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/remote.git
+E      * [new branch]      HEAD -> main
+E     
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', '-C', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-140/popen-gw1/test_red...pytest-of-bestem/pytest-140/popen-gw1/test_red_full_checks_refuse_th1/remote.git\n * [new branch]      HEAD -> main\n').returncode
+=========================== short test summary info ===========================
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[bytes-that-are-not-utf-8]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[no-separator-gives-no-name]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-line-end-at-the-last-byte-read]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[no-line-end-within-the-bytes-read]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[no-shebang]
+FAILED test/test_git_hooks.py::test_path_lookup_searches_absolute_path_entries_only
+FAILED test/test_git_hooks.py::test_an_interpreter_not_on_path_fails_naming_it
+FAILED test/test_git_hooks.py::test_both_chained_directory_rules_agree - Asse...
+FAILED test/test_git_hooks.py::test_the_copied_record_constants_equal_their_sources
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[bin-sh]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[bin-sh-with-an-option]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[env-python]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[env-bash-with-an-option]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-forward-slash-exe-path]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-backslash-exe-path]
+FAILED test/test_git_hooks.py::test_the_first_line_names_the_interpreter_as_git_for_windows_reads_it[a-crlf-line-end]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[no-record]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[a-null-value]
+FAILED test/test_git_hooks.py::test_a_missing_or_ignored_chained_hook_chains_nothing[no-file]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[an-absolute-value]
+FAILED test/test_git_hooks.py::test_a_missing_or_ignored_chained_hook_chains_nothing[a-file-without-the-execute-bit]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[a-home-value-set-before-setup]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[a-relative-value-from-the-main-checkout]
+FAILED test/test_git_hooks.py::test_a_missing_or_ignored_chained_hook_chains_nothing[a-record-naming-the-framework-hook-directory]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[a-relative-value-from-a-linked-worktree]
+FAILED test/test_git_hooks.py::test_the_chained_directory_follows_the_chain_record[a-mirror-copy-started-in-the-git-directory]
+FAILED test/test_git_hooks.py::test_a_missing_or_ignored_chained_hook_chains_nothing[a-record-naming-another-copy-of-the-program]
+FAILED test/test_git_hooks.py::test_no_commit_hooks_pass_their_standard_input_byte_for_byte[pre-commit]
+FAILED test/test_git_hooks.py::test_no_commit_hooks_pass_their_standard_input_byte_for_byte[pre-push]
+FAILED test/test_git_hooks.py::test_a_missing_or_ignored_chained_hook_chains_nothing[an-empty-recorded-value]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-empty]
+FAILED test/test_git_hooks.py::test_a_failing_chained_hook_fails_the_hook_with_its_status[pre-commit]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-not-utf-8]
+FAILED test/test_git_hooks.py::test_a_failing_chained_hook_fails_the_hook_with_its_status[pre-push]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-not-json]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-an-array]
+FAILED test/test_git_hooks.py::test_red_full_checks_refuse_the_push_as_a_local_run[both-red]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-a-string]
+FAILED test/test_git_hooks.py::test_a_missing_venv_python_or_check_script_fails_the_push[no-venv-python]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-no-mode]
+FAILED test/test_git_hooks.py::test_a_missing_venv_python_or_check_script_fails_the_push[no-run-checks]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-another-mode]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-a-number-mode]
+FAILED test/test_git_hooks.py::test_a_missing_venv_python_or_check_script_fails_the_push[no-run-tests]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[install-mode-a-null-mode]
+FAILED test/test_git_hooks.py::test_no_commit_pre_push_reads_no_outage_marker
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[chain-a-value-that-is-not-a-string]
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[chain-an-array]
+FAILED test/test_git_hooks.py::test_a_linked_worktree_runs_the_same_no_commit_hooks
+FAILED test/test_git_hooks.py::test_a_malformed_record_fails_the_hook_naming_it[chain-bytes-that-are-not-utf-8]
+FAILED test/test_git_hooks.py::test_a_chained_hook_without_a_shebang_runs_through_sh
+FAILED test/test_git_hooks.py::test_no_commit_pre_push_takes_the_full_checks_from_the_recorded_root
+FAILED test/test_git_hooks.py::test_a_mirror_copy_chains_its_own_name_only - ...
+FAILED test/test_git_hooks.py::test_no_commit_pre_push_refuses_an_unusable_root_record
+FAILED test/test_git_hooks.py::test_no_commit_hooks_write_nothing_in_the_work_tree
+FAILED test/test_git_hooks.py::test_no_commit_hooks_need_no_secrets_baseline[no-secrets-baseline]
+FAILED test/test_git_hooks.py::test_no_commit_hooks_need_no_secrets_baseline[a-baseline-not-json]
+FAILED test/test_git_hooks.py::test_no_commit_pre_push_runs_the_full_checks_as_a_local_run
+FAILED test/test_git_hooks.py::test_red_full_checks_refuse_the_push_as_a_local_run[run-checks-red]
+FAILED test/test_git_hooks.py::test_red_full_checks_refuse_the_push_as_a_local_run[run-tests-red]
+================= 60 failed, 108 passed in 131.32s (0:02:11) ==================
+exit=1
+===== texts =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_install_mode_texts.py test/test_git_hooks_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [63 items]
+
+..............F....F......F...........F.....F.F..F.............          [100%]
+================================== FAILURES ===================================
+__________________ test_every_row_of_rule_8_takes_one_branch __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:769: in test_every_row_of_rule_8_takes_one_branch
+    assert not gaps, _gap_report(criterion=AC_2_3, section=RULE_8_SECTION, gaps=gaps)
+E   AssertionError: AC-2.3: prompts/setup-claude.txt Rule 8 does not state what design #177 states:
+E     'Part 2.2 items 1, 2, 4: .pre-commit-config.yaml, .githooks/ with its index mode, line-ending rule and commit, .secrets.baseline': the skipped branch 'skipped: #179' names the issues [179], expected at least one and only issues of [172, 176, 178, 183]
+E     'Part 2.3: core.hooksPath': the skipped branch 'skipped: #179' names the issues [179], expected at least one and only issues of [172, 176, 178, 183]
+E     "Part 11 checklist items 3, 5b, 14 and item 5a's pre-push sentence": the skipped branch 'skipped: #179 (3, 5a), #172 (5b, 14)' names the issues [179, 172], expected at least one and only issues of [172, 176, 178, 183]
+E   assert not ["'Part 2.2 items 1, 2, 4: .pre-commit-config.yaml, .githooks/ with its index mode, line-ending rule and commit, .secr...9 (3, 5a), #172 (5b, 14)\' names the issues [179, 172], expected at least one and only issues of [172, 176, 178, 183]']
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 items 1, 2, 4 the hook files] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:896: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: #179 AC-7.1: the row 'Part 2.2 items 1, 2, 4: .pre-commit-config.yaml, .githooks/ with its index mode, line-ending rule and commit, .secrets.baseline' of prompts/setup-claude.txt Rule 8's table has the branch cell 'skipped: #179':
+E     its branch cell does not start with 'shipped command:'
+E     its branch cell does not name 'python scripts/setup_hooks.py --hook-source <staging>/templates/githooks'
+E   assert not ["its branch cell does not start with 'shipped command:'", "its branch cell does not name 'python scripts/setup_hooks.py --hook-source <staging>/templates/githooks'"]
+___ test_rule_8_has_a_row_for_each_diverging_step[Part 2.3 core.hooksPath] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:896: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: #179 AC-7.1, #179 AC-7.2: the row 'Part 2.3: core.hooksPath' of prompts/setup-claude.txt Rule 8's table has the branch cell 'skipped: #179':
+E     its branch cell does not start with 'shipped command:'
+E     its branch cell does not name 'python scripts/setup_hooks.py --hook-source <staging>/templates/githooks'
+E     its branch cell does not name 'absolute'
+E     its branch cell does not name 'framework-hooks'
+E     its branch cell does not name '.git/hooks'
+E     its branch cell does not name 'Cowardly refusing'
+E     its branch cell does not name 'husky'
+E     its branch cell does not name 'session start'
+E   assert not ["its branch cell does not start with 'shipped command:'", "its branch cell does not name 'python scripts/setup_hooks....mework-hooks'", "its branch cell does not name '.git/hooks'", "its branch cell does not name 'Cowardly refusing'", ...]
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 3, 5a] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:896: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: #179 AC-7.3: the row "Part 11 checklist items 3, 5b, 14 and item 5a's pre-push sentence" of prompts/setup-claude.txt Rule 8's table has the branch cell 'skipped: #179 (3, 5a), #172 (5b, 14)':
+E     its branch cell does not start with 'shipped command:'
+E     its branch cell does not name 'core.hooksPath'
+E     its branch cell does not name 'framework-hooks'
+E     its branch cell does not name 'own pre-commit hook'
+E     its branch cell does not name 'run_checks.py'
+E     its branch cell does not name 'local run'
+E     its step cell names '5b'
+E     its step cell names '14'
+E   assert not ["its branch cell does not start with 'shipped command:'", "its branch cell does not name 'core.hooksPath'", "its bran...n pre-commit hook'", "its branch cell does not name 'run_checks.py'", "its branch cell does not name 'local run'", ...]
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 5b, 14] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:896: in test_rule_8_has_a_row_for_each_diverging_step
+    assert not gaps, (
+E   AssertionError: #179 AC-7.3: the row "Part 11 checklist items 3, 5b, 14 and item 5a's pre-push sentence" of prompts/setup-claude.txt Rule 8's table has the branch cell 'skipped: #179 (3, 5a), #172 (5b, 14)':
+E     its step cell names 'items 3'
+E     its step cell names '5a'
+E   assert not ["its step cell names 'items 3'", "its step cell names '5a'"]
+___________________ test_no_cell_of_rule_8_names_issue_179 ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:906: in test_no_cell_of_rule_8_names_issue_179
+    assert not naming, (
+E   AssertionError: #179 AC-7.4: 3 cells of prompts/setup-claude.txt Rule 8's table name #179, expected none:
+E     'skipped: #179'
+E     'skipped: #179'
+E     'skipped: #179 (3, 5a), #172 (5b, 14)'
+E   assert not ['skipped: #179', 'skipped: #179', 'skipped: #179 (3, 5a), #172 (5b, 14)']
+____________ test_no_text_says_the_gate_skips_a_no_commit_install _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe
+test\test_install_mode_texts.py:937: in test_no_text_says_the_gate_skips_a_no_commit_install
+    assert not holding, (
+E   AssertionError: #179 AC-7.4: 1 sentences of prompts/setup-claude.txt hold all of ('gate_git_hooks.py', 'no-commit install is skipped'), expected none, since design #179 C7 makes the statement false:
+E     "- gate_git_hooks.py — git-hooks-path (SessionStart): runs scripts/setup_hooks.py --session-start at the top level of a work tree, so a clone whose effective core.hooksPath is not .githooks gets the local value set, and prints the setup step's one line; a no-commit install is skipped."
+E   assert not ["- gate_git_hooks.py — git-hooks-path (SessionStart): runs scripts/setup_hooks.py --session-start at the top level of...Path is not .githooks gets the local value set, and prints the setup step's one line; a no-commit install is skipped."]
+=========================== short test summary info ===========================
+FAILED test/test_install_mode_texts.py::test_every_row_of_rule_8_takes_one_branch
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 items 1, 2, 4 the hook files]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 2.3 core.hooksPath]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 3, 5a]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 5b, 14]
+FAILED test/test_install_mode_texts.py::test_no_cell_of_rule_8_names_issue_179
+FAILED test/test_install_mode_texts.py::test_no_text_says_the_gate_skips_a_no_commit_install
+=================== 7 failed, 56 passed in 76.45s (0:01:16) ===================
+exit=1
+===== e2e =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_no_commit_git_hooks.py test/e2e_installer/e2e_git_hooks.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-179\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 10 items
+
+test\e2e_installer\e2e_no_commit_git_hooks.py FFFFFF                     [ 60%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [100%]
+
+================================== FAILURES ===================================
+______ test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree ______
+test\e2e_installer\e2e_no_commit_git_hooks.py:1005: in test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree
+    assert failures == [], report(failures=failures)
+E   AssertionError: git status --porcelain --untracked-files=all in the target prints ['A  module.py'], not nothing: ['git', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/no-excludes', 'status', '--porcelain', '--untracked-files=all'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     A  module.py
+E     
+E     --- stderr
+E     
+E   assert ['git status ...--- stderr\n'] == []
+E     
+E     Left contains one more item: "git status --porcelain --untracked-files=all in the target prints ['A  module.py'], not nothing: ['git', '-c', 'core....Temp\\pytest-of-bestem\\pytest-139\\no-commit-git-hooks-e2e0\\target: exit 0\n--- stdout\nA  module.py\n\n--- stderr\n"
+E     Use -v to get more diff
+____ test_the_commit_runs_the_targets_hooks_and_leaves_the_file_as_written ____
+test\e2e_installer\e2e_no_commit_git_hooks.py:1024: in test_the_commit_runs_the_targets_hooks_and_leaves_the_file_as_written
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 3, git commit -m (module.py) exits 1, not 0: ['git', 'commit', '-m', 'Add module.py as it was written'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E     step 3, git commit -m (module.py): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target-hooks.log gained [], not one pre-commit entry with no arguments and the top D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target; all it gained: []; ['git', 'commit', '-m', 'Add module.py as it was written'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E     step 3, git commit -m (module.py): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target-hooks.log gained [], not one commit-msg entry whose one argument is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\.git\COMMIT_EDITMSG; ['git', 'commit', '-m', 'Add module.py as it was written'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E     module.py in HEAD:module.py holds None, not b'import os\nx=1\n'
+E   assert ["step 3, git...os\\nx=1\\n'"] == []
+E     
+E     Left contains 4 more items, first extra item: "step 3, git commit -m (module.py) exits 1, not 0: ['git', 'commit', '-m', 'Add module.py as it was written'] in D:\\U...39\\no-commit-git-hooks-e2e0\\target\\venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"
+E     Use -v to get more diff
+________________ test_a_failing_target_hook_refuses_the_commit ________________
+test\e2e_installer\e2e_no_commit_git_hooks.py:1042: in test_a_failing_target_hook_refuses_the_commit
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 4, git commit --allow-empty -m (the fail marker present): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target-hooks.log gained [], not one pre-commit entry with no arguments and the top D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target; all it gained: []; ['git', 'commit', '--allow-empty', '-m', 'A commit the failing target hook refuses'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert ["step 4, git...e '.[dev]'\n"] == []
+E     
+E     Left contains one more item: "step 4, git commit --allow-empty -m (the fail marker present): D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bes...39\\no-commit-git-hooks-e2e0\\target\\venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"
+E     Use -v to get more diff
+______________ test_a_linked_worktree_commit_runs_the_same_hooks ______________
+test\e2e_installer\e2e_no_commit_git_hooks.py:1056: in test_a_linked_worktree_commit_runs_the_same_hooks
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 5, git commit --allow-empty -m (in the linked worktree) exits 1, not 0: ['git', 'commit', '--allow-empty', '-m', 'Commit from the linked worktree'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\linked: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E     step 5, git commit --allow-empty -m (in the linked worktree): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target-hooks.log gained [], not one pre-commit entry with no arguments and the top D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\linked; all it gained: []; ['git', 'commit', '--allow-empty', '-m', 'Commit from the linked worktree'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\linked: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert ["step 5, git...e '.[dev]'\n"] == []
+E     
+E     Left contains 2 more items, first extra item: "step 5, git commit --allow-empty -m (in the linked worktree) exits 1, not 0: ['git', 'commit', '--allow-empty', '-m',...39\\no-commit-git-hooks-e2e0\\target\\venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"
+E     Use -v to get more diff
+___ test_the_push_chains_gits_arguments_and_input_and_runs_the_full_checks ____
+test\e2e_installer\e2e_no_commit_git_hooks.py:1077: in test_the_push_chains_gits_arguments_and_input_and_runs_the_full_checks
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 6, git push origin main: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target-hooks.log gained [], not one pre-push entry with the arguments ['origin', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/remote.git'] and the input b'refs/heads/main 3c3802291037a5d5861e88c7fc31ce5bed494177 refs/heads/main 0000000000000000000000000000000000000000\n'; ['git', 'push', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     pre-push: WARNING \ufffd pre-commit not found in the venv; skipping the type check.
+E               Run: pip install -e '.[dev]'
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/remote.git
+E      * [new branch]      main -> main
+E     
+E     step 6, git push origin main: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\recorder\calls.log gained 0 calls, not 2: []; ['git', 'push', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     pre-push: WARNING \ufffd pre-commit not found in the venv; skipping the type check.
+E               Run: pip install -e '.[dev]'
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/remote.git
+E      * [new branch]      main -> main
+E     
+E     step 6, git push origin main prints no 'pre-push: the full checks passed (a local run: stage 1, until the companion CI of #175).': ['git', 'push', 'origin', 'main'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 0
+E     --- stdout
+E     pre-push: CI owns the test suite \ufffd no outage declared, skipping local tests.
+E     
+E     --- stderr
+E     pre-push: WARNING \ufffd pre-commit not found in the venv; skipping the type check.
+E               Run: pip install -e '.[dev]'
+E     To D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/remote.git
+E      * [new branch]      main -> main
+E     
+E   assert ['step 6, git...in -> main\n'] == []
+E     
+E     Left contains 3 more items, first extra item: 'step 6, git push origin main: D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-139\\no-commit-git-ho...ppData/Local/Temp/pytest-of-bestem/pytest-139/no-commit-git-hooks-e2e0/remote.git\n * [new branch]      main -> main\n'
+E     Use -v to get more diff
+_________ test_a_husky_value_is_replaced_at_session_start_and_chained _________
+test\e2e_installer\e2e_no_commit_git_hooks.py:1101: in test_a_husky_value_is_replaced_at_session_start_and_chained
+    assert failures == [], report(failures=failures)
+E   AssertionError: step 7, git commit --allow-empty -m (after the session start) exits 1, not 0: ['git', 'commit', '--allow-empty', '-m', 'Commit after the husky value was replaced'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E     step 7, git commit --allow-empty -m (after the session start): D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\husky-hooks.log gained [], not one pre-commit entry with no arguments and the top D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target; all it gained: []; ['git', 'commit', '--allow-empty', '-m', 'Commit after the husky value was replaced'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     ERROR: pre-commit not found in the project venv under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-139\no-commit-git-hooks-e2e0\target\venv
+E     Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'
+E     
+E   assert ["step 7, git...e '.[dev]'\n"] == []
+E     
+E     Left contains 2 more items, first extra item: "step 7, git commit --allow-empty -m (after the session start) exits 1, not 0: ['git', 'commit', '--allow-empty', '-m'...39\\no-commit-git-hooks-e2e0\\target\\venv\nCreate/refresh the venv:  python -m venv venv && pip install -e '.[dev]'\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_setup_sets_the_absolute_value_and_writes_nothing_in_the_tree
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_the_commit_runs_the_targets_hooks_and_leaves_the_file_as_written
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_a_failing_target_hook_refuses_the_commit
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_a_linked_worktree_commit_runs_the_same_hooks
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_the_push_chains_gits_arguments_and_input_and_runs_the_full_checks
+FAILED test\e2e_installer\e2e_no_commit_git_hooks.py::test_a_husky_value_is_replaced_at_session_start_and_chained
+=================== 6 failed, 4 passed in 76.99s (0:01:16) ====================
+exit=1

@@ -14,6 +14,16 @@ Issue #170 (AC-3.5, UB-7, design D14) adds the ``merge`` category to step 4's se
 install`` path is; the Kiro agent descriptors stay verbatim, and every #168 phrase stays. No added line opens with a
 number and a full stop, so each line of ``## Task`` that does opens the next step.
 
+Issue #169 (AC-5, design D12, D13) adds to step 4, after its lock sentences, that a project with no lock whose pinned
+release ships the installer's ``layout.json`` is adopted first, in a PR of its own, and that a project holding no
+``scripts/framework_install.py`` runs the export's entry script from the worktree's root; and to the DOCUMENTATION part
+of each setup prompt (``prompts/setup-claude.txt`` PART 9, ``prompts/setup-kiro.txt`` PART 12) the adoption document's
+``cp`` line in the fenced block that opens with ``mkdir -p docs``, and after it the sentence that names ``adopt`` for an
+install with no lock. A PART ends at the next ``## PART`` heading, as its markdown templates hold lines that open with
+``#``. The adoption document's release path is built from a prefix (``TEMPLATES_DOCS_PREFIX``), as
+``test/test_framework_install_layout.py`` builds a path no tracked file holds yet (#170 DL-028), so
+``test/test_layout.py`` reads no path in this module that the change adds.
+
 A row is one site, the part of the file the criterion names, and one phrase it must name, or two phrases it must name
 in order. A site is found by its cuts, each from opening words that occur once in the text cut so far to the first
 line that ends it: the steps of ``prompts/update.txt`` are numbered items of its ``## Task``, and ``## UPDATE`` item 4
@@ -59,6 +69,10 @@ FIRST_STEP = 1
 # A job of a YAML block ends at the next line that is not indented; a matrix ends at the job's steps.
 YAML_TOP_LEVEL_END_RE = re.compile(pattern=r"^\S", flags=re.MULTILINE)
 YAML_STEPS_END_RE = re.compile(pattern=r"^[ \t]*steps:", flags=re.MULTILINE)
+# A PART of a setup prompt ends at the next PART: the markdown templates inside it hold lines that open with `#`.
+PART_END_RE = re.compile(pattern=r"^## PART ", flags=re.MULTILINE)
+# A fenced block ends at its closing fence.
+FENCE_END_RE = re.compile(pattern=r"^```", flags=re.MULTILINE)
 
 WHITESPACE_RE = re.compile(pattern=r"\s+")
 WORD_CHAR_RE = re.compile(pattern=r"\w")
@@ -78,6 +92,10 @@ KIRO_PART_7_2 = "### Part 7.2 — GitHub Actions (`.github/workflows/`)"
 KIRO_LINT_JOB = "\nlint:\n"
 KIRO_MATRIX = "matrix:"
 CLAUDE_PART_7 = "## PART 7 — CI / CD WORKFLOW"
+CLAUDE_PART_9 = "## PART 9 — DOCUMENTATION"
+KIRO_PART_12 = "## PART 12 — DOCUMENTATION"
+# The documentation cp block of each DOCUMENTATION part opens with this line (#169 D12).
+DOCS_BLOCK_OPENING = "mkdir -p docs\n"
 
 AC_8_1 = "AC-8.1"
 AC_9_1 = "AC-9.1"
@@ -87,6 +105,7 @@ AC_9_4 = "AC-9.4"
 UB_3 = "UB-3"
 AC_3_5_ISSUE_170 = "#170 AC-3.5"
 UB_7_ISSUE_170 = "#170 UB-7"
+AC_5_ISSUE_169 = "#169 AC-5"
 
 # The engine's two calls as the update run makes them, for the tag step 1 pinned.
 PLAN_COMMAND = "`python scripts/framework_install.py plan --release <tag> --source <framework>`"
@@ -176,6 +195,30 @@ CLAUDE_ONE_COMMAND = "`python scripts/run_checks.py --group <lint|types|security
 CLAUDE_COPY_FROM_KIRO = (
     "Kiro Part 7.0–7.2 carries the full GitLab and GitHub Actions YAML for this shape — copy it from there rather"
     " than reconstructing it."
+)
+# #169 D12: the adoption document, its release path built from a prefix (#170 DL-028, the module docstring).
+TEMPLATES_DOCS_PREFIX = "templates/docs/"
+DOCS_PREFIX = "docs/"
+ADOPTION_DOCUMENT_NAME = "framework-adoption.md"
+ADOPTION_DOCUMENT_SOURCE = f"{TEMPLATES_DOCS_PREFIX}{ADOPTION_DOCUMENT_NAME}"
+ADOPTION_DOCUMENT_TARGET = f"{DOCS_PREFIX}{ADOPTION_DOCUMENT_NAME}"
+SHIPPED_LAYOUT = "src/payload/scripts/framework_installer/layout.json"
+# #169 AC-5, D13 step 4, after its lock sentences: a project with no lock is adopted first, in a PR of its own.
+STEP_4_ADOPT_FIRST = (
+    f"A project with no lock whose pinned release ships `{SHIPPED_LAYOUT}` is adopted first, in a PR of its own, as"
+    f" the export's `{ADOPTION_DOCUMENT_SOURCE}` describes, and this update runs after that PR merged."
+)
+# #169 AC-5, D13 step 4: a project holding no entry script runs the export's, so its first update runs from its lock.
+STEP_4_EXPORT_ENTRY_SCRIPT = (
+    "Where the project holds no `scripts/framework_install.py`, each `framework_install.py` command of steps 4 and 5"
+    " runs as `python <staging>/src/payload/scripts/framework_install.py` from the worktree's root."
+)
+# #169 D12: the documentation cp block of setup-claude PART 9 and setup-kiro PART 12 installs the adoption document.
+ADOPTION_CP_LINE = f"cp {ADOPTION_DOCUMENT_SOURCE} {DOCS_PREFIX}"
+# #169 AC-5, D13, after that block: an install with no lock takes its lock with `adopt`.
+SETUP_ADOPT_SENTENCE = (
+    "An existing install with no `config/framework-lock.json` takes its lock with `framework_install.py adopt`, as"
+    f" `{ADOPTION_DOCUMENT_TARGET}` describes."
 )
 
 
@@ -340,6 +383,26 @@ CLAUDE_PART_7_SECTION = Section(
     cuts=(Cut(start=CLAUDE_PART_7, end=H3_END_RE),),
 )
 
+
+def _setup_part(*, path: str, label: str, heading: str) -> Section:
+    """A PART of a setup prompt, from its heading to the next PART."""
+    return Section(path=path, label=label, cuts=(Cut(start=heading, end=PART_END_RE),))
+
+
+def _documentation_block(*, part: Section) -> Section:
+    """The fenced block of ``part`` that opens with ``mkdir -p docs``: its documentation ``cp`` block (#169 D12)."""
+    return Section(
+        path=part.path,
+        label=f"{part.label} documentation cp block",
+        cuts=(*part.cuts, Cut(start=DOCS_BLOCK_OPENING, end=FENCE_END_RE)),
+    )
+
+
+SETUP_DOCUMENTATION_PARTS = (
+    _setup_part(path=SETUP_CLAUDE, label="PART 9", heading=CLAUDE_PART_9),
+    _setup_part(path=SETUP_KIRO, label="PART 12", heading=KIRO_PART_12),
+)
+
 # AC-9.1: step 4 names the plan and the delta table's rows, step 5 names apply in the worktree, and steps 2 and 7
 # read and commit what the two calls produce.
 ENGINE_CALL_ROWS: tuple[Row, ...] = (
@@ -425,6 +488,26 @@ LINT_GROUP_ROWS: tuple[Row, ...] = (
     NamedRow(criterion=AC_8_1, section=CLAUDE_PART_7_SECTION, phrase=CLAUDE_COPY_FROM_KIRO),
 )
 
+# #169 AC-5, D13: step 4 sends a project with no lock to its adoption first, after the step's lock sentences, and
+# names the export's entry script for a project that holds none.
+ADOPTION_STEP_ROWS: tuple[Row, ...] = (
+    NamedRow(criterion=AC_5_ISSUE_169, section=UPDATE_STEP_4, phrase=STEP_4_ADOPT_FIRST),
+    OrderedRow(criterion=AC_5_ISSUE_169, section=UPDATE_STEP_4, first=STEP_4_PLAN_STOPS, second=STEP_4_ADOPT_FIRST),
+    NamedRow(criterion=AC_5_ISSUE_169, section=UPDATE_STEP_4, phrase=STEP_4_EXPORT_ENTRY_SCRIPT),
+)
+
+# #169 AC-5, D12, D13: each DOCUMENTATION part's documentation cp block installs the adoption document, and after it
+# the part names `adopt` for an install with no lock.
+ADOPTION_SETUP_ROWS: tuple[Row, ...] = tuple(
+    row
+    for part in SETUP_DOCUMENTATION_PARTS
+    for row in (
+        NamedRow(criterion=AC_5_ISSUE_169, section=_documentation_block(part=part), phrase=ADOPTION_CP_LINE),
+        NamedRow(criterion=AC_5_ISSUE_169, section=part, phrase=SETUP_ADOPT_SENTENCE),
+        OrderedRow(criterion=AC_5_ISSUE_169, section=part, first=ADOPTION_CP_LINE, second=SETUP_ADOPT_SENTENCE),
+    )
+)
+
 
 def _row_ids(rows: tuple[Row, ...]) -> list[str]:
     return [row.row_id for row in rows]
@@ -467,6 +550,16 @@ def test_step_5_writes_merged_paths_and_merges_conflicts(row: Row) -> None:
 
 @pytest.mark.parametrize("row", DESCRIPTOR_ROWS, ids=_row_ids(rows=DESCRIPTOR_ROWS))
 def test_step_5_takes_descriptors_verbatim(row: Row) -> None:
+    row.check()
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=ADOPTION_STEP_ROWS, ids=_row_ids(rows=ADOPTION_STEP_ROWS))
+def test_step_4_adopts_a_project_without_a_lock(row: Row) -> None:
+    row.check()
+
+
+@pytest.mark.parametrize(argnames="row", argvalues=ADOPTION_SETUP_ROWS, ids=_row_ids(rows=ADOPTION_SETUP_ROWS))
+def test_setup_parts_install_the_adoption_document(row: Row) -> None:
     row.check()
 
 

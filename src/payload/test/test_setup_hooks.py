@@ -1,33 +1,55 @@
 """Tests for scripts/setup_hooks.py, the setup step that points a clone's local ``core.hooksPath`` at ``.githooks``
-(issue #209, design C2): the clauses of design § Correctness Properties for AC-1.3, AC-1.4, AC-2.1 to AC-2.3, AC-3.2,
-UB-6, UB-7, UB-8, UB-10 and UB-11 that the setup step carries.
+(issue #209, design C2) or, in a no-commit install, at the framework hook directory ``<git common dir>/framework-hooks``
+(issue #179, design C4 and C5): the clauses of #209's design § Correctness Properties for AC-1.3, AC-1.4, AC-2.1 to
+AC-2.3, AC-3.2, UB-6, UB-7, UB-8, UB-10 and UB-11 that the setup step carries, and the rows of #179's design
+§ Correctness Properties for AC-1.1 to AC-1.9, AC-5.1, AC-5.2, AC-5.3, AC-5.5, AC-5.6, AC-6.2, UB-2's committed row
+given a ``--hook-source`` that does not exist, and UB-3; and the setup rows of issue #176's ``change.md`` for AC-3 and
+UB-1, the local ``push.default nothing`` of a no-commit install.
 
 Loading: every row asserts that ``setup_hooks.py`` is a file of the payload scripts before it touches it, so a missing
 script fails each row on that assertion, never at collection. In-process rows load it by path, afresh under a name of
 its own that ``sys.modules`` holds until the test ends, as ``test_install_mode.py`` ``load_by_path`` does, and read each
-name only after an ``assert hasattr`` naming it. The command line runs as a child, ``python -X utf8 <script>``; its
-``--session-start`` form runs as the gate runs it, under ``-I`` (design C4 step 3). A row that judges the setup command
-``python scripts/setup_hooks.py`` runs a copy of the script at ``<project>/scripts/setup_hooks.py``, the gate's
-``<framework root>/scripts/setup_hooks.py``.
+name only after an ``assert hasattr`` naming it; a row that passes a keyword #179's design C4 adds (``hook_source`` of
+``enable``, ``hooks`` of ``resolves``) first asserts it with ``inspect.signature``. The command line runs as a child,
+``python -X utf8 <script>``; its ``--session-start`` form runs as the gate runs it, under ``-I`` (design C4 step 3). A
+row that judges the setup command ``python scripts/setup_hooks.py`` runs a copy of the script at
+``<project>/scripts/setup_hooks.py``, the gate's ``<framework root>/scripts/setup_hooks.py``.
+
+The no-commit rows (#179): a work tree with no ``.githooks`` under a no-commit install-mode record; the command line
+given ``--hook-source`` naming this checkout's ``templates/githooks``; ``enable`` and ``session_start`` in process with
+``AnsweringGit`` where a row sets the value read back after the write. The chain record is read as JSON, its members
+through ``FIELD_SCOPE`` and ``FIELD_VALUE``. Each in-process no-commit row first asserts ``NO_COMMIT_NAMES``, the pieces
+design C4 and C5 build the no-commit branch from.
+
+The #176 rows: real git reads ``push.default`` back in the scratch clone, and a ``git push`` with no refspec goes to a
+local bare remote with the hooks off. A failing write and a wrong read-back need a fake runner, so those rows run the
+command line in process: ``main`` given ``--hook-source``, with ``PushDefaultRunners`` in place of the module's
+``LocalGit``. Each runner it gives is a ``PushDefaultGit``, which passes every call to the real ``LocalGit`` except the
+``push.default`` step it answers. Such a row judges ``main``'s exit status and the line ``_setup`` logs at ERROR, which
+the command line writes on standard error.
 
 Names this module pins beyond design C2's list: an error's text is its ``message``; ``ScopedValue`` has ``scope`` and
 ``value``; ``session_start`` returns its exit status; the copies of ``install_mode``'s record constants are
 ``RECORD_FILENAME``, ``FIELD_MODE`` and ``MODES``, and the copy of ``framework_settings.GIT_LOCAL_ENV`` is
-``GIT_LOCAL_ENV``.
+``GIT_LOCAL_ENV``; ``enable``'s result has ``skipped``.
 
 Isolation (design § Testing Strategy): this machine's system config sets ``core.hooksPath``, and the test temporary
 directory lies inside a work tree. Every row therefore points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at files
 of its own under ``tmp_path``, empty unless the row sets a foreign value, sets ``GIT_CEILING_DIRECTORIES`` to
 ``tmp_path.parent`` and ``HOME`` to a directory under ``tmp_path`` (so ``~/`` expands to a known place), and removes
-``GIT_CONFIG_NOSYSTEM``, all through ``pytest.MonkeyPatch``. The fixtures' own git children run with this process's
-environment less every ``GIT_`` variable, plus those values; their commits carry ``-c core.hooksPath=<empty dir>`` and
-an identity. "Listing" is ``git config -z --show-scope --get-all core.hooksPath``, read without that option, parsed by
-the ``scope NUL value NUL`` layout the ``effective`` rows pin against the git that runs the test.
+``GIT_CONFIG_NOSYSTEM``, all through ``pytest.MonkeyPatch``, or, for #179's AC-1.2 property, in the child mapping
+``World.environment`` gives. The fixtures' own git children run with this process's environment less every ``GIT_``
+variable, plus those values; their commits carry ``-c core.hooksPath=<empty dir>`` and an identity. "Listing" is
+``git config -z --show-scope --get-all core.hooksPath``, read without that option, parsed by the ``scope NUL value NUL``
+layout the ``effective`` rows pin against the git that runs the test.
 
-Hypothesis (a dev dependency) drives the AC-1.3 property only: its ``@given`` signature takes the module-scoped
-``property_world`` and no function-scoped fixture, and each example isolates git through
-``pytest.MonkeyPatch.context()``. Every drawn foreign value passes through a ``foreign-hooks`` or ``foreign hooks``
-directory and one drawn segment without a path separator, so none can name the work tree's ``.githooks``.
+Hypothesis (a dev dependency) drives two properties: #209's AC-1.3 and #179's AC-1.2, both over ``foreign_cases``. Each
+``@given`` signature takes a module-scoped world and no function-scoped fixture; the AC-1.3 example isolates git through
+``pytest.MonkeyPatch.context()``, the AC-1.2 example passes its child the world's own mapping. Every drawn foreign value
+passes through a ``foreign-hooks`` or ``foreign hooks`` directory and one drawn segment without a path separator, so
+none can name the work tree's ``.githooks`` or the framework hook directory.
+
+``MALFORMED_RECORDS`` is module-level: ``test/test_git_hooks.py`` loads this module by path for it.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_setup_hooks.py`` (needs git on PATH; no network).
 """
@@ -37,9 +59,12 @@ from __future__ import annotations
 import ast
 import importlib
 import importlib.util
+import inspect
 import itertools
 import json
+import logging
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -47,7 +72,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -94,6 +119,23 @@ NAME_RECORD_FILENAME = "RECORD_FILENAME"
 NAME_FIELD_MODE = "FIELD_MODE"
 NAME_MODES = "MODES"
 ENABLE_NAMES = (NAME_ENABLE, NAME_LOCAL_GIT, NAME_BASE_ERROR)
+NAME_WORKTREE_VALUE_ERROR = "WorktreeValueError"
+NAME_READ_CHAIN = "read_chain"
+NAME_WRITE_CHAIN = "write_chain"
+NAME_CHAINED_DIRECTORY = "chained_directory"
+NAME_MIRROR_NAMES = "mirror_names"
+#: The pieces #179's design C4 and C5 build the no-commit branch of `enable` and `session_start` from: each in-process
+#: no-commit row asserts them before it calls either.
+NO_COMMIT_NAMES = (
+    NAME_WORKTREE_VALUE_ERROR,
+    NAME_READ_CHAIN,
+    NAME_WRITE_CHAIN,
+    NAME_CHAINED_DIRECTORY,
+    NAME_MIRROR_NAMES,
+)
+#: The keywords #179's design C4 adds: `enable(*, root, git, hook_source=None)` and `resolves(*, top, value, hooks)`.
+KEYWORD_HOOK_SOURCE = "hook_source"
+KEYWORD_HOOKS = "hooks"
 
 # --- Children -------------------------------------------------------------------------------------------------------
 CHILD_TIMEOUT_SECONDS = 120
@@ -103,6 +145,7 @@ ISOLATED_FLAG = "-I"
 X_OPTION_FLAG = "-X"
 UTF8_MODE = "utf8"
 SESSION_START_OPTION = "--session-start"
+OPTION_HOOK_SOURCE = "--hook-source"
 NO_OUTPUT = ""
 
 # --- Exit statuses (design C2, the command line) --------------------------------------------------------------------
@@ -128,6 +171,7 @@ GIT_COMMIT = ("commit", "--quiet", "-m", "the tracked hooks")
 WORKTREE_ADD = ("worktree", "add", "--quiet", "--detach")
 REV_PARSE_TOP = ("rev-parse", "--show-toplevel")
 REV_PARSE_COMMON = ("rev-parse", "--git-common-dir")
+STATUS_ALL = ("status", "--porcelain", "--untracked-files=all")
 IDENTITY = (COMMAND_FLAG, "user.name=test", COMMAND_FLAG, "user.email=test@example.invalid")
 NO_SIGNING = (COMMAND_FLAG, "commit.gpgsign=false")
 CONFIG = "config"
@@ -137,6 +181,8 @@ ADD_OPTION = "--add"
 LOCAL_OPTION = "--local"
 WORKTREE_OPTION = "--worktree"
 GET_OPTION = "--get"
+#: Every option of a `git config` read starts with it (`--get`, `--get-all`); a call naming the key without one writes.
+GET_PREFIX = "--get"
 UNSET_ALL_OPTION = "--unset-all"
 WORKTREE_CONFIG_KEY = "extensions.worktreeConfig"
 TRUE_VALUE = "true"
@@ -173,7 +219,10 @@ OUTSIDE_DIR_NAME = "outside-git"
 SUBDIRECTORY_NAME = "sub"
 INSTALLED_DIR_NAME = "scripts"
 PROPERTY_BASE_NAME = "setup-hooks-property"
-HOOK_NAMES = ("pre-commit", "pre-push")
+NO_COMMIT_PROPERTY_BASE_NAME = "setup-hooks-no-commit-property"
+HOOK_PRE_COMMIT = "pre-commit"
+HOOK_PRE_PUSH = "pre-push"
+HOOK_NAMES = (HOOK_PRE_COMMIT, HOOK_PRE_PUSH)
 HOOK_BYTES = b"# a tracked hook of the fixture\n"
 NOT_EXECUTABLE_MODE = 0o644
 EXECUTE_BITS = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
@@ -185,6 +234,36 @@ BASELINE_NAME = ".secrets.baseline"
 WITH_DETECT_SECRETS = b"repos:\n  - repo: local\n    hooks:\n      - id: detect-secrets\n"
 WITHOUT_DETECT_SECRETS = b"repos:\n  - repo: local\n    hooks:\n      - id: ruff\n"
 BASELINE_BYTES = b"{}\n"
+
+# --- The no-commit install (issue #179, design C4 and C5) ------------------------------------------------------------
+CHECKOUT_ROOT = PAYLOAD_ROOT.parents[1]
+#: The hook source every no-commit row names: this checkout's `templates/githooks`, as a release export holds it.
+HOOK_SOURCE = CHECKOUT_ROOT / "templates" / "githooks"
+FRAMEWORK_HOOKS_DIR_NAME = "framework-hooks"
+CHAIN_RECORD_FILENAME = "framework-hooks-chain.json"
+FIELD_SCOPE = "scope"
+FIELD_VALUE = "value"
+#: git's own hooks directory in the common directory: the chained directory where no value is recorded (DL-005).
+DEFAULT_HOOKS_DIR_NAME = "hooks"
+GIT_DIR_NAME = ".git"
+COMMIT_MSG = "commit-msg"
+PREPARE_COMMIT_MSG = "prepare-commit-msg"
+#: A file of a chained directory whose name is no githooks name, so it is never mirrored.
+NOT_A_HOOK_NAME = "h"
+CHAINED_HOOK_BYTES = b"#!/bin/sh\nexit 0\n"
+CHAINED_HOOK_MODE = 0o755
+EDITED_COPY_BYTES = b"# a framework hook edited after setup\n"
+README_NAME = "README.md"
+README_BYTES = b"# the target project\n"
+#: The value husky's `prepare` script writes at local scope (requirements Requirement 5).
+HUSKY_VALUE = ".husky/_"
+EMPTY_VALUE = ""
+TARGET_HOOKS_DIR_NAME = "target-hooks"
+SOURCE_DIR_NAME = "hook-source"
+ABSENT_SOURCE_NAME = "no-such-hook-source"
+FRESH_COPY_NAME = "fresh-copy"
+WITH_SOURCE_DIR_NAME = "given-a-hook-source"
+WITHOUT_SOURCE_DIR_NAME = "given-no-hook-source"
 
 # --- The mode record (install_mode.py, design C2 `no_commit`) -------------------------------------------------------
 RECORD_FILENAME = "framework-install-mode.json"
@@ -211,12 +290,13 @@ OTHER_DIR_VALUE = "other-hooks"
 # --- The lines (design C2, the table of forms) ----------------------------------------------------------------------
 LINE_SET = "core.hooksPath: set the local value to .githooks"
 REPLACING = "{line}, replacing the {scope} value {value}"
+#: What `REPLACING` adds to a line, which a line that replaced no value does not hold.
+REPLACING_WORD = ", replacing the "
 LINE_SYSTEM_NOTE = "note: the system core.hooksPath {value} no longer applies to this clone"
 LINE_BASELINE_NOTE = (
     "note: .secrets.baseline is missing and .pre-commit-config.yaml runs detect-secrets: "
     "detect-secrets scan > .secrets.baseline"
 )
-LINE_NO_COMMIT = "core.hooksPath: left untouched: this is a no-commit install (#179)"
 ERROR_NO_HOOKS = "{path} is not a directory"
 ERROR_STILL = "core.hooksPath is still {value} from the {scope} scope"
 ERROR_OUTRANKS = ", which outranks the local .githooks"
@@ -231,6 +311,56 @@ SETUP_COMMAND_IN_TOP = "python scripts/setup_hooks.py"
 SETUP_COMMAND_ELSEWHERE = "python {path}"
 QUOTED = '"{text}"'
 SESSION_RUN_IN_TOP = SESSION_RUN.format(command=SETUP_COMMAND_IN_TOP)
+
+# --- The no-commit lines (#179 design C4 and C5, the tables of lines) ------------------------------------------------
+NO_COMMIT_SET = "core.hooksPath: set the local value to {directory}"
+ALSO_CHAINS = "; also chains "
+#: What separates the names a line lists after `ALSO_CHAINS`: commas, whitespace, or both.
+NAME_SEPARATORS = re.compile(pattern=r"[,\s]+")
+ERROR_WORKTREE = "core.hooksPath is {value} from the worktree scope, which outranks any local value"
+OUTRANKS_DIRECTORY = "outranks the local {directory}"
+IS_STILL = "is still"
+ERROR_NOT_A_FILE = "{path} is not a file"
+SESSION_NO_COMMIT_SET = "GIT HOOKS: set the local core.hooksPath to {directory}"
+SESSION_ALSO_CHAINS = "GIT HOOKS: {directory} also chains {names}"
+HOOK_SOURCE_PLACEHOLDER = f" {OPTION_HOOK_SOURCE} <staging>/templates/githooks"
+SESSION_RUN_NO_COMMIT = f"{SESSION_RUN_IN_TOP}{HOOK_SOURCE_PLACEHOLDER}"
+#: What every repaired line of `--session-start` starts with, in either install.
+SESSION_SET_PREFIX = "GIT HOOKS: set the local core.hooksPath to "
+
+# --- The no-commit push setting (issue #176, change.md AC-3 and UB-1) ------------------------------------------------
+PUSH_DEFAULT_KEY = "push.default"
+PUSH_DEFAULT_NOTHING = "nothing"
+#: The write and the read-back the no-commit setup step makes after the `core.hooksPath` read-back (#176 AC-3).
+PUSH_DEFAULT_WRITE = (CONFIG, LOCAL_OPTION, PUSH_DEFAULT_KEY, PUSH_DEFAULT_NOTHING)
+PUSH_DEFAULT_READ = (CONFIG, LOCAL_OPTION, GET_OPTION, PUSH_DEFAULT_KEY)
+#: The step a failed write is named by: `git config --local push.default nothing`.
+PUSH_DEFAULT_WRITE_STEP = " ".join((GIT_PROGRAM, *PUSH_DEFAULT_WRITE))
+#: Every `push.default` value at every scope, read as the `core.hooksPath` listing is.
+PUSH_DEFAULT_LISTING = (CONFIG, "-z", "--show-scope", "--get-all", PUSH_DEFAULT_KEY)
+#: The line the no-commit setup step prints after its set line.
+PUSH_DEFAULT_LINE = "push.default: set the local value to nothing"
+#: A value read back that is not `nothing`: `matching` pushes every branch of the same name on both ends (git-scm
+#: git-config, push.default).
+OTHER_PUSH_DEFAULT = "matching"
+#: git's default since Git 2.0 (git-scm git-config, push.default): a push with no refspec sends the current branch to
+#: its upstream of the same name.
+SIMPLE_PUSH_DEFAULT = "simple"
+BARE_REMOTE_DIR_NAME = "remote.git"
+REMOTE_NAME = "origin"
+GIT_INIT_BARE = ("init", "--quiet", "--bare", "-b", TRUNK_BRANCH)
+REMOTE_ADD = ("remote", "add", REMOTE_NAME)
+PUSH = "push"
+PUSH_SET_UPSTREAM = (PUSH, "--quiet", "--set-upstream", REMOTE_NAME, TRUNK_BRANCH)
+DRY_RUN_OPTION = "--dry-run"
+REV_PARSE = "rev-parse"
+HEAD_REF = "HEAD"
+TRUNK_REF = f"refs/heads/{TRUNK_BRANCH}"
+LATER_FILE_NAME = "later.txt"
+LATER_FILE_BYTES = b"a file committed after setup\n"
+INSTALL_COMMITTED = "committed-install"
+INSTALL_NO_COMMIT = "no-commit-install"
+NAME_MAIN = "main"
 
 
 def replacing(*, line: str, scope: str, value: str) -> str:
@@ -323,6 +453,82 @@ def listing_after_enable(*, system: Sequence[str], global_values: Sequence[str])
     return [*scoped(scope=SCOPE_SYSTEM, values=system), *scoped(scope=SCOPE_GLOBAL, values=global_values), LOCAL_ENTRY]
 
 
+# --- The no-commit files (#179 design C4 and C5) --------------------------------------------------------------------
+
+
+def directory_forms(*, directory: Path) -> Tuple[str, ...]:
+    """The spellings a line may name `directory` by: in forward slashes, as the local value is written (design C4
+    step 3.6), and in this OS's own."""
+    return tuple(dict.fromkeys((directory.as_posix(), str(directory))))
+
+
+def path_forms(*, path: Path) -> Tuple[str, ...]:
+    """The spellings an error may name `path` by: as given and resolved, each in forward slashes and in this OS's."""
+    candidates = (path, path.resolve())
+    return tuple(dict.fromkeys(form for candidate in candidates for form in directory_forms(directory=candidate)))
+
+
+def record_holds(*, scope: Optional[str], value: Optional[str]) -> Dict[str, Optional[str]]:
+    """The chain record's one object (design C4 `write_chain`): the scope and value replaced, null where none was."""
+    return {FIELD_SCOPE: scope, FIELD_VALUE: value}
+
+
+def read_record(*, path: Path) -> object:
+    """The chain record at `path`, parsed as UTF-8 JSON."""
+    return json.loads(s=path.read_bytes().decode(encoding=TEXT_ENCODING))
+
+
+def file_or_none(*, path: Path) -> Optional[bytes]:
+    """`path`'s bytes, or None where it is not a file."""
+    return path.read_bytes() if path.is_file() else None
+
+
+def entry_names(*, directory: Path) -> List[str]:
+    """The names `directory` holds, sorted."""
+    return sorted(path.name for path in directory.iterdir())
+
+
+def tree_snapshot(*, root: Path, skip: Sequence[str] = ()) -> Dict[str, Optional[bytes]]:
+    """Every entry under `root`, but those under a top-level name in `skip`, by its `/`-separated relative path: a
+    file's bytes, None for a directory."""
+    snapshot: Dict[str, Optional[bytes]] = {}
+    for path in sorted(root.rglob(pattern="*")):
+        relative = path.relative_to(root)
+        if relative.parts[0] not in skip:
+            snapshot[relative.as_posix()] = file_or_none(path=path)
+    return snapshot
+
+
+def tree_names(*, root: Path) -> List[str]:
+    """The `/`-separated relative path of every file and directory under `root`, sorted."""
+    return sorted(path.relative_to(root).as_posix() for path in root.rglob(pattern="*"))
+
+
+def write_chained(*, directory: Path, names: Sequence[str]) -> None:
+    """A chained hook under each of `names` in `directory`, executable where `os.name != "nt"`."""
+    for name in names:
+        path = directory / name
+        write_bytes(path=path, data=CHAINED_HOOK_BYTES)
+        if not ON_WINDOWS:
+            path.chmod(mode=CHAINED_HOOK_MODE)
+
+
+def place_framework_hooks(*, hooks: Path) -> None:
+    """The framework hooks as the setup step leaves them, without running it: the hook source's `pre-commit` and
+    `pre-push` copied into `hooks`, executable where `os.name != "nt"`."""
+    hooks.mkdir(parents=True, exist_ok=True)
+    for name in HOOK_NAMES:
+        target = hooks / name
+        shutil.copyfile(src=HOOK_SOURCE / name, dst=target)
+        if not ON_WINDOWS:
+            target.chmod(mode=stat.S_IMODE(target.stat().st_mode) | EXECUTE_BITS)
+
+
+def read_back_elsewhere(*, hooks: Path) -> Tuple[Tuple[str, str], ...]:
+    """A value read back after the write whose last entry is a `worktree` value elsewhere (#179 AC-1.4, AC-5.3)."""
+    return ((SCOPE_LOCAL, hooks.as_posix()), (SCOPE_WORKTREE, WORKTREE_VALUE))
+
+
 # --- The git world of one row ---------------------------------------------------------------------------------------
 
 
@@ -398,13 +604,25 @@ class World:
             write_hooks(project=path)
         return path
 
+    def no_commit_project(self, *, name: str = PROJECT_DIR_NAME) -> Path:
+        """A new repository holding an untracked `README.md` and no `.githooks`, under a no-commit install-mode
+        record (#179)."""
+        path = self.project(name=name, hooks=False)
+        write_bytes(path=path / README_NAME, data=README_BYTES)
+        write_bytes(path=self.common(cwd=path) / RECORD_FILENAME, data=record_bytes(mode=MODE_NO_COMMIT))
+        return path
+
     def hooks_off(self) -> List[str]:
         return [COMMAND_FLAG, f"{HOOKS_PATH_KEY}={self.no_hooks.as_posix()}"]
 
-    def linked_worktree(self, *, project: Path) -> Path:
-        """Everything in `project` committed, then a linked worktree of it, detached, in a new directory beside it."""
+    def commit_all(self, *, project: Path) -> None:
+        """Everything in `project` added and committed, with the fixture's identity and its hooks off."""
         self.git(cwd=project, args=GIT_ADD_ALL)
         self.git(cwd=project, args=[*IDENTITY, *NO_SIGNING, *self.hooks_off(), *GIT_COMMIT])
+
+    def linked_worktree(self, *, project: Path) -> Path:
+        """Everything in `project` committed, then a linked worktree of it, detached, in a new directory beside it."""
+        self.commit_all(project=project)
         path = self.base / LINKED_DIR_NAME
         self.git(cwd=project, args=[*self.hooks_off(), *WORKTREE_ADD, str(path)])
         assert (path / ".git").is_file(), f"{path} holds no .git file: it is no linked worktree"
@@ -418,6 +636,14 @@ class World:
         """What `git rev-parse --git-common-dir` names for `cwd`, resolved (a relative answer is relative to it)."""
         answer = as_text(data=self.git(cwd=cwd, args=REV_PARSE_COMMON)).splitlines()[0]
         return (cwd / answer).resolve()
+
+    def framework_hooks(self, *, cwd: Path) -> Path:
+        """The framework hook directory of the clone `cwd` lies in: `<common>/framework-hooks` (#179)."""
+        return self.common(cwd=cwd) / FRAMEWORK_HOOKS_DIR_NAME
+
+    def chain_record(self, *, cwd: Path) -> Path:
+        """The chain record of the clone `cwd` lies in: `<common>/framework-hooks-chain.json` (#179)."""
+        return self.common(cwd=cwd) / CHAIN_RECORD_FILENAME
 
     def set_scopes(self, *, system: Sequence[str] = (), global_values: Sequence[str] = ()) -> None:
         """The system and the global file hold exactly `system` and `global_values` as `core.hooksPath`."""
@@ -445,12 +671,28 @@ class World:
         """`<common>/config.lock` present, so git refuses every config write (git `config.c`)."""
         write_bytes(path=self.common(cwd=project) / LOCK_FILE_NAME, data=b"")
 
-    def listing(self, *, cwd: Path) -> List[Tuple[str, str]]:
-        completed = self.run_git(cwd=cwd, args=LISTING_READ)
+    def read_entries(self, *, cwd: Path, read: Sequence[str]) -> List[Tuple[str, str]]:
+        completed = self.run_git(cwd=cwd, args=read)
         if completed.returncode == GIT_KEY_ABSENT and not completed.stdout:
             return []
         assert completed.returncode == GIT_SUCCESS, described(completed=completed)
         return parse_entries(output=completed.stdout)
+
+    def listing(self, *, cwd: Path) -> List[Tuple[str, str]]:
+        return self.read_entries(cwd=cwd, read=LISTING_READ)
+
+    def typed_listing(self, *, cwd: Path) -> List[Tuple[str, str]]:
+        """The values as design C2 `effective` reads them: `--type=path`, a leading `~` expanded as git expands it."""
+        return self.read_entries(cwd=cwd, read=EFFECTIVE_READ)
+
+    def push_default(self, *, cwd: Path) -> List[Tuple[str, str]]:
+        """Every `push.default` value git lists for `cwd`, with its scope, in git's order; none where no scope sets it
+        (#176 AC-3, UB-1)."""
+        return self.read_entries(cwd=cwd, read=PUSH_DEFAULT_LISTING)
+
+    def object_name(self, *, cwd: Path, ref: str) -> str:
+        """The object name `ref` resolves to in the repository at `cwd`."""
+        return as_text(data=self.git(cwd=cwd, args=(REV_PARSE, ref))).strip()
 
     def state(self, *, project: Path) -> ConfigState:
         return ConfigState(
@@ -492,7 +734,14 @@ def require_script() -> None:
 
 def require(*, module: ModuleType, names: Sequence[str]) -> None:
     for name in names:
-        assert hasattr(module, name), f"{module.__name__} defines no {name} (design C2)"
+        assert hasattr(module, name), f"{module.__name__} defines no {name} (#209 design C2, #179 design C4)"
+
+
+def require_keyword(*, function: Any, keyword: str) -> inspect.Parameter:
+    """The parameter `keyword` of `function`, asserted to exist before a row passes it (#179 design C4)."""
+    parameters = inspect.signature(obj=function).parameters
+    assert keyword in parameters, f"{function.__name__} takes no {keyword} keyword (#179 design C4): {list(parameters)}"
+    return parameters[keyword]
 
 
 def load_by_path(*, location: Path, names: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> ModuleType:
@@ -542,17 +791,24 @@ def installed_copy(*, project: Path) -> Path:
     return target
 
 
-def run_script(*, script: Path, cwd: Path, session_start: bool = False) -> subprocess.CompletedProcess[str]:
-    """The setup step's command line, `python -X utf8 <script>` from `cwd`, or its `--session-start` form under `-I`
-    as the gate runs it: bounded, no input, both streams captured as UTF-8 text, this process's environment (the row's
-    isolation included)."""
+def run_script(
+    *,
+    script: Path,
+    cwd: Path,
+    session_start: bool = False,
+    arguments: Sequence[str] = (),
+    env: Optional[Mapping[str, str]] = None,
+) -> subprocess.CompletedProcess[str]:
+    """The setup step's command line, `python -X utf8 <script> <arguments>` from `cwd`, or its `--session-start` form
+    under `-I` as the gate runs it: bounded, no input, both streams captured as UTF-8 text, in this process's
+    environment (the row's isolation included), or in `env` where a row gives its child a mapping of its own."""
     assert script.is_file(), MISSING_SCRIPT
     flags = [ISOLATED_FLAG] if session_start else []
     options = [SESSION_START_OPTION] if session_start else []
     return subprocess.run(
-        args=[sys.executable, *flags, X_OPTION_FLAG, UTF8_MODE, str(script), *options],
+        args=[sys.executable, *flags, X_OPTION_FLAG, UTF8_MODE, str(script), *options, *arguments],
         cwd=str(cwd),
-        env=dict(os.environ),
+        env=dict(os.environ) if env is None else dict(env),
         capture_output=True,
         encoding=TEXT_ENCODING,
         errors=DECODE_ERRORS,
@@ -562,7 +818,21 @@ def run_script(*, script: Path, cwd: Path, session_start: bool = False) -> subpr
     )
 
 
-# --- A recording runner (design C2, the `GitRunner` and `GitAnswer` protocols) ---------------------------------------
+def run_setup(
+    *, cwd: Path, source: Path = HOOK_SOURCE, env: Optional[Mapping[str, str]] = None
+) -> subprocess.CompletedProcess[str]:
+    """The no-commit setup step's command line, `python -X utf8 setup_hooks.py --hook-source <source>`, from `cwd`
+    (#179 design C4, the command line)."""
+    return run_script(script=SCRIPT, cwd=cwd, arguments=(OPTION_HOOK_SOURCE, str(source)), env=env)
+
+
+def set_up(*, cwd: Path) -> None:
+    """The no-commit setup step run from `cwd`, asserted to exit 0: the precondition of a row run after setup."""
+    completed = run_setup(cwd=cwd)
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+
+
+# --- Runners (design C2, the `GitRunner` and `GitAnswer` protocols) -------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -584,6 +854,93 @@ class RecordingGit:
     def run(self, *, step: str, arguments: Sequence[str]) -> FakeAnswer:
         self.calls.append(tuple(arguments))
         return self.answer
+
+
+class AnsweringGit:
+    """A `GitRunner` (#179 design § Testing Strategy): every call goes to `local`, the module's `LocalGit`, except that
+    each read of `core.hooksPath` after a write of it is answered with `entries`, so a row sets the value read back.
+    `answered` counts the reads it answered."""
+
+    def __init__(self, *, local: Any, entries: Sequence[Tuple[str, str]]) -> None:
+        self.local = local
+        self.answer = FakeAnswer(returncode=GIT_SUCCESS, output=entry_bytes(entries=entries), errors=NO_OUTPUT)
+        self.written = False
+        self.answered = 0
+
+    def run(self, *, step: str, arguments: Sequence[str]) -> Any:
+        names_the_key = HOOKS_PATH_KEY in arguments
+        reads = any(argument.startswith(GET_PREFIX) for argument in arguments)
+        if names_the_key and reads and self.written:
+            self.answered += 1
+            return self.answer
+        if names_the_key and not reads:
+            self.written = True
+        return self.local.run(step=step, arguments=arguments)
+
+
+class PushDefaultGit:
+    """A `GitRunner` (#176 AC-3), as `AnsweringGit` is one: every call goes to `local`, the module's `LocalGit`, except
+    that a write of `push.default` is answered with `write` and a read of it with `read`, each where given. `answered`
+    collects the arguments of every call it answered."""
+
+    def __init__(
+        self,
+        *,
+        local: Any,
+        write: Optional[FakeAnswer],
+        read: Optional[FakeAnswer],
+        answered: List[Tuple[str, ...]],
+    ) -> None:
+        self.local = local
+        self.write = write
+        self.read = read
+        self.answered = answered
+
+    def run(self, *, step: str, arguments: Sequence[str]) -> Any:
+        if PUSH_DEFAULT_KEY in arguments:
+            reads = any(argument.startswith(GET_PREFIX) for argument in arguments)
+            answer = self.read if reads else self.write
+            if answer is not None:
+                self.answered.append(tuple(arguments))
+                return answer
+        return self.local.run(step=step, arguments=arguments)
+
+
+class PushDefaultRunners:
+    """What a row puts in place of the module's `LocalGit` class, so the command line runs in process with a fake
+    runner: called as `LocalGit(root=<dir>)` is, it gives a `PushDefaultGit` over `local_git(root=<dir>)`, and every
+    runner it gives collects into the one `answered`."""
+
+    def __init__(
+        self, *, local_git: Any, write: Optional[FakeAnswer] = None, read: Optional[FakeAnswer] = None
+    ) -> None:
+        self.local_git = local_git
+        self.write = write
+        self.read = read
+        self.answered: List[Tuple[str, ...]] = []
+
+    def __call__(self, *, root: Path) -> PushDefaultGit:
+        return PushDefaultGit(local=self.local_git(root=root), write=self.write, read=self.read, answered=self.answered)
+
+
+def run_command_in_process(
+    *,
+    module: ModuleType,
+    cwd: Path,
+    runners: PushDefaultRunners,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> Tuple[int, str]:
+    """The no-commit command line, `main` given `--hook-source <HOOK_SOURCE>`, run in process from `cwd` with `runners`
+    in place of the module's `LocalGit`: its exit status, and the lines it logged at ERROR, which the command line
+    writes on standard error (`_setup` logs its failure line; `logging.basicConfig` under `__main__` sends it there).
+    A row that calls it takes `capsys`, so the streams `main` reconfigures are that row's own."""
+    monkeypatch.setattr(target=module, name=NAME_LOCAL_GIT, value=runners)
+    monkeypatch.chdir(path=cwd)
+    caplog.set_level(level=logging.ERROR)
+    status = module.main(argv=[OPTION_HOOK_SOURCE, str(HOOK_SOURCE)])
+    logged = LINE_FEED.join(record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR)
+    return status, logged
 
 
 # --- DL-013, design C2 `effective`: the entry layout and the last entry ----------------------------------------------
@@ -706,7 +1063,7 @@ def test_effective_raises_when_git_cannot_read_its_configuration(world: World, m
     assert reason in folded(text=raised.value.message), f"{raised.value.message!r} does not name {reason!r}"
 
 
-# --- Design C2 `resolves` (AC-1.3, AC-2.3) ---------------------------------------------------------------------------
+# --- Design C2 `resolves` (AC-1.3, AC-2.3), given the `.githooks` directory as `hooks` (#179 design C4) --------------
 
 FORM_NONE = "none"
 FORM_RELATIVE = "relative"
@@ -754,23 +1111,28 @@ def rendered(*, form: str, top: str, project: Path) -> Optional[str]:
 def test_resolves_compares_the_value_with_the_work_trees_githooks(
     form: str, expected: bool, world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Design C2 `resolves`: `.githooks`, `./.githooks`, `.githooks/` and the absolute path of the work tree's
-    `.githooks` (as git prints the top level and as this OS spells it, and on Windows in another letter case) resolve;
-    None and another existing directory do not."""
+    """Design C2 `resolves`, given `<top>/.githooks` as `hooks` as the committed callers give it (#179 design C4,
+    UB-2): `.githooks`, `./.githooks`, `.githooks/` and the absolute path of the work tree's `.githooks` (as git
+    prints the top level and as this OS spells it, and on Windows in another letter case) resolve; None and another
+    existing directory do not."""
     module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+    require_keyword(function=module.resolves, keyword=KEYWORD_HOOKS)
     project = world.project()
     (project / OTHER_DIR_VALUE).mkdir()
     value = rendered(form=form, top=world.top(cwd=project), project=project)
+    hooks = project / HOOKS_DIR_NAME
 
-    assert module.resolves(top=project, value=value) is expected, f"resolves(top={project}, value={value!r})"
+    assert module.resolves(top=project, value=value, hooks=hooks) is expected, f"resolves(top={project}, {value!r})"
 
 
 def test_resolves_is_false_without_a_githooks_directory(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Design C2 `resolves`: where `<top>/.githooks` is not a directory, no value resolves, `.githooks` included."""
+    """Design C2 `resolves`, given `<top>/.githooks` as `hooks` (#179 design C4, UB-2): where that is not a directory,
+    no value resolves, `.githooks` included."""
     module = load_script(monkeypatch=monkeypatch, names=(NAME_RESOLVES,))
+    require_keyword(function=module.resolves, keyword=KEYWORD_HOOKS)
     project = world.project(hooks=False)
 
-    assert module.resolves(top=project, value=HOOKS_DIR_NAME) is False
+    assert module.resolves(top=project, value=HOOKS_DIR_NAME, hooks=project / HOOKS_DIR_NAME) is False
 
 
 # --- AC-1.3 (property-based): whatever foreign value is set ---------------------------------------------------------
@@ -849,7 +1211,7 @@ def foreign_cases(draw: st.DrawFn) -> ForeignCase:
 
 @dataclass(frozen=True)
 class PropertyWorld:
-    """The one git world and work tree the AC-1.3 property resets before each example."""
+    """The one git world and work tree a property resets before each example."""
 
     world: World
     project: Path
@@ -1033,9 +1395,10 @@ def test_the_local_value_serves_each_worktree_from_its_own_githooks(
 ) -> None:
     """UB-6 (and AC-2.3's linked-worktree row): run from a linked worktree, the command line writes the relative
     `.githooks` at local scope, shared by the clone; there it is the effective value and resolves to the linked
-    worktree's own `.githooks`, in the main checkout to the main checkout's; `--session-start` in the linked worktree
-    exits 0 and prints nothing."""
+    worktree's own `.githooks`, in the main checkout to the main checkout's (each given as `hooks`, #179 design C4);
+    `--session-start` in the linked worktree exits 0 and prints nothing."""
     module = load_script(monkeypatch=monkeypatch, names=(NAME_EFFECTIVE, NAME_RESOLVES, NAME_LOCAL_GIT))
+    require_keyword(function=module.resolves, keyword=KEYWORD_HOOKS)
     project = world.project()
     linked = world.linked_worktree(project=project)
     world.set_scopes(global_values=(GLOBAL_VALUE,))
@@ -1048,8 +1411,8 @@ def test_the_local_value_serves_each_worktree_from_its_own_githooks(
     assert completed.returncode == EXIT_OK, described(completed=completed)
     assert as_text(data=local).splitlines() == [HOOKS_DIR_NAME]
     assert (answer.scope, answer.value) == LOCAL_ENTRY
-    assert module.resolves(top=linked, value=answer.value) is True
-    assert module.resolves(top=project, value=answer.value) is True
+    assert module.resolves(top=linked, value=answer.value, hooks=linked / HOOKS_DIR_NAME) is True
+    assert module.resolves(top=project, value=answer.value, hooks=project / HOOKS_DIR_NAME) is True
     assert (linked / HOOKS_DIR_NAME).resolve() != (project / HOOKS_DIR_NAME).resolve()
     assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
 
@@ -1152,27 +1515,6 @@ def test_an_unreadable_record_raises_mode_record_error(
 
     assert isinstance(raised.value, module.SetupHooksError), "ModeRecordError is no SetupHooksError"
     assert RECORD_FILENAME in raised.value.message, f"{raised.value.message!r} does not name the record"
-
-
-@pytest.mark.parametrize(argnames="hooks", argvalues=(True, False), ids=("with-githooks", "without-githooks"))
-def test_a_no_commit_install_is_left_untouched(hooks: bool, world: World) -> None:
-    """UB-10, DL-003: under a no-commit record, with or without `.githooks`, the command line exits 0 printing the
-    untouched line, `--session-start` exits 3 printing nothing, and no config byte at any scope or listed value
-    changes."""
-    require_script()
-    project = world.project(hooks=hooks)
-    world.set_scopes(system=(SYSTEM_VALUE,), global_values=(GLOBAL_VALUE,))
-    write_bytes(path=world.common(cwd=project) / RECORD_FILENAME, data=record_bytes(mode=MODE_NO_COMMIT))
-    script = installed_copy(project=project)
-    before = world.state(project=project)
-
-    completed = run_script(script=script, cwd=project)
-    gated = run_script(script=script, cwd=project, session_start=True)
-
-    assert completed.returncode == EXIT_OK, described(completed=completed)
-    assert printed_lines(text=completed.stdout) == [LINE_NO_COMMIT], described(completed=completed)
-    assert (gated.returncode, gated.stdout) == (EXIT_NOT_JUDGED, NO_OUTPUT), described(completed=gated)
-    assert world.state(project=project) == before
 
 
 def test_an_unreadable_record_fails_both_forms_and_writes_nothing(world: World) -> None:
@@ -1368,6 +1710,873 @@ def test_session_start_does_not_judge_a_subdirectory_of_a_work_tree(
     assert (status, printed) == (EXIT_NOT_JUDGED, NO_OUTPUT)
     assert (gated.returncode, gated.stdout) == (EXIT_NOT_JUDGED, NO_OUTPUT), described(completed=gated)
     assert world.state(project=project) == before
+
+
+# --- #179 AC-1.1 to AC-1.9: the no-commit setup step (design C4) ----------------------------------------------------
+
+
+def test_no_commit_setup_places_both_hooks(world: World) -> None:
+    """AC-1.1: after the command line with `--hook-source`, `<common>/framework-hooks/pre-commit` and `pre-push` hold
+    the source's bytes; where `os.name != "nt"` their modes carry the execute bits, and on Windows they are the mode
+    a plain copy has. A second run over edited copies restores the source's bytes."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    fresh = world.base / FRESH_COPY_NAME
+    shutil.copyfile(src=HOOK_SOURCE / HOOK_PRE_COMMIT, dst=fresh)
+
+    first = run_setup(cwd=project)
+
+    assert first.returncode == EXIT_OK, described(completed=first)
+    for name in HOOK_NAMES:
+        copy = hooks / name
+        assert copy.read_bytes() == (HOOK_SOURCE / name).read_bytes(), f"{copy} does not hold the source's bytes"
+        mode = copy.stat().st_mode
+        if ON_WINDOWS:
+            assert mode == fresh.stat().st_mode, f"{copy}: mode {mode:o} on Windows"
+        else:
+            assert mode & EXECUTE_BITS == EXECUTE_BITS, f"{copy}: mode {mode:o} lacks the execute bits"
+    for name in HOOK_NAMES:
+        write_bytes(path=hooks / name, data=EDITED_COPY_BYTES)
+
+    second = run_setup(cwd=project)
+
+    assert second.returncode == EXIT_OK, described(completed=second)
+    for name in HOOK_NAMES:
+        assert (hooks / name).read_bytes() == (HOOK_SOURCE / name).read_bytes(), f"{name} was not replaced"
+
+
+def expected_record(*, world: World, project: Path, case: ForeignCase) -> Dict[str, Optional[str]]:
+    """The chain record AC-1.2 asks for: the scope of the value the fixture wrote last, which git lists last, and that
+    value as git lists it with `--type=path` (a leading `~/` expanded against the child mapping's `HOME`); null for
+    both where no value is set. git's listing is first held to what the fixture wrote."""
+    written = [
+        *((SCOPE_SYSTEM, foreign) for foreign in case.system),
+        *((SCOPE_GLOBAL, foreign) for foreign in case.global_values),
+    ]
+    listed = world.typed_listing(cwd=project)
+    assert [scope for scope, _ in listed] == [scope for scope, _ in written], f"git lists {listed} for {case}"
+    if not written:
+        return record_holds(scope=None, value=None)
+    scope, foreign = written[-1]
+    value = listed[-1][1]
+    if foreign.form == FOREIGN_HOME:
+        home_path = Path(f"{world.home}/{foreign.directory}/{foreign.name}")
+        assert Path(value) == home_path, f"git expanded {foreign.value(base=world.base)!r} to {value!r}"
+    else:
+        assert value == foreign.value(base=world.base), f"git lists {value!r} for {foreign}"
+    return record_holds(scope=scope, value=value)
+
+
+@pytest.fixture(scope="module")
+def no_commit_property_world(tmp_path_factory: pytest.TempPathFactory) -> PropertyWorld:
+    """Module-scoped, as `property_world` is: the no-commit work tree the AC-1.2 property resets before each example."""
+    made = World(base=tmp_path_factory.mktemp(basename=NO_COMMIT_PROPERTY_BASE_NAME))
+    return PropertyWorld(world=made, project=made.no_commit_project())
+
+
+#: AC-1.2's example with no value set at any scope, outside what `foreign_cases` draws.
+CASE_NOTHING_SET = ForeignCase(system=(), global_values=())
+
+
+@hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(case=foreign_cases())
+@hypothesis.example(case=CASE_NOTHING_SET)
+@hypothesis.example(case=CASE_ABSOLUTE_SYSTEM)
+@hypothesis.example(case=CASE_RELATIVE_GLOBAL_WITH_SPACES)
+@hypothesis.example(case=CASE_EVERY_FORM)
+def test_no_commit_setup_records_whatever_value_it_replaces(
+    no_commit_property_world: PropertyWorld, case: ForeignCase
+) -> None:
+    """AC-1.2: for foreign values at the system or the global scope (#209's `foreign_cases`: absolute, relative,
+    under `~/` and holding spaces), the command line with `--hook-source` exits 0 and the chain record holds the scope
+    the fixture wrote and the value it wrote, a leading `~/` expanded against the child mapping's `HOME`; with no
+    value set it holds null for both. Each example starts with no local value, no chain record and no framework hook
+    directory."""
+    require_script()
+    world = no_commit_property_world.world
+    project = no_commit_property_world.project
+    common = world.common(cwd=project)
+    world.set_scopes(
+        system=[foreign.value(base=world.base) for foreign in case.system],
+        global_values=[foreign.value(base=world.base) for foreign in case.global_values],
+    )
+    world.unset_local(project=project)
+    (common / CHAIN_RECORD_FILENAME).unlink(missing_ok=True)
+    shutil.rmtree(path=common / FRAMEWORK_HOOKS_DIR_NAME, ignore_errors=True)
+    expected = expected_record(world=world, project=project, case=case)
+
+    completed = run_setup(cwd=project, env=world.environment())
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert read_record(path=common / CHAIN_RECORD_FILENAME) == expected, case
+
+
+def test_no_commit_setup_records_an_empty_global_value(world: World) -> None:
+    """AC-1.2's empty-global example (DL-017): with an empty global value, and a `commit-msg` at the work tree's top
+    and in `<common>/hooks`, the command line exits 0, the chain record holds `global` and the empty string, not null,
+    and the framework hook directory holds no `commit-msg`: an empty value names no chained directory."""
+    require_script()
+    project = world.no_commit_project()
+    common = world.common(cwd=project)
+    world.set_scopes(global_values=(EMPTY_VALUE,))
+    write_chained(directory=project, names=(COMMIT_MSG,))
+    write_chained(directory=common / DEFAULT_HOOKS_DIR_NAME, names=(COMMIT_MSG,))
+    listed = world.typed_listing(cwd=project)
+    assert listed == [(SCOPE_GLOBAL, EMPTY_VALUE)], f"git lists {listed} for an empty global value"
+
+    completed = run_setup(cwd=project)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert read_record(path=common / CHAIN_RECORD_FILENAME) == record_holds(scope=SCOPE_GLOBAL, value=EMPTY_VALUE)
+    assert COMMIT_MSG not in entry_names(directory=common / FRAMEWORK_HOOKS_DIR_NAME)
+
+
+def test_a_failed_record_write_leaves_the_value(world: World) -> None:
+    """AC-1.2, AC-5.2, design C4 `write_chain`: with a directory at `<common>/framework-hooks-chain.json`, the command
+    line exits 1 naming the record, and so does `--session-start` after a local `.husky/_`, with the one failure line
+    naming it and the setup command with `--hook-source`; `<common>/config`'s bytes, the other scopes and the listing
+    are unchanged by either."""
+    require_script()
+    project = world.no_commit_project()
+    common = world.common(cwd=project)
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    (common / CHAIN_RECORD_FILENAME).mkdir()
+    script = installed_copy(project=project)
+    before = world.state(project=project)
+
+    completed = run_setup(cwd=project)
+    after_setup = world.state(project=project)
+    place_framework_hooks(hooks=common / FRAMEWORK_HOOKS_DIR_NAME)
+    world.set_local(project=project, value=HUSKY_VALUE)
+    rewritten = world.state(project=project)
+    gated = run_script(script=script, cwd=project, session_start=True)
+
+    lines = printed_lines(text=gated.stdout)
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+    assert CHAIN_RECORD_FILENAME in completed.stderr, described(completed=completed)
+    assert after_setup == before
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+    assert len(lines) == 1 and lines[0].startswith(SESSION_FAILED), described(completed=gated)
+    assert CHAIN_RECORD_FILENAME in lines[0] and lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+    assert world.state(project=project) == rewritten
+
+
+def test_no_commit_setup_writes_the_absolute_value(world: World) -> None:
+    """AC-1.3: over a global value, `git config --local --get core.hooksPath` is then the absolute framework hook
+    directory in forward slashes, the listing ends with it, and the printed lines are the set line, naming it and the
+    scope and value it replaced, then the `push.default` line (#176 AC-3, review iteration-01 B1)."""
+    require_script()
+    project = world.no_commit_project()
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    hooks = world.framework_hooks(cwd=project)
+
+    completed = run_setup(cwd=project)
+    local = world.run_git(cwd=project, args=[CONFIG, LOCAL_OPTION, GET_OPTION, HOOKS_PATH_KEY])
+
+    expected = [
+        [
+            replacing(line=NO_COMMIT_SET.format(directory=form), scope=SCOPE_GLOBAL, value=GLOBAL_VALUE),
+            PUSH_DEFAULT_LINE,
+        ]
+        for form in directory_forms(directory=hooks)
+    ]
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert hooks.is_absolute()
+    assert local.returncode == GIT_SUCCESS, described(completed=local)
+    assert as_text(data=local.stdout).splitlines() == [hooks.as_posix()]
+    assert world.listing(cwd=project) == [(SCOPE_GLOBAL, GLOBAL_VALUE), (SCOPE_LOCAL, hooks.as_posix())]
+    assert printed_lines(text=completed.stdout) in expected, described(completed=completed)
+
+
+def test_no_commit_setup_reports_a_value_read_back_that_does_not_resolve(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.4: `enable` given the hook source, with an `AnsweringGit` whose read-back lists a `worktree` value
+    elsewhere, raises `NotEffectiveError`, whose `stderr_line` holds `is still`, that value, `worktree` and `outranks
+    the local <dir>`."""
+    module = load_script(monkeypatch=monkeypatch, names=(*ENABLE_NAMES, NAME_NOT_EFFECTIVE_ERROR, *NO_COMMIT_NAMES))
+    require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    git = AnsweringGit(local=module.LocalGit(root=project), entries=read_back_elsewhere(hooks=hooks))
+
+    with pytest.raises(expected_exception=module.NotEffectiveError) as raised:
+        module.enable(root=project, git=git, hook_source=HOOK_SOURCE)
+
+    line = raised.value.stderr_line()
+    assert git.answered >= 1, "enable read no value back after its write"
+    assert IS_STILL in line and WORKTREE_VALUE in line and SCOPE_WORKTREE in line, line
+    assert OUTRANKS_DIRECTORY.format(directory=hooks.as_posix()) in line, line
+
+
+def test_no_commit_setup_run_again_keeps_the_chain_record(world: World) -> None:
+    """AC-1.5: a second run, after a first one that replaced a global value, leaves the chain record's bytes unchanged
+    (it still holds the global value, never the framework hook directory) and prints the set line, replacing no value,
+    then the `push.default` line (#176 AC-3, review iteration-01 B1)."""
+    require_script()
+    project = world.no_commit_project()
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    hooks = world.framework_hooks(cwd=project)
+    record = world.chain_record(cwd=project)
+
+    first = run_setup(cwd=project)
+    assert first.returncode == EXIT_OK, described(completed=first)
+    recorded = record.read_bytes()
+    second = run_setup(cwd=project)
+
+    expected = [[NO_COMMIT_SET.format(directory=form), PUSH_DEFAULT_LINE] for form in directory_forms(directory=hooks)]
+    assert second.returncode == EXIT_OK, described(completed=second)
+    assert record.read_bytes() == recorded
+    assert read_record(path=record) == record_holds(scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
+    assert printed_lines(text=second.stdout) in expected, described(completed=second)
+
+
+def test_no_commit_setup_over_deleted_framework_hooks_keeps_the_chain_record(world: World) -> None:
+    """AC-1.5, review/adversarial-verifier/verify-iteration-01.md V1: after a first run over a global value naming
+    another directory, which holds a `commit-msg`, `<common>/framework-hooks` is deleted, as AC-5.3's lost framework
+    hooks are, and the command line runs again. The local value it set still names that directory, so the second run
+    exits 0, leaves the chain record's bytes unchanged (it still holds the global value, never the framework hook
+    directory), replaces no value, and puts both hooks and the `commit-msg` mirror copy back, each holding the
+    source's bytes."""
+    require_script()
+    project = world.no_commit_project()
+    chained = world.base / TARGET_HOOKS_DIR_NAME
+    write_chained(directory=chained, names=(COMMIT_MSG,))
+    world.set_scopes(global_values=(chained.as_posix(),))
+    hooks = world.framework_hooks(cwd=project)
+    record = world.chain_record(cwd=project)
+    first = run_setup(cwd=project)
+    assert first.returncode == EXIT_OK, described(completed=first)
+    recorded = record.read_bytes()
+    assert read_record(path=record) == record_holds(scope=SCOPE_GLOBAL, value=chained.as_posix())
+    shutil.rmtree(path=hooks)
+
+    second = run_setup(cwd=project)
+
+    shown = described(completed=second)
+    assert second.returncode == EXIT_OK, shown
+    assert record.read_bytes() == recorded, f"the chain record became {read_record(path=record)}; {shown}"
+    assert REPLACING_WORD not in second.stdout, f"the second run replaced a value; {shown}"
+    assert entry_names(directory=hooks) == sorted((*HOOK_NAMES, COMMIT_MSG)), shown
+    sources = {name: HOOK_SOURCE / name for name in HOOK_NAMES}
+    sources[COMMIT_MSG] = HOOK_SOURCE / HOOK_PRE_COMMIT
+    wrong = sorted(name for name, source in sources.items() if (hooks / name).read_bytes() != source.read_bytes())
+    assert not wrong, f"{wrong} in {hooks} do not hold the source's bytes; {shown}"
+
+
+def test_no_commit_setup_writes_nothing_in_the_work_tree(world: World) -> None:
+    """AC-1.6: in a clean work tree, the command line exits 0 and both copies are in `<common>/framework-hooks`; the
+    files under the work tree (its `.git` aside) and their bytes are the same before and after, none of `.githooks`,
+    `.pre-commit-config.yaml` and `.secrets.baseline` exists, and `git status --porcelain --untracked-files=all`
+    prints nothing."""
+    require_script()
+    project = world.no_commit_project()
+    world.commit_all(project=project)
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    hooks = world.framework_hooks(cwd=project)
+    before = tree_snapshot(root=project, skip=(GIT_DIR_NAME,))
+
+    completed = run_setup(cwd=project)
+    status = world.git(cwd=project, args=STATUS_ALL)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert all((hooks / name).is_file() for name in HOOK_NAMES), f"{hooks} lacks a framework hook"
+    assert tree_snapshot(root=project, skip=(GIT_DIR_NAME,)) == before
+    assert not any((project / name).exists() for name in (HOOKS_DIR_NAME, PRE_COMMIT_CONFIG_NAME, BASELINE_NAME))
+    assert as_text(data=status) == NO_OUTPUT, as_text(data=status)
+
+
+def test_no_commit_setup_without_a_hook_source_names_the_option(world: World) -> None:
+    """AC-1.7: in a no-commit install, the command line without `--hook-source` exits 1 naming the option on standard
+    error; the config bytes, the listing and the list of files in the common directory are unchanged."""
+    require_script()
+    project = world.no_commit_project()
+    world.set_scopes(system=(SYSTEM_VALUE,), global_values=(GLOBAL_VALUE,))
+    common = world.common(cwd=project)
+    before = world.state(project=project)
+    names = tree_names(root=common)
+
+    completed = run_script(script=SCRIPT, cwd=project)
+
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+    assert OPTION_HOOK_SOURCE in completed.stderr, described(completed=completed)
+    assert world.state(project=project) == before
+    assert tree_names(root=common) == names
+
+
+SOURCE_MISSING = "missing"
+SOURCE_A_DIRECTORY = "a-directory"
+SOURCE_ROWS: Tuple[Tuple[str, str], ...] = (
+    (HOOK_PRE_COMMIT, SOURCE_MISSING),
+    (HOOK_PRE_PUSH, SOURCE_MISSING),
+    (HOOK_PRE_COMMIT, SOURCE_A_DIRECTORY),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("absent", "form"), argvalues=SOURCE_ROWS, ids=[f"{name}-{form}" for name, form in SOURCE_ROWS]
+)
+def test_a_missing_source_hook_fails_naming_it(absent: str, form: str, world: World) -> None:
+    """AC-1.7: where `DIR/pre-commit` or `DIR/pre-push` is not a file (missing, or a directory), the command line
+    exits 1 naming that path on standard error; the config bytes, the listing and the list of files in the common
+    directory are unchanged."""
+    require_script()
+    project = world.no_commit_project()
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    common = world.common(cwd=project)
+    source = world.base / SOURCE_DIR_NAME
+    source.mkdir()
+    for name in HOOK_NAMES:
+        if name != absent:
+            shutil.copyfile(src=HOOK_SOURCE / name, dst=source / name)
+    if form == SOURCE_A_DIRECTORY:
+        (source / absent).mkdir()
+    before = world.state(project=project)
+    names = tree_names(root=common)
+
+    completed = run_setup(cwd=project, source=source)
+
+    forms = path_forms(path=source / absent)
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+    assert any(ERROR_NOT_A_FILE.format(path=path) in completed.stderr for path in forms), described(completed=completed)
+    assert world.state(project=project) == before
+    assert tree_names(root=common) == names
+
+
+def test_no_commit_setup_refuses_a_worktree_value_before_any_write(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.8, DL-014, DL-016: with `extensions.worktreeConfig` set and a `--worktree` value, `enable` given the hook
+    source raises `WorktreeValueError`, a `SetupHooksError` whose `stderr_line` is its message, and the command line
+    exits 1 with that one line on standard error: `core.hooksPath is <value> from the worktree scope, which outranks
+    any local value`. No config byte or listed value changes, and neither `framework-hooks` nor the chain record
+    exists."""
+    module = load_script(monkeypatch=monkeypatch, names=(*ENABLE_NAMES, *NO_COMMIT_NAMES))
+    require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = world.no_commit_project()
+    world.set_worktree(project=project, value=WORKTREE_VALUE)
+    common = world.common(cwd=project)
+    before = world.state(project=project)
+    line = ERROR_WORKTREE.format(value=WORKTREE_VALUE)
+
+    with pytest.raises(expected_exception=module.WorktreeValueError) as raised:
+        module.enable(root=project, git=module.LocalGit(root=project), hook_source=HOOK_SOURCE)
+    completed = run_setup(cwd=project)
+
+    assert isinstance(raised.value, module.SetupHooksError), "WorktreeValueError is no SetupHooksError"
+    assert raised.value.stderr_line() == line
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+    assert printed_lines(text=completed.stderr) == [line], described(completed=completed)
+    assert world.state(project=project) == before
+    assert not (common / FRAMEWORK_HOOKS_DIR_NAME).exists()
+    assert not (common / CHAIN_RECORD_FILENAME).exists()
+
+
+CHAINED_DEFAULT = "the-default-directory"
+CHAINED_GLOBAL = "a-global-value"
+MIRRORED_NAMES = (COMMIT_MSG, PREPARE_COMMIT_MSG)
+
+
+@pytest.mark.parametrize(argnames="chained_by", argvalues=(CHAINED_DEFAULT, CHAINED_GLOBAL))
+def test_no_commit_setup_mirrors_the_chained_hook_names(chained_by: str, world: World) -> None:
+    """AC-1.9: with a chained directory (`<common>/hooks` where no value is set, or a global value's directory)
+    holding `commit-msg`, `prepare-commit-msg` and a file `h`, the framework hook directory holds the source's
+    `pre-commit` bytes under the two hook names, with the execute bits where `os.name != "nt"`, and no `h`; the first
+    of the two printed lines names both names after the set line, and the second is the `push.default` line (#176
+    AC-3, review iteration-01 B1)."""
+    require_script()
+    project = world.no_commit_project()
+    common = world.common(cwd=project)
+    hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+    chained = common / DEFAULT_HOOKS_DIR_NAME if chained_by == CHAINED_DEFAULT else world.base / TARGET_HOOKS_DIR_NAME
+    write_chained(directory=chained, names=(*MIRRORED_NAMES, NOT_A_HOOK_NAME))
+    if chained_by == CHAINED_GLOBAL:
+        world.set_scopes(global_values=(chained.as_posix(),))
+
+    completed = run_setup(cwd=project)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert entry_names(directory=hooks) == sorted((*HOOK_NAMES, *MIRRORED_NAMES))
+    source = (HOOK_SOURCE / HOOK_PRE_COMMIT).read_bytes()
+    for name in MIRRORED_NAMES:
+        mirror = hooks / name
+        assert mirror.read_bytes() == source, f"{mirror} does not hold the source's pre-commit bytes"
+        if not ON_WINDOWS:
+            assert mirror.stat().st_mode & EXECUTE_BITS == EXECUTE_BITS, f"{mirror} lacks the execute bits"
+    set_lines = [NO_COMMIT_SET.format(directory=form) for form in directory_forms(directory=hooks)]
+    if chained_by == CHAINED_GLOBAL:
+        set_lines = [replacing(line=line, scope=SCOPE_GLOBAL, value=chained.as_posix()) for line in set_lines]
+    lines = printed_lines(text=completed.stdout)
+    prefixes = [f"{line}{ALSO_CHAINS}" for line in set_lines if lines and lines[0].startswith(f"{line}{ALSO_CHAINS}")]
+    assert len(lines) == 2 and prefixes, described(completed=completed)
+    assert lines[1] == PUSH_DEFAULT_LINE, described(completed=completed)
+    listed = set(NAME_SEPARATORS.split(string=lines[0][len(prefixes[0]) :]))
+    assert set(MIRRORED_NAMES) <= listed and NOT_A_HOOK_NAME not in listed, described(completed=completed)
+
+
+def test_a_failed_mirror_copy_writes_no_chain_record(world: World) -> None:
+    """AC-1.9, design C4 step 3.4: with a chained `commit-msg` and a directory at `<common>/framework-hooks/commit-msg`,
+    the command line exits 1 naming that path, no chain record exists, and no config byte or listed value changes."""
+    require_script()
+    project = world.no_commit_project()
+    common = world.common(cwd=project)
+    write_chained(directory=common / DEFAULT_HOOKS_DIR_NAME, names=(COMMIT_MSG,))
+    blocked = common / FRAMEWORK_HOOKS_DIR_NAME / COMMIT_MSG
+    blocked.mkdir(parents=True)
+    before = world.state(project=project)
+
+    completed = run_setup(cwd=project)
+
+    assert completed.returncode == EXIT_ERROR, described(completed=completed)
+    assert any(form in completed.stderr for form in path_forms(path=blocked)), described(completed=completed)
+    assert not (common / CHAIN_RECORD_FILENAME).exists()
+    assert world.state(project=project) == before
+
+
+# --- #179 AC-5.1 to AC-5.6: the no-commit session-start repair (design C5) ------------------------------------------
+
+PLACE_MAIN = "main-checkout"
+PLACE_LINKED = "linked-worktree"
+
+
+@pytest.mark.parametrize(argnames="place", argvalues=(PLACE_MAIN, PLACE_LINKED))
+def test_session_start_is_silent_where_the_framework_hooks_are_enabled(place: str, world: World) -> None:
+    """AC-5.1, AC-6.2: after setup over a chained `commit-msg`, `--session-start` from the main checkout's top, or a
+    linked worktree's, exits 0 and prints nothing; the bytes of `<common>/config` and of the chain record, the other
+    scopes, the listing and the list of files in `framework-hooks` are unchanged."""
+    require_script()
+    project = world.no_commit_project()
+    cwd = world.linked_worktree(project=project) if place == PLACE_LINKED else project
+    common = world.common(cwd=project)
+    hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+    record = common / CHAIN_RECORD_FILENAME
+    write_chained(directory=common / DEFAULT_HOOKS_DIR_NAME, names=(COMMIT_MSG,))
+    set_up(cwd=project)
+    before = (world.state(project=project), file_or_none(path=record), entry_names(directory=hooks))
+
+    gated = run_script(script=SCRIPT, cwd=cwd, session_start=True)
+
+    assert (gated.returncode, gated.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=gated)
+    assert (world.state(project=project), file_or_none(path=record), entry_names(directory=hooks)) == before
+
+
+REWRITTEN_ROWS: Tuple[Tuple[Optional[str], Optional[str], str], ...] = (
+    (SCOPE_LOCAL, HUSKY_VALUE, "a-local-husky-value"),
+    (SCOPE_GLOBAL, GLOBAL_VALUE, "a-global-value"),
+    (None, None, "no-value-set"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("scope", "value"),
+    argvalues=[(scope, value) for scope, value, _ in REWRITTEN_ROWS],
+    ids=[label for _, _, label in REWRITTEN_ROWS],
+)
+def test_session_start_replaces_and_records_a_rewritten_value(
+    scope: Optional[str], value: Optional[str], world: World
+) -> None:
+    """AC-5.2: with the framework hooks in place and a local `.husky/_`, a global value, or no value set,
+    `--session-start` exits 0 and prints the one repaired line, naming the directory and the scope and value it
+    replaced, or saying that no value was set; the chain record holds the replaced value, and the listing ends with
+    the directory."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    place_framework_hooks(hooks=hooks)
+    if scope == SCOPE_LOCAL and value is not None:
+        world.set_local(project=project, value=value)
+    if scope == SCOPE_GLOBAL and value is not None:
+        world.set_scopes(global_values=(value,))
+
+    gated = run_script(script=SCRIPT, cwd=project, session_start=True)
+
+    forms = directory_forms(directory=hooks)
+    if scope is None or value is None:
+        expected = [[f"{SESSION_NO_COMMIT_SET.format(directory=form)}{SESSION_NO_VALUE}"] for form in forms]
+    else:
+        expected = [
+            [replacing(line=SESSION_NO_COMMIT_SET.format(directory=form), scope=scope, value=value)] for form in forms
+        ]
+    kept = [(SCOPE_GLOBAL, GLOBAL_VALUE)] if scope == SCOPE_GLOBAL else []
+    assert gated.returncode == EXIT_OK, described(completed=gated)
+    assert printed_lines(text=gated.stdout) in expected, described(completed=gated)
+    assert read_record(path=world.chain_record(cwd=project)) == record_holds(scope=scope, value=value)
+    assert world.listing(cwd=project) == [*kept, (SCOPE_LOCAL, hooks.as_posix())]
+
+
+MISSING_COPY_ROWS: Tuple[Tuple[Optional[str], str], ...] = (
+    (None, "never-set-up"),
+    (HOOK_PRE_COMMIT, "pre-commit-deleted"),
+    (HOOK_PRE_PUSH, "pre-push-deleted"),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="deleted", argvalues=[name for name, _ in MISSING_COPY_ROWS], ids=[label for _, label in MISSING_COPY_ROWS]
+)
+def test_session_start_reports_missing_framework_hooks(deleted: Optional[str], world: World) -> None:
+    """AC-5.3: with no framework hooks at all, or after setup with one copy deleted, over a local `.husky/_`,
+    `--session-start` exits 1 with one line naming the missing path and the setup command with `--hook-source`; the
+    config bytes, the listing and the chain record are unchanged."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    record = world.chain_record(cwd=project)
+    script = installed_copy(project=project)
+    if deleted is not None:
+        set_up(cwd=project)
+        (hooks / deleted).unlink()
+    world.set_local(project=project, value=HUSKY_VALUE)
+    missing = HOOK_NAMES if deleted is None else (deleted,)
+    before = (world.state(project=project), file_or_none(path=record))
+
+    gated = run_script(script=script, cwd=project, session_start=True)
+
+    lines = printed_lines(text=gated.stdout)
+    forms = [form for name in missing for form in path_forms(path=hooks / name)]
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+    assert len(lines) == 1 and lines[0].startswith(SESSION_FAILED), described(completed=gated)
+    assert lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+    assert any(ERROR_NOT_A_FILE.format(path=form) in lines[0] for form in forms), described(completed=gated)
+    assert (world.state(project=project), file_or_none(path=record)) == before
+
+
+def test_session_start_reports_a_no_commit_write_git_refuses(world: World) -> None:
+    """AC-5.3: with the framework hooks in place, a local `.husky/_` and `<common>/config.lock` present,
+    `--session-start` exits 1 with one line naming git's error and the setup command with `--hook-source`; no config
+    byte or listed value changes."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    place_framework_hooks(hooks=hooks)
+    world.set_local(project=project, value=HUSKY_VALUE)
+    script = installed_copy(project=project)
+    world.lock(project=project)
+    refused = world.run_git(cwd=project, args=(CONFIG, LOCAL_OPTION, HOOKS_PATH_KEY, hooks.as_posix()))
+    assert refused.returncode != GIT_SUCCESS, f"git wrote the config past config.lock: {described(completed=refused)}"
+    before = world.state(project=project)
+
+    gated = run_script(script=script, cwd=project, session_start=True)
+
+    lines = printed_lines(text=gated.stdout)
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+    assert len(lines) == 1 and lines[0].startswith(SESSION_FAILED), described(completed=gated)
+    assert lines[0].endswith(SESSION_RUN_NO_COMMIT), described(completed=gated)
+    assert git_error_core(stderr=refused.stderr) in folded(text=lines[0]), described(completed=gated)
+    assert world.state(project=project) == before
+
+
+def test_session_start_reports_a_value_read_back_that_does_not_resolve(
+    world: World, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-5.3: with the framework hooks in place, `session_start` with an `AnsweringGit` whose read-back lists a
+    `worktree` value elsewhere returns 1 and prints one failure line holding `is still`, that value and `worktree`."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_SESSION_START, NAME_LOCAL_GIT, *NO_COMMIT_NAMES))
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    place_framework_hooks(hooks=hooks)
+    git = AnsweringGit(local=module.LocalGit(root=project), entries=read_back_elsewhere(hooks=hooks))
+
+    status = module.session_start(cwd=project, git=git)
+    lines = printed_lines(text=capsys.readouterr().out)
+
+    assert status == EXIT_ERROR, lines
+    assert git.answered >= 1, "session_start read no value back after its write"
+    assert len(lines) == 1 and lines[0].startswith(SESSION_FAILED), lines
+    assert IS_STILL in lines[0] and WORKTREE_VALUE in lines[0] and SCOPE_WORKTREE in lines[0], lines
+
+
+def test_session_start_refuses_a_worktree_value_before_any_write(world: World) -> None:
+    """AC-5.5: after setup, with `extensions.worktreeConfig` and a `--worktree` value, `--session-start` exits 1 with
+    one failure line whose reason is AC-1.8's line, followed by the setup command with `--hook-source`; the config
+    bytes, the listing, the chain record and the list of files in `framework-hooks` are unchanged."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+    record = world.chain_record(cwd=project)
+    set_up(cwd=project)
+    world.set_worktree(project=project, value=WORKTREE_VALUE)
+    script = installed_copy(project=project)
+    before = (world.state(project=project), file_or_none(path=record), entry_names(directory=hooks))
+
+    gated = run_script(script=script, cwd=project, session_start=True)
+
+    expected = f"{SESSION_FAILED}{ERROR_WORKTREE.format(value=WORKTREE_VALUE)}{SESSION_RUN_NO_COMMIT}"
+    assert gated.returncode == EXIT_ERROR, described(completed=gated)
+    assert printed_lines(text=gated.stdout) == [expected], described(completed=gated)
+    assert (world.state(project=project), file_or_none(path=record), entry_names(directory=hooks)) == before
+
+
+def test_session_start_adds_missing_mirror_copies(world: World) -> None:
+    """AC-5.6: after setup, a `commit-msg` is added to the chained directory (`<common>/hooks`, no value set);
+    `--session-start` exits 0 and its one line names the directory and `commit-msg`, the copy holds the framework
+    `pre-commit`'s bytes and, where `os.name != "nt"`, its mode. A second run prints nothing."""
+    require_script()
+    project = world.no_commit_project()
+    common = world.common(cwd=project)
+    hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+    set_up(cwd=project)
+    write_chained(directory=common / DEFAULT_HOOKS_DIR_NAME, names=(COMMIT_MSG,))
+
+    first = run_script(script=SCRIPT, cwd=project, session_start=True)
+    second = run_script(script=SCRIPT, cwd=project, session_start=True)
+
+    mirror = hooks / COMMIT_MSG
+    framework = hooks / HOOK_PRE_COMMIT
+    expected = [
+        [SESSION_ALSO_CHAINS.format(directory=form, names=COMMIT_MSG)] for form in directory_forms(directory=hooks)
+    ]
+    assert first.returncode == EXIT_OK, described(completed=first)
+    assert printed_lines(text=first.stdout) in expected, described(completed=first)
+    assert mirror.read_bytes() == framework.read_bytes(), f"{mirror} does not hold the framework pre-commit's bytes"
+    if not ON_WINDOWS:
+        assert stat.S_IMODE(mirror.stat().st_mode) == stat.S_IMODE(framework.stat().st_mode)
+    assert (second.returncode, second.stdout) == (EXIT_OK, NO_OUTPUT), described(completed=second)
+
+
+# --- #179 AC-6.2, UB-2, UB-3 ----------------------------------------------------------------------------------------
+
+
+def test_no_commit_setup_from_a_linked_worktree_uses_the_same_directory(world: World) -> None:
+    """AC-6.2: run from a linked worktree, over a global value, the setup step writes the common directory's
+    `framework-hooks`, the chain record and the local value the clone shares; a later run from the main checkout
+    keeps all three."""
+    require_script()
+    project = world.no_commit_project()
+    linked = world.linked_worktree(project=project)
+    world.set_scopes(global_values=(GLOBAL_VALUE,))
+    common = world.common(cwd=project)
+    hooks = common / FRAMEWORK_HOOKS_DIR_NAME
+    record = common / CHAIN_RECORD_FILENAME
+    local_read = (CONFIG, LOCAL_OPTION, GET_OPTION, HOOKS_PATH_KEY)
+
+    from_linked = run_setup(cwd=linked)
+    assert from_linked.returncode == EXIT_OK, described(completed=from_linked)
+    written = (record.read_bytes(), world.git(cwd=project, args=local_read), tree_snapshot(root=hooks))
+    from_main = run_setup(cwd=project)
+
+    assert world.common(cwd=linked) == common
+    assert all((hooks / name).is_file() for name in HOOK_NAMES), f"{hooks} lacks a framework hook"
+    assert read_record(path=record) == record_holds(scope=SCOPE_GLOBAL, value=GLOBAL_VALUE)
+    assert as_text(data=written[1]).splitlines() == [hooks.as_posix()]
+    assert from_main.returncode == EXIT_OK, described(completed=from_main)
+    assert (record.read_bytes(), world.git(cwd=project, args=local_read), tree_snapshot(root=hooks)) == written
+
+
+def test_a_committed_install_ignores_the_hook_source(world: World) -> None:
+    """UB-2: in a committed install (no record, `.githooks` tracked), the command line given a `--hook-source` that
+    does not exist exits 0 and writes what a run without it writes: the same lines, `<common>/config` bytes, listing,
+    hook modes and files of the common directory, in two work trees made alike."""
+    require_script()
+    given = world.project(name=WITH_SOURCE_DIR_NAME)
+    plain = world.project(name=WITHOUT_SOURCE_DIR_NAME)
+    world.set_scopes(system=(SYSTEM_VALUE,), global_values=(GLOBAL_VALUE,))
+    absent = world.base / ABSENT_SOURCE_NAME
+
+    with_source = run_setup(cwd=given, source=absent)
+    without_source = run_script(script=SCRIPT, cwd=plain)
+
+    given_common = world.common(cwd=given)
+    plain_common = world.common(cwd=plain)
+    assert with_source.returncode == EXIT_OK, described(completed=with_source)
+    assert (with_source.returncode, with_source.stdout) == (without_source.returncode, without_source.stdout)
+    assert (given_common / CONFIG_FILE_NAME).read_bytes() == (plain_common / CONFIG_FILE_NAME).read_bytes()
+    assert world.listing(cwd=given) == world.listing(cwd=plain)
+    assert hook_modes(project=given) == hook_modes(project=plain)
+    assert tree_names(root=given_common) == tree_names(root=plain_common)
+    assert not absent.exists()
+
+
+def test_the_installer_call_skips_a_no_commit_install(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-3: `framework_installer/commands.py` `enable_tracked_hooks` calls `enable(root, git)` with no hook source,
+    which `enable` makes optional (`hook_source=None`); on a no-commit install that call returns `skipped`, and the
+    config bytes, the listing and the list of files in the common directory are unchanged."""
+    module = load_script(monkeypatch=monkeypatch, names=ENABLE_NAMES)
+    parameter = require_keyword(function=module.enable, keyword=KEYWORD_HOOK_SOURCE)
+    project = world.no_commit_project()
+    world.set_scopes(system=(SYSTEM_VALUE,), global_values=(GLOBAL_VALUE,))
+    common = world.common(cwd=project)
+    before = world.state(project=project)
+    names = tree_names(root=common)
+
+    result = module.enable(root=project, git=module.LocalGit(root=project))
+
+    assert parameter.default is None, f"hook_source defaults to {parameter.default!r}"
+    assert result.skipped is True, f"enable returned {result!r}"
+    assert world.state(project=project) == before
+    assert tree_names(root=common) == names
+
+
+# --- #176 AC-3 and UB-1: `push.default nothing` in the no-commit setup step (change.md) -----------------------------
+
+
+def test_no_commit_setup_sets_push_default_to_nothing(world: World) -> None:
+    """#176 AC-3: after the command line with `--hook-source` in a no-commit install, `git config --local --get
+    push.default`, run by real git in the scratch clone, prints `nothing`."""
+    require_script()
+    project = world.no_commit_project()
+
+    completed = run_setup(cwd=project)
+    local = world.run_git(cwd=project, args=PUSH_DEFAULT_READ)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert local.returncode == GIT_SUCCESS, described(completed=local)
+    assert as_text(data=local.stdout).splitlines() == [PUSH_DEFAULT_NOTHING], described(completed=local)
+
+
+def test_no_commit_setup_prints_the_push_default_line_after_the_set_line(world: World) -> None:
+    """#176 AC-3: with no value set, the command line with `--hook-source` exits 0 and prints two lines, in this order:
+    the set line naming the framework hook directory, then `push.default: set the local value to nothing`."""
+    require_script()
+    project = world.no_commit_project()
+    hooks = world.framework_hooks(cwd=project)
+
+    completed = run_setup(cwd=project)
+
+    expected = [[NO_COMMIT_SET.format(directory=form), PUSH_DEFAULT_LINE] for form in directory_forms(directory=hooks)]
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert printed_lines(text=completed.stdout) in expected, described(completed=completed)
+
+
+def test_a_push_with_no_refspec_fails_after_no_commit_setup(world: World) -> None:
+    """#176 AC-3: a no-commit clone whose `main` tracks `main` of a local bare remote, with no `remote.origin.push` and
+    no worktree-scope `push.default`, is set up and commits again. `git push` with no refspec, its hooks off, then
+    exits non-zero, and the remote's `main` still names the commit it held. The same push under `-c
+    push.default=simple`, git's default, would send the commit (`--dry-run` exits 0), so what refuses the push is
+    `push.default` and not the clone."""
+    require_script()
+    project = world.no_commit_project()
+    remote = world.base / BARE_REMOTE_DIR_NAME
+    world.git(cwd=world.base, args=[*GIT_INIT_BARE, str(remote)])
+    world.commit_all(project=project)
+    world.git(cwd=project, args=[*REMOTE_ADD, remote.as_posix()])
+    world.git(cwd=project, args=[*world.hooks_off(), *PUSH_SET_UPSTREAM])
+    set_up(cwd=project)
+    write_bytes(path=project / LATER_FILE_NAME, data=LATER_FILE_BYTES)
+    world.commit_all(project=project)
+    held = world.object_name(cwd=remote, ref=TRUNK_REF)
+    assert world.object_name(cwd=project, ref=HEAD_REF) != held, "the clone holds no commit the remote lacks"
+
+    pushed = world.run_git(cwd=project, args=[*world.hooks_off(), PUSH])
+    simple = world.run_git(
+        cwd=project,
+        args=[*world.hooks_off(), COMMAND_FLAG, f"{PUSH_DEFAULT_KEY}={SIMPLE_PUSH_DEFAULT}", PUSH, DRY_RUN_OPTION],
+    )
+
+    assert pushed.returncode != GIT_SUCCESS, described(completed=pushed)
+    assert world.object_name(cwd=remote, ref=TRUNK_REF) == held, described(completed=pushed)
+    assert simple.returncode == GIT_SUCCESS, described(completed=simple)
+
+
+@pytest.mark.usefixtures("capsys")
+def test_a_failed_push_default_write_fails_the_no_commit_setup(
+    world: World, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """#176 AC-3: the command line with `--hook-source`, run in process by `main` with a `PushDefaultGit` that answers
+    the write `git config --local push.default nothing` as git answers it past `<common>/config.lock`, exits 1, and its
+    standard-error line names that write and git's error."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_LOCAL_GIT, *NO_COMMIT_NAMES))
+    project = world.no_commit_project()
+    world.lock(project=project)
+    refused = world.run_git(cwd=project, args=PUSH_DEFAULT_WRITE)
+    (world.common(cwd=project) / LOCK_FILE_NAME).unlink()
+    assert refused.returncode != GIT_SUCCESS, f"git wrote the config past config.lock: {described(completed=refused)}"
+    failure = FakeAnswer(
+        returncode=refused.returncode, output=refused.stdout, errors=folded(text=as_text(data=refused.stderr))
+    )
+    runners = PushDefaultRunners(local_git=module.LocalGit, write=failure)
+
+    status, logged = run_command_in_process(
+        module=module, cwd=project, runners=runners, monkeypatch=monkeypatch, caplog=caplog
+    )
+
+    reason = git_error_core(stderr=refused.stderr)
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+    assert runners.answered == [PUSH_DEFAULT_WRITE], f"the push.default calls answered: {runners.answered}"
+    assert PUSH_DEFAULT_WRITE_STEP in logged, f"{logged!r} does not name {PUSH_DEFAULT_WRITE_STEP!r}"
+    assert reason in folded(text=logged), f"{logged!r} does not name {reason!r}"
+
+
+#: A read-back that is not `nothing`, and the texts its standard-error line names: another value, and git's answer
+#: for a key no file sets (exit 1, no output).
+READ_BACK_ROWS: Tuple[Tuple[FakeAnswer, Tuple[str, ...], str], ...] = (
+    (
+        FakeAnswer(
+            returncode=GIT_SUCCESS,
+            output=f"{OTHER_PUSH_DEFAULT}{LINE_FEED}".encode(encoding=TEXT_ENCODING),
+            errors=NO_OUTPUT,
+        ),
+        (PUSH_DEFAULT_KEY, OTHER_PUSH_DEFAULT),
+        "another-value",
+    ),
+    (FakeAnswer(returncode=GIT_KEY_ABSENT, output=b"", errors=NO_OUTPUT), (PUSH_DEFAULT_KEY,), "exits-non-zero"),
+)
+
+
+@pytest.mark.usefixtures("capsys")
+@pytest.mark.parametrize(
+    argnames=("answer", "named"),
+    argvalues=[(answer, named) for answer, named, _ in READ_BACK_ROWS],
+    ids=[label for _, _, label in READ_BACK_ROWS],
+)
+def test_a_wrong_push_default_read_back_fails_the_no_commit_setup(
+    answer: FakeAnswer,
+    named: Tuple[str, ...],
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """#176 AC-3: the command line with `--hook-source`, run in process by `main` with a `PushDefaultGit` whose read
+    `git config --local --get push.default` prints `matching`, or exits 1 with no output, exits 1, and its
+    standard-error line names `push.default` and the value read."""
+    module = load_script(monkeypatch=monkeypatch, names=(NAME_MAIN, NAME_LOCAL_GIT, *NO_COMMIT_NAMES))
+    project = world.no_commit_project()
+    runners = PushDefaultRunners(local_git=module.LocalGit, read=answer)
+
+    status, logged = run_command_in_process(
+        module=module, cwd=project, runners=runners, monkeypatch=monkeypatch, caplog=caplog
+    )
+
+    missing = [text for text in named if text not in logged]
+    assert status == EXIT_ERROR, f"main returned {status}; logged {logged!r}"
+    assert runners.answered == [PUSH_DEFAULT_READ], f"the push.default calls answered: {runners.answered}"
+    assert not missing, f"{logged!r} does not name {missing}"
+
+
+def test_a_committed_setup_leaves_push_default_unset(world: World) -> None:
+    """#176 UB-1: in a committed install, the command line exits 0 with the local `.githooks` set, and no scope then
+    sets `push.default`."""
+    require_script()
+    project = world.project()
+
+    completed = run_script(script=SCRIPT, cwd=project)
+
+    assert completed.returncode == EXIT_OK, described(completed=completed)
+    assert world.listing(cwd=project) == [LOCAL_ENTRY], described(completed=completed)
+    assert world.push_default(cwd=project) == [], described(completed=completed)
+
+
+@pytest.mark.parametrize(argnames="install", argvalues=(INSTALL_COMMITTED, INSTALL_NO_COMMIT))
+def test_session_start_leaves_push_default_unset(install: str, world: World) -> None:
+    """#176 UB-1, DL-005: `--session-start` repairs a value that does not resolve, a global value in a committed
+    install, a local `.husky/_` over the framework hooks in a no-commit install that was never set up; it exits 0 with
+    its one repaired line, and no scope then sets `push.default`."""
+    require_script()
+    if install == INSTALL_NO_COMMIT:
+        project = world.no_commit_project()
+        place_framework_hooks(hooks=world.framework_hooks(cwd=project))
+        world.set_local(project=project, value=HUSKY_VALUE)
+    else:
+        project = world.project()
+        world.set_scopes(global_values=(GLOBAL_VALUE,))
+
+    gated = run_script(script=SCRIPT, cwd=project, session_start=True)
+
+    lines = printed_lines(text=gated.stdout)
+    assert gated.returncode == EXIT_OK, described(completed=gated)
+    assert len(lines) == 1 and lines[0].startswith(SESSION_SET_PREFIX), described(completed=gated)
+    assert world.push_default(cwd=project) == [], described(completed=gated)
 
 
 # --- AC-3.2 and the copied constants --------------------------------------------------------------------------------

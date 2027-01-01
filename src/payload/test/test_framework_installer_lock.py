@@ -1,7 +1,8 @@
 """Tests of the installer engine's lock files, ``framework_installer.lock`` (issue #168, ``tasks.md`` task 3.1; AC-2.1,
 AC-2.2, AC-2.4, AC-3.5; design D1, D10 and § Lock and checksum file), and its class records (issue #170, ``tasks.md``
 tasks 2.1 and 3.4; AC-1.1, AC-1.5, AC-7.1, UB-3, UB-4; design D1, D7 "Shape" and "Recording", D9 ``own``,
-§ Correctness Properties AC-1.1, AC-1.5 and AC-7.1).
+§ Correctness Properties AC-1.1, AC-1.5 and AC-7.1), and its bases (issue #169, ``tasks.md`` task 1.2; AC-1, UB-1;
+design D2, § Correctness Properties "AC-1, UB-1").
 
 Loading: as in ``test_framework_installer_checksums.py``, the shared ``framework_installer_fixtures.py`` is loaded by
 path at import, and the engine is loaded by ``load_installer(monkeypatch=...)`` in each test's own body, inside its
@@ -67,7 +68,8 @@ Rows:
   or without the checksum file, raises ``NoLockError``.
 * ``test_lock_holds_no_url_or_hex`` (AC-2.4): the fixture lock's rendered files are UTF-8 text that ends in LF, with
   no CR and no NUL; neither holds ``://`` or ``@``; the JSON holds exactly § Lock's five members and no run of 40 or
-  more hexadecimal digits, though each of the lock's digests is 64 of them (D1).
+  more hexadecimal digits, though each of the lock's digests is 64 of them (D1). Its row ``bases-of-both-kinds``
+  (issue #169, below) holds the same for ``based_record``'s files.
 * ``test_render_is_byte_stable`` (AC-3.5): one lock built in two orders (``files``, ``digests``, ``groups`` and
   ``left_to_merge`` reversed), a non-ASCII path and paths with a space among its files, renders the same bytes both
   times, and they are the test's own ``json.dumps(sort_keys=True, indent=2)`` plus LF with sorted ``groups`` and
@@ -143,6 +145,45 @@ The row of the two together (#170 D1 and D9 ``own``, #171 D1):
   test's own JSON, the four records beside ``held_releases`` in tag order, and the checksum file of the same lock
   without either; ``read_lock`` and ``lock_from_bytes`` each read every record and the holds back; ``own PATH --reason
   TEXT`` keeps the holds and the other records, gives the path ``project`` and the reason, and leaves the checksum file.
+
+Issue #169 (``tasks.md`` task 1.2; AC-1, UB-1; design D2) adds the lock's bases. What its rows read (the interface task
+1.4 builds):
+
+* ``FIELD_BASES``, ``FIELD_BASE_RELEASE`` and ``FIELD_BASE_MARKER``: the lock JSON's optional member ``bases`` and a
+  base object's two members, ``release`` and ``marker``.
+* ``Base(*, release="", marker="")``: one base, a dataclass of those two fields in that order, each defaulting to the
+  empty string, exactly one of them not empty: a release tag that orders before the lock's ``release_tag`` by
+  ``release_tag_key``, or a marker's install path, one of ``framework_update_check.MARKER_PATHS`` as a POSIX path.
+* ``Lock.bases``: each based install path's ``Base``, empty by default, the field right after ``holds``. Each row
+  asserts the names, the constants and the fields before it builds a ``Lock`` with bases, so before task 1.4 it fails
+  on ``Installer.module``'s assertion that ``framework_installer.lock`` defines ``Base``.
+* ``render_lock`` writes ``bases`` only when it is not empty, as an object of install path to ``{"release": <tag>}`` or
+  ``{"marker": <path>}``, inside the same ``json.dumps(sort_keys=True, indent=2)`` plus LF; the checksum file keeps
+  one line per ``files`` key. ``read_lock`` and ``lock_from_bytes`` read the member when present, an absent one as
+  empty, and ``read_lock`` refuses a malformed one with one ``InstallerError`` that is neither a ``NoLockError`` nor a
+  ``RefusedError``, whose message names ``bases`` and, for a form of one base, its install path and the offending
+  member, class or text.
+
+Rows of #169:
+
+* ``test_lock_round_trips_bases`` (AC-1, UB-1; § Correctness Properties "AC-1, UB-1"): Hypothesis over the locks of
+  ``class_record_locks`` at a tag of ``BASE_TAGS_IN_TAG_ORDER`` after the first, each ``merged`` ``files`` key with no
+  base, a base at a release tag before the lock's or a base at a marker; ``based_record`` and ``base_record`` without
+  bases as examples. ``render_lock`` gives the test's own checksum file and its own JSON, ``bases`` present only when
+  not empty (a lock without bases renders no ``bases`` member); ``read_lock`` and ``lock_from_bytes`` of those files
+  each give back every field and every base (``read_lock(render_lock(lock)) == lock``, compared as
+  ``test_lock_round_trips_class_records`` compares).
+* ``test_read_lock_refuses_malformed_bases`` (AC-1, D2): parametrized over ``based_record``'s lock JSON changed in its
+  ``bases`` member in one point, one case per form of D2: a member that is no object, a base that is no object, a
+  base with another member, a ``release`` or a ``marker`` that is no string, both or neither of ``release`` and
+  ``marker``, a key that is no ``files`` key, a key whose class is ``managed`` or ``project``, a ``release`` that is no
+  release tag (``latest``, and a counter past the interpreter's digit limit), a ``release`` equal to or after the
+  lock's ``release_tag``, and a ``marker`` that is a path in a tree but no marker's or the Claude marker with a Windows
+  separator. ``based_record`` is read; each changed lock is refused by ``read_lock`` with an ``InstallerError`` that is
+  neither a ``NoLockError`` nor a ``RefusedError``, its message naming the case's texts.
+* ``test_lock_holds_no_url_or_hex[bases-of-both-kinds]`` (AC-2.4 with D2): ``based_record``'s rendered files are
+  committed text without a URL, user information or a hexadecimal run, and its JSON holds § Lock's five members,
+  #170 D1's four class records and ``bases``.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_lock.py`` (pure: no git, no network).
 """
@@ -604,14 +645,22 @@ def test_read_lock_refuses_mismatch(tmp_path: Path) -> None:
 # --- AC-2.4: no credential, no URL, no commit -----------------------------------------------------------------------
 
 
-def test_lock_holds_no_url_or_hex() -> None:
+#: The locks `test_lock_holds_no_url_or_hex` renders: the fixture lock, and the lock with bases of both kinds (issue
+#: #169 design D2, `based_record`; `no_url_lock` builds each).
+NO_URL_FIXTURE_LOCK = "fixture-lock"
+NO_URL_BASED_LOCK = "bases-of-both-kinds"
+
+
+@pytest.mark.parametrize(argnames="case_name", argvalues=(NO_URL_FIXTURE_LOCK, NO_URL_BASED_LOCK))
+def test_lock_holds_no_url_or_hex(case_name: str) -> None:
     """AC-2.4, D1: both lock files are committed text; neither holds a URL separator or user information, and the
-    JSON holds § Lock's five members and no hexadecimal run of a commit or a digest."""
-    literal = fixture_literal()
+    JSON holds § Lock's five members and no hexadecimal run of a commit or a digest. Issue #169 D2: so do the files of
+    a lock with bases of both kinds, whose JSON holds the five members, the four class records and `bases`."""
     with pytest.MonkeyPatch.context() as patch:
         installer = fx.load_installer(monkeypatch=patch)
         lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK))
-        rendered = lock_module.render_lock(lock=literal.build(lock_module=lock_module))
+        lock, expected_members = no_url_lock(case_name=case_name, installer=installer, lock_module=lock_module)
+        rendered = lock_module.render_lock(lock=lock)
         order = rendered_files(rendered=rendered)
     assert sorted(order) == sorted(LOCK_FILES_IN_WRITE_ORDER), f"render_lock gave the files {order}"
     defects = [defect for name in order for defect in text_defects(name=name, data=rendered[name])]
@@ -624,7 +673,7 @@ def test_lock_holds_no_url_or_hex() -> None:
     assert found == [], f"the lock files hold a URL or its user information: {found}"
     text = rendered[LOCK_JSON_PATH].decode(encoding=TEXT_ENCODING)
     members = sorted(json.loads(text))
-    assert members == sorted(LOCK_MEMBERS), f"the lock JSON holds the members {members}"
+    assert members == sorted(expected_members), f"the lock JSON holds the members {members}"
     runs = HEX_RUN.findall(text)
     assert runs == [], f"the lock JSON holds hexadecimal runs of a commit or a digest: {runs}"
 
@@ -2149,3 +2198,467 @@ def test_lock_with_class_records_and_holds_round_trips(tmp_path: Path) -> None:
     assert written == expected_owned, f"{VERB_OWN} wrote {written!r}, not {expected_owned!r}"
     checksums = (root / LOCK_CHECKSUM_PATH).read_bytes()
     assert checksums == rendered[LOCK_CHECKSUM_PATH], f"{VERB_OWN} changed the checksum file to {checksums!r}"
+
+
+# ====================================================================================================================
+# Issue #169, task 1.2: the lock member `bases` (design D2; AC-1, UB-1; § Correctness Properties "AC-1, UB-1")
+# ====================================================================================================================
+
+# --- The engine's names of task 1.4 (design D2) ---------------------------------------------------------------------
+NAME_BASE = "Base"
+NAME_MARKER_PATHS = "MARKER_PATHS"
+UPDATE_CHECK_MODULE = "framework_update_check"
+JSON_BASES = "bases"
+JSON_BASE_RELEASE = "release"
+JSON_BASE_MARKER = "marker"
+#: Each constant of D2's member and of a base object's two members, and the member it names.
+BASE_CONSTANTS: Mapping[str, str] = {
+    "FIELD_BASES": JSON_BASES,
+    "FIELD_BASE_RELEASE": JSON_BASE_RELEASE,
+    "FIELD_BASE_MARKER": JSON_BASE_MARKER,
+}
+#: The field `Lock` gains right after `holds` (D2, `tasks.md` task 1.4), and `Base`'s two fields in their order.
+LOCK_FIELD_BASES = "bases"
+BASE_FIELDS: Tuple[str, ...] = ("release", "marker")
+#: The default of each field of `Base`; exactly one of the two is not empty (D2).
+NO_TEXT = ""
+#: The members of `based_record`'s lock JSON: § Lock's five, #170 D1's four class records and `bases`.
+LOCK_MEMBERS_WITH_BASES = LOCK_MEMBERS | {JSON_CLASSES, JSON_REASONS, JSON_OVERLAYS, JSON_FRAMEWORK_ENTRIES, JSON_BASES}
+BASES_ROUND_TRIP_DIR = "bases-round-trip"
+
+# --- The markers a base names (D2: `framework_update_check.MARKER_PATHS` as POSIX paths) ----------------------------
+MARKER_NAME = "FRAMEWORK_COMMIT"
+MARKER_CLAUDE = f"{fx.TREE_DIRS[fx.TREE_CLAUDE]}/{MARKER_NAME}"
+MARKER_KIRO = f"{fx.TREE_DIRS[fx.TREE_KIRO]}/{MARKER_NAME}"
+MARKERS: Tuple[str, ...] = (MARKER_CLAUDE, MARKER_KIRO)
+#: A path in a tree that is no marker's, and the Claude marker written with a Windows separator: no marker (D2).
+MARKER_IN_RULES = f"{fx.CLAUDE_RULES_TARGET}{MARKER_NAME}"
+MARKER_WITH_BACKSLASH = f"{fx.TREE_DIRS[fx.TREE_CLAUDE]}\\{MARKER_NAME}"
+
+# --- The releases a base names (D2: a release tag that orders before the lock's `release_tag`) ----------------------
+#: Release tags in the order `release_tag_key` gives them, which is not their text order: as text, `COUNTER_TEN_TAG`
+#: sorts before `COUNTER_NINE_TAG`. A drawn lock is at one of them after the first, its release bases at those before.
+BASE_TAGS_IN_TAG_ORDER: Tuple[str, ...] = (ANCIENT_TAG, fx.OLDER_TAG, *HOLDS_IN_TAG_ORDER)
+#: `based_record`'s release: a tag with a counter, so its base at `COUNTER_NINE_TAG`, which sorts after it as text,
+#: orders before it, and a base at the tag itself orders before it neither way.
+BASED_RELEASE_TAG = COUNTER_TEN_TAG
+#: `based_record`'s based install paths: two at a release, two at a marker, one of each tree's.
+RELEASE_BASED_TARGET = fx.GITHUB_TOOL_TARGET
+OLDER_BASED_TARGET = fx.HOOKS_TARGET
+MARKER_BASED_TARGET = fx.HOUSE_RULES_TARGET
+KIRO_MARKER_BASED_TARGET = fx.GUIDE_TARGET
+#: The source of `RELEASE_BASED_TARGET` in its base, which the lock's release does not hold: a based path's `files`
+#: value is its source path in the base (D2).
+MOVED_GITHUB_TOOL_SOURCE = f"{fx.SCRIPTS_SOURCE_PREFIX}moved/github_tool.py"
+#: A member no base object holds (D2: `release` or `marker` and no other; the lock holds no commit).
+EXTRA_BASE_MEMBER = "commit"
+NOT_A_STRING = 1
+
+# --- The refusal cases (D2), each `based_record`'s lock JSON changed in its `bases` member in one point -------------
+CASE_BASES_NOT_AN_OBJECT = "bases-not-an-object"
+CASE_BASE_NOT_AN_OBJECT = "base-not-an-object"
+CASE_BASE_OTHER_MEMBER = "base-with-another-member"
+CASE_BASE_RELEASE_NOT_TEXT = "release-not-a-string"
+CASE_BASE_MARKER_NOT_TEXT = "marker-not-a-string"
+CASE_BASE_BOTH = "both-release-and-marker"
+CASE_BASE_NEITHER = "neither-release-nor-marker"
+CASE_BASE_NOT_A_FILES_KEY = "key-not-a-files-key"
+CASE_BASE_CLASS_MANAGED = "key-class-managed"
+CASE_BASE_CLASS_PROJECT = "key-class-project"
+CASE_BASE_NOT_A_TAG = "release-not-a-release-tag"
+CASE_BASE_PAST_THE_DIGIT_LIMIT = "release-past-the-digit-limit"
+CASE_BASE_EQUAL_RELEASE = "release-equal-to-release-tag"
+CASE_BASE_LATER_RELEASE = "release-after-release-tag"
+CASE_BASE_NOT_A_MARKER = "marker-not-a-marker-path"
+CASE_BASE_BACKSLASH_MARKER = "marker-with-a-backslash"
+BASE_CASE_NAMES: Tuple[str, ...] = (
+    CASE_BASES_NOT_AN_OBJECT,
+    CASE_BASE_NOT_AN_OBJECT,
+    CASE_BASE_OTHER_MEMBER,
+    CASE_BASE_RELEASE_NOT_TEXT,
+    CASE_BASE_MARKER_NOT_TEXT,
+    CASE_BASE_BOTH,
+    CASE_BASE_NEITHER,
+    CASE_BASE_NOT_A_FILES_KEY,
+    CASE_BASE_CLASS_MANAGED,
+    CASE_BASE_CLASS_PROJECT,
+    CASE_BASE_NOT_A_TAG,
+    CASE_BASE_PAST_THE_DIGIT_LIMIT,
+    CASE_BASE_EQUAL_RELEASE,
+    CASE_BASE_LATER_RELEASE,
+    CASE_BASE_NOT_A_MARKER,
+    CASE_BASE_BACKSLASH_MARKER,
+)
+
+
+# --- The engine's `Base` and `Lock.bases` (D2) ----------------------------------------------------------------------
+
+
+def assert_lock_takes_bases(*, lock_module: ModuleType) -> None:
+    """`Lock` has the field `bases` right after `holds`, empty by default, and `Base` is a dataclass of `release` and
+    `marker`, each defaulting to the empty string (D2), so a row that builds a `Lock` with bases fails here, on an
+    assertion, before the change (the `tasks.md` preamble)."""
+    lock_fields = {field.name: field for field in fields(class_or_instance=lock_module.Lock)}
+    names = list(lock_fields)
+    assert LOCK_FIELD_BASES in lock_fields, (
+        f"Lock has no field {LOCK_FIELD_BASES} (#169 design D2); its fields: {names}"
+    )
+    assert names.index(LOCK_FIELD_BASES) == names.index(LOCK_FIELD_HOLDS) + 1, (
+        f"Lock's field {LOCK_FIELD_BASES} is not the one after {LOCK_FIELD_HOLDS} (#169 design D2): {names}"
+    )
+    default = field_default(field=lock_fields[LOCK_FIELD_BASES])
+    assert default is not None and len(default) == 0, (
+        f"Lock's field {LOCK_FIELD_BASES} has the default {default!r}, not an empty one (#169 design D2)"
+    )
+    assert dataclasses.is_dataclass(obj=lock_module.Base), f"{lock_module.Base!r} is not a dataclass (#169 design D2)"
+    base_fields = [(field.name, field.default) for field in fields(class_or_instance=lock_module.Base)]
+    expected = [(name, NO_TEXT) for name in BASE_FIELDS]
+    assert base_fields == expected, f"Base's fields and defaults are {base_fields}, not {expected} (#169 design D2)"
+
+
+def load_bases(*, installer: Any, names: Sequence[str]) -> ModuleType:
+    """`framework_installer.lock` with `names`, `Base` and D2's three member constants defined, each with its member's
+    name, its `Lock` asserted to be #170 D1's with #171's `holds` and D2's `bases`; and the premise that D2's markers
+    are `framework_update_check.MARKER_PATHS` as POSIX paths."""
+    lock_module = load_class_records(installer=installer, names=(*names, NAME_BASE, *BASE_CONSTANTS))
+    constants = {name: getattr(lock_module, name) for name in BASE_CONSTANTS}
+    assert constants == dict(BASE_CONSTANTS), f"the lock's base constants are {constants} (#169 design D2)"
+    assert_lock_takes_holds(lock_module=lock_module)
+    assert_lock_takes_bases(lock_module=lock_module)
+    update_check = installer.sibling(name=UPDATE_CHECK_MODULE, names=(NAME_MARKER_PATHS,))
+    markers = [marker.as_posix() for marker in update_check.MARKER_PATHS]
+    assert markers == list(MARKERS), f"the markers are {markers}, not the test's {list(MARKERS)}"
+    return lock_module
+
+
+# --- Locks with bases, as the test states them ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BaseRecord:
+    """One base as the lock records it (D2): a release tag, or a marker's install path, the other field empty."""
+
+    release: str = NO_TEXT
+    marker: str = NO_TEXT
+
+    def document(self) -> Dict[str, str]:
+        """The base's object in the lock JSON: its one member that is not empty, `release` or `marker` (D2)."""
+        if self.release:
+            return {JSON_BASE_RELEASE: self.release}
+        return {JSON_BASE_MARKER: self.marker}
+
+    def build(self, *, lock_module: ModuleType) -> Any:
+        """This base as the engine's `Base`, built by keyword."""
+        return lock_module.Base(release=self.release, marker=self.marker)
+
+    def view(self) -> Tuple[str, str]:
+        """The release and the marker."""
+        return self.release, self.marker
+
+
+def base_view(*, base: Any) -> Tuple[str, str]:
+    """An engine `Base` in `BaseRecord.view`'s form."""
+    return base.release, base.marker
+
+
+@dataclass(frozen=True)
+class BasedLock:
+    """A lock with bases (D2), as the test states it: a lock with class records, and each based install path's base."""
+
+    record: ClassRecordLock
+    bases: Mapping[str, BaseRecord]
+
+    def document(self) -> Dict[str, Any]:
+        """The lock JSON's members: the record's, then `bases` only when it is not empty (D2, UB-1)."""
+        document = self.record.document()
+        if self.bases:
+            document[JSON_BASES] = {path: base.document() for path, base in self.bases.items()}
+        return document
+
+    def checksums(self) -> bytes:
+        """The checksum file: the record's, one line per `files` key; a base adds none (D2)."""
+        return self.record.checksums()
+
+    def view(self) -> Tuple[Any, ...]:
+        """The record's nine fields in `ClassRecordLock.view`'s form, then the bases as a dict of `BaseRecord.view`."""
+        return (*self.record.view(), {path: base.view() for path, base in self.bases.items()})
+
+    def build(self, *, lock_module: ModuleType, overlays_module: ModuleType) -> Any:
+        """This lock as the engine's `Lock`, built by keyword with the record's nine fields and `bases`."""
+        built = self.record.build(lock_module=lock_module, overlays_module=overlays_module)
+        return lock_module.Lock(
+            release_tag=built.release_tag,
+            groups=built.groups,
+            files=built.files,
+            digests=built.digests,
+            left_to_merge=built.left_to_merge,
+            classes=built.classes,
+            reasons=built.reasons,
+            overlays=built.overlays,
+            framework_entries=built.framework_entries,
+            bases={path: base.build(lock_module=lock_module) for path, base in self.bases.items()},
+        )
+
+
+def based_lock_view(*, lock: Any) -> Tuple[Any, ...]:
+    """An engine `Lock` in `BasedLock.view`'s form: `lock_view`'s nine fields, then its bases as a dict of
+    `base_view`."""
+    return (*lock_view(lock=lock), {path: base_view(base=base) for path, base in dict(lock.bases).items()})
+
+
+def class_record_at(
+    *, record: ClassRecordLock, release_tag: str, files: Mapping[str, str], classes: Mapping[str, str]
+) -> ClassRecordLock:
+    """`record` at `release_tag` with `files` and `classes`, its other fields kept."""
+    return ClassRecordLock(
+        release_tag=release_tag,
+        groups=record.groups,
+        files=dict(files),
+        digests=dict(record.digests),
+        left_to_merge=record.left_to_merge,
+        classes=dict(classes),
+        reasons=dict(record.reasons),
+        overlays=record.overlays,
+        framework_entries=dict(record.framework_entries),
+    )
+
+
+def based_bases() -> Dict[str, BaseRecord]:
+    """`based_record`'s bases: `RELEASE_BASED_TARGET` at `COUNTER_NINE_TAG` and `OLDER_BASED_TARGET` at the older
+    release, `MARKER_BASED_TARGET` at the Claude marker and `KIRO_MARKER_BASED_TARGET` at the Kiro marker."""
+    return {
+        RELEASE_BASED_TARGET: BaseRecord(release=COUNTER_NINE_TAG),
+        OLDER_BASED_TARGET: BaseRecord(release=fx.OLDER_TAG),
+        MARKER_BASED_TARGET: BaseRecord(marker=MARKER_CLAUDE),
+        KIRO_MARKER_BASED_TARGET: BaseRecord(marker=MARKER_KIRO),
+    }
+
+
+def based_record() -> BasedLock:
+    """The valid lock with bases of both kinds the refusal rows change in one point: `base_record` at
+    `BASED_RELEASE_TAG`, each path of `based_bases` recorded `merged` with its base, and `RELEASE_BASED_TARGET` from
+    its source in the base (D2). Its `project` path, `UTIL_TARGET`, and its `managed` path `TOOL_TARGET` have none."""
+    record = base_record()
+    bases = based_bases()
+    return BasedLock(
+        record=class_record_at(
+            record=record,
+            release_tag=BASED_RELEASE_TAG,
+            files={**record.files, RELEASE_BASED_TARGET: MOVED_GITHUB_TOOL_SOURCE},
+            classes={**record.classes, **{path: CLASS_MERGED for path in bases}},
+        ),
+        bases=bases,
+    )
+
+
+def _release_base(tag: str) -> BaseRecord:
+    """A base at the release `tag` (a strategy's `map` calls it positionally)."""
+    return BaseRecord(release=tag)
+
+
+def _marker_base(marker: str) -> BaseRecord:
+    """A base at the marker `marker` (a strategy's `map` calls it positionally)."""
+    return BaseRecord(marker=marker)
+
+
+@st.composite
+def based_locks(draw: st.DrawFn) -> BasedLock:
+    """§ Correctness Properties "AC-1, UB-1": a lock of `class_record_locks` at a tag of `BASE_TAGS_IN_TAG_ORDER` after
+    the first, each of its `merged` `files` keys with no base, a base at a release tag before the lock's by
+    `release_tag_key`, or a base at one of D2's markers."""
+    record = draw(strategy=class_record_locks())
+    position = draw(strategy=st.integers(min_value=1, max_value=len(BASE_TAGS_IN_TAG_ORDER) - 1))
+    choices = st.one_of(
+        st.none(),
+        st.sampled_from(elements=BASE_TAGS_IN_TAG_ORDER[:position]).map(pack=_release_base),
+        st.sampled_from(elements=MARKERS).map(pack=_marker_base),
+    )
+    bases: Dict[str, BaseRecord] = {}
+    for path in sorted(record.files):
+        if record.classes[path] != CLASS_MERGED:
+            continue
+        base = draw(strategy=choices)
+        if base is not None:
+            bases[path] = base
+    moved = class_record_at(
+        record=record, release_tag=BASE_TAGS_IN_TAG_ORDER[position], files=record.files, classes=record.classes
+    )
+    return BasedLock(record=moved, bases=bases)
+
+
+def no_url_lock(*, case_name: str, installer: Any, lock_module: ModuleType) -> Tuple[Any, FrozenSet[str]]:
+    """The lock `test_lock_holds_no_url_or_hex` renders for `case_name`, as the engine's `Lock`, and the members its
+    JSON holds: the fixture lock and § Lock's five, or `based_record` and `LOCK_MEMBERS_WITH_BASES` (D2)."""
+    if case_name != NO_URL_BASED_LOCK:
+        return fixture_literal().build(lock_module=lock_module), LOCK_MEMBERS
+    based_module = load_bases(installer=installer, names=(NAME_LOCK, NAME_RENDER_LOCK))
+    overlays_module = installer.module(name=OVERLAYS_MODULE, names=(NAME_OVERLAY,))
+    lock = based_record().build(lock_module=based_module, overlays_module=overlays_module)
+    return lock, LOCK_MEMBERS_WITH_BASES
+
+
+# --- AC-1, UB-1: the bases round-trip -------------------------------------------------------------------------------
+
+
+def test_lock_round_trips_bases(tmp_path: Path) -> None:
+    """AC-1, UB-1, D2, § Correctness Properties "AC-1, UB-1": a lock whose `merged` paths carry bases of either kind,
+    each release ordering before the lock's, renders the test's own checksum file and JSON, `bases` a member only when
+    it is not empty, so a lock without bases renders no `bases` member; `read_lock` and `lock_from_bytes` each read
+    every field and every base back."""
+    assert list(BASE_TAGS_IN_TAG_ORDER) != sorted(BASE_TAGS_IN_TAG_ORDER), (
+        "the releases must order apart from their text"
+    )
+    root = tmp_path / BASES_ROUND_TRIP_DIR
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = load_bases(
+            installer=installer, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_READ_LOCK, NAME_LOCK_FROM_BYTES)
+        )
+        overlays_module = installer.module(name=OVERLAYS_MODULE, names=(NAME_OVERLAY,))
+
+        @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+        @hypothesis.given(based=based_locks())
+        @hypothesis.example(based=based_record())
+        @hypothesis.example(based=BasedLock(record=base_record(), bases={}))
+        def the_round_trip(based: BasedLock) -> None:
+            lock = based.build(lock_module=lock_module, overlays_module=overlays_module)
+            rendered = dict(lock_module.render_lock(lock=lock))
+            expected = {LOCK_CHECKSUM_PATH: based.checksums(), LOCK_JSON_PATH: lock_json(document=based.document())}
+            assert rendered == expected, f"render_lock gave {rendered!r}, not {expected!r}"
+            write_rendered(root=root, rendered=rendered)
+            reads = {
+                NAME_READ_LOCK: lock_module.read_lock(root=root),
+                NAME_LOCK_FROM_BYTES: lock_module.lock_from_bytes(
+                    document=rendered[LOCK_JSON_PATH], checksums=rendered[LOCK_CHECKSUM_PATH]
+                ),
+            }
+            views = {name: based_lock_view(lock=read) for name, read in reads.items()}
+            expected_views = {name: based.view() for name in reads}
+            assert views == expected_views, f"the readers read back {views}, not {expected_views}"
+
+        the_round_trip()
+
+
+# --- AC-1, D2: a malformed `bases` member is refused ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BaseCase:
+    """One lock JSON D2 refuses: `based_record`'s, changed in its `bases` member, and the texts its refusal names."""
+
+    document: Mapping[str, Any]
+    needles: Tuple[str, ...]
+
+
+def with_bases(*, document: Mapping[str, Any], value: object) -> Dict[str, Any]:
+    """`document` with the member `bases` set to `value`."""
+    return with_member(document=document, name=JSON_BASES, value=value)
+
+
+def with_base(*, document: Mapping[str, Any], path: str, value: object) -> Dict[str, Any]:
+    """`document` with the base object of `path` set to `value`."""
+    return with_bases(document=document, value={**document[JSON_BASES], path: value})
+
+
+def malformed_base_cases() -> Dict[str, BaseCase]:
+    """D2's malformed forms, by case: `based_record`'s lock JSON changed in its `bases` member in one point, and the
+    texts `read_lock`'s refusal names: `bases` always, and for each form of one base its install path and the
+    offending member, class or text."""
+    document = based_record().document()
+    release_base = functools.partial(with_base, document=document, path=RELEASE_BASED_TARGET)
+    marker_base = functools.partial(with_base, document=document, path=MARKER_BASED_TARGET)
+    tag_release = {JSON_BASE_RELEASE: fx.OLDER_TAG}
+    return {
+        CASE_BASES_NOT_AN_OBJECT: BaseCase(
+            document=with_bases(document=document, value=sorted(document[JSON_BASES])), needles=(JSON_BASES,)
+        ),
+        CASE_BASE_NOT_AN_OBJECT: BaseCase(document=release_base(value=COUNTER_NINE_TAG), needles=(JSON_BASES,)),
+        CASE_BASE_OTHER_MEMBER: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: COUNTER_NINE_TAG, EXTRA_BASE_MEMBER: COUNTER_NINE_TAG}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET, EXTRA_BASE_MEMBER),
+        ),
+        CASE_BASE_RELEASE_NOT_TEXT: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: [COUNTER_NINE_TAG]}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET, JSON_BASE_RELEASE),
+        ),
+        CASE_BASE_MARKER_NOT_TEXT: BaseCase(
+            document=marker_base(value={JSON_BASE_MARKER: NOT_A_STRING}),
+            needles=(JSON_BASES, MARKER_BASED_TARGET, JSON_BASE_MARKER),
+        ),
+        CASE_BASE_BOTH: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: COUNTER_NINE_TAG, JSON_BASE_MARKER: MARKER_CLAUDE}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET, JSON_BASE_RELEASE, JSON_BASE_MARKER),
+        ),
+        CASE_BASE_NEITHER: BaseCase(document=release_base(value={}), needles=(JSON_BASES, RELEASE_BASED_TARGET)),
+        CASE_BASE_NOT_A_FILES_KEY: BaseCase(
+            document=with_base(document=document, path=EXTRA_TARGET, value=tag_release),
+            needles=(JSON_BASES, EXTRA_TARGET),
+        ),
+        CASE_BASE_CLASS_MANAGED: BaseCase(
+            document=with_base(document=document, path=fx.TOOL_TARGET, value=tag_release),
+            needles=(JSON_BASES, fx.TOOL_TARGET, CLASS_MANAGED),
+        ),
+        CASE_BASE_CLASS_PROJECT: BaseCase(
+            document=with_base(document=document, path=fx.UTIL_TARGET, value=tag_release),
+            needles=(JSON_BASES, fx.UTIL_TARGET, CLASS_PROJECT),
+        ),
+        CASE_BASE_NOT_A_TAG: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: LATEST_NAME}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET, LATEST_NAME),
+        ),
+        CASE_BASE_PAST_THE_DIGIT_LIMIT: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: TAG_PAST_THE_DIGIT_LIMIT}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET),
+        ),
+        CASE_BASE_EQUAL_RELEASE: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: BASED_RELEASE_TAG}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET, BASED_RELEASE_TAG),
+        ),
+        CASE_BASE_LATER_RELEASE: BaseCase(
+            document=release_base(value={JSON_BASE_RELEASE: fx.SIDE_TAG}),
+            needles=(JSON_BASES, RELEASE_BASED_TARGET, fx.SIDE_TAG),
+        ),
+        CASE_BASE_NOT_A_MARKER: BaseCase(
+            document=marker_base(value={JSON_BASE_MARKER: MARKER_IN_RULES}),
+            needles=(JSON_BASES, MARKER_BASED_TARGET, MARKER_IN_RULES),
+        ),
+        CASE_BASE_BACKSLASH_MARKER: BaseCase(
+            document=marker_base(value={JSON_BASE_MARKER: MARKER_WITH_BACKSLASH}),
+            needles=(JSON_BASES, MARKER_BASED_TARGET, MARKER_WITH_BACKSLASH),
+        ),
+    }
+
+
+@pytest.mark.parametrize(argnames="case_name", argvalues=BASE_CASE_NAMES)
+def test_read_lock_refuses_malformed_bases(tmp_path: Path, case_name: str) -> None:
+    """AC-1, D2, one case per malformed form: `based_record` is read; the case's lock, changed in its `bases` member,
+    is refused by `read_lock` with one `InstallerError` that is neither a `NoLockError` nor a `RefusedError`, its
+    message naming `bases` and, for a form of one base, its install path and the offending member, class or text. The
+    forms: a member that is no object, a base that is no object, a base with another member, a `release` or a `marker`
+    that is no string, both or neither of them, a key that is no `files` key, a key whose class is `managed` or
+    `project`, a `release` that is no release tag, equal to or after the lock's `release_tag`, and a `marker` that is
+    none of `MARKER_PATHS` as a POSIX path."""
+    assert_counter_past_the_digit_limit()
+    based = based_record()
+    assert based.bases[RELEASE_BASED_TARGET].release > BASED_RELEASE_TAG, (
+        "the valid lock must hold a base release that sorts after its release_tag as text"
+    )
+    case = malformed_base_cases()[case_name]
+    assert case.document != based.document(), f"the case {case_name} does not change the valid lock"
+    checksums = based.checksums()
+    valid_root = tmp_path / ACCEPTED
+    write_lock_files(root=valid_root, json_data=lock_json(document=based.document()), checksum_data=checksums)
+    root = tmp_path / case_name
+    write_lock_files(root=root, json_data=lock_json(document=case.document), checksum_data=checksums)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = load_bases(installer=installer, names=(NAME_READ_LOCK,))
+        errors = installer.module(name=ERRORS_MODULE, names=(*ERROR_NAMES, NAME_REFUSED_ERROR))
+        valid = lock_refusal(lock_module=lock_module, errors=errors, root=valid_root)
+        refusal, message = lock_refusal(lock_module=lock_module, errors=errors, root=root)
+    assert valid == (ACCEPTED, ""), f"read_lock did not read the valid lock with bases of both kinds: {valid}"
+    assert refusal == INSTALLER_ERROR, (
+        f"read_lock of the {case_name} lock gave {refusal}, not {INSTALLER_ERROR}: {message}"
+    )
+    unnamed = [needle for needle in case.needles if not names_needle(text=message, needle=needle)]
+    assert unnamed == [], f"read_lock's refusal of the {case_name} lock does not name {unnamed}: {message}"

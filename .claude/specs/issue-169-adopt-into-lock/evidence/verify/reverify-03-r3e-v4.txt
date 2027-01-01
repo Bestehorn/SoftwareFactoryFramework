@@ -1,0 +1,88 @@
+VARIANT R3e-V4: adoption.py record_mode prints MODE_RECORDED_LINE before its write
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..0b41f2e 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -669,10 +669,10 @@ class AdoptCommand(NewLockCommand):
+ 
+     def record_mode(self) -> None:
+         """`update.mode` `ask` through `set_value`, then `MODE_RECORDED_LINE` (D7)."""
++        self.emit(line=MODE_RECORDED_LINE)
+         try:
+             framework_settings.set_value(
+                 root=self.root, key=framework_settings.KEY_UPDATE_MODE, text=framework_settings.UPDATE_MODE_ASK
+             )
+         except framework_settings.SettingsError as error:
+             raise InstallerError(message=error.message, details=error.details) from None
+-        self.emit(line=MODE_RECORDED_LINE)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_names_the_settings_file_after_a_failed_mode_write
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+________ test_adopt_names_the_settings_file_after_a_failed_mode_write _________
+src\payload\test\test_framework_installer_adoption.py:1904: in test_adopt_names_the_settings_file_after_a_failed_mode_write
+    assert failures == [], "adopt after a failed write of update.mode (D7):\n" + "\n".join(
+E   AssertionError: adopt after a failed write of update.mode (D7):
+E     adopt printed ['update.source_url recorded', 'update.mode recorded'], not ['update.source_url recorded']
+E     exit 1
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     
+E     --- reasons
+E     adopt: 2 candidate versions, 17 distinct files read
+E     config/framework.json: update.mode cannot be written: the disk refused it; the paths written before it follow
+E     written: config/framework.json
+E     
+E   assert ["adopt print...l recorded']"] == []
+E     
+E     Left contains one more item: "adopt printed ['update.source_url recorded', 'update.mode recorded'], not ['update.source_url recorded']"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:598 adopt: 2 candidate versions, 17 distinct files read
+ERROR    framework_installer:cli.py:206 config/framework.json: update.mode cannot be written: the disk refused it; the paths written before it follow
+ERROR    framework_installer:cli.py:208 written: config/framework.json
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_names_the_settings_file_after_a_failed_mode_write
+============================= 1 failed in 21.04s ==============================
+exit=1
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+=== green after restore ===
+bbae952a4a7fe5873dfb2b28c715a58d29d07d86
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [25 items]
+
+.........................                                                [100%]
+======================= 25 passed in 371.83s (0:06:11) ========================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 33.76s ==============================
+exit=0
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test

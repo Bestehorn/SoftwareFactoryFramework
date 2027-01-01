@@ -1,0 +1,28 @@
+GREEN AFTER RESTORE: the affected tests at HEAD with every mutant restored
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py src/payload/test/test_framework_installer_commands.py::test_own_records_project_and_reason src/payload/test/test_framework_installer_commands.py::test_own_refusals
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 23 items
+
+src\payload\test\test_framework_installer_adoption.py .................. [ 78%]
+...                                                                      [ 91%]
+src\payload\test\test_framework_installer_commands.py ..                 [100%]
+
+======================= 23 passed in 336.88s (0:05:36) ========================
+exit=0
+=== next run ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 26.09s ==============================
+exit=0

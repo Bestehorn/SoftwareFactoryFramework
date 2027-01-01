@@ -1,0 +1,33 @@
+MUTANT W3-M19e: adoption.py record_mode: SettingsError escapes unconverted
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..a31a934 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -673,6 +673,6 @@ class AdoptCommand(NewLockCommand):
+             framework_settings.set_value(
+                 root=self.root, key=framework_settings.KEY_UPDATE_MODE, text=framework_settings.UPDATE_MODE_ASK
+             )
+-        except framework_settings.SettingsError as error:
+-            raise InstallerError(message=error.message, details=error.details) from None
++        except framework_settings.SettingsError:
++            raise
+         self.emit(line=MODE_RECORDED_LINE)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 21 items
+
+src\payload\test\test_framework_installer_adoption.py .................. [ 85%]
+...                                                                      [100%]
+
+======================= 21 passed in 333.14s (0:05:33) ========================
+exit=0
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+restore-clean=True

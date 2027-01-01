@@ -229,7 +229,11 @@ CONDUCTOR_PHRASES = (COMPANION_SHOW, COMPANION_COMMIT_SPEC)
 AUTO_WORK_PHRASES = (IN_THE_COMPANION, WORK_ISSUE_STEP_5_NAME)
 
 # UB-5: the folded form of Rule 8 as this change's base writes it, the whole section with its backticks. The base holds
-# issue #209's hook files row since the merge of its trunk: Part 2.2 items 1, 2, 4, the bash setup script deleted.
+# issue #209's hook files row since the merge of its trunk: Part 2.2 items 1, 2, 4, the bash setup script deleted. It
+# holds issue #179's rows (its design C7) since #179 was rebased onto this change: Part 2.2 items 1, 2, 4, Part 2.3 and
+# Part 11 items 3 and 5a take a shipped command, and items 5b, 14 keep their own row. It holds issue #176's guard: the
+# Part 2.3 row sets `push.default` and names the guard, the item 3 row checks both, and what the guard does not cover
+# follows the table in place of the leak guard among the missing capabilities.
 RULE_8_TEXT = (
     "### Rule 8: The no-commit mode In the no-commit mode only, this rule governs every Part the way Rule 1 does; no "
     "Part's own text changes for it. Every `install_mode.py` command below and in Part 11 runs as `python "
@@ -254,8 +258,19 @@ RULE_8_TEXT = (
     'is deleted at Part 11 item 16; "Files preserved / merged" lists both | | Part 0.1: `.mcp.json` | untracked only '
     "| | Parts 0.2, 5.1: permissions in `.claude/settings.json` | untracked only: merged into "
     "`.claude/settings.local.json` | | Part 2.2 items 1, 2, 4: `.pre-commit-config.yaml`, `.githooks/` with its "
-    "index mode, line-ending rule and commit, `.secrets.baseline` | skipped: #179 | | Part "
-    "2.2 item 3: the check scripts | untracked only | | Part 2.3: `core.hooksPath` | skipped: #179 | | Parts 3, 12.4, "
+    "index mode, line-ending rule and commit, `.secrets.baseline` | shipped command: Part 2.3's `python "
+    "scripts/setup_hooks.py --hook-source <staging>/templates/githooks` places the hooks in `<git common "
+    "dir>/framework-hooks/`; no `.pre-commit-config.yaml`, `.githooks/` or `.secrets.baseline` is written, and the "
+    "secret scan of the checked-out tracked files runs at the push, in `scripts/run_checks.py`, where the target has a "
+    "`.secrets.baseline` | | Part 2.2 item 3: the check scripts | untracked only | | Part 2.3: `core.hooksPath` | "
+    "shipped command: `python scripts/setup_hooks.py --hook-source <staging>/templates/githooks`, run from the target "
+    "root, sets the local `core.hooksPath` to the absolute `<git common dir>/framework-hooks` and records the value it "
+    "replaced, and sets the local `push.default` to `nothing`, so a push has to name its refspec; the framework "
+    "hooks run that value's hooks (else `.git/hooks`) first, under each name it holds, and before that the pre-push "
+    "hook refuses a push whose new commits add or change a path that an anchored entry of the exclude file hides, "
+    "unless the upstream already holds it (#176). With "
+    'the value set, `pre-commit install` refuses ("Cowardly refusing to install hooks with `core.hooksPath` set."), '
+    "and a value that husky's `prepare` rewrites is replaced and chained at the next session start | | Parts 3, 12.4, "
     "13.1: `.gitignore` lines | untracked only: the lines the entry rule above keeps, written to the exclude file with "
     "`install_mode.py exclude` | | Part 4: `pyproject.toml` | untracked only: `pyproject.toml` is not written; the "
     'check tools go into `venv/` by name, `python -m pip install ruff mypy "bandit[toml]" detect-secrets pytest '
@@ -276,10 +291,17 @@ RULE_8_TEXT = (
     "`.claude/settings.local.json` are checked in place of `CLAUDE.md` and `.claude/settings.json` | | Part 11 "
     "checklist items 4, 5 | untracked only: run as written on the target's own configuration (#180); item 4 seeds its "
     "two failures in two framework files under `scripts/`, a lint error and a bandit finding, and reverts both; item "
-    "5's `addopts` bullet is left out | | Part 11 checklist items 3, 5b, 14 and item 5a's pre-push sentence | skipped: "
-    "#179 (3, 5a), #172 (5b, 14) | The no-commit mode also lacks capabilities that are no step of this prompt, and the "
-    "report names each as not yet available: the per-issue worktree's install (#178), the leak guard (#176), the "
-    "update of this install (#183), and the work session's tracker writes and merge (#172)."
+    "5's `addopts` bullet is left out | | Part 11 checklist items 3 and 5a's pre-push sentence | shipped command: item "
+    "3 checks that `git config --get core.hooksPath` prints the absolute `<git common dir>/framework-hooks` and `git "
+    "config --get push.default` prints `nothing`, that a commit runs the target's own pre-commit hook and no "
+    "framework check, that a push of a force-added excluded file is refused, and that a push without one runs "
+    "`scripts/run_checks.py` and `scripts/run_tests.py` locally and says the verdict is a local run; item 5a's "
+    "pre-push sentence is left out, because the push reads no marker | | Part 11 checklist items 5b, 14 | skipped: "
+    "#172 | The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from another clone, a "
+    "`core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or "
+    "glob line, such as `scripts/__pycache__/`. The no-commit mode also lacks capabilities that are no step of this "
+    "prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of "
+    "this install (#183), and the work session's tracker writes and merge (#172)."
 )
 
 

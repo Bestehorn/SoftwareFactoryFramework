@@ -1,0 +1,69 @@
+MUTANT W4-M2: commands.py merge_bases: with_bases not applied (apply merges against the lock release's file, not the base)
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..eeddb73 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -758,7 +758,7 @@ def merge_bases(*, update: UpdatePlan, root: Path) -> Dict[str, ReleaseFile]:
+     lock = update.lock
+     update.cache.ensure_release(tag=lock.release_tag, source=update.framework_source)
+     release = read_target(cache=update.cache, tag=lock.release_tag, trees=update.trees, groups=lock.groups)
+-    files = with_bases(cache=update.cache, lock=lock, files=release.files, root=root)
++    files = release.files
+     return {file.install_path: file for file in overlaid(files=files, overlays=lock.overlays).files}
+ 
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_apply_merges_an_edited_adopted_file_against_its_base src/payload/test/test_framework_installer_adoption.py::test_unreadable_base_is_a_conflict_and_release_differs
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 2 items
+
+src\payload\test\test_framework_installer_adoption.py FF                 [100%]
+
+================================== FAILURES ===================================
+__________ test_apply_merges_an_edited_adopted_file_against_its_base __________
+src\payload\test\test_framework_installer_adoption.py:2322: in test_apply_merges_an_edited_adopted_file_against_its_base
+    assert failures == [], "apply of an edited adopted file (AC-5, D5):\n" + "\n".join(failures)
+E   AssertionError: apply of an edited adopted file (AC-5, D5):
+E     apply printed ['conflict\tscripts/tool.py'], not []
+E     apply: exit 0
+E     --- stdout
+E     conflict	scripts/tool.py
+E     
+E     --- reasons
+E     
+E     scripts/tool.py holds b'"""The merged file of the merging releases."""\n\nFIRST = \'as the project words it\'\n\nMIDDLE = \'as the release words it\'\n\nLAST = \'as the release words it\'\n', not b'"""The merged file of the merging releases."""\n\nFIRST = \'as the project words it\'\n\nMIDDLE = \'as the release words it\'\n\nLAST = \'as the later release words it\'\n'
+E     after apply, left_to_merge is ['scripts/tool.py'], not []
+E   assert ["apply print...py'], not []"] == []
+E     
+E     Left contains 4 more items, first extra item: "apply printed ['conflict\\tscripts/tool.py'], not []"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 2 candidate versions, 17 distinct files read
+___________ test_unreadable_base_is_a_conflict_and_release_differs ____________
+src\payload\test\test_framework_installer_adoption.py:2412: in test_unreadable_base_is_a_conflict_and_release_differs
+    assert failures == [], "an unreadable base (D5):\n" + "\n".join(failures)
+E   AssertionError: an unreadable base (D5):
+E     apply printed ['conflict\t.githooks/untagged', 'conflict\tscripts/tool.py'], not ['conflict\t.githooks/untagged']
+E     apply: exit 0
+E     --- stdout
+E     conflict	.githooks/untagged
+E     conflict	scripts/tool.py
+E     
+E     --- reasons
+E     
+E     scripts/tool.py holds b'"""The merged file of the merging releases."""\n\nFIRST = \'as the project words it\'\n\nMIDDLE = \'as the release words it\'\n\nLAST = \'as the release words it\'\n', not b'"""The merged file of the merging releases."""\n\nFIRST = \'as the project words it\'\n\nMIDDLE = \'as the release words it\'\n\nLAST = \'as the later release words it\'\n'
+E     after apply, left_to_merge is ['.githooks/untagged', 'scripts/tool.py'], not ['.githooks/untagged']
+E   assert ["apply print...s/untagged']"] == []
+E     
+E     Left contains 4 more items, first extra item: "apply printed ['conflict\\t.githooks/untagged', 'conflict\\tscripts/tool.py'], not ['conflict\\t.githooks/untagged']"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 3 candidate versions, 18 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_apply_merges_an_edited_adopted_file_against_its_base
+FAILED src/payload/test/test_framework_installer_adoption.py::test_unreadable_base_is_a_conflict_and_release_differs
+============================= 2 failed in 37.35s ==============================
+exit=1

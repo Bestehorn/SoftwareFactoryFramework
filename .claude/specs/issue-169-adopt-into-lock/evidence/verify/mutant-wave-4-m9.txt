@@ -1,0 +1,38 @@
+MUTANT W4-M9: layout.json: the templates/docs/framework-adoption.md row removed (D12)
+diff --git a/src/payload/scripts/framework_installer/layout.json b/src/payload/scripts/framework_installer/layout.json
+index 9b98578..c4d0c66 100644
+--- a/src/payload/scripts/framework_installer/layout.json
++++ b/src/payload/scripts/framework_installer/layout.json
+@@ -173,11 +173,6 @@
+       "target": "docs/codebuild-ci-backup-mechanism.md",
+       "tree": "shared"
+     },
+-    {
+-      "source": "templates/docs/framework-adoption.md",
+-      "target": "docs/framework-adoption.md",
+-      "tree": "shared"
+-    },
+     {
+       "source": "src/payload/scripts/github_wrapper.py",
+       "target": "scripts/github_wrapper.py",
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+test\test_framework_install_layout.py F                                  [100%]
+
+================================== FAILURES ===================================
+______________________ test_layout_matches_setup_prompts ______________________
+test\test_framework_install_layout.py:565: in test_layout_matches_setup_prompts
+    assert not problems, f"the shipped {fx.LAYOUT_PATH} does not match the setup prompts:\n" + LINE_FEED.join(problems)
+E   AssertionError: the shipped src/payload/scripts/framework_installer/layout.json does not match the setup prompts:
+E     the shared rows against D6's: the layout lacks RowFacts(source='templates/docs/framework-adoption.md', target='docs/framework-adoption.md', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False)
+E   assert not ["the shared rows against D6's: the layout lacks RowFacts(source='templates/docs/framework-adoption.md', target='docs/framework-adoption.md', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False)"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_install_layout.py::test_layout_matches_setup_prompts
+============================== 1 failed in 0.77s ==============================
+exit=1

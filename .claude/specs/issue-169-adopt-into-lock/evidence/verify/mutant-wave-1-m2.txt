@@ -1,0 +1,104 @@
+MUTANT W1-M2: lock.py _lock_of: 'bases=bases' -> 'bases={}' (read_lock drops the bases it read)
+diff --git a/src/payload/scripts/framework_installer/lock.py b/src/payload/scripts/framework_installer/lock.py
+index e5e63ee..f180112 100644
+--- a/src/payload/scripts/framework_installer/lock.py
++++ b/src/payload/scripts/framework_installer/lock.py
+@@ -752,7 +752,7 @@ def _lock_of(*, document: Mapping[str, Any], checksum_data: bytes) -> Lock:
+         overlays=overlays,
+         framework_entries=framework_entries,
+         holds=tuple(holds),
+-        bases=bases,
++        bases={},
+     )
+     _raise_if_any(problems=_lock_problems(lock=lock), where=READ_WHERE)
+     return lock
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_lock.py::test_lock_round_trips_bases
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_lock.py F                      [100%]
+
+================================== FAILURES ===================================
+_________________________ test_lock_round_trips_bases _________________________
+src\payload\test\test_framework_installer_lock.py:2539: in test_lock_round_trips_bases
+    the_round_trip()
+src\payload\test\test_framework_installer_lock.py:2520: in the_round_trip
+    @hypothesis.given(based=based_locks())
+           ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_framework_installer_lock.py:2537: in the_round_trip
+    assert views == expected_views, f"the readers read back {views}, not {expected_views}"
+E   AssertionError: the readers read back {'read_lock': ('v2000.01.03.10', ('github',), {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/moved/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, {'.claude/hooks/hooks.py': 'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01', '.claude/hooks/lib/util.py': '493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f', '.claude/rules/dropped.md': 'b1842d66c2c10e0c0c6b14db9f1cfd53dad6d54b87aa1e985aeeb7adb10b30d0', '.claude/rules/house rules.md': 'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f', '.githooks/pre-commit': '306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb', '.kiro/agents/agent.json': 'b9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a', '.kiro/docs/guide.md': 'd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f', 'scripts/github_tool.py': '7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9', 'scripts/tool.py': '41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47'}, ('.claude/rules/house rules.md',), {'.claude/hooks/hooks.py': 'merged', '.claude/hooks/lib/util.py': 'project', '.claude/rules/dropped.md': 'managed', '.claude/rules/house rules.md': 'merged', '.claude/settings.json': 'structured', '.githooks/pre-commit': 'seeded', '.gitignore': 'structured', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged', 'scripts/github_tool.py': 'merged', 'scripts/tool.py': 'managed'}, {'.claude/hooks/lib/util.py': 'the project keeps its own util module'}, (('.claude/rules/house rules.md', 'replace', (('replacement', 'Home'), ('text', 'House'))), ('.kiro/docs/guide.md', 'front-matter', (('line', 'inclusion: always'),)), ('scripts/tool.py', 'parameter', (('name', 'TEAM'), ('value', 'platform'))), ('.claude/rules/added.md', 'exclude', ())), {'.claude/settings.json': (('hooks', 'PreToolUse'), ('permissions', 'allow', 'Bash(git status:*)')), '.gitignore': (('__pycache__/',),)}, {}), 'lock_from_bytes': ('v2000.01.03.10', ('github',), {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/moved/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, {'.claude/hooks/hooks.py': 'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01', '.claude/hooks/lib/util.py': '493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f', '.claude/rules/dropped.md': 'b1842d66c2c10e0c0c6b14db9f1cfd53dad6d54b87aa1e985aeeb7adb10b30d0', '.claude/rules/house rules.md': 'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f', '.githooks/pre-commit': '306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb', '.kiro/agents/agent.json': 'b9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a', '.kiro/docs/guide.md': 'd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f', 'scripts/github_tool.py': '7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9', 'scripts/tool.py': '41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47'}, ('.claude/rules/house rules.md',), {'.claude/hooks/hooks.py': 'merged', '.claude/hooks/lib/util.py': 'project', '.claude/rules/dropped.md': 'managed', '.claude/rules/house rules.md': 'merged', '.claude/settings.json': 'structured', '.githooks/pre-commit': 'seeded', '.gitignore': 'structured', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged', 'scripts/github_tool.py': 'merged', 'scripts/tool.py': 'managed'}, {'.claude/hooks/lib/util.py': 'the project keeps its own util module'}, (('.claude/rules/house rules.md', 'replace', (('replacement', 'Home'), ('text', 'House'))), ('.kiro/docs/guide.md', 'front-matter', (('line', 'inclusion: always'),)), ('scripts/tool.py', 'parameter', (('name', 'TEAM'), ('value', 'platform'))), ('.claude/rules/added.md', 'exclude', ())), {'.claude/settings.json': (('hooks', 'PreToolUse'), ('permissions', 'allow', 'Bash(git status:*)')), '.gitignore': (('__pycache__/',),)}, {})}, not {'read_lock': ('v2000.01.03.10', ('github',), {'scripts/tool.py': 'src/payload/scripts/tool.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', 'scripts/github_tool.py': 'src/payload/scripts/moved/github_tool.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md'}, {'scripts/tool.py': '41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47', '.githooks/pre-commit': '306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb', 'scripts/github_tool.py': '7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9', '.claude/hooks/hooks.py': 'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01', '.claude/hooks/lib/util.py': '493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f', '.claude/rules/house rules.md': 'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f', '.claude/rules/dropped.md': 'b1842d66c2c10e0c0c6b14db9f1cfd53dad6d54b87aa1e985aeeb7adb10b30d0', '.kiro/agents/agent.json': 'b9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a', '.kiro/docs/guide.md': 'd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f'}, ('.claude/rules/house rules.md',), {'scripts/tool.py': 'managed', '.githooks/pre-commit': 'seeded', 'scripts/github_tool.py': 'merged', '.claude/hooks/hooks.py': 'merged', '.claude/hooks/lib/util.py': 'project', '.claude/rules/house rules.md': 'merged', '.claude/rules/dropped.md': 'managed', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged', '.claude/settings.json': 'structured', '.gitignore': 'structured'}, {'.claude/hooks/lib/util.py': 'the project keeps its own util module'}, (('.claude/rules/house rules.md', 'replace', (('replacement', 'Home'), ('text', 'House'))), ('.kiro/docs/guide.md', 'front-matter', (('line', 'inclusion: always'),)), ('scripts/tool.py', 'parameter', (('name', 'TEAM'), ('value', 'platform'))), ('.claude/rules/added.md', 'exclude', ())), {'.claude/settings.json': (('hooks', 'PreToolUse'), ('permissions', 'allow', 'Bash(git status:*)')), '.gitignore': (('__pycache__/',),)}, {'scripts/github_tool.py': ('v2000.01.03.9', ''), '.claude/hooks/hooks.py': ('v2000.01.02', ''), '.claude/rules/house rules.md': ('', '.claude/FRAMEWORK_COMMIT'), '.kiro/docs/guide.md': ('', '.kiro/FRAMEWORK_COMMIT')}), 'lock_from_bytes': ('v2000.01.03.10', ('github',), {'scripts/tool.py': 'src/payload/scripts/tool.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', 'scripts/github_tool.py': 'src/payload/scripts/moved/github_tool.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md'}, {'scripts/tool.py': '41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47', '.githooks/pre-commit': '306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb', 'scripts/github_tool.py': '7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9', '.claude/hooks/hooks.py': 'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01', '.claude/hooks/lib/util.py': '493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f', '.claude/rules/house rules.md': 'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f', '.claude/rules/dropped.md': 'b1842d66c2c10e0c0c6b14db9f1cfd53dad6d54b87aa1e985aeeb7adb10b30d0', '.kiro/agents/agent.json': 'b9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a', '.kiro/docs/guide.md': 'd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f'}, ('.claude/rules/house rules.md',), {'scripts/tool.py': 'managed', '.githooks/pre-commit': 'seeded', 'scripts/github_tool.py': 'merged', '.claude/hooks/hooks.py': 'merged', '.claude/hooks/lib/util.py': 'project', '.claude/rules/house rules.md': 'merged', '.claude/rules/dropped.md': 'managed', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged', '.claude/settings.json': 'structured', '.gitignore': 'structured'}, {'.claude/hooks/lib/util.py': 'the project keeps its own util module'}, (('.claude/rules/house rules.md', 'replace', (('replacement', 'Home'), ('text', 'House'))), ('.kiro/docs/guide.md', 'front-matter', (('line', 'inclusion: always'),)), ('scripts/tool.py', 'parameter', (('name', 'TEAM'), ('value', 'platform'))), ('.claude/rules/added.md', 'exclude', ())), {'.claude/settings.json': (('hooks', 'PreToolUse'), ('permissions', 'allow', 'Bash(git status:*)')), '.gitignore': (('__pycache__/',),)}, {'scripts/github_tool.py': ('v2000.01.03.9', ''), '.claude/hooks/hooks.py': ('v2000.01.02', ''), '.claude/rules/house rules.md': ('', '.claude/FRAMEWORK_COMMIT'), '.kiro/docs/guide.md': ('', '.kiro/FRAMEWORK_COMMIT')})}  # pragma: allowlist secret
+E   assert {'read_lock':...', ...}, ...)} == {'read_lock':...', ...}, ...)}
+E     
+E     Differing items:
+E     {'lock_from_bytes': ('v2000.01.03.10', ('github',), {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/li...s/lib/util.py': 'project', '.claude/rules/dropped.md': 'managed', '.claude/rules/house rules.md': 'merged', ...}, ...)} != {'lock_from_bytes': ('v2000.01.03.10', ('github',), {'scripts/tool.py': 'src/payload/scripts/tool.py', '.githooks/pre-..., '.githooks/pre-commit': 'seeded', 'scripts/github_tool.py': 'merged', '.claude/hooks/hooks.py': 'merged', ...}, ...)}
+E     {'read_lock': ('v2000.01.03.10', ('github',), {'.claude/hooks/hooks.py': 'sr...
+E     
+E     ...Full output truncated, use '-vv' to show
+E   Failing explicit example: the_round_trip(
+E       based=BasedLock(record=ClassRecordLock(release_tag='v2000.01.03.10',
+E         groups=('github',),
+E         files={'scripts/tool.py': 'src/payload/scripts/tool.py',
+E          '.githooks/pre-commit': 'templates/githooks/pre-commit',
+E          'scripts/github_tool.py': 'src/payload/scripts/moved/github_tool.py',
+E          '.claude/hooks/hooks.py': 'src/hooks/hooks.py',
+E          '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py',
+E          '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md',
+E          '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md',
+E          '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json',
+E          '.kiro/docs/guide.md': 'clients/common/docs/guide.md'},
+E         digests={'scripts/tool.py': '41142736b392f1796f89e893eb302e7625d9282e74e3eb8a7276ad36d611fa47',  # pragma: allowlist secret
+E          '.githooks/pre-commit': '306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb',  # pragma: allowlist secret
+E          'scripts/github_tool.py': '7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9',  # pragma: allowlist secret
+E          '.claude/hooks/hooks.py': 'e3f825293c056751b65819bdd18187047bcb38afb90cf693ecc73978face1a01',  # pragma: allowlist secret
+E          '.claude/hooks/lib/util.py': '493ace441159900dd1ae48dd8d3244dde814ce85d3c281a26b85b20c1745e14f',  # pragma: allowlist secret
+E          '.claude/rules/house rules.md': 'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f',  # pragma: allowlist secret
+E          '.claude/rules/dropped.md': 'b1842d66c2c10e0c0c6b14db9f1cfd53dad6d54b87aa1e985aeeb7adb10b30d0',  # pragma: allowlist secret
+E          '.kiro/agents/agent.json': 'b9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a',  # pragma: allowlist secret
+E          '.kiro/docs/guide.md': 'd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f'},  # pragma: allowlist secret
+E         left_to_merge=('.claude/rules/house rules.md',),
+E         classes={'scripts/tool.py': 'managed',
+E          '.githooks/pre-commit': 'seeded',
+E          'scripts/github_tool.py': 'merged',
+E          '.claude/hooks/hooks.py': 'merged',
+E          '.claude/hooks/lib/util.py': 'project',
+E          '.claude/rules/house rules.md': 'merged',
+E          '.claude/rules/dropped.md': 'managed',
+E          '.kiro/agents/agent.json': 'tolerant',
+E          '.kiro/docs/guide.md': 'merged',
+E          '.claude/settings.json': 'structured',
+E          '.gitignore': 'structured'},
+E         reasons={'.claude/hooks/lib/util.py': 'the project keeps its own util module'},
+E         overlays=(OverlayRecord(path='.claude/rules/house rules.md',
+E           kind='replace',
+E           members=(('text', 'House'), ('replacement', 'Home'))),
+E          OverlayRecord(path='.kiro/docs/guide.md',
+E           kind='front-matter',
+E           members=(('line', 'inclusion: always'),)),
+E          OverlayRecord(path='scripts/tool.py',
+E           kind='parameter',
+E           members=(('name', 'TEAM'), ('value', 'platform'))),
+E          OverlayRecord(path='.claude/rules/added.md',
+E           kind='exclude',
+E           members=())),
+E         framework_entries={'.claude/settings.json': (('hooks', 'PreToolUse'),
+E           ('permissions', 'allow', 'Bash(git status:*)')),
+E          '.gitignore': (('__pycache__/',),)}),
+E        bases={'scripts/github_tool.py': BaseRecord(release='v2000.01.03.9',
+E          marker=''),
+E         '.claude/hooks/hooks.py': BaseRecord(release='v2000.01.02', marker=''),
+E         '.claude/rules/house rules.md': BaseRecord(release='',
+E          marker='.claude/FRAMEWORK_COMMIT'),
+E         '.kiro/docs/guide.md': BaseRecord(release='',
+E          marker='.kiro/FRAMEWORK_COMMIT')}),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_round_trips_bases
+============================== 1 failed in 5.04s ==============================
+exit=1

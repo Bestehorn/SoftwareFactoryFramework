@@ -1,0 +1,59 @@
+MUTANT W4-M4: commands.py OwnCommand.run: the owned path's base kept in bases
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index abf01fe..918ff18 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -1439,7 +1439,7 @@ class OwnCommand(Command):
+             lock,
+             classes={**lock.classes, path: CLASS_PROJECT},
+             reasons={**lock.reasons, path: reason},
+-            bases={based: base for based, base in lock.bases.items() if based != path},
++            bases=dict(lock.bases),
+         )
+         data = render_lock(lock=owned)[LOCK_PATH]
+         write_all(root=self.root, writes=[PendingWrite(path=LOCK_PATH, data=data, executable=False)])
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_own_drops_the_base
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+___________________________ test_own_drops_the_base ___________________________
+src\payload\test\test_framework_installer_adoption.py:2469: in test_own_drops_the_base
+    assert failures == [], "own of an adopted lock's paths (D6):\n" + "\n".join(failures)
+E   AssertionError: own of an adopted lock's paths (D6):
+E     own .githooks/untagged:
+E     own exited 1, not 0
+E     config/framework-lock.json is {'bases': {'.githooks/shared': {'release': 'v2000.02.02'}, '.githooks/untagged': {'marker': '.claude/FRAMEWORK_COMMIT'}, 'scripts/tool.py': {'release': 'v2000.02.01'}}, 'classes': {'.claude/rules/house rules.md': 'seeded', '.githooks/edited': 'project', '.githooks/later': 'project', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/side': 'project', '.githooks/untagged': 'merged', 'scripts/tool.py': 'merged'}, 'files': {'.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/edited': 'templates/githooks/edited', '.githooks/later': 'templates/githooks/later', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/shared': 'templates/githooks/shared', '.githooks/side': 'templates/githooks/side', '.githooks/untagged': 'templates/githooks/untagged', 'scripts/tool.py': 'src/payload/scripts/legacy/tool.py'}, 'format': 1, 'groups': [], 'left_to_merge': [], 'reasons': {'.githooks/edited': 'differed from every framework version at adoption', '.githooks/later': 'differed from every framework version at adoption', '.githooks/side': 'differed from every framework version at adoption'}, 'release_tag': 'v2000.02.04'}, not {'classes': {'.claude/rules/house rules.md': 'seeded', '.githooks/edited': 'project', '.githooks/later': 'project', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/side': 'project', '.githooks/untagged': 'project', 'scripts/tool.py': 'merged'}, 'files': {'.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/edited': 'templates/githooks/edited', '.githooks/later': 'templates/githooks/later', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/shared': 'templates/githooks/shared', '.githooks/side': 'templates/githooks/side', '.githooks/untagged': 'templates/githooks/untagged', 'scripts/tool.py': 'src/payload/scripts/legacy/tool.py'}, 'format': 1, 'groups': [], 'left_to_merge': [], 'reasons': {'.githooks/edited': 'differed from every framework version at adoption', '.githooks/later': 'differed from every framework version at adoption', '.githooks/side': 'differed from every framework version at adoption', '.githooks/untagged': 'the project words its untagged hook its own way'}, 'release_tag': 'v2000.02.04', 'bases': {'.githooks/shared': {'release': 'v2000.02.02'}, 'scripts/tool.py': {'release': 'v2000.02.01'}}}
+E     exit 1
+E     --- stdout
+E     
+E     --- reasons
+E     bases names '.githooks/untagged', whose class is 'project', not merged
+E     
+E     own scripts/tool.py:
+E     own exited 1, not 0
+E     config/framework-lock.json is {'bases': {'.githooks/shared': {'release': 'v2000.02.02'}, '.githooks/untagged': {'marker': '.claude/FRAMEWORK_COMMIT'}, 'scripts/tool.py': {'release': 'v2000.02.01'}}, 'classes': {'.claude/rules/house rules.md': 'seeded', '.githooks/edited': 'project', '.githooks/later': 'project', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/side': 'project', '.githooks/untagged': 'merged', 'scripts/tool.py': 'merged'}, 'files': {'.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/edited': 'templates/githooks/edited', '.githooks/later': 'templates/githooks/later', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/shared': 'templates/githooks/shared', '.githooks/side': 'templates/githooks/side', '.githooks/untagged': 'templates/githooks/untagged', 'scripts/tool.py': 'src/payload/scripts/legacy/tool.py'}, 'format': 1, 'groups': [], 'left_to_merge': [], 'reasons': {'.githooks/edited': 'differed from every framework version at adoption', '.githooks/later': 'differed from every framework version at adoption', '.githooks/side': 'differed from every framework version at adoption'}, 'release_tag': 'v2000.02.04'}, not {'classes': {'.claude/rules/house rules.md': 'seeded', '.githooks/edited': 'project', '.githooks/later': 'project', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/side': 'project', '.githooks/untagged': 'merged', 'scripts/tool.py': 'project'}, 'files': {'.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/edited': 'templates/githooks/edited', '.githooks/later': 'templates/githooks/later', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/shared': 'templates/githooks/shared', '.githooks/side': 'templates/githooks/side', '.githooks/untagged': 'templates/githooks/untagged', 'scripts/tool.py': 'src/payload/scripts/legacy/tool.py'}, 'format': 1, 'groups': [], 'left_to_merge': [], 'reasons': {'.githooks/edited': 'differed from every framework version at adoption', '.githooks/later': 'differed from every framework version at adoption', '.githooks/side': 'differed from every framework version at adoption', 'scripts/tool.py': 'the project words its tool its own way'}, 'release_tag': 'v2000.02.04', 'bases': {'.githooks/shared': {'release': 'v2000.02.02'}, '.githooks/untagged': {'marker': '.claude/FRAMEWORK_COMMIT'}}}
+E     exit 1
+E     --- stdout
+E     
+E     --- reasons
+E     bases names 'scripts/tool.py', whose class is 'project', not merged
+E     
+E   assert ['own .githoo..., not 0', ...] == []
+E     
+E     Left contains 8 more items, first extra item: 'own .githooks/untagged:'
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 3 candidate versions, 18 distinct files read
+ERROR    framework_installer:cli.py:211 bases names '.githooks/untagged', whose class is 'project', not merged
+ERROR    framework_installer:cli.py:211 bases names 'scripts/tool.py', whose class is 'project', not merged
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_own_drops_the_base
+============================= 1 failed in 18.86s ==============================
+exit=1

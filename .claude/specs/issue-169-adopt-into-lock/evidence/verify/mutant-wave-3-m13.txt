@@ -1,0 +1,66 @@
+MUTANT W3-M13: adoption.py chosen_groups: no group is ever chosen (the project's group files ignored)
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 7aa6c1b..94d60db 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -307,7 +307,7 @@ def chosen_groups(*, root: Path, cache: CacheGit, tag: str, layout: Layout, tree
+         if not rows:
+             continue
+         blobs = mapped_blobs(tag=tag, rows=rows, entries=entries)
+-        if any(target_on_disk(root=root, path=blob.install_path).is_file() for blob in blobs):
++        if False:
+             chosen.append(name)
+     return tuple(chosen)
+ 
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[dual]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_framework_installer_adoption.py F                  [100%]
+
+================================== FAILURES ===================================
+__________________ test_adopt_in_each_tree_combination[dual] __________________
+src\payload\test\test_framework_installer_adoption.py:1626: in test_adopt_in_each_tree_combination
+    assert failures == [], f"adopt in the {case.name} project (AC-4, D8):\n" + "\n".join(failures)
+E   AssertionError: adopt in the dual project (AC-4, D8):
+E     the class lines are ['absent\t.claude/hooks/hooks.py', 'absent\t.claude/hooks/lib/util.py', 'absent\t.claude/rules/added.md', 'seeded\t.claude/rules/house rules.md', 'project\t.githooks/edited', 'project\t.githooks/later', 'managed\t.githooks/pre-commit', 'merged\t.githooks/shared\tv2000.02.02', 'project\t.githooks/side', 'merged\t.githooks/untagged\t.claude/FRAMEWORK_COMMIT', 'absent\t.kiro/agents/added.json', 'tolerant\t.kiro/agents/agent.json\tleft to merge', 'merged\t.kiro/docs/guide.md\tv2000.02.02', 'merged\tscripts/tool.py\tv2000.02.01'], not ['absent\t.claude/hooks/hooks.py', 'absent\t.claude/hooks/lib/util.py', 'absent\t.claude/rules/added.md', 'seeded\t.claude/rules/house rules.md', 'project\t.githooks/edited', 'project\t.githooks/later', 'managed\t.githooks/pre-commit', 'merged\t.githooks/shared\tv2000.02.02', 'project\t.githooks/side', 'merged\t.githooks/untagged\t.claude/FRAMEWORK_COMMIT', 'absent\t.kiro/agents/added.json', 'tolerant\t.kiro/agents/agent.json\tleft to merge', 'merged\t.kiro/docs/guide.md\tv2000.02.02', 'managed\tscripts/github_tool.py', 'merged\tscripts/tool.py\tv2000.02.01']; differing: ['managed\tscripts/github_tool.py']
+E     config/framework-lock.sha256 holds b'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f  .claude/rules/house rules.md\n50bc5eb7b3c307bc6440b95b9d892199de339f74ca5bd63020292f00892e167c  .githooks/edited\nf482e9d60a723948a62daaa56dd075be7332016fdfeac31b52f99baa83081b64  .githooks/later\n306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb  .githooks/pre-commit\n1bebbcd2ebbefa830379e71a71ddf7279244deb5be5ee97578a5d795704d6d65  .githooks/shared\nb629d58224843215b011d120565401370ee7a3c0e9c2e8defbdfb0b6d56ec332  .githooks/side\n1e743dfbad4e18cf87671fe058f8ca831bc23de152529f5cc08cae2b961aff5d  .githooks/untagged\nb9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a  .kiro/agents/agent.json\nd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f  .kiro/docs/guide.md\n3c36fe64e626de3aed2ad52be3e0faa871c85d90ab2fd37ea5ed9199429e1561  scripts/tool.py\n', not b'bd9691aaf2da123dceab25fc5a07cbd8433a2594ae3395455e817c648bf8965f  .claude/rules/house rules.md\n50bc5eb7b3c307bc6440b95b9d892199de339f74ca5bd63020292f00892e167c  .githooks/edited\nf482e9d60a723948a62daaa56dd075be7332016fdfeac31b52f99baa83081b64  .githooks/later\n306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb  .githooks/pre-commit\n1bebbcd2ebbefa830379e71a71ddf7279244deb5be5ee97578a5d795704d6d65  .githooks/shared\nb629d58224843215b011d120565401370ee7a3c0e9c2e8defbdfb0b6d56ec332  .githooks/side\n1e743dfbad4e18cf87671fe058f8ca831bc23de152529f5cc08cae2b961aff5d  .githooks/untagged\nb9cd5ce1e7313832a7aa9c328dde9d94e08d4f838c3ce4aad933ed2cf15c0d7a  .kiro/agents/agent.json\nd2421a2b361cbe48022e0d4481a24cf08717fb97872a1c310a4128cbdfb3155f  .kiro/docs/guide.md\n7b0aedab20b9bee726bb6c6fb6c83eb52c4dc3ef2f2ee35cb3ffb31efc1fe2e9  scripts/github_tool.py\n3c36fe64e626de3aed2ad52be3e0faa871c85d90ab2fd37ea5ed9199429e1561  scripts/tool.py\n'
+E     config/framework-lock.json classes is {'.claude/rules/house rules.md': 'seeded', '.githooks/edited': 'project', '.githooks/later': 'project', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/side': 'project', '.githooks/untagged': 'merged', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged', 'scripts/tool.py': 'merged'}, not {'scripts/tool.py': 'merged', '.githooks/pre-commit': 'managed', '.githooks/shared': 'merged', '.githooks/untagged': 'merged', '.githooks/edited': 'project', '.githooks/side': 'project', '.githooks/later': 'project', '.claude/rules/house rules.md': 'seeded', '.kiro/agents/agent.json': 'tolerant', '.kiro/docs/guide.md': 'merged', 'scripts/github_tool.py': 'managed'}
+E     config/framework-lock.json files is {'.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/edited': 'templates/githooks/edited', '.githooks/later': 'templates/githooks/later', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/shared': 'templates/githooks/shared', '.githooks/side': 'templates/githooks/side', '.githooks/untagged': 'templates/githooks/untagged', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/tool.py': 'src/payload/scripts/legacy/tool.py'}, not {'scripts/tool.py': 'src/payload/scripts/legacy/tool.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/shared': 'templates/githooks/shared', '.githooks/untagged': 'templates/githooks/untagged', '.githooks/edited': 'templates/githooks/edited', '.githooks/side': 'templates/githooks/side', '.githooks/later': 'templates/githooks/later', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py'}
+E     config/framework-lock.json groups is [], not ['github']
+E     exit 0
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     absent	.claude/hooks/hooks.py
+E     absent	.claude/hooks/lib/util.py
+E     absent	.claude/rules/added.md
+E     seeded	.claude/rules/house rules.md
+E     project	.githooks/edited
+E     project	.githooks/later
+E     managed	.githooks/pre-commit
+E     merged	.githooks/shared	v2000.02.02
+E     project	.githooks/side
+E     merged	.githooks/untagged	.claude/FRAMEWORK_COMMIT
+E     absent	.kiro/agents/added.json
+E     tolerant	.kiro/agents/agent.json	left to merge
+E     merged	.kiro/docs/guide.md	v2000.02.02
+E     merged	scripts/tool.py	v2000.02.01
+E     
+E     --- reasons
+E     adopt: 4 candidate versions, 18 distinct files read
+E     
+E   assert ["the class l...files read\n'] == []
+E     
+E     Left contains 6 more items, first extra item: "the class lines are ['absent\\t.claude/hooks/hooks.py', 'absent\\t.claude/hooks/lib/util.py', 'absent\\t.claude/rules...\\tscripts/github_tool.py', 'merged\\tscripts/tool.py\\tv2000.02.01']; differing: ['managed\\tscripts/github_tool.py']"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:596 adopt: 4 candidate versions, 18 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_in_each_tree_combination[dual]
+============================= 1 failed in 15.37s ==============================
+exit=1

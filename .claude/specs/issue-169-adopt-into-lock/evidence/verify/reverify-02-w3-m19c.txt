@@ -1,0 +1,76 @@
+MUTANT W3-M19c: adoption.py settings_writes: SettingsError escapes unconverted
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..9e978c2 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -621,8 +621,8 @@ class AdoptCommand(NewLockCommand):
+             settings = framework_settings.read_settings(
+                 root=self.root, namespaces=(framework_settings.NAMESPACE_UPDATE,)
+             )
+-        except framework_settings.SettingsError as error:
+-            raise InstallerError(message=error.message, details=error.details) from None
++        except framework_settings.SettingsError:
++            raise
+         default = framework_settings.ORIGIN_DEFAULT
+         return SettingsWrites(
+             source=settings.origin(key=framework_settings.KEY_UPDATE_SOURCE_URL) == default,
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 21 items
+
+src\payload\test\test_framework_installer_adoption.py ........F......... [ 85%]
+...                                                                      [100%]
+
+================================== FAILURES ===================================
+______________ test_adopt_reports_a_settings_error_as_its_reason ______________
+src\payload\test\test_framework_installer_adoption.py:1744: in test_adopt_reports_a_settings_error_as_its_reason
+    assert failures == [], "adopt with refused settings (D7):\n" + "\n".join([*failures, outcome.described()])
+E   AssertionError: adopt with refused settings (D7):
+E     the reasons hold no line "config/framework.json: update.mode: must be one of 'auto', 'ask', 'off', not 'sometimes'"
+E     the reasons hold a traceback: the settings error escaped as it was raised
+E     exit 1
+E     --- stdout
+E     
+E     --- reasons
+E     Traceback (most recent call last):
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_install.py", line 70, in <module>
+E         sys.exit(main())
+E                  ~~~~^^
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\cli.py", line 220, in main
+E         outcome = command.run()
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py", line 605, in run
+E         self.write_adoption(source=source, settings=self.settings_writes(), writes=writes)
+E                                                     ~~~~~~~~~~~~~~~~~~~~^^
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_installer\adoption.py", line 621, in settings_writes
+E         settings = framework_settings.read_settings(
+E             root=self.root, namespaces=(framework_settings.NAMESPACE_UPDATE,)
+E         )
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_settings.py", line 1239, in read_settings
+E         return _read(
+E             files=_Files(root=root, project_file=project_file), namespaces=_wanted(namespaces=namespaces), trunk=trunk
+E         )
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_settings.py", line 1211, in _read
+E         _raise_if_any(problems=reading.problems)
+E         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       File "D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\src\payload\scripts\framework_settings.py", line 904, in _raise_if_any
+E         raise SettingsError(message="; ".join(problems), details=problems)
+E     framework_settings.SettingsError: config/framework.json: update.mode: must be one of 'auto', 'ask', 'off', not 'sometimes'
+E     
+E   assert ['the reasons...t was raised'] == []
+E     
+E     Left contains 2 more items, first extra item: 'the reasons hold no line "config/framework.json: update.mode: must be one of \'auto\', \'ask\', \'off\', not \'sometimes\'"'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_reports_a_settings_error_as_its_reason
+================== 1 failed, 20 passed in 410.31s (0:06:50) ===================
+exit=1
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+restore-clean=True

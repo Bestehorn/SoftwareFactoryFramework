@@ -1,0 +1,114 @@
+MUTANT S3-M1: adoption.py write_adoption runs the setup step (commands.enable_tracked_hooks) after the lock (as iteration 02)
+warning: in the working copy of 'src/payload/scripts/framework_installer/adoption.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/framework_installer/adoption.py b/src/payload/scripts/framework_installer/adoption.py
+index 23e584d..01c7b2b 100644
+--- a/src/payload/scripts/framework_installer/adoption.py
++++ b/src/payload/scripts/framework_installer/adoption.py
+@@ -93,6 +93,7 @@ from framework_installer.commands import (
+     PendingWrite,
+     TreeTexts,
+     checked_update_tree,
++    enable_tracked_hooks,
+     lock_writes,
+     marker_commit,
+     marker_paths,
+@@ -648,6 +649,7 @@ class AdoptCommand(NewLockCommand):
+                 recorded = True
+             for pending in writes:
+                 writer.write(path=pending.path, data=pending.data, executable=pending.executable)
++            enable_tracked_hooks(root=self.root)
+         except InstallerError as error:
+             written = [*(settings_paths if recorded else []), *writer.written]
+             if not written:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 25 items
+
+src\payload\test\test_framework_installer_adoption.py ............F..... [ 72%]
+.......                                                                  [100%]
+
+================================== FAILURES ===================================
+________________________ test_adopt_runs_no_setup_step ________________________
+src\payload\test\test_framework_installer_adoption.py:1951: in test_adopt_runs_no_setup_step
+    assert failures == [], "adopt and the setup step (AC-1, DL-026):\n" + "\n".join(
+E   AssertionError: adopt and the setup step (AC-1, DL-026):
+E     adopt started the git config writes [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--local', 'core.hooksPath', '.githooks']], a setup step's (DL-026)
+E     adopt changed .git/config: b'[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n[remote "origin"]\n\turl = D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38347/test_adopt_runs_no_setup_step0/no-setup-step-origin-missing.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n' became b'[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n\thooksPath = .githooks\n[remote "origin"]\n\turl = D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-38347/test_adopt_runs_no_setup_step0/no-setup-step-origin-missing.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n' (DL-026)
+E     exit 0
+E     --- stdout
+E     update.source_url recorded
+E     update.mode recorded
+E     absent	.claude/hooks/hooks.py
+E     absent	.claude/hooks/lib/util.py
+E     absent	.claude/rules/added.md
+E     seeded	.claude/rules/house rules.md
+E     project	.githooks/edited
+E     project	.githooks/later
+E     managed	.githooks/pre-commit
+E     merged	.githooks/shared	v2000.02.02
+E     project	.githooks/side
+E     project	.githooks/untagged
+E     merged	scripts/tool.py	v2000.02.01
+E     
+E     --- reasons
+E     adopt: 2 candidate versions, 17 distinct files read
+E     
+E   assert ["adopt start...\n' (DL-026)"] == []
+E     
+E     Left contains 2 more items, first extra item: "adopt started the git config writes [['git', '-c', 'credential.helper=', '-c', 'credential.interactive=false', '-c', 'core.askPass=', 'config', '--local', 'core.hooksPath', '.githooks']], a setup step's (DL-026)"
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+DEBUG    framework_installer.adoption:adoption.py:599 adopt: 2 candidate versions, 17 distinct files read
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_adoption.py::test_adopt_runs_no_setup_step
+================== 1 failed, 24 passed in 421.33s (0:07:01) ===================
+exit=1
+=== next run ===
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 29.00s ==============================
+exit=0
+=== restore ===
+git -c core.autocrlf=false checkout -- src/payload/scripts/framework_installer/adoption.py
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test
+=== green after restore ===
+bbae952a4a7fe5873dfb2b28c715a58d29d07d86
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_adoption.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [25 items]
+
+.........................                                                [100%]
+======================= 25 passed in 229.26s (0:03:49) ========================
+exit=0
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_adopt.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-169\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [100%]
+
+============================= 5 passed in 26.32s ==============================
+exit=0
+--- git diff --stat -- src templates prompts test
+--- git status --porcelain -- src templates prompts test

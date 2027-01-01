@@ -7,9 +7,13 @@ by one line per path it names (AC-5.5). The entry script ``framework_install.py`
 ``__main__`` block of ``framework_update_check.py`` does and exits with ``main``'s status.
 
 The exit statuses (D10): ``EXIT_SUCCESS`` 0, ``EXIT_ERROR`` 1, ``EXIT_USAGE`` 2 (argparse's own exit), ``EXIT_DRIFT``
-20, ``EXIT_NO_LOCK`` 21 (``verify``, ``status``) and ``EXIT_REFUSED`` 22 (``install``, ``plan``, ``apply``,
+20, ``EXIT_NO_LOCK`` 21 (``verify``, ``status``) and ``EXIT_REFUSED`` 22 (``install``, ``adopt``, ``plan``, ``apply``,
 ``rollback``, and ``own``, issue #170 D9; for ``rollback`` and ``own`` a project without a lock is refused too), each
 the status of one ``commands.Outcome``.
+
+``adopt --release TAG [--source SOURCE]`` (issue #169, design D1) is ``adoption.AdoptCommand``: it records an existing
+installation in a lock without changing a framework file; it takes ``_add_release``'s options and no other, so
+``--group`` and ``--plan-only`` are usage errors.
 
 ``plan`` and ``apply`` take ``--rollback`` (``OPTION_ROLLBACK``, a flag; issue #171, design D5): ``--release`` then
 names a release before the lock's, and the lock's release tag is held, named by ``plan`` and written by ``apply``.
@@ -31,6 +35,7 @@ from types import MappingProxyType, ModuleType
 from typing import Any, Mapping, Optional, Sequence, Tuple, Type
 
 from framework_installer import (
+    adoption,
     checksums,
     commands,
     errors,
@@ -46,6 +51,7 @@ from framework_installer import (
     structured,
     verifying,
 )
+from framework_installer.adoption import AdoptCommand
 from framework_installer.commands import (
     ApplyCommand,
     Command,
@@ -65,6 +71,7 @@ logger = logging.getLogger(name=LOGGER_NAME)
 
 #: Every module of the engine, imported with this one (design D4).
 ENGINE_MODULES: Tuple[ModuleType, ...] = (
+    adoption,
     checksums,
     commands,
     errors,
@@ -153,15 +160,17 @@ def _add_source(*, parser: argparse.ArgumentParser) -> None:
 
 
 def _add_release(*, parser: argparse.ArgumentParser) -> None:
-    """`--release TAG`, required, and `--source SOURCE`: the options `install`, `plan` and `apply` share (D14)."""
+    """`--release TAG`, required, and `--source SOURCE`: the options `install`, `adopt`, `plan` and `apply` share
+    (D14)."""
     parser.add_argument(OPTION_RELEASE, required=True, metavar=TAG_METAVAR, help=HELP_RELEASE)
     _add_source(parser=parser)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """The engine's parser: one subparser per verb, `install`, `plan`, `apply`, `rollback`, `verify`, `status` and
-    `own`; `plan` and `apply` take `--rollback` (#171 D5), `rollback` takes `--merge COMMIT`, required (#171 D4), and
-    `own` is `own PATH --reason TEXT` (issue #170 D9)."""
+    """The engine's parser: one subparser per verb, `install`, `adopt`, `plan`, `apply`, `rollback`, `verify`,
+    `status` and `own`; `adopt` takes `--release TAG` and `--source SOURCE` only, no `--group` and no `--plan-only`
+    (issue #169 D1), `plan` and `apply` take `--rollback` (#171 D5), `rollback` takes `--merge COMMIT`, required (#171
+    D4), and `own` is `own PATH --reason TEXT` (issue #170 D9)."""
     parser = argparse.ArgumentParser(prog=PROGRAM, description=DESCRIPTION)
     verbs = parser.add_subparsers(dest=ARGUMENT_VERB, required=True, metavar=VERB_METAVAR)
     install = _add_verb(verbs=verbs, command=InstallCommand)
@@ -170,6 +179,8 @@ def build_parser() -> argparse.ArgumentParser:
         OPTION_GROUP, action="append", dest=ARGUMENT_GROUPS, default=None, metavar=GROUP_METAVAR, help=HELP_GROUP
     )
     install.add_argument(OPTION_PLAN_ONLY, action="store_true", help=HELP_PLAN_ONLY)
+    adopt = _add_verb(verbs=verbs, command=AdoptCommand)
+    _add_release(parser=adopt)
     for command in (PlanCommand, ApplyCommand):
         update = _add_verb(verbs=verbs, command=command)
         _add_release(parser=update)

@@ -1,0 +1,17 @@
+AUDIT bbae952 (rework 2)
+--- git diff bbae952~1 bbae952 --stat
+ .../evidence/green/rework-2.txt                    |  13 ++
+ .../test/test_framework_installer_adoption.py      | 209 +++++++++++++++++++++
+ 2 files changed, 222 insertions(+)
+--- git diff bbae952~1 bbae952 --numstat
+13	0	.claude/specs/issue-169-adopt-into-lock/evidence/green/rework-2.txt
+209	0	src/payload/test/test_framework_installer_adoption.py
+--- production, pytest-config and runner paths changed by bbae952 (empty = none)
+--- removed lines in the test file (empty = none)
+--- skip/xfail/deselect/assume tokens among the added lines (empty = none)
+--- test functions added
+89:+@pytest.mark.parametrize(argnames="case", argvalues=[pytest.param(case, id=case.name) for case in SOURCE_FAILURES])
+90:+def test_adopt_reports_a_source_it_cannot_record_as_its_reason(tmp_path: Path, case: SourceFailure) -> None:
+130:+def test_adopt_names_the_settings_file_after_a_failed_mode_write(tmp_path: Path) -> None:
+190:+def test_adopt_runs_no_setup_step(tmp_path: Path) -> None:
+audit-exit=0
