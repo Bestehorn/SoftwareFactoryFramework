@@ -158,6 +158,8 @@ PLACEHOLDER_MARKER = "PASTE_"
 # Keys of the arguments the fake `subprocess.run` records.
 SEEN_COMMAND = "command"
 SEEN_INPUT = "input"
+# The keyword a `subprocess.run` call may give its argument vector under, when not positionally.
+RUN_ARGS = "args"
 
 TOKEN = "glpat-wrapper-compat-test"  # pragma: allowlist secret
 # Two printable halves around a refused character; neither may reach a refusal's message or details.
@@ -360,11 +362,25 @@ def main_exit_code(*, wrapper: ModuleType, argv: Sequence[str]) -> Any:
         return exit_request.code
 
 
-def capture_steward(*, monkeypatch: pytest.MonkeyPatch, code: int) -> Dict[str, Any]:
-    """Replace ``subprocess.run`` so the steward is not executed; the returned dict fills with what it was given."""
-    seen: Dict[str, Any] = {}
+def is_steward_command(*, command: Any) -> bool:
+    """Whether ``command``, the argument vector a ``subprocess.run`` call was given, runs the merge steward: its second
+    item, the script, ends with ``scripts/merge_steward.py`` read with ``/`` as the separator."""
+    if not isinstance(command, (list, tuple)) or len(command) < 2:
+        return False
+    return str(command[1]).replace(BACKSLASH, SLASH).endswith(STEWARD_SCRIPT_SUFFIX)
 
-    def fake_run(command: List[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+
+def capture_steward(*, monkeypatch: pytest.MonkeyPatch, code: int) -> Dict[str, Any]:
+    """Replace ``subprocess.run`` so the steward is not executed: the steward's command (``is_steward_command``) fills
+    the returned dict with what it was given and answers ``code``; every other command, such as a git call of the
+    wrapper's own checks (issue #172 design C3), goes to the real ``subprocess.run``, saved before the replacement."""
+    seen: Dict[str, Any] = {}
+    real_run = subprocess.run
+
+    def fake_run(*popenargs: Any, **kwargs: Any) -> Any:
+        command: Any = popenargs[0] if popenargs else kwargs.get(RUN_ARGS)
+        if not is_steward_command(command=command):
+            return real_run(*popenargs, **kwargs)
         seen[SEEN_COMMAND] = list(command)
         seen.update(kwargs)
         return subprocess.CompletedProcess(args=command, returncode=code)

@@ -78,11 +78,12 @@ with "do not file it".
 
 **Rows are written ONLY with** `python scripts/memory_compile.py ledger add --subject S
 --finding F --evidence E --why W [--status open]` — never by editing the file — and committed in
-the change they came from, before its push, never as a ledger-only PR. A row is one
-line of at most 240 bytes: a POINTER, never the analysis. The analysis lives in the decision
-log or the issue, and the row names where; the tool rejects an oversize row (exit 2) and
-creates the file on first use. `Status` is `open`, `promoted #N` or `enforced <path>` (a
-test, hook or rule line).
+the change they came from, before its push, never as a ledger-only PR; in a no-commit install
+the `issue-filing-gate` gate refuses every create, and with no companion bound a row stays
+uncommitted in the hidden ledger. A row is one line of at most 240 bytes: a POINTER, never the
+analysis. The analysis lives in the decision log or the issue, and the row names where; the
+tool rejects an oversize row (exit 2) and creates the file on first use. `Status` is `open`,
+`promoted #N` or `enforced <path>` (a test, hook or rule line).
 
 **The active file is a size-bounded window** (60,000 bytes) and the cap drives retention:
 when it is full the tool rolls the oldest rows into `docs/archive/findings-ledger-<YYYY-MM>.md`

@@ -15,6 +15,8 @@ check.
 `Origin: framework-release`, the update issue's own value (#93 design D1), is allowed in the body the update steps
 render, written here as text because this suite is installed where `src/payload/` does not exist; every other
 provenance decision stays as it was. The hold issue's body (#95 design D7) is allowed the same way, also as text.
+In a clone whose mode record says `no-commit` (#172 AC-1.3) every create call is refused, whatever its provenance, and
+with no record or a `committed` one every decision above stays as it is (UB-1).
 Standard library + pytest only; Python 3.9 compatible.
 """
 
@@ -27,7 +29,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import List, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 import pytest
 
@@ -985,3 +987,211 @@ def test_the_installed_gate_judges_the_create_call_through_the_launcher(tmp_path
     refused = _launch(project=project, command=PROVENANCE_FREE_CREATE)
     assert refused.returncode == BLOCK, refused.stderr
     assert BLOCK_MARKER in refused.stderr, refused.stderr
+
+
+# ---------------------------------------------------------------------------------------------------------
+# #172 AC-1.3: a no-commit install files nothing on the target's tracker; UB-1: a committed one judges as before
+# ---------------------------------------------------------------------------------------------------------
+
+#: The mode record in the clone's git common directory, its member and its two modes, written here as text because
+#: the installed hooks suite has no `src/payload/` to import `install_mode` from. Twins: `install_mode.RECORD_FILENAME`,
+#: `install_mode.FIELD_MODE`, `install_mode.MODE_NO_COMMIT`, `install_mode.MODE_COMMITTED`, `install_mode.JSON_INDENT`.
+GIT_DIR = ".git"
+INSTALL_MODE_RECORD = "framework-install-mode.json"
+INSTALL_MODE_FIELD = "mode"
+MODE_NO_COMMIT = "no-commit"
+MODE_COMMITTED = "committed"
+INSTALL_MODE_JSON_INDENT = 2
+#: The route a no-commit refusal names for anything not fixed now: one findings-ledger row.
+LEDGER_ADD_COMMAND = "memory_compile.py ledger add"
+#: A refusal is read as sentences, every whitespace run in it (its line wraps included) as one space.
+SPACE = " "
+SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+")
+#: The other route a no-commit refusal names, all three words in one sentence: fixing the defect now.
+FIXING_THE_DEFECT_NOW = (
+    re.compile(r"\bfix\w*", re.IGNORECASE),
+    re.compile(r"\bdefects?\b", re.IGNORECASE),
+    re.compile(r"\bnow\b", re.IGNORECASE),
+)
+#: A table of samples: (id, template), each template rendered by `render`.
+SampleTable = Sequence[Tuple[str, str]]
+#: The sample tables below, named as the source of each sample; an id repeats across tables, never within one.
+ALLOW_SOURCE = "allow/"
+BLOCK_SOURCE = "block/"
+FAIL_OPEN_SOURCE = "fail-open/"
+UNSPLITTABLE_SOURCE = "unsplittable/"
+UNSPLITTABLE_NON_CREATE_SOURCE = "unsplittable-non-create/"
+
+#: Create calls of this file whose body the gate cannot read: allowed with a note today.
+FAIL_OPEN_CREATE_TEMPLATES = (
+    ("quoted-missing-body-file", CREATE + ' --body-file "{missing}"'),
+    ("unquoted-missing-body-file", CREATE + " --body-file " + MISSING),
+    ("command-substitution-body", CREATE + ' --body "$(cat notes.md)"'),
+    ("variable-body", CREATE + ' --body "$BODY"'),
+    ("relative-body-file-after-a-cd-whose-directory-expands", 'cd "$WT" && ' + CREATE + " --body-file " + GOOD),
+)
+#: Create calls of this file the lexer cannot split, each judged on its raw text today: the provenance-complete ones
+#: allowed, the unreadable and indirect ones allowed with a note, the provenance-free ones refused.
+UNSPLITTABLE_CREATE_TEMPLATES = (
+    ("inline-provenance-then-an-unclosed-quote", CREATE + " " + INLINE_PROVENANCE + UNCLOSED_QUOTE),
+    ("provenance-complete-file-then-an-unclosed-quote", CREATE + " --body-file " + GOOD + UNCLOSED_QUOTE),
+    (
+        "provenance-complete-file-nested-past-the-depth-limit",
+        "eval eval eval eval " + PLAIN_CREATE + " --body-file " + GOOD,
+    ),
+    ("unreadable-file-then-an-unclosed-quote", CREATE + " --body-file " + MISSING + UNCLOSED_QUOTE),
+    ("inline-substitution-then-an-unclosed-quote", CREATE + ' --body "$(cat notes.md)"' + UNCLOSED_QUOTE),
+    ("provenance-free-file-then-an-unclosed-single-quote", CREATE + " --body-file " + BAD + " --label 'wip"),
+    ("provenance-free-file-then-a-heredoc-without-a-body", CREATE + " --body-file " + BAD + " <<EOF"),
+    ("create-word-nested-past-the-depth-limit", "eval eval eval eval echo create-issue"),
+)
+#: Commands of this file the lexer cannot split whose raw text holds no create word outside a leading text tool.
+UNSPLITTABLE_NON_CREATE_TEMPLATES = (
+    ("text-tool-first", 'echo "create-issue'),
+    ("no-create-word", 'ls "unclosed'),
+)
+
+
+def record_install_mode(*, project: Path, mode: Optional[str]) -> None:
+    """A `.git` directory in the project, holding the mode record `install_mode.py set --mode <mode>` writes, or no
+    record when `mode` is None."""
+    git_dir = project / GIT_DIR
+    git_dir.mkdir(exist_ok=True)
+    if mode is not None:
+        text = json.dumps(obj={INSTALL_MODE_FIELD: mode}, indent=INSTALL_MODE_JSON_INDENT) + LINE_END
+        _write(path=git_dir / INSTALL_MODE_RECORD, text=text)
+
+
+def rendered_samples(*, project: Path, tables: Sequence[Tuple[str, SampleTable]]) -> List[Tuple[str, str]]:
+    """Each (source, table) row's samples as (the source and the id, the rendered command)."""
+    return [
+        (source + name, render(template=template, project=project))
+        for source, table in tables
+        for name, template in table
+    ]
+
+
+def lexer_splits(*, command: str) -> bool:
+    """Whether the gate's lexer splits `command` into words, commands nested in it included."""
+    try:
+        gate_filing._create_calls(command=command, directories=None)
+    except gate_filing.UnsplittableCommandError:
+        return False
+    return True
+
+
+def finds_create_calls(*, command: str) -> bool:
+    """Whether the lexer splits `command` and `_create_calls` finds an issue-create call in it."""
+    return lexer_splits(command=command) and bool(gate_filing._create_calls(command=command, directories=None))
+
+
+def raw_text_creates(*, command: str) -> bool:
+    """Whether the raw text of `command` holds a create word (`CREATE_RE`, continuations removed) outside a leading
+    text tool (`TEXT_TOOL_RE`): the design's reading of a command the lexer cannot split."""
+    joined = gate_filing.CONTINUATION_RE.sub("", command)
+    return gate_filing.TEXT_TOOL_RE.match(command) is None and gate_filing.CREATE_RE.search(joined) is not None
+
+
+def names_fixing_the_defect_now(*, text: str) -> bool:
+    """Whether one sentence of `text` names a fix, the defect and now."""
+    sentences = SENTENCE_END_RE.split(SPACE.join(text.split()))
+    return any(all(word.search(sentence) for word in FIXING_THE_DEFECT_NOW) for sentence in sentences)
+
+
+def no_commit_refusal_problems(*, decision: hooklib.Decision) -> List[str]:
+    """What the decision lacks of AC-1.3's refusal: a block that names the no-commit mode, fixing the defect now and
+    `memory_compile.py ledger add`, and that is not the provenance refusal. Empty when it lacks nothing."""
+    text = SPACE.join(decision.stderr.split())
+    checks = (
+        (decision.exit_code == BLOCK, f"exit {decision.exit_code}, not {BLOCK}"),
+        (MODE_NO_COMMIT in text, f"names no {MODE_NO_COMMIT!r}"),
+        (names_fixing_the_defect_now(text=text), "names no fixing of the defect now"),
+        (LEDGER_ADD_COMMAND in text, f"names no {LEDGER_ADD_COMMAND!r}"),
+        (MISSING_LINES_PREFIX.strip() not in text, "is the provenance refusal"),
+    )
+    return [problem for holds, problem in checks if not holds]
+
+
+def no_commit_refusal_failures(*, project: Path, samples: Sequence[Tuple[str, str]]) -> List[str]:
+    """One line per sample the gate does not refuse with AC-1.3's refusal: its name, what the decision lacks and the
+    first line of its standard error."""
+    failures = []
+    for name, command in samples:
+        decision = decide(command=command, tmp_path=project)
+        problems = no_commit_refusal_problems(decision=decision)
+        if problems:
+            first = decision.stderr.splitlines()[0] if decision.stderr else ""
+            failures.append(f"{name}: {'; '.join(problems)} | stderr: {first!r}")
+    return failures
+
+
+def test_no_commit_blocks_every_create_call(project: Path) -> None:
+    """AC-1.3: in a project whose clone records `no-commit`, every create call `_create_calls` finds among this file's
+    samples is refused with the no-commit refusal, whatever its provenance lines: the provenance-complete samples the
+    gate allows today, the provenance-free ones it refuses today and the ones whose body it cannot read."""
+    record_install_mode(project=project, mode=MODE_NO_COMMIT)
+    tables = (
+        (ALLOW_SOURCE, ALLOW_TEMPLATES),
+        (BLOCK_SOURCE, BLOCK_TEMPLATES),
+        (FAIL_OPEN_SOURCE, FAIL_OPEN_CREATE_TEMPLATES),
+    )
+    creates = [
+        (name, command)
+        for name, command in rendered_samples(project=project, tables=tables)
+        if finds_create_calls(command=command)
+    ]
+    assert any(name.startswith(ALLOW_SOURCE) for name, _ in creates), "no provenance-complete create call is judged"
+    assert any(name.startswith(FAIL_OPEN_SOURCE) for name, _ in creates), "no unreadable-body create call is judged"
+    failures = no_commit_refusal_failures(project=project, samples=creates)
+    report = LINE_END.join(failures)
+    assert not failures, f"{len(failures)} of {len(creates)} create calls not refused as no-commit:\n{report}"
+
+
+def test_no_commit_blocks_an_unsplittable_create(project: Path) -> None:
+    """AC-1.3: in a project whose clone records `no-commit`, a command the lexer cannot split whose raw text holds a
+    create word outside a leading text tool is refused with the no-commit refusal, whatever its provenance lines; an
+    unsplittable command that a text tool leads, or that holds no create word, is still allowed without a note."""
+    record_install_mode(project=project, mode=MODE_NO_COMMIT)
+    creates = rendered_samples(project=project, tables=((UNSPLITTABLE_SOURCE, UNSPLITTABLE_CREATE_TEMPLATES),))
+    for name, command in creates:
+        assert not lexer_splits(command=command), f"{name}: the lexer splits it"
+        assert raw_text_creates(command=command), f"{name}: its raw text holds no create word outside a text tool"
+    failures = no_commit_refusal_failures(project=project, samples=creates)
+    report = LINE_END.join(failures)
+    assert not failures, f"{len(failures)} of {len(creates)} unsplittable creates not refused as no-commit:\n{report}"
+    others = rendered_samples(
+        project=project, tables=((UNSPLITTABLE_NON_CREATE_SOURCE, UNSPLITTABLE_NON_CREATE_TEMPLATES),)
+    )
+    for name, command in others:
+        assert not lexer_splits(command=command), f"{name}: the lexer splits it"
+        decision = decide(command=command, tmp_path=project)
+        assert decision.exit_code == ALLOW, f"{name}: {decision.stderr}"
+        assert decision.stderr == "", f"{name}: {decision.stderr}"
+
+
+@pytest.mark.parametrize("mode", [None, MODE_COMMITTED], ids=["git-dir-without-a-record", "committed-record"])
+def test_committed_install_judges_provenance_as_before(project: Path, mode: Optional[str]) -> None:
+    """UB-1: with a `.git` that holds no mode record, or one that records `committed`, the gate decides every sample of
+    this file exactly as in the same project with no `.git` at all: the provenance-complete samples allowed after
+    reading their provenance, the provenance-free ones refused naming their missing lines, the rest as their rows above
+    say; no decision names the no-commit mode."""
+    tables = (
+        (ALLOW_SOURCE, ALLOW_TEMPLATES),
+        (BLOCK_SOURCE, BLOCK_TEMPLATES),
+        (FAIL_OPEN_SOURCE, FAIL_OPEN_CREATE_TEMPLATES),
+        (UNSPLITTABLE_SOURCE, UNSPLITTABLE_CREATE_TEMPLATES),
+        (UNSPLITTABLE_NON_CREATE_SOURCE, UNSPLITTABLE_NON_CREATE_TEMPLATES),
+    )
+    samples = rendered_samples(project=project, tables=tables)
+    before = [decide(command=command, tmp_path=project) for _, command in samples]
+    record_install_mode(project=project, mode=mode)
+    after = [decide(command=command, tmp_path=project) for _, command in samples]
+    changed = [name for (name, _), earlier, later in zip(samples, before, after) if later != earlier]
+    assert not changed, f"decided otherwise with the record: {changed}"
+    for (name, command), decision in zip(samples, after):
+        assert MODE_NO_COMMIT not in decision.stderr, f"{name}: {decision.stderr}"
+        if name.startswith(ALLOW_SOURCE):
+            assert_verified_allow(decision=decision, command=command)
+        elif name.startswith(BLOCK_SOURCE):
+            assert_block(decision=decision, command=command)
+            assert MISSING_LINES_PREFIX in decision.stderr, f"{name}: {decision.stderr}"

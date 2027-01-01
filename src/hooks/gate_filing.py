@@ -26,6 +26,11 @@ directory expands); an inline body that expands (a substitution, a variable or a
 command that cannot be split into words (an unclosed quote, substitution or backtick) is judged on its raw text, as
 before this lexer: a create word anywhere, the body file by pattern, provenance from the command plus that file, any
 `$`, backtick or `<<` an indirection.
+In a no-commit install (issue #172 AC-1.3: `hooklib.no_commit_install` of the project directory) nothing is filed on
+the target's tracker: every create call found above is blocked whatever its body, and so is a command that cannot be
+split whose raw text holds a create word outside a leading text tool; the refusal names the two routes left, fixing
+the defect now or one findings-ledger row through `memory_compile.py ledger add`. With no mode record, or one that
+records `committed`, every judgement above is unchanged (UB-1).
 Declared residuals: bodies assembled indirectly; create calls from inside `python -c` or `python -m` code, an
 `env -S` string or a heredoc body, and `gh`/`glab` behind any other launcher; the wrapper's `call` verb; API calls via
 `gh api` or curl; PowerShell quoting (read as POSIX); and untruthful lines are RULE-only by design.
@@ -849,6 +854,17 @@ def _refusal(*, missing: Sequence[str], rule: str) -> lib.Decision:
     )
 
 
+def _no_commit_refusal(*, rule: str) -> lib.Decision:
+    """The block of every create call in a no-commit install, whatever its provenance lines (issue #172 AC-1.3)."""
+    return lib.block(
+        f"BLOCKED by {HOOK}: this clone is a no-commit install, so nothing is filed on the target's tracker.\n"
+        f"Of the fix-first evaluation ({rule}) two routes are left:\n"
+        "  - a small and clear defect: fix it now, in the current change;\n"
+        "  - anything else: one findings-ledger row, written with\n"
+        "      python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W"
+    )
+
+
 def _judge_call(*, call: CreateCall, rule: str) -> Optional[lib.Decision]:
     """None when the call's body carries every provenance line; else its refusal or its fail-open note."""
     texts: List[str] = []
@@ -871,9 +887,15 @@ def _judge_call(*, call: CreateCall, rule: str) -> Optional[lib.Decision]:
     return _refusal(missing=missing, rule=rule)
 
 
+def _raw_text_creates(*, command: str) -> bool:
+    """Whether the raw text of a command the lexer cannot split holds a create word (continuations removed) and no
+    text tool leads it."""
+    return TEXT_TOOL_RE.match(command) is None and CREATE_RE.search(CONTINUATION_RE.sub("", command)) is not None
+
+
 def _raw_text_decision(*, ctx: lib.Context, command: str, rule: str) -> lib.Decision:
     """The judgement of a command the lexer cannot split, on its raw text as before the lexer."""
-    if TEXT_TOOL_RE.match(command) or not CREATE_RE.search(CONTINUATION_RE.sub("", command)):
+    if not _raw_text_creates(command=command):
         return lib.allow()
     haystack = command
     present, bodyfile = _bodyfile_argument(command=command)
@@ -903,7 +925,11 @@ def run(ctx: lib.Context) -> lib.Decision:
     try:
         calls = _create_calls(command=command, directories=directories)
     except UnsplittableCommandError:
+        if _raw_text_creates(command=command) and lib.no_commit_install(project_dir=ctx.project_dir):
+            return _no_commit_refusal(rule=rule)
         return _raw_text_decision(ctx=ctx, command=command, rule=rule)
+    if calls and lib.no_commit_install(project_dir=ctx.project_dir):
+        return _no_commit_refusal(rule=rule)
     judged = [decision for decision in (_judge_call(call=call, rule=rule) for call in calls) if decision is not None]
     refusal = next((decision for decision in judged if decision.blocked), None)
     if refusal is not None:

@@ -22,9 +22,11 @@ or worktrees left behind.
 
 Principle: **generated and temporary files are never committed; everything else that is
 part of the project IS.** If a never-commit file is not yet ignored, ADD a `.gitignore`
-entry rather than leaving it untracked. Before any commit: review every changed/untracked
-path, classify it, stage only the COMMIT set — never `git add -A` blindly. Committing
-often (`ci-owns-the-test-suite.md`) is not a licence to skip this classification.
+entry rather than leaving it untracked; in a no-commit install, an anchored entry in the
+clone's exclude file (`python scripts/install_mode.py exclude <entry>`) instead. Before any
+commit: review every changed/untracked path, classify it, stage only the COMMIT set — never
+`git add -A` blindly. Committing often (`ci-owns-the-test-suite.md`) is not a licence to
+skip this classification.
 
 ## Worktrees and branches
 
@@ -34,7 +36,8 @@ often (`ci-owns-the-test-suite.md`) is not a licence to skip this classification
   (`git log origin/<branch>..HEAD` empty); a queued PR's REMOTE branch stays until it lands
   (deleting it would close the PR — `delivery.md` §3), and under the merge steward only the steward writes the trunk. The clean end-state is **per run** —
   each run leaves no worktree, branch, or lock of its own behind; assert cleanliness on
-  the run's OWN working area.
+  the run's OWN working area. A no-commit issue keeps its worktree, branch, remote branch
+  where one exists and local lock at its close-out, and pushes nothing.
 - **Do NOT move the shared local `main` branch.** When multiple runs may share one clone,
   a run never checks out or fast-forwards local `main` — the developer and sibling runs
   depend on it. Fetch and base worktrees on `origin/<main>`; verify merges with

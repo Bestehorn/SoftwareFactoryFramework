@@ -12,8 +12,13 @@ USAGE (from the project root)
   python scripts/install_mode.py get
       prints one line: the mode the record holds; with no record, committed where .claude/FRAMEWORK_COMMIT exists,
       else not-installed
-  python scripts/install_mode.py set --mode {committed,no-commit}
-      writes the record, replacing one that exists; prints "recorded <mode>"
+  python scripts/install_mode.py get --disclosure
+      prints one line: the record's "disclosure" member, required or not-required; unasked where there is no record
+      or it holds no such member (issue #172)
+  python scripts/install_mode.py set --mode {committed,no-commit} [--disclosure {required,not-required}]
+      writes the record, replacing one that exists; prints "recorded <mode>". With --disclosure, which only the mode
+      no-commit takes, the record holds the answer as its "disclosure" member and "recorded disclosure <answer>"
+      follows; without it, the record holds the mode alone, an answer the replaced record held not carried over
   python scripts/install_mode.py exclude ENTRY...
       appends, once each and in the order given, every ENTRY the clone's exclude file does not hold as a whole line;
       prints "excluded <entry>" for each entry appended, and writes nothing when every entry is present
@@ -60,9 +65,13 @@ READER (no command line: ``run_checks.py`` and ``run_tests.py`` call it in the n
 FILES (in the clone's git common directory, the one ``git rev-parse --git-common-dir`` names: never committed, and the
 same for the main checkout and every linked worktree)
   framework-install-mode.json  the mode record: one JSON object, indent 2 and a line feed, written atomically, whose
-                               "mode" is "committed" or "no-commit"; a reader takes "mode" and ignores every other
-                               member. A record that is not UTF-8 JSON, not an object, or whose "mode" is missing or
-                               another value is an error naming the file: ``get`` never falls back past it.
+                               "mode" is "committed" or "no-commit", then, where set was given --disclosure, whose
+                               "disclosure" is "required" or "not-required" (issue #172 design C2); a mode reader
+                               takes "mode" and ignores every other member. A record that is not UTF-8 JSON, not an
+                               object, or whose "mode" is missing or another value is an error naming the file:
+                               ``get`` never falls back past it, and neither does ``get --disclosure``
+                               (``read_disclosure``), which refuses a "disclosure" member of any other value, null
+                               included, naming the file and the member.
   info/exclude                 the clone's exclude file, read by git for every worktree of the clone; a whole line is
                                a line's bytes, a last line with no line feed included, one carriage return at its end
                                dropped. Every byte it held is kept, a line feed added first where its last line has
@@ -87,6 +96,7 @@ FILES OF THE COMPANION (the checkout the clone's root record names, issue #174)
                                HEAD. Rewritten by every companion commit --spec
 
 REFUSALS (each before any write)
+  set           --disclosure with the mode committed (issue #172, AC-6.2), named in the error
   exclude       an entry that is empty, has leading or trailing whitespace, holds a line break or a backslash, or
                 starts with "#" (a comment) or "!" (a negation); one refused entry writes none
   marker        a LINE that is not exactly three fields separated by single spaces: a full lowercase hexadecimal
@@ -166,6 +176,13 @@ MODE_NO_COMMIT = "no-commit"
 MODES: Tuple[str, ...] = (MODE_COMMITTED, MODE_NO_COMMIT)
 STATE_NOT_INSTALLED = "not-installed"
 JSON_INDENT = 2
+#: Issue #172 design C2: the disclosure answer a no-commit record may hold, and what `get --disclosure` prints
+#: where the record holds none.
+FIELD_DISCLOSURE = "disclosure"
+DISCLOSURE_REQUIRED = "required"
+DISCLOSURE_NOT_REQUIRED = "not-required"
+DISCLOSURES: Tuple[str, ...] = (DISCLOSURE_REQUIRED, DISCLOSURE_NOT_REQUIRED)
+STATE_UNASKED = "unasked"
 
 # --- The files (design D3) ------------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
@@ -361,6 +378,7 @@ CMD_SHOW = "show"
 CMD_COMMIT = "commit"
 CMD_BIND = "bind"
 OPTION_MODE = "--mode"
+OPTION_DISCLOSURE = "--disclosure"
 OPTION_LINE = "--line"
 OPTION_FROM = "--from"
 OPTION_MESSAGE_FILE = "--message-file"
@@ -376,6 +394,7 @@ DEST_SPEC = "spec"
 DEST_TARGET = "target"
 DEST_PATH = "path"
 LINE_RECORDED = "recorded {mode}"
+LINE_RECORDED_DISCLOSURE = "recorded disclosure {answer}"
 LINE_EXCLUDED = "excluded {entry}"
 LINE_WROTE = "wrote {path}"
 LINE_COMMITTED = "committed {commit}"
@@ -594,8 +613,10 @@ def _record_document(*, data: bytes, name: str) -> object:
     raise ModeRecordError(message=f"{name}: not valid JSON: {problem}")
 
 
-def _recorded_mode(*, path: Path) -> Optional[str]:
-    """The `mode` the record at `path` holds; None when there is no record. A malformed record raises."""
+def _record_object(*, path: Path) -> Optional[Dict[str, Any]]:
+    """The object the record at `path` holds, its `mode` one of `MODES`; None when there is no record. A record that
+    cannot be read, is not UTF-8 JSON, is not an object or holds no such `mode` raises `ModeRecordError` naming it
+    (issue #172 design C2: where `_recorded_mode` raised before it read through this function)."""
     name = str(path)
     try:
         data = path.read_bytes()
@@ -609,6 +630,16 @@ def _recorded_mode(*, path: Path) -> Optional[str]:
     mode = document.get(FIELD_MODE)
     if not isinstance(mode, str) or mode not in MODES:
         raise ModeRecordError(message=f"{name}: {FIELD_MODE} must be one of {', '.join(MODES)}, not {mode!r}")
+    return document
+
+
+def _recorded_mode(*, path: Path) -> Optional[str]:
+    """The `mode` the record at `path` holds, every other member ignored; None when there is no record. A malformed
+    record raises."""
+    document = _record_object(path=path)
+    if document is None:
+        return None
+    mode: str = document[FIELD_MODE]
     return mode
 
 
@@ -623,14 +654,50 @@ def read_mode(*, clone: Clone) -> str:
     return STATE_NOT_INSTALLED
 
 
-def record_mode(*, clone: Clone, mode: str) -> Path:
-    """Write the record holding `mode`, replacing one that exists, and return its path."""
+def _refuse_disclosure(*, mode: str, disclosure: str) -> None:
+    """Issue #172 design C2, AC-6.2: a disclosure answer is one of `DISCLOSURES`, recorded with `no-commit` only."""
+    if disclosure not in DISCLOSURES:
+        raise ModeRecordError(
+            message=f"{OPTION_DISCLOSURE} {disclosure!r} is not a disclosure answer: the answers are "
+            f"{', '.join(DISCLOSURES)}; nothing was written"
+        )
+    if mode != MODE_NO_COMMIT:
+        raise ModeRecordError(
+            message=f"{OPTION_DISCLOSURE} {disclosure}: a disclosure answer is recorded with the mode {MODE_NO_COMMIT} "
+            f"only, not {mode}; nothing was written"
+        )
+
+
+def record_mode(*, clone: Clone, mode: str, disclosure: Optional[str] = None) -> Path:
+    """Write the record holding `mode`, and `disclosure` after it where one is given (issue #172 design C2), replacing
+    one that exists, and return its path. A record written without `disclosure` holds the mode alone. A mode that is no
+    mode, or a disclosure that is no answer or is given with `committed`, is refused before any write."""
     if mode not in MODES:
         raise ModeRecordError(message=f"{mode!r} is not a mode: the modes are {', '.join(MODES)}")
-    text = json.dumps(obj={FIELD_MODE: mode}, indent=JSON_INDENT) + LINE_END
+    document: Dict[str, str] = {FIELD_MODE: mode}
+    if disclosure is not None:
+        _refuse_disclosure(mode=mode, disclosure=disclosure)
+        document[FIELD_DISCLOSURE] = disclosure
+    text = json.dumps(obj=document, indent=JSON_INDENT) + LINE_END
     path = clone.record_path
     _write(path=path, data=text.encode(encoding=TEXT_ENCODING), name=str(path))
     return path
+
+
+def read_disclosure(*, clone: Clone) -> str:
+    """Issue #172 design C2, AC-6.3: the record's `disclosure` answer, one of `DISCLOSURES`; `unasked` where there is
+    no record or it holds no `disclosure` member. A member of another value (null included) raises `ModeRecordError`
+    naming the record and the member, as does a record `_record_object` refuses."""
+    path = clone.record_path
+    document = _record_object(path=path)
+    if document is None or FIELD_DISCLOSURE not in document:
+        return STATE_UNASKED
+    disclosure = document[FIELD_DISCLOSURE]
+    if not isinstance(disclosure, str) or disclosure not in DISCLOSURES:
+        raise ModeRecordError(
+            message=f"{path}: {FIELD_DISCLOSURE} must be one of {', '.join(DISCLOSURES)}, not {disclosure!r}"
+        )
+    return disclosure
 
 
 # --- The exclude file (design D3) -----------------------------------------------------------------------------------
@@ -2026,13 +2093,18 @@ def delete_moved(*, plan: BindPlan, companion: Path) -> List[str]:
 
 
 def _command_get(*, arguments: argparse.Namespace, root: Path) -> int:
-    _emit(text=read_mode(clone=Clone.at(root=root)))
+    """The install state; with `--disclosure`, the record's disclosure answer instead (issue #172 design C2)."""
+    clone = Clone.at(root=root)
+    _emit(text=read_disclosure(clone=clone) if arguments.disclosure else read_mode(clone=clone))
     return EXIT_OK
 
 
 def _command_set(*, arguments: argparse.Namespace, root: Path) -> int:
-    record_mode(clone=Clone.at(root=root), mode=arguments.mode)
+    """The record written, then `recorded <mode>`, and `recorded disclosure <answer>` where `--disclosure` was given."""
+    record_mode(clone=Clone.at(root=root), mode=arguments.mode, disclosure=arguments.disclosure)
     _emit(text=LINE_RECORDED.format(mode=arguments.mode))
+    if arguments.disclosure is not None:
+        _emit(text=LINE_RECORDED_DISCLOSURE.format(answer=arguments.disclosure))
     return EXIT_OK
 
 
@@ -2115,16 +2187,26 @@ def _parser() -> argparse.ArgumentParser:
         prog=PROGRAM, description="The install mode of this clone, and the local writes of the no-commit install."
     )
     commands = parser.add_subparsers(dest=ARGUMENT_COMMAND, required=True, metavar="COMMAND")
-    _add_command(
+    getter = _add_command(
         commands=commands,
         name=CMD_GET,
         help_text="print the install state: committed, no-commit or not-installed",
         handler=_command_get,
     )
+    getter.add_argument(
+        OPTION_DISCLOSURE,
+        action="store_true",
+        help="print the recorded disclosure answer instead: required, not-required or unasked",
+    )
     setter = _add_command(
         commands=commands, name=CMD_SET, help_text="record the install mode of this clone", handler=_command_set
     )
     setter.add_argument(OPTION_MODE, required=True, choices=MODES, help="the install mode")
+    setter.add_argument(
+        OPTION_DISCLOSURE,
+        choices=DISCLOSURES,
+        help=f"the disclosure answer, recorded with the mode {MODE_NO_COMMIT} only",
+    )
     excluder = _add_command(
         commands=commands,
         name=CMD_EXCLUDE,

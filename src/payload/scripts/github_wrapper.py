@@ -152,6 +152,19 @@ The framework root (issue #182): when the working directory's clone holds a root
 common directory, read by scripts/framework_settings.py `framework_roots`), the credentials file, the delivery
 settings and scripts/merge_steward.py are the framework root's, named in full; .git/config and the steward's working
 directory stay the working directory's. A record that names no usable root exits 2, naming the record.
+The no-commit install (issue #172 design C3): where the working directory's clone records the mode no-commit
+(framework-install-mode.json in its git common directory, read through scripts/install_mode.py beside this script), a
+verb that writes the target's tracker or lands a pull request is refused after the test marker's refusal and before the
+steward or any handler runs: start-issue, release-issue, label-add, label-remove, assign and their `issue` twins,
+comment-issue, update-issue, create-issue, reopen-issue, checklist given --tick or --untick (or their file options),
+label create, approve-pr, merge-pr, enqueue-pr, dequeue-pr, and call of a record that is not a read record (a REST
+method GET, a GraphQL query) but repos/create-for-authenticated-user and repos/create-in-org. It exits 2, nothing sent,
+with one line naming the verb as typed, the no-commit mode and the record. create-pr is sent only where the record's
+disclosure answer is not-required: required, and unasked (no answer recorded), refuse the same way, naming the answer
+and, for unasked, the operator's install_mode.py set command. A record install_mode cannot read refuses these verbs,
+naming the record and its problem. Every other subcommand is classified from its parsed arguments alone, reading no
+record and starting no process; no install_mode.py beside this script, a directory git names no clone for, no record
+and a committed record change nothing.
 
 This wrapper is the project's mandated entry point for all GitHub API
 operations (see .kiro/steering/use-git-wrapper-scripts.md). Direct use
@@ -166,8 +179,8 @@ sets each one's `handler` default to a function called as `handler(transport=...
 returns None (exit 0) or an exit code. Every module there whose name does not start with `_` is discovered, so no list
 names them. The delivery verbs stay in this script and delegate to scripts/merge_steward.py; only they read a setting,
 `delivery.host`, through the settings accessor scripts/framework_settings.py beside this script. A `GitHubAPIError`
-exits 1; a usage error, a credential refusal, a repository refusal, a refused delivery setting or a refused `call`
-exits 2. While the test marker, the
+exits 1; a usage error, a credential refusal, a repository refusal, a refused delivery setting, a refused `call` or a
+no-commit refusal exits 2. While the test marker, the
 interpreter option `-X sff_test_marker`, is set, an origin whose repository name does not start with `sff-test-` is
 refused before any subcommand runs, the delivery verbs and `call` included: nothing is sent, exit 2. `call` refuses a
 record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `issues/update`, a call that gives a
@@ -191,7 +204,7 @@ import socket
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import List, Optional, Sequence, Tuple
+from typing import FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/github_wrapper.py`, the interpreter already put this directory first; loaded by path
@@ -201,14 +214,39 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import framework_settings
+from github_api import registry
 
 # The test marker (`-X sff_test_marker`, which CPython maps to `True` in `sys._xoptions`) and the prefix of the forge
 # suites' throwaway repositories are defined once, in `github_api/commands/_common.py`, which `call` reads too (issue
 # #79 design D3). While the marker is set, only an origin whose repository name starts with
 # `EPHEMERAL_REPOSITORY_PREFIX` is served.
 from github_api.commands._common import EPHEMERAL_REPOSITORY_PREFIX, TEST_MARKER_OPTION, marker_set
+
+# The handlers the no-commit refusal finds a verb by (issue #172 design C3 step 1), and the destinations it reads:
+# the modules are the ones `_discover_command_modules` imports, so each handler is the one the parser carries.
+from github_api.commands.call import ARG_OPERATION_ID, cmd_call
+from github_api.commands.claim import (
+    CMD_ISSUE_GROUP,
+    DEST_ISSUE_SUBCOMMAND,
+    cmd_assign,
+    cmd_label_add,
+    cmd_label_remove,
+    cmd_release_issue,
+    cmd_start_issue,
+)
+from github_api.commands.issues import (
+    DEST_TICK,
+    DEST_UNTICK,
+    cmd_checklist,
+    cmd_comment_issue,
+    cmd_create_issue,
+    cmd_reopen_issue,
+    cmd_update_issue,
+)
+from github_api.commands.label import DEST_LABEL_SUBCOMMAND, GROUP_LABEL, cmd_label_create
+from github_api.commands.pulls import cmd_approve_pr, cmd_create_pr, cmd_merge_pr
 from github_api.errors import GitHubAPIError
-from github_api.transport import Transport
+from github_api.transport import METHOD_GET, Transport
 
 #: The directory the framework's files are read under (issue #182, design D7, D8): `Path()`, the working directory,
 #: until `main` binds the framework root `framework_settings.framework_roots` resolves (`_bind_framework_root`), so with
@@ -277,6 +315,60 @@ STEWARD_REASON_FILE = "--reason-file"
 DEST_REASON_FILE = "reason_file"
 METAVAR_PATH = "PATH"
 STEWARD_JSON = "--json"
+
+# The no-commit refusal (issue #172 design C3): what `_no_commit_kind` answers for a parsed subcommand.
+REFUSED = "refused"
+OPENS_PULL = "opens-pull"
+#: The refused verbs of the requirements' Glossary, found by the handler their parser carries, so a flat verb and its
+#: nested twin (`start-issue`, `issue start`) are one entry; the delivery verbs that hand a pull request to the queue
+#: or take it out have no handler and are found by name. `checklist` and `call` are judged by their arguments.
+REFUSED_HANDLERS: FrozenSet[object] = frozenset(
+    {
+        cmd_start_issue,
+        cmd_release_issue,
+        cmd_label_add,
+        cmd_label_remove,
+        cmd_assign,
+        cmd_comment_issue,
+        cmd_update_issue,
+        cmd_create_issue,
+        cmd_reopen_issue,
+        cmd_label_create,
+        cmd_approve_pr,
+        cmd_merge_pr,
+    }
+)
+REFUSED_DELIVERY_VERBS = frozenset({CMD_ENQUEUE_PR, CMD_DEQUEUE_PR})
+OPENS_PULL_HANDLERS: FrozenSet[object] = frozenset({cmd_create_pr})
+ATTRIBUTE_HANDLER = "handler"
+#: The `checklist` options that write the issue, each shared with its file option (`--tick-file`, `--untick-file`).
+CHECKLIST_WRITE_DESTS: Tuple[str, ...] = (DEST_TICK, DEST_UNTICK)
+#: Rule 9's companion creations, the `call` records a no-commit install sends though they are no read record.
+NO_COMMIT_EXEMPT_OPERATIONS = frozenset({"repos/create-for-authenticated-user", "repos/create-in-org"})
+#: How a GraphQL read record's document starts, its leading blanks stripped.
+GRAPHQL_QUERY_KEYWORD = "query"
+#: The groups whose chosen verb a refusal names after the group's own word, as typed (`issue start`, `label create`).
+NESTED_VERB_DESTS: Mapping[str, str] = {CMD_ISSUE_GROUP: DEST_ISSUE_SUBCOMMAND, GROUP_LABEL: DEST_LABEL_SUBCOMMAND}
+VERB_SEPARATOR = " "
+#: The mode script beside this one (`src/payload/scripts/install_mode.py`), imported where a verb needs the mode.
+INSTALL_MODE_MODULE = "install_mode"
+NO_COMMIT_REFUSAL = (
+    "{verb}: this clone is a no-commit install ({record}): a work session writes nothing to the target's tracker and "
+    "lands no pull request; nothing was sent"
+)
+DISCLOSURE_REQUIRED_REFUSAL = (
+    "{verb}: this clone records the disclosure answer required ({record}): the operator discloses and opens this pull "
+    "request by hand; nothing was sent"
+)
+DISCLOSURE_UNASKED_REFUSAL = (
+    "{verb}: this clone records the disclosure answer unasked ({record}): the operator records it with python "
+    "scripts/install_mode.py set --mode no-commit --disclosure <required|not-required>; nothing was sent"
+)
+#: A mode record `install_mode` cannot read (AC-1.2): `{problem}` is its `ModeRecordError`, which names the record.
+UNREADABLE_RECORD_REFUSAL = "{verb}: {problem}; nothing was sent"
+IMPORT_FAILED_REFUSAL = (
+    "{verb}: the install mode cannot be read: importing {module} raised {kind}: {error}; nothing was sent"
+)
 
 
 def _bind_framework_root() -> None:
@@ -421,6 +513,120 @@ def _refuse_unless_ephemeral(*, owner: str, repo: str) -> None:
     )
 
 
+def _call_kind(*, args: argparse.Namespace) -> Optional[str]:
+    """Issue #172 design C3 step 1 for `call`: `REFUSED` unless the record is a read record or one of
+    `NO_COMMIT_EXEMPT_OPERATIONS`. The record is looked up as `cmd_call` looks it up (`registry.graphql_lookup` for a
+    `graphql/` ID, else `registry.lookup`); a REST record reads when its method is `GET`, a GraphQL record when its
+    document, leading blanks stripped, starts with `query`. An ID no record declares gives None: `cmd_call` refuses it
+    with exit 2 before any request."""
+    operation_id = str(getattr(args, ARG_OPERATION_ID, ""))
+    if operation_id in NO_COMMIT_EXEMPT_OPERATIONS:
+        return None
+    try:
+        if operation_id.startswith(registry.GRAPHQL_ID_PREFIX):
+            document = registry.graphql_lookup(operation_id=operation_id).document
+            reads = document.lstrip().startswith(GRAPHQL_QUERY_KEYWORD)
+        else:
+            reads = registry.lookup(operation_id=operation_id).method == METHOD_GET
+    except ValueError:
+        return None
+    return None if reads else REFUSED
+
+
+def _no_commit_kind(*, args: argparse.Namespace) -> Optional[str]:
+    """Issue #172 design C3 step 1: `REFUSED` for a refused verb of the requirements' Glossary, `OPENS_PULL` for
+    `create-pr`, None for every other subcommand, the unparsed delivery verbs (`Namespace(command=verb)`) included. A
+    verb is found by its parser's `handler` (`REFUSED_HANDLERS`), `enqueue-pr` and `dequeue-pr` by name; `checklist`
+    is `REFUSED` given a tick or an untick, in either form, and `call` is judged by its record (`_call_kind`). It reads
+    no record and starts no process."""
+    if args.command in REFUSED_DELIVERY_VERBS:
+        return REFUSED
+    handler = getattr(args, ATTRIBUTE_HANDLER, None)
+    if handler in REFUSED_HANDLERS:
+        return REFUSED
+    if handler in OPENS_PULL_HANDLERS:
+        return OPENS_PULL
+    if handler is cmd_checklist:
+        writes = any(getattr(args, dest, None) is not None for dest in CHECKLIST_WRITE_DESTS)
+        return REFUSED if writes else None
+    if handler is cmd_call:
+        return _call_kind(args=args)
+    return None
+
+
+def _typed_verb(*, args: argparse.Namespace) -> str:
+    """The subcommand's words as typed, joined by a space: the verb, and for a group of `NESTED_VERB_DESTS` the verb
+    chosen in it (`issue start`)."""
+    words = [str(args.command)]
+    nested = NESTED_VERB_DESTS.get(words[0])
+    if nested is not None and getattr(args, nested, None) is not None:
+        words.append(str(getattr(args, nested)))
+    return VERB_SEPARATOR.join(words)
+
+
+def _install_mode_module(*, verb: str) -> Optional[ModuleType]:
+    """Issue #172 design C3 step 2: the `install_mode` beside this script, imported at the point of use with a plain
+    import statement, so the wrapper's import scan (`test/test_github_wrapper_coverage.py`) sees it; None where there is
+    none (an install older than #177). Any other failure of the import raises `GitHubAPIError` naming `verb` and the
+    import error."""
+    try:
+        import install_mode
+    except ModuleNotFoundError as error:
+        if error.name == INSTALL_MODE_MODULE:
+            return None
+        failure: Exception = error
+    except Exception as error:  # the import ran install_mode's own code: whatever it raised refuses the verb
+        failure = error
+    else:
+        return install_mode
+    raise GitHubAPIError(
+        message=IMPORT_FAILED_REFUSAL.format(
+            verb=verb, module=INSTALL_MODE_MODULE, kind=type(failure).__name__, error=failure
+        )
+    )
+
+
+def _refuse_undisclosed(*, verb: str, record: str, disclosure: str, install_mode: ModuleType) -> None:
+    """Issue #172 design C3 step 4 (AC-6.4): return for the disclosure answer `not-required`; raise `GitHubAPIError`
+    naming the answer for `required`, and naming it and the operator's `set` command for `unasked`."""
+    if disclosure == install_mode.DISCLOSURE_NOT_REQUIRED:
+        return
+    required = disclosure == install_mode.DISCLOSURE_REQUIRED
+    template = DISCLOSURE_REQUIRED_REFUSAL if required else DISCLOSURE_UNASKED_REFUSAL
+    raise GitHubAPIError(message=template.format(verb=verb, record=record))
+
+
+def _refuse_no_commit(*, args: argparse.Namespace) -> None:
+    """Issue #172 design C3: raise `GitHubAPIError` when the working directory's clone is a no-commit install and the
+    subcommand is a refused verb, or opens a pull request the disclosure answer does not allow; return otherwise.
+
+    A subcommand `_no_commit_kind` answers None for returns at once. Otherwise the mode is read through `install_mode`
+    (`Clone.at`, `read_mode`): no such module, a directory git names no clone for and a mode other than `no-commit`
+    return (UB-1); a record it cannot read refuses, naming the record and its problem (AC-1.2). A `REFUSED` verb is
+    then refused (AC-1.1); `OPENS_PULL` reads the disclosure answer (`_refuse_undisclosed`, AC-6.4)."""
+    kind = _no_commit_kind(args=args)
+    if kind is None:
+        return
+    verb = _typed_verb(args=args)
+    install_mode = _install_mode_module(verb=verb)
+    if install_mode is None:
+        return
+    try:
+        clone = install_mode.Clone.at(root=Path.cwd())
+    except install_mode.NotAGitRepositoryError:
+        return
+    record = str(clone.record_path)
+    try:
+        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
+            return
+        if kind == REFUSED:
+            raise GitHubAPIError(message=NO_COMMIT_REFUSAL.format(verb=verb, record=record))
+        disclosure = str(install_mode.read_disclosure(clone=clone))
+    except install_mode.ModeRecordError as error:
+        raise GitHubAPIError(message=UNREADABLE_RECORD_REFUSAL.format(verb=verb, problem=error.message)) from None
+    _refuse_undisclosed(verb=verb, record=record, disclosure=disclosure, install_mode=install_mode)
+
+
 def _force_utf8_output() -> None:
     """Reconfigure stdout and stderr to UTF-8, replacing what cannot be encoded, so a character outside the console's
     code page (an issue title's) never aborts a command (the fork's `_force_utf8_output`). A stream without
@@ -529,8 +735,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     (`_bind_framework_root`, issue #182), and the token (`_load_token`) and the repository (`_detect_repo`) are read,
     a refusal of any of them logged and exiting 2. While the test marker (`-X sff_test_marker`) is set, an origin that
     names no `sff-test-*` repository is refused the same way (`_refuse_unless_ephemeral`), before the steward or any
-    handler runs, so nothing is sent. A delivery verb returns `steward_delegate`'s code; any other subcommand runs its
-    handler (`_run_command`).
+    handler runs, so nothing is sent. After it, in a no-commit install, a refused verb, and a `create-pr` the
+    disclosure answer does not allow, are refused the same way (`_refuse_no_commit`, issue #172 design C3). A delivery
+    verb returns `steward_delegate`'s code; any other subcommand runs its handler (`_run_command`).
     """
     _force_utf8_output()
     args, steward_args = _parse(arguments=list(sys.argv[1:] if argv is None else argv))
@@ -539,6 +746,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         token = _load_token()
         owner, repo = _detect_repo()
         _refuse_unless_ephemeral(owner=owner, repo=repo)
+        _refuse_no_commit(args=args)
     except GitHubAPIError as exc:
         logger.error("%s", exc)
         return EXIT_REFUSED

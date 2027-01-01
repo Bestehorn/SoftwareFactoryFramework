@@ -3,6 +3,13 @@
 Standard library only, Python 3.9+. Installed as `.claude/hooks/hooklib.py` (Claude Code) and, through
 `kiro_hooks.py`, as `.kiro/hooks-bin/hooklib.py` (Kiro CLI). The gates import it; nothing else does.
 
+Two records of the clone's git common directory are read here for the gates, each without starting a process and
+never raising: the root record (`framework_root`, issue #182) and the install-mode record (`recorded_install_mode`
+and `no_commit_install`, issue #172 design C1). Each record has readers outside the hook runtime that carry their own
+copy of its reading; the section of each names them and the test that holds this copy to their answers. In a
+no-commit install the SESSION verdict also closes an issue row at `NO_COMMIT_END_STATE` (`session_verdict_problems`
+with `no_commit`, design C4).
+
 WHY PYTHON. The hooks were bash. Registered in exec form (`"command": "bash"`), the harness resolved `bash`
 on the Windows PATH and found the WSL launcher alias, so on hosts without a WSL distribution every hook
 exited 1 before its first line ran — a non-blocking error, invisible except in the transcript — and every
@@ -1381,6 +1388,68 @@ def framework_root(project_dir: Path, host: Host = CLAUDE) -> Path:
         return project_dir
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The install mode (issue #177 design D2, issue #172 design C1). A target clone records its install mode with ONE
+# record in its git common directory, which `install_mode.py set` writes. Each reader carries its own copy of the
+# reading: the scripts' `install_mode._recorded_mode`, `setup_hooks.recorded_mode`, the git hooks' `recorded_mode`,
+# and `recorded_install_mode` here, which the gates read; `test/test_install_mode_agreement.py` holds this copy to
+# `install_mode`'s answers.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The mode record, in the git common directory: one per clone, read from the main checkout and every linked worktree.
+INSTALL_MODE_RECORD_FILENAME = "framework-install-mode.json"  # install_mode.RECORD_FILENAME
+#: The record's member a reader takes; every other member is ignored.
+INSTALL_MODE_FIELD = "mode"  # install_mode.FIELD_MODE
+INSTALL_MODE_COMMITTED = "committed"  # install_mode.MODE_COMMITTED
+INSTALL_MODE_NO_COMMIT = "no-commit"  # install_mode.MODE_NO_COMMIT
+#: The modes a record may hold, in `install_mode`'s order.
+INSTALL_MODES: Tuple[str, ...] = (INSTALL_MODE_COMMITTED, INSTALL_MODE_NO_COMMIT)  # install_mode.MODES
+#: Strict: a byte-order mark stays in the decoded text, and `json.loads` refuses a text that starts with one.
+INSTALL_MODE_ENCODING = "utf-8"  # install_mode.TEXT_ENCODING
+
+
+def _install_mode_document(data: bytes) -> Optional[Dict[str, object]]:
+    """The one JSON object the mode record's bytes hold, read as `install_mode._record_document` reads them: decoded
+    as strict UTF-8, then parsed with `json.loads`. None where either raises (`UnicodeDecodeError`; `ValueError`,
+    `json.JSONDecodeError` among them; `RecursionError` for a nesting deeper than the recursion limit) or the value
+    is not an object."""
+    try:
+        text = data.decode(encoding=INSTALL_MODE_ENCODING)
+    except UnicodeDecodeError:
+        return None
+    try:
+        document = json.loads(s=text)
+    except (ValueError, RecursionError):
+        return None
+    return document if isinstance(document, dict) else None
+
+
+def recorded_install_mode(project_dir: Path) -> Optional[str]:
+    """The install mode the clone of `project_dir` records (issue #172, design C1): the `mode` member of
+    `INSTALL_MODE_RECORD_FILENAME` in the common directory `_git_common_dir_noexec` finds, where it is a string in
+    `INSTALL_MODES`. It is `install_mode._recorded_mode`'s reading with every raise turned into None: None where
+    `project_dir` is not the top of a checkout, where the record is absent or cannot be read (a directory at its
+    path included), is not strict UTF-8 JSON, is not an object, or holds any other `mode`. Starts no process and
+    never raises, so no gate blocks because of the record."""
+    try:
+        common = _git_common_dir_noexec(project_dir=project_dir)
+        if common is None:
+            return None
+        data = (common / INSTALL_MODE_RECORD_FILENAME).read_bytes()
+    except (OSError, ValueError):
+        return None
+    document = _install_mode_document(data=data)
+    mode = document.get(INSTALL_MODE_FIELD) if document is not None else None
+    return mode if isinstance(mode, str) and mode in INSTALL_MODES else None
+
+
+def no_commit_install(project_dir: Path) -> bool:
+    """Whether the clone of `project_dir` is a no-commit install (issue #172, design C1): the mode
+    `recorded_install_mode` reads is `INSTALL_MODE_NO_COMMIT`. False with no record or one it reads as None; starts
+    no process and never raises."""
+    return recorded_install_mode(project_dir=project_dir) == INSTALL_MODE_NO_COMMIT
+
+
 def _local_settings_root(project_dir: Path) -> Path:
     """The directory whose `.claude/settings.local.json` Claude Code reads for project_dir: the main checkout of a
     linked worktree on macOS and Linux (a `.git` file whose resolved common dir is named `.git` and is not the
@@ -2128,6 +2197,13 @@ SESSION_TEMPLATE = (
     "| #1488 | closed | 4/4 | #1519 landed | \u2014 |\n"
     "| #1517 | filed | \u2014 | \u2014 | backlog |\n"
 )
+#: The Now prefixes of an issue row that closes under `SESSION: CAN CLOSE` (`_can_close_problems`).
+CAN_CLOSE_NOW_PREFIXES = ("closed", "landed", "filed")
+#: The end state of a work session in a no-commit install (issue #172, design C4): the target's maintainers merge, so
+#: the session ends at its open pull request with the target's CI green. A row whose Now cell starts with the prefix
+#: closes only where `session_verdict_problems` is given `no_commit`; `SESSION_TEMPLATE` does not carry it (UB-6).
+NO_COMMIT_NOW_PREFIX = "pull request open"
+NO_COMMIT_END_STATE = "pull request open \u2014 target CI green"
 
 
 def _after_session_head(lines: List[str], allow_issues_block: bool) -> Tuple[List[str], List[str]]:
@@ -2169,11 +2245,18 @@ def session_head(text: str) -> Optional[str]:
 
 
 def session_verdict_problems(
-    text: str, awaiting_substantive: bool, allow_issues_block: bool, phase: str = "", status: str = ""
+    text: str,
+    awaiting_substantive: bool,
+    allow_issues_block: bool,
+    phase: str = "",
+    status: str = "",
+    no_commit: bool = False,
 ) -> Tuple[Optional[str], List[str]]:
     """(the head, what is wrong) for a text that must END with the SESSION block: the head line (the LAST one in the
     text), a table with its header row, then nothing but blank lines — and an `Issues` block when allowed (the
-    /close-session form). The head agrees with the state: NEEDS YOU exactly when an AWAITING_USER is recorded."""
+    /close-session form). The head agrees with the state: NEEDS YOU exactly when an AWAITING_USER is recorded.
+    `no_commit` (a no-commit install, issue #172 design C4) is passed on to `_can_close_problems`, where an issue row at
+    `NO_COMMIT_END_STATE` also closes; without it the verdict and its messages are as before."""
     lines = (text or "").replace("\r", "").split("\n")
     at = None
     for index, line in enumerate(lines):
@@ -2199,7 +2282,7 @@ def session_verdict_problems(
             "been answered, append `AWAITING_USER: none` at the END of resume_state.md"
         )
     if head == "CAN CLOSE":
-        problems += _can_close_problems(table, phase, status)
+        problems += _can_close_problems(table=table, phase=phase, status=status, no_commit=no_commit)
     return head, problems
 
 
@@ -2207,10 +2290,13 @@ def _cells(row: str) -> List[str]:
     return [cell.strip() for cell in row.strip().strip("|").split("|")]
 
 
-def _can_close_problems(table: List[str], phase: str, status: str) -> List[str]:
-    """CAN CLOSE must be TRUE: no ESCALATED run, every row of the issue table closed / landed / filed, and no ❌ in
-    the /close-session table. Any other table gets no row check."""
+def _can_close_problems(table: List[str], phase: str, status: str, no_commit: bool = False) -> List[str]:
+    """CAN CLOSE must be TRUE: no ESCALATED run, every row of the issue table closed / landed / filed — or, with
+    `no_commit`, at `NO_COMMIT_END_STATE` (a Now cell starting with `NO_COMMIT_NOW_PREFIX`), which the row refusal
+    then names — and no ❌ in the /close-session table. Any other table gets no row check."""
     problems: List[str] = []
+    closing = CAN_CLOSE_NOW_PREFIXES + ((NO_COMMIT_NOW_PREFIX,) if no_commit else ())
+    end_state = f"{NO_COMMIT_END_STATE}, " if no_commit else ""
     if "ESCALATED" in ((phase or "").strip().upper(), (status or "").strip().upper()):
         problems.append("the head says CAN CLOSE, but this run recorded ESCALATED — the head is NOT DONE or NEEDS YOU")
     if not table:
@@ -2221,10 +2307,10 @@ def _can_close_problems(table: List[str], phase: str, status: str) -> List[str]:
         for row in rows:
             cells = _cells(row)
             now = cells[1].lstrip("*_").strip().lower() if len(cells) > 1 else ""
-            if not now.startswith(("closed", "landed", "filed")):
+            if not now.startswith(closing):
                 problems.append(
                     f"the head says CAN CLOSE, but row {cells[0]} is {cells[1] if len(cells) > 1 else '(empty)'!r} — "
-                    "only closed, landed — deploy check pending, and filed rows can close"
+                    f"only closed, landed — deploy check pending, {end_state}and filed rows can close"
                 )
     elif len(header) >= 3 and header[0] == "#" and header[1] == "check" and header[2] == "\u2713":
         for row in rows:

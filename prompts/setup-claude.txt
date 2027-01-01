@@ -368,7 +368,23 @@ hidden only by an unanchored or glob line, such as `scripts/__pycache__/`.
 
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report
 names each as not yet available: the per-issue worktree's install (#178), the update of this
-install (#183), and the work session's tracker writes and merge (#172).
+install (#183).
+
+**The disclosure question**, in the five-line shape of `continuous-work.md`, goes in the one
+message of Rule 6 when Rule 6 asks the install-mode question, and applies only to a
+`no-commit` answer. Where Rule 6's `install_mode.py get` prints `no-commit` and
+`install_mode.py get --disclosure`, run the same way, prints `unasked`, it is asked without
+Rule 6's question, in one message with Rule 9's question where that is asked too. The answer
+is recorded with `install_mode.py set --mode no-commit --disclosure <answer>` right after
+Rule 6's `set`, and "Situation" names it. A work session on a target that requires a
+disclosure stops before its branch push and tells the operator; the framework writes no
+disclosure.
+
+```
+Does this repository require contributors to disclose AI-assisted work in their pull requests?
+- required (Recommended): each work session stops before its push; you disclose and open the pull request by hand.
+- not-required: each work session pushes its branch and opens the pull request itself.
+```
 
 ### Rule 9: The companion repository
 

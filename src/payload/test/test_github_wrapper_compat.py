@@ -247,14 +247,21 @@ def test_a_subcommand_matches_its_golden_case(
 
 @dataclass
 class StewardRun:
-    """A faked ``subprocess.run``: records each command and keyword arguments, and answers with ``exit_code``."""
+    """A faked ``subprocess.run`` that answers only the steward's command, the one whose second word ends with
+    ``scripts/merge_steward.py``: it records that command and its keyword arguments and answers with ``exit_code``.
+    Every other command (the git a wrapper runs to find its clone) goes to ``real``, the saved ``subprocess.run``."""
 
     exit_code: int
+    real: Callable[..., Any]
     calls: List[Tuple[List[str], Dict[str, Any]]] = field(default_factory=list)
 
-    def __call__(self, command: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-        self.calls.append((list(command), dict(kwargs)))
-        return subprocess.CompletedProcess(args=list(command), returncode=self.exit_code)
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        given = args[0] if args else kwargs.get("args", ())
+        command = [str(word) for word in given]
+        if len(command) < 2 or not command[1].replace("\\", "/").endswith(STEWARD_SCRIPT_SUFFIX):
+            return self.real(*args, **kwargs)
+        self.calls.append((command, dict(kwargs)))
+        return subprocess.CompletedProcess(args=command, returncode=self.exit_code)
 
 
 def _write_delivery_config(*, root: Path, host: str) -> None:
@@ -297,7 +304,7 @@ def test_a_delivery_verb_delegates_to_the_steward(
     and runs nothing."""
     host = fx.enter_project(project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch)
     _write_delivery_config(root=tmp_path, host=HOST_GITHUB)
-    steward = StewardRun(exit_code=STEWARD_REFUSED)
+    steward = StewardRun(exit_code=STEWARD_REFUSED, real=subprocess.run)
     monkeypatch.setattr(target=subprocess, name="run", value=steward)
     wrapper = load_wrapper(monkeypatch=monkeypatch)
 

@@ -1,9 +1,10 @@
-"""The texts of the install-mode question and the no-commit install (issues #177, #179 and #180).
+"""The texts of the install-mode question and the no-commit install (issues #172, #177, #179 and #180).
 
 AC-1.1, AC-1.2, AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1, AC-5.2 and UB-1 of #177, with the text oracles of its design's
-Correctness Properties and the rows of its D9; AC-7.2 of #180, with the rows of Rule 8 its design D8 writes; and AC-7.1
+Correctness Properties and the rows of its D9; AC-7.2 of #180, with the rows of Rule 8 its design D8 writes; AC-7.1
 to AC-7.4 and UB-6 of #179, with the rows of Rule 8 and the Part 12.1 clause its design C7 writes, the messages naming
-these as ``#179 AC-7.n``. Every section is of ``prompts/setup-claude.txt`` unless named:
+these as ``#179 AC-7.n``; and AC-6.6 and AC-6.7 of #172, with the disclosure question of Rule 8 its design C6 writes,
+the messages naming these as ``#172 AC-6.n``. Every section is of ``prompts/setup-claude.txt`` unless named:
 
 - ``test_rule_6_asks_the_install_mode_question`` (AC-1.1, AC-1.2): Rule 6 holds exactly one question block, a fenced
   block whose first line asks a question; it is at most five lines, and its option lines are exactly
@@ -55,6 +56,11 @@ these as ``#179 AC-7.n``. Every section is of ``prompts/setup-claude.txt`` unles
 - ``test_no_cell_of_rule_8_names_issue_179`` (#179 AC-7.4): no cell of Rule 8's table names #179.
 - ``test_no_text_says_the_gate_skips_a_no_commit_install`` (#179 AC-7.4): no sentence of the prompt, prose, fenced
   block or table line, names both ``gate_git_hooks.py`` and "no-commit install is skipped".
+- ``test_rule_8_asks_the_disclosure_question`` (#172 AC-6.6, AC-6.7): Rule 8 holds exactly one fenced block, a
+  question block of at most five lines whose first line names ``disclose`` and whose option lines are exactly
+  ``required (Recommended)`` then ``not-required``, the recommended option first; one prose sentence of Rule 8 names
+  ``install_mode.py set --mode no-commit --disclosure <answer>``; and Rule 8 no longer names "the work session's
+  tracker writes and merge (#172)" among the capabilities the mode lacks.
 - ``test_part_11_item_16_checks_the_status`` (AC-2.4): the one item ``16.`` of Part 11's Verification checklist names
   ``git status --porcelain --untracked-files=all``, "prints nothing", ``install_mode.py exclude``, ``.gitignore``,
   ``re-included``, ``deletes`` and "Files preserved / merged".
@@ -283,6 +289,15 @@ ITEM_14 = "14"
 # #179 AC-7.4: Part 12.1's bullet for the session-start gate no longer says that it skips a no-commit install.
 GATE_GIT_HOOKS = "gate_git_hooks.py"
 NO_COMMIT_INSTALL_SKIPPED = "no-commit install is skipped"
+# Issue #172's Requirement 6 (its design C6): Rule 8's disclosure question, its option labels in their order, the
+# command that records the answer, and the capability Rule 8 no longer lists as missing. Each id names its issue, as
+# #179's do.
+AC_6_6_OF_172 = "#172 AC-6.6"
+AC_6_7_OF_172 = "#172 AC-6.7"
+DISCLOSE = "disclose"
+DISCLOSURE_OPTION_LABELS = ("required (Recommended)", "not-required")
+DISCLOSURE_SET_COMMAND = f"{SET_COMMAND} {MODE_NO_COMMIT} --disclosure <answer>"
+TRACKER_WRITES_AND_MERGE = "the work session's tracker writes and merge (#172)"
 
 # AC-2.4: Part 11's checklist item 16 and the report's Situation (D8).
 ITEM_16_PHRASES = (
@@ -938,6 +953,42 @@ def test_no_text_says_the_gate_skips_a_no_commit_install() -> None:
         f"{AC_7_4_OF_179}: {len(holding)} sentences of {SETUP_CLAUDE} hold all of {phrases}, expected none, since "
         "design #179 C7 makes the statement false:\n" + LINE_FEED.join(repr(sentence) for sentence in holding)
     )
+
+
+# --- #172 AC-6.6, AC-6.7: Rule 8 asks the disclosure question and no longer lacks the work session ----------------
+
+
+def _disclosure_question_gaps(*, bodies: list[str]) -> list[str]:
+    """What Rule 8's fenced blocks lack: exactly one, a question block of at most five lines that asks about the
+    disclosure and offers ``DISCLOSURE_OPTION_LABELS`` exactly, the recommended option first."""
+    if len(bodies) != 1 or not _is_question_block(body=bodies[0]):
+        return [
+            f"{AC_6_6_OF_172}: {len(bodies)} fenced blocks, expected exactly one, a question block (a fenced block "
+            "whose first line asks a question)"
+        ]
+    lines = _lines(text=bodies[0])
+    gaps = []
+    if len(lines) > MAX_QUESTION_LINES:
+        gaps.append(f"{AC_6_6_OF_172}: the question block is {len(lines)} lines, at most {MAX_QUESTION_LINES} allowed")
+    if not _names(text=lines[0], phrase=DISCLOSE):
+        gaps.append(f"{AC_6_6_OF_172}: the question {lines[0]!r} does not name {DISCLOSE!r}")
+    labels = _option_labels(lines=lines[1:])
+    if labels != list(DISCLOSURE_OPTION_LABELS):
+        gaps.append(
+            f"{AC_6_6_OF_172}: the option lines offer {labels}, expected exactly {list(DISCLOSURE_OPTION_LABELS)}, "
+            "the recommended option first"
+        )
+    return gaps
+
+
+def test_rule_8_asks_the_disclosure_question() -> None:
+    raw = RULE_8_SECTION.found()
+    gaps = _disclosure_question_gaps(bodies=_fenced_bodies(text=raw))
+    if not _sentence_holding(sentences=_units(text=raw), phrases=(DISCLOSURE_SET_COMMAND,)):
+        gaps.append(f"{AC_6_6_OF_172}: no prose sentence names {DISCLOSURE_SET_COMMAND!r}")
+    if _names(text=_plain(text=raw), phrase=TRACKER_WRITES_AND_MERGE):
+        gaps.append(f"{AC_6_7_OF_172}: still names {TRACKER_WRITES_AND_MERGE!r} among the capabilities the mode lacks")
+    assert not gaps, f"{RULE_8_SECTION.where} does not ask as design #172 C6 states:\n" + LINE_FEED.join(gaps)
 
 
 # --- AC-2.4: Part 11 checks the status and the report names the mode ----------------------------------------------

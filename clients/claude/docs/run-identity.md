@@ -158,10 +158,13 @@ Seven consequences worth internalising:
   `SINGLE_ISSUE` (prefix match, hyphens normalised) AND the wrapper's `check-handoff <CURRENT_ISSUE>`
   exits 0 — every PR the issue queued has landed and every open checklist item is `(post-deploy)`;
   exit 4 blocks with the reasons it prints, and a check that cannot run (no wrapper, an API error) is
-  logged and allowed. In a loop (`ISSUE_LOOP`, `BACKLOG`, `AUTO`) a hand-off releases nothing: the
-  loop records `QUEUED_PRS: #<a> #<b>` (the whole list, last value wins) and `Phase: LOAD_ISSUES`, and
-  waits for every queued PR before DONE; a run whose `MODE` was lost keeps its brake too. It is a
-  separate set from the terminal values on purpose, so no loop can end itself by handing off.
+  logged and allowed. In a no-commit install a single-issue run at the end state
+  `pull request open — target CI green` records `Phase: DONE`, which the brake releases without
+  `check-handoff`, whatever the delivery settings. In a loop (`ISSUE_LOOP`, `BACKLOG`, `AUTO`) a
+  hand-off releases nothing: the loop records `QUEUED_PRS: #<a> #<b>` (the whole list, last value
+  wins) and `Phase: LOAD_ISSUES`, and waits for every queued PR before DONE; a run whose `MODE` was
+  lost keeps its brake too. It is a separate set from the terminal values on purpose, so no loop can
+  end itself by handing off.
 - **`PARKED` releases a fleet leg its live keeper owns, and nothing else.** A leg the keeper started
   parks at a wait with `Phase: PARKED` and `PARKED_ON:` naming what it waits on, and ends with its
   SESSION verdict. Every Stop gate releases it only while the keeper's ownership record names the

@@ -141,6 +141,9 @@ PACKAGE_NAME = "gitlab_api"
 # The shipped settings accessor beside the entry script (issue 91); its own standard-library scan is
 # test/test_framework_settings_readers.py::test_the_accessor_imports_only_the_standard_library.
 SETTINGS_ACCESSOR = "framework_settings"
+# The shipped mode script beside the entry script (issue #172 design C3), imported where a verb needs the install mode;
+# it imports the standard library and its sibling scripts only.
+INSTALL_MODE_SCRIPT = "install_mode"
 ENTRY_SCRIPT = "gitlab_wrapper.py"
 PACKAGE_DIRECTORY = SCRIPTS / PACKAGE_NAME
 MODULE_PATTERN = "*.py"
@@ -421,10 +424,10 @@ def imported_names(*, source: str) -> list[str]:
 
 
 def is_allowed_import(*, name: str, standard_library: frozenset[str]) -> bool:
-    """`gitlab_api` or one of its modules, the settings accessor (itself scanned for the standard library only), or a
-    module of a standard-library top-level package."""
+    """`gitlab_api` or one of its modules, the settings accessor (itself scanned for the standard library only), the
+    mode script (issue #172), or a module of a standard-library top-level package."""
     top_level = name.split(sep=".")[0]
-    return top_level in (PACKAGE_NAME, SETTINGS_ACCESSOR) or top_level in standard_library
+    return top_level in (PACKAGE_NAME, SETTINGS_ACCESSOR, INSTALL_MODE_SCRIPT) or top_level in standard_library
 
 
 def is_submodule_import(*, call: ast.Call) -> bool:

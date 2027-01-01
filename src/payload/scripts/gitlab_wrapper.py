@@ -153,16 +153,29 @@ or is not UTF-8 each exit 2 before any request, naming the option and the path; 
 and -F.
 
 Exit codes: 0 done; 1 a GitLab API error, a refused claim, or a refused setting or token (the reason on standard
-error); 2 a usage error, a refused `call`, or a project the test marker refuses: while the interpreter runs with
-`-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with it), a gitlab.project_id that is not a
-<namespace>/sff-test-* path is refused before any request or steward, the reason on standard error; 3 `issue
-claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The delivery verbs (`enqueue-pr` to
-`check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit code (0 accepted, 4 refused with
-the reason printed); on a host that is not the queue's (the setting delivery.host, unset github) they refuse with 2,
-and a refused delivery setting exits 1. Results go to standard output (JSON, or the job traces of `pipeline log`);
-diagnostics go to standard error.
+error); 2 a usage error, a refused `call`, a verb the no-commit install refuses (below), or a project the test marker
+refuses: while the interpreter runs with `-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with
+it), a gitlab.project_id that is not a <namespace>/sff-test-* path is refused before any request or steward, the
+reason on standard error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The
+delivery verbs (`enqueue-pr` to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit
+code (0 accepted, 4 refused with the reason printed); on a host that is not the queue's (the setting delivery.host,
+unset github) they refuse with 2, and a refused delivery setting exits 1. Results go to standard output (JSON, or the
+job traces of `pipeline log`); diagnostics go to standard error.
 The `ci` verbs (above) add 5 (`ci runs` and `ci grep`: a value GitLab cannot express) and 10 (`ci grep`: no match).
 Exit code 10 is also `issue search` with no hit (above).
+
+The no-commit install (issue #172): in a clone whose mode record, framework-install-mode.json in its git common
+directory (scripts/install_mode.py), holds "no-commit", a session writes nothing to the target's tracker and lands no
+merge request. Each verb that would exits 2 before any request and before the steward, right after the test marker's
+refusal, with one line on standard error naming the verb, the no-commit mode and the record: issue create, comment,
+start, release, label-add, label-remove, assign, close and reopen; label create; mr approve and mr merge; enqueue-pr and
+dequeue-pr; and `call` of a record that is no read record (a REST GET, a GraphQL query), but for the companion creation
+tenant-scale#create-a-project and for ai-coding#update-a-merge-request given description as its only attribute and no
+--input. `mr create` is sent only where the record's disclosure answer is not-required: the answer required, and
+unasked (the record holds none), exit 2 naming the answer, unasked also the command the operator records it with
+(install_mode.py set --mode no-commit --disclosure <required|not-required>). A mode record install_mode cannot read
+refuses each of these verbs, naming the record and its problem. Every other subcommand runs as before, and so does
+every subcommand with no record, with a committed one, outside a git clone, or with no scripts/install_mode.py.
 
 Credentials and settings: read through the settings accessor beside this script, scripts/framework_settings.py, and
 nothing else: no environment variable is read. `python scripts/framework_settings.py schema` lists every key, and
@@ -209,7 +222,7 @@ import pkgutil
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
 
 # The import bootstrap (design.md D3): `python scripts/gitlab_wrapper.py` puts this directory first on sys.path, a test
 # loading the file with importlib.util.spec_from_file_location does not; either way gitlab_api imports absolutely, and
@@ -221,13 +234,17 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import framework_settings  # noqa: E402
 import gitlab_api.commands  # noqa: E402
+from gitlab_api import registry  # noqa: E402
 from gitlab_api.commands._common import (  # noqa: E402
+    ACTION_DEST,
     EPHEMERAL_PROJECT_PREFIX,
+    FIELD_DESCRIPTION,
     TEST_MARKER_OPTION,
     is_ephemeral_project,
     marker_set,
 )
-from gitlab_api.errors import GitLabAPIError, GitLabProjectRefusedError  # noqa: E402
+from gitlab_api.errors import GitLabAPIError, GitLabNoCommitRefusedError, GitLabProjectRefusedError  # noqa: E402
+from gitlab_api.registry import GraphQLOperation, Operation  # noqa: E402
 from gitlab_api.transport import (  # noqa: E402
     FIELD_HOSTNAME,
     FIELD_IN_PROGRESS_LABEL,
@@ -494,6 +511,204 @@ def steward_delegate(verb: str, args: list[str], token: str, host: str) -> int:
     return subprocess.run(command, input=token + "\n", text=True, check=False).returncode  # nosec B603  # fixed argv
 
 
+# --- The no-commit install (issue #172 design C3) -----------------------------------------------------------------
+
+
+# What `_no_commit_kind` returns besides None: a verb the no-commit install refuses, and the verb that opens a merge
+# request, which only the disclosure answer `not-required` lets through.
+REFUSED = "refused"
+OPENS_PULL = "opens-pull"
+# The delivery verbs of `DELIVERY_VERBS` that land a merge request through the queue; found by name, as they are handed
+# to the steward unparsed and carry no handler.
+REFUSED_DELIVERY_VERBS: FrozenSet[str] = frozenset({"enqueue-pr", "dequeue-pr"})
+# The mode script beside this one (issue #177), imported when a refused verb or `mr create` runs: an install older
+# than #177 has none, and then nothing is refused.
+INSTALL_MODE_MODULE = "install_mode"
+# A `call` record that reads (the Glossary's "Read record"): a REST record of this method, or a GraphQL record whose
+# document, its leading blanks stripped, starts with this keyword.
+READ_METHOD = "GET"
+QUERY_KEYWORD = "query"
+# The writes `call` still sends: Rule 9's companion creation, and the merge-request update given `description` as its
+# only attribute and no `--input`.
+OP_CREATE_A_PROJECT = "tenant-scale#create-a-project"
+OP_UPDATE_A_MERGE_REQUEST = "ai-coding#update-a-merge-request"
+MR_UPDATE_ATTRIBUTES: FrozenSet[str] = frozenset({FIELD_DESCRIPTION})
+WORD_SEPARATOR = " "
+# The refusals, one line each on standard error (design C3 steps 2 to 4); none names a token or a body.
+NO_COMMIT_LINE = (
+    "{verb}: this clone is a no-commit install ({record}): a work session writes nothing to the target's tracker and "
+    "lands no pull request; nothing was sent"
+)
+REQUIRED_LINE = (
+    "{verb}: this clone records the disclosure answer {answer} ({record}): the operator discloses and opens this pull "
+    "request by hand; nothing was sent"
+)
+UNASKED_LINE = (
+    "{verb}: this clone records the disclosure answer {answer} ({record}): the operator records it with python "
+    "scripts/install_mode.py set --mode no-commit --disclosure <required|not-required>; nothing was sent"
+)
+UNREADABLE_LINE = "{verb}: the mode record of this clone cannot be read: {problem}; nothing was sent"
+IMPORT_FAILED_LINE = (
+    "{verb}: the install mode cannot be read: importing " + INSTALL_MODE_MODULE + " raised {kind}: {error}; nothing "
+    "was sent"
+)
+
+
+def _handler_kinds() -> Dict[Callable[..., Any], str]:
+    """The handler of each refused verb of the requirements' Glossary, `REFUSED`, and `mr create`'s, `OPENS_PULL`: a
+    parsed subcommand is found by the handler its parser carries."""
+    from gitlab_api.commands import issue, label, mr  # loaded already: the parser imported every command module
+
+    refused = (
+        issue.create_issue,
+        issue.comment_issue,
+        issue.start_issue,
+        issue.release_issue,
+        issue.label_add_issue,
+        issue.label_remove_issue,
+        issue.assign_issue,
+        issue.close_issue,
+        issue.reopen_issue,
+        label.create_label,
+        mr.approve_mr,
+        mr.merge_mr,
+    )
+    kinds: Dict[Callable[..., Any], str] = {handler: REFUSED for handler in refused}
+    kinds[mr.create_mr] = OPENS_PULL
+    return kinds
+
+
+def _reads(*, operation: Operation) -> bool:
+    """Whether `operation` is a read record: a REST record whose method is `GET`, or a GraphQL record whose document,
+    its leading blanks stripped, starts with `query`."""
+    if isinstance(operation, GraphQLOperation):
+        return operation.document.lstrip().startswith(QUERY_KEYWORD)
+    return operation.method == READ_METHOD
+
+
+def _describes_only(*, args: argparse.Namespace) -> bool:
+    """Whether a `call` gives no `--input` and `description` as the only attribute the names of
+    `call.MEMBER_DESTINATIONS` give (`--query`, `-f`, `-F`, `--raw-field-file`, `--field-file`, `--file`), each read by
+    `registry.attribute_name`."""
+    from gitlab_api.commands import call  # loaded already: the parser imported it
+
+    if getattr(args, call.ARG_RAW_BODY, None) is not None:
+        return False
+    given = {
+        registry.attribute_name(name=each.name)
+        for dest in call.MEMBER_DESTINATIONS
+        for each in getattr(args, dest, None) or ()
+    }
+    return given == MR_UPDATE_ATTRIBUTES
+
+
+def _call_kind(*, args: argparse.Namespace) -> Optional[str]:
+    """Design C3 step 1 for `call`: the record is looked up as `call.prepare_call` looks it up, `registry.lookup` on the
+    call's `--endpoint`. None for a read record (`_reads`), for the companion creation, for the merge-request update
+    given `description` alone (`_describes_only`), and for an ID no record declares on that endpoint, which
+    `call_operation` refuses before any request; `REFUSED` for every other record."""
+    from gitlab_api.commands import call  # loaded already: the parser imported it
+
+    operation_id = str(getattr(args, call.ARG_OPERATION_ID))
+    try:
+        operation = registry.lookup(operation_id=operation_id, endpoint=getattr(args, call.ARG_ENDPOINT, None))
+    except ValueError:
+        return None
+    if _reads(operation=operation) or operation_id == OP_CREATE_A_PROJECT:
+        return None
+    if operation_id == OP_UPDATE_A_MERGE_REQUEST and _describes_only(args=args):
+        return None
+    return REFUSED
+
+
+def _no_commit_kind(*, argv: Sequence[str], args: Optional[argparse.Namespace]) -> Optional[str]:
+    """Design C3 step 1: `REFUSED` for a verb the no-commit install refuses, `OPENS_PULL` for `mr create`, None for
+    every other subcommand. A delivery verb, handed to the steward unparsed (`args` None), is found by its name,
+    `argv[0]`; a parsed subcommand by the handler its parser carries, and `call` by its record (`_call_kind`). It reads
+    nothing of the clone and starts no process; the command modules it reads are the ones the parser imported."""
+    if args is None:
+        return REFUSED if argv and argv[0] in REFUSED_DELIVERY_VERBS else None
+    from gitlab_api.commands import call  # loaded already: the parser imported it
+
+    handler: Any = getattr(args, HANDLER, None)
+    if handler is call.call_operation:
+        return _call_kind(args=args)
+    return _handler_kinds().get(handler)
+
+
+def _verb_words(*, argv: Sequence[str], args: Optional[argparse.Namespace]) -> str:
+    """The verb a refusal names: a delivery verb by its name, a group's subcommand by both words (`issue comment`), any
+    other subcommand by its name (`call`)."""
+    if args is None:
+        return argv[0]
+    words = (getattr(args, COMMAND_DEST, None), getattr(args, ACTION_DEST, None))
+    return WORD_SEPARATOR.join(str(word) for word in words if word)
+
+
+def _install_mode_module(*, verb: str) -> Optional[ModuleType]:
+    """Design C3 step 2: the `install_mode` beside this script, imported now, as `run_tests.py` `install_mode_module`
+    imports it: None where there is none (an install older than #177); any other failure of the import raises
+    `GitLabNoCommitRefusedError` naming `verb` and the import error."""
+    try:
+        import install_mode
+    except ModuleNotFoundError as error:
+        if error.name == INSTALL_MODE_MODULE:
+            return None
+        failure: Exception = error
+    except Exception as error:  # the import ran install_mode's own code: whatever it raised refuses the verb
+        failure = error
+    else:
+        return install_mode
+    raise GitLabNoCommitRefusedError(
+        message=IMPORT_FAILED_LINE.format(verb=verb, kind=type(failure).__name__, error=failure)
+    )
+
+
+def _refuse_undisclosed(*, install_mode: ModuleType, clone: Any, verb: str, record: str) -> None:
+    """Design C3 step 4: `mr create` in a no-commit install is sent only where the record's disclosure answer
+    (`install_mode.read_disclosure`) is `not-required`; `required` and `unasked` raise `GitLabNoCommitRefusedError`
+    naming the answer and the record, `unasked` also the command the operator records it with. A disclosure member
+    `install_mode` refuses raises its `ModeRecordError`."""
+    answer = install_mode.read_disclosure(clone=clone)
+    if answer == install_mode.DISCLOSURE_NOT_REQUIRED:
+        return
+    template = REQUIRED_LINE if answer == install_mode.DISCLOSURE_REQUIRED else UNASKED_LINE
+    raise GitLabNoCommitRefusedError(message=template.format(verb=verb, answer=answer, record=record))
+
+
+def _refuse_no_commit(*, argv: Sequence[str], args: Optional[argparse.Namespace]) -> None:
+    """Design C3: raise `GitLabNoCommitRefusedError`, which `main` logs and maps to `EXIT_PROJECT_REFUSED`, for a verb
+    `_no_commit_kind` classifies `REFUSED` or `OPENS_PULL` in a clone whose mode record holds `no-commit`; return for
+    any other. `_run` calls it right after `_refuse_unless_ephemeral` (UB-5), before the steward and before a handler,
+    so nothing is sent.
+
+    Every other subcommand returns at once (UB-3). The mode is read from the working directory's clone
+    (`install_mode.Clone.at`, `install_mode.read_mode`): no `install_mode` beside this script, a directory outside git
+    and a mode other than `no-commit` return (UB-1); a record `install_mode` cannot read raises, naming the record and
+    its problem (AC-1.2). A `REFUSED` verb then raises (step 3), and `mr create` is judged by the disclosure answer
+    (`_refuse_undisclosed`, step 4)."""
+    kind = _no_commit_kind(argv=argv, args=args)
+    if kind is None:
+        return
+    verb = _verb_words(argv=argv, args=args)
+    install_mode = _install_mode_module(verb=verb)
+    if install_mode is None:
+        return
+    try:
+        clone = install_mode.Clone.at(root=Path.cwd())
+    except install_mode.NotAGitRepositoryError:
+        return
+    try:
+        if install_mode.read_mode(clone=clone) != install_mode.MODE_NO_COMMIT:
+            return
+        record = clone.record_path.as_posix()
+        if kind == REFUSED:
+            raise GitLabNoCommitRefusedError(message=NO_COMMIT_LINE.format(verb=verb, record=record))
+        _refuse_undisclosed(install_mode=install_mode, clone=clone, verb=verb, record=record)
+    except install_mode.ModeRecordError as error:
+        raise GitLabNoCommitRefusedError(message=UNREADABLE_LINE.format(verb=verb, problem=error.message)) from None
+
+
 # --- The command line ---------------------------------------------------------------------------------------------
 
 
@@ -543,11 +758,14 @@ def _run(*, argv: List[str]) -> int:
     so the settings and the token are the framework root's, and a root record that names no usable root raises first.
     Right after the config is read, `_refuse_unless_ephemeral` judges its `project_id`: before `steward_delegate` and
     before `Transport.from_config`, so a project the test marker refuses is sent nothing and reaches no steward. A
-    config `_load_config` refuses raises before it."""
+    config `_load_config` refuses raises before it. Right after it, in both paths, `_refuse_no_commit` refuses a verb of
+    a no-commit install (issue #172 design C3), so the marker's refusal comes first (UB-5) and a refused verb reaches no
+    steward and no handler."""
     if argv and argv[0] in DELIVERY_VERBS:
         _bind_framework_root()
         config = _load_config()
         _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
+        _refuse_no_commit(argv=argv, args=None)
         return steward_delegate(verb=argv[0], args=argv[1:], token=str(config[FIELD_TOKEN]), host=DELIVERY_HOST)
     parser = build_parser()
     args = parser.parse_args(args=argv)
@@ -557,6 +775,7 @@ def _run(*, argv: List[str]) -> int:
     _bind_framework_root()
     config = _load_config()
     _refuse_unless_ephemeral(project_id=config[FIELD_PROJECT_ID])
+    _refuse_no_commit(argv=argv, args=args)
     result = handler(
         transport=Transport.from_config(config=config),
         project=str(config[FIELD_PROJECT_ID]),
@@ -568,8 +787,9 @@ def _run(*, argv: List[str]) -> int:
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run one subcommand (``None``: ``sys.argv[1:]``) and return its exit code. A ``GitLabProjectRefusedError``, a
-    project the test marker refuses (``_refuse_unless_ephemeral``), is logged and returns ``EXIT_PROJECT_REFUSED``, 2;
-    a ``GitLabAPIError`` of any other kind is logged and returns 1 (design.md D7)."""
+    project the test marker refuses (``_refuse_unless_ephemeral``) or, as its subclass ``GitLabNoCommitRefusedError``,
+    a verb the no-commit install refuses (``_refuse_no_commit``), is logged and returns ``EXIT_PROJECT_REFUSED``, 2; a
+    ``GitLabAPIError`` of any other kind is logged and returns 1 (design.md D7)."""
     _utf8_streams()
     arguments = list(sys.argv[1:] if argv is None else argv)
     try:
