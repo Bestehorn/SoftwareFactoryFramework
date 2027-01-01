@@ -21,13 +21,22 @@ The golden cases of ``github_wrapper_fixtures.CASES`` give most argv and their h
 ``test_every_subcommand_is_classified`` walks the entry script's parser and judges each leaf with the classifier design
 C3 step 1 names, ``_no_commit_kind(*, args)``, which returns ``REFUSED``, ``OPENS_PULL`` or None.
 
+Design C3 step 2's import of ``install_mode`` is judged through the wrapper's own import statement: a meta path finder
+put first on ``sys.meta_path`` (``InstallModeImport``) answers for ``install_mode`` alone, as a missing module
+(``MissingInstallMode``: UB-1, the verb is sent) or as a module whose import raises (``FailingInstallMode``: exit 2,
+naming the error). ``call`` of an ID no record declares is classified None and reaches ``cmd_call``'s own refusal.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_github_wrapper_no_commit.py`` (no network).
 """
 
 from __future__ import annotations
 
+import abc
 import argparse
+import functools
 import importlib
+import importlib.abc
+import importlib.machinery
 import importlib.util
 import json
 import logging
@@ -1282,3 +1291,286 @@ def test_the_marker_refusal_comes_first(
     assert len(marker) == 1, f"no single log record names {MARKER_OPTION}: {outcome_of(run=run)}"
     no_commit = [message for message in run.messages if NAMED_NO_COMMIT in message]
     assert no_commit == [], f"the no-commit refusal ran beside the marker's: {no_commit}"
+
+
+# --- Design C3 step 2: the import of install_mode (UB-1 for an install older than #177; AC-1.1 fail closed) --------
+
+INSTALL_MODE_MODULE = "install_mode"
+IMPORT_FAILED_REFUSAL = (
+    "{verb}: the install mode cannot be read: importing {module} raised {kind}: {error}; nothing was sent"
+)
+#: What the import system says where no finder finds a module, and where a module defines no name imported from it.
+MODULE_NOT_FOUND = "No module named {name!r}"
+NAME_NOT_FOUND = "cannot import name {name!r} from {module!r}"
+A_MODULE_INSTALL_MODE_IMPORTS = "a_module_install_mode_imports"
+A_NAME_INSTALL_MODE_IMPORTS = "A_NAME_INSTALL_MODE_IMPORTS"
+RAISED_WHILE_IMPORTING = "install_mode's own code raised this while it was imported"
+SYS_META_PATH = "meta_path"
+
+
+def missing_module(*, name: str) -> ModuleNotFoundError:
+    """What the import system raises where no finder finds the module ``name``: its message and its ``name``."""
+    return ModuleNotFoundError(MODULE_NOT_FOUND.format(name=name), name=name)
+
+
+def missing_name(*, name: str, module: str) -> ImportError:
+    """What ``from <module> import <name>`` raises where ``module`` defines no ``name``."""
+    return ImportError(NAME_NOT_FOUND.format(name=name, module=module), name=module)
+
+
+def raised_while_importing() -> RuntimeError:
+    """An error install_mode's own module code raises while it is imported."""
+    return RuntimeError(RAISED_WHILE_IMPORTING)
+
+
+class InstallModeImport(importlib.abc.MetaPathFinder):
+    """A meta path finder for ``install_mode`` alone, consulted before every other: ``install`` puts it at the head of
+    ``sys.meta_path`` and drops any ``install_mode`` already imported, so the import statement of the wrapper's own
+    ``_install_mode_module`` reaches it. It counts each lookup of ``install_mode`` and leaves every other module to the
+    finders after it."""
+
+    def __init__(self) -> None:
+        self.lookups = 0
+
+    def install(self, *, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Be the first finder of ``sys.meta_path`` until the test ends, with no ``install_mode`` in ``sys.modules``."""
+        monkeypatch.delitem(dic=sys.modules, name=INSTALL_MODE_MODULE, raising=False)
+        monkeypatch.setattr(target=sys, name=SYS_META_PATH, value=[self, *sys.meta_path])
+
+    def find_spec(
+        self, fullname: str, path: Optional[Sequence[str]], target: Optional[ModuleType] = None
+    ) -> Optional[importlib.machinery.ModuleSpec]:
+        """None for every module but ``install_mode``; for it, ``install_mode_spec``."""
+        del path, target  # a top-level module: the import system gives no path, and no module is reloaded
+        if fullname != INSTALL_MODE_MODULE:
+            return None
+        self.lookups += 1
+        return self.install_mode_spec()
+
+    @abc.abstractmethod
+    def install_mode_spec(self) -> Optional[importlib.machinery.ModuleSpec]:
+        """What finding ``install_mode`` gives or raises."""
+
+
+class MissingInstallMode(InstallModeImport):
+    """An install older than #177, with no ``install_mode`` beside the wrapper: finding it raises what the import system
+    raises where no finder finds a module, ``ModuleNotFoundError`` whose ``name`` is ``install_mode``."""
+
+    def install_mode_spec(self) -> Optional[importlib.machinery.ModuleSpec]:
+        """Raise ``ModuleNotFoundError`` naming ``install_mode``."""
+        raise missing_module(name=INSTALL_MODE_MODULE)
+
+
+class FailingInstallMode(InstallModeImport, importlib.abc.Loader):
+    """An ``install_mode`` that is found and whose import fails: its loader raises ``error()`` as the module's own code
+    would, and records each error it raised in ``raised``."""
+
+    def __init__(self, *, error: Callable[[], Exception]) -> None:
+        super().__init__()
+        self.error = error
+        self.raised: List[Exception] = []
+
+    def install_mode_spec(self) -> Optional[importlib.machinery.ModuleSpec]:
+        """A spec whose loader is this object."""
+        return importlib.util.spec_from_loader(name=INSTALL_MODE_MODULE, loader=self)
+
+    def create_module(self, spec: importlib.machinery.ModuleSpec) -> Optional[ModuleType]:
+        """None: the import system creates the module."""
+        del spec  # the default module is the one whose execution raises
+        return None
+
+    def exec_module(self, module: ModuleType) -> None:
+        """Raise a fresh ``error()``, recorded first."""
+        del module  # nothing of the module runs: its execution raises at once
+        failure = self.error()
+        self.raised.append(failure)
+        raise failure
+
+
+#: The verbs whose kind makes the wrapper read the mode: a refused verb, a delivery verb and `create-pr`.
+MODE_READING_INVOCATIONS = (
+    pytest.param(COMMENT_ISSUE, id="comment-issue"),
+    pytest.param(ENQUEUE_PR, id="enqueue-pr"),
+    pytest.param(CREATE_PR, id="create-pr"),
+)
+#: Import failures other than `install_mode` not found, each a factory of a fresh error.
+IMPORT_FAILURES = (
+    pytest.param(functools.partial(missing_module, name=A_MODULE_INSTALL_MODE_IMPORTS), id="another-module-not-found"),
+    pytest.param(
+        functools.partial(missing_name, name=A_NAME_INSTALL_MODE_IMPORTS, module=A_MODULE_INSTALL_MODE_IMPORTS),
+        id="a-name-not-found",
+    ),
+    pytest.param(raised_while_importing, id="runtime-error"),
+)
+
+
+@pytest.mark.parametrize(argnames="invocation", argvalues=MODE_READING_INVOCATIONS)
+def test_an_install_without_install_mode_sends_as_before(
+    invocation: Invocation,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """UB-1 (design C3 step 2, an install older than #177): where importing ``install_mode`` raises
+    ``ModuleNotFoundError`` naming ``install_mode``, ``comment-issue``, ``enqueue-pr`` and ``create-pr`` in a clone
+    whose record holds ``no-commit`` exit, print, send and start the steward exactly as with no record: the wrapper
+    looked for the script, found none, and left the verb unchanged. The no-record run, with ``install_mode``
+    importable, writes."""
+    caplog.set_level(level=logging.DEBUG)
+    resolved = invocation.resolved()
+    control = run_in_clone(
+        invocation=resolved,
+        root=tmp_path / CONTROL_DIR,
+        record=None,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    assert_the_control_writes(control=control, invocation=resolved)
+    missing = MissingInstallMode()
+    missing.install(monkeypatch=monkeypatch)
+
+    run = run_in_clone(
+        invocation=resolved,
+        root=tmp_path / NO_COMMIT_DIR,
+        record=NO_COMMIT_RECORD,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    assert missing.lookups > 0, f"the wrapper never imported {INSTALL_MODE_MODULE}: {outcome_of(run=run)}"
+    assert_sent_as_the_control(run=run, control=control)
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=IMPORT_FAILURES)
+@pytest.mark.parametrize(argnames="invocation", argvalues=MODE_READING_INVOCATIONS)
+def test_a_failing_install_mode_import_refuses_naming_it(
+    invocation: Invocation,
+    failure: Callable[[], Exception],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1.1 (design C3 step 2, fail closed): where ``install_mode`` is found and importing it raises anything but
+    ``ModuleNotFoundError`` naming ``install_mode`` (that error naming another module, an ``ImportError``, a
+    ``RuntimeError``), ``comment-issue``, ``enqueue-pr`` and ``create-pr`` in a no-commit clone exit 2, send nothing,
+    start no steward, and log one record: ``<verb>: the install mode cannot be read: importing install_mode raised
+    <kind>: <error>; nothing was sent``. The same argv with no record and ``install_mode`` importable writes."""
+    caplog.set_level(level=logging.DEBUG)
+    resolved = invocation.resolved()
+    control = run_in_clone(
+        invocation=resolved,
+        root=tmp_path / CONTROL_DIR,
+        record=None,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    assert_the_control_writes(control=control, invocation=resolved)
+    failing = FailingInstallMode(error=failure)
+    failing.install(monkeypatch=monkeypatch)
+
+    run = run_in_clone(
+        invocation=resolved,
+        root=tmp_path / NO_COMMIT_DIR,
+        record=NO_COMMIT_RECORD,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    raised_text = f"the import of {INSTALL_MODE_MODULE} raised {failing.raised}"
+    assert len(failing.raised) == 1, f"{raised_text}: {outcome_of(run=run)}"
+    raised = failing.raised[0]
+    assert_sent_nothing(run=run)
+    expected = IMPORT_FAILED_REFUSAL.format(
+        verb=resolved.verb, module=INSTALL_MODE_MODULE, kind=type(raised).__name__, error=raised
+    )
+    assert_one_refusal(run=run, expected={expected})
+
+
+# --- Design C3 step 1: `call` of an ID no record declares is left to the handler -----------------------------------
+
+DEST_OPERATION_ID = "operation_id"
+#: A REST ID and a GraphQL ID that no record declares (`registry.lookup`, `registry.graphql_lookup`).
+UNDECLARED_REST_ID = "issues/levitate"
+UNDECLARED_GRAPHQL_ID = "graphql/levitateIssue"
+UNDECLARED_IDS = (
+    pytest.param(UNDECLARED_REST_ID, id="rest-id"),
+    pytest.param(UNDECLARED_GRAPHQL_ID, id="graphql-id"),
+)
+#: What the no-commit refusal's line says, whatever the verb and the record.
+NAMED_NO_COMMIT_INSTALL = "this clone is a no-commit install"
+
+
+def assert_no_record_declares(*, wrapper: ModuleType, operation_id: str) -> None:
+    """``operation_id`` is declared by no record: the lookup ``cmd_call`` uses for it raises ``ValueError``."""
+    registry = wrapper.registry
+    graphql = operation_id.startswith(registry.GRAPHQL_ID_PREFIX)
+    lookup = registry.graphql_lookup if graphql else registry.lookup
+    with pytest.raises(ValueError):
+        lookup(operation_id=operation_id)
+
+
+@pytest.mark.parametrize(argnames="operation_id", argvalues=UNDECLARED_IDS)
+def test_call_of_an_undeclared_id_is_classified_none(operation_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1.1, UB-3 (design C3 step 1: an ID no record declares is left to the handler): ``_no_commit_kind`` answers
+    None for the parser's ``call`` leaf given a REST or a GraphQL ID that no record declares."""
+    wrapper = fx.load_script(path=ENTRY_SCRIPT, name=WRAPPER_MODULE, monkeypatch=monkeypatch)
+    assert_no_record_declares(wrapper=wrapper, operation_id=operation_id)
+    classify = getattr(wrapper, CLASSIFIER)
+    leaves = dict(parser_leaves(parser=wrapper._build_parser()))
+    namespace = argparse.Namespace(**{**vars(leaves[CALL_WORDS]), DEST_OPERATION_ID: operation_id})
+
+    answered = classify(args=namespace)
+
+    assert answered is None, f"_no_commit_kind answers {answered!r} for call {operation_id}, not None"
+
+
+@pytest.mark.parametrize(argnames="operation_id", argvalues=UNDECLARED_IDS)
+def test_call_of_an_undeclared_id_gets_the_handler_refusal(
+    operation_id: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1.1, UB-3 (design C3 step 1): in a no-commit install ``call`` of an ID no record declares reaches
+    ``cmd_call``, which refuses it with exit 2 before any request as it does with no record: the one log record naming
+    the ID is the no-record run's, and no record is the no-commit refusal."""
+    caplog.set_level(level=logging.DEBUG)
+    invocation = Invocation(verb="call", argv=("call", operation_id))
+    named = json.dumps(obj=operation_id)
+    control = run_in_clone(
+        invocation=invocation,
+        root=tmp_path / CONTROL_DIR,
+        record=None,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    assert_no_record_declares(wrapper=control.wrapper, operation_id=operation_id)
+    assert_sent_nothing(run=control)
+    handler_refusal = [message for message in control.messages if named in message]
+    assert len(handler_refusal) == 1, f"no single log record of the control names {named}: {outcome_of(run=control)}"
+
+    run = run_in_clone(
+        invocation=invocation,
+        root=tmp_path / NO_COMMIT_DIR,
+        record=NO_COMMIT_RECORD,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    assert_sent_nothing(run=run)
+    no_commit_refusals = expected_refusals(template=NO_COMMIT_REFUSAL, verb=invocation.verb, root=run.root)
+    no_commit = [
+        message for message in run.messages if message in no_commit_refusals or NAMED_NO_COMMIT_INSTALL in message
+    ]
+    assert no_commit == [], f"call {operation_id} got the no-commit refusal: {outcome_of(run=run)}"
+    naming = [message for message in run.messages if named in message]
+    assert naming == handler_refusal, f"not cmd_call's refusal of the control: {outcome_of(run=run)}"

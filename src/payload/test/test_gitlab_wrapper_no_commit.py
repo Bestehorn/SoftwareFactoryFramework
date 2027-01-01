@@ -11,8 +11,11 @@ naming the record and its problem (AC-1.2). ``mr create`` is sent only when the 
 ``not-required``; ``required`` and ``unasked`` refuse naming the answer, ``unasked`` also the ``set`` command the
 operator records it with (AC-6.4). Sent although they write: the companion creation ``tenant-scale#create-a-project``,
 and ``ai-coding#update-a-merge-request`` given ``description`` alone and no ``--input``. With no record or a
-``committed`` one every subcommand is served as before (UB-1); in a no-commit clone every subcommand that is not a
-refused verb is too (UB-3); and the test marker's refusal comes before the no-commit one (UB-5).
+``committed`` one every subcommand is served as before (UB-1), and so it is where ``import install_mode`` finds no
+such module, an install older than #177; an import of it that raises anything else refuses such a verb, naming the
+error (AC-1.1, design C3 step 2). In a no-commit clone every subcommand that is not a refused verb is served as before
+(UB-3), ``call`` of an ID no record declares on its endpoint meeting ``call``'s own refusal; and the test marker's
+refusal comes before the no-commit one (UB-5).
 
 The seams are ``test_gitlab_wrapper_marker.py``'s: ``main(argv=...)`` of a freshly loaded entry script
 (``gitlab_wrapper_fixtures.load_wrapper`` and ``run_main``) with the working directory a project whose settings and
@@ -42,7 +45,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Any, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 import pytest
 
@@ -872,3 +875,180 @@ def test_the_marker_refusal_comes_first(argv: Tuple[str, ...], harness: Harness)
     assert run.steward_calls == (), outcome_of(run=run)
     assert len(naming(run=run, texts=(MARKER_OPTION,))) == 1, outcome_of(run=run)
     assert naming(run=run, texts=(NO_COMMIT_WORD,)) == [], outcome_of(run=run)
+
+
+# --- AC-1.1, UB-1: the import of install_mode -------------------------------------------------------------------------
+
+#: `gitlab_wrapper.IMPORT_FAILED_LINE`: the refusal of a verb whose `import install_mode` raised (design C3 step 2),
+#: asserted with `hasattr` before it is read.
+NAME_IMPORT_FAILED_LINE = "IMPORT_FAILED_LINE"
+#: `gitlab_wrapper.INSTALL_MODE_MODULE`: the mode script beside the entry script, imported by `_install_mode_module`.
+INSTALL_MODE_MODULE = "install_mode"
+INSTALL_MODE_FILE_NAME = f"{INSTALL_MODE_MODULE}.py"
+#: The two `install_mode` stand-ins whose import raises, as `test_run_checks.install_mode_whose_import_raises` and
+#: `install_mode_whose_import_raises_a_runtime_error` write them: one imports a module that exists nowhere, so its
+#: ModuleNotFoundError names that module and not install_mode; the other raises a RuntimeError. Each with the kind and
+#: the text of the error its import raises.
+ABSENT_DEPENDENCY = "install_mode_dependency_that_exists_nowhere"
+ABSENT_DEPENDENCY_SOURCE = f"import {ABSENT_DEPENDENCY}\n"
+ABSENT_DEPENDENCY_TEXT = f"No module named {ABSENT_DEPENDENCY!r}"
+RUNTIME_ERROR_TEXT = "the install_mode stand-in fails at import"
+RUNTIME_ERROR_SOURCE = f"raise RuntimeError({RUNTIME_ERROR_TEXT!r})\n"
+STAND_IN_DIR_NAME = "raising-install-mode"
+IMPORT_FAILURES = (
+    pytest.param(
+        ABSENT_DEPENDENCY_SOURCE,
+        ModuleNotFoundError.__name__,
+        ABSENT_DEPENDENCY_TEXT,
+        id="module-not-found-naming-another-module",
+    ),
+    pytest.param(RUNTIME_ERROR_SOURCE, RuntimeError.__name__, RUNTIME_ERROR_TEXT, id="runtime-error"),
+)
+#: The verbs `_install_mode_module` is reached for: a handler verb, a delivery verb and the verb that opens a merge
+#: request, as AC-1.2's rows name them.
+IMPORT_FAILURE_WRITES = UNREADABLE_WRITES
+
+
+def hide_install_mode(*, monkeypatch: pytest.MonkeyPatch) -> None:
+    """For the rest of the test, ``import install_mode`` raises a ModuleNotFoundError naming install_mode, as it does
+    beside an entry script with no ``scripts/install_mode.py`` (an install older than #177): the import system raises
+    it for a name ``sys.modules`` maps to None (``test_run_checks.hide_install_mode``). ``modules`` is ``sys.modules``
+    typed so that it may be given None."""
+    modules: Mapping[str, object] = sys.modules
+    monkeypatch.setitem(dic=modules, name=INSTALL_MODE_MODULE, value=None)
+
+
+def raise_on_import(*, monkeypatch: pytest.MonkeyPatch, directory: Path, source: str) -> None:
+    """For the rest of the test, ``import install_mode`` runs ``source``: an ``install_mode.py`` written to
+    ``directory``, which is put first on ``sys.path``, with ``sys.modules`` holding no install_mode
+    (``test_run_checks.install_mode_whose_import_raises``)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / INSTALL_MODE_FILE_NAME).write_text(data=source, encoding=TEXT_ENCODING)
+    monkeypatch.delitem(dic=sys.modules, name=INSTALL_MODE_MODULE, raising=False)
+    monkeypatch.syspath_prepend(path=str(directory))
+
+
+@pytest.mark.parametrize(argnames=("argv", "answers"), argvalues=COMMITTED_ROWS)
+def test_no_install_mode_beside_the_script_sends_as_before(
+    argv: Tuple[str, ...], answers: Tuple[Answer, ...], harness: Harness
+) -> None:
+    """UB-1, an install older than #177 (design C3 step 2: where there is no ``install_mode`` beside the script it
+    returns): with the no-commit record, ``issue comment``, ``enqueue-pr`` and ``mr create`` exit 2 while
+    ``install_mode`` imports; once ``import install_mode`` raises the ModuleNotFoundError naming install_mode, the same
+    argv in the same no-commit clone is served exactly as with no record: the same exit, 0, the same requests and
+    steward calls, and nothing logged naming the no-commit mode, the record or ``install_mode``."""
+    no_commit = record_bytes(mode=MODE_NO_COMMIT)
+    control = harness.run(argv=argv, record=NO_RECORD, answers=answers)
+    assert control.exit_code == EXIT_OK, outcome_of(run=control)
+    refused = harness.run(argv=argv, record=no_commit, answers=answers)
+    assert refused.exit_code == EXIT_REFUSED, outcome_of(run=refused)
+    hide_install_mode(monkeypatch=harness.monkeypatch)
+
+    run = harness.run(argv=argv, record=no_commit, answers=answers)
+
+    assert_same(run=run, control=control, record=harness.shown_record)
+    assert naming(run=run, texts=(INSTALL_MODE_MODULE,)) == [], outcome_of(run=run)
+
+
+@pytest.mark.parametrize(argnames=("source", "kind", "error_text"), argvalues=IMPORT_FAILURES)
+@pytest.mark.parametrize(argnames="argv", argvalues=IMPORT_FAILURE_WRITES)
+def test_an_import_of_install_mode_that_raises_refuses_naming_it(
+    argv: Tuple[str, ...], source: str, kind: str, error_text: str, harness: Harness
+) -> None:
+    """AC-1.1 fail-closed (design C3 step 2: any other failure of the import refuses a ``REFUSED`` or ``OPENS_PULL``
+    verb with exit 2, naming the import error): a control run with no record sends the argv's request or starts the
+    steward; with the no-commit record and an ``install_mode`` whose import raises a ModuleNotFoundError naming another
+    module, or a RuntimeError, the same argv exits 2, sends no request, starts no steward, prints nothing, and logs
+    exactly one record naming the verb, ``install_mode``, the error's kind and its text, which is the entry script's
+    ``IMPORT_FAILED_LINE`` filled in with them."""
+    wrapper = fx.load_wrapper(module_name=WRAPPER_MODULE)
+    assert hasattr(wrapper, NAME_IMPORT_FAILED_LINE), f"{fx.WRAPPER_FILE} does not define {NAME_IMPORT_FAILED_LINE}"
+    verb = verb_words(argv=argv)
+    expected = getattr(wrapper, NAME_IMPORT_FAILED_LINE).format(verb=verb, kind=kind, error=error_text)
+    answers = (NOTE_ANSWER, MR_CREATE_ANSWER)
+    control = harness.run(argv=argv, record=NO_RECORD, answers=answers)
+    assert control.requests or control.steward_calls, f"the control run sent nothing: {outcome_of(run=control)}"
+    raise_on_import(monkeypatch=harness.monkeypatch, directory=harness.root.parent / STAND_IN_DIR_NAME, source=source)
+
+    run = harness.run(argv=argv, record=record_bytes(mode=MODE_NO_COMMIT), answers=answers)
+
+    assert_refused(run=run, texts=(verb, INSTALL_MODE_MODULE, kind, error_text))
+    assert [message for message in run.messages if message == expected] == [expected], outcome_of(run=run)
+
+
+# --- AC-1.1, UB-3: a call no record declares --------------------------------------------------------------------------
+
+#: `call` of an ID no record declares on the endpoint given (design C3 step 1: left to the handler, whose
+#: `call.prepare_call` refuses it in `registry.lookup` with exit 2 before any request): an ID no family and no
+#: `graphql_only` record declares, a write record's ID on an endpoint none of its records declares, and a GraphQL
+#: mutation given an endpoint. Each with the words of the handler's refusal (`registry.lookup`'s `ValueError`).
+OP_UNDECLARED = "plan#an-operation-no-record-declares"
+NOTES_ON_MR = "POST /projects/:id/merge_requests/:merge_request_iid/notes"
+GRAPHQL_ENDPOINT = "POST /graphql"
+UNKNOWN_ID_CALL = (CALL, OP_UNDECLARED)
+OTHER_ENDPOINT_CALL = (
+    CALL,
+    OP_AWARD_EMOJI,
+    "--path",
+    f"merge_request_iid={MR_IID}",
+    "-f",
+    "name=thumbsup",
+    "--endpoint",
+    NOTES_ON_MR,
+)
+GRAPHQL_ENDPOINT_CALL = (*GRAPHQL_MUTATION_CALL, "--endpoint", GRAPHQL_ENDPOINT)
+UNDECLARED_CALL_ARGVS = (UNKNOWN_ID_CALL, OTHER_ENDPOINT_CALL, GRAPHQL_ENDPOINT_CALL)
+PHRASE_UNKNOWN_ID = "unknown operation id"
+PHRASE_NOT_ITS_ENDPOINT = "is none of its endpoints"
+PHRASE_TAKES_NO_ENDPOINT = "takes no endpoint"
+UNDECLARED_CALLS = (
+    pytest.param(UNKNOWN_ID_CALL, PHRASE_UNKNOWN_ID, id="unknown-id"),
+    pytest.param(OTHER_ENDPOINT_CALL, PHRASE_NOT_ITS_ENDPOINT, id="write-id-on-another-endpoint"),
+    pytest.param(GRAPHQL_ENDPOINT_CALL, PHRASE_TAKES_NO_ENDPOINT, id="graphql-mutation-given-an-endpoint"),
+)
+#: The words of design C3 step 3's refusal (`gitlab_wrapper.NO_COMMIT_LINE`), which a call the handler refuses does not
+#: meet.
+PHRASE_NO_COMMIT_REFUSAL = "this clone is a no-commit install"
+
+
+def test_a_call_no_record_declares_is_left_to_the_handler() -> None:
+    """AC-1.1, UB-3 (design C3 step 1: an ID no record declares is left to the handler): each argv parsed by the entry
+    script's parser, ``_no_commit_kind`` gives None to ``call`` of an ID no record declares, of a write record's ID on
+    an endpoint none of its records declares, and of a GraphQL mutation given an endpoint; and ``REFUSED`` to the write
+    records of ``WRITE_RECORD_CALLS``, the same IDs on endpoints they declare among them."""
+    wrapper = fx.load_wrapper(module_name=WRAPPER_MODULE)
+    missing = [name for name in NEW_WRAPPER_NAMES if not hasattr(wrapper, name)]
+    assert missing == [], f"{fx.WRAPPER_FILE} does not define design C3's {missing}"
+    parser = wrapper.build_parser()
+    classify = getattr(wrapper, NAME_KIND)
+
+    declared = {argv: classify(argv=list(argv), args=parser.parse_args(args=list(argv))) for argv in WRITE_RECORD_CALLS}
+    undeclared = {
+        argv: classify(argv=list(argv), args=parser.parse_args(args=list(argv))) for argv in UNDECLARED_CALL_ARGVS
+    }
+
+    assert declared == {argv: getattr(wrapper, NAME_REFUSED) for argv in WRITE_RECORD_CALLS}, declared
+    assert undeclared == {argv: None for argv in UNDECLARED_CALL_ARGVS}, undeclared
+
+
+@pytest.mark.parametrize(argnames=("argv", "phrase"), argvalues=UNDECLARED_CALLS)
+def test_a_call_no_record_declares_meets_the_handlers_refusal(
+    argv: Tuple[str, ...], phrase: str, harness: Harness
+) -> None:
+    """AC-1.1, UB-3 (design C3 step 1: the handler refuses an ID no record declares with exit 2 before any request):
+    with no record, the ``call`` exits 2, sends nothing and logs one record holding the handler's refusal; with the
+    no-commit record it is served the same: exit 2, no request, no steward, the same log records, and none of them
+    holding the no-commit refusal or the record path."""
+    control = harness.run(argv=argv, record=NO_RECORD)
+    assert control.exit_code == EXIT_REFUSED, outcome_of(run=control)
+    assert control.requests == (), outcome_of(run=control)
+    assert len(naming(run=control, texts=(phrase,))) == 1, outcome_of(run=control)
+
+    run = harness.run(argv=argv, record=record_bytes(mode=MODE_NO_COMMIT))
+
+    assert run.exit_code == EXIT_REFUSED, outcome_of(run=run)
+    assert run.requests == (), outcome_of(run=run)
+    assert run.steward_calls == (), outcome_of(run=run)
+    assert run.messages == control.messages, f"{outcome_of(run=run)} // control: {outcome_of(run=control)}"
+    assert naming(run=run, texts=(PHRASE_NO_COMMIT_REFUSAL,)) == [], outcome_of(run=run)
+    assert naming(run=run, texts=(harness.shown_record,)) == [], outcome_of(run=run)

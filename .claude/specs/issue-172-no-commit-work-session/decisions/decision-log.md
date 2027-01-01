@@ -229,3 +229,12 @@ Correction, appended: DL-021 was recorded at 2027-01-01T02:26Z (`date -u`), not 
 **Evidence:** `requirements.md` AC-2.1; `src/hooks/gate_claim.py` `run`; `test/e2e_installer/e2e_companion.py` `is_claim_no_commit_allow`; evidence/green/installer-e2e.txt
 **Supersedes:** none
 **Artifacts touched:** `test/e2e_installer/e2e_companion.py`
+
+## DL-026 — 2027-01-01T04:32:23Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Verification 01's V-1, V-2 and V-3 are accepted and closed with tests only (the implementation is unchanged): the wrappers' missing and failing `install_mode` import, `call` with an undeclared ID, and `record_mode` with a disclosure that is no answer; then a delta verification.
+**Driver:** review/adversarial-verifier/verify-01.md V-1, V-2, V-3 (surviving mutants on lines this change added).
+**Alternatives considered:** Remove the uncovered branches (V-1's fail-closed import is design C3 step 2; V-3's raise guards the library call the CLI cannot reach).
+**Evidence:** review/adversarial-verifier/verify-01.md § Step 5; CI run 53086219443 success on 4f65bba
+**Supersedes:** none
+**Artifacts touched:** `src/payload/test/test_github_wrapper_no_commit.py`, `src/payload/test/test_gitlab_wrapper_no_commit.py`, `src/payload/test/test_install_mode.py`

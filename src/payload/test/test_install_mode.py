@@ -9,8 +9,10 @@ a dataclass, and ``dataclasses`` reads a class's module from there), as ``test_f
 does, and reads each name only after an ``assert hasattr`` naming it. The AC-2.2 property loads it the same way inside
 its ``@given`` body, through ``pytest.MonkeyPatch.context()``. A missing script fails each row on that assertion, never
 at collection. The #172 rows that call ``read_disclosure`` assert it after ``main``, ``Clone`` and ``ModeRecordError``
-(``load_disclosure_reader``); the other #172 rows run ``set`` and ``get`` through ``main`` alone, so an option the
-parser does not take ends in argparse's usage exit, 2, which their exit-status assertion reads.
+(``load_disclosure_reader``); the #172 row that calls ``record_mode`` with a disclosure that is no answer, which
+``set``'s ``--disclosure`` choices never pass on, asserts ``Clone``, ``ModeRecordError`` and ``record_mode``; the other
+#172 rows run ``set`` and ``get`` through ``main`` alone, so an option the parser does not take ends in argparse's usage
+exit, 2, which their exit-status assertion reads.
 
 Seams: ``main(argv=...)`` runs one command in-process from the working directory, the project root (design D1); its
 standard output is captured with ``contextlib.redirect_stdout``, since ``_emit`` writes to ``sys.stdout`` as
@@ -111,6 +113,10 @@ NAME_HIDDEN_PATHS = "hidden_paths"
 HIDDEN_PATHS_NAMES = (NAME_CLONE, NAME_HIDDEN_PATHS)
 NAME_MODE_RECORD_ERROR = "ModeRecordError"
 NAME_READ_DISCLOSURE = "read_disclosure"
+NAME_RECORD_MODE = "record_mode"
+#: The names the #172 row that calls `record_mode` reads: `Clone.at` to find the clone, the error it raises, and the
+#: writer itself (issue #172 design C2).
+RECORD_MODE_NAMES = (NAME_CLONE, NAME_MODE_RECORD_ERROR, NAME_RECORD_MODE)
 #: The names the #172 rows read besides `read_disclosure`: `main`, `Clone.at` to find the clone, and the error
 #: `read_disclosure` raises (issue #172 design C2).
 DISCLOSURE_NAMES = (NAME_MAIN, NAME_CLONE, NAME_MODE_RECORD_ERROR)
@@ -431,6 +437,18 @@ BAD_DISCLOSURE_RECORDS: Tuple[Tuple[bytes, str], ...] = (
     (disclosure_record_bytes(mode=MODE_NO_COMMIT, disclosure=None), "a-null"),
     (NOT_JSON_BYTES, "not-json"),
 )
+#: Design C2 ("A disclosure outside `DISCLOSURES` raises it too"): values `record_mode` is given with `no-commit` that
+#: are no answer: another word, the empty text, an answer in another case, an answer with an underscore for its hyphen,
+#: and the state `unasked`, which `get --disclosure` prints but no record holds.
+NO_ANSWER_DISCLOSURES: Tuple[Tuple[str, str], ...] = (
+    ("maybe", "another-word"),
+    ("", "empty"),
+    ("Required", "another-case"),
+    ("not_required", "an-underscore"),
+    (STATE_UNASKED, "the-unasked-state"),
+)
+#: What every refusal of `record_mode` says, so the operator knows the record was left as it was.
+NOTHING_WRITTEN = "nothing was written"
 
 
 # --- Files ----------------------------------------------------------------------------------------------------------
@@ -881,6 +899,42 @@ def test_a_bad_disclosure_member_exits_1_naming_the_record(
     assert RECORD_FILENAME in caught.value.message, (
         f"the error does not name {RECORD_FILENAME}: {caught.value.message!r}"
     )
+
+
+@pytest.mark.parametrize(argnames="prior", argvalues=PRIOR_RECORDS, ids=PRIOR_RECORD_IDS)
+@pytest.mark.parametrize(
+    argnames="value",
+    argvalues=[value for value, _ in NO_ANSWER_DISCLOSURES],
+    ids=[label for _, label in NO_ANSWER_DISCLOSURES],
+)
+def test_record_mode_refuses_a_disclosure_that_is_no_answer(
+    value: str, prior: Optional[bytes], repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-6.1, design C2 ("A disclosure outside `DISCLOSURES` raises it too"): `record_mode(mode="no-commit",
+    disclosure=<value>)` for a value that is neither `required` nor `not-required` raises `ModeRecordError`, whose
+    message names `--disclosure`, the value as `repr` writes it (so the empty value is named too) and says nothing was
+    written; the record stays as it was, absent or byte-identical. `set`'s `--disclosure` choices keep such a value
+    from the command line, so the row calls `record_mode` itself, and catches the error with `try` so that a call that
+    raises nothing fails on an assertion naming what it wrote."""
+    module = load_script(monkeypatch=monkeypatch, names=RECORD_MODE_NAMES)
+    project = repos.repository()
+    record = record_path(common=repos.common(project=project))
+    if prior is not None:
+        write_bytes(path=record, data=prior)
+    clone = module.Clone.at(root=project)
+
+    refused: Optional[str] = None
+    try:
+        module.record_mode(clone=clone, mode=MODE_NO_COMMIT, disclosure=value)
+    except module.ModeRecordError as error:
+        refused = error.message
+    after = read_or_absent(path=record)
+
+    assert refused is not None, f"record_mode accepted the disclosure {value!r}: the record holds {after!r}"
+    assert OPTION_DISCLOSURE in refused, f"the error does not name {OPTION_DISCLOSURE}: {refused!r}"
+    assert repr(value) in refused, f"the error does not name the value {value!r}: {refused!r}"
+    assert NOTHING_WRITTEN in refused, f"the error does not say {NOTHING_WRITTEN!r}: {refused!r}"
+    assert after == prior, f"the refused record_mode changed {record}: {prior!r} became {after!r}"
 
 
 # --- AC-2.2: the exclude file ---------------------------------------------------------------------------------------
