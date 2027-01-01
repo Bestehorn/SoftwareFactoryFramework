@@ -1,0 +1,90 @@
+# Decision Log
+
+## DL-001 — 2027-01-01T10:57:50Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M: requirements, design and tasks under the M caps, the full review panel, wave-parallel implementation.
+**Driver:** #229's ask spans the tracked hooks, the setup script, the session-start gate and the installer end-to-end check, with one open design choice (how a selected command reaches a tracked hook).
+**Alternatives considered:** S — rejected, the ask holds a design choice and more than one component.
+**Evidence:** #229 body, "Tier: M" and "Open questions"; #209 comment 8278858220 (A1, A2).
+**Artifacts touched:** prompts.md, decisions/decision-log.md
+
+## DL-002 — 2027-01-01T11:10:30Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** The selection and the record cover both install modes; the no-commit framework hooks read the same record.
+**Driver:** #229 title "Start the git hooks with the host's Python"; A4 "209 first, 179 reuses"; the no-commit hooks are copies of the same program (UB-3), so a committed-only scope leaves a python3-only no-commit host failing.
+**Alternatives considered:** committed installs only, the no-commit hooks a ledger row — rejected, it splits one program's start in two.
+**Evidence:** `templates/githooks/pre-commit` module docstring ("are this one program"); `setup_hooks._enable_no_commit`, `_repair_no_commit`.
+**Artifacts touched:** requirements.md (Glossary "The git hooks", AC-1.1, AC-2.1, AC-3.2, AC-3.3, UB-4, Residuals)
+
+## DL-003 — 2027-01-01T11:10:30Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** Open question 1 settled: both hook files keep one program whose first two lines are a fixed `#!/bin/sh` line and a line that is a shell `exec` of the recorded interpreter and a Python string; the record is per clone, outside tracked files. This supersedes #209 AC-3.4's fixed `#!/usr/bin/env` first line and its "no template starts a shell" pin.
+**Driver:** AC-2.1 with UB-1 (`.githooks` stays the hooks path) on Git below 2.54 (this host `git version 2.53.0.windows.2`): Git for Windows `parse_interpreter` keeps only a command name from a `#!` line, so no first line can name a per-host interpreter; only a fixed shell line can.
+**Alternatives considered:** Git 2.54 `hook.<name>.command` — runs in addition to the hooks-path hook and is not read below 2.54; untracked host-specific copies — breaks UB-1 and still names only a command on Windows; a separate sh starter file — breaks UB-4.
+**Evidence:** research answer of 2027-01-01 (git-scm git-hook 2.54.0 "the default <hook-name> from the hookdir is run last"; RelNotes 2.54.0; git-for-windows `compat/mingw.c` `parse_interpreter`; pre-commit `resources/hook-tmpl` `#!/bin/sh` + `exec "$INSTALL_PYTHON"`); #229 work item "Settle open question 1 in the spec".
+**Artifacts touched:** requirements.md (UB-4)
+
+## DL-004 — 2027-01-01T11:40:00Z — spec-author — phase:DESIGN
+
+**Decision:** The record is the local config key `framework.gitHookCommand` holding the candidate's NAME, read by the header with one `git config --local --get`; with no record the header starts `python`.
+**Driver:** AC-2.1, AC-3.2; every worktree reads `<common>/config`; a common-dir file would be opened by the MSYS2 shell through a Windows path.
+**Alternatives considered:** a one-line file in the git common directory; the absolute path the candidate resolved to (quoting, a moved interpreter).
+**Evidence:** design.md § Data; git-scm git-worktree "CONFIGURATION FILE".
+**Artifacts touched:** design.md
+
+## DL-005 — 2027-01-01T11:40:00Z — spec-author — phase:DESIGN
+
+**Decision:** A config write is verified by comparing `git config --local --list -z` before and after (less the written key) and a damaging write is restored from a per-write copy through `config.lock` taken with `O_EXCL`, then renamed; the copy is removed after an undamaged write.
+**Driver:** AC-4.1, AC-4.2; git's own lock protocol (`lockfile.h`) so a concurrent git writer is not overwritten.
+**Alternatives considered:** a plain `shutil.copyfile` restore as ccet does — ignores git's lock.
+**Evidence:** design.md § Data, § Error handling; ccet `set_hooks_path_safely`.
+**Artifacts touched:** design.md
+
+## DL-006 — 2027-01-01T11:40:00Z — spec-author — phase:DESIGN
+
+**Decision:** The gate's interpreter warning (`GIT_HOOK_INTERPRETER`, `_interpreter_line`, `INTERPRETER_LINE`) is removed; the setup child's selection lines are the one voice. No `MSYS2_ARG_CONV_EXCL` is set: every program the hook starts would inherit it (UB-3); the conversion residual is routed to the ledger.
+**Driver:** AC-3.2, AC-3.3, UB-3; today's `#!/usr/bin/env python` already starts Python through the MSYS2 `env.exe`, so the conversion is not new.
+**Alternatives considered:** keep the gate's warning beside the child's line — two answers to one question.
+**Evidence:** design.md C3, § Residuals; git-for-windows `compat/mingw.c` `parse_interpreter`.
+**Artifacts touched:** design.md
+
+## DL-007 — 2027-01-01T11:55:00Z — issue-work-orchestrator — phase:DESIGN-REVIEW
+
+**Decision:** Design review 01: 12 A/B findings → 7 root causes, all accepted as restatements; AC-3.2/AC-3.3 narrowed to "its hooks-path part does not fail" (what the design already does); three C findings routed to § Residuals; best-practice C1 not acted on.
+**Driver:** review/review-latest.md R1–R7; spec-review C1; best-practice C1 (the replacement subcommands need Git 2.46).
+**Alternatives considered:** re-select the command after a failed hooks-path repair — a second failure line where the first already names the setup command.
+**Evidence:** review/review-latest.md; review/spec-review/iteration-01.md#C1.
+**Artifacts touched:** review/review-latest.md
+
+## DL-008 — 2027-01-01T11:55:00Z — issue-work-orchestrator — phase:DESIGN-REVIEW
+
+**Decision:** Only an exit-0 write can be damaging: a refused write (or a runner that raises) removes its copy and fails with today's error; the restore writes through an `O_BINARY` lock given the config file's mode, and failure texts mask a key's subsection.
+**Driver:** review R5 (a restore after a refusal reverts the lock holder's change), R2, R3, R4.
+**Alternatives considered:** restore after every non-zero exit — data loss under a concurrent writer.
+**Evidence:** review/spec-review/iteration-01.md#B1; review/security/iteration-01.md#S-A1, #S-B1, #S-B2.
+**Supersedes:** DL-005 (its restore-after-any-failure and lock-creation parts)
+**Artifacts touched:** requirements.md Glossary, design.md C3
+
+## DL-009 — 2027-01-01T12:00:36Z — spec-author — phase:DESIGN-REVIEW
+
+**Decision:** Applying R2, R3, R5 and security C2/C3, `_restore` drops its writes-nothing case, a raising runner counts as a non-zero exit at every git call of `_write_config`, and the lock's `chmod` is `_restore` step 2, with `mode` passed in.
+**Driver:** R5 (no exit-0 damaging write leaves the copy's bytes); S-C2 (the restated "left unnamed only where the process is killed" clause); S-C3 (step 4 removes the lock after a failed step 2 or 3).
+**Alternatives considered:** keep the writes-nothing case — dead after R5; judge only a raising write — a raising listing would leave the copy unnamed.
+**Evidence:** review/spec-review/iteration-01.md#B1; review/security/iteration-01.md#S-C2, #S-C3; design.md C3.
+**Artifacts touched:** design.md C3
+
+## DL-010 — 2027-01-01T12:35:00Z — issue-work-orchestrator — phase:DESIGN-REVIEW
+
+**Decision:** Design review 02: one B (the path-lookup agreement row) and the C/D restatements accepted; a read-only lock is made `0o600` before its removal (security S2-C1), not left unchanged on Windows; iteration 03 is a test-architect delta only.
+**Driver:** review/review-latest.md R8; five lanes READY with no open A/B; best-practice's no-chmod option would drop a read-only flag on restore.
+**Alternatives considered:** a full six-lane iteration 03 — re-reviews wording the READY lanes already passed.
+**Evidence:** review/<lane>/iteration-02.md verdict lines; review/security/iteration-02.md#S2-C1.
+**Artifacts touched:** review/review-latest.md
+
+## DL-011 — 2027-01-01T12:18:22Z — issue-work-orchestrator — phase:DESIGN-REVIEW
+
+**Decision:** The design is approved after iteration 03 (every lane READY, 0 A/B); test-architect iteration-03 C1 and C2 are applied as two test-row restatements (the restored mode from `0o640`; a failed `_replace` leaves no lock). Timestamps of DL-007, DL-008 and DL-010 ran ahead of the clock; this entry's is from `date -u`.
+**Driver:** review/test-architect/iteration-03.md verdict READY; iteration-02 lanes READY.
+**Alternatives considered:** leave the two C findings to the tasks review — the rows they restate are written in wave 1.
+**Evidence:** review/<lane>/iteration-02.md, review/test-architect/iteration-03.md.
+**Artifacts touched:** design.md § Testing Strategy AC-4.2
