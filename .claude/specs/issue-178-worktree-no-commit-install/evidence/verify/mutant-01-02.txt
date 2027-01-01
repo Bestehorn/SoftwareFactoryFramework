@@ -1,0 +1,46 @@
+mutant 01-02 applied: src/payload/scripts/install_mode.py sha256 a372bf4a7f1abdda9c784b791aa0a2ff842e93308d80d1f33ea1846505b685f3 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+.F...........................                                            [100%]
+================================== FAILURES ===================================
+_________ test_the_local_settings_file_is_rewritten_for_the_worktree __________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode_worktree.py:1230: in test_the_local_settings_file_is_rewritten_for_the_worktree
+    rewritten_for_the_worktree()
+src\payload\test\test_install_mode_worktree.py:1216: in rewritten_for_the_worktree
+    @hypothesis.given(case=settings_cases())
+               ^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode_worktree.py:1227: in rewritten_for_the_worktree
+    assert json_order(document=written) == json_order(document=expected), f"{case}: gave {data!r}"
+E   AssertionError: SettingsCase(document={'hooks': {'env': {'TMPDIR': 'a nested env is kept'}}, 'TMP': 'a top-level variable is kept', 'env': {'PATH': 'kept', 'TMPDIR': '/the/main/tmp/os-temp', 'TEMP': 1, 'TMP': None, 'TMPDIR_KEPT': 'kept'}, 'permissions': {'deny': ['Read(./credentials/**)']}}, data=b'{\r\n  "hooks": {\r\n    "env": {\r\n      "TMPDIR": "a nested env is kept"\r\n    }\r\n  },\r\n  "TMP": "a top-level variable is kept",\r\n  "env": {\r\n    "PATH": "kept",\r\n    "TMPDIR": "/the/main/tmp/os-temp",\r\n    "TEMP": 1,\r\n    "TMP": null,\r\n    "TMPDIR_KEPT": "kept"\r\n  },\r\n  "permissions": {\r\n    "deny": [\r\n      "Read(./credentials/**)"\r\n    ]\r\n  }\r\n}\r\n'): gave b'{\n  "hooks": {\n    "env": {\n      "TMPDIR": "a nested env is kept"\n    }\n  },\n  "TMP": "a top-level variable is kept",\n  "env": {\n    "PATH": "kept",\n    "TMPDIR": "/the/main/tmp/os-temp",\n    "TEMP": 1,\n    "TMP": null,\n    "TMPDIR_KEPT": "kept"\n  },\n  "permissions": {\n    "deny": [\n      "Read(./credentials/**)"\n    ]\n  }\n}\n'
+E   assert '{"hooks": {"...tials/**)"]}}' == '{"hooks": {"...tials/**)"]}}'
+E     
+E     Skipping 119 identical leading characters in diff, use -v to show
+E     [0m[91m- TMPDIR": "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39144\\popen-gw1\\test_the_local_settings_file_i0\\issue-7\\tmp\\os-temp", "TEMP": "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39144\\popen-gw1\\test_the_local_settings_file_i0\\issue-7\\tmp\\os-temp", "TMP": "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39144\\popen-gw1\\test_the_local_settings_file_i0\\issue-7\\tmp\\os-temp", "TMPDIR_KEPT": "kept"}, "permissions": {"deny": ["...
+E     
+E     ...Full output truncated, use '-vv' to show
+E   Failing explicit example: rewritten_for_the_worktree(
+E       case=SettingsCase(document={'hooks': {'env': {'TMPDIR': 'a nested env is kept'}},
+E         'TMP': 'a top-level variable is kept',
+E         'env': {'PATH': 'kept',
+E          'TMPDIR': '/the/main/tmp/os-temp',
+E          'TEMP': 1,
+E          'TMP': None,
+E          'TMPDIR_KEPT': 'kept'},
+E         'permissions': {'deny': ['Read(./credentials/**)']}},
+E        data=b'{\r\n  "hooks": {\r\n    "env": {\r\n      "TMPDIR": "a nested env is kept"\r\n    }\r\n  },\r\n  "TMP": "a top-level variable is kept",\r\n  "env": {\r\n    "PATH": "kept",\r\n    "TMPDIR": "/the/main/tmp/os-temp",\r\n    "TEMP": 1,\r\n    "TMP": null,\r\n    "TMPDIR_KEPT": "kept"\r\n  },\r\n  "permissions": {\r\n    "deny": [\r\n      "Read(./credentials/**)"\r\n    ]\r\n  }\r\n}\r\n'),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_local_settings_file_is_rewritten_for_the_worktree
+=================== 1 failed, 28 passed in 71.25s (0:01:11) ===================
+exit=1
+mutant 01-02 restored: src/payload/scripts/install_mode.py sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

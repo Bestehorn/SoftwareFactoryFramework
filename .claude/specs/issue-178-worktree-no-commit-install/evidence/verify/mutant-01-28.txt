@@ -1,0 +1,24 @@
+mutant 01-28 applied: clients/claude/agents/issue-work-orchestrator.md sha256 5e778d5fb07152fb2614462b1c96a91aca1a13c00c39a2efc3690d7267595e7f (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+.................................F................                       [100%]
+================================== FAILURES ===================================
+_ test_a_teardown_takes_the_carried_install_with_it[clients/claude/agents/issue-work-orchestrator.md HAND_OFF step 4] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:577: in test_a_teardown_takes_the_carried_install_with_it
+    assert not gaps, (
+E   AssertionError: AC-7.1: clients/claude/agents/issue-work-orchestrator.md HAND_OFF step 4 does not state that the removal takes the carried install with it:
+E     no sentence holds all of ('worktree, with its carried install',); the closest lacks ['worktree, with its carried install']
+E   assert not ["no sentence holds all of ('worktree, with its carried install',); the closest lacks ['worktree, with its carried install']"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_a_teardown_takes_the_carried_install_with_it[clients/claude/agents/issue-work-orchestrator.md HAND_OFF step 4]
+======================== 1 failed, 49 passed in 3.34s =========================
+exit=1
+mutant 01-28 restored: clients/claude/agents/issue-work-orchestrator.md sha256 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b) OK

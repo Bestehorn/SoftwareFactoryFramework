@@ -1,0 +1,27 @@
+mutant 01-20 applied: clients/claude/agents/issue-work-orchestrator.md sha256 ecc7af51308ee405db360fe5e1dd9061cb683ea6f98df5f80d0c185866359304 (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+............................F.....................                       [100%]
+================================== FAILURES ===================================
+_ test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:560: in test_a_failed_step_removes_the_worktree_and_escalates
+    assert not gaps, f"{AC_4_2}: {row.where} does not name D7's failure path:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.2: clients/claude/agents/issue-work-orchestrator.md PREPARE step 2 does not name D7's failure path:
+E     does not say 'escalate once'
+E     does not say 'hard blocker'
+E     does not say 'quoting the standard error'
+E     does not say 'Escalation'
+E   assert not ["does not say 'escalate once'", "does not say 'hard blocker'", "does not say 'quoting the standard error'", "does not say 'Escalation'"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/agents/issue-work-orchestrator.md PREPARE step 2]
+======================== 1 failed, 49 passed in 3.47s =========================
+exit=1
+mutant 01-20 restored: clients/claude/agents/issue-work-orchestrator.md sha256 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b (pushed 99ca84440c92d6912eea9787abb1cc5eb3a3962bda20c055106cb0f5cf966b5b) OK

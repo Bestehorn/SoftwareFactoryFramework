@@ -1,0 +1,37 @@
+mutant 01-22 applied: prompts/setup-claude.txt sha256 c61c516590c514abf1da00bd26c4b4ee5c7f6110b568c6272f31b8f01ccec433 (pushed 6314559c9fb71dacf70026a55cd5459d207f2c5cfb9a3899f4737eb5ff0fd397)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+.....................................F..........F.                       [100%]
+================================== FAILURES ===================================
+______________ test_rule_8_no_longer_lists_the_worktree_install _______________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:614: in test_rule_8_no_longer_lists_the_worktree_install
+    assert not gaps, f"{AC_7_2}: {RULE_8_SECTION.where}: {sentences[0]!r}\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-7.2: prompts/setup-claude.txt Rule 8: "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E     still lists '#178', the per-issue worktree's install, as not yet available
+E   assert not ["still lists '#178', the per-issue worktree's install, as not yet available"]
+_________________________ test_rule_8_keeps_its_text __________________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_companion_texts.py:683: in test_rule_8_keeps_its_text
+    assert found == RULE_8_TEXT, LINE_FEED.join(
+E   AssertionError: UB-5: prompts/setup-claude.txt Rule 8 is not the text of this change's base (RULE_8_TEXT); Rule 9 is added after it and Rule 8 keeps its text.
+E     first differing sentence, kept:  "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E     first differing sentence, found: "The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172)."
+E   assert '### Rule 8: ...merge (#172).' == '### Rule 8: ...merge (#172).'
+E     
+E     Skipping 7050 identical leading characters in diff, use -v to show
+E     [0m[91m- able: the update of this install (#183), and the work session's tracker writes and merge (#172).[39;49;00m[90m[39;49;00m
+E     [92m+ able: the per-issue worktree's install (#178), the update of this install (#183), and the work session's tracker writes and merge (#172).[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_rule_8_no_longer_lists_the_worktree_install
+FAILED test/test_companion_texts.py::test_rule_8_keeps_its_text - AssertionEr...
+======================== 2 failed, 48 passed in 4.19s =========================
+exit=1
+mutant 01-22 restored: prompts/setup-claude.txt sha256 6314559c9fb71dacf70026a55cd5459d207f2c5cfb9a3899f4737eb5ff0fd397 (pushed 6314559c9fb71dacf70026a55cd5459d207f2c5cfb9a3899f4737eb5ff0fd397) OK

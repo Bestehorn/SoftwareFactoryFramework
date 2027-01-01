@@ -1,0 +1,23 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_worktree_install.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_worktree_install.py F....                         [100%]
+
+================================== FAILURES ===================================
+____________________ test_the_step_places_a_clean_install _____________________
+test\e2e_installer\e2e_worktree_install.py:1024: in test_the_step_places_a_clean_install
+    assert failures == [], report(failures=failures)
+E   AssertionError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39158\worktree-install-e2e0\target\.claude\worktrees\issue-7\.claude\worktrees exists (LinkState(exists=True, link=False, directory=True, reparse=False)) after the step
+E   assert ['D:\\Users\\...ter the step'] == []
+E     
+E     Left contains one more item: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39158\\worktree-install-e2e0\\target\\.claude\\work...\issue-7\\.claude\\worktrees exists (LinkState(exists=True, link=False, directory=True, reparse=False)) after the step'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_step_places_a_clean_install
+======================== 1 failed, 4 passed in 56.14s =========================
+exit=1

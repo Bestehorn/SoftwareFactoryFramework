@@ -1,0 +1,33 @@
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_worktree_install.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_worktree_install.py F...F                         [100%]
+
+================================== FAILURES ===================================
+____________________ test_the_step_places_a_clean_install _____________________
+test\e2e_installer\e2e_worktree_install.py:1024: in test_the_step_places_a_clean_install
+    assert failures == [], report(failures=failures)
+E   AssertionError: the step wrote outside the worktree D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39163\worktree-install-e2e0\target\.claude\worktrees\issue-7: ['target/.git/info/exclude']
+E   assert ["the step wr...fo/exclude']"] == []
+E     
+E     Left contains one more item: "the step wrote outside the worktree D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39163\\worktree-install-e2e0\\target\\.claude\\worktrees\\issue-7: ['target/.git/info/exclude']"
+E     Use -v to get more diff
+________ test_a_plain_remove_takes_the_install_and_leaves_the_main_one ________
+test\e2e_installer\e2e_worktree_install.py:1191: in test_a_plain_remove_takes_the_install_and_leaves_the_main_one
+    assert failures == [], report(failures=failures)
+E   AssertionError: after the step, the clone's records differ from E1's: ['info/exclude']
+E     after the removal, the clone's records differ from E1's: ['info/exclude']
+E   assert ["after the s...fo/exclude']"] == []
+E     
+E     Left contains 2 more items, first extra item: "after the step, the clone's records differ from E1's: ['info/exclude']"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_step_places_a_clean_install
+FAILED test\e2e_installer\e2e_worktree_install.py::test_a_plain_remove_takes_the_install_and_leaves_the_main_one
+======================== 2 failed, 3 passed in 43.70s =========================
+exit=1

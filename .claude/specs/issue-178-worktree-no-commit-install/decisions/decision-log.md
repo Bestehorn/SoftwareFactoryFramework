@@ -260,3 +260,12 @@
 **Evidence:** test/e2e_installer/e2e_worktree_install.py `run_child`; prompts/setup-claude.txt Part 13.1b item 3; evidence/green/wave-1.txt, evidence/green/wave-2.txt
 **Supersedes:** none
 **Artifacts touched:** tasks.md (ticks 1.1 to 2.5)
+
+## DL-030 — 2027-01-01T04:28:45Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verification iteration 01 is REFUTED on AC-4.1 (cycle 1 of 3): the rework adds unit rows that run every failure-path line the CI coverage shows unexecuted, each asserting the message names its path and error; survivor 01-04 is equivalent (R8 still refuses a tracked path) and needs no row.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md (coverage of `install_mode.py` failure branches; mutants 01-04 and 01-32).
+**Alternatives considered:** pin R7 message text — rejected, the text is design wording, not a criterion.
+**Evidence:** evidence/verify/full-suite.txt; evidence/verify/mutant-01-04.txt, mutant-01-32.txt
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_install_mode_worktree.py

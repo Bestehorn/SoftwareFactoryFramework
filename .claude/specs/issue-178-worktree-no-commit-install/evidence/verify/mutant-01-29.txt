@@ -1,0 +1,24 @@
+mutant 01-29 applied: clients/claude/commands/work-issue.md sha256 0faab1d198c54c1feee0691cc6e8e62898ca11c709cf7c56cc3abf7e13d5abd4 (pushed 2a9cdc4faf170fcea6d23a1a4d08710f2f5661a96b7023c23163fa7cf6682539)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_worktree_install_texts.py test/test_companion_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [50 items]
+
+.............................F....................                       [100%]
+================================== FAILURES ===================================
+_ test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/commands/work-issue.md Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_worktree_install_texts.py:560: in test_a_failed_step_removes_the_worktree_and_escalates
+    assert not gaps, f"{AC_4_2}: {row.where} does not name D7's failure path:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.2: clients/claude/commands/work-issue.md Step 3 does not name D7's failure path:
+E     does not say 'get or the step exits non-zero'
+E   assert not ["does not say 'get or the step exits non-zero'"]
+=========================== short test summary info ===========================
+FAILED test/test_worktree_install_texts.py::test_a_failed_step_removes_the_worktree_and_escalates[clients/claude/commands/work-issue.md Step 3]
+======================== 1 failed, 49 passed in 3.51s =========================
+exit=1
+mutant 01-29 restored: clients/claude/commands/work-issue.md sha256 2a9cdc4faf170fcea6d23a1a4d08710f2f5661a96b7023c23163fa7cf6682539 (pushed 2a9cdc4faf170fcea6d23a1a4d08710f2f5661a96b7023c23163fa7cf6682539) OK

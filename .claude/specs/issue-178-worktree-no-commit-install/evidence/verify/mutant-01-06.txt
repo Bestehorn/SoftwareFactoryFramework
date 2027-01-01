@@ -1,0 +1,48 @@
+mutant 01-06 applied: src/payload/scripts/install_mode.py sha256 ac882e801ca930d65354eb4a02ca0f2582b04907cb2ba28e3ae2021f42fed5cb (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+...FF........................                                            [100%]
+================================== FAILURES ===================================
+__ test_a_refusal_names_its_path_and_writes_nothing[r2-a-committed-install] ___
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION
+E     placed .claude/hooks/hooklib.py
+E     placed .claude/hooks/hook...f-bestem/pytest-39153/popen-gw1/test_a_refusal_names_its_path_1/target/.claude/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hook...f-bestem/pytest-39153/popen-gw1/test_a_refusal_names_its_path_1/target/.claude/worktrees/issue-1\n', err='', logged=()).code
+E    +    where Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hook...f-bestem/pytest-39153/popen-gw1/test_a_refusal_names_its_path_1/target/.claude/worktrees/issue-1\n', err='', logged=()) = StepRun(outcome=Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .c...39153/popen-gw1/test_a_refusal_names_its_path_1/target/.claude/worktrees/issue-1\n', err='', logged=()), declared=True).outcome
+_______ test_a_refusal_names_its_path_and_writes_nothing[r2-no-install] _______
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1493: in test_a_refusal_names_its_path_and_writes_nothing
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1451: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION
+E     placed .claude/hooks/hooklib.py
+E     placed .claude/hooks/hook...f-bestem/pytest-39153/popen-gw1/test_a_refusal_names_its_path_2/target/.claude/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hook...f-bestem/pytest-39153/popen-gw1/test_a_refusal_names_its_path_2/target/.claude/worktrees/issue-1\n', err='', logged=()).code
+E    +    where Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hook...f-bestem/pytest-39153/popen-gw1/test_a_refusal_names_its_path_2/target/.claude/worktrees/issue-1\n', err='', logged=()) = StepRun(outcome=Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .c...39153/popen-gw1/test_a_refusal_names_its_path_2/target/.claude/worktrees/issue-1\n', err='', logged=()), declared=True).outcome
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r2-a-committed-install]
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_refusal_names_its_path_and_writes_nothing[r2-no-install]
+=================== 2 failed, 27 passed in 80.62s (0:01:20) ===================
+exit=1
+mutant 01-06 restored: src/payload/scripts/install_mode.py sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

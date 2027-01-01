@@ -1,0 +1,55 @@
+mutant 01-13 applied: src/payload/scripts/install_mode.py sha256 4c090d497628e7dd675d839f8eee49fdc888917de9aa67bdab1277d38b683ac4 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [29 items]
+
+F.......................FF...                                            [100%]
+================================== FAILURES ===================================
+___________ test_a_bound_companion_changes_nothing_the_step_places ____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1101: in test_a_bound_companion_changes_nothing_the_step_places
+    assert_status(run=second, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)).code
+E    +    where Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)) = StepRun(outcome=Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)), declared=True).outcome
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: a companion is bound
+_ test_the_step_leaves_the_clone_records_unchanged[settings-read-from-the-main-checkout] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1603: in test_the_step_leaves_the_clone_records_unchanged
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)).code
+E    +    where Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)) = StepRun(outcome=Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)), declared=True).outcome
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: a companion is bound
+_ test_the_step_leaves_the_clone_records_unchanged[settings-kept-with-the-worktree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1603: in test_the_step_leaves_the_clone_records_unchanged
+    assert_status(run=run, code=EXIT_OK)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:949: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',))
+E   assert 1 == 0
+E    +  where 1 = Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)).code
+E    +    where Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)) = StepRun(outcome=Outcome(code=1, out='', err='', logged=('worktree-install: a companion is bound',)), declared=True).outcome
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2677 worktree-install: a companion is bound
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_bound_companion_changes_nothing_the_step_places
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_leaves_the_clone_records_unchanged[settings-read-from-the-main-checkout]
+FAILED src/payload/test/test_install_mode_worktree.py::test_the_step_leaves_the_clone_records_unchanged[settings-kept-with-the-worktree]
+================== 3 failed, 26 passed in 125.31s (0:02:05) ===================
+exit=1
+mutant 01-13 restored: src/payload/scripts/install_mode.py sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK
