@@ -1,0 +1,1064 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py src/payload/test/test_setup_hooks.py src/payload/test/test_run_tests.py src/payload/test/test_run_checks.py test/test_install_mode_agreement.py test/test_framework_root_agreement.py src/hooks/tests/test_hook_state_lib.py src/hooks/tests/test_dispatcher.py test/test_git_hooks.py src/payload/test/test_github_api_claim_label.py test/test_github_api_claim_label_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1340 items]
+
+................................................F.FFFFFFFF....FFFFFFFFFF [  5%]
+F.FFFFFFFFFFFFFFF....................................................... [ 10%]
+........................................................................ [ 16%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+........F.....FF........................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+..........................................FFFFFFFFFFFFFFFFFFFFFFFF...... [ 96%]
+............................................                             [100%]
+================================== FAILURES ===================================
+________ test_set_records_the_claims_place[a-repository-no-disclosure] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-owner/team-claims
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+__________ test_set_records_the_claims_place[a-repository-required] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-owner/team-claims
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+________ test_set_records_the_claims_place[a-repository-not-required] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-owner/team-claims
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+___ test_set_records_the_claims_place[a-nested-project-path-no-disclosure] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-group/subgroup/team-claims
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+______ test_set_records_the_claims_place[a-nested-project-path-required] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-group/subgroup/team-claims
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+____ test_set_records_the_claims_place[a-nested-project-path-not-required] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-group/subgroup/team-claims
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+________ test_set_records_the_claims_place[a-project-id-no-disclosure] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...laims 4242\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims 4242
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+__________ test_set_records_the_claims_place[a-project-id-required] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...laims 4242\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims 4242
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+________ test_set_records_the_claims_place[a-project-id-not-required] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1104: in test_set_records_the_claims_place
+    assert recorded == Outcome(code=EXIT_OK, out=expected_out)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...laims 4242\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims 4242
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_________________ test_set_accepts_exactly_the_claims_places __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py", line 1210, in test_set_accepts_exactly_the_claims_places
+  |     @hypothesis.given(text=CLAIMS_TEXTS, prior=CLAIMS_PRIOR_DRAWS)
+  |                    ^^^^^^^^^^^^^^^
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\venv\Lib\site-packages\hypothesis\core.py", line 1730, in _raise_to_user
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py", line 1245, in test_set_accepts_exactly_the_claims_places
+    |     assert outcome == Outcome(code=EXIT_OK, out=expected_out), f"{text!r} is a claims place: {messages}"
+    | AssertionError: '0' is a claims place: []
+    | assert Outcome(code=2, out='') == Outcome(code=...d claims 0\n')
+    |   
+    |   Differing attributes:
+    |   [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+    |   
+    |   Drill down into differing attribute code:
+    |     code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+    |   ...
+    |   
+    |   ...Full output truncated, use '-vv' to show
+    | (note: 5 other explicit examples also failed with this error; use Verbosity.verbose to view)
+    | Failing explicit example: test_set_accepts_exactly_the_claims_places(
+    |     record_clone=RecordClone(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/claims-property0/project'),
+    |      record=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/claims-property0/project/.git/framework-install-mode.json')),
+    |     text='0',
+    |     prior=None,
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py", line 1250, in test_set_accepts_exactly_the_claims_places
+    |     assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{text!r} is no claims place: {messages}"
+    | AssertionError: '-1' is no claims place: []
+    | assert Outcome(code=2, out='') == Outcome(code=1, out='')
+    |   
+    |   Omitting 1 identical items, use -vv to show
+    |   Differing attributes:
+    |   [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+    |   
+    |   Drill down into differing attribute code:
+    |     code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+    | (note: 10 other explicit examples also failed with this error; use Verbosity.verbose to view)
+    | Failing explicit example: test_set_accepts_exactly_the_claims_places(
+    |     record_clone=RecordClone(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/claims-property0/project'),
+    |      record=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/claims-property0/project/.git/framework-install-mode.json')),
+    |     text='-1',
+    |     prior=None,
+    | )
+    +------------------------------------
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=team-owner/team-claims\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=team-group/subgroup/team-claims\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=4242\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=0\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=1/2\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=-owner/name\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=team-claims\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=owner/\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=/name\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=team-owner//team-claims\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=team-owner/team claims\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=team-owner/team-claims\n\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=4242\n\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=\u0663\u0664\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=owner/\xa0name\nusage: install_mode.py [-h] COMMAND ...\ninstall_mode.py: error: unrecognized arguments: --claims=-1
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-repository-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-owner/team-claims
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-repository-a-no-commit-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-owner/team-claims
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-repository-a-team-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-owner/team-claims
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-nested-project-path-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-group/subgroup/team-claims
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-nested-project-path-a-no-commit-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-group/subgroup/team-claims
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-nested-project-path-a-team-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims team-group/subgroup/team-claims
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-project-id-no-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims 4242
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-project-id-a-no-commit-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims 4242
+_ test_committed_with_claims_is_refused_and_writes_nothing[a-project-id-a-team-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1275: in test_committed_with_claims_is_refused_and_writes_nothing
+    assert refused == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims 4242
+___________ test_get_claims_prints_the_place_or_none[a-repository] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+__ test_get_claims_prints_the_place_or_none[a-team-record-with-a-disclosure] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_______ test_get_claims_prints_the_place_or_none[a-nested-project-path] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=...eam-claims\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+___________ test_get_claims_prints_the_place_or_none[a-project-id] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=0, out='4242\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_____________ test_get_claims_prints_the_place_or_none[no-member] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=0, out='none\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+____ test_get_claims_prints_the_place_or_none[a-disclosure-and-no-member] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=0, out='none\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+______ test_get_claims_prints_the_place_or_none[committed-and-no-member] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=0, out='none\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_____________ test_get_claims_prints_the_place_or_none[no-record] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1293: in test_get_claims_prints_the_place_or_none
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NO_CLAIMS if place is None else place))
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=0, out='none\n')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_________ test_a_bad_claims_member_exits_1_naming_the_record[a-null] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+________ test_a_bad_claims_member_exits_1_naming_the_record[a-number] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_________ test_a_bad_claims_member_exits_1_naming_the_record[a-list] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+________ test_a_bad_claims_member_exits_1_naming_the_record[one-part] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+_________ test_a_bad_claims_member_exits_1_naming_the_record[a-space] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+______ test_a_bad_claims_member_exits_1_naming_the_record[an-empty-part] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+____ test_a_bad_claims_member_exits_1_naming_the_record[the-empty-string] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+________ test_a_bad_claims_member_exits_1_naming_the_record[not-json] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-191\src\payload\test\test_install_mode.py:1315: in test_a_bad_claims_member_exits_1_naming_the_record
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+E   AssertionError: assert Outcome(code=2, out='') == Outcome(code=1, out='')
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+---------------------------- Captured stderr call -----------------------------
+usage: install_mode.py [-h] COMMAND ...
+install_mode.py: error: unrecognized arguments: --claims
+______________________ test_the_reader_copies_are_equal _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_agreement.py:719: in test_the_reader_copies_are_equal
+    require(module=lib, names=[copy for copy, _ in COPIED_CONSTANTS], what="hooklib (design C1, issue #191 design C2)")
+test\test_install_mode_agreement.py:386: in require
+    assert not missing, f"{what} defines no {missing}"
+E   AssertionError: hooklib (design C1, issue #191 design C2) defines no ['INSTALL_MODE_CLAIMS_FIELD', 'INSTALL_MODE_CLAIMS_RE']
+E   assert not ['INSTALL_MODE_CLAIMS_FIELD', 'INSTALL_MODE_CLAIMS_RE']
+_______________ test_the_claims_reader_agrees_with_install_mode _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_agreement.py:1080: in test_the_claims_reader_agrees_with_install_mode
+    @given(case=CLAIMS_RECORD_CASES)
+                   ^^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_install_mode_agreement.py:1116: in test_the_claims_reader_agrees_with_install_mode
+    found = claims_readers()
+            ^^^^^^^^^^^^^^^^
+test\test_install_mode_agreement.py:417: in claims_readers
+    require(module=lib, names=(NAME_RECORDED_CLAIMS_PLACE,), what="hooklib (issue #191 design C2)")
+test\test_install_mode_agreement.py:386: in require
+    assert not missing, f"{what} defines no {missing}"
+E   AssertionError: hooklib (issue #191 design C2) defines no ['recorded_claims_place']
+E   assert not ['recorded_claims_place']
+E   (note: 29 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_claims_reader_agrees_with_install_mode(
+E       agreement_layout=Layout(main=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/agreement0/main'),
+E        linked=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/agreement0/linked'),
+E        plain=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-465/popen-gw0/agreement0/plain')),
+E       case=RecordCase(kind='no record', data=b'', recipe=''),
+E   )
+__________________ test_the_claims_reader_starts_no_process ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_agreement.py:1156: in test_the_claims_reader_starts_no_process
+    reader = claims_hook_reader()
+             ^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_agreement.py:409: in claims_hook_reader
+    require(module=lib, names=(NAME_RECORDED_CLAIMS_PLACE,), what="hooklib (issue #191 design C2)")
+test\test_install_mode_agreement.py:386: in require
+    assert not missing, f"{what} defines no {missing}"
+E   AssertionError: hooklib (issue #191 design C2) defines no ['recorded_claims_place']
+E   assert not ['recorded_claims_place']
+____ test_issue_of_label_reads_only_claim_label_names[issue-1-github_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+____ test_issue_of_label_reads_only_claim_label_names[issue-1-gitlab_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+____ test_issue_of_label_reads_only_claim_label_names[issue-42-github_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+____ test_issue_of_label_reads_only_claim_label_names[issue-42-gitlab_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+____ test_issue_of_label_reads_only_claim_label_names[issue-0-github_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+____ test_issue_of_label_reads_only_claim_label_names[issue-0-gitlab_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-leading-zero-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-leading-zero-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[the-prefix-alone-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[the-prefix-alone-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-letter-after-the-number-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-letter-after-the-number-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-letter-before-the-prefix-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-letter-before-the-prefix-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-trailing-space-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-trailing-space-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-trailing-line-feed-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-trailing-line-feed-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[another-label-github_api] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[another-label-gitlab_api] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-slash-and-a-second-number-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[a-slash-and-a-second-number-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[an-arabic-indic-digit-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/github_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'github_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\github_api\\claim_label.py'>, 'issue_of_label')
+_ test_issue_of_label_reads_only_claim_label_names[an-arabic-indic-digit-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:705: in test_issue_of_label_reads_only_claim_label_names
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:429: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_claim_label.py:423: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/gitlab_api/claim_label.py defines no issue_of_label
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_claim_label_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-191\\src\\payload\\scripts\\gitlab_api\\claim_label.py'>, 'issue_of_label')
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-repository-no-disclosure]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-repository-required]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-repository-not-required]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-nested-project-path-no-disclosure]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-nested-project-path-required]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-nested-project-path-not-required]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-project-id-no-disclosure]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-project-id-required]
+FAILED src/payload/test/test_install_mode.py::test_set_records_the_claims_place[a-project-id-not-required]
+FAILED src/payload/test/test_install_mode.py::test_set_accepts_exactly_the_claims_places
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-repository-no-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-repository-a-no-commit-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-repository-a-team-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-nested-project-path-no-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-nested-project-path-a-no-commit-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-nested-project-path-a-team-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-project-id-no-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-project-id-a-no-commit-record]
+FAILED src/payload/test/test_install_mode.py::test_committed_with_claims_is_refused_and_writes_nothing[a-project-id-a-team-record]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[a-repository]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[a-team-record-with-a-disclosure]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[a-nested-project-path]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[a-project-id]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[no-member]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[a-disclosure-and-no-member]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[committed-and-no-member]
+FAILED src/payload/test/test_install_mode.py::test_get_claims_prints_the_place_or_none[no-record]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[a-null]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[a-number]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[a-list]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[one-part]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[a-space]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[an-empty-part]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[the-empty-string]
+FAILED src/payload/test/test_install_mode.py::test_a_bad_claims_member_exits_1_naming_the_record[not-json]
+FAILED test/test_install_mode_agreement.py::test_the_reader_copies_are_equal
+FAILED test/test_install_mode_agreement.py::test_the_claims_reader_agrees_with_install_mode
+FAILED test/test_install_mode_agreement.py::test_the_claims_reader_starts_no_process
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-1-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-1-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-42-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-42-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-0-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[issue-0-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-leading-zero-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-leading-zero-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[the-prefix-alone-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[the-prefix-alone-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-letter-after-the-number-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-letter-after-the-number-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-letter-before-the-prefix-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-letter-before-the-prefix-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-trailing-space-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-trailing-space-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-trailing-line-feed-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-trailing-line-feed-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[another-label-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[another-label-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-slash-and-a-second-number-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[a-slash-and-a-second-number-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[an-arabic-indic-digit-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_issue_of_label_reads_only_claim_label_names[an-arabic-indic-digit-gitlab_api]
+================= 62 failed, 1278 passed in 488.46s (0:08:08) =================
+exit=1

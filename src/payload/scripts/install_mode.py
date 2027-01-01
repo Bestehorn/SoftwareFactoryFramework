@@ -15,10 +15,16 @@ USAGE (from the project root)
   python scripts/install_mode.py get --disclosure
       prints one line: the record's "disclosure" member, required or not-required; unasked where there is no record
       or it holds no such member (issue #172)
+  python scripts/install_mode.py get --claims
+      prints one line: the record's "claims" member, the team's claims place; none where there is no record or it
+      holds no such member (issue #191). Not given with --disclosure
   python scripts/install_mode.py set --mode {committed,no-commit} [--disclosure {required,not-required}]
+                                     [--claims PLACE]
       writes the record, replacing one that exists; prints "recorded <mode>". With --disclosure, which only the mode
       no-commit takes, the record holds the answer as its "disclosure" member and "recorded disclosure <answer>"
-      follows; without it, the record holds the mode alone, an answer the replaced record held not carried over
+      follows. With --claims, which only the mode no-commit takes, the record holds PLACE, the team's claims place,
+      as its "claims" member after the others, and "recorded claims <place>" follows (issue #191). Without either,
+      the record holds no such member, an answer or a place the replaced record held not carried over
   python scripts/install_mode.py exclude ENTRY...
       appends, once each and in the order given, every ENTRY the clone's exclude file does not hold as a whole line;
       prints "excluded <entry>" for each entry appended, and writes nothing when every entry is present
@@ -66,12 +72,16 @@ FILES (in the clone's git common directory, the one ``git rev-parse --git-common
 same for the main checkout and every linked worktree)
   framework-install-mode.json  the mode record: one JSON object, indent 2 and a line feed, written atomically, whose
                                "mode" is "committed" or "no-commit", then, where set was given --disclosure, whose
-                               "disclosure" is "required" or "not-required" (issue #172 design C2); a mode reader
-                               takes "mode" and ignores every other member. A record that is not UTF-8 JSON, not an
-                               object, or whose "mode" is missing or another value is an error naming the file:
-                               ``get`` never falls back past it, and neither does ``get --disclosure``
-                               (``read_disclosure``), which refuses a "disclosure" member of any other value, null
-                               included, naming the file and the member.
+                               "disclosure" is "required" or "not-required" (issue #172 design C2), then, where set
+                               was given --claims, whose "claims" is the team's claims place, a string
+                               ``CLAIMS_PLACE_RE`` fully matches: two or more non-empty /-separated parts holding no
+                               whitespace, or ASCII digits (issue #191 design C1); a mode reader takes "mode" and
+                               ignores every other member. A record that is not UTF-8 JSON, not an object, or whose
+                               "mode" is missing or another value is an error naming the file: ``get`` never falls
+                               back past it, and neither do ``get --disclosure`` (``read_disclosure``), which refuses
+                               a "disclosure" member of any other value, null included, and ``get --claims``
+                               (``read_claims``), which refuses a "claims" member that is no claims place, null, a
+                               number and a list included, each naming the file and the member.
   info/exclude                 the clone's exclude file, read by git for every worktree of the clone; a whole line is
                                a line's bytes, a last line with no line feed included, one carriage return at its end
                                dropped. Every byte it held is kept, a line feed added first where its last line has
@@ -96,7 +106,8 @@ FILES OF THE COMPANION (the checkout the clone's root record names, issue #174)
                                HEAD. Rewritten by every companion commit --spec
 
 REFUSALS (each before any write)
-  set           --disclosure with the mode committed (issue #172, AC-6.2), named in the error
+  set           --disclosure with the mode committed (issue #172, AC-6.2), named in the error; --claims with the mode
+                committed, or a PLACE that is no claims place (issue #191, AC-1.2), each named --claims in the error
   exclude       an entry that is empty, has leading or trailing whitespace, holds a line break or a backslash, or
                 starts with "#" (a comment) or "!" (a negation); one refused entry writes none
   marker        a LINE that is not exactly three fields separated by single spaces: a full lowercase hexadecimal
@@ -183,6 +194,24 @@ DISCLOSURE_REQUIRED = "required"
 DISCLOSURE_NOT_REQUIRED = "not-required"
 DISCLOSURES: Tuple[str, ...] = (DISCLOSURE_REQUIRED, DISCLOSURE_NOT_REQUIRED)
 STATE_UNASKED = "unasked"
+#: Issue #191 design C1: the team's claims place a no-commit record may hold, and what `get --claims` prints where the
+#: record holds none.
+FIELD_CLAIMS = "claims"
+STATE_NO_CLAIMS = "none"
+#: A claims place, applied with `re.fullmatch`: two or more non-empty `/`-separated parts holding no whitespace, or
+#: ASCII digits. No flags: `\s` is every character `str.isspace` reads as whitespace. Copied as
+#: `hooklib.INSTALL_MODE_CLAIMS_RE` (design C2), held equal by `test/test_install_mode_agreement.py`.
+CLAIMS_PLACE_RE = re.compile(pattern=r"[^\s/]+(?:/[^\s/]+)+|[0-9]+")
+CLAIMS_PLACE_WORDS = "a path of two or more non-empty /-separated parts holding no whitespace, or ASCII digits"
+#: The JSON kinds a member that is no string may hold: a refusal names the kind, never the value, which may be deep.
+JSON_NULL = "null"
+JSON_KINDS: Tuple[Tuple[type, str], ...] = (
+    (bool, "a boolean"),
+    (int, "a number"),
+    (float, "a number"),
+    (list, "an array"),
+    (dict, "an object"),
+)
 
 # --- The files (design D3) ------------------------------------------------------------------------------------------
 TEXT_ENCODING = "utf-8"
@@ -379,6 +408,7 @@ CMD_COMMIT = "commit"
 CMD_BIND = "bind"
 OPTION_MODE = "--mode"
 OPTION_DISCLOSURE = "--disclosure"
+OPTION_CLAIMS = "--claims"
 OPTION_LINE = "--line"
 OPTION_FROM = "--from"
 OPTION_MESSAGE_FILE = "--message-file"
@@ -395,6 +425,7 @@ DEST_TARGET = "target"
 DEST_PATH = "path"
 LINE_RECORDED = "recorded {mode}"
 LINE_RECORDED_DISCLOSURE = "recorded disclosure {answer}"
+LINE_RECORDED_CLAIMS = "recorded claims {place}"
 LINE_EXCLUDED = "excluded {entry}"
 LINE_WROTE = "wrote {path}"
 LINE_COMMITTED = "committed {commit}"
@@ -668,16 +699,54 @@ def _refuse_disclosure(*, mode: str, disclosure: str) -> None:
         )
 
 
-def record_mode(*, clone: Clone, mode: str, disclosure: Optional[str] = None) -> Path:
-    """Write the record holding `mode`, and `disclosure` after it where one is given (issue #172 design C2), replacing
-    one that exists, and return its path. A record written without `disclosure` holds the mode alone. A mode that is no
-    mode, or a disclosure that is no answer or is given with `committed`, is refused before any write."""
+def _is_claims_place(*, value: object) -> bool:
+    """Issue #191 design C1, AC-1.2: whether `value` is a string `CLAIMS_PLACE_RE` matches whole."""
+    return isinstance(value, str) and CLAIMS_PLACE_RE.fullmatch(string=value) is not None
+
+
+def _json_kind(*, value: object) -> str:
+    """The JSON kind of a parsed value that is no string (`JSON_KINDS`, `null` for None), which a refusal names in
+    place of the value."""
+    if value is None:
+        return JSON_NULL
+    return next((kind for kinds, kind in JSON_KINDS if isinstance(value, kinds)), type(value).__name__)
+
+
+def _shown(*, value: object) -> str:
+    """`value` as a refusal names it: a string's repr, else its JSON kind."""
+    return repr(value) if isinstance(value, str) else _json_kind(value=value)
+
+
+def _refuse_claims(*, mode: str, claims: object) -> None:
+    """Issue #191 design C1, AC-1.2: a claims place is a string `_is_claims_place` accepts, recorded with `no-commit`
+    only; each refusal names `--claims`."""
+    if not _is_claims_place(value=claims):
+        raise ModeRecordError(
+            message=f"{OPTION_CLAIMS} {_shown(value=claims)} is not a claims place: a claims place is "
+            f"{CLAIMS_PLACE_WORDS}; nothing was written"
+        )
+    if mode != MODE_NO_COMMIT:
+        raise ModeRecordError(
+            message=f"{OPTION_CLAIMS} {claims}: a claims place is recorded with the mode {MODE_NO_COMMIT} only, not "
+            f"{mode}; nothing was written"
+        )
+
+
+def record_mode(*, clone: Clone, mode: str, disclosure: Optional[str] = None, claims: Optional[str] = None) -> Path:
+    """Write the record holding `mode`, then `disclosure` where one is given (issue #172 design C2), then `claims`
+    where one is given (issue #191 design C1), replacing one that exists, and return its path. A record written
+    without `disclosure` or `claims` holds no such member: the replaced record's is not carried over. A mode that is
+    no mode, a disclosure that is no answer or is given with `committed`, and a claims place that is no claims place
+    or is given with `committed`, are refused before any write."""
     if mode not in MODES:
         raise ModeRecordError(message=f"{mode!r} is not a mode: the modes are {', '.join(MODES)}")
     document: Dict[str, str] = {FIELD_MODE: mode}
     if disclosure is not None:
         _refuse_disclosure(mode=mode, disclosure=disclosure)
         document[FIELD_DISCLOSURE] = disclosure
+    if claims is not None:
+        _refuse_claims(mode=mode, claims=claims)
+        document[FIELD_CLAIMS] = claims
     text = json.dumps(obj=document, indent=JSON_INDENT) + LINE_END
     path = clone.record_path
     _write(path=path, data=text.encode(encoding=TEXT_ENCODING), name=str(path))
@@ -698,6 +767,24 @@ def read_disclosure(*, clone: Clone) -> str:
             message=f"{path}: {FIELD_DISCLOSURE} must be one of {', '.join(DISCLOSURES)}, not {disclosure!r}"
         )
     return disclosure
+
+
+def read_claims(*, clone: Clone) -> Optional[str]:
+    """Issue #191 design C1, AC-1.3: the record's `claims` member, the team's claims place; None where there is no
+    record or it holds no `claims` member. Either mode returns the member: the mode is read by `read_mode`. A member
+    that is no claims place (`_is_claims_place`: null, a number and a list included) raises `ModeRecordError` naming
+    the record and the member, as does a record `_record_object` refuses."""
+    path = clone.record_path
+    document = _record_object(path=path)
+    if document is None or FIELD_CLAIMS not in document:
+        return None
+    claims = document[FIELD_CLAIMS]
+    if not _is_claims_place(value=claims):
+        raise ModeRecordError(
+            message=f"{path}: {FIELD_CLAIMS} must be a claims place, {CLAIMS_PLACE_WORDS}, not {_shown(value=claims)}"
+        )
+    place: str = claims
+    return place
 
 
 # --- The exclude file (design D3) -----------------------------------------------------------------------------------
@@ -2093,18 +2180,30 @@ def delete_moved(*, plan: BindPlan, companion: Path) -> List[str]:
 
 
 def _command_get(*, arguments: argparse.Namespace, root: Path) -> int:
-    """The install state; with `--disclosure`, the record's disclosure answer instead (issue #172 design C2)."""
+    """The install state; with `--disclosure`, the record's disclosure answer instead (issue #172 design C2); with
+    `--claims`, the record's claims place or `none` instead (issue #191 design C1)."""
     clone = Clone.at(root=root)
-    _emit(text=read_disclosure(clone=clone) if arguments.disclosure else read_mode(clone=clone))
+    if arguments.claims:
+        place = read_claims(clone=clone)
+        _emit(text=STATE_NO_CLAIMS if place is None else place)
+    elif arguments.disclosure:
+        _emit(text=read_disclosure(clone=clone))
+    else:
+        _emit(text=read_mode(clone=clone))
     return EXIT_OK
 
 
 def _command_set(*, arguments: argparse.Namespace, root: Path) -> int:
-    """The record written, then `recorded <mode>`, and `recorded disclosure <answer>` where `--disclosure` was given."""
-    record_mode(clone=Clone.at(root=root), mode=arguments.mode, disclosure=arguments.disclosure)
+    """The record written, then `recorded <mode>`, `recorded disclosure <answer>` where `--disclosure` was given, and
+    `recorded claims <place>` where `--claims` was given."""
+    record_mode(
+        clone=Clone.at(root=root), mode=arguments.mode, disclosure=arguments.disclosure, claims=arguments.claims
+    )
     _emit(text=LINE_RECORDED.format(mode=arguments.mode))
     if arguments.disclosure is not None:
         _emit(text=LINE_RECORDED_DISCLOSURE.format(answer=arguments.disclosure))
+    if arguments.claims is not None:
+        _emit(text=LINE_RECORDED_CLAIMS.format(place=arguments.claims))
     return EXIT_OK
 
 
@@ -2193,10 +2292,16 @@ def _parser() -> argparse.ArgumentParser:
         help_text="print the install state: committed, no-commit or not-installed",
         handler=_command_get,
     )
-    getter.add_argument(
+    shown = getter.add_mutually_exclusive_group()
+    shown.add_argument(
         OPTION_DISCLOSURE,
         action="store_true",
         help="print the recorded disclosure answer instead: required, not-required or unasked",
+    )
+    shown.add_argument(
+        OPTION_CLAIMS,
+        action="store_true",
+        help=f"print the recorded claims place instead, or {STATE_NO_CLAIMS}",
     )
     setter = _add_command(
         commands=commands, name=CMD_SET, help_text="record the install mode of this clone", handler=_command_set
@@ -2206,6 +2311,12 @@ def _parser() -> argparse.ArgumentParser:
         OPTION_DISCLOSURE,
         choices=DISCLOSURES,
         help=f"the disclosure answer, recorded with the mode {MODE_NO_COMMIT} only",
+    )
+    setter.add_argument(
+        OPTION_CLAIMS,
+        metavar="PLACE",
+        help=f"the team's claims place, recorded with the mode {MODE_NO_COMMIT} only: a repository <owner>/<name>, a "
+        "project path or a numeric project id",
     )
     excluder = _add_command(
         commands=commands,

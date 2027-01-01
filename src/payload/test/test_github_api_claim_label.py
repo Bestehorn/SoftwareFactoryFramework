@@ -22,7 +22,9 @@ What is pinned, on each copy, ``github_api/claim_label.py`` and ``gitlab_api/cla
 - ``CLAIM_RECORD_FORMAT`` is ``Claimed for host {host}, run {run}; claim label {label}.``; a record formatted from it
   is the literal record, one line, which the steward's ``CLAIM_STARTED_RE`` does not match (UB-5) while it matches the
   steward's own ``claim-started`` line, and which its package's ``comment_marker.marked_text`` marks with the comment
-  marker once (UB-6).
+  marker once (UB-6);
+- ``issue_of_label(name=...)`` is the issue number of a whole claim label's name, ``sff-claim-`` then a number in ASCII
+  digits without a leading zero, as an ``int``, and ``None`` for every other name (issue #191 design.md C3, UB-4).
 
 Each copy, its package's ``comment_marker.py`` and the steward are loaded by path from inside each test body
 (``_load_by_path``), registered in ``sys.modules`` under this module's own keys before they run, as
@@ -45,7 +47,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, List
+from typing import Any, Callable, List, Optional
 
 import pytest
 
@@ -103,6 +105,8 @@ MEMBER_DESCRIPTION_OF = "description_of"
 MEMBER_CLAIMER_OF = "claimer_of"
 MEMBER_CLAIMER_HOST = "claimer_host"
 MEMBER_CLAIMER_RUN = "claimer_run"
+#: The claim label's name reader issue #191 adds (design.md C3).
+MEMBER_ISSUE_OF_LABEL = "issue_of_label"
 MEMBER_CLAIM_STARTED_RE = "CLAIM_STARTED_RE"
 MEMBER_MARKED_TEXT = "marked_text"
 #: The fields of ``Claimer``, in their order (D2).
@@ -166,6 +170,16 @@ class RecordExample:
     run: str
     claim_label: str
     record: str
+
+
+@dataclass(frozen=True)
+class LabelNameExample:
+    """A label's name and the issue number ``issue_of_label`` reads from it: ``None`` for a name that is no claim
+    label's."""
+
+    label: str
+    name: str
+    number: Optional[int]
 
 
 #: The claimers whose descriptions are longest, at the host cap, the run cap or both: GitHub's limit holds for each
@@ -337,6 +351,23 @@ RECORDS = (
         claim_label="sff-claim-4096",
         record=f"Claimed for host {HOST_AT_CAP}, run {RUN_AT_CAP}; claim label sff-claim-4096.",
     ),
+)
+
+#: Label names and the issue number ``issue_of_label`` reads from each: the whole name is ``sff-claim-`` then a number
+#: in ASCII digits without a leading zero; every other name reads as ``None`` (issue #191 design.md C3, UB-4).
+LABEL_NAMES = (
+    LabelNameExample(label="issue-1", name="sff-claim-1", number=1),
+    LabelNameExample(label="issue-42", name="sff-claim-42", number=42),
+    LabelNameExample(label="issue-0", name="sff-claim-0", number=None),
+    LabelNameExample(label="a-leading-zero", name="sff-claim-01", number=None),
+    LabelNameExample(label="the-prefix-alone", name="sff-claim-", number=None),
+    LabelNameExample(label="a-letter-after-the-number", name="sff-claim-4a", number=None),
+    LabelNameExample(label="a-letter-before-the-prefix", name="xsff-claim-4", number=None),
+    LabelNameExample(label="a-trailing-space", name="sff-claim-4 ", number=None),
+    LabelNameExample(label="a-trailing-line-feed", name="sff-claim-4\n", number=None),
+    LabelNameExample(label="another-label", name="in-progress", number=None),
+    LabelNameExample(label="a-slash-and-a-second-number", name="sff-claim-4/5", number=None),
+    LabelNameExample(label="an-arabic-indic-digit", name="sff-claim-\u0664", number=None),
 )
 
 
@@ -659,4 +690,20 @@ def test_a_claim_record_is_no_steward_line_and_is_marked_once(
     assert marked.count(MARKER_LITERAL) == 1, f"{MARKER_LITERAL} occurs {marked.count(MARKER_LITERAL)} times"
     assert claim_started_re.search(string=marked) is None, (
         f"the steward's {MEMBER_CLAIM_STARTED_RE} matches the marked claim record {marked!r}"
+    )
+
+
+# --- the claim label's name (issue #191 design.md C3; UB-4) ----------------------------------------------------------
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="example", argvalues=LABEL_NAMES, ids=_labels(examples=LABEL_NAMES))
+def test_issue_of_label_reads_only_claim_label_names(label_copy: ClaimLabelCopy, example: LabelNameExample) -> None:
+    """UB-4 (issue #191 design.md C3): ``issue_of_label`` of a whole claim label's name, ``sff-claim-`` then a number
+    in ASCII digits without a leading zero, is that number as an ``int``; of any other name (a zero, a leading zero, no
+    number, text before the prefix or after the number, a non-ASCII digit, another label) it is ``None``."""
+    issue_of_label = _function(module=_claim_label(label_copy=label_copy), name=MEMBER_ISSUE_OF_LABEL)
+    number = issue_of_label(name=example.name)
+    assert type(number) is type(example.number) and number == example.number, (
+        f"{MEMBER_ISSUE_OF_LABEL} of {example.name!r} is {number!r}, not {example.number!r}"
     )

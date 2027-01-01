@@ -1,9 +1,12 @@
-"""The hooks' mode reader agrees with ``install_mode`` on every record (issue #172, AC-2.2, UB-4; design C1, C2).
+"""The hooks' mode and claims readers agree with ``install_mode`` on every record (issue #172, AC-2.2, UB-4; design C1,
+C2; issue #191, AC-4.2, UB-5; design C1, C2).
 
 One file, ``framework-install-mode.json`` in a clone's git common directory, records the install mode (issue #177). The
 scripts read it with ``install_mode._recorded_mode``; design C1 gives the hook runtime a reader of its own,
 ``hooklib.recorded_install_mode(project_dir)``, which finds the common directory without starting git
-(``_git_common_dir_noexec``) and never raises. This module holds the two to the same answers:
+(``_git_common_dir_noexec``) and never raises. Issue #191 adds the record's ``claims`` member, the team's claims place:
+the scripts read it with ``install_mode.read_claims(clone=...)`` (its design C1), the hooks with
+``hooklib.recorded_claims_place(project_dir)`` (its design C2). This module holds each pair to the same answers:
 
 * ``test_the_hook_reader_agrees_with_install_mode`` (AC-2.2), a Hypothesis property over drawn records: JSON objects
   with a drawn ``mode`` (either mode, a near miss, any text, any JSON value, or none) among drawn other members, written
@@ -22,6 +25,27 @@ scripts read it with ``install_mode._recorded_mode``; design C1 gives the hook r
 * ``test_a_disclosure_member_changes_no_mode`` (UB-4): a record holding ``{"mode": X, "disclosure": D}`` reads X in
   ``install_mode.read_mode``, ``setup_hooks.recorded_mode`` and the git hook's ``recorded_mode``. It passes before the
   change as well: today's readers read ``mode`` alone.
+* ``test_the_claims_reader_agrees_with_install_mode`` (#191 AC-4.2), a Hypothesis property over drawn records: JSON
+  objects with a drawn ``mode`` and a drawn ``claims`` member (claims places, texts with whitespace, empty parts,
+  digits, non-ASCII, JSON null, numbers, lists, or none), each at a drawn position among drawn other members, written
+  with a drawn indent, ASCII escaping, line end and encoding; records as ``record_mode`` writes them with a drawn
+  ``claims`` member, one with a drawn span replaced, one after byte-order marks; nestings as the ``claims`` member and
+  beside it, deeper than the recursion limit included; and every record the first property draws (arbitrary bytes, no
+  record, a directory where the record belongs among them). Where ``install_mode.read_claims`` returns a place, the
+  hooklib reader returns it, from the main checkout and from a linked worktree; where ``read_claims`` returns None or
+  raises ``ModeRecordError``, the hooklib reader returns None.
+* ``test_the_reader_copies_are_equal`` (#191 AC-4.2) holds, beside the four above, hooklib's
+  ``INSTALL_MODE_CLAIMS_FIELD`` and ``INSTALL_MODE_CLAIMS_RE`` equal to ``install_mode``'s ``FIELD_CLAIMS`` and
+  ``CLAIMS_PLACE_RE``, and ``FIELD_CLAIMS`` to this module's own copy.
+* ``test_the_claims_reader_starts_no_process`` (#191 AC-4.2): with every process starter replaced by a recorder, the
+  claims reader answers the place for a team record from the main checkout and a linked worktree, and None for a
+  directory with no ``.git``, for no record, for a record with no ``claims`` member or one that is no claims place, and
+  for a record that is not UTF-8; nothing was started.
+* ``test_a_claims_member_changes_no_mode`` (#191 UB-5): for records with and without a ``claims`` member (a place, a
+  text that is none, JSON null, a number, a list), ``install_mode.read_mode``, ``install_mode.read_disclosure``,
+  ``setup_hooks.recorded_mode``, the ``recorded_mode`` of both git hooks (``pre-commit`` and ``pre-push``, one program
+  in two files) and ``hooklib.recorded_install_mode`` give the same answers, the record's mode and its disclosure
+  answer. It passes before the change as well: none of them reads ``claims``.
 
 The layout is built by hand in the form git writes it, so no git runs: a main checkout whose ``.git`` directory is the
 common directory, a linked worktree whose ``.git`` file names ``<common>/worktrees/linked``, whose ``commondir`` names
@@ -34,9 +58,10 @@ dataclasses need the entry), ``sys.dont_write_bytecode`` set while it loads: ``s
 ``src/payload/scripts/setup_hooks.py`` by path, as ``test/test_framework_root_agreement.py`` ``load_hooklib`` loads the
 library; ``src/payload/scripts/install_mode.py`` by path with ``sys.path`` and the ``sys.modules`` entries of its three
 siblings restored after, as ``test/test_git_hooks.py`` ``load_install_mode`` loads it; ``templates/githooks/pre-push``
-with ``importlib.machinery.SourceFileLoader`` (it has no ``.py`` suffix), as ``test/test_git_hooks.py``
-``load_program`` loads the hook program. A name a row reads is asserted with ``hasattr`` first, so before design C1 is
-built a row fails on an assertion, never on collection or an ``AttributeError``.
+and ``templates/githooks/pre-commit`` with ``importlib.machinery.SourceFileLoader`` (they have no ``.py`` suffix), as
+``test/test_git_hooks.py`` ``load_program`` loads the hook program. A name a row reads is asserted with ``hasattr``
+first (``require``), so before a design's reader or copy is built a row fails on an assertion, never on collection or
+an ``AttributeError``.
 
 Run: ``python scripts/run_tests.py test/test_install_mode_agreement.py``
 """
@@ -67,6 +92,7 @@ PAYLOAD_SCRIPTS = REPOSITORY / "src" / "payload" / "scripts"
 INSTALL_MODE_PATH = PAYLOAD_SCRIPTS / "install_mode.py"
 SETUP_HOOKS_PATH = PAYLOAD_SCRIPTS / "setup_hooks.py"
 GIT_HOOK_PATH = REPOSITORY / "templates" / "githooks" / "pre-push"
+PRE_COMMIT_HOOK_PATH = REPOSITORY / "templates" / "githooks" / "pre-commit"
 
 # --- Loading the readers --------------------------------------------------------------------------------------------
 
@@ -74,6 +100,7 @@ HOOKLIB_MODULE = "install_mode_agreement_hooklib"
 INSTALL_MODE_MODULE = "install_mode_agreement_install_mode"
 SETUP_HOOKS_MODULE = "install_mode_agreement_setup_hooks"
 GIT_HOOK_MODULE = "install_mode_agreement_pre_push"
+PRE_COMMIT_HOOK_MODULE = "install_mode_agreement_pre_commit"
 #: The modules `install_mode.py` imports from its own directory (`test/test_git_hooks.py` `INSTALL_MODE_SIBLINGS`).
 INSTALL_MODE_SIBLINGS = ("framework_settings", "framework_update_check", "suite_semaphore")
 
@@ -93,12 +120,24 @@ NAME_FIELD_MODE = "FIELD_MODE"
 NAME_MODES = "MODES"
 NAME_MODE_NO_COMMIT = "MODE_NO_COMMIT"
 NAME_RECORDED_MODE = "recorded_mode"
-#: Each copy design C1 adds to `hooklib`, and the `install_mode` constant it copies.
+#: Issue #191 design C2's claims reader and copies in `hooklib`, and design C1's reader and constants in
+#: `install_mode.py` they copy.
+NAME_RECORDED_CLAIMS_PLACE = "recorded_claims_place"
+NAME_HOOKLIB_CLAIMS_FIELD = "INSTALL_MODE_CLAIMS_FIELD"
+NAME_HOOKLIB_CLAIMS_RE = "INSTALL_MODE_CLAIMS_RE"
+NAME_READ_CLAIMS = "read_claims"
+NAME_READ_DISCLOSURE = "read_disclosure"
+NAME_FIELD_CLAIMS = "FIELD_CLAIMS"
+NAME_CLAIMS_PLACE_RE = "CLAIMS_PLACE_RE"
+#: Each copy design C1 (issue #172) and design C2 (issue #191) add to `hooklib`, and the `install_mode` constant it
+#: copies.
 COPIED_CONSTANTS = (
     (NAME_HOOKLIB_RECORD_FILENAME, NAME_RECORD_FILENAME),
     (NAME_HOOKLIB_FIELD, NAME_FIELD_MODE),
     (NAME_HOOKLIB_MODES, NAME_MODES),
     (NAME_HOOKLIB_NO_COMMIT, NAME_MODE_NO_COMMIT),
+    (NAME_HOOKLIB_CLAIMS_FIELD, NAME_FIELD_CLAIMS),
+    (NAME_HOOKLIB_CLAIMS_RE, NAME_CLAIMS_PLACE_RE),
 )
 
 # --- The record (issue #177 design D2; this change's design C2) -----------------------------------------------------
@@ -114,12 +153,17 @@ MODES: Tuple[str, ...] = (MODE_COMMITTED, MODE_NO_COMMIT)
 DISCLOSURE_REQUIRED = "required"
 DISCLOSURE_NOT_REQUIRED = "not-required"
 DISCLOSURES: Tuple[str, ...] = (DISCLOSURE_REQUIRED, DISCLOSURE_NOT_REQUIRED)
+#: What `install_mode.read_disclosure` answers for a record with no `disclosure` member (`STATE_UNASKED`).
+STATE_UNASKED = "unasked"
+#: Issue #191 design C1: the member naming the team's claims place.
+FIELD_CLAIMS = "claims"
 #: This module's own copies, which its rows write, by the `install_mode` constant each equals.
 OWN_COPIES = (
     (NAME_RECORD_FILENAME, RECORD_FILE_NAME),
     (NAME_FIELD_MODE, FIELD_MODE),
     (NAME_MODES, MODES),
     (NAME_MODE_NO_COMMIT, MODE_NO_COMMIT),
+    (NAME_FIELD_CLAIMS, FIELD_CLAIMS),
 )
 TEXT_ENCODING = "utf-8"
 #: A drawn text may hold a lone surrogate: it is written as the bytes `surrogatepass` gives, which are not UTF-8.
@@ -160,6 +204,9 @@ KIND_DIRECTORY = "a directory at the record's path"
 READER_READ_MODE = "install_mode.read_mode"
 READER_SETUP_HOOKS = "setup_hooks.recorded_mode"
 READER_GIT_HOOK = "templates/githooks/pre-push recorded_mode"
+READER_READ_DISCLOSURE = "install_mode.read_disclosure"
+READER_PRE_COMMIT_HOOK = "templates/githooks/pre-commit recorded_mode"
+READER_HOOKLIB_MODE = "hooklib.recorded_install_mode"
 
 # --- The process starters (AC-2.2: the reader starts no process) ----------------------------------------------------
 
@@ -312,14 +359,25 @@ def load_install_mode() -> ModuleType:
         sys.path[:] = saved_path
 
 
+def load_hook_program(*, path: Path, name: str) -> ModuleType:
+    """The hook program at ``path``, loaded afresh as ``name`` with ``SourceFileLoader`` (it has no ``.py`` suffix)."""
+    assert path.is_file(), f"{path} does not exist"
+    loader = importlib.machinery.SourceFileLoader(fullname=name, path=str(path))
+    spec = importlib.util.spec_from_loader(name=name, loader=loader)
+    return load_registered(name=name, spec=spec, path=path)
+
+
 @functools.lru_cache(maxsize=1)
 def load_git_hook() -> ModuleType:
-    """The hook program ``templates/githooks/pre-push``, loaded in process with ``SourceFileLoader`` (it has no
-    ``.py`` suffix) once per process under a name of its own."""
-    assert GIT_HOOK_PATH.is_file(), f"{GIT_HOOK_PATH} does not exist"
-    loader = importlib.machinery.SourceFileLoader(fullname=GIT_HOOK_MODULE, path=str(GIT_HOOK_PATH))
-    spec = importlib.util.spec_from_loader(name=GIT_HOOK_MODULE, loader=loader)
-    return load_registered(name=GIT_HOOK_MODULE, spec=spec, path=GIT_HOOK_PATH)
+    """The hook program ``templates/githooks/pre-push``, loaded in process once per process under a name of its own."""
+    return load_hook_program(path=GIT_HOOK_PATH, name=GIT_HOOK_MODULE)
+
+
+@functools.lru_cache(maxsize=1)
+def load_pre_commit_hook() -> ModuleType:
+    """The hook program ``templates/githooks/pre-commit``, loaded in process once per process under a name of its
+    own."""
+    return load_hook_program(path=PRE_COMMIT_HOOK_PATH, name=PRE_COMMIT_HOOK_MODULE)
 
 
 def require(*, module: ModuleType, names: Sequence[str], what: str) -> None:
@@ -342,6 +400,27 @@ def agreement_readers() -> Readers:
     require(module=lib, names=(NAME_RECORDED_INSTALL_MODE,), what="hooklib (design C1)")
     install_mode = load_install_mode()
     require(module=install_mode, names=(NAME_PRIVATE_RECORDED_MODE, NAME_MODE_RECORD_ERROR), what="install_mode.py")
+    return Readers(hook_runtime=lib, install_mode=install_mode)
+
+
+def claims_hook_reader() -> Callable[..., Optional[str]]:
+    """Issue #191 design C2's ``hooklib.recorded_claims_place``, asserted to be there first."""
+    lib = load_hooklib()
+    require(module=lib, names=(NAME_RECORDED_CLAIMS_PLACE,), what="hooklib (issue #191 design C2)")
+    reader: Callable[..., Optional[str]] = getattr(lib, NAME_RECORDED_CLAIMS_PLACE)
+    return reader
+
+
+def claims_readers() -> Readers:
+    """The two claims readers the claims property compares, each checked for the names it is read by."""
+    lib = load_hooklib()
+    require(module=lib, names=(NAME_RECORDED_CLAIMS_PLACE,), what="hooklib (issue #191 design C2)")
+    install_mode = load_install_mode()
+    require(
+        module=install_mode,
+        names=(NAME_READ_CLAIMS, NAME_CLONE, NAME_MODE_RECORD_ERROR),
+        what="install_mode.py (issue #191 design C1)",
+    )
     return Readers(hook_runtime=lib, install_mode=install_mode)
 
 
@@ -631,11 +710,13 @@ def test_the_hook_reader_agrees_with_install_mode(agreement_layout: Layout, case
 
 
 def test_the_reader_copies_are_equal() -> None:
-    """AC-2.2, design C1: hooklib's copies of ``install_mode``'s ``RECORD_FILENAME``, ``FIELD_MODE``, ``MODES`` and
-    ``MODE_NO_COMMIT`` equal their sources, and the sources equal this module's own copies, which its rows write."""
+    """AC-2.2, design C1, and issue #191 AC-4.2, design C2: hooklib's copies of ``install_mode``'s
+    ``RECORD_FILENAME``, ``FIELD_MODE``, ``MODES``, ``MODE_NO_COMMIT``, ``FIELD_CLAIMS`` and ``CLAIMS_PLACE_RE``
+    (``INSTALL_MODE_CLAIMS_FIELD``, ``INSTALL_MODE_CLAIMS_RE``) equal their sources, and the sources equal this
+    module's own copies, which its rows write."""
     lib = load_hooklib()
     install_mode = load_install_mode()
-    require(module=lib, names=[copy for copy, _ in COPIED_CONSTANTS], what="hooklib (design C1)")
+    require(module=lib, names=[copy for copy, _ in COPIED_CONSTANTS], what="hooklib (design C1, issue #191 design C2)")
     require(module=install_mode, names=[source for _, source in COPIED_CONSTANTS], what="install_mode.py")
 
     unequal = {
@@ -719,3 +800,451 @@ def test_a_disclosure_member_changes_no_mode(mode: str, disclosure: str, tmp_pat
 
     expected = {reader: mode for reader in answers}
     assert answers == expected, f"the record {document} reads {answers}, not {mode!r} in each"
+
+
+# --- Issue #191: the claims member (design C1) and the records that hold one ----------------------------------------
+
+#: Claims places by AC-1.2's words: two or more non-empty `/`-separated parts holding no whitespace, or ASCII digits.
+CLAIMS_PLACE = "owner/claims"
+NUMERIC_PLACE = "12345"
+NESTED_GROUP_PLACE = "group/sub/claims"
+#: Non-ASCII parts, written here with escapes.
+NON_ASCII_PLACE = "\u00f3wner/\u540d\u524d"
+CLAIMS_PLACES: Tuple[str, ...] = (
+    CLAIMS_PLACE,
+    NUMERIC_PLACE,
+    NESTED_GROUP_PLACE,
+    NON_ASCII_PLACE,
+    "sff-test-a1/sff-test-a1-claims",
+    "Owner.Name/claims_repo-1",
+    "a/b",
+    "0",
+)
+#: A text that is no claims place by AC-1.2's words: a whitespace, and an empty part.
+SPACED_PLACE = "owner/cl aims"
+#: Texts near a claims place, on either side of AC-1.2's words: no `/`, an empty part, whitespace (ASCII, and
+#: characters only a Unicode `\s` reads as whitespace), a backslash, a byte-order mark, a sign, a decimal point, an
+#: exponent and non-ASCII digits.
+NEAR_PLACES: Tuple[str, ...] = (
+    "",
+    "claims",
+    "/",
+    "//",
+    "/claims",
+    "owner/",
+    "owner//claims",
+    "owner/claims/",
+    " owner/claims",
+    "owner/claims ",
+    SPACED_PLACE,
+    "owner/claims\n",
+    "owner/claims\r\n",
+    "owner\t/claims",
+    "owner/cl\u00a0aims",
+    "owner/cl\u2028aims",
+    "owner/cl\u3000aims",
+    "owner/cl\x1caims",
+    "owner/cl\x85aims",
+    "owner\\claims",
+    "\ufeffowner/claims",
+    "12 345",
+    "12345\n",
+    " 12345",
+    "-12345",
+    "+12345",
+    "1.5",
+    "1e3",
+    "\u0661\u0662\u0663",
+    "\uff11\uff12\uff13",
+    "\u0661\u0662/\u0663",
+)
+#: Whitespace by `str.isspace`: the ASCII six, and characters only a Unicode `\s` reads as whitespace.
+WHITESPACE_CHARACTERS: Tuple[str, ...] = (
+    " ",
+    "\t",
+    "\n",
+    "\r",
+    "\x0b",
+    "\x0c",
+    "\x1c",
+    "\x1f",
+    "\x85",
+    "\xa0",
+    "\u1680",
+    "\u2000",
+    "\u2028",
+    "\u2029",
+    "\u202f",
+    "\u205f",
+    "\u3000",
+)
+#: Characters none of which is whitespace or `/`, ASCII and not, digits of other scripts among them.
+PLACE_CHARACTERS = "abz09-_.AZ\u00e4\u00e9\u03a9\u0416\u540d\u0661\uff11"
+DIGIT_CHARACTERS = "0123456789"
+PLACE_SEPARATOR = "/"
+PART_MAX_SIZE = 6
+PARTS_MAX = 4
+NEAR_CLAIMS_MEMBER_NAMES = ("Claims", "CLAIMS", " claims", "claims ", "claim", "claimsPlace", "place", FIELD_DISCLOSURE)
+#: A part of a drawn place: from `PLACE_CHARACTERS` or any text, empty or not.
+PLACE_PARTS = st.one_of(
+    st.text(alphabet=PLACE_CHARACTERS, max_size=PART_MAX_SIZE),
+    st.text(max_size=PART_MAX_SIZE),
+)
+
+
+@st.composite
+def joined_places(draw: st.DrawFn) -> str:
+    """Drawn parts joined with ``/``: one part or several, any of them empty or holding whitespace, a ``/`` or
+    non-ASCII text."""
+    return PLACE_SEPARATOR.join(draw(st.lists(elements=PLACE_PARTS, min_size=1, max_size=PARTS_MAX)))
+
+
+@st.composite
+def whitespaced_places(draw: st.DrawFn) -> str:
+    """A claims place with a drawn whitespace character inserted at a drawn position, either end included."""
+    place = draw(st.sampled_from(elements=CLAIMS_PLACES))
+    at = draw(st.integers(min_value=0, max_value=len(place)))
+    return place[:at] + draw(st.sampled_from(elements=WHITESPACE_CHARACTERS)) + place[at:]
+
+
+#: A drawn `claims` member: claims places, texts near one, drawn parts, digits, numbers, lists, and any JSON value
+#: (null, a boolean, a number, a text, a list, an object).
+CLAIMS_VALUES = st.one_of(
+    st.sampled_from(elements=CLAIMS_PLACES),
+    st.sampled_from(elements=NEAR_PLACES),
+    joined_places(),
+    whitespaced_places(),
+    st.text(alphabet=DIGIT_CHARACTERS, max_size=TEXT_MAX_SIZE),
+    st.integers(min_value=-INTEGER_BOUND, max_value=INTEGER_BOUND),
+    st.lists(elements=st.sampled_from(elements=CLAIMS_PLACES), max_size=COLLECTION_MAX_SIZE),
+    JSON_VALUES,
+)
+#: A drawn `mode` of a record holding a `claims` member: either mode, or any `MODE_VALUES` value.
+CLAIMS_RECORD_MODES = st.one_of(st.sampled_from(elements=MODES), MODE_VALUES)
+CLAIMS_MEMBER_NAMES = st.one_of(st.sampled_from(elements=NEAR_CLAIMS_MEMBER_NAMES), MEMBER_NAMES)
+
+
+def team_document(
+    *, claims: object, mode: str = MODE_NO_COMMIT, disclosure: Optional[str] = DISCLOSURE_NOT_REQUIRED
+) -> Dict[str, object]:
+    """A record's document in the order ``install_mode.record_mode`` writes it (issue #191 design C1): ``mode``, then
+    ``disclosure`` where one is given, then ``claims``."""
+    document: Dict[str, object] = {FIELD_MODE: mode}
+    if disclosure is not None:
+        document[FIELD_DISCLOSURE] = disclosure
+    document[FIELD_CLAIMS] = claims
+    return document
+
+
+def team_case(
+    *, claims: object, mode: str = MODE_NO_COMMIT, disclosure: Optional[str] = DISCLOSURE_NOT_REQUIRED
+) -> RecordCase:
+    """``team_document`` written as ``install_mode.record_mode`` writes a record: indent 2 and a line feed."""
+    return bytes_case(data=record_bytes(document=team_document(claims=claims, mode=mode, disclosure=disclosure)))
+
+
+@st.composite
+def team_records(draw: st.DrawFn) -> RecordCase:
+    """A record as ``install_mode.record_mode`` writes one: either mode, a disclosure answer or none, and a drawn
+    ``claims`` member."""
+    mode = draw(st.sampled_from(elements=MODES))
+    disclosure = draw(st.one_of(st.none(), st.sampled_from(elements=DISCLOSURES)))
+    return team_case(claims=draw(CLAIMS_VALUES), mode=mode, disclosure=disclosure)
+
+
+@st.composite
+def claims_records(draw: st.DrawFn) -> RecordCase:
+    """A JSON object with a drawn ``mode`` and a drawn ``claims`` member, each present or absent and each at a drawn
+    position among drawn other members, written with a drawn indent, ASCII escaping, line end and encoding."""
+    others = draw(st.dictionaries(keys=CLAIMS_MEMBER_NAMES, values=JSON_VALUES, max_size=COLLECTION_MAX_SIZE))
+    members: List[Tuple[str, object]] = list(others.items())
+    for name, values in ((FIELD_MODE, CLAIMS_RECORD_MODES), (FIELD_CLAIMS, CLAIMS_VALUES)):
+        if draw(st.booleans()):
+            at = draw(st.integers(min_value=0, max_value=len(members)))
+            members.insert(at, (name, draw(values)))
+    document = dict(members)
+    text = json.dumps(obj=document, indent=draw(st.sampled_from(elements=INDENTS)), ensure_ascii=draw(st.booleans()))
+    text = text + draw(st.sampled_from(elements=LINE_ENDS))
+    encoding = draw(st.sampled_from(elements=ENCODINGS))
+    return bytes_case(data=text.encode(encoding=encoding, errors=ENCODE_ERRORS))
+
+
+@st.composite
+def mutated_team_records(draw: st.DrawFn) -> RecordCase:
+    """A record ``record_mode`` writes with a claims place, a drawn span of it replaced by drawn bytes (an insertion, a
+    deletion or a replacement)."""
+    base = team_case(claims=draw(st.sampled_from(elements=CLAIMS_PLACES))).data
+    start = draw(st.integers(min_value=0, max_value=len(base)))
+    end = draw(st.integers(min_value=start, max_value=len(base)))
+    piece = draw(st.binary(max_size=PIECE_MAX_SIZE))
+    return bytes_case(data=base[:start] + piece + base[end:])
+
+
+@st.composite
+def marked_team_records(draw: st.DrawFn) -> RecordCase:
+    """One or more UTF-8 byte-order marks before a record ``record_mode`` writes with a claims place."""
+    marks = codecs.BOM_UTF8 * draw(st.integers(min_value=1, max_value=MARKS_MAX))
+    return bytes_case(data=marks + team_case(claims=draw(st.sampled_from(elements=CLAIMS_PLACES))).data)
+
+
+PLACEMENT_AS_CLAIMS = "as the claims member"
+PLACEMENT_BESIDE_CLAIMS = "beside a claims place"
+CLAIMS_PLACEMENTS = (PLACEMENT_AS_CLAIMS, PLACEMENT_BESIDE_CLAIMS)
+
+
+def nested_claims_case(*, nesting: Nesting, depth: int, placement: str) -> RecordCase:
+    """A no-commit record holding a nesting of ``depth`` as its ``claims`` member, or as a member beside
+    ``"claims": "owner/claims"``."""
+    nested = f"{nesting.opening * depth}{nesting.innermost}{nesting.closing * depth}"
+    mode = (FIELD_MODE, json.dumps(obj=MODE_NO_COMMIT))
+    if placement == PLACEMENT_AS_CLAIMS:
+        members: Tuple[Tuple[str, str], ...] = (mode, (FIELD_CLAIMS, nested))
+    else:
+        members = (mode, (FIELD_CLAIMS, json.dumps(obj=CLAIMS_PLACE)), (FIELD_NESTED, nested))
+    shape = f"{nesting.opening!r} x{depth}, {nesting.innermost!r}, {nesting.closing!r} x{depth}"
+    return object_case(members=members, recipe=f"{FIELD_MODE} {MODE_NO_COMMIT!r}, {shape} {placement}")
+
+
+NESTED_CLAIMS_RECORDS = st.builds(
+    nested_claims_case,
+    nesting=st.sampled_from(elements=NESTINGS),
+    depth=st.sampled_from(elements=NESTING_DEPTHS),
+    placement=st.sampled_from(elements=CLAIMS_PLACEMENTS),
+)
+#: Every record the claims property draws: those above, and every record the mode property draws.
+CLAIMS_RECORD_CASES = st.one_of(
+    team_records(),
+    claims_records(),
+    mutated_team_records(),
+    marked_team_records(),
+    NESTED_CLAIMS_RECORDS,
+    RECORD_CASES,
+)
+
+TEAM_DOCUMENT = team_document(claims=CLAIMS_PLACE)
+TEAM_RECORD = team_case(claims=CLAIMS_PLACE)
+NUMERIC_TEAM_RECORD = team_case(claims=NUMERIC_PLACE)
+NESTED_GROUP_TEAM_RECORD = team_case(claims=NESTED_GROUP_PLACE)
+TEAM_WITHOUT_DISCLOSURE = team_case(claims=CLAIMS_PLACE, disclosure=None)
+COMMITTED_WITH_CLAIMS = team_case(claims=CLAIMS_PLACE, mode=MODE_COMMITTED, disclosure=None)
+NULL_CLAIMS = team_case(claims=None)
+NUMBER_CLAIMS = team_case(claims=int(NUMERIC_PLACE))
+LIST_CLAIMS = team_case(claims=[CLAIMS_PLACE])
+EMPTY_CLAIMS = team_case(claims="")
+ONE_PART_CLAIMS = team_case(claims="claims")
+EMPTY_PART_CLAIMS = team_case(claims="owner//claims")
+TRAILING_SEPARATOR_CLAIMS = team_case(claims="owner/claims/")
+SPACED_CLAIMS = team_case(claims=SPACED_PLACE)
+LINE_FEED_CLAIMS = team_case(claims="owner/claims\n")
+NO_BREAK_SPACE_CLAIMS = team_case(claims="owner/cl\u00a0aims")
+NON_ASCII_DIGIT_CLAIMS = team_case(claims="\u0661\u0662\u0663")
+ESCAPED_NON_ASCII_CLAIMS = team_case(claims=NON_ASCII_PLACE)
+UNESCAPED_NON_ASCII_CLAIMS = bytes_case(
+    data=json.dumps(obj=team_document(claims=NON_ASCII_PLACE), ensure_ascii=False).encode(encoding=TEXT_ENCODING)
+)
+CLAIMS_WITHOUT_MODE = bytes_case(data=record_bytes(document={FIELD_CLAIMS: CLAIMS_PLACE}))
+WRONG_MODE_WITH_CLAIMS = team_case(claims=CLAIMS_PLACE, mode="No-Commit")
+DUPLICATE_CLAIMS = object_case(
+    members=(
+        (FIELD_MODE, json.dumps(obj=MODE_NO_COMMIT)),
+        (FIELD_CLAIMS, json.dumps(obj=SPACED_PLACE)),
+        (FIELD_CLAIMS, json.dumps(obj=CLAIMS_PLACE)),
+    )
+)
+MARKED_TEAM_RECORD = bytes_case(data=codecs.BOM_UTF8 + TEAM_RECORD.data)
+NOT_UTF8_TEAM_RECORD = bytes_case(data=TEAM_RECORD.data + NOT_UTF8_BYTE)
+UTF16_TEAM_RECORD = bytes_case(data=json.dumps(obj=TEAM_DOCUMENT).encode(encoding="utf-16"))
+DEEP_AS_CLAIMS = nested_claims_case(nesting=ARRAY_NESTING, depth=DEEP_NESTING, placement=PLACEMENT_AS_CLAIMS)
+DEEP_BESIDE_CLAIMS = nested_claims_case(nesting=OBJECT_NESTING, depth=DEEP_NESTING, placement=PLACEMENT_BESIDE_CLAIMS)
+SHALLOW_BESIDE_CLAIMS = nested_claims_case(nesting=ARRAY_NESTING, depth=2, placement=PLACEMENT_BESIDE_CLAIMS)
+
+
+# --- Issue #191 AC-4.2: the hooks' claims reader agrees with install_mode -------------------------------------------
+
+
+def install_mode_claims_say(*, install_mode: ModuleType, layout: Layout) -> Tuple[Optional[str], str]:
+    """What ``install_mode.read_claims`` answers for the record in ``layout``, read through the main checkout's
+    ``Clone``: the place it returns, None where it returns None or raises ``ModeRecordError``; and how it answered, for
+    the failure message."""
+    read_claims = getattr(install_mode, NAME_READ_CLAIMS)
+    refusal = getattr(install_mode, NAME_MODE_RECORD_ERROR)
+    clone = getattr(install_mode, NAME_CLONE)(root=layout.main, common=layout.common)
+    try:
+        place = read_claims(clone=clone)
+    except refusal as error:
+        return None, f"raised {NAME_MODE_RECORD_ERROR}: {error}"
+    return place, f"returned {place!r}"
+
+
+@settings(deadline=None)
+@given(case=CLAIMS_RECORD_CASES)
+@example(case=TEAM_RECORD)
+@example(case=NUMERIC_TEAM_RECORD)
+@example(case=NESTED_GROUP_TEAM_RECORD)
+@example(case=TEAM_WITHOUT_DISCLOSURE)
+@example(case=COMMITTED_WITH_CLAIMS)
+@example(case=VALID_NO_COMMIT)
+@example(case=NO_RECORD)
+@example(case=RECORD_DIRECTORY)
+@example(case=NULL_CLAIMS)
+@example(case=NUMBER_CLAIMS)
+@example(case=LIST_CLAIMS)
+@example(case=EMPTY_CLAIMS)
+@example(case=ONE_PART_CLAIMS)
+@example(case=EMPTY_PART_CLAIMS)
+@example(case=TRAILING_SEPARATOR_CLAIMS)
+@example(case=SPACED_CLAIMS)
+@example(case=LINE_FEED_CLAIMS)
+@example(case=NO_BREAK_SPACE_CLAIMS)
+@example(case=NON_ASCII_DIGIT_CLAIMS)
+@example(case=ESCAPED_NON_ASCII_CLAIMS)
+@example(case=UNESCAPED_NON_ASCII_CLAIMS)
+@example(case=CLAIMS_WITHOUT_MODE)
+@example(case=WRONG_MODE_WITH_CLAIMS)
+@example(case=DUPLICATE_CLAIMS)
+@example(case=MARKED_TEAM_RECORD)
+@example(case=NOT_UTF8_TEAM_RECORD)
+@example(case=UTF16_TEAM_RECORD)
+@example(case=DEEP_AS_CLAIMS)
+@example(case=DEEP_BESIDE_CLAIMS)
+@example(case=SHALLOW_BESIDE_CLAIMS)
+def test_the_claims_reader_agrees_with_install_mode(agreement_layout: Layout, case: RecordCase) -> None:
+    """Issue #191 AC-4.2, design C2: for any bytes of the mode record, and for no record, the hooks' claims reader
+    ``hooklib.recorded_claims_place`` returns the place ``install_mode.read_claims`` returns, and None where that
+    returns None or raises ``ModeRecordError``, from the main checkout and from a linked worktree that shares its
+    common directory."""
+    found = claims_readers()
+    reader = getattr(found.hook_runtime, NAME_RECORDED_CLAIMS_PLACE)
+    write_case(case=case, record=agreement_layout.record)
+
+    expected, how = install_mode_claims_say(install_mode=found.install_mode, layout=agreement_layout)
+
+    for place, project in agreement_layout.checkouts():
+        answer = reader(project_dir=project)
+        assert answer == expected, (
+            f"the record {case!r}, read from {place}: install_mode.{NAME_READ_CLAIMS} {how}, but "
+            f"hooklib.{NAME_RECORDED_CLAIMS_PLACE} returned {answer!r}"
+        )
+
+
+#: Each row: the record, the place the claims reader is given, and the claims place it returns there (design C2: the
+#: `claims` member where the object's `mode` is either mode and the member is a claims place, else None).
+CLAIMS_NO_PROCESS_ROWS: Tuple[Tuple[RecordCase, str, Optional[str]], ...] = (
+    (TEAM_RECORD, PLACE_MAIN, CLAIMS_PLACE),
+    (TEAM_RECORD, PLACE_LINKED, CLAIMS_PLACE),
+    (NUMERIC_TEAM_RECORD, PLACE_MAIN, NUMERIC_PLACE),
+    (NESTED_GROUP_TEAM_RECORD, PLACE_LINKED, NESTED_GROUP_PLACE),
+    (COMMITTED_WITH_CLAIMS, PLACE_MAIN, CLAIMS_PLACE),
+    (TEAM_RECORD, PLACE_PLAIN, None),
+    (VALID_NO_COMMIT, PLACE_MAIN, None),
+    (NULL_CLAIMS, PLACE_MAIN, None),
+    (SPACED_CLAIMS, PLACE_LINKED, None),
+    (CLAIMS_WITHOUT_MODE, PLACE_MAIN, None),
+    (NO_RECORD, PLACE_MAIN, None),
+    (NOT_UTF8_TEAM_RECORD, PLACE_MAIN, None),
+    (RECORD_DIRECTORY, PLACE_MAIN, None),
+)
+
+
+def test_the_claims_reader_starts_no_process(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #191 AC-4.2: with every process starter of ``subprocess``, and ``os.system`` and ``os.popen``, replaced by
+    a recorder, ``hooklib.recorded_claims_place`` answers the place of a team record (a path, a nested group path and a
+    numeric id) from the main checkout and a linked worktree, and of a committed record holding one; and None for a
+    directory with no ``.git``, a record with no ``claims`` member, a ``claims`` member that is null or holds a space,
+    a record with no ``mode``, no record, a record that is not UTF-8 and a directory at the record's path; and nothing
+    asked to start a process."""
+    reader = claims_hook_reader()
+    layout = build_layout(base=tmp_path)
+    places = layout.places()
+    recorder = StartRecorder()
+    for name in SUBPROCESS_STARTERS:
+        monkeypatch.setattr(target=subprocess, name=name, value=recorder.starter(name=f"subprocess.{name}"))
+    for name in OS_STARTERS:
+        monkeypatch.setattr(target=os, name=name, value=recorder.starter(name=f"os.{name}"))
+
+    answers: List[Optional[str]] = []
+    for case, place, _ in CLAIMS_NO_PROCESS_ROWS:
+        write_case(case=case, record=layout.record)
+        answers.append(reader(project_dir=places[place]))
+    monkeypatch.undo()
+
+    assert not recorder.started, f"hooklib.{NAME_RECORDED_CLAIMS_PLACE} asked to start a process: {recorder.started}"
+    expected = [claims for _, _, claims in CLAIMS_NO_PROCESS_ROWS]
+    shown = [(repr(case), place) for case, place, _ in CLAIMS_NO_PROCESS_ROWS]
+    assert answers == expected, f"for {shown} the claims reader returned {answers}, not {expected}"
+
+
+# --- Issue #191 UB-5: a claims member changes no mode or disclosure a reader reads ----------------------------------
+
+#: UB-5: records as `install_mode.py set` writes them without `--claims`.
+UNCHANGED_BASES: Tuple[Dict[str, str], ...] = (
+    {FIELD_MODE: MODE_COMMITTED},
+    {FIELD_MODE: MODE_NO_COMMIT},
+    {FIELD_MODE: MODE_NO_COMMIT, FIELD_DISCLOSURE: DISCLOSURE_REQUIRED},
+    {FIELD_MODE: MODE_NO_COMMIT, FIELD_DISCLOSURE: DISCLOSURE_NOT_REQUIRED},
+)
+#: UB-5: a `claims` member of every kind: claims places, texts that are none, JSON null, a number and a list.
+UNCHANGED_CLAIMS: Tuple[object, ...] = (
+    CLAIMS_PLACE,
+    NUMERIC_PLACE,
+    NESTED_GROUP_PLACE,
+    SPACED_PLACE,
+    "",
+    None,
+    int(NUMERIC_PLACE),
+    [CLAIMS_PLACE],
+)
+
+
+def mode_answers(*, layout: Layout) -> Dict[str, object]:
+    """What each reader UB-5 names answers for the record in ``layout``: ``install_mode.read_mode`` and
+    ``read_disclosure`` through the main checkout's ``Clone``, ``setup_hooks.recorded_mode`` and both git hooks'
+    ``recorded_mode`` with the common directory, and ``hooklib.recorded_install_mode`` with the main checkout. Each
+    module is checked for the names it is read by first."""
+    install_mode = load_install_mode()
+    setup_hooks = load_setup_hooks()
+    pre_commit = load_pre_commit_hook()
+    pre_push = load_git_hook()
+    lib = load_hooklib()
+    require(module=install_mode, names=(NAME_READ_MODE, NAME_READ_DISCLOSURE, NAME_CLONE), what="install_mode.py")
+    require(module=setup_hooks, names=(NAME_RECORDED_MODE,), what="setup_hooks.py")
+    require(module=pre_commit, names=(NAME_RECORDED_MODE,), what="the pre-commit hook program")
+    require(module=pre_push, names=(NAME_RECORDED_MODE,), what="the pre-push hook program")
+    require(module=lib, names=(NAME_RECORDED_INSTALL_MODE,), what="hooklib (design C1)")
+    clone = getattr(install_mode, NAME_CLONE)(root=layout.main, common=layout.common)
+    return {
+        READER_READ_MODE: getattr(install_mode, NAME_READ_MODE)(clone=clone),
+        READER_READ_DISCLOSURE: getattr(install_mode, NAME_READ_DISCLOSURE)(clone=clone),
+        READER_SETUP_HOOKS: getattr(setup_hooks, NAME_RECORDED_MODE)(common=layout.common),
+        READER_PRE_COMMIT_HOOK: getattr(pre_commit, NAME_RECORDED_MODE)(common=layout.common),
+        READER_GIT_HOOK: getattr(pre_push, NAME_RECORDED_MODE)(common=layout.common),
+        READER_HOOKLIB_MODE: getattr(lib, NAME_RECORDED_INSTALL_MODE)(project_dir=layout.main),
+    }
+
+
+@pytest.mark.parametrize(argnames="claims", argvalues=UNCHANGED_CLAIMS)
+@pytest.mark.parametrize(argnames="base", argvalues=UNCHANGED_BASES)
+def test_a_claims_member_changes_no_mode(base: Dict[str, str], claims: object, tmp_path: Path) -> None:
+    """Issue #191 UB-5: a record read without a ``claims`` member and then with one (after its other members, as
+    ``set --claims`` writes it) gives the same answers in ``install_mode.read_mode``, ``install_mode.read_disclosure``,
+    ``setup_hooks.recorded_mode``, the git hooks' ``recorded_mode`` and ``hooklib.recorded_install_mode``: the
+    record's mode, and its disclosure answer or ``unasked``. Each reads its own member and ignores ``claims``."""
+    layout = build_layout(base=tmp_path)
+    mode = base[FIELD_MODE]
+    expected: Dict[str, object] = {
+        READER_READ_MODE: mode,
+        READER_READ_DISCLOSURE: base.get(FIELD_DISCLOSURE, STATE_UNASKED),
+        READER_SETUP_HOOKS: mode,
+        READER_PRE_COMMIT_HOOK: mode,
+        READER_GIT_HOOK: mode,
+        READER_HOOKLIB_MODE: mode,
+    }
+    write_case(case=bytes_case(data=record_bytes(document=base)), record=layout.record)
+    without = mode_answers(layout=layout)
+    document = {**base, FIELD_CLAIMS: claims}
+    write_case(case=bytes_case(data=record_bytes(document=document)), record=layout.record)
+
+    answers = mode_answers(layout=layout)
+
+    assert without == expected, f"the record {base} reads {without}, not {expected}"
+    assert answers == without, f"the record {document} reads {answers}, not {without} as {base} reads"
