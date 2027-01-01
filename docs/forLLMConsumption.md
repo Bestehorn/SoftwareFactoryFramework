@@ -103,7 +103,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   --message-file FILE [--spec SLUG] [--target CHECKOUT]` commits the spec directory and the memory paths in the
   companion under its `companion.lock`, merges the companion's `origin` branch and pushes (exit 3, as for `bind`:
   committed, not pushed). A spec's `target.json`, written by the bind for each spec it moves and by every
-  `commit --spec`, records its target's `origin` URL, ref and commit. In the no-commit mode (issue #180)
+  `commit --spec`, records its target's `origin` URL, ref and commit. `worktree-install --path WORKTREE` (issue
+  #178), from the main checkout right after a flow's `git worktree add`, copies the hidden install's untracked files
+  under `.claude/hooks/`, the hidden `scripts/` entries and `.claude/rules/` (on Windows also
+  `.claude/settings.local.json`, its temp variables naming the worktree's `tmp/os-temp`) into that linked worktree,
+  regular files only, every reason judged before the first write and a failed write undone, so a plain
+  `git worktree remove` takes the copies with it. In the no-commit mode (issue #180)
   `run_checks.py` judges the target by its own
   configuration with the hidden paths excluded (`ruff-check`, `ruff-format`, `mypy`, `bandit`; `detect-secrets` scans
   the tracked files that are no framework file against a copy of `.secrets.baseline` in `reports/`) and the framework
@@ -121,12 +126,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   commit and ref and the `git rm --cached` remedy, and refuses as well on a missing, unreadable or entry-less exclude
   file, a malformed pushed line or a failed git query; the setup command also sets the local `push.default` to
   `nothing`, which the session start leaves as it is. The
-  `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py` and
-  `test/e2e_installer/e2e_no_commit_git_hooks.py`; the `verify` job's `tests` leg runs
-  `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs:
+  `installer-e2e` job runs `test/e2e_installer/e2e_install_mode.py`, `test/e2e_installer/e2e_companion.py`,
+  `test/e2e_installer/e2e_no_commit_git_hooks.py` and `test/e2e_installer/e2e_worktree_install.py`; the `verify`
+  job's `tests` leg runs `src/payload/test/test_run_checks_no_commit_e2e.py`. Designs:
   `.claude/specs/issue-177-no-commit-install-question/design.md`, `.claude/specs/issue-180-no-commit-checks/design.md`,
   `.claude/specs/issue-174-companion-work-products/design.md`,
-  `.claude/specs/issue-179-no-commit-git-hooks/design.md` and `.claude/specs/issue-176-no-commit-leak-guard/change.md`.
+  `.claude/specs/issue-179-no-commit-git-hooks/design.md`, `.claude/specs/issue-176-no-commit-leak-guard/change.md`
+  and `.claude/specs/issue-178-worktree-no-commit-install/design.md`.
 - `src/payload/scripts/fleet.py` — the fleet keeper (issue #107), backed by the package `fleet_keeper/`: `keep` runs
   the host's one keeper under the host lock, ticking its discovered stages until stopped; `tick` runs one forge-pass
   tick and stops; `status` prints, without the lock, whether a keeper is live, its mode, the host conditions, its last

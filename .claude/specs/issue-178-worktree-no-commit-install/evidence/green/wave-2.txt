@@ -1,0 +1,51 @@
+Wave 2 green on 0023eab with tasks 2.1 to 2.5 staged: complete output.
+$ python scripts/run_tests.py test/test_*_texts.py test/test_setup_prompts_*.py test/test_wrapper_verb_instructions.py test/test_session_title.py test/test_selection_dependencies.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_entries.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py test/test_toolchain_manifest.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_*_contract.py test/test_git_hooks.py test/test_framework_install_ci_job.py test/test_instruction_corpus_budget.py test/test_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_remote_sync_texts.py test/test_worktree_install_texts.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py test/test_session_title.py test/test_selection_dependencies.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_entries.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py test/test_toolchain_manifest.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_gate_framework_paths_contract.py test/test_github_graphql_contract.py test/test_github_wrapper_contract.py test/test_gitlab_graphql_contract.py test/test_gitlab_wrapper_contract.py test/test_git_hooks.py test/test_framework_install_ci_job.py test/test_instruction_corpus_budget.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1530 items]
+
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 98%]
+..................                                                       [100%]
+====================== 1530 passed in 575.06s (0:09:35) =======================
+exit=0
+$ python scripts/run_checks.py --group types
+--- RUN  types/mypy: 'D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+src\payload\test\test_reap_agent_temp.py:280: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+src\payload\test\test_reap_agent_temp.py:320: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+src\payload\test\test_reap_agent_temp.py:350: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+src\payload\test\test_reap_agent_temp.py:384: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+Success: no issues found in 380 source files
+--- PASS types/mypy (2.7s, exit 0)
+run_checks: wrote reports\checks-types.json
+
+========================================================================
+CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+========================================================================
+  [PASS] types/mypy  exit 0
+exit=0
+done=0

@@ -300,8 +300,8 @@ RULE_8_TEXT = (
     "#172 | The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from another clone, a "
     "`core.hooksPath` that no longer names the framework hook directory, or a file hidden only by an unanchored or "
     "glob line, such as `scripts/__pycache__/`. The no-commit mode also lacks capabilities that are no step of this "
-    "prompt, and the report names each as not yet available: the per-issue worktree's install (#178), the update of "
-    "this install (#183), and the work session's tracker writes and merge (#172)."
+    "prompt, and the report names each as not yet available: the update of this install (#183), and the work "
+    "session's tracker writes and merge (#172)."
 )
 
 

@@ -155,6 +155,15 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      (`no-ai-attribution.md`). The `claim-before-worktree` PreToolUse gate independently
      blocks this call until X's claim is visible on the remote — if it blocks, your Step 2
      claim did not land: fix the claim, do not work around the hook.
+   - **The no-commit install.** Run `python scripts/install_mode.py get` from the session's directory. It prints
+     `no-commit`: run `python scripts/install_mode.py worktree-install --path .claude/worktrees/issue-<X>` from the
+     session's directory, as its own command, before any other command runs in the worktree, its venv included, and
+     before any delegate is dispatched for it, whether or not a companion is bound. It prints `committed` or
+     `not-installed`: no step, as today. If `get` or the step exits non-zero, run no other command in the worktree and
+     dispatch no delegate for it; remove it and its branch as Step 8's close-out does,
+     `git worktree remove .claude/worktrees/issue-<X>` (`--force` only where git refuses because the step was stopped
+     mid-write, nothing but the step having run there), then `git branch -D issue-<X>-<slug>`; then escalate once as
+     for a hard blocker, quoting the standard error on the issue, as "Escalation and the ambiguous-issue path" says.
    - Record the ABSOLUTE worktree path as `WORKTREE` and the branch as
      `BRANCH` (also in your registry entry) — those exact field names, because they are the
      ones the hooks read. This per-issue worktree is what lets
@@ -427,9 +436,9 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      run the committed end-to-end check, and that verdict on a commit containing the merge is the E2E
      evidence (`always-test-e2e.md`); you never deploy a branch to the shared environment or ask the operator
      to check anything by hand. If it fails, the fix is not done — rework in a FRESH worktree cut from
-     `origin/<main>` until it is green. Then RESOLVE per `issue-tracking.md`: final comment linking the merged
-     PR and the evidence, checklist fully ticked — re-read X and COUNT its `- [ ]` / `- [x]` lines, then
-     finish any item still open rather than closing over it (only an item whose deferral was already
+     `origin/<main>` as Step 3 cuts it, until it is green. Then RESOLVE per `issue-tracking.md`: final comment
+     linking the merged PR and the evidence, checklist fully ticked — re-read X and COUNT its `- [ ]` / `- [x]`
+     lines, then finish any item still open rather than closing over it (only an item whose deferral was already
      recorded on the issue may stay unticked, routed per `issue-filing-discipline.md`) — time spent recorded
      (elapsed from the Step 2 start time), then close X via `update-issue`, release its claim with
      `issue release <X> --run-id <run id>` (GitHub wrapper: `release-issue <X> --run-id <run id>`), and append
@@ -443,12 +452,13 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      (`git -C <worktree> status --porcelain` empty AND `git -C <worktree> log origin/<branch>..HEAD` empty —
      otherwise push, never discard); tear down the worktree venv FIRST if one was provisioned (locked DLLs
      otherwise block removal on Windows), `git worktree remove .claude/worktrees/issue-<X>`, `git branch -D
-     issue-<X>-<slug>`; the PR has landed, so its REMOTE branch goes too (the host's delete-on-merge setting,
-     else `delete-remote-branch` / `delete-branch`) — a PR whose landing you could not wait for (NEEDS YOU) keeps
-     it, because deleting a PR's head branch closes the GitHub PR and closes the GitLab MR; verify with
-     `git worktree list`; the reaper; under `verification: session` the claim's release after the close comes
-     BEFORE releasing the local lock (`.locks/issue-<X>.lock`, as Step 2 says); under hand-off keep the
-     tracker claim and release only the lock; `CronDelete` the run watchdog. Never keep this session alive to
+     issue-<X>-<slug>` (in the no-commit mode the removal takes the worktree's carried install with it, every
+     carried path being excluded, so the plain removal succeeds); the PR has landed, so its REMOTE branch goes too
+     (the host's delete-on-merge setting, else `delete-remote-branch` / `delete-branch`) — a PR whose landing you
+     could not wait for (NEEDS YOU) keeps it, because deleting a PR's head branch closes the GitHub PR and closes the
+     GitLab MR; verify with `git worktree list`; the reaper; under `verification: session` the claim's release after
+     the close comes BEFORE releasing the local lock (`.locks/issue-<X>.lock`, as Step 2 says); under hand-off keep
+     the tracker claim and release only the lock; `CronDelete` the run watchdog. Never keep this session alive to
      watch the deploy or another issue: a `reverify` or a note on X is the whole follow-up.
    - **Then STOP, and reply with the SESSION verdict** (the agent definition's "The SESSION verdict"
      section): `SESSION: CAN CLOSE — …` / `SESSION: NEEDS YOU — …` / `SESSION: NOT DONE — …`, a blank line and
@@ -465,9 +475,10 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      the clarifying question(s) ON issue X via `comment-issue` (questions live on the
      issue, not in transient chat), then release the claim with `issue release <X> --run-id <run id>`
      (GitHub wrapper: `release-issue <X> --run-id <run id>`) and the local lock, tear down the worktree
-     venv and remove the worktree so nothing stale is left, record the state (`AWAITING_USER` naming the
-     question), and stop with `SESSION: NEEDS YOU — <the question>` (X as a `blocked: question on the issue`
-     row). Do not guess, and do not silently substitute a different issue.
+     venv and remove the worktree so nothing stale is left (in the no-commit mode the removal takes the worktree's
+     carried install with it, every carried path being excluded, so the plain removal succeeds), record the state
+     (`AWAITING_USER` naming the question), and stop with `SESSION: NEEDS YOU — <the question>` (X as a
+     `blocked: question on the issue` row). Do not guess, and do not silently substitute a different issue.
    - Otherwise escalate ONCE, batched, only when genuinely blocked (proof gate exhausted, a
      genuinely ambiguous conflict, an undiagnosable CI failure, a missing wrapper
      subcommand): post the specifics to the issue, record the blocked state with
