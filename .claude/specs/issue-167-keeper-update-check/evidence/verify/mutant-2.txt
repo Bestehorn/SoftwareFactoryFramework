@@ -1,0 +1,60 @@
+Mutant 2: file step after exit 13 too
+Clause: AC-4 no file step while off
+Owning row: test_off_runs_no_file_step
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -208,7 +208,7 @@
+     if checked is None:
+         return False
+     entry.update_check = checked
+-    if checked.exit_status != EXIT_AVAILABLE:
++    if checked.exit_status not in (EXIT_AVAILABLE, 13):
+         return True
+     filed = run_step(tick=tick, entry=entry, step=FILE_STEP, limit=limit)
+     if filed is None:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ......FF.......          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+____________________ test_no_other_exit_runs_the_file_step ____________________
+src\payload\test\test_fleet_framework_update.py:1308: in test_no_other_exit_runs_the_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check exiting 13: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38787\\test_no_other_exit_runs_the_fi0\\exit-13\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38787\\test_no_other_exit_runs_the_fi0\\exit-13\\served', 'framework_update_issue.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38787\\test_no_other_exit_runs_the_fi0\\exit-13\\served', 'framework_update_check.py')]
+E     the check exiting 13, served: the outcome's step is 'file', not 'check' (AC-5)
+E     the check exiting 13, served: the outcome's exit status is 0, not 13 (AC-5)
+E     the check exiting 13, served: the outcome's line is 'the file step exited 0 and printed no line', not the step's first line 'off: update.mode is off; nothing checked' (AC-5)
+E   assert not ["the check exiting 13: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\... file step exited 0 and printed no line', not the step's first line 'off: update.mode is off; nothing checked' (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38787\test_no_other_exit_runs_the_fi0\exit-1\served printed no line (exit 1); standard error: usage: framework_update_check.py [-h] {record-source} ...
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38787\test_no_other_exit_runs_the_fi0\exit-2\served printed no line (exit 2); standard error: usage: framework_update_check.py [-h] {record-source} ...
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38787\test_no_other_exit_runs_the_fi0\exit-13\served printed no line (exit 0); standard error:
+_________________________ test_off_runs_no_file_step __________________________
+src\payload\test\test_fleet_framework_update.py:1339: in test_off_runs_no_file_step
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the check that is off: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38787\\test_off_runs_no_file_step0\\served', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38787\\test_off_runs_no_file_step0\\served', 'framework_update_issue.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38787\\test_off_runs_no_file_step0\\served', 'framework_update_check.py')]
+E     the check that is off, served: the outcome's step is 'file', not 'check' (AC-5)
+E     the check that is off, served: the outcome's exit status is 0, not 13 (AC-5)
+E     the check that is off, served: the outcome's line is 'the file step exited 0 and printed no line', not the step's first line 'off: update.mode is off; nothing checked' (AC-5)
+E   assert not ["the check that is off: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\... file step exited 0 and printed no line', not the step's first line 'off: update.mode is off; nothing checked' (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38787\test_off_runs_no_file_step0\served printed no line (exit 0); standard error:
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_no_other_exit_runs_the_file_step
+FAILED src/payload/test/test_fleet_framework_update.py::test_off_runs_no_file_step
+======================== 2 failed, 71 passed in 42.00s ========================
+exit=1
+seconds=45.0

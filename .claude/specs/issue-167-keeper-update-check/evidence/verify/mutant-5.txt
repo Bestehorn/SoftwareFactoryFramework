@@ -1,0 +1,50 @@
+Mutant 5: each timeout the whole limit, not what is left
+Clause: AC-3 each timeout what is left of the limit
+Owning row: test_each_timeout_is_what_is_left_of_the_limit
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -109,13 +109,14 @@
+ 
+     def __init__(self, *, tick: TickContext) -> None:
+         self.tick = tick
+-        self.ends_at = tick.monotonic() + TIME_SHARE * tick.remaining()
++        self.whole = TIME_SHARE * tick.remaining()
++        self.ends_at = tick.monotonic() + self.whole
+ 
+     def left(self) -> float:
+         """The seconds left of the limit now; none once the tick has expired."""
+         if self.tick.expired.is_set():
+             return NO_TIME_LEFT
+-        return max(NO_TIME_LEFT, self.ends_at - self.tick.monotonic())
++        return self.whole if self.ends_at > self.tick.monotonic() else NO_TIME_LEFT
+ 
+ 
+ def stream_text(*, stream: object) -> str:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py .........F.....          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_______________ test_each_timeout_is_what_is_left_of_the_limit ________________
+src\payload\test\test_fleet_framework_update.py:1506: in test_each_timeout_is_what_is_left_of_the_limit
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the moving clock: the timeouts are [150.0, 150.0, 150.0, 150.0], not what is left of the limit, [150.0, 131.25, 112.5, 93.75]
+E   assert not ['the moving clock: the timeouts are [150.0, 150.0, 150.0, 150.0], not what is left of the limit, [150.0, 131.25, 112.5, 93.75]']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_timeout_is_what_is_left_of_the_limit
+======================== 1 failed, 72 passed in 42.56s ========================
+exit=1
+seconds=45.2

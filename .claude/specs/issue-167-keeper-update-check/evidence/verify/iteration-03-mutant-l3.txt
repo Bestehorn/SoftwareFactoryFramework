@@ -1,0 +1,71 @@
+Mutant l3: the first tick's span (TIME_SHARE of its remaining time) kept and reused from every later tick's start
+Clause: AC-3: the limit is TIME_SHARE of tick.remaining() at the stage's start of each tick
+Owning row (expected): test_each_tick_takes_a_limit_of_its_own
+Tree: HEAD beb7b20229371c3f6441f71a5d18e47dd0ec0377; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+Unit result: exit 1, 1 failed, 79 passed in 34.68s
+Failed unit rows (exception class from the short summary):
+  src/payload/test/test_fleet_framework_update.py::test_each_tick_takes_a_limit_of_its_own - AssertionError
+restored tree, the failed rows re-run: exit 0, 1 passed in 0.81s
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -57,6 +57,7 @@
+ #: The share of the tick's remaining time at the stage's start that the stage's steps may take together.
+ TIME_SHARE = 0.5
+ NO_TIME_LEFT = 0.0
++FIRST_SPAN: List[float] = []
+ 
+ # --- The steps (DL-002, DL-008; docs/framework-update-check.md) -----------------------------------------------------
+ #: The check's exit when a newer release may be installed: ``framework_update_check.py`` ``EXIT_AVAILABLE``.
+@@ -109,7 +110,9 @@
+ 
+     def __init__(self, *, tick: TickContext) -> None:
+         self.tick = tick
+-        self.ends_at = tick.monotonic() + TIME_SHARE * tick.remaining()
++        if not FIRST_SPAN:
++            FIRST_SPAN.append(TIME_SHARE * tick.remaining())
++        self.ends_at = tick.monotonic() + FIRST_SPAN[0]
+ 
+     def left(self) -> float:
+         """The seconds left of the limit now; none once the tick has expired."""
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 80 items
+
+src\payload\test\test_fleet_framework_update.py ............F.........   [ 27%]
+src\payload\test\test_fleet_keeper.py .................................. [ 70%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+___________________ test_each_tick_takes_a_limit_of_its_own ___________________
+src\payload\test\test_fleet_framework_update.py:1898: in test_each_tick_takes_a_limit_of_its_own
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the limit of each tick: the timeouts are [112.5, 112.5], not what is left of the limit, [112.5, 150.0]
+E   assert not ['the limit of each tick: the timeouts are [112.5, 112.5], not what is left of the limit, [112.5, 150.0]']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_each_tick_takes_a_limit_of_its_own
+======================== 1 failed, 79 passed in 34.68s ========================
+exit=1
+seconds=36.9
+--- the failed rows on the restored tree ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py::test_each_tick_takes_a_limit_of_its_own
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py::test_each_tick_takes_a_limit_of_its_own
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 1 item
+
+src\payload\test\test_fleet_framework_update.py .                        [100%]
+
+============================== 1 passed in 0.81s ==============================
+exit=0
+seconds=2.9

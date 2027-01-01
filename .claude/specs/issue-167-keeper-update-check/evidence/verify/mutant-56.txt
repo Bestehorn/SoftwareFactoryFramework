@@ -1,0 +1,52 @@
+Mutant 56: project line dropped for an entry with an update line
+Clause: UB-5 existing plain status lines
+Owning row: test_status_writes_an_update_line_per_outcome
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/commands/status.py mutated as below, then its saved bytes written back:
+sha256 before de978c05fdc1ea8fa203b57ad23ffe3a76c34650b307083da72a3c1dfeae862d, after de978c05fdc1ea8fa203b57ad23ffe3a76c34650b307083da72a3c1dfeae862d, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/commands/status.py
++++ src/payload/scripts/fleet_keeper/commands/status.py
+@@ -135,10 +135,11 @@
+         projects = snapshot_of.get(FIELD_PROJECTS)
+         entries = projects if isinstance(projects, list) else []
+         for entry in entries:
+-            lines.append((LINE_PROJECT, project_shown(entry=entry)))
+             update = update_shown(entry=entry)
+             if update is not None:
+                 lines.append((LINE_UPDATE, update))
++            else:
++                lines.append((LINE_PROJECT, project_shown(entry=entry)))
+         return lines
+ 
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ............FF.          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1626: in test_the_snapshot_and_status_show_the_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the shown outcome: status wrote the project lines [('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_the_snapshot_and_status_s0\\b-unavailable (none)')], not one per [{'available': True, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_the_snapshot_and_status_s0\\a-served', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None, 'update_check': {'at': '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'in-progress v2026.12.31: issue #7 (created)', 'step': 'file'}}, {'available': False, 'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_the_snapshot_and_status_s0\\b-unavailable', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None, 'update_check': None}]
+E   assert not ["the shown outcome: status wrote the project lines [('project', 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\...b-unavailable', 'fleet_runs': 0, 'forge': None, 'open_issues': 0, 'reason': '', 'state': None, 'update_check': None}]"]
+________________ test_status_writes_an_update_line_per_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1687: in test_status_writes_an_update_line_per_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the written snapshot: status wrote the project lines [('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_status_writes_an_update_l0\\b-unserved (ok)'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_status_writes_an_update_l0\\c-older-keeper (ok)')], not one per [{'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_status_writes_an_update_l0\\a-off', 'state': 'ok', 'update_check': {'step': 'check', 'exit_status': 13, 'line': 'off: update.mode is off; nothing checked', 'at': '2026-12-31T12:00:00Z'}}, {'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_status_writes_an_update_l0\\b-unserved', 'state': 'ok', 'update_check': None}, {'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_status_writes_an_update_l0\\c-older-keeper', 'state': 'ok'}, {'directory': 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38900\\test_status_writes_an_update_l0\\d-filed', 'state': 'ok', 'update_check': {'step': 'file', 'exit_status': 0, 'line': 'in-progress v2026.12.31: issue #7 (created)', 'at': '2026-12-31T12:00:00Z'}}]
+E   assert not ["the written snapshot: status wrote the project lines [('project', 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp...ep': 'file', 'exit_status': 0, 'line': 'in-progress v2026.12.31: issue #7 (created)', 'at': '2026-12-31T12:00:00Z'}}]"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+FAILED src/payload/test/test_fleet_framework_update.py::test_status_writes_an_update_line_per_outcome
+=================== 2 failed, 71 passed in 60.00s (0:01:00) ===================
+exit=1
+seconds=64.6

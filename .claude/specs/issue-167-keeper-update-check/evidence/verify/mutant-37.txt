@@ -1,0 +1,46 @@
+Mutant 37: TimeoutExpired raised out of the stage
+Clause: AC-3 outlives the limit: raise nothing
+Owning row: test_a_failing_step_leaves_the_tick_healthy
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -181,6 +181,7 @@
+             check=False,
+         )
+     except subprocess.TimeoutExpired as error:
++        raise
+         kind = type(error).__name__
+         cause = CAUSE_TIMED_OUT.format(kind=kind, timeout=timeout)
+         line = LINE_TIMED_OUT.format(step=step.name, timeout=timeout, kind=kind)
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ........F......          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1466: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps: the tick answered 'failing', its last tick {'ended_at': '2026-12-31T12:00:00Z', 'errors': ["stage framework-update: TimeoutExpired: Command '['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-38862\\\\test_a_failing_step_leaves_the0\\\\h-check-timed-out\\\\scripts\\\\framework_update_check.py']' timed out after 150.0 seconds"], 'forge_pass': True, 'outcome': 'failing', 'stages': [{'class': 'act', 'result': 'error', 'stage': 'framework-update'}], 'started_at': '2026-12-31T12:00:00Z'}, not healthy
+E     the failing steps: the stage framework-update is ('act', 'error') in the last tick, not ('act', 'ran')
+E     the failing steps, h-check-timed-out: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\h-check-timed-out', the step 'check', the status None or the cause 'TimeoutExpired', and the standard error ''; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused', 'the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label', 'the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: ', "keeper bb301b63994e446da44e1d37e47dec23: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: TimeoutExpired: Command '['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-38862\\\\test_a_failing_step_leaves_the0\\\\h-check-timed-out\\\\scripts\\\\framework_update_check.py']' timed out after 150.0 seconds"]
+E   assert not ['the failing steps: the tick answered \'failing\', its last tick {\'ended_at\': \'2026-12-31T12:00:00Z\', \'errors\':...es_the0\\\\\\\\h-check-timed-out\\\\\\\\scripts\\\\\\\\framework_update_check.py\']\' timed out after 150.0 seconds"]']
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:164 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38862\\test_a_failing_step_leaves_the0\\g-check-cannot-start printed no line (OSError: the interpreter of the framework-update rows cannot be started); standard error: \nWARNING  fleet_keeper.loop:loop.py:617 keeper bb301b63994e446da44e1d37e47dec23: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: TimeoutExpired: Command '['D:\\\\Users\\\\bestem\\\\CodeWorkspace\\\\CodingProjectSetupPrompt\\\\venv\\\\Scripts\\\\python.exe', 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\pytest-38862\\\\test_a_failing_step_leaves_the0\\\\h-check-timed-out\\\\scripts\\\\framework_update_check.py']' timed out after 150.0 seconds
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+======================== 1 failed, 72 passed in 37.86s ========================
+exit=1
+seconds=40.7

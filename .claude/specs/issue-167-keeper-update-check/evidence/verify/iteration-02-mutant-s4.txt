@@ -1,0 +1,50 @@
+Mutant s4: stream_text's None branch removed
+Clause: AC-3: a step that raised is recorded and the tick stays healthy
+Owning row: test_a_failing_step_leaves_the_tick_healthy
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -122,8 +122,6 @@
+     """A captured stream as text, stripped: its bytes decoded as UTF-8 with replacement, as ``forges/github.py``
+     ``stream_text`` decodes them (DL-011); empty when nothing was captured. The steps capture both streams as bytes,
+     so a stream is bytes, or None for a step that raised."""
+-    if stream is None:
+-        return ""
+     return stream.decode(encoding=STREAM_ENCODING, errors=DECODE_ERRORS).strip()
+ 
+ 
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py .........F..........     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+_________________ test_a_failing_step_leaves_the_tick_healthy _________________
+src\payload\test\test_fleet_framework_update.py:1582: in test_a_failing_step_leaves_the_tick_healthy
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the failing steps: the tick answered 'failing', its last tick {'ended_at': '2026-12-31T12:00:00Z', 'errors': ["stage framework-update: AttributeError: 'NoneType' object has no attribute 'decode'"], 'forge_pass': True, 'outcome': 'failing', 'stages': [{'class': 'act', 'result': 'error', 'stage': 'framework-update'}], 'started_at': '2026-12-31T12:00:00Z'}, not healthy
+E     the failing steps: the stage framework-update is ('act', 'error') in the last tick, not ('act', 'ran')
+E     the failing steps: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\b-check-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\a-check-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\b-check-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\c-check-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\e-file-busy', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\f-file-not-configured', 'framework_update_issue.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\g-check-cannot-start', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\h-check-timed-out', 'framework_update_check.py')]
+E     the failing steps, g-check-cannot-start: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     the failing steps, h-check-timed-out: update_check is None, not an object of exactly ['step', 'exit_status', 'line', 'at'] (AC-5)
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\g-check-cannot-start', the step 'check', the status None or the cause 'OSError', and the standard error ''; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused', 'the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label', "keeper df3f578bac2e41fda3a7546bf9325401: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: AttributeError: 'NoneType' object has no attribute 'decode'"]
+E     no WARNING record names 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\h-check-timed-out', the step 'check', the status None or the cause 'TimeoutExpired', and the standard error ''; the WARNING records are ['the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused', 'the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label', "keeper df3f578bac2e41fda3a7546bf9325401: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: AttributeError: 'NoneType' object has no attribute 'decode'"]
+E   assert not ['the failing steps: the tick answered \'failing\', its last tick {\'ended_at\': \'2026-12-31T12:00:00Z\', \'errors\':...12:00:00Z was failing: stage framework-update: AttributeError: \'NoneType\' object has no attribute \'decode\'"]', ...]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:158 the framework-update stage: the check step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\a-check-error printed no line (exit 1); standard error: STDERR OF THE CHECK \ufffd\ufffd: the listing was refused\nWARNING  fleet_keeper.stages.framework_update:framework_update.py:158 the framework-update stage: the file step of D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38940\\test_a_failing_step_leaves_the0\\d-file-error printed no line (exit 1); standard error: STDERR OF THE FILE STEP: the forge refused the label\nWARNING  fleet_keeper.loop:loop.py:617 keeper df3f578bac2e41fda3a7546bf9325401: the tick started 2026-12-31T12:00:00Z was failing: stage framework-update: AttributeError: 'NoneType' object has no attribute 'decode'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_a_failing_step_leaves_the_tick_healthy
+======================== 1 failed, 77 passed in 43.03s ========================
+exit=1
+seconds=46.0

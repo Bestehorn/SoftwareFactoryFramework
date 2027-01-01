@@ -1,0 +1,34 @@
+Mutant w4: the stage writes a file outside tmp_path (this worktree's tmp/verify-w4-outside.json) every tick
+Clause: UB-4: the keeper writes only under fleet/ and the state directories; the stage writes no file
+Owning row: test_the_stage_writes_no_file, test_a_tick_writes_only_fleet_state
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-167/tmp/verify-w4-outside.json existed after the run (the mutant wrote it): True; deleted
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -217,6 +217,7 @@
+     """Each checkable entry of ``tick.projects`` served in order within the stage's time limit, until a step finds
+     nothing left of it (AC-1, AC-3)."""
+     limit = TimeLimit(tick=tick)
++    Path("D:/Users/bestem/CodeWorkspace/CodingProjectSetupPrompt/.claude/worktrees/issue-167/tmp/verify-w4-outside.json").write_text("{}", encoding="utf-8")
+     for entry in tick.projects.values():
+         if checkable(entry=entry) and not serve(tick=tick, entry=entry, limit=limit):
+             return
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py ....................     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+============================= 78 passed in 32.94s =============================
+exit=0
+seconds=35.2

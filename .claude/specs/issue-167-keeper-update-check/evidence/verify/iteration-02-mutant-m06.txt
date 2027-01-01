@@ -1,0 +1,44 @@
+Mutant m06: iteration 01 mutant 6: the limit is TIME_SHARE of the whole tick deadline (300 s), not of remaining()
+Clause: AC-3: the time limit is TIME_SHARE of tick.remaining() at the stage's start
+Owning row: test_the_limit_is_a_share_of_what_remains_at_the_stage_start
+Tree: HEAD b4bfb23fcde1ed22092920b0f9e7b6b1eb0872d3; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, after f257f7788b187f8e0e46b0fb85c497349cfa5f27d943b726d44748ba641512c1, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -109,7 +109,7 @@
+ 
+     def __init__(self, *, tick: TickContext) -> None:
+         self.tick = tick
+-        self.ends_at = tick.monotonic() + TIME_SHARE * tick.remaining()
++        self.ends_at = tick.monotonic() + TIME_SHARE * 300.0
+ 
+     def left(self) -> float:
+         """The seconds left of the limit now; none once the tick has expired."""
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 78 items
+
+src\payload\test\test_fleet_framework_update.py ...........F........     [ 25%]
+src\payload\test\test_fleet_keeper.py .................................. [ 69%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+________ test_the_limit_is_a_share_of_what_remains_at_the_stage_start _________
+src\payload\test\test_fleet_framework_update.py:1665: in test_the_limit_is_a_share_of_what_remains_at_the_stage_start
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the clock moved before the stage, call 0 (framework_update_check.py of served): the timeout is 150.0, not above 0 and at most the stage's limit 112.5 s (AC-3)
+E     the clock moved before the stage, call 1 (framework_update_issue.py of served): the timeout is 135.9375, not above 0 and at most the stage's limit 112.5 s (AC-3)
+E     the clock moved before the stage: the timeouts are [150.0, 135.9375], not what is left of the limit, [112.5, 98.4375]
+E   assert not ["the clock moved before the stage, call 0 (framework_update_check.py of served): the timeout is 150.0, not above 0 an...the clock moved before the stage: the timeouts are [150.0, 135.9375], not what is left of the limit, [112.5, 98.4375]']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_limit_is_a_share_of_what_remains_at_the_stage_start
+======================== 1 failed, 77 passed in 39.44s ========================
+exit=1
+seconds=42.6

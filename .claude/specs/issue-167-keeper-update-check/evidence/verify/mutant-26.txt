@@ -1,0 +1,55 @@
+Mutant 26: an unavailable entry served
+Clause: AC-1 available entries only
+Owning row: test_only_an_available_project_with_the_script_is_checked
+Tree: HEAD fa3569ac2365fb19d5e277e7803f5412a163892d; src/payload/scripts/fleet_keeper/stages/framework_update.py mutated as below, then its saved bytes written back:
+sha256 before c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, after c3a48a71408491bc935a0efb74904e9d8baf44ce5f97e6ecee9112d16c451fb2, restored byte for byte: True
+--- the mutation (unified diff, LF) ---
+--- src/payload/scripts/fleet_keeper/stages/framework_update.py
++++ src/payload/scripts/fleet_keeper/stages/framework_update.py
+@@ -141,8 +141,6 @@
+ def checkable(*, entry: ProjectEntry) -> bool:
+     """`entry` is available and its framework root holds the check script (AC-1, DL-007); a script whose existence
+     cannot be told counts as absent."""
+-    if not entry.available:
+-        return False
+     try:
+         return (entry.project.framework_root / SCRIPTS_DIRNAME / CHECK_SCRIPT).is_file()
+     except OSError:
+--- end of the mutation ---
+$ python scripts/run_tests.py --workers 1 src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_fleet_framework_update.py src/payload/test/test_fleet_keeper.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 73 items
+
+src\payload\test\test_fleet_framework_update.py ..F.........F..          [ 20%]
+src\payload\test\test_fleet_keeper.py .................................. [ 67%]
+........................                                                 [100%]
+
+================================== FAILURES ===================================
+__________ test_only_an_available_project_with_the_script_is_checked __________
+src\payload\test\test_fleet_framework_update.py:1130: in test_only_an_available_project_with_the_script_is_checked
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the three projects: the steps run were [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_only_an_available_project0\\a-unavailable', 'framework_update_check.py'), ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_only_an_available_project0\\c-served', 'framework_update_check.py')], not [('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_only_an_available_project0\\c-served', 'framework_update_check.py')]
+E     the three projects, a-unavailable: the unserved entry's update_check is {'at': '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'the check step exited 0 and printed no line', 'step': 'check'}, not null (AC-5)
+E   assert not ["the three projects: the steps run were [('D:\\\\Users\\\\bestem\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-bestem\\\\p...2:00:00Z', 'exit_status': 0, 'line': 'the check step exited 0 and printed no line', 'step': 'check'}, not null (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:162 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38828\test_only_an_available_project0\a-unavailable printed no line (exit 0); standard error:
+________________ test_the_snapshot_and_status_show_the_outcome ________________
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-167\src\payload\test\test_fleet_framework_update.py:1626: in test_the_snapshot_and_status_show_the_outcome
+    assert not problems, LINE_FEED.join(problems)
+E   AssertionError: the tick's entry of b-unavailable: the unserved ProjectEntry's update_check is UpdateCheckOutcome(step='check', exit_status=0, line='the check step exited 0 and printed no line', at='2026-12-31T12:00:00Z'), not None
+E     the shown outcome, b-unavailable: the unserved entry's update_check is {'at': '2026-12-31T12:00:00Z', 'exit_status': 0, 'line': 'the check step exited 0 and printed no line', 'step': 'check'}, not null (AC-5)
+E     the shown outcome: plain status wrote [('keeper', 'stale, keeper_id 7fc25cbabbb24d8a896757485ca094b4'), ('mode', 'running'), ('conditions', 'none'), ('last tick', 'healthy, started 2026-12-31T12:00:00Z'), ('idle', 'true'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_the_snapshot_and_status_s0\\a-served (none)'), ('update', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_the_snapshot_and_status_s0\\a-served: in-progress v2026.12.31: issue #7 (created) (file, exit 0, at 2026-12-31T12:00:00Z)'), ('project', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_the_snapshot_and_status_s0\\b-unavailable (none)'), ('update', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-38828\\test_the_snapshot_and_status_s0\\b-unavailable: the check step exited 0 and printed no line (check, exit 0, at 2026-12-31T12:00:00Z)')], not exactly one update line (AC-5)
+E   assert not ["the tick's entry of b-unavailable: the unserved ProjectEntry's update_check is UpdateCheckOutcome(step='check', exit...eck step exited 0 and printed no line (check, exit 0, at 2026-12-31T12:00:00Z)')], not exactly one update line (AC-5)"]
+------------------------------ Captured log call ------------------------------
+WARNING  fleet_keeper.stages.framework_update:framework_update.py:162 the framework-update stage: the check step of D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-38828\test_the_snapshot_and_status_s0\b-unavailable printed no line (exit 0); standard error:
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_fleet_framework_update.py::test_only_an_available_project_with_the_script_is_checked
+FAILED src/payload/test/test_fleet_framework_update.py::test_the_snapshot_and_status_show_the_outcome
+======================== 2 failed, 71 passed in 39.99s ========================
+exit=1
+seconds=42.8
