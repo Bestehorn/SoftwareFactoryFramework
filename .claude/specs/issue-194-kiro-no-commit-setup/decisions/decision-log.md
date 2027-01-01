@@ -169,3 +169,11 @@
 **Evidence:** design.md § Testing Strategy "The end-to-end check" step 5; test/e2e_installer/e2e_install_mode.py `NoCommitSequence.mode_script` (a failed step is recorded and the sequence goes on); src/payload/scripts/install_mode.py `_command_marker` (no `--client` today)
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-020 — 2027-01-01T08:13:00Z — issue-work-orchestrator — phase:TASKS_REVIEW
+
+**Decision:** tasks.md is approved after tasks iteration 01 (both lanes 0 A, 0 B), its seven C/D findings applied once; F.1 captures the PR run to `evidence/regress/ci-<run id>-<sha>.txt` and runs the one delta review of the implemented diff the phase file's VERIFY names.
+**Driver:** review/spec-review/tasks-iteration-01.md C3, C4; review/test-architect/tasks-iteration-01.md; .claude/specs/_workflow/phases/spec-phase-implement.md § Batch boundary, § VERIFY
+**Evidence:** review/spec-review/tasks-iteration-01.md; review/test-architect/tasks-iteration-01.md
+**Supersedes:** none
+**Artifacts touched:** tasks.md

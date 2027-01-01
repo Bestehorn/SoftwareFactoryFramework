@@ -32,14 +32,15 @@ The two suites start together and hold every module that reads `prompts/setup-ki
 `test/test_*_texts.py`, and the `installer-e2e` modules copy the tracked `prompts/` into their release fixture.
 
 - [ ] 1.1 TEST: `test/test_kiro_no_commit_texts.py` (new), TXT-1 to TXT-18 as design § Testing Strategy "Text pins"
-  writes them, following `test/test_install_mode_texts.py` (its cuts, folding, sentence and negation reading):
+  writes them, following `test/test_install_mode_texts.py` (its `Cut`, `Section`, `_units`, `_names` and `_affirms`,
+  loaded by path under a `sys.modules` key of its own, as `test/test_git_hooks_texts.py` `_load_helpers` loads them):
   `SUBSECTION_END_RE` for Rules 6 to 8; `DIVERGING_STEPS` for R1 to R27 and `SKIP_ISSUES = {195, 196}`; TXT-2 and
   TXT-10 against setup-claude's Rule 6 and Rule 8 question blocks; `RULE_7_TEXT`, `RULE_8_TEXT` and `ITEM_14_TEXT` the
   texts of D4, D5 and D7. The cuts of 8.37's and 9.4's fenced blocks, Rule 8's search bullet and Step A's remedy are
   module-level functions, which 2.2 calls. Red: TXT-1 to TXT-16 and TXT-18 (today the prompt holds no `### Rule 7:`,
   `### Rule 8:`, item `14.`, staging sentence, Part 6.2 bullet or Summary line). Guard: TXT-17.
-  — Files: `test/test_kiro_no_commit_texts.py` — Validates: AC-1.1 to AC-1.5, AC-2.2 to AC-2.9, AC-3.1, AC-4.1,
-  AC-4.2, AC-6.1, AC-6.2, UB-1, UB-2, UB-3 — Pair: 1.2
+  — Files: `test/test_kiro_no_commit_texts.py` — Validates: AC-1.1 to AC-1.5, AC-2.1 to AC-2.9, AC-3.1, AC-4.1,
+  AC-4.2, AC-5.1, AC-6.1, AC-6.2, UB-1, UB-2, UB-3 — Pair: 1.2
 - [ ] 1.2 IMPL: D3's two sentences in Rule 6, its heading, `update.mode` question and skip condition unchanged; D4's
   Rule 7 and D5's Rule 8 after Rule 6, before the `---` that ends the global rules, Rule 8's table one line per row,
   R1 to R27 in D5's order; D6's Part 6.2 bullet after `scripts/framework_settings.py` and its "Shipped Python
@@ -64,7 +65,9 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 
 The two suites start together. The first holds the readers of `src/payload/scripts/install_mode.py`, of
 `docs/forLLMConsumption.md` and of `templates/README.md`; the second is the `installer-e2e` job's command, which
-collects the new module and every other `e2e_*.py` module that runs the mode script.
+collects the new module and every other `e2e_*.py` module that runs the mode script. The two forge modules that run
+its `set` (`test/forge/forge_no_commit_session.py`, `test/forge_gitlab/forge_no_commit_session.py`) run in the
+`forge` and `forge-gitlab` jobs, whose verdict F.1 step 6 reads.
 
 - [ ] 2.1 TEST: `src/payload/test/test_install_mode.py`, UNIT-1 to UNIT-6 as design § Testing Strategy "Unit rows"
   writes them, with the module's loading, seams and real-git fixtures; UNIT-6 names `MARKER_OF` among `load_script`'s
@@ -75,12 +78,14 @@ collects the new module and every other `e2e_*.py` module that runs the mode scr
   — Validates: AC-3.1, UB-2, UB-4 — Pair: 2.4
 - [ ] 2.2 TEST: `test/e2e_installer/e2e_kiro_no_commit.py` (new), E2E-1 to E2E-6 over the world and the sequence of
   design § Testing Strategy "The end-to-end check" steps 1 to 7, following `e2e_install_mode.py` (`_load_by_path`,
-  `FixtureGit`, `run_bounded`, `NoCommitSequence`, `LazyWorld`); `test/test_kiro_no_commit_texts.py` loaded by path at
-  import, under a `sys.modules` key of this module's own, for 1.1's cuts; the prompt read with
+  `FixtureGit`, `NoCommitSequence`, `LazyWorld`, and the update check's end-to-end module loaded by path for
+  `UpdateProject.identity` and `run_bounded`); `test/test_kiro_no_commit_texts.py` loaded by path at import, under a
+  `sys.modules` key of this module's own, for 1.1's cuts; the prompt read with
   `Path.read_text(encoding="utf-8")`. The literals of E2E-2 and E2E-4 include the marker's entry
-  `/.kiro/FRAMEWORK_COMMIT`, which `marker --client kiro` writes (D2). Red: E2E-2, E2E-3 and E2E-4 (the marker step is argparse's usage exit today).
-  Guards: E2E-1, E2E-5, E2E-6. — Files: `test/e2e_installer/e2e_kiro_no_commit.py` — Validates: AC-1.2, AC-2.1,
-  AC-2.2, AC-2.7, AC-3.1, AC-4.1, AC-4.2, AC-5.1, AC-6.2 — Pair: 2.4
+  `/.kiro/FRAMEWORK_COMMIT`, which `marker --client kiro` writes (D2).
+  Red: E2E-2, E2E-3 and E2E-4 (the marker step is argparse's usage exit today). Guards: E2E-1, E2E-5, E2E-6.
+  — Files: `test/e2e_installer/e2e_kiro_no_commit.py` — Validates: AC-1.2, AC-2.1, AC-2.2, AC-2.7, AC-3.1, AC-4.1,
+  AC-4.2, AC-5.1, AC-6.2 — Pair: 2.4
 - [ ] 2.3 TEST: TXT-19 in `test/test_kiro_no_commit_texts.py`: the bullet of the map's `## Layout` that names
   `src/payload/scripts/install_mode.py` holds D8's `.kiro/FRAMEWORK_COMMIT`, `--client kiro`, `prompts/setup-kiro.txt`
   and `e2e_kiro_no_commit.py`. Red: today's bullet names none of them. — Files: `test/test_kiro_no_commit_texts.py`
@@ -126,8 +131,9 @@ evidence. File-system level: no Kiro session, no human step (DL-003).
      shows every job `success`; `get-logs <id>` shows, in both `installer-e2e` legs, every row of
      `e2e_kiro_no_commit.py` passed and none skipped. A red run is read whole, its failures grouped by root cause and
      all fixed before one more push.
-  7. `adversarial-verifier` on the pushed head.
-  8. `evidence/REPORT.md`, with step 6's verdict in `evidence/ci-verdict.txt`.
+  7. `adversarial-verifier` on the pushed head with the run id, then one delta-mode pass of the review panel over the
+     implemented diff, an A/B finding on the code reopening its tasks (`spec-phase-implement.md` § VERIFY).
+  8. `evidence/REPORT.md`, citing step 6's verdict captured to `evidence/regress/ci-<run id>-<sha>.txt`.
 
   — Files: `evidence/`, `docs/findings-ledger.md` (by the tool) — Validates: the E2E rows' criteria in CI (AC-1.2,
   AC-2.1, AC-2.2, AC-2.7, AC-3.1, AC-4.1, AC-4.2, AC-5.1, AC-6.2); UB-4, UB-5 (step 4) — Pair: 1.1 to 2.5
@@ -138,7 +144,7 @@ evidence. File-system level: no Kiro session, no human step (DL-003).
 |---|---|---|
 | AC-1.1, AC-1.3, AC-1.4, AC-1.5, AC-6.1 | 1.1 | 1.2 |
 | AC-1.2, AC-2.7, AC-4.1, AC-4.2, AC-6.2 | 1.1; 2.2, F.1 | 1.2 |
-| AC-2.1, AC-5.1 | 2.2, F.1 | 1.2, 2.4 |
+| AC-2.1, AC-5.1 | 1.1 (AC-2.1: TXT-15, TXT-18; AC-5.1: TXT-6, TXT-18); 2.2, F.1 | 1.2, 2.4 |
 | AC-2.2 | 1.1; 2.2, F.1 | 1.2, 2.4 |
 | AC-2.3 to AC-2.6, AC-2.8, AC-2.9 | 1.1 | 1.2 |
 | AC-3.1 | 1.1; 2.1; 2.2, F.1 | 1.2, 2.4 |
