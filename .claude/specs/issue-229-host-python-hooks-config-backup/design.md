@@ -52,8 +52,9 @@ Files: `templates/githooks/pre-commit`, `templates/githooks/pre-push`; the two s
   program, unchanged but for the two docstrings below, so the commit and push split (UB-2) and the no-commit chain
   (UB-3) run as they do now.
 - Git runs the file as a `#!/bin/sh` script. On Windows, Git for Windows `parse_interpreter` keeps only the name
-  `sh` and starts its own `usr/bin/sh.exe` (git-for-windows `compat/mingw.c`, `git-wrapper.c`
-  `ENSURE_MSYSTEM_IS_SET`). The shell reads the record and `exec`s the command with `"$0"` (the hook's path as git
+  `sh` and looks it up on PATH (git-for-windows `compat/mingw.c`). Its wrapper (`cmd/git.exe`, `bin/git.exe`) puts
+  the installation's `usr/bin` on PATH (`git-wrapper.c` `ENSURE_MSYSTEM_IS_SET`). A `mingw64/bin/git.exe` started
+  directly finds `sh` only where `usr/bin` is already on PATH (DL-019). The shell reads the record and `exec`s the command with `"$0"` (the hook's path as git
   gave it) and `"$@"` (git's arguments). Standard input and the working directory pass through unchanged. The
   program still takes its stage from its own file name, as pre-commit's own `resources/hook-tmpl` relies on
   (`#!/bin/sh`, then `exec "$INSTALL_PYTHON" ... "$@"`).
@@ -421,7 +422,8 @@ AC-2.1 row and AC-5.1.
   one-level-higher pyvenv.cfg"). The venv's `pyvenv.cfg` lies one level above `Scripts/`.
 
 It returns a `PATH` value: that directory (on Windows the venv's `Scripts/`), then the directory of the git that
-`shutil.which` finds, then on Windows `%SystemRoot%\System32`. `test/test_git_hooks.py`
+`shutil.which` finds, then on Windows that git installation's `usr/bin` (the directory of its `sh.exe`; the fixture
+refuses one holding a `python` or `python3`) and `%SystemRoot%\System32`. `test/test_git_hooks.py`
 `test_the_one_candidate_path_runs_only_python3`: on that PATH, `shutil.which(cmd="python3", path=...)` started under
 `-I` prints this interpreter's `<major>.<minor>`, and `python` is not found on Windows and exits 1 elsewhere. It
 uses no setup-step name, so the wave's red capture shows the fixture working and the AC-2.1 row failing on the header
@@ -533,3 +535,6 @@ design supersedes #209's gate interpreter line (AC-3.4 to AC-3.6, #179 design C5
 - A gate timeout that kills the setup child inside a guarded write leaves its copy, and inside `_restore` leaves
   `<common>/config.lock` → findings-ledger row.
 - No framework step removes the copies kept after a damaging write (`config.framework-backup-*`) → findings-ledger row.
+- The setup prompts' other `setup_hooks.py` descriptions (setup-claude's Part 12 entry and `git-hooks-path` summary,
+  setup-kiro's table row, closing description and Part 2.2 README block) still name only `core.hooksPath`; C6 names
+  none of them → findings-ledger row.

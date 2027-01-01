@@ -721,7 +721,8 @@ are its mechanism.
      It writes a marker into the SHARED git dir so ONE declaration covers
      every concurrent worktree of the clone, and the `pre-push` hook reads it.
    - `setup_hooks.py` — the setup step: it points the clone's LOCAL
-     `core.hooksPath` at `.githooks`. The setup agent runs it in Part 2.3, and
+     `core.hooksPath` at `.githooks`, and records the Python command the git
+     hooks start with. The setup agent runs it in Part 2.3, and
      `framework_install.py install` and `apply` and the session-start gate run
      it as well.
 4. Generate the secret-scan baseline once and COMMIT it — the detect-secrets
@@ -786,6 +787,13 @@ git config --local core.hooksPath .githooks
 It then reads the effective `core.hooksPath` back, and exits 1 naming the value
 and the scope that holds it when that value still does not resolve to
 `.githooks`.
+
+The setup step starts each Python command of its fixed list, `python` first,
+then `python3`, and records the first that runs Python 3.9 or later in the
+local `framework.gitHookCommand`, the command the git hooks start with. Its
+output names that command, and it exits 1 naming each command and what it did
+when none works. It copies `.git/config` aside before each write and restores
+the copy when a write damages the file.
 
 - LOCAL scope overrides the system value for THIS repo only (it does not touch
   the system/global config or other repos), so terminal, IDE, GUI clients, and

@@ -1,14 +1,12 @@
 """The git hook program of issue #209, design C1, and its no-commit mode of issue #179, design C1 to C3:
 ``templates/githooks/pre-commit`` and ``templates/githooks/pre-push`` held to the clauses of #209's design § Correctness
-Properties for AC-3.1, AC-3.4, UB-1, UB-2, UB-4 and UB-6, and to the rows of #179's design § Correctness Properties for
+Properties for AC-3.1, UB-1, UB-2, UB-4 and UB-6, and to the rows of #179's design § Correctness Properties for
 AC-2.1 to AC-2.8, AC-3.1 to AC-3.3, AC-4.1 to AC-4.5, AC-6.1, UB-1 and UB-4.
 
 The static rows read the two templates. They are byte-identical, parse with ``ast.parse(..., feature_version=(3, 9))``
 and import only the standard library, checked as ``test/test_toolchain_manifest.py``
-``test_the_tool_imports_only_the_standard_library`` checks it (AC-3.1). Their first line is ``#!/usr/bin/env ``
-followed by ``GIT_HOOK_INTERPRETER``, read from ``src/hooks/gate_git_hooks.py`` loaded by path with ``src/hooks/`` first
-on ``sys.path`` (restored after, as is the ``hooklib`` entry of ``sys.modules``), once an assertion found the file
-(AC-3.4).
+``test_the_tool_imports_only_the_standard_library`` checks it (AC-3.1, #229 UB-4). Their first two lines are #229's
+header (design § The header), which supersedes #209 AC-3.4's ``#!/usr/bin/env`` first line (#229 DL-003).
 
 The hook rows run real ``git commit --allow-empty`` and ``git push`` with ``-c core.hooksPath=<a copy of the
 templates>``. A layout's ``venv/`` holds copies of the recording launcher of ``test/git_hook_stubs.py`` (loaded by path,
@@ -78,8 +76,9 @@ that stub refuses, so the remote keeps its refs), and the full checks run; each 
 branch that adds a path the guard must refuse, so the row fails while no guard exists. AC-5's malformed lines and
 missing local object start the hook directly (``World.run_fed``, whose ``FedRun.stderr`` is its standard error alone).
 The pre-push cases of #179's AC-2.2 and AC-2.3 rows feed lines that name the checkout's own commit (review
-iteration-01 A1). ``test_both_exclude_grammars_agree`` loads ``install_mode.py`` by path as ``load_gate`` loads the
-gate, and holds the template's ``exclude_lines`` and ``excluded_path`` to ``whole_lines`` and ``_named_path``.
+iteration-01 A1). ``test_both_exclude_grammars_agree`` loads ``install_mode.py`` by path, ``sys.path`` and its
+siblings' ``sys.modules`` entries restored after (``load_install_mode``), and holds the template's ``exclude_lines`` and
+``excluded_path`` to ``whole_lines`` and ``_named_path``.
 
 The rows of #229 (``.claude/specs/issue-229-host-python-hooks-config-backup/design.md``). C2's copies:
 ``test_the_hook_commands_agree`` reads ``setup_hooks.py`` and ``src/hooks/hooklib.py`` with ``ast`` and holds
@@ -89,7 +88,14 @@ asserts ``find_command`` (and its keywords) and ``HOOK_COMMANDS`` first, and hol
 the template's ``path_lookup`` to one answer over the layout of ``test_path_lookup_searches_absolute_path_entries_only``
 (``lookup_layout``). ``test_the_one_candidate_path_runs_only_python3`` proves ``git_hook_stubs.python3_only_path``, the
 PATH of AC-2.1 and AC-5.1, with no setup-step name: ``python3`` runs this interpreter's Python, ``python`` is not
-found on Windows and exits 1 elsewhere, that PATH given only in each child's mapping.
+found on Windows and exits 1 elsewhere, that PATH given only in each child's mapping. C1 and § The header:
+``test_the_first_two_lines_are_the_header`` holds each template's first two lines to ``#!/bin/sh`` and the line built
+from ``setup_hooks.RECORD_KEY`` and ``HOOK_COMMANDS[0]``, read with ``ast`` inside the row
+(``setup_hooks_constants``). AC-2.1: ``test_the_hooks_start_with_the_recorded_command`` runs a judged commit and push
+on that PATH, in ``World.extra`` with every spelling of ``PATH`` in ``World.omitted``: a control commit with no record
+fails, and with ``python3`` recorded under ``RECORD_KEY`` the commit and the push exit 0 and record their stage calls.
+The UB-2 and UB-3 hook rows are unchanged (design § Testing Strategy): git starts a template through its header, and
+a row that starts one under this interpreter (``World.run_fed``) passes over it, a comment and a string to Python.
 
 Isolation (design § Testing Strategy): this host's system config sets ``core.hooksPath`` and the temporary directory
 lies inside a work tree. Every hook row therefore points ``GIT_CONFIG_SYSTEM`` and ``GIT_CONFIG_GLOBAL`` at empty files
@@ -134,11 +140,6 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 STUBS_PATH = Path(__file__).resolve().parent / "git_hook_stubs.py"
 STUBS_MODULE = "git_hooks_test_stubs"
 HOOKS_SOURCE = REPOSITORY / "src" / "hooks"
-GATE_PATH = HOOKS_SOURCE / "gate_git_hooks.py"
-GATE_MODULE = "git_hooks_test_gate"
-#: The name the gates import their library by.
-LIBRARY_IMPORT_NAME = "hooklib"
-NAME_GIT_HOOK_INTERPRETER = "GIT_HOOK_INTERPRETER"
 GIT_HOOKS_SOURCE = REPOSITORY / "templates" / "githooks"
 PRE_COMMIT_HOOK = "pre-commit"
 PRE_PUSH_HOOK = "pre-push"
@@ -165,7 +166,6 @@ TEXT_ENCODING = "utf-8"
 DECODE_ERRORS = "replace"
 ASCII = "ascii"
 LINE_END = b"\n"
-SHEBANG_PREFIX = "#!/usr/bin/env "
 PYTHON_FLOOR = (3, 9)
 #: The interpreter's list of standard-library top-level modules (Python 3.10+; CI runs 3.10).
 STDLIB_MODULE_NAMES = "stdlib_module_names"
@@ -402,6 +402,18 @@ PROGRAM_PYTHON3 = "python3"
 ISOLATED_FLAG = "-I"
 #: Prints `<major>.<minor>` of the Python that runs it.
 VERSION_SOURCE = "import sys; print('%d.%d' % sys.version_info[:2])"
+
+# --- #229 design C1 and § The header: the two lines both hook files begin with, and the record they read ------------
+
+NAME_RECORD_KEY = "RECORD_KEY"
+#: Line one of both hook files, up to its line feed: git runs the file as a shell script.
+HEADER_FIRST_LINE = b"#!/bin/sh"
+#: Line two, up to its line feed, as § The header quotes it, with `{key}` for `setup_hooks.RECORD_KEY` and `{command}`
+#: for `setup_hooks.HOOK_COMMANDS[0]`; `${{` and `}}` are the `${` and `}` of the shell's `${c:-<command>}`.
+HEADER_SECOND_LINE = "'''':; c=$(git config --local --get {key}); exec \"${{c:-{command}}}\" \"$0\" \"$@\" # '''"
+HEADER_LINE_COUNT = 2
+#: `git config --local <key> <value>`: the record written as the setup step's `write_record` leaves it.
+CONFIG_LOCAL_WRITE = ("config", "--local")
 
 # --- The record constants the template copies (#179 design C1) ------------------------------------------------------
 
@@ -872,49 +884,6 @@ SETUP_HOOKS_TESTS = load_by_path(path=SETUP_HOOKS_TESTS_PATH, name=SETUP_HOOKS_T
 MALFORMED_INSTALL_RECORDS: Tuple[Tuple[bytes, str], ...] = tuple(getattr(SETUP_HOOKS_TESTS, NAME_MALFORMED_RECORDS))
 
 
-def loaded_from_hooks_source(*, module: object) -> bool:
-    location = getattr(module, ATTRIBUTE_FILE, None)
-    return isinstance(location, str) and Path(location).resolve().parent == HOOKS_SOURCE
-
-
-def load_gate() -> ModuleType:
-    """``src/hooks/gate_git_hooks.py`` loaded by path with ``src/hooks/`` first on ``sys.path`` for its ``import
-    hooklib``. ``sys.path`` and the ``hooklib`` entry of ``sys.modules`` are restored after, and every module the load
-    added from ``src/hooks/`` is dropped, so a library another test imported is neither used here nor replaced."""
-    assert GATE_PATH.is_file(), (
-        f"{GATE_PATH} does not exist: the session-start gate that defines {NAME_GIT_HOOK_INTERPRETER} is not written "
-        "yet (issue #209, design C4)"
-    )
-    saved_path = list(sys.path)
-    saved_library = sys.modules.pop(LIBRARY_IMPORT_NAME, None)
-    before = set(sys.modules)
-    sys.path.insert(0, str(HOOKS_SOURCE))
-    try:
-        spec = importlib.util.spec_from_file_location(name=GATE_MODULE, location=GATE_PATH)
-        assert spec is not None and spec.loader is not None, f"{GATE_PATH} cannot be loaded"
-        gate = importlib.util.module_from_spec(spec=spec)
-        sys.modules[GATE_MODULE] = gate
-        spec.loader.exec_module(module=gate)
-    finally:
-        added = [name for name in sys.modules if name not in before]
-        for name in added:
-            if name == GATE_MODULE or loaded_from_hooks_source(module=sys.modules.get(name)):
-                sys.modules.pop(name, None)
-        if saved_library is not None:
-            sys.modules[LIBRARY_IMPORT_NAME] = saved_library
-        sys.path[:] = saved_path
-    return gate
-
-
-def hook_interpreter() -> str:
-    """``gate_git_hooks.GIT_HOOK_INTERPRETER``, the one definition of the hook interpreter's name (AC-3.4)."""
-    gate = load_gate()
-    assert hasattr(gate, NAME_GIT_HOOK_INTERPRETER), f"gate_git_hooks defines no {NAME_GIT_HOOK_INTERPRETER}"
-    value = getattr(gate, NAME_GIT_HOOK_INTERPRETER)
-    assert isinstance(value, str) and value, f"{NAME_GIT_HOOK_INTERPRETER} is {value!r}, not an interpreter's name"
-    return value
-
-
 def load_program(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     """The hook program, ``templates/githooks/pre-commit``, loaded in process with ``SourceFileLoader`` (it has no
     ``.py`` suffix) under a module name of its own that ``sys.modules`` holds until ``monkeypatch`` is undone, with
@@ -949,8 +918,8 @@ def load_install_mode(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     """``src/payload/scripts/install_mode.py`` loaded by path, afresh, under a name of its own that ``sys.modules``
     holds until ``monkeypatch`` is undone (its dataclasses need the entry), ``sys.dont_write_bytecode`` set. Loading it
     puts its own directory first on ``sys.path`` and imports ``framework_settings``, ``framework_update_check`` and
-    ``suite_semaphore`` from there; as ``load_gate`` loads the gate, ``sys.path`` and each of those names in
-    ``sys.modules`` are restored after, so a module another test imported is neither used here nor replaced."""
+    ``suite_semaphore`` from there; ``sys.path`` and each of those names in ``sys.modules`` are restored after, so a
+    module another test imported is neither used here nor replaced."""
     assert INSTALL_MODE_PATH.is_file(), f"{INSTALL_MODE_PATH} is not a file: the install mode of issue #177"
     name = f"{INSTALL_MODE_MODULE_PREFIX}{next(_LOAD_COUNT)}"
     spec = importlib.util.spec_from_file_location(name=name, location=INSTALL_MODE_PATH)
@@ -1061,6 +1030,29 @@ def module_constants(*, path: Path) -> Dict[str, object]:
         except NotAConstantError:
             continue
     return known
+
+
+def setup_hooks_constants(*, names: Sequence[str]) -> Dict[str, object]:
+    """The module-level constants ``names`` of ``setup_hooks.py``, read with ``ast`` inside a row
+    (``module_constants``), each asserted to be there first: names #229 adds are never read at import."""
+    constants = module_constants(path=SETUP_HOOKS_PATH)
+    missing = [name for name in names if name not in constants]
+    assert not missing, f"setup_hooks.py has no constant module-level value for {missing} (issue #229, design C2)"
+    return {name: constants[name] for name in names}
+
+
+def header_lines() -> Tuple[bytes, ...]:
+    """Lines one and two of both hook files, each without its line feed (#229 design § The header): ``#!/bin/sh``, then
+    ``HEADER_SECOND_LINE`` built from ``setup_hooks.RECORD_KEY`` and ``setup_hooks.HOOK_COMMANDS[0]``."""
+    constants = setup_hooks_constants(names=(NAME_RECORD_KEY, NAME_HOOK_COMMANDS))
+    key = constants[NAME_RECORD_KEY]
+    commands = constants[NAME_HOOK_COMMANDS]
+    assert isinstance(key, str) and key, f"setup_hooks.{NAME_RECORD_KEY} is {key!r}, not a config key"
+    assert isinstance(commands, tuple) and commands and isinstance(commands[0], str), (
+        f"setup_hooks.{NAME_HOOK_COMMANDS} is {commands!r}, not a tuple of command names"
+    )
+    second = HEADER_SECOND_LINE.format(key=key, command=commands[0])
+    return HEADER_FIRST_LINE, second.encode(encoding=ASCII)
 
 
 # --- Files ----------------------------------------------------------------------------------------------------------
@@ -1663,11 +1655,12 @@ def program(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     return load_program(monkeypatch=monkeypatch)
 
 
-# --- AC-3.1: one Python 3.9 standard-library program in two byte-identical files ------------------------------------
+# --- AC-3.1, #229 UB-4: one Python 3.9 standard-library program in two byte-identical files -------------------------
 
 
 def test_both_templates_are_byte_identical() -> None:
-    """AC-3.1, design C1: ``pre-commit`` and ``pre-push`` are one program in two files, so they hold the same bytes."""
+    """AC-3.1, #229 UB-4, design C1: ``pre-commit`` and ``pre-push`` are one program in two files, so they hold the
+    same bytes, the header included."""
     pre_commit = template(name=PRE_COMMIT_HOOK).read_bytes()
     pre_push = template(name=PRE_PUSH_HOOK).read_bytes()
 
@@ -1722,19 +1715,22 @@ def test_a_copy_under_another_name_exits_1_naming_itself(
     assert OTHER_HOOK_NAME in output_of(completed=started), f"the copy does not name itself: {started_shown}"
 
 
-# --- AC-3.4: the first line starts the interpreter the gate judges --------------------------------------------------
+# --- #229 C1: the first two lines are the header (superseding #209 AC-3.4's first line, DL-003) ----------------------
 
 
 @pytest.mark.parametrize(argnames="name", argvalues=GIT_HOOK_NAMES)
-def test_the_first_line_starts_the_hook_interpreter(name: str) -> None:
-    """AC-3.4: the first line of each template, up to its line feed, is ``#!/usr/bin/env `` followed by
-    ``gate_git_hooks.GIT_HOOK_INTERPRETER``."""
-    interpreter = hook_interpreter()
+def test_the_first_two_lines_are_the_header(name: str) -> None:
+    """#229 design C1 and § The header, the restated pin of #209 AC-3.4: the first two lines of each template, each up
+    to its line feed, are ``#!/bin/sh`` and the line that reads the local ``setup_hooks.RECORD_KEY`` with one ``git
+    config`` call and ``exec``s what it holds, ``setup_hooks.HOOK_COMMANDS[0]`` where nothing is recorded, on the hook's
+    own file with git's arguments: ``HEADER_SECOND_LINE`` with both names read with ``ast``."""
+    expected = header_lines()
 
-    first_line = template(name=name).read_bytes().partition(LINE_END)[0]
+    lines = template(name=name).read_bytes().split(sep=LINE_END, maxsplit=HEADER_LINE_COUNT)
 
-    expected = f"{SHEBANG_PREFIX}{interpreter}".encode(encoding=ASCII)
-    assert first_line == expected, f"the first line of {name} is {first_line!r}, not {expected!r}"
+    assert len(lines) > HEADER_LINE_COUNT, f"{name} holds fewer than {HEADER_LINE_COUNT} lines that end in a line feed"
+    first_two = tuple(lines[:HEADER_LINE_COUNT])
+    assert first_two == expected, f"the first two lines of {name} are {first_two!r}, not {expected!r}"
 
 
 # --- UB-1: the pre-commit stage from the venv's pre-commit ----------------------------------------------------------
@@ -2241,6 +2237,53 @@ def test_the_one_candidate_path_runs_only_python3(tmp_path: Path, monkeypatch: p
     assert refused.returncode == EXIT_FAILED, f"{PROGRAM_PYTHON} did not exit 1: {outcome(completed=refused)}"
 
 
+# --- #229 AC-2.1: the hooks start with the recorded command ---------------------------------------------------------
+
+
+def test_the_hooks_start_with_the_recorded_command(world: World) -> None:
+    """#229 AC-2.1, design C1 and § Testing Strategy: on ``git_hook_stubs.python3_only_path``'s PATH, given only in
+    each child's mapping (every spelling of ``PATH`` dropped first), on which ``python`` is no working candidate and
+    ``python3`` is, the judged commit of a checkout with no ``setup_hooks.RECORD_KEY`` fails and starts no tool: the
+    control, whose header starts ``HOOK_COMMANDS[0]``. With ``python3``, a member of ``HOOK_COMMANDS``, recorded under
+    that local key in the same checkout, the judged commit and a push exit 0 and ``calls.log`` holds the pre-commit
+    stage call, then the pre-push stage call: the hooks ran under the recorded command, though ``python`` runs none."""
+    constants = setup_hooks_constants(names=(NAME_RECORD_KEY, NAME_HOOK_COMMANDS))
+    key = constants[NAME_RECORD_KEY]
+    commands = constants[NAME_HOOK_COMMANDS]
+    assert isinstance(key, str) and key, f"setup_hooks.{NAME_RECORD_KEY} is {key!r}, not a config key"
+    assert isinstance(commands, tuple) and PROGRAM_PYTHON3 in commands, (
+        f"setup_hooks.{NAME_HOOK_COMMANDS} is {commands!r}: {PROGRAM_PYTHON3} is no command the setup step records"
+    )
+    checkout = world.checkout()
+    remote = world.remote()
+    search_path = stubs().python3_only_path(directory=world.base / ONE_CANDIDATE_DIR_NAME)
+    world.omitted.append(PATH_VARIABLE)
+    world.extra[PATH_VARIABLE] = search_path
+
+    control = world.commit(cwd=checkout)
+
+    control_shown = outcome(completed=control)
+    assert control.returncode != EXIT_OK, (
+        f"with no {key} recorded the commit went through on {search_path!r}, whose {PROGRAM_PYTHON} runs no Python: "
+        f"{control_shown}"
+    )
+    assert world.calls() == [], f"with no {key} recorded a tool was started: {world.calls()}; {control_shown}"
+    world.git_ok(cwd=checkout, args=(*CONFIG_LOCAL_WRITE, key, PROGRAM_PYTHON3))
+
+    committed = world.commit(cwd=checkout)
+    pushed = world.push(cwd=checkout, remote=remote)
+
+    shown = f"{outcome(completed=committed)}\n{outcome(completed=pushed)}"
+    assert committed.returncode == EXIT_OK, f"with {key} {PROGRAM_PYTHON3} the commit failed on {search_path}: {shown}"
+    assert pushed.returncode == EXIT_OK, f"with {key} {PROGRAM_PYTHON3} the push failed on {search_path}: {shown}"
+    expected = [
+        stage_call(root=checkout, stage=PRE_COMMIT_STAGE, config=checkout / PRE_COMMIT_CONFIG),
+        stage_call(root=checkout, stage=PRE_PUSH_STAGE, config=checkout / PRE_COMMIT_CONFIG),
+    ]
+    calls = world.calls()
+    assert calls == expected, f"the hooks made the calls {calls}, not {expected}; {shown}"
+
+
 def test_an_interpreter_not_on_path_fails_naming_it(
     program: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -2339,14 +2382,15 @@ def test_the_copied_record_constants_equal_their_sources(program: ModuleType) ->
         f"setup_hooks.HOOK_NAMES is {setup_hooks[NAME_HOOK_NAMES]}, the template's hooks {hook_names}"
     )
     require(module=program, names=(NAME_HOOKS,), what="the hook program")
-    assert sorted(program.HOOKS) == sorted(setup_hooks[NAME_GITHOOKS_NAMES]), (
-        f"the template's HOOKS serves {sorted(program.HOOKS)}, setup_hooks.GITHOOKS_NAMES is "
-        f"{sorted(setup_hooks[NAME_GITHOOKS_NAMES])}"
+    githooks_names = setup_hooks[NAME_GITHOOKS_NAMES]
+    assert isinstance(githooks_names, tuple), f"setup_hooks.GITHOOKS_NAMES is {githooks_names!r}, not a tuple"
+    assert sorted(program.HOOKS) == sorted(githooks_names), (
+        f"the template's HOOKS serves {sorted(program.HOOKS)}, setup_hooks.GITHOOKS_NAMES is {sorted(githooks_names)}"
     )
     sources = {**install_mode, **setup_hooks}
     own = [(name, value, sources[name]) for name, value in OWN_COPIES if value != sources[name]]
     assert not own, f"(name, this module's copy, the source's value) that differ: {own}"
-    assert OTHER_HOOK_NAME in setup_hooks[NAME_GITHOOKS_NAMES], f"GITHOOKS_NAMES holds no {OTHER_HOOK_NAME}"
+    assert OTHER_HOOK_NAME in githooks_names, f"GITHOOKS_NAMES holds no {OTHER_HOOK_NAME}"
 
 
 # --- #179 AC-2.1, AC-3.1: the chained directory follows the chain record --------------------------------------------
@@ -3320,7 +3364,7 @@ def test_msvc_command_line_joins_the_quoted_arguments_with_one_space(program: Mo
     """B1 (review/best-practice/verify-02.md), AC-2.1, AC-2.5, design C2 step 4: ``msvc_command_line`` of the
     arguments of ``MSVC_QUOTED_ROWS`` is their quoted forms in order, one space between, as ``mingw_spawnve_fd`` joins
     them."""
-    rows = [row.values for row in MSVC_QUOTED_ROWS]
+    rows = [tuple(str(value) for value in row.values) for row in MSVC_QUOTED_ROWS]
     argv = [argument for argument, _ in rows]
     expected = MSVC_SEPARATOR.join(quoted for _, quoted in rows)
     assert msvc_expected_line(argv=argv) == expected, f"this module's rule gives {msvc_expected_line(argv=argv)!r}"

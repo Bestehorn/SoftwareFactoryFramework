@@ -107,8 +107,8 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
   foreign hooks' two lines built from `setup_hooks.RECORD_KEY` and `HOOK_COMMANDS[0]`, as
   `test_the_first_two_lines_are_the_header` builds them). Red: the AC-5.1 row (its commit fails: the hook starts
   `python`). Passes before: the AC-5.2 row (waves 1 and 2 built the restore) and `e2e_git_hooks.py`'s rows (no
-  foreign hook runs). — Files: `test/e2e_installer/e2e_hook_command.py`, `test/e2e_installer/e2e_git_hooks.py`
-  — Validates: AC-5.1, AC-5.2, AC-2.1, UB-2 — Pair: 3.5
+  foreign hook runs). — Files: `test/e2e_installer/e2e_hook_command.py`, `test/e2e_installer/e2e_git_hooks.py`,
+  `test/git_hook_stubs.py` (`python3_only_path`, DL-019) — Validates: AC-5.1, AC-5.2, AC-2.1, UB-2 — Pair: 3.5
 - [ ] 3.5 IMPL: C1 and § The header: lines one and two exactly as quoted, "HOW GIT STARTS IT", `path_lookup`'s
   docstring naming its copy; nothing else changes, no `MSYS2_ARG_CONV_EXCL`, both files byte-identical, their modes
   kept. — Files: `templates/githooks/pre-commit`, `templates/githooks/pre-push` — Validates: AC-2.1, AC-5.1, UB-2,

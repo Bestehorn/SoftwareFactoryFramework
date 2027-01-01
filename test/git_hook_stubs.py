@@ -34,7 +34,8 @@ working candidate. Outside Windows it is a new directory holding a ``python3`` s
 .resolve()`` and a ``python`` ``#!/bin/sh`` script that exits 1. On Windows it is the ``Scripts`` directory of a new
 ``--without-pip`` venv whose ``python.exe`` is copied to ``python3.exe``, then removed with ``pythonw.exe``: the venv
 redirector starts the Python its ``pyvenv.cfg`` names whatever its own file name. The directory of the git that
-``shutil.which`` finds follows, and on Windows ``%SystemRoot%\\System32``.
+``shutil.which`` finds follows, and on Windows that git installation's ``usr/bin``, the directory of its ``sh.exe``
+(refused when it holds a ``python`` or ``python3``), and ``%SystemRoot%\\System32``.
 
 Loaded by path by ``test/test_git_hooks.py``, ``test/test_framework_root_agreement.py`` and
 ``test/e2e_installer/e2e_git_hooks.py`` (tasks 2.1, 2.2 and 3.5); it asserts nothing itself. Standard library only, and
@@ -229,7 +230,8 @@ class StubBuildError(GitHookStubsError):
 
 class StubLayoutError(GitHookStubsError):
     """``copy_tools`` or ``set_statuses`` was asked for what a layout's venv cannot take, or ``python3_only_path`` for a
-    directory that exists or on a host where it finds no git or no ``%SystemRoot%``."""
+    directory that exists or on a host where it finds no git, no ``sh.exe`` of that git's installation or one beside a
+    ``python``, or no ``%SystemRoot%``."""
 
 
 @dataclass(frozen=True)
@@ -534,6 +536,21 @@ FAILING_PYTHON_SCRIPT = (
 FAILING_PYTHON_MODE = 0o755
 SYSTEM_ROOT_VARIABLE = "SystemRoot"
 SYSTEM32_DIR_NAME = "System32"
+#: A Git for Windows installation keeps its ``sh.exe`` in ``<installation>/usr/bin`` (DL-019): a ``mingw64/bin`` git
+#: started directly looks ``sh`` up on ``PATH`` to spawn a ``#!/bin/sh`` hook.
+GIT_USR_DIR_NAME = "usr"
+GIT_USR_BIN_DIR_NAME = "bin"
+GIT_SHELL_FILE_NAME = "sh.exe"
+#: How many parents of the git's directory are searched for the installation, after the directory itself:
+#: ``mingw64/bin`` is two below it, ``cmd`` one.
+GIT_INSTALLATION_PARENT_BOUND = 3
+#: A shell directory holding one of these would put a ``python`` or ``python3`` on the one-candidate ``PATH``.
+REFUSED_SHELL_DIRECTORY_FILE_NAMES = (
+    f"{PROGRAM_PYTHON}{WINDOWS_EXECUTABLE_SUFFIX}",
+    f"{PROGRAM_PYTHON3}{WINDOWS_EXECUTABLE_SUFFIX}",
+    PROGRAM_PYTHON,
+    PROGRAM_PYTHON3,
+)
 
 
 def git_directory() -> Path:
@@ -543,6 +560,34 @@ def git_directory() -> Path:
         message = f"{GIT_PROGRAM} is not on PATH, so no PATH with one working candidate can name its directory"
         raise StubLayoutError(message=message, details=(message,))
     return Path(found).absolute().parent
+
+
+def git_shell_directory(*, git: Path) -> Path:
+    """Windows: the ``usr/bin`` of the Git for Windows installation the git directory ``git`` belongs to, the directory
+    of the ``sh.exe`` that git looks up on ``PATH`` to spawn a ``#!/bin/sh`` hook (DL-019). The installation is the
+    first of ``git`` and its parents, at most ``GIT_INSTALLATION_PARENT_BOUND`` of them, whose ``usr/bin/sh.exe`` is a
+    file. None found raises ``StubLayoutError``, and so does a ``usr/bin`` holding a ``python`` or ``python3``
+    (``REFUSED_SHELL_DIRECTORY_FILE_NAMES``): on the ``PATH`` it would give ``python`` a candidate."""
+    candidates = (git, *list(git.parents)[:GIT_INSTALLATION_PARENT_BOUND])
+    for installation in candidates:
+        shell_directory = installation / GIT_USR_DIR_NAME / GIT_USR_BIN_DIR_NAME
+        if (shell_directory / GIT_SHELL_FILE_NAME).is_file():
+            break
+    else:
+        searched = [str(candidate) for candidate in candidates]
+        message = (
+            f"no {GIT_USR_DIR_NAME}/{GIT_USR_BIN_DIR_NAME}/{GIT_SHELL_FILE_NAME} under {searched}, so no PATH with one "
+            f"working candidate can name the shell the git in {git} spawns a hook with"
+        )
+        raise StubLayoutError(message=message, details=(message,))
+    held = [name for name in REFUSED_SHELL_DIRECTORY_FILE_NAMES if (shell_directory / name).exists()]
+    if held:
+        message = (
+            f"{shell_directory} holds {held}, so a PATH with one working candidate cannot name the shell the git in "
+            f"{git} spawns a hook with"
+        )
+        raise StubLayoutError(message=message, details=(message,))
+    return shell_directory
 
 
 def system32_directory() -> Path:
@@ -588,13 +633,16 @@ def python3_only_path(*, directory: Path) -> str:
     not found on Windows, a program that exits 1 elsewhere (issue #229, design "The PATH with one working candidate").
     Its entries, in order: the directory built at ``directory``, which must not exist yet (``one_candidate_venv``'s
     ``Scripts`` on Windows, ``one_candidate_directory`` elsewhere); the directory of the git ``shutil.which`` finds; on
-    Windows ``%SystemRoot%\\System32``. A caller gives it only in a child's mapping, never to this process."""
+    Windows that git installation's ``usr/bin``, the directory of its ``sh.exe`` (``git_shell_directory``), then
+    ``%SystemRoot%\\System32``. A caller gives it only in a child's mapping, never to this process."""
     if directory.exists():
         message = f"{directory} exists: python3_only_path builds its directory new, nothing written through a link"
         raise StubLayoutError(message=message, details=(message,))
     entries: Tuple[Path, ...]
     if WINDOWS:
-        entries = (one_candidate_venv(directory=directory), git_directory(), system32_directory())
+        git = git_directory()
+        shell = git_shell_directory(git=git)
+        entries = (one_candidate_venv(directory=directory), git, shell, system32_directory())
     else:
         entries = (one_candidate_directory(directory=directory), git_directory())
     return os.pathsep.join(str(entry) for entry in entries)

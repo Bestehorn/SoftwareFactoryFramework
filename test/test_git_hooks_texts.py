@@ -1,6 +1,9 @@
 """The texts and the layout rows of issue #209 (design C5, C6): the setup prompts, ``prompts/update.txt``,
 ``templates/githooks/`` and ``src/payload/scripts/framework_installer/layout.json``, held to the clauses of design
-§ Correctness Properties for AC-1.5, AC-1.6, AC-3.1, AC-3.2, AC-3.3, AC-4.1, AC-4.2 and UB-7:
+§ Correctness Properties for AC-1.5, AC-1.6, AC-3.1, AC-3.2, AC-3.3, AC-4.1, AC-4.2 and UB-7, as issue #229 restates
+them for its hook header (design C1, § The header, § Testing Strategy "Pins this change restates or removes"; its
+DL-003 supersedes #209's "no template starts a shell" pin). A bare criterion id is #209's; a criterion of #229 is
+named with its issue, here and in the failure messages:
 
 - ``test_part_2_3_has_the_setup_agent_run_the_setup_step`` (AC-1.5), per setup prompt: one prose sentence of Part 2.3
   names ``python scripts/setup_hooks.py`` and the setup agent, with no negation word in the clause before the command;
@@ -12,14 +15,16 @@
 - ``test_update_step_3_runs_the_staged_setup_step`` (AC-1.6): one prose sentence of step 3 ("Isolate") of
   ``prompts/update.txt`` names ``python <staging>/src/payload/scripts/setup_hooks.py`` with no negation word in the
   clause before it.
-- ``test_the_row_ships_in_the_shared_tree`` (AC-3.1, AC-3.2): exactly one row has the source ``templates/githooks/``
-  and exactly one the source ``src/payload/scripts/setup_hooks.py``; each has its target (``.githooks/``,
-  ``scripts/setup_hooks.py``) and the tree ``shared``.
-- ``test_no_row_installs_a_shell_script_as_a_hook_or_the_setup_step`` (AC-3.3), per target ``.githooks/`` and
-  ``scripts/setup_hooks.py``: at least one row targets it, and no source file of such a row (each file under a prefix
-  source, less the row's ``exclude``) has a first line that names ``sh`` or ``bash``.
-- ``test_no_githooks_template_starts_a_shell`` (AC-4.1): ``templates/githooks/`` holds files, and no first line of one
-  names ``sh`` or ``bash``.
+- ``test_the_row_ships_in_the_shared_tree`` (AC-3.1, AC-3.2; #229 UB-4): exactly one row has the source
+  ``templates/githooks/`` and exactly one the source ``src/payload/scripts/setup_hooks.py``; each has its target
+  (``.githooks/``, ``scripts/setup_hooks.py``) and the tree ``shared``.
+- ``test_no_row_installs_a_shell_script_as_a_hook_or_the_setup_step`` (AC-3.3; #229 UB-4), per target ``.githooks/``
+  and ``scripts/setup_hooks.py``: at least one row targets it, and no source file of such a row (each file under a
+  prefix source, less the row's ``exclude``) has a first line that names ``sh`` or ``bash``, but for a ``.githooks/``
+  source whose first two lines are the header and which parses as Python 3.9 (``ast.parse`` with
+  ``feature_version=(3, 9)``): that one is accepted. The ``scripts/setup_hooks.py`` target accepts no shell line.
+- ``test_each_githooks_template_starts_with_the_header`` (#229 AC-2.1): ``templates/githooks/`` holds files, and the
+  first two lines of each, split at the line feed and kept whole, are the header.
 - ``test_the_retired_setup_template_is_gone`` (AC-4.1): the bash setup template under ``templates/`` does not exist.
 - ``test_no_row_installs_the_retired_script`` (AC-4.1): no row targets ``scripts/setup-hooks.sh``.
 - ``test_no_shipped_file_names_the_retired_script`` (AC-4.2): no file under ``prompts/``, ``clients/``, ``templates/``
@@ -42,6 +47,11 @@ the ``3. Isolate.`` item of ``## Task``, up to the next numbered item. A first l
 ``bash`` stands as a word that no word character, dot or hyphen precedes: ``#!/bin/sh`` and ``#!/usr/bin/env bash``
 name one, a ``.sh`` suffix does not.
 
+The header is the two lines of #229 design § The header: ``#!/bin/sh``, then the line that reads the record and
+``exec``s the recorded command, or the first hook command where nothing is recorded, on the hook's own file. Its record
+key and that command are ``setup_hooks.RECORD_KEY`` and ``setup_hooks.HOOK_COMMANDS[0]``, read with ``ast`` inside the
+row that needs them (the script is not run), so a setup step without them fails the row on an assertion.
+
 This file never spells the retired template's path in one piece: ``test/test_layout.py`` checks every framework path a
 live file names, and the template no longer exists once task 3.6 deletes it.
 
@@ -50,6 +60,7 @@ Run: ``python scripts/run_tests.py test/test_git_hooks_texts.py`` (needs git on 
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import re
@@ -59,7 +70,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 import pytest
 
@@ -93,6 +104,8 @@ AC_3_3 = "AC-3.3"
 AC_4_1 = "AC-4.1"
 AC_4_2 = "AC-4.2"
 UB_7 = "UB-7"
+ISSUE_229_AC_2_1 = "#229 AC-2.1"
+ISSUE_229_UB_4 = "#229 UB-4"
 
 TEXT_ENCODING = "utf-8"
 DECODE_ERRORS = "replace"
@@ -158,6 +171,16 @@ FIELD_EXECUTABLE = "executable"
 TREE_SHARED = "shared"
 # AC-3.3: the targets no shell script may be installed at.
 SHELL_FREE_TARGETS = (GITHOOKS_TARGET, SETUP_STEP_TARGET)
+
+# #229 design § The header: the two lines both hook files begin with, the second built from the setup step's record
+# key and its first hook command, and the Python the whole file still parses as (#229 UB-4).
+HEADER_SHELL_LINE = "#!/bin/sh"
+HEADER_COMMAND_LINE = "'''':; c=$(git config --local --get {key}); exec \"${{c:-{command}}}\" \"$0\" \"$@\" # '''"
+NAME_RECORD_KEY = "RECORD_KEY"
+NAME_HOOK_COMMANDS = "HOOK_COMMANDS"
+HEADER_NAMES = (NAME_RECORD_KEY, NAME_HOOK_COMMANDS)
+HEADER_LINE_COUNT = 2
+PYTHON_FLOOR = (3, 9)
 
 # `sh` or `bash` as a word that no word character, dot or hyphen precedes, and no word character, hyphen or suffix
 # follows: `#!/bin/sh` and `#!/usr/bin/env bash` name a shell, `setup-hooks.sh` does not.
@@ -233,6 +256,68 @@ def _sources(*, row: Dict[str, Any]) -> List[Path]:
         for path in base.rglob(pattern=ANY_NAME)
         if path.is_file() and path.relative_to(base).as_posix() not in excluded
     )
+
+
+def _setup_step_literals(*, names: Tuple[str, ...]) -> Dict[str, Any]:
+    """The value of each of ``names`` that a module-level assignment of the setup step binds to a literal, read with
+    ``ast``: the script is not run. A name it binds to no literal fails the row on an assertion."""
+    path = ROOT / SETUP_STEP_SOURCE
+    assert path.is_file(), f"{SETUP_STEP_SOURCE} does not exist"
+    tree = ast.parse(source=path.read_text(encoding=TEXT_ENCODING), filename=str(path))
+    found: Dict[str, Any] = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            target, value = node.targets[0].id, node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:
+            target, value = node.target.id, node.value
+        else:
+            continue
+        if target not in names:
+            continue
+        try:
+            found[target] = ast.literal_eval(node_or_string=value)
+        except ValueError:
+            found.pop(target, None)
+    missing = [name for name in names if name not in found]
+    assert not missing, f"{SETUP_STEP_SOURCE} binds no literal to {missing} at module level (#229 design C2)"
+    return found
+
+
+def _header() -> Tuple[str, str]:
+    """The two lines of #229 design § The header, built from ``setup_hooks.RECORD_KEY`` and
+    ``setup_hooks.HOOK_COMMANDS[0]``."""
+    literals = _setup_step_literals(names=HEADER_NAMES)
+    key, commands = literals[NAME_RECORD_KEY], literals[NAME_HOOK_COMMANDS]
+    assert isinstance(key, str) and key, f"setup_hooks.{NAME_RECORD_KEY} is {key!r}, not a non-empty string"
+    assert isinstance(commands, tuple) and commands and isinstance(commands[0], str), (
+        f"setup_hooks.{NAME_HOOK_COMMANDS} is {commands!r}, not a non-empty tuple of commands"
+    )
+    return (HEADER_SHELL_LINE, HEADER_COMMAND_LINE.format(key=key, command=commands[0]))
+
+
+def _leading_lines(*, path: Path) -> Tuple[str, ...]:
+    """The first two lines of a file, split at the line feed and kept whole: a carriage return stays in its line."""
+    lines = path.read_bytes().split(sep=LINE_FEED_BYTES, maxsplit=HEADER_LINE_COUNT)[:HEADER_LINE_COUNT]
+    return tuple(line.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS) for line in lines)
+
+
+def _parses_as_python(*, path: Path) -> bool:
+    """Whether a file decodes as UTF-8 and parses as Python 3.9."""
+    try:
+        ast.parse(
+            source=path.read_bytes().decode(encoding=TEXT_ENCODING),
+            filename=str(path),
+            feature_version=PYTHON_FLOOR,
+        )
+    except (SyntaxError, ValueError):
+        return False
+    return True
+
+
+def _starts_with_the_header(*, path: Path, header: Tuple[str, str]) -> bool:
+    """Whether a file exists, begins with the two ``header`` lines and parses as Python 3.9: the hook of #229 design
+    C1, which git starts through the shell and which stays a Python program (#229 UB-4)."""
+    return path.is_file() and _leading_lines(path=path) == header and _parses_as_python(path=path)
 
 
 # --- AC-1.5: the setup agent runs the setup step; nothing runs the bash script --------------------------------------
@@ -322,13 +407,13 @@ SHARED_ROWS = (
 def test_the_row_ships_in_the_shared_tree(expected: SharedRow) -> None:
     rows = [row for row in _layout_rows() if row[FIELD_SOURCE] == expected.source]
     assert len(rows) == 1, (
-        f"{expected.criterion}: {len(rows)} rows of {LAYOUT_JSON} have the source {expected.source!r}, expected "
-        f"exactly one, installing it at {expected.target!r} in the tree {TREE_SHARED!r}"
+        f"{expected.criterion}, {ISSUE_229_UB_4}: {len(rows)} rows of {LAYOUT_JSON} have the source "
+        f"{expected.source!r}, expected exactly one, installing it at {expected.target!r} in the tree {TREE_SHARED!r}"
     )
     found = (rows[0].get(FIELD_TARGET), rows[0].get(FIELD_TREE))
     assert found == (expected.target, TREE_SHARED), (
-        f"{expected.criterion}: the {expected.source!r} row of {LAYOUT_JSON} has the target and tree {found}, "
-        f"expected {(expected.target, TREE_SHARED)}"
+        f"{expected.criterion}, {ISSUE_229_UB_4}: the {expected.source!r} row of {LAYOUT_JSON} has the target and "
+        f"tree {found}, expected {(expected.target, TREE_SHARED)}"
     )
 
 
@@ -336,27 +421,43 @@ def test_the_row_ships_in_the_shared_tree(expected: SharedRow) -> None:
 def test_no_row_installs_a_shell_script_as_a_hook_or_the_setup_step(target: str) -> None:
     rows = [row for row in _layout_rows() if row[FIELD_TARGET].startswith(target)]
     assert rows, f"{AC_3_3}: no row of {LAYOUT_JSON} targets {target!r}"
+    # #229 UB-4: only a hook may start with the header, and only while the whole file stays Python 3.9.
+    header: Optional[Tuple[str, str]] = _header() if target == GITHOOKS_TARGET else None
     gaps = []
     for row in rows:
         sources = _sources(row=row)
         if not sources:
             gaps.append(f"the row {row[FIELD_SOURCE]!r} -> {row[FIELD_TARGET]!r} has no source file")
-        gaps.extend(_shell_gaps(paths=sources))
-    assert not gaps, f"{AC_3_3}: a row of {LAYOUT_JSON} targeting {target!r} installs a shell script:\n" + (
-        LINE_FEED.join(gaps)
+        judged = [path for path in sources if header is None or not _starts_with_the_header(path=path, header=header)]
+        gaps.extend(_shell_gaps(paths=judged))
+    accepted = f", other than a hook starting with the header {header!r} that parses as Python 3.9" if header else ""
+    assert not gaps, (
+        f"{AC_3_3}, {ISSUE_229_UB_4}: a row of {LAYOUT_JSON} targeting {target!r} installs a shell script{accepted}:\n"
+        + LINE_FEED.join(gaps)
+    )
+
+
+# --- #229 AC-2.1: each hook template starts with the header -----------------------------------------------------------
+
+
+def test_each_githooks_template_starts_with_the_header() -> None:
+    directory = ROOT / GITHOOKS_SOURCE
+    assert directory.is_dir(), f"{GITHOOKS_SOURCE} is not a directory"
+    hooks = sorted(path for path in directory.iterdir() if path.is_file())
+    assert hooks, f"{ISSUE_229_AC_2_1}: {GITHOOKS_SOURCE} holds no file"
+    header = _header()
+    gaps = []
+    for path in hooks:
+        found = _leading_lines(path=path)
+        if found != header:
+            gaps.append(f"{path.relative_to(ROOT).as_posix()}: the first two lines are {found!r}")
+    assert not gaps, (
+        f"{ISSUE_229_AC_2_1}: a file of {GITHOOKS_SOURCE} does not start with the two lines of #229 design "
+        f"§ The header, {header!r}:\n" + LINE_FEED.join(gaps)
     )
 
 
 # --- AC-4.1: the bash files are gone --------------------------------------------------------------------------------
-
-
-def test_no_githooks_template_starts_a_shell() -> None:
-    directory = ROOT / GITHOOKS_SOURCE
-    assert directory.is_dir(), f"{GITHOOKS_SOURCE} is not a directory"
-    hooks = sorted(path for path in directory.iterdir() if path.is_file())
-    assert hooks, f"{AC_4_1}: {GITHOOKS_SOURCE} holds no file"
-    gaps = _shell_gaps(paths=hooks)
-    assert not gaps, f"{AC_4_1}: a file of {GITHOOKS_SOURCE} is a shell script:\n" + LINE_FEED.join(gaps)
 
 
 def test_the_retired_setup_template_is_gone() -> None:

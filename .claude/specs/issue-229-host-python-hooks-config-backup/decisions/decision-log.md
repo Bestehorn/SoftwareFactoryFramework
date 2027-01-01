@@ -149,3 +149,12 @@
 **Evidence:** `src/payload/scripts/setup_hooks.py` `PROBE_TIMEOUT_SECONDS`, `run_child`; `src/hooks/gate_git_hooks.py` `SETUP_TIMEOUT_SECONDS`.
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-019 — 2027-01-01T18:31:56Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** On Windows `python3_only_path` also carries the directory of the git installation's `sh.exe` (its `usr/bin`, found by walking up from the git `shutil.which` finds, refused when it holds a `python` or `python3`); design C1 and "The PATH with one working candidate" restated, task 3.4's Files name `test/git_hook_stubs.py`.
+**Driver:** TEST 3.1 and 3.4 reports: on the design's PATH the `mingw64/bin` git cannot spawn a `#!/bin/sh` hook ("cannot spawn …: No such file or directory") and fetch/push exit 3221225477.
+**Alternatives considered:** use `cmd/git.exe`, whose wrapper adds `usr/bin` itself (ties the fixture to one Git for Windows layout the tests do not control).
+**Evidence:** `test/git_hook_stubs.py` `python3_only_path`; `C:\Program Files\Git\usr\bin\sh.exe` present, no `python*` in that directory; design.md C1.
+**Supersedes:** none
+**Artifacts touched:** design.md, tasks.md, decisions/decision-log.md
