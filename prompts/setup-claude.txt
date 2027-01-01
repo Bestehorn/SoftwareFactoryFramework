@@ -386,6 +386,27 @@ Does this repository require contributors to disclose AI-assisted work in their 
 - not-required: each work session pushes its branch and opens the pull request itself.
 ```
 
+**The team question**, in the five-line shape of `continuous-work.md`, goes in the one message
+that asks the disclosure question, whenever that is asked. A team answer names the claims
+place, a private GitHub repository `<owner>/<name>` or GitLab project path or id that is not
+the target, where every contributor holds the Write role (GitHub,
+https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization),
+which deleting a label requires, or Planner or above (GitLab,
+https://docs.gitlab.com/user/project/labels/), and is recorded by adding `--claims <place>`
+to that same `install_mode.py set --mode no-commit --disclosure <answer>`.
+The token prerequisite: on GitHub a fine-grained personal access token "is limited to access
+resources owned by a single user or organization"
+(https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens),
+so a claims repository with the target's owner is covered by the one fine-grained token that
+selects both repositories, and one of another owner needs a personal access token (classic),
+which "can access every repository that you can access" (same page).
+
+```
+Who claims this repository's issues through this install: you alone, or a team?
+- alone (Recommended): the claim is this clone's local lock; no other machine sees it.
+- team: name the claims place, a private repository or project every contributor can write; each claim is a label there.
+```
+
 ### Rule 9: The companion repository
 
 In the no-commit mode only, this rule decides where the work products live: the specs

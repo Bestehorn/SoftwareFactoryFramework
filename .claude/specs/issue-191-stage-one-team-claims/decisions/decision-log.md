@@ -161,3 +161,12 @@
 **Evidence:** `gitlab_api/commands/issue.py` `_refuse_the_target_as_claims`; `test_github_wrapper_team_claims.py` `_the_target_as`, `TARGET_CHECK_PATHS`.
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/gitlab_api/commands/issue.py, src/payload/test/test_github_wrapper_team_claims.py
+
+## DL-019 — 2027-01-01T09:25:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** An unexpected `get --claims` exit at SELECT releases step 3's lock and the issue is not taken; SELECT goes on as after any failed claim, as `auto-work.md` words it; no stop-selecting rule is added.
+**Driver:** T3.4 report; AC-6.1 ("stop the claim step ... the issue not taken"), C6's SELECT row (a failed claim releases the lock, SELECT takes the next candidate).
+**Alternatives considered:** stop selecting on the first failure (a rule AC-6.1 does not state; the frozen scope).
+**Evidence:** `clients/claude/agents/issue-work-orchestrator.md` "The no-commit install"; `clients/claude/commands/auto-work.md` non-negotiable 3.
+**Supersedes:** none
+**Artifacts touched:** clients/claude/agents/issue-work-orchestrator.md, clients/claude/commands/auto-work.md

@@ -90,9 +90,20 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
 **No-commit install** (Step 0's `install_mode.py get` printed `no-commit`; in a committed install none of it applies
 and every step reads as written)
    - Step 1: reads only; an issue labelled `framework-update` is not taken (#183).
-   - Step 2: the local lock only; no tracker claim, no parent link. Where `.locks/issue-<X>.lock` exists, whatever its
-     owner's state, the session stops with X as `not started: locked (<lock path>): /continue-work resumes an
-     unfinished run; after its pull request is merged or closed the operator removes the lock`.
+   - Step 2: first `python scripts/install_mode.py get --claims`; no parent link and no tracker claim on the target.
+     - Where it prints `none`, the claim is the local lock only, as today.
+     - Where it prints a claims place (a team), the claim is the local lock and then
+       `start-issue <X> --run-id <run id>` (GitLab `issue start <X> --run-id <run id>`), which takes X's claim label
+       on the claims place, `<run id>` as Step 2 defines it. A refused start releases the lock and X is not taken:
+       the session stops with the refusal quoted. The claim is released with `release-issue <X> --run-id <run id>`
+       (GitLab `issue release <X> --run-id <run id>`) right before its local lock is removed, the operator's removal
+       after the pull request is merged or closed included.
+     - Any other exit stops the claim step, its standard error quoted, and X is not taken.
+     - Where `.locks/issue-<X>.lock` exists, whatever its owner's state, the session stops with X as `not started:
+       locked (<lock path>): /continue-work resumes an unfinished run; after its pull request is merged or closed the
+       operator removes the lock`; in a team the row tells the operator to run `release-issue <X> --run-id <run id>`
+       (GitLab `issue release <X> --run-id <run id>`) first, with the run id the lock records, and then remove the
+       lock.
    - Step 3: the claim gate allows the worktree; the spec directory is as Step 3 decides it, with no companion bound
      `<worktree>/.claude/specs/<slug>`.
    - Steps 4 to 7: every note and question that `issue-tracking.md` and these steps put on issue X goes to the spec's
