@@ -143,3 +143,12 @@
 **Evidence:** requirements.md UB-1; design.md D5 (the 8.37 search bullet) and DL-011
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-017 — 2027-01-01T07:34:26Z — spec-author — phase:DESIGN
+
+**Decision:** TXT-18 pins the whole folded text of Rule 7, Rule 8 (prose, rows R1 to R27, fenced blocks) and PART 13 item 14 against reviewed constants, so the "no ... written" and "SHALL NOT check" clauses of AC-2.6 and AC-2.9 fail on the opposite text.
+**Driver:** review/test-architect/iteration-01.md#B1 (AC-2.6 and AC-2.9 had no test that fails on the opposite text).
+**Alternatives considered:** a negation check per clause in TXT-8 and TXT-15 — it reads the polarity only of the phrases it names; an end-to-end run of Parts 2, 4, 12 and 13 — no machine path runs the prompt's Parts (DL-003).
+**Evidence:** test/test_install_mode_texts.py `test_rules_6_and_7_keep_their_reviewed_text`, `RULE_6_TEXT`, `RULE_7_TEXT`; design.md § Testing Strategy (TXT-18)
+**Supersedes:** none
+**Artifacts touched:** design.md

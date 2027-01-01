@@ -1,7 +1,7 @@
 # Design — issue #194: the install question and a no-commit path in the Kiro setup prompt
 
 Type: FEATURE. Tier: M. Scope: `requirements.md` (AC-1.1 to AC-6.2, UB-1 to UB-5), frozen. Binding decisions: DL-001 to
-DL-015.
+DL-017.
 
 E2E: `test/e2e_installer/e2e_kiro_no_commit.py`, collected by `test/e2e_installer/pytest.ini` (`e2e_*.py`) and run by
 the `installer-e2e` job of `.github/workflows/ci.yml` (Ubuntu and Windows) through
@@ -22,10 +22,8 @@ the mode script learns the Kiro marker. Order of one setup run:
 4. Part 6.2 copies `install_mode.py` in both modes (D6). PART 13 writes the marker with `marker --client kiro`
    (D2) and checks that the status prints nothing (D7).
 
-The Kiro steering files are inline blocks of `prompts/setup-kiro.txt` PART 8 and PART 9: `clients/kiro/` holds
-`agents/` and `prompts/` only, and `src/payload/scripts/framework_installer/layout.json` has no Kiro steering row. The
-steering sentence of AC-4.2 and Step A's remedy of AC-2.7 are therefore texts of Rule 8, written into 8.37's and 9.4's
-files in the no-commit mode only, so the committed install writes the same bytes as today (UB-1, DL-011).
+The steering sentence of AC-4.2 and Step A's remedy of AC-2.7 are texts of Rule 8, written into 8.37's and 9.4's
+inline files in the no-commit mode only, so the committed install writes the same bytes as today (UB-1, DL-011).
 
 ## Files
 
@@ -68,7 +66,8 @@ Not changed: `prompts/setup-claude.txt` (UB-4); `templates/githooks/pre-push`, `
   from each client to its marker (`MARKER_RELATIVE`, `KIRO_MARKER_RELATIVE`).
 - `write_marker(*, clone, line, relative=MARKER_RELATIVE)`: refuses a malformed line (`_refuse_marker_line`) and a
   tracked `relative` (`_refuse_tracked`) before any write, then `add_excludes` with `/<relative>`, then writes `line`
-  and a line feed to `relative`. Called with no `relative`, it is today's function.
+  and a line feed to `relative`. Called with no `relative`, it is today's function. `MARKER_ENTRY` is removed: its
+  one reader now forms the entry from `ENTRY_ANCHOR` and `relative`.
 - `marker` takes `--client {claude,kiro}`, default `claude`, parsed with `choices=CLIENTS`: `_command_marker` passes
   `relative=MARKER_OF[arguments.client]` and prints `wrote <relative>`. Another value is argparse's usage exit, 2,
   before any write. `marker` without `--client` writes, excludes and prints as today (UB-4).
@@ -134,7 +133,7 @@ A new section after Rule 7. It opens:
 ### Rule 8: The no-commit mode
 
 In the no-commit mode only, this rule governs every Part the way Rule 1 does; no Part's own text
-changes for it. Every `install_mode.py` command below and in PART 13 runs as
+changes for it. Every `install_mode.py` command setup runs under this rule and in PART 13 runs as
 `python <staging>/src/payload/scripts/install_mode.py <command>` from the target root, as in Rule 7.
 Each diverging step in the table takes exactly one of these branches:
 
@@ -228,6 +227,10 @@ one row: its step cell, ` | `, its branch cell; each row is one line of the prom
 After the table:
 
 ~~~text
+The pre-push hook's guard does not cover a person's `git push --no-verify`, a push from another
+clone, a `core.hooksPath` that no longer names the framework hook directory, or a file hidden only
+by an unanchored or glob line, such as `scripts/__pycache__/`.
+
 The no-commit mode also lacks capabilities that are no step of this prompt, and the report names each
 as not yet available: the Kiro work session (#196) and the update of this install (#195).
 
@@ -236,9 +239,10 @@ one message of Rule 7 when Rule 7 asks the install-mode question, and applies on
 answer. Where Rule 7's `install_mode.py get` prints `no-commit` and `install_mode.py get --disclosure`,
 run the same way, prints `unasked`, it is asked without Rule 7's question, in one message with Rule 6's
 question where that is asked too. The answer is recorded with
-`install_mode.py set --mode no-commit --disclosure <answer>` right after Rule 7's `set`, and the
-report's Summary names it. The wrappers read it: `create-pr` and `mr create` open no pull request
-while it is `required` or `unasked`; the framework writes no disclosure.
+`install_mode.py set --mode no-commit --disclosure <answer>` right after Rule 7's `set`, or, where
+Rule 7 runs none, before any other write, and the report's Summary names it. The wrappers read it:
+`create-pr` and `mr create` open no pull request while it is `required` or `unasked`; the framework
+writes no disclosure.
 
 ```
 Does this repository require contributors to disclose AI-assisted work in their pull requests?
@@ -252,8 +256,10 @@ Does this repository require contributors to disclose AI-assisted work in their 
 ```markdown
 - This clone is a no-commit install: Kiro's grep and glob tools skip every path the clone's exclude
   file (`info/exclude` in the git common directory) hides, `.kiro/` included. Read such a path by its
-  path with the read tool, and search it with the shell, the one search this rule leaves to the shell:
-  `git grep --untracked --no-exclude-standard -n -e <pattern> -- <path>`.
+  path with the read tool. Search a framework path the install wrote (`.kiro`, a file under
+  `scripts/`) with the shell, the one search this rule leaves to the shell, naming that path, never
+  `.` and never `credentials/`:
+  `git grep --untracked --no-exclude-standard -n -e <pattern> -- <framework path>`.
 ```
 
 **Step A's remedy.** In `git-workflow-shared.md` (9.4), Step A's paragraph "For each file that doesn't
@@ -269,9 +275,8 @@ Verify `git status` no longer lists it.
 
 - The disclosure block is setup-claude Rule 8's block, byte for byte (AC-6.1, DL-015). The wrappers' refusal it
   names is #172's `_refuse_no_commit` (its design C3 step 4), shared by every client.
-- The search command is documented by git: `--no-exclude-standard` "Also search in ignored files by not honoring the
-  .gitignore mechanism. Only useful with --untracked." (git-scm.com/docs/git-grep), and the exclude file is one of
-  those sources (git-scm.com/docs/gitignore) (DL-012).
+- The search command is git's: `--no-exclude-standard` with `--untracked` also searches ignored files
+  (git-scm.com/docs/git-grep), the exclude file among their sources (git-scm.com/docs/gitignore, DL-012).
 - `/.kiro` in the exclude file makes every `.kiro/` path a framework path of the leak guard: `framework_paths` reads
   every anchored, wildcard-free line (`templates/githooks/pre-push`), unchanged (AC-5.1, UB-5).
 
@@ -307,7 +312,7 @@ Verify `git status` no longer lists it.
 
   ~~~text
   - Install mode: [committed / no-commit] ([asked / recorded / not a git repository])
-  - Disclosure answer: [required / not-required / none: committed install]
+  - Disclosure answer: [required / not-required / unasked / none: committed install]
   - Skipped in the no-commit mode: [each skipped step of Rule 8 and each capability it names as not yet
     available, with its issue / none]
   ~~~
@@ -333,7 +338,8 @@ Verify `git status` no longer lists it.
 - **P-1.3 (AC-1.3)**: Rule 7 runs `<staging>/src/payload/scripts/install_mode.py get` after Rule 6's pin and export,
   takes the committed install unasked with no record where no git repository is found, and stops on any other
   non-zero exit quoting standard error (TXT-4).
-- **P-1.4 (AC-1.4)**: Rule 6's, Rule 7's and Rule 8's one-message sentences name the other questions (TXT-5).
+- **P-1.4 (AC-1.4)**: Rule 6's one-message sentence names Rule 7; Rule 7's names Rule 6 and Rule 8's disclosure
+  question; Rule 8's names Rule 7 and Rule 6 (TXT-5).
 - **P-1.5 (AC-1.5)**: the Summary's `- Install mode:` line names both modes and the three ways (TXT-16).
 - **P-2.1 (AC-2.1)**: after the sequence the status prints nothing, `HEAD` and every tracked file's bytes and the
   tracked list are as before (E2E-1).
@@ -346,13 +352,14 @@ Verify `git status` no longer lists it.
 - **P-2.5 (AC-2.5)**: R1 names the re-included delete and "Files preserved (existing)" (TXT-8); item 14 names the
   delete (TXT-15).
 - **P-2.6 (AC-2.6)**: R5, R6 and R9 name `setup_hooks.py --hook-source <staging>/templates/githooks`, the files not
-  written and the tools by name with #180 (TXT-8).
+  written and the tools by name with #180 (TXT-8); the reviewed text holds (TXT-18).
 - **P-2.7 (AC-2.7)**: Part 6.2 copies the script in every install and "Shipped Python" lists it (TXT-13); Step A's
   remedy names `python scripts/install_mode.py exclude` (TXT-12); `get` from the copied `scripts/install_mode.py`
   answers `no-commit` (E2E-6).
 - **P-2.8 (AC-2.8)**: R14 is `skipped: #195`; R16, R17 and R27 are `skipped: #196`; a skipped row names only #195 or
   #196 (TXT-7, TXT-8).
-- **P-2.9 (AC-2.9)**: item 14 (TXT-15), the capabilities sentence (TXT-9) and the Summary's skipped line (TXT-16).
+- **P-2.9 (AC-2.9)**: item 14 (TXT-15), the capabilities sentence (TXT-9) and the Summary's skipped line (TXT-16);
+  the reviewed text holds (TXT-18).
 - **P-3.1 (AC-3.1)**: `marker --client kiro` excludes and writes `.kiro/FRAMEWORK_COMMIT` (UNIT-3) and refuses a
   tracked one (UNIT-4); R24 and PART 13's sentence name the command (TXT-8, TXT-14); in the sequence the marker is
   untracked, holds the line and is hidden by the exclude file (E2E-3).
@@ -404,7 +411,7 @@ every new test is an example test.
 | TXT-15 | `test_part_13_item_14_checks_the_status` | AC-2.5, AC-2.9 | `verify` (`tests`) |
 | TXT-16 | `test_the_summary_names_mode_disclosure_and_skips` | AC-1.5, AC-2.9, AC-6.2 | `verify` (`tests`) |
 | TXT-17 | `test_the_committed_install_keeps_its_wording` | UB-1 | `verify` (`tests`) |
-| TXT-18 | `test_rule_7_keeps_its_reviewed_text` | AC-1.1 to AC-1.3 | `verify` (`tests`) |
+| TXT-18 | `test_rules_7_8_and_item_14_keep_their_reviewed_text` | AC-1.1 to AC-1.3, AC-2.6, AC-2.9 | `verify` (`tests`) |
 | TXT-19 | `test_the_map_names_the_kiro_no_commit_install` | D8 | `verify` (`tests`) |
 | E2E-1 | `test_the_kiro_no_commit_install_leaves_the_tree_as_it_was` | AC-2.1 | `installer-e2e` |
 | E2E-2 | `test_every_written_path_is_excluded_by_the_clone_exclude_file` | AC-2.2 | `installer-e2e` |
@@ -422,7 +429,9 @@ prints `no-commit`; UNIT-3 runs `marker --client kiro --line L` and asserts `wro
 file gaining `/.kiro/FRAMEWORK_COMMIT` once after its prior bytes, the file holding L and a line feed, and no
 `.claude/FRAMEWORK_COMMIT`; UNIT-4 tracks `.kiro/FRAMEWORK_COMMIT` and asserts exit 1 with the exclude file and the
 marker's bytes unchanged; UNIT-5 passes `--client codex` and asserts exit 2 and nothing written; UNIT-6 asserts that
-the values of `MARKER_OF` are the `as_posix()` forms of `framework_update_check.MARKER_PATHS`.
+the values of `MARKER_OF` are the `as_posix()` forms of `framework_update_check.MARKER_PATHS`. UNIT-2, UNIT-5 and
+TXT-17 are guards that pass before the change; tasks.md places each in a TEST task together with a test that is red
+today (UNIT-1, UNIT-3, TXT-1).
 
 **Text pins** (`test/test_kiro_no_commit_texts.py`) follow `test/test_install_mode_texts.py`: a section is cut from a
 start that occurs once to the first end outside a fenced block; a missing section fails naming its heading; phrases
@@ -441,7 +450,9 @@ and Rule 8 question blocks, and the map's `## Layout`. Oracles:
   `git grep --untracked --no-exclude-standard`, and R18's branch names `native-tools-over-shell.md`.
 - TXT-17: 8.37's own block names no `git grep` and still holds "Search with the search tools"; 9.4's Step A still
   holds "add an entry to .gitignore"; Part 2.3 still names `git config --local core.hooksPath .githooks`.
-- TXT-18 holds Rule 7's folded text equal to `RULE_7_TEXT`, D4's text, naming the first sentence that differs.
+- TXT-18 holds the folded text of Rule 7, Rule 8 and PART 13 item 14 equal to `RULE_7_TEXT` (D4), `RULE_8_TEXT` (D5:
+  its prose, rows R1 to R27 and its fenced blocks) and `ITEM_14_TEXT` (D7). It names the first sentence that differs,
+  as `test/test_install_mode_texts.py` `test_rules_6_and_7_keep_their_reviewed_text` does.
 
 **The end-to-end check** (`test/e2e_installer/e2e_kiro_no_commit.py`) follows `e2e_install_mode.py`: the update
 check's end-to-end module loaded by path for `UpdateProject.identity` and `run_bounded`; every git call with `-C`, an
@@ -460,29 +471,33 @@ child whose working directory is the target, the checkout's `src/payload/scripts
 5. The copies into `T/.kiro/` as PART 8A places them: `clients/kiro/agents/` and `clients/kiro/prompts/`; the
    `src/hooks/` files of 8A.2's copy list into `.kiro/hooks-bin/` and `tests/`; `clients/common/phases/` into
    `.kiro/specs/_workflow/phases/` and `review-contract`, `delivery`, `wrapper-text` of `clients/common/docs/` into
-   `.kiro/docs/`, both with the `kiro` rewrites of `framework_installer/layout.json`. Then the files the prompt's text
-   gives: `native-tools-over-shell.md` (8.37's block, D5's search bullet after its search bullet) and
-   `git-workflow-shared.md` (9.4's block, Step A's paragraph replaced by D5's remedy) under `.kiro/steering/`;
-   `git-commit.kiro.hook` under `.kiro/hooks/` (9.5's fields as JSON); `.kiro/settings/mcp.json` (Part 0.1, an empty
-   `mcpServers`); `.kiro/settings.json` (PART 11).
+   `.kiro/docs/`, both with the `kiro` rewrites of `framework_installer/layout.json`. Then, under `.kiro/steering/`,
+   the files taken from `prompts/setup-kiro.txt` with the cuts of TXT-11, TXT-12 and TXT-17:
+   `native-tools-over-shell.md` (8.37's fenced block, Rule 8's search bullet after its search bullet) and
+   `git-workflow-shared.md` (9.4's fenced block, Step A's paragraph replaced by Rule 8's remedy); and the files the
+   fixture writes itself: `git-commit.kiro.hook` under `.kiro/hooks/` (9.5's fields as JSON),
+   `.kiro/settings/mcp.json` (Part 0.1, an empty `mcpServers`), `.kiro/settings.json` (PART 11). The module reads
+   the prompt with `Path.read_text`, whose universal newlines (docs.python.org/3/library/functions.html#open) give
+   the Windows leg's CRLF checkout the same cuts and the same replacement.
 6. `marker --client kiro --line <MARKER_LINE>`, its sha one repeated digit so the secret scan passes it.
 7. `get` and `get --disclosure` from `T/scripts/install_mode.py`.
 
 Before step 1 and after step 7 the module reads the status (`--untracked-files=all`), `HEAD`, `git ls-files -z`, every
 tracked file's bytes and the exclude file's bytes; after step 7, one `git check-ignore -v -z --non-matching --stdin`
-call over every written path, and `git ls-files -- .kiro/FRAMEWORK_COMMIT`. E2E-4 loads `templates/githooks/pre-push`
+call over every written path, whose source field, resolved against T's root, is `<common>/info/exclude`, and
+`git ls-files -- .kiro/FRAMEWORK_COMMIT`. E2E-4 loads `templates/githooks/pre-push`
 with `importlib.machinery.SourceFileLoader`, as `test/test_git_hooks.py` does, and calls
 `framework_paths(exclude=<common>/info/exclude)`. E2E-5 asserts: each `clients/kiro/agents/*.json` under
 `.kiro/agents/` parses, its `name` is its stem and each `prompt: "file://<x>.md"` has `<x>.md` beside it; each
 `clients/kiro/prompts/*.md` under `.kiro/prompts/`; `.kiro/hooks-bin/kiro_hooks.py`, `hooklib.py` and every
-`gate_*.py` of `src/hooks/`; each phase file and doc; the hook and both settings files parse; both steering files
-open with front matter, 8.37's `inclusion: always` and holding `git grep --untracked --no-exclude-standard`. The
-oracles are the module's literals and D4 and D5, never script code.
+`gate_*.py` of `src/hooks/`; each phase file and doc; both steering files open with front matter, 8.37's
+`inclusion: always` and holding `git grep --untracked --no-exclude-standard`. The oracles are the module's literals
+and D4 and D5, never script code.
 
 ## Deviations flagged
 
-- 8.37 sends every search to the search tools; in the no-commit mode its bullet leaves one shell search, for a path
-  the exclude file hides (AC-4.2, DL-012).
+- 8.37 sends every search to the search tools; in the no-commit mode its bullet leaves one shell search, for a
+  framework path the exclude file hides (AC-4.2, DL-012).
 - setup-claude Rule 8's row for Part 11 item 3 proves the commit and push split with a commit and a push; R25 checks
   the configuration only and makes no commit (AC-2.1, DL-013).
 - setup-claude Rule 8 writes Part 9's `.gitattributes` union lines untracked only; R23 writes none (AC-2.6, DL-014).
@@ -498,25 +513,29 @@ oracles are the module's literals and D4 and D5, never script code.
   read tool refuses, while `info/exclude` does not block a read (research/kiro-behaviour.md §1,
   kiro.dev/docs/kiroignore/).
 - **Leak guard.** `/.kiro` puts every `.kiro/` path under #176's guard; a push that carries one is refused.
-- **Search.** The shell search is a fixed `git grep` form, its pattern passed with `-e`; no shell variable is set.
+- **Search.** The shell search is a fixed `git grep` form naming a framework path, never `.` or `credentials/`, its
+  pattern passed with `-e`; no shell variable is set.
 - **Disclosure.** Recorded only; the wrappers refuse to open a pull request while it is `required` or `unasked`.
 - No new credential, permission or network path.
 
 ## Operability
 
 `install_mode.py get` prints the state and `get --disclosure` the answer; `marker --client kiro` prints
-`wrote .kiro/FRAMEWORK_COMMIT`; an error is one line on standard error, exit 1. The report's Summary names the mode,
+`wrote .kiro/FRAMEWORK_COMMIT`; an error is one line per problem on standard error, exit 1; a usage error is
+argparse's, exit 2. The report's Summary names the mode,
 the way it was reached, the disclosure answer and each skipped step with its issue; item 14 names the paths it
 excluded or deleted.
 
 ## Residuals
 
-- 9.1's SKIPPED remedy adds a tool to `pyproject.toml`'s dev extra, and 9.4's Steps C to F commit, push and wait for
-  CI: work-session texts of a no-commit install → #196.
+- Work-session texts of a no-commit install → #196: 9.1's SKIPPED remedy edits `pyproject.toml`; 9.4's Steps C to F
+  commit and push, Step E under `required` too, where `-o merge_request.create` opens a GitLab merge request unrefused.
 - The update of a Kiro no-commit install writes its marker with `install_mode.py marker --client kiro` → #195.
-- The search bullet's `git grep --untracked --no-exclude-standard` over a broad path also searches ignored output such
-  as `venv/` → ledger.
-- `requirements.md` § Residuals stand as written.
+- A target that tracks `.kiro` as a symlink gets every `.kiro/` write outside its tree → ledger.
+- A `.gitignore` that re-includes `/.kiro` itself makes item 14's delete rule remove the install → ledger.
+- A refused `set`, `exclude` or `marker` has no stated outcome in either setup prompt → ledger.
+- No command switches a no-commit install back to committed; its exclude entries stay → ledger.
+- `requirements.md` § Residuals stand; its probe also covers the agents' `file://.kiro/steering/**/*.md` resources.
 
 ## User Prompts
 
