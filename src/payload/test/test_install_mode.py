@@ -336,6 +336,12 @@ VALID_ENTRIES = ("/valid-first", "/valid-second")
 #: Issue #231 AC-3: what Git Bash passes for the argument `/venv` (msys2.org/docs/filesystem-paths/, DL-004), a drive
 #: path: it starts with an ASCII letter, `:` and `/`.
 DRIVE_PATH_ENTRY = "C:/Program Files/Git/venv"
+#: AC-3's "an ASCII letter" holds for a lower-case one too.
+LOWER_DRIVE_PATH_ENTRY = "c:/Program Files/Git/venv"
+DRIVE_PATH_ENTRIES = (DRIVE_PATH_ENTRY, LOWER_DRIVE_PATH_ENTRY)
+DRIVE_PATH_IDS = ("upper-case-letter", "lower-case-letter")
+#: AC-3: the refusal says a drive path is what Git Bash makes of an argument that starts with `/`.
+GIT_BASH_CLAUSE = "a drive path is what Git Bash makes of an argument that starts with"
 DRIVE_SEPARATOR = ":/"
 REFUSED_ENTRIES: Tuple[Tuple[str, str], ...] = (
     ("", "empty"),
@@ -1758,30 +1764,34 @@ def test_an_entries_file_line_that_is_not_utf_8_writes_no_entry(
     assert NOT_UNICODE in caplog.text, f"the error does not say {NOT_UNICODE!r}: {caplog.text!r}"
 
 
+@pytest.mark.parametrize(argnames="drive_path", argvalues=DRIVE_PATH_ENTRIES, ids=DRIVE_PATH_IDS)
 @pytest.mark.parametrize(argnames="before", argvalues=REFUSED_PREFIXES, ids=REFUSED_PREFIX_IDS)
 @pytest.mark.parametrize(argnames="channel", argvalues=ENTRY_CHANNELS)
 def test_a_drive_path_is_refused_naming_the_entries_file(
     channel: str,
     before: Tuple[str, ...],
+    drive_path: str,
     repos: Repositories,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Issue #231 AC-3: the drive path `C:/Program Files/Git/venv`, what Git Bash makes of `/venv`, alone and after
-    valid entries, as an argument or a line of FILE, makes `exclude` exit 1 and print nothing; the exclude file stays
-    byte-identical, and the error names the entry and `--entries-file`, where the entries go."""
+    """Issue #231 AC-3: a drive path, `C:/Program Files/Git/venv` (what Git Bash makes of `/venv`) or the same with a
+    lower-case letter, alone and after valid entries, as an argument or a line of FILE, makes `exclude` exit 1 and
+    print nothing; the exclude file stays byte-identical, and the error names the entry, says a drive path is what Git
+    Bash makes of an argument that starts with `/`, and names `--entries-file`, where the entries go."""
     module = load_script(monkeypatch=monkeypatch)
     project = repos.repository()
     exclude = exclude_path(common=repos.common(project=project))
     write_bytes(path=exclude, data=SEEDED_EXCLUDE)
-    argv = channel_argv(channel=channel, entries=(*before, DRIVE_PATH_ENTRY), base=tmp_path)
+    argv = channel_argv(channel=channel, entries=(*before, drive_path), base=tmp_path)
 
     outcome = run_main(module=module, root=project, argv=argv, monkeypatch=monkeypatch)
 
     assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
     assert exclude.read_bytes() == SEEDED_EXCLUDE, f"{argv}: the refused exclude changed {exclude}"
-    assert DRIVE_PATH_ENTRY in caplog.text, f"the error does not name {DRIVE_PATH_ENTRY!r}: {caplog.text!r}"
+    assert drive_path in caplog.text, f"the error does not name {drive_path!r}: {caplog.text!r}"
+    assert GIT_BASH_CLAUSE in caplog.text, f"the error does not say {GIT_BASH_CLAUSE!r}: {caplog.text!r}"
     assert OPTION_ENTRIES_FILE in caplog.text, f"the error does not name {OPTION_ENTRIES_FILE}: {caplog.text!r}"
 
 

@@ -1,0 +1,124 @@
+# tasks: verifier O1/O2 follow-up — the strengthened drive-path row run against mutant M8 ([A-Z]:/ and the message cut to the entry and --entries-file); install_mode.py restored after
+## command 1
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py -k drive_path_is_refused or refused_entry_writes_no_entry
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [28 items]
+
+....................FFFFFFFF                                             [100%]
+================================== FAILURES ===================================
+_ test_a_drive_path_is_refused_naming_the_entries_file[arguments-alone-upper-case-letter] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1794: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert GIT_BASH_CLAUSE in caplog.text, f"the error does not say {GIT_BASH_CLAUSE!r}: {caplog.text!r}"
+E   AssertionError: the error does not say 'a drive path is what Git Bash makes of an argument that starts with': "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E   assert 'a drive path is what Git Bash makes of an argument that starts with' in "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E    +  where "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n" = <_pytest.logging.LogCaptureFixture object at 0x00000255A8D6D2B0>.text
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: no entry was written
+_ test_a_drive_path_is_refused_naming_the_entries_file[arguments-alone-lower-case-letter] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1791: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', 'c:/Program Files/Git/venv'] gave Outcome(code=0, out='excluded c:/Program Files/Git/venv\n'): ''
+E   assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_drive_path_is_refused_naming_the_entries_file[arguments-after-valid-entries-upper-case-letter] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1794: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert GIT_BASH_CLAUSE in caplog.text, f"the error does not say {GIT_BASH_CLAUSE!r}: {caplog.text!r}"
+E   AssertionError: the error does not say 'a drive path is what Git Bash makes of an argument that starts with': "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E   assert 'a drive path is what Git Bash makes of an argument that starts with' in "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E    +  where "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n" = <_pytest.logging.LogCaptureFixture object at 0x00000255A8F78F50>.text
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: no entry was written
+_ test_a_drive_path_is_refused_naming_the_entries_file[arguments-after-valid-entries-lower-case-letter] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1791: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', '/valid-first', '/valid-second', 'c:/Program Files/Git/venv'] gave Outcome(code=0, out='excluded /valid-first\nexcluded /valid-second\nexcluded c:/Program Files/Git/venv\n'): ''
+E   assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_drive_path_is_refused_naming_the_entries_file[entries-file-alone-upper-case-letter] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1794: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert GIT_BASH_CLAUSE in caplog.text, f"the error does not say {GIT_BASH_CLAUSE!r}: {caplog.text!r}"
+E   AssertionError: the error does not say 'a drive path is what Git Bash makes of an argument that starts with': "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E   assert 'a drive path is what Git Bash makes of an argument that starts with' in "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E    +  where "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n" = <_pytest.logging.LogCaptureFixture object at 0x00000255A8F796D0>.text
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: no entry was written
+_ test_a_drive_path_is_refused_naming_the_entries_file[entries-file-alone-lower-case-letter] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1791: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39528\\popen-gw1\\test_a_drive_path_is_refused_n2\\staging\\exclude-entries.txt'] gave Outcome(code=0, out='excluded c:/Program Files/Git/venv\n'): ''
+E   assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_drive_path_is_refused_naming_the_entries_file[entries-file-after-valid-entries-upper-case-letter] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1794: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert GIT_BASH_CLAUSE in caplog.text, f"the error does not say {GIT_BASH_CLAUSE!r}: {caplog.text!r}"
+E   AssertionError: the error does not say 'a drive path is what Git Bash makes of an argument that starts with': "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E   assert 'a drive path is what Git Bash makes of an argument that starts with' in "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n"
+E    +  where "ERROR    install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file\nERROR    install_mode:install_mode.py:2974 exclude: no entry was written\n" = <_pytest.logging.LogCaptureFixture object at 0x00000255A82B6B10>.text
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: refused 'C:/Program Files/Git/venv': use --entries-file
+[1m[31mERROR   [0m install_mode:install_mode.py:2974 exclude: no entry was written
+_ test_a_drive_path_is_refused_naming_the_entries_file[entries-file-after-valid-entries-lower-case-letter] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-231\src\payload\test\test_install_mode.py:1791: in test_a_drive_path_is_refused_naming_the_entries_file
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), f"{argv} gave {outcome!r}: {caplog.text!r}"
+E   AssertionError: ['exclude', '--entries-file', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39528\\popen-gw1\\test_a_drive_path_is_refused_n3\\staging\\exclude-entries.txt'] gave Outcome(code=0, out='excluded /valid-first\nexcluded /valid-second\nexcluded c:/Program Files/Git/venv\n'): ''
+E   assert Outcome(code=...s/Git/venv\n') == Outcome(code=1, out='')
+E     
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mcode[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mout[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute code:
+E       code: [0m[94m0[39;49;00m[90m[39;49;00m != [0m[94m1[39;49;00m[90m[39;49;00m
+E     ...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[arguments-alone-upper-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[arguments-alone-lower-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[arguments-after-valid-entries-upper-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[arguments-after-valid-entries-lower-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[entries-file-alone-upper-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[entries-file-alone-lower-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[entries-file-after-valid-entries-upper-case-letter]
+FAILED src/payload/test/test_install_mode.py::test_a_drive_path_is_refused_naming_the_entries_file[entries-file-after-valid-entries-lower-case-letter]
+======================== 8 failed, 20 passed in 16.81s ========================
+exit=1
