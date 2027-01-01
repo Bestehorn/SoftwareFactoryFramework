@@ -1,0 +1,821 @@
+# tasks: 1.1 (red)
+$ python scripts/run_tests.py test/test_*_texts.py test/test_setup_prompts_*.py test/test_wrapper_verb_instructions.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_install_layout.py test/test_agent_rule_references.py test/test_layout.py
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_companion_texts.py test/test_framework_follow_texts.py test/test_framework_install_texts.py test/test_framework_settings_texts.py test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py test/test_framework_update_issue_texts.py test/test_git_hooks_texts.py test/test_install_mode_texts.py test/test_kiro_no_commit_texts.py test/test_no_commit_work_texts.py test/test_remote_sync_texts.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py test/test_release_install_instructions.py test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_framework_install_layout.py test/test_agent_rule_references.py test/test_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1036 items]
+
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................FF.............................. [ 27%]
+.................................F..................F...........F....... [ 34%]
+..F.FF.FFF.FFF.FF.FFF.FFF.FFF.FF.FFF.FFF....FFF.FF.FFFF.FF...F..F....... [ 41%]
+F....................................................................... [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+............................                                             [100%]
+================================== FAILURES ===================================
+____________________ test_rule_6_stages_outside_the_target ____________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:349: in test_rule_6_stages_outside_the_target
+    assert not gaps, _gap_report(where=RULE_6_SECTION.where, gaps=gaps)
+E   AssertionError: prompts/setup-kiro.txt Rule 6 does not state what design #194 states:
+E     AC-1.1: no sentence holds all of ('staging directory', "outside the target's working tree and git directory", 'tempfile.mkdtemp', 'gettempdir', '<staging> below', 'only the operator can write')
+E   assert not ['AC-1.1: no sentence holds all of (\'staging directory\', "outside the target\'s working tree and git directory", \'tempfile.mkdtemp\', \'gettempdir\', \'<staging> below\', \'only the operator can write\')']
+_________________ test_rule_7_asks_the_install_mode_question __________________
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:385: in test_rule_7_asks_the_install_mode_question
+    blocks = _question_blocks(section=RULE_7_SECTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:357: in _question_blocks
+    return [body for body in texts._fenced_bodies(text=section.found()) if texts._is_question_block(body=body)]
+                                                       ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 7: `### Rule 7:` occurs 0 times, expected exactly once
+_______________ test_rule_7_writes_nothing_until_it_is_answered _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:399: in test_rule_7_writes_nothing_until_it_is_answered
+    sentences = texts._units(text=RULE_7_SECTION.found())
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 7: `### Rule 7:` occurs 0 times, expected exactly once
+____________________ test_rule_7_reads_the_state_with_get _____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:450: in test_rule_7_reads_the_state_with_get
+    sentences = texts._units(text=RULE_7_SECTION.found())
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 7: `### Rule 7:` occurs 0 times, expected exactly once
+________________ test_the_questions_go_in_one_message[Rule 6] _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:483: in test_the_questions_go_in_one_message
+    assert holding, (
+E   AssertionError: AC-1.4: no sentence of prompts/setup-kiro.txt Rule 6 holds all of ('one message', 'Rule 7') with none of ('never', 'not', 'no', 'nothing', "don't") in the clause before 'one message'
+E   assert []
+________________ test_the_questions_go_in_one_message[Rule 7] _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:479: in test_the_questions_go_in_one_message
+    for sentence in texts._units(text=section.found())
+                                      ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 7: `### Rule 7:` occurs 0 times, expected exactly once
+________________ test_the_questions_go_in_one_message[Rule 8] _________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:479: in test_the_questions_go_in_one_message
+    for sentence in texts._units(text=section.found())
+                                      ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+______________ test_rule_8_defines_the_branches_and_the_entries _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:528: in test_rule_8_defines_the_branches_and_the_entries
+    gaps = _holding_gaps(sentences=texts._units(text=RULE_8_SECTION.found()), groups=ENTRY_RULE_SENTENCES)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+__________________ test_every_row_of_rule_8_takes_one_branch __________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:557: in test_every_row_of_rule_8_takes_one_branch
+    gaps = [gap for row in texts._table_rows(section=RULE_8_SECTION) for gap in _row_gaps(row=row)]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R1 Rule 1 merge into a tracked file] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_____ test_rule_8_has_a_row_for_each_diverging_step[R2 Part 0.1 mcp.json] _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R3 Part 1 the directory tree] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R4 Part 1 the Cline and Amazon Q migration] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R5 Parts 2.1, 4.2 pyproject.toml] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R6 Part 2.2 items 1, 2, 4 the hook files] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R7 Part 2.2 item 3 the check scripts] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R8 Part 2.2 item 5, Part 6.4 the README notes] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+__ test_rule_8_has_a_row_for_each_diverging_step[R9 Part 2.3 core.hooksPath] __
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R10 PART 3 .gitignore lines] __
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R11 Part 4.1 the legacy dependency files] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R12 PART 5 the AWS configuration] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+___ test_rule_8_has_a_row_for_each_diverging_step[R13 Part 6.2 the copies] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R14 Part 6.2 the update labels] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R15 PART 6.1 the scoped temp] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R16 Parts 7.0 to 7.4 the CI jobs] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+___ test_rule_8_has_a_row_for_each_diverging_step[R17 Part 7.5 the steward] ___
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R18 PART 8 the steering files] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R19 PART 8A the agents, phases, docs, hook scripts and prompts] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R20 PART 9 the hooks and 9.4] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R21 PART 9 the .clinerules/workflows/ migration] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R22 PARTS 10, 11 the spec templates and the settings] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R23 PART 12 the docs and the memory tools] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+____ test_rule_8_has_a_row_for_each_diverging_step[R24 PART 13 the marker] ____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R25 PART 13 checklist items 3, 5a] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R26 PART 13 checklist items 4, 5] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_ test_rule_8_has_a_row_for_each_diverging_step[R27 PART 13 checklist items 5b, 12, 11's post-deploy clause] _
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:834: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = _rows_for(step=diverging.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:826: in _rows_for
+    row for row in texts._table_rows(section=RULE_8_SECTION) if len(row) == texts.TABLE_CELLS and row[0] == plain
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:745: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+____________ test_rule_8_names_the_capabilities_not_yet_available _____________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:859: in test_rule_8_names_the_capabilities_not_yet_available
+    for sentence in texts._units(text=RULE_8_SECTION.found())
+                                      ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+__________________ test_rule_8_asks_the_disclosure_question ___________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:890: in test_rule_8_asks_the_disclosure_question
+    blocks = _question_blocks(section=RULE_8_SECTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:357: in _question_blocks
+    return [body for body in texts._fenced_bodies(text=section.found()) if texts._is_question_block(body=body)]
+                                                       ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_____________________ test_rule_8_holds_the_search_bullet _____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:905: in test_rule_8_holds_the_search_bullet
+    bullet = rule_8_search_bullet()
+             ^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:328: in rule_8_search_bullet
+    return _rule_8_block(phrases=SEARCH_BULLET_PHRASES, label="the search bullet", criterion=AC_4_2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:305: in _rule_8_block
+    for body in texts._fenced_bodies(text=RULE_8_SECTION.found())
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+_____________________ test_rule_8_holds_the_step_a_remedy _____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:934: in test_rule_8_holds_the_step_a_remedy
+    sentences = texts._units(text=rule_8_step_a_remedy())
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:333: in rule_8_step_a_remedy
+    return _rule_8_block(phrases=(STEP_A_REMEDY_COMMAND,), label="Step A's remedy", criterion=AC_2_7)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:305: in _rule_8_block
+    for body in texts._fenced_bodies(text=RULE_8_SECTION.found())
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+____________________ test_part_6_2_copies_the_mode_script _____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:988: in test_part_6_2_copies_the_mode_script
+    assert not gaps, _gap_report(where=f"{SETUP_KIRO} Part 6.2 and Shipped Python", gaps=gaps)
+E   AssertionError: prompts/setup-kiro.txt Part 6.2 and Shipped Python does not state what design #194 states:
+E     AC-2.7: 0 bullets of Part 6.2 open with '- scripts/install_mode.py:', expected exactly one
+E     AC-2.7: 0 bullets of Shipped Python open with '- scripts/install_mode.py', expected one
+E   assert not ["AC-2.7: 0 bullets of Part 6.2 open with '- scripts/install_mode.py:', expected exactly one", "AC-2.7: 0 bullets of Shipped Python open with '- scripts/install_mode.py', expected one"]
+__________ test_part_13_writes_the_kiro_marker_in_the_no_commit_mode __________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1011: in test_part_13_writes_the_kiro_marker_in_the_no_commit_mode
+    assert not gaps, _gap_report(where=PART_13_OPENING_SECTION.where, gaps=gaps)
+E   AssertionError: prompts/setup-kiro.txt PART 13 opening does not state what design #194 states:
+E     AC-3.1: 0 sentences hold all of ('no-commit mode', 'install_mode.py marker --client kiro', 'Rule 8'), expected one
+E   assert not ["AC-3.1: 0 sentences hold all of ('no-commit mode', 'install_mode.py marker --client kiro', 'Rule 8'), expected one"]
+___________________ test_part_13_item_14_checks_the_status ____________________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1053: in test_part_13_item_14_checks_the_status
+    item, previous = _item_14()
+                     ^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:1025: in _item_14
+    assert len(numbered) == 1, (
+E   AssertionError: AC-2.9: 0 items of prompts/setup-kiro.txt PART 13 Verification checklist open with '14. ', expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+______________ test_the_summary_names_mode_disclosure_and_skips _______________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1091: in test_the_summary_names_mode_disclosure_and_skips
+    assert not gaps, _gap_report(where=SUMMARY_SECTION.where, gaps=gaps)
+E   AssertionError: prompts/setup-kiro.txt PART 13 Migration report, Summary does not state what design #194 states:
+E     AC-1.5: bullet 1 after '- Migration date:' is '', expected one that opens with '- Install mode:'
+E     AC-6.2: bullet 2 after '- Migration date:' is '', expected one that opens with '- Disclosure answer:'
+E     AC-2.9: bullet 3 after '- Migration date:' is '', expected one that opens with '- Skipped in the no-commit mode:'
+E   assert not ["AC-1.5: bullet 1 after '- Migration date:' is '', expected one that opens with '- Install mode:'", "AC-6.2: bullet 2...", "AC-2.9: bullet 3 after '- Migration date:' is '', expected one that opens with '- Skipped in the no-commit mode:'"]
+_________ test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 7] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1312: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    found = texts._folded(text=reviewed.found())
+                               ^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 7: `### Rule 7:` occurs 0 times, expected exactly once
+_________ test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8] _________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1312: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    found = texts._folded(text=reviewed.found())
+                               ^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:474: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:444: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+           ^^^^^^^^^^
+E   AssertionError: prompts/setup-kiro.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+____ test_rules_7_8_and_item_14_keep_their_reviewed_text[PART 13 item 14] _____
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_no_commit_texts.py:1312: in test_rules_7_8_and_item_14_keep_their_reviewed_text
+    found = texts._folded(text=reviewed.found())
+                               ^^^^^^^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:1033: in _item_14_text
+    return _item_14()[0]
+           ^^^^^^^^^^
+test\test_kiro_no_commit_texts.py:1025: in _item_14
+    assert len(numbered) == 1, (
+E   AssertionError: AC-2.9: 0 items of prompts/setup-kiro.txt PART 13 Verification checklist open with '14. ', expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED test/test_kiro_no_commit_texts.py::test_rule_6_stages_outside_the_target
+FAILED test/test_kiro_no_commit_texts.py::test_rule_7_asks_the_install_mode_question
+FAILED test/test_kiro_no_commit_texts.py::test_rule_7_writes_nothing_until_it_is_answered
+FAILED test/test_kiro_no_commit_texts.py::test_rule_7_reads_the_state_with_get
+FAILED test/test_kiro_no_commit_texts.py::test_the_questions_go_in_one_message[Rule 6]
+FAILED test/test_kiro_no_commit_texts.py::test_the_questions_go_in_one_message[Rule 7]
+FAILED test/test_kiro_no_commit_texts.py::test_the_questions_go_in_one_message[Rule 8]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_defines_the_branches_and_the_entries
+FAILED test/test_kiro_no_commit_texts.py::test_every_row_of_rule_8_takes_one_branch
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R1 Rule 1 merge into a tracked file]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R2 Part 0.1 mcp.json]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R3 Part 1 the directory tree]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R4 Part 1 the Cline and Amazon Q migration]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R5 Parts 2.1, 4.2 pyproject.toml]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R6 Part 2.2 items 1, 2, 4 the hook files]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R7 Part 2.2 item 3 the check scripts]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R8 Part 2.2 item 5, Part 6.4 the README notes]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R9 Part 2.3 core.hooksPath]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R10 PART 3 .gitignore lines]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R11 Part 4.1 the legacy dependency files]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R12 PART 5 the AWS configuration]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R13 Part 6.2 the copies]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R14 Part 6.2 the update labels]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R15 PART 6.1 the scoped temp]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R16 Parts 7.0 to 7.4 the CI jobs]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R17 Part 7.5 the steward]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R18 PART 8 the steering files]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R19 PART 8A the agents, phases, docs, hook scripts and prompts]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R20 PART 9 the hooks and 9.4]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R21 PART 9 the .clinerules/workflows/ migration]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R22 PARTS 10, 11 the spec templates and the settings]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R23 PART 12 the docs and the memory tools]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R24 PART 13 the marker]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R25 PART 13 checklist items 3, 5a]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R26 PART 13 checklist items 4, 5]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_has_a_row_for_each_diverging_step[R27 PART 13 checklist items 5b, 12, 11's post-deploy clause]
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_names_the_capabilities_not_yet_available
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_asks_the_disclosure_question
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_holds_the_search_bullet
+FAILED test/test_kiro_no_commit_texts.py::test_rule_8_holds_the_step_a_remedy
+FAILED test/test_kiro_no_commit_texts.py::test_part_6_2_copies_the_mode_script
+FAILED test/test_kiro_no_commit_texts.py::test_part_13_writes_the_kiro_marker_in_the_no_commit_mode
+FAILED test/test_kiro_no_commit_texts.py::test_part_13_item_14_checks_the_status
+FAILED test/test_kiro_no_commit_texts.py::test_the_summary_names_mode_disclosure_and_skips
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 7]
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[Rule 8]
+FAILED test/test_kiro_no_commit_texts.py::test_rules_7_8_and_item_14_keep_their_reviewed_text[PART 13 item 14]
+======================= 47 failed, 989 passed in 41.59s =======================
+exit=1
+$ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-194\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 48 items
+
+test\e2e_installer\e2e_adopt.py .....                                    [ 10%]
+test\e2e_installer\e2e_companion.py .......                              [ 25%]
+test\e2e_installer\e2e_framework_root.py ....                            [ 33%]
+test\e2e_installer\e2e_git_hooks.py ....                                 [ 41%]
+test\e2e_installer\e2e_install_mode.py ......                            [ 54%]
+test\e2e_installer\e2e_installer.py ........                             [ 70%]
+test\e2e_installer\e2e_no_commit_git_hooks.py ........                   [ 87%]
+test\e2e_installer\e2e_ownership_classes.py ......                       [100%]
+
+======================= 48 passed in 346.04s (0:05:46) ========================
+exit=0
+done=0

@@ -2,8 +2,9 @@
 clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2;
 ``hidden_paths``, the paths of the hidden install (issue #180, its design D2 and § Test plan, AC-2.3); the
 ``disclosure`` member of the mode record (issue #172, its design C2 and § Correctness Properties, AC-6.1 to AC-6.3);
-and its ``claims`` member, the team's claims place (issue #191, its design C1 and § Correctness Properties, AC-1.1 to
-AC-1.3).
+its ``claims`` member, the team's claims place (issue #191, its design C1 and § Correctness Properties, AC-1.1 to
+AC-1.3); and the Kiro marker (issue #194, its design D1 and D2 and § Testing Strategy "Unit rows", UB-2 and AC-3.1):
+``get`` reading ``.kiro/FRAMEWORK_COMMIT`` as a committed install, ``marker --client`` and ``MARKER_OF``.
 
 Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, after asserting that
 the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test ends (``Clone`` is
@@ -16,6 +17,9 @@ at collection. The #172 rows that call ``read_disclosure`` assert it after ``mai
 #172 rows run ``set`` and ``get`` through ``main`` alone, so an option the parser does not take ends in argparse's usage
 exit, 2, which their exit-status assertion reads. The #191 rows do the same with ``--claims``: each runs ``main`` and
 asserts its exit status first, and the rows that call ``read_claims`` assert it after that (``MISSING_READ_CLAIMS``).
+The #194 rows that run ``marker --client`` do the same; the #194 row that reads ``MARKER_OF`` asserts it, then
+``framework_update_check``, the script's own import of the update check, whose ``MARKER_PATHS`` it compares
+``MARKER_OF`` with (issue #194 design D1).
 
 Seams: ``main(argv=...)`` runs one command in-process from the working directory, the project root (design D1); its
 standard output is captured with ``contextlib.redirect_stdout``, since ``_emit`` writes to ``sys.stdout`` as
@@ -110,6 +114,8 @@ TEXT_MAX_SIZE = 12
 # --- The script's exit statuses (design D3) -------------------------------------------------------------------------
 EXIT_OK = 0
 EXIT_ERROR = 1
+#: argparse's own exit: an option or a choice the parser does not take (issue #194 design D2).
+EXIT_USAGE = 2
 
 # --- The names this module reads, each only after an `assert hasattr` -----------------------------------------------
 NAME_MAIN = "main"
@@ -302,6 +308,23 @@ MALFORMED_MARKER_LINES: Tuple[Tuple[str, str], ...] = (
     (FIELD_SEPARATOR.join((ONE_DIGIT_LONG_SHA_256, MARKER_DATE, MARKER_TAG)), "sha-65-digits"),
     (FIELD_SEPARATOR.join((UPPERCASE_SHA_256, MARKER_DATE, MARKER_TAG)), "sha-256-upper-case"),
 )
+
+# --- The Kiro marker (issue #194, design D1 and D2) -------------------------------------------------------------------
+OPTION_CLIENT = "--client"
+CLIENT_CLAUDE = "claude"
+CLIENT_KIRO = "kiro"
+#: A client `marker --client` does not take: its choices are `claude` and `kiro` (design D2).
+OTHER_CLIENT = "codex"
+KIRO_MARKER_RELATIVE = ".kiro/FRAMEWORK_COMMIT"
+KIRO_MARKER_ENTRY = f"{ENTRY_ANCHOR}{KIRO_MARKER_RELATIVE}"
+#: Design D2's `MARKER_OF`: each client to its marker, relative to the root.
+EXPECTED_MARKER_OF: Mapping[str, str] = {CLIENT_CLAUDE: MARKER_RELATIVE, CLIENT_KIRO: KIRO_MARKER_RELATIVE}
+NAME_MARKER_OF = "MARKER_OF"
+NAME_UPDATE_CHECK = "framework_update_check"
+NAME_MARKER_PATHS = "MARKER_PATHS"
+#: The names the #194 row that reads `MARKER_OF` asserts: the mapping first, then the script's own import of the update
+#: check, whose `MARKER_PATHS` the mapping's values are (design D1).
+MARKER_OF_NAMES = (NAME_MARKER_OF, NAME_UPDATE_CHECK)
 
 # --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
 VALID_ENTRIES = ("/valid-first", "/valid-second")
@@ -1597,6 +1620,126 @@ def test_a_malformed_marker_line_writes_nothing(
     assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
     assert not (project / MARKER_RELATIVE).exists()
     assert exclude.read_bytes() == SEEDED_EXCLUDE
+
+
+# --- UB-2, AC-3.1 (issue #194, design D1 and D2): the Kiro marker -----------------------------------------------------
+
+
+def client_marker_argv(*, client: str) -> List[str]:
+    """`marker --client <client> --line` with a well-formed line."""
+    return [CMD_MARKER, OPTION_CLIENT, client, OPTION_LINE, VALID_MARKER_LINE]
+
+
+def test_get_prints_committed_for_a_kiro_marker_and_no_record(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """UNIT-1, UB-2, design D1: a target that tracks `.kiro/FRAMEWORK_COMMIT`, with no mode record and no
+    `.claude/FRAMEWORK_COMMIT`, is a committed install: `get` prints `committed`."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={KIRO_MARKER_RELATIVE: encoded(text=one_line(text=VALID_MARKER_LINE))})
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert not record_path(common=repos.common(project=project)).exists()
+    assert not (project / MARKER_RELATIVE).exists(), f"{MARKER_RELATIVE} exists: the row judges the Kiro marker alone"
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=MODE_COMMITTED)), (
+        f"get with {KIRO_MARKER_RELATIVE} and no record gave {answered!r}"
+    )
+
+
+def test_a_record_wins_over_the_kiro_marker(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UNIT-2, UB-2, design D1: where `.kiro/FRAMEWORK_COMMIT` exists and the record says `no-commit`, `get` prints the
+    record's mode: the record is read before any marker. It passes before the change as well."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={KIRO_MARKER_RELATIVE: encoded(text=one_line(text=VALID_MARKER_LINE))})
+    write_bytes(path=record_path(common=repos.common(project=project)), data=record_bytes(mode=MODE_NO_COMMIT))
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=MODE_NO_COMMIT))
+
+
+def test_marker_for_kiro_writes_its_line_after_its_entry(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UNIT-3, AC-3.1, design D2: `marker --client kiro --line LINE` with a well-formed line prints `wrote
+    .kiro/FRAMEWORK_COMMIT`, appends `/.kiro/FRAMEWORK_COMMIT` once to the clone's exclude file after every byte it
+    held, writes LINE and a line feed to the untracked `.kiro/FRAMEWORK_COMMIT`, and writes no
+    `.claude/FRAMEWORK_COMMIT`."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(
+        module=module, root=project, argv=client_marker_argv(client=CLIENT_KIRO), monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_WROTE} {KIRO_MARKER_RELATIVE}")), (
+        f"marker {OPTION_CLIENT} {CLIENT_KIRO} gave {outcome!r}"
+    )
+    assert exclude.read_bytes() == SEEDED_EXCLUDE + encoded(text=one_line(text=KIRO_MARKER_ENTRY))
+    assert read_or_absent(path=project / KIRO_MARKER_RELATIVE) == encoded(text=one_line(text=VALID_MARKER_LINE))
+    assert not (project / MARKER_RELATIVE).exists(), f"marker {OPTION_CLIENT} {CLIENT_KIRO} wrote {MARKER_RELATIVE}"
+
+
+def test_a_tracked_kiro_marker_is_refused_before_any_write(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """UNIT-4, AC-3.1, design D2: `marker --client kiro` where the target tracks `.kiro/FRAMEWORK_COMMIT` exits 1 and
+    prints nothing; the tracked marker and the clone's exclude file stay byte-identical, and no
+    `.claude/FRAMEWORK_COMMIT` is written (the refusal comes before any write)."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={KIRO_MARKER_RELATIVE: TRACKED_BYTES})
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(
+        module=module, root=project, argv=client_marker_argv(client=CLIENT_KIRO), monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT), (
+        f"marker {OPTION_CLIENT} {CLIENT_KIRO} over a tracked {KIRO_MARKER_RELATIVE} gave {outcome!r}"
+    )
+    assert (project / KIRO_MARKER_RELATIVE).read_bytes() == TRACKED_BYTES
+    assert exclude.read_bytes() == SEEDED_EXCLUDE
+    assert not (project / MARKER_RELATIVE).exists()
+
+
+def test_marker_takes_no_other_client(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UNIT-5, design D2: `marker --client codex` is argparse's usage exit, 2, before any write: nothing is printed,
+    nothing is written under the root, and the clone's exclude file stays byte-identical. It passes before the change
+    as well."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(
+        module=module, root=project, argv=client_marker_argv(client=OTHER_CLIENT), monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_USAGE, out=NO_OUTPUT)
+    written = sorted(entry.name for entry in project.iterdir())
+    assert written == [GIT_DIR_NAME], f"marker {OPTION_CLIENT} {OTHER_CLIENT} wrote under the root: {written}"
+    assert exclude.read_bytes() == SEEDED_EXCLUDE
+
+
+def test_the_markers_are_the_update_checks_markers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """UNIT-6, design D1 and D2: `MARKER_OF` maps `claude` to `.claude/FRAMEWORK_COMMIT` and `kiro` to
+    `.kiro/FRAMEWORK_COMMIT`, and its values are the `as_posix()` forms of `framework_update_check.MARKER_PATHS`, the
+    update check's one list of markers, which `get`'s fallback reads."""
+    module = load_script(monkeypatch=monkeypatch, names=MARKER_OF_NAMES)
+    update_check = module.framework_update_check
+    assert hasattr(update_check, NAME_MARKER_PATHS), f"{update_check.__name__} defines no {NAME_MARKER_PATHS}"
+    markers = dict(module.MARKER_OF)
+    update_check_markers = sorted(path.as_posix() for path in update_check.MARKER_PATHS)
+
+    assert markers == dict(EXPECTED_MARKER_OF), f"{NAME_MARKER_OF} is {markers!r}"
+    assert sorted(markers.values()) == update_check_markers, (
+        f"{NAME_MARKER_OF}'s markers {sorted(markers.values())!r} are not {NAME_MARKER_PATHS} {update_check_markers!r}"
+    )
 
 
 # --- AC-3.1, AC-3.2: CLAUDE.local.md ----------------------------------------------------------------------------------
