@@ -62,7 +62,7 @@ python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tes
   src/hooks/tests/test_framework_root.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_hook_state_lib.py
 ```
 
-- [ ] **T2.1 TEST — the GitHub wrapper's refusal**
+- [x] **T2.1 TEST — the GitHub wrapper's refusal**
   Files: `src/payload/test/test_github_wrapper_no_commit.py` (new), `src/payload/test/test_github_wrapper_compat.py`,
   `src/payload/test/test_wrapper_delivery.py`
   Covers: AC-1.1, AC-1.2, AC-6.4, UB-1, UB-3, UB-5. Depends on: none.
@@ -70,51 +70,51 @@ python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tes
   fake host and `StewardRecorder` of `test_github_wrapper_marker.py`. The `subprocess.run` fakes of the other two files
   answer only the steward's command (`command[1]` ends with `scripts/merge_steward.py`) and hand every other command
   to the saved `subprocess.run`; every assertion unchanged.
-- [ ] **T2.2 IMPL — `github_wrapper.py` `_refuse_no_commit`**
+- [x] **T2.2 IMPL — `github_wrapper.py` `_refuse_no_commit`**
   Files: `src/payload/scripts/github_wrapper.py`
   Covers: as T2.1. Depends on: T1.2, T2.1.
   Do: C3 for GitHub: `_no_commit_kind(*, args)`, `call` through `registry.lookup` or `registry.graphql_lookup`; the
   refusal in `main`'s `try` after `_refuse_unless_ephemeral`.
-- [ ] **T2.3 TEST — the GitLab wrapper's refusal**
+- [x] **T2.3 TEST — the GitLab wrapper's refusal**
   Files: `src/payload/test/test_gitlab_wrapper_no_commit.py` (new), `src/payload/test/test_gitlab_wrapper_compat.py`
   Covers: as T2.1. Depends on: none.
   Do: the GitLab rows, as T2.1 with the seams of `test_gitlab_wrapper_marker.py`; `capture_steward` narrowed as T2.1
   narrows its fakes.
-- [ ] **T2.4 IMPL — `gitlab_wrapper.py` `_refuse_no_commit`**
+- [x] **T2.4 IMPL — `gitlab_wrapper.py` `_refuse_no_commit`**
   Files: `src/payload/scripts/gitlab_wrapper.py`, `src/payload/scripts/gitlab_api/errors.py`
   Covers: as T2.1. Depends on: T1.2, T2.3.
   Do: C3 for GitLab: `GitLabNoCommitRefusedError`; `_no_commit_kind(*, argv, args)`, `call` looked up as
   `call.prepare_call` does; the refusal after `_refuse_unless_ephemeral` in both branches of `_run`.
-- [ ] **T2.5 TEST — the claim gate and the loop gate**
+- [x] **T2.5 TEST — the claim gate and the loop gate**
   Files: `src/hooks/tests/test_delivery_gates.py`
   Covers: AC-2.1, AC-5.7, UB-1. Depends on: none.
   Do: an arena whose `.git` holds the record, the recording wrapper of `install_wrapper` and `recorded_calls`, the loop
   gate through `stop`: the AC-2.1 and AC-5.7 rows.
-- [ ] **T2.6 IMPL — `gate_claim.run` and `gate_issue_loop._delivered_by_queue`**
+- [x] **T2.6 IMPL — `gate_claim.run` and `gate_issue_loop._delivered_by_queue`**
   Files: `src/hooks/gate_claim.py`, `src/hooks/gate_issue_loop.py`
   Covers: as T2.5. Depends on: T1.4, T2.5.
   Do: C4: the claim gate's allow (`DECISION_ALLOW`, the `ctx.log` line, no wrapper run, #191 in its docstring);
   `_delivered_by_queue` returns False before it reads the delivery settings.
-- [ ] **T2.7 TEST — the filing gate**
+- [x] **T2.7 TEST — the filing gate**
   Files: `src/hooks/tests/test_gate_filing.py`
   Covers: AC-1.3, UB-1. Depends on: none.
   Do: the AC-1.3 rows, each block naming `no-commit`, fixing the defect now and `memory_compile.py ledger add`, and
   `test_committed_install_judges_provenance_as_before`.
-- [ ] **T2.8 IMPL — `gate_filing.run` in a no-commit install**
+- [x] **T2.8 IMPL — `gate_filing.run` in a no-commit install**
   Files: `src/hooks/gate_filing.py`
   Covers: as T2.7. Depends on: T1.4, T2.7.
   Do: C4: `_no_commit_refusal(rule=rule)` for a call `_create_calls` finds, or an unsplittable command `CREATE_RE`
   matches outside `TEXT_TOOL_RE`; the committed provenance judgement unchanged.
-- [ ] **T2.9 TEST — the session-verdict gate**
+- [x] **T2.9 TEST — the session-verdict gate**
   Files: `src/hooks/tests/test_session_verdict.py`
   Covers: AC-5.6, UB-1, UB-6. Depends on: none.
   Do: the AC-5.6 rows, the archive row through `_archived_after_can_close`.
-- [ ] **T2.10 IMPL — `session_verdict_problems` and `gate_session_verdict.run`**
+- [x] **T2.10 IMPL — `session_verdict_problems` and `gate_session_verdict.run`**
   Files: `src/hooks/hooklib.py`, `src/hooks/gate_session_verdict.py`
   Covers: as T2.9. Depends on: T1.4, T2.9.
   Do: C4: `no_commit` on to `_can_close_problems`, the two `NO_COMMIT_` constants, `SESSION_TEMPLATE` unchanged,
   `selftest` still the last definition; the gate passes it to both calls and to `_message`.
-- [ ] **T2.11 TEST — the reinjection gate and the exclude file (green before)**
+- [x] **T2.11 TEST — the reinjection gate and the exclude file (green before)**
   Files: `src/hooks/tests/test_reinject.py`
   Covers: AC-4.1, UB-2. Depends on: none.
   Do: the AC-4.1 and UB-2 rows in a real `git init` tree. No IMPL task: the gate is unchanged.
@@ -210,7 +210,7 @@ python scripts/run_tests.py test/test_*_texts.py test/test_*_contract.py test/te
   Do: the `disclosure` member, `set --disclosure`, `get --disclosure`; the wrappers' no-commit refusal and disclosure
   check; `hooklib.recorded_install_mode` and the four gates' no-commit branches; the two E2E modules and their jobs;
   this spec's `design.md` among the Designs; the map under its cap.
-- [ ] **F.2 LEDGER — the residuals routed to the ledger**
+- [x] **F.2 LEDGER — the residuals routed to the ledger**
   Files: `docs/findings-ledger.md` (written by the tool only)
   Covers: none. Depends on: W1 to W4.
   Do: per row, `memory_compile.py search <terms>`, then, where nothing is found, `python scripts/memory_compile.py
