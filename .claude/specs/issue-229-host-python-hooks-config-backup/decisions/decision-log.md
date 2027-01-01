@@ -88,3 +88,37 @@
 **Alternatives considered:** leave the two C findings to the tasks review — the rows they restate are written in wave 1.
 **Evidence:** review/<lane>/iteration-02.md, review/test-architect/iteration-03.md.
 **Artifacts touched:** design.md § Testing Strategy AC-4.2
+
+## DL-012 — 2027-01-01T12:30:49Z — spec-author — phase:TASKS
+
+**Decision:** Three waves: the guarded write (C3); selection, record and forms (C2, C4); then header and gate together (C1, C5) with the end-to-end module and the texts (C6).
+**Driver:** `setup_hooks.py` carries C2–C4 and has one owner per wave; the header pin reads `setup_hooks.RECORD_KEY`; removing `GIT_HOOK_INTERPRETER` (C5) breaks `test_git_hooks.py` `hook_interpreter` and `e2e_git_hooks.py` `write_isolation`, whose restatements need the header; AC-5.1 is red only before C1.
+**Alternatives considered:** two waves with C2–C4 in one IMPL task — three behaviours in one implementer call; C5 in wave 2 — its pins' replacements need the header.
+**Evidence:** design.md C1–C5 and § Testing Strategy "Pins this change restates or removes"; `test/test_git_hooks.py` `hook_interpreter`; `test/e2e_installer/e2e_git_hooks.py` `write_isolation`.
+**Artifacts touched:** tasks.md
+
+## DL-013 — 2027-01-01T12:53:15Z — issue-work-orchestrator — phase:TASKS-REVIEW
+
+**Decision:** Tasks review 01: spec-review READY, test-architect 1 B; B1 accepted (3.3's gate row runs with a `hook_interpreter` fake that finds no `python`, so a gate that still judges an interpreter goes red) with every C of both lanes as restatements; iteration 02, the last, is test-architect alone.
+**Driver:** review/test-architect/tasks-iteration-01.md#B1 (AC-3.4: with `patch_which` gone the real `python` resolves on every CI leg, so no wave 3 row fails).
+**Alternatives considered:** keep a `patch_which` row — the design's C5 removes the lookup it patches.
+**Evidence:** review/spec-review/tasks-iteration-01.md (Verdict: READY, C1–C5); review/test-architect/tasks-iteration-01.md (C1–C4).
+**Supersedes:** none
+**Artifacts touched:** tasks.md (by the author)
+
+## DL-014 — 2027-01-01T12:58:15Z — spec-author — phase:TASKS-REVIEW
+
+**Decision:** The gate module defines its own `host_command()` (2.3, used by 3.3) on `setup_hooks.select_command`, `test_setup_hooks.py` its own (2.1); the wave commands' sentences are restated to their globs, the globs unchanged.
+**Driver:** review/spec-review/tasks-iteration-01.md#C3 and #C1.
+**Alternatives considered:** 2.3 and 3.3 import `test_setup_hooks.py`'s helper — the installed `.claude/hooks/tests/` has no `test_setup_hooks.py`, and 2.3 would depend on 2.1 inside wave 2; widen the globs — adds modules that change neither red nor green (spec-review C1 evidence).
+**Evidence:** `src/payload/scripts/framework_installer/layout.json` (`src/hooks/` installs to `.claude/hooks/` and `.kiro/hooks-bin/`; no `src/payload/test/test_setup_hooks.py` entry); `src/hooks/tests/test_gate_git_hooks.py` module docstring and `SETUP_SOURCES`.
+**Artifacts touched:** tasks.md
+
+## DL-015 — 2027-01-01T13:06:22Z — issue-work-orchestrator — phase:TASKS-REVIEW
+
+**Decision:** Tasks review 02 (test-architect, the last): READY; its C1 (AC-3.4 traced to 3.3 and 3.6) applied by the orchestrator, and tasks.md is approved for wave 1.
+**Driver:** review/test-architect/tasks-iteration-02.md (0 A, 0 B, C1; 19 of 19 criteria covered).
+**Alternatives considered:** none.
+**Evidence:** review/test-architect/tasks-iteration-02.md; tasks.md § Wave 3 (3.3, 3.6) and § Coverage.
+**Supersedes:** none
+**Artifacts touched:** tasks.md; review/review-latest.md
