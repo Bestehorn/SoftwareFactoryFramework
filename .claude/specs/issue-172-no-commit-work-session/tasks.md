@@ -32,21 +32,21 @@ python scripts/run_tests.py src/payload/test/test_install_mode.py src/payload/te
   src/hooks/tests/test_dispatcher.py test/test_git_hooks.py
 ```
 
-- [ ] **T1.1 TEST — the disclosure member of the mode record**
+- [x] **T1.1 TEST — the disclosure member of the mode record**
   Files: `src/payload/test/test_install_mode.py`
   Covers: AC-6.1 to AC-6.3. Depends on: none.
   Do: the AC-6.1 to AC-6.3 rows through `run_main`, the mode-only `set` starting from a record that holds a disclosure.
-- [ ] **T1.2 IMPL — `install_mode.py` records and reads the disclosure**
+- [x] **T1.2 IMPL — `install_mode.py` records and reads the disclosure**
   Files: `src/payload/scripts/install_mode.py`
   Covers: AC-6.1 to AC-6.3, UB-4. Depends on: T1.1.
   Do: C2: its constants, `_record_object`, `record_mode(*, clone, mode, disclosure=None)`, `read_disclosure(*, clone)`,
   `set --disclosure`, `get --disclosure`, USAGE and FILES; `read_mode` reads `mode` alone.
-- [ ] **T1.3 TEST — the hooks' reader agrees with `install_mode`**
+- [x] **T1.3 TEST — the hooks' reader agrees with `install_mode`**
   Files: `test/test_install_mode_agreement.py` (new)
   Covers: AC-2.2, UB-4. Depends on: none.
   Do: the readers loaded by path as `test/test_framework_root_agreement.py` loads them, the git hook by
   `SourceFileLoader` as `test/test_git_hooks.py` does; the AC-2.2 rows and `test_a_disclosure_member_changes_no_mode`.
-- [ ] **T1.4 IMPL — the mode reader of `hooklib`**
+- [x] **T1.4 IMPL — the mode reader of `hooklib`**
   Files: `src/hooks/hooklib.py`
   Covers: AC-2.2. Depends on: T1.3.
   Do: after `framework_root`, C1's constants, `recorded_install_mode` and `no_commit_install`; `selftest` stays the last

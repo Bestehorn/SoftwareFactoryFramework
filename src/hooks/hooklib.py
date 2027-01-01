@@ -3,6 +3,11 @@
 Standard library only, Python 3.9+. Installed as `.claude/hooks/hooklib.py` (Claude Code) and, through
 `kiro_hooks.py`, as `.kiro/hooks-bin/hooklib.py` (Kiro CLI). The gates import it; nothing else does.
 
+Two records of the clone's git common directory are read here for the gates, each without starting a process and
+never raising: the root record (`framework_root`, issue #182) and the install-mode record (`recorded_install_mode`
+and `no_commit_install`, issue #172 design C1). Each record has readers outside the hook runtime that carry their own
+copy of its reading; the section of each names them and the test that holds this copy to their answers.
+
 WHY PYTHON. The hooks were bash. Registered in exec form (`"command": "bash"`), the harness resolved `bash`
 on the Windows PATH and found the WSL launcher alias, so on hosts without a WSL distribution every hook
 exited 1 before its first line ran — a non-blocking error, invisible except in the transcript — and every
@@ -1379,6 +1384,68 @@ def framework_root(project_dir: Path, host: Host = CLAUDE) -> Path:
         return Path(value)
     except (OSError, ValueError):
         return project_dir
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The install mode (issue #177 design D2, issue #172 design C1). A target clone records its install mode with ONE
+# record in its git common directory, which `install_mode.py set` writes. Each reader carries its own copy of the
+# reading: the scripts' `install_mode._recorded_mode`, `setup_hooks.recorded_mode`, the git hooks' `recorded_mode`,
+# and `recorded_install_mode` here, which the gates read; `test/test_install_mode_agreement.py` holds this copy to
+# `install_mode`'s answers.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The mode record, in the git common directory: one per clone, read from the main checkout and every linked worktree.
+INSTALL_MODE_RECORD_FILENAME = "framework-install-mode.json"  # install_mode.RECORD_FILENAME
+#: The record's member a reader takes; every other member is ignored.
+INSTALL_MODE_FIELD = "mode"  # install_mode.FIELD_MODE
+INSTALL_MODE_COMMITTED = "committed"  # install_mode.MODE_COMMITTED
+INSTALL_MODE_NO_COMMIT = "no-commit"  # install_mode.MODE_NO_COMMIT
+#: The modes a record may hold, in `install_mode`'s order.
+INSTALL_MODES: Tuple[str, ...] = (INSTALL_MODE_COMMITTED, INSTALL_MODE_NO_COMMIT)  # install_mode.MODES
+#: Strict: a byte-order mark stays in the decoded text, and `json.loads` refuses a text that starts with one.
+INSTALL_MODE_ENCODING = "utf-8"  # install_mode.TEXT_ENCODING
+
+
+def _install_mode_document(data: bytes) -> Optional[Dict[str, object]]:
+    """The one JSON object the mode record's bytes hold, read as `install_mode._record_document` reads them: decoded
+    as strict UTF-8, then parsed with `json.loads`. None where either raises (`UnicodeDecodeError`; `ValueError`,
+    `json.JSONDecodeError` among them; `RecursionError` for a nesting deeper than the recursion limit) or the value
+    is not an object."""
+    try:
+        text = data.decode(encoding=INSTALL_MODE_ENCODING)
+    except UnicodeDecodeError:
+        return None
+    try:
+        document = json.loads(s=text)
+    except (ValueError, RecursionError):
+        return None
+    return document if isinstance(document, dict) else None
+
+
+def recorded_install_mode(project_dir: Path) -> Optional[str]:
+    """The install mode the clone of `project_dir` records (issue #172, design C1): the `mode` member of
+    `INSTALL_MODE_RECORD_FILENAME` in the common directory `_git_common_dir_noexec` finds, where it is a string in
+    `INSTALL_MODES`. It is `install_mode._recorded_mode`'s reading with every raise turned into None: None where
+    `project_dir` is not the top of a checkout, where the record is absent or cannot be read (a directory at its
+    path included), is not strict UTF-8 JSON, is not an object, or holds any other `mode`. Starts no process and
+    never raises, so no gate blocks because of the record."""
+    try:
+        common = _git_common_dir_noexec(project_dir=project_dir)
+        if common is None:
+            return None
+        data = (common / INSTALL_MODE_RECORD_FILENAME).read_bytes()
+    except (OSError, ValueError):
+        return None
+    document = _install_mode_document(data=data)
+    mode = document.get(INSTALL_MODE_FIELD) if document is not None else None
+    return mode if isinstance(mode, str) and mode in INSTALL_MODES else None
+
+
+def no_commit_install(project_dir: Path) -> bool:
+    """Whether the clone of `project_dir` is a no-commit install (issue #172, design C1): the mode
+    `recorded_install_mode` reads is `INSTALL_MODE_NO_COMMIT`. False with no record or one it reads as None; starts
+    no process and never raises."""
+    return recorded_install_mode(project_dir=project_dir) == INSTALL_MODE_NO_COMMIT
 
 
 def _local_settings_root(project_dir: Path) -> Path:
