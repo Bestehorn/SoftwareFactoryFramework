@@ -14,6 +14,7 @@ This is a tier M change, delivered as PR 228.
 | 4 — the end-to-end race | T4.1, T4.2 | forge-only modules; they run in the `forge` and `forge-gitlab` jobs | `green/wave-4.txt`: 211 passed |
 | Final — the map, the ledger, the checks | F.1–F.3 | — | `green/final.txt`: 619 passed; lint, types and security 5 of 5 passed |
 | Verification fixes (DL-020) | V1, V2, V3 | the surviving mutants M11, M12 in `verify-01.md` | `green/verify-rework-1.txt`: 464 passed |
+| Trunk merged in (#178, worktree install) | — | — | `green/final-merged.txt`: 1072 passed |
 
 Every red failure is a new or edited test failing on an `AssertionError`; none failed at collection or import
 (`review/verify-01.md` section 4). One T2.1 expectation was corrected during wave 2 (DL-018): `_the_target_as`
@@ -31,8 +32,10 @@ Run 53117543457 on 310f6ac concluded `success`, with all ten jobs green (`ci-ver
 | e2e | 3 passed |
 | installer-e2e (Windows, Ubuntu) | 48 passed each |
 
-No job reported a skipped test. The verification fixes (2fdf365) add tests only; the CI run for the pushed head is
-recorded on PR 228.
+No job reported a skipped test. The verification fixes (2fdf365) add tests only. The trunk came in by merge
+(6faa621): two conflicts, the map's Designs list and the comment above `RULE_8_TEXT`, each resolved keeping both
+sides; the worktree install writes no mode record, so the `claims` member reaches each issue worktree unchanged. The
+CI run for the pushed head is recorded on PR 228.
 
 ## Verification
 
