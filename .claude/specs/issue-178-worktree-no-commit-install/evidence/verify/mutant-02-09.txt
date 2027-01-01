@@ -1,0 +1,37 @@
+mutant 02-09 (AC-4.1): _destination_problems drops _tracked's reason
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '        problems=problems, read=lambda: _tracked(checkout=worktree, roots=roots, command=CMD_WORKTREE_INSTALL)'
+  + '        problems=[], read=lambda: _tracked(checkout=worktree, roots=roots, command=CMD_WORKTREE_INSTALL)'
+applied: sha256 80fbfbc0003f1cca385f8bdb2e82b9c09986bdbc38074ecc7bc7e20ad7b8b794 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+.....F....                                                               [100%]
+================================== FAILURES ===================================
+_ test_a_failed_reader_names_its_path_and_its_error[r7-a-git-ls-files-in-the-worktree-that-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1819: in test_a_failed_reader_names_its_path_and_its_error
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1519: in assert_refused
+    assert_status(run=run, code=EXIT_ERROR)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1017: in assert_status
+    assert run.outcome.code == code, run.outcome
+E   AssertionError: Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION
+E     placed .claude/hooks/hooklib.py
+E     placed .claude/hooks/hook...f-bestem/pytest-39270/popen-gw1/test_a_failed_reader_names_its2/target/.claude/worktrees/issue-1
+E     ', err='', logged=())
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hook...f-bestem/pytest-39270/popen-gw1/test_a_failed_reader_names_its2/target/.claude/worktrees/issue-1\n', err='', logged=()).code
+E    +    where Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .claude/hooks/hook...f-bestem/pytest-39270/popen-gw1/test_a_failed_reader_names_its2/target/.claude/worktrees/issue-1\n', err='', logged=()) = StepRun(outcome=Outcome(code=0, out='placed .claude/hooks/CONTRACT_VERSION\nplaced .claude/hooks/hooklib.py\nplaced .c...39270/popen-gw1/test_a_failed_reader_names_its2/target/.claude/worktrees/issue-1\n', err='', logged=()), declared=True).outcome
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_reader_names_its_path_and_its_error[r7-a-git-ls-files-in-the-worktree-that-fails]
+======================== 1 failed, 9 passed in 19.16s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

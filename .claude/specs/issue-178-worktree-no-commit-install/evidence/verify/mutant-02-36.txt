@@ -1,0 +1,35 @@
+mutant 02-36 (AC-4.1): _tracked drops git's failure
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '    listed = run_git(directory=checkout, args=(*TRACKED_FILES, *roots))\n    if not listed.succeeded:\n        raise CompanionGitError(message=f"{command}: {listed.failure()}")\n'
+  + '    listed = run_git(directory=checkout, args=(*TRACKED_FILES, *roots))\n    if not listed.succeeded:\n        raise CompanionGitError(message=f"{command}: the listing failed")\n'
+applied: sha256 9dbc5412befd39a48c3bc0decf221ac14d2ac9ebad81fb7a1f7193b09a033aa7 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+.....F....                                                               [100%]
+================================== FAILURES ===================================
+_ test_a_failed_reader_names_its_path_and_its_error[r7-a-git-ls-files-in-the-worktree-that-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1819: in test_a_failed_reader_names_its_path_and_its_error
+    assert_refused(run=run, world=world, before=before, named=call.named)
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1534: in assert_refused
+    assert problems == [], f"{problems}: {run.outcome}; the path {named}; changed {changed} and {changed_common}"
+E   AssertionError: ['a reason names the path']: Outcome(code=1, out='', err='', logged=('worktree-install: the listing failed',)); the path ('D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39297\\popen-gw1\\test_a_failed_reader_names_its2\\target\\.claude\\worktrees\\issue-1', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39297/popen-gw1/test_a_failed_reader_names_its2/target/.claude/worktrees/issue-1'); changed [] and []
+E   assert ['a reason names the path'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33ma reason names the path[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m install_mode:install_mode.py:2677 worktree-install: the listing failed
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_reader_names_its_path_and_its_error[r7-a-git-ls-files-in-the-worktree-that-fails]
+======================== 1 failed, 9 passed in 16.98s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

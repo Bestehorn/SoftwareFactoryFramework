@@ -1,0 +1,36 @@
+mutant 02-21 (AC-4.1): _undo no longer passes over a planned directory that is gone
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '        if not _holds(path=directory):\n            continue\n        try:\n            directory.rmdir()\n'
+  + '        try:\n            directory.rmdir()\n'
+applied: sha256 1359b7c943b55361ec7d05d0e4105b2a64291dadce20069005a70831fb89ff95 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode_worktree.py -k failed_reader or read_back_that_fails or failed_first_write or bind_ignore_judgement
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+.........F                                                               [100%]
+================================== FAILURES ===================================
+___________ test_a_failed_first_write_leaves_no_directory_to_delete ___________
+[gw0] win32 -- Python 3.14.2 D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\src\payload\test\test_install_mode_worktree.py:1988: in test_a_failed_first_write_leaves_no_directory_to_delete
+    assert problems == [], f"{problems}: {run.outcome}; written before it {earlier}; changed {changed}"
+E   AssertionError: ['no line names a path as not deleted', 'the last line says nothing placed remains in the worktree']: Outcome(code=1, out='', err='', logged=("worktree-install: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude/hooks/CONTRACT_VERSION: the test's write refused this file", 'worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude/hooks could not be deleted: The system cannot find the path specified', 'worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude/rules could not be deleted: The system cannot find the path specified', 'worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude could not be deleted: The system cannot find the file specified')); written before it []; changed []
+E   assert ['no line nam...the worktree'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mno line names a path as not deleted[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m install_mode:install_mode.py:2675 worktree-install: D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude/hooks/CONTRACT_VERSION: the test's write refused this file
+[31m[1mERROR   [0m install_mode:install_mode.py:2675 worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude/hooks could not be deleted: The system cannot find the path specified
+[31m[1mERROR   [0m install_mode:install_mode.py:2675 worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude/rules could not be deleted: The system cannot find the path specified
+[31m[1mERROR   [0m install_mode:install_mode.py:2675 worktree-install: the directory D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39282/popen-gw0/test_a_failed_first_write_leav0/target/.claude/worktrees/issue-1/.claude could not be deleted: The system cannot find the file specified
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode_worktree.py::test_a_failed_first_write_leaves_no_directory_to_delete
+======================== 1 failed, 9 passed in 19.62s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK

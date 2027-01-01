@@ -269,3 +269,11 @@
 **Evidence:** evidence/verify/full-suite.txt; evidence/verify/mutant-01-04.txt, mutant-01-32.txt
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_install_mode_worktree.py
+
+## DL-031 — 2027-01-01T05:49:26Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The proof is accepted: verification iteration 02 is VERIFIED with no refuted id; its two survivors (02-26, 02-46) are equivalent mutants and are not counted.
+**Driver:** review/adversarial-verifier/verify-iteration-02.md verdict; CI run 53091400161 success on 3eef1da, all 10 jobs success.
+**Evidence:** evidence/verify/full-suite-02.txt; evidence/verify/mutant-02-26.txt; evidence/verify/mutant-02-46.txt
+**Supersedes:** DL-030
+**Artifacts touched:** review/adversarial-verifier/verify-iteration-02.md, evidence/verify/

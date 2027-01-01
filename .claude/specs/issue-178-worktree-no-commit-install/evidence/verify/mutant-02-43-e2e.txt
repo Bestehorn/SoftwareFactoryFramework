@@ -1,0 +1,57 @@
+mutant 02-43 (AC-3.1, AC-3.2): the step leaves an unignored file in the worktree
+file src/payload/scripts/install_mode.py; each replacement below occurs exactly once in the pristine bytes
+  - '    _emit(text=LINE_INSTALLED.format(worktree=worktree.as_posix()))\n'
+  + '    (worktree / "install-stamp.txt").write_bytes(b"placed\\n")\n    _emit(text=LINE_INSTALLED.format(worktree=worktree.as_posix()))\n'
+applied: sha256 88775c6ed2dc5d002ae335e16f1fda132e9c0f92f2359bf2edfd90276b579edf (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83)
+$ python scripts/run_tests.py --workers 1 test/e2e_installer/e2e_worktree_install.py -o addopts=
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer/e2e_worktree_install.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-178\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 5 items
+
+test\e2e_installer\e2e_worktree_install.py F...F                         [100%]
+
+================================== FAILURES ===================================
+____________________ test_the_step_places_a_clean_install _____________________
+test\e2e_installer\e2e_worktree_install.py:1024: in test_the_step_places_a_clean_install
+    assert failures == [], report(failures=failures)
+E   AssertionError: E3: git status --porcelain --untracked-files=all in the worktree prints ['?? install-stamp.txt'], not nothing: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39318\\worktree-install-e2e0\\target\\.claude\\worktrees\\issue-7', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/no-excludes', 'status', '--porcelain', '--untracked-files=all'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39318\worktree-install-e2e0\target\.claude\worktrees\issue-7: exit 0
+E     --- stdout
+E     ?? install-stamp.txt
+E     
+E     --- stderr
+E     
+E   assert ['E3: git sta...--- stderr\n'] == []
+E     
+E     Left contains one more item: "E3: git status --porcelain --untracked-files=all in the worktree prints ['?? install-stamp.txt'], not nothing: ['git'...\\worktree-install-e2e0\\target\\.claude\\worktrees\\issue-7: exit 0\n--- stdout\n?? install-stamp.txt\n\n--- stderr\n"
+E     Use -v to get more diff
+________ test_a_plain_remove_takes_the_install_and_leaves_the_main_one ________
+test\e2e_installer\e2e_worktree_install.py:1191: in test_a_plain_remove_takes_the_install_and_leaves_the_main_one
+    assert failures == [], report(failures=failures)
+E   AssertionError: E7: git worktree remove .claude/worktrees/issue-7 exits 128: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39318\\worktree-install-e2e0\\target', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/no-excludes', 'worktree', 'remove', '.claude/worktrees/issue-7'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39318\worktree-install-e2e0\target: exit 128
+E     --- stdout
+E     
+E     --- stderr
+E     fatal: '.claude/worktrees/issue-7' contains modified or untracked files, use --force to delete it
+E     
+E     E7: git status --porcelain --untracked-files=all in the worktree before the removal: ['git', '-C', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-39318\\worktree-install-e2e0\\target\\.claude\\worktrees\\issue-7', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', '-c', 'core.excludesFile=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/no-excludes', 'status', '--porcelain', '--untracked-files=all'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39318\worktree-install-e2e0\target\.claude\worktrees\issue-7: exit 0
+E     --- stdout
+E     ?? install-stamp.txt
+E     
+E     --- stderr
+E     
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39318\worktree-install-e2e0\target\.claude\worktrees\issue-7 is left after the removal: LinkState(exists=True, link=False, directory=True, reparse=False)
+E     git worktree list still names D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-39318\worktree-install-e2e0\target\.claude\worktrees\issue-7: 'worktree D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/target\nHEAD 40689d24d01c2ac9508d645d807dd01a94c97150\nbranch refs/heads/main\n\nworktree D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-39318/worktree-install-e2e0/target/.claude/worktrees/issue-7\nHEAD 40689d24d01c2ac9508d645d807dd01a94c97150\nbranch refs/heads/issue-7-worktree-install\n\n'
+E   assert ['E7: git wor...stall\\n\\n'"] == []
+E     
+E     Left contains 3 more items, first extra item: "E7: git worktree remove .claude/worktrees/issue-7 exits 128: ['git', '-C', 'D:\\\\Users\\\\bestem\\\\AppData\\\\Local...\\worktree-install-e2e0\\target\\.claude\\worktrees\\issue-7: exit 0\n--- stdout\n?? install-stamp.txt\n\n--- stderr\n"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_worktree_install.py::test_the_step_places_a_clean_install
+FAILED test\e2e_installer\e2e_worktree_install.py::test_a_plain_remove_takes_the_install_and_leaves_the_main_one
+======================== 2 failed, 3 passed in 42.67s =========================
+exit=1
+restored from the saved bytes: sha256 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83 (pushed 90809ef81f6a1f5c16c5856f6afdc0ad0de69e85f01e49b6a2169692c3ef3a83) OK
