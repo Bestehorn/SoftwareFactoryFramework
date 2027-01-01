@@ -61,16 +61,18 @@ USAGE (from the project root)
       Then it fetches the companion's origin, merges its branch where that is not an ancestor of HEAD (a merge this
       call started that stops is aborted) and pushes HEAD to it; prints "pushed <branch>". FILE is read as UTF-8, its
       byte-order mark and one final line end dropped (clients/common/docs/wrapper-text.md)
-  python scripts/install_mode.py worktree-install --path WORKTREE
+  python scripts/install_mode.py worktree-install [--client {claude,kiro}] --path WORKTREE
       from the top of the main checkout of a no-commit install, WORKTREE a linked worktree of its clone (absolute, or
       relative to the working directory): copies every file of the hidden install the main checkout does not track
       under .claude/hooks/, under each hidden entry of scripts/ and under .claude/rules/ (never a __pycache__) to the
       same path in WORKTREE, and where Claude Code keeps the local settings file with the worktree (Windows) writes
       WORKTREE's .claude/settings.local.json: the main checkout's object, each TMPDIR, TEMP and TMP of its env naming
-      WORKTREE's tmp/os-temp. Every reason is judged before any write; regular files only, never a link, and nothing
-      in the git common directory is written; a failed write or read-back deletes what the run wrote. Prints
-      "placed <path>" per file, then "installed <worktree>" with forward slashes. Every copy is excluded, so a plain
-      git worktree remove deletes it with the worktree
+      WORKTREE's tmp/os-temp. With --client kiro (issue #196) the files it copies are those under .kiro/hooks-bin/,
+      under each hidden entry of scripts/ and under .kiro/steering/, and .kiro/FRAMEWORK_COMMIT, and it writes no
+      local settings file and no .claude/ path. Every reason is judged before any write; regular files only, never a
+      link, and nothing in the git common directory is written; a failed write or read-back deletes what the run
+      wrote. Prints "placed <path>" per file, then "installed <worktree>" with forward slashes. Every copy is
+      excluded, so a plain git worktree remove deletes it with the worktree
 
 READER (no command line: ``run_checks.py`` and ``run_tests.py`` call it in the no-commit mode, issue #180)
   hidden_paths(clone=...)
@@ -149,13 +151,13 @@ REFUSALS (each before any write)
                 every reason listed, each on a line starting "worktree-install:" that names its path: the working
                 directory not in git or not the top of the main checkout of its clone; an install state other than
                 no-commit; WORKTREE no linked worktree of the clone (git worktree list does not name it, or names it
-                first: the main checkout). Then, before any write: no .claude/hooks/hooks.py in the main checkout; a
-                file to carry whose path holds "..", or that resolves anywhere but its own path under the main
-                checkout (named and never read), or that lies under no hidden entry of the exclude file; on Windows
-                the main checkout's .claude/settings.local.json missing, unreadable, not UTF-8 JSON or not an object;
-                a destination WORKTREE tracks, where anything is, whose nearest existing parent is no directory or
-                resolves anywhere but its own path under WORKTREE, or that git check-ignore in WORKTREE does not
-                report ignored
+                first: the main checkout). Then, before any write: no .claude/hooks/hooks.py in the main checkout
+                (with --client kiro, no .kiro/hooks-bin/kiro_hooks.py); a file to carry whose path holds "..", or that
+                resolves anywhere but its own path under the main checkout (named and never read), or that lies under
+                no hidden entry of the exclude file; for the Claude form on Windows, the main checkout's
+                .claude/settings.local.json missing, unreadable, not UTF-8 JSON or not an object; a destination
+                WORKTREE tracks, where anything is, whose nearest existing parent is no directory or resolves anywhere
+                but its own path under WORKTREE, or that git check-ignore in WORKTREE does not report ignored
 
 EXIT CODES  0 done; 1 an install-mode error (each problem on standard error, no traceback): a refusal, a failed git
 add or commit (the paths the add staged unstaged unless MERGE_HEAD is present); for companion bind also a copy that
@@ -444,6 +446,15 @@ FIELD_ENV = "env"
 TEMP_VARIABLES: Tuple[str, ...] = ("TMPDIR", "TEMP", "TMP")
 SCOPED_TEMP_PARTS: Tuple[str, ...] = (SCRATCH_DIR_NAME, "os-temp")
 
+# --- worktree-install's Kiro form (issue #196, design C1) -----------------------------------------------------------
+#: The Kiro install's hook runtime and its dispatcher (`kiro_hooks.KIRO_LAUNCHER` starts it), and its steering: the
+#: Kiro roots, carried with the hidden `scripts/` entries and `KIRO_MARKER_RELATIVE` (`carried_roots`).
+KIRO_HOOKS_RELATIVE = f"{KIRO_DIR_NAME}/hooks-bin"
+KIRO_DISPATCHER_RELATIVE = f"{KIRO_HOOKS_RELATIVE}/kiro_hooks.py"
+KIRO_STEERING_RELATIVE = f"{KIRO_DIR_NAME}/steering"
+#: Each client to the dispatcher R4 requires in the main checkout, relative to the root, as `MARKER_OF` maps a client.
+DISPATCHER_OF: Mapping[str, str] = {CLIENT_CLAUDE: DISPATCHER_RELATIVE, CLIENT_KIRO: KIRO_DISPATCHER_RELATIVE}
+
 # --- The command line -----------------------------------------------------------------------------------------------
 CMD_GET = "get"
 CMD_SET = "set"
@@ -463,7 +474,8 @@ OPTION_MODE = "--mode"
 OPTION_DISCLOSURE = "--disclosure"
 OPTION_CLAIMS = "--claims"
 OPTION_LINE = "--line"
-#: Issue #194 design D2: the client whose marker `marker` writes, one of `CLIENTS`.
+#: Issue #194 design D2: the client whose marker `marker` writes, one of `CLIENTS`; issue #196 design C1: the client
+#: whose install `worktree-install` carries.
 OPTION_CLIENT = "--client"
 OPTION_FROM = "--from"
 OPTION_MESSAGE_FILE = "--message-file"
@@ -1856,11 +1868,18 @@ def _spec_directories(*, checkout: Path) -> List[str]:
     return [f"{SPECS_RELATIVE}/{name}" for name in names if name != WORKFLOW_SLUG]
 
 
-def _runtime_roots(*, clone: Clone) -> Tuple[str, ...]:
-    """D6 step 3's runtime: `.claude/hooks`, then each `hidden_paths` entry that is `scripts` or lies under it."""
+def _hidden_scripts(*, clone: Clone) -> Tuple[str, ...]:
+    """Each `hidden_paths` entry that is `scripts` or lies under it, in the exclude file's order: the hidden scripts
+    both clients' runtime holds (issue #196 design C1)."""
     prefix = f"{SCRIPTS_RELATIVE}{PATH_SEPARATOR}"
     hidden = hidden_paths(clone=clone)
-    return (HOOKS_RELATIVE, *(entry for entry in hidden if entry == SCRIPTS_RELATIVE or entry.startswith(prefix)))
+    return tuple(entry for entry in hidden if entry == SCRIPTS_RELATIVE or entry.startswith(prefix))
+
+
+def _runtime_roots(*, clone: Clone) -> Tuple[str, ...]:
+    """D6 step 3's runtime: `.claude/hooks`, then each `hidden_paths` entry that is `scripts` or lies under it
+    (`_hidden_scripts`)."""
+    return (HOOKS_RELATIVE, *_hidden_scripts(clone=clone))
 
 
 def survey(*, clone: Clone, checkouts: Sequence[Path]) -> Survey:
@@ -2288,11 +2307,12 @@ class CarriedFile:
 
 @dataclass(frozen=True)
 class WorktreeRequest:
-    """A `worktree-install` whose refusals R1 to R3 passed: the clone, its root the main checkout's top, and the linked
-    worktree, resolved."""
+    """A `worktree-install` whose refusals R1 to R3 passed: the clone, its root the main checkout's top, the linked
+    worktree, resolved, and the client whose install is carried, one of `CLIENTS` (issue #196 design C1)."""
 
     clone: Clone
     worktree: Path
+    client: str = CLIENT_CLAUDE
 
 
 @dataclass(frozen=True)
@@ -2358,10 +2378,10 @@ def _linked_worktree(*, clone: Clone, given: str) -> Path:
     return worktree
 
 
-def worktree_request(*, working: Path, given: str) -> WorktreeRequest:
+def worktree_request(*, working: Path, given: str, client: str = CLIENT_CLAUDE) -> WorktreeRequest:
     """Design D1 step 1, before any write: R1 the working directory the top of the main checkout of its clone, R2 the
-    install state `no-commit`, R3 `given` a linked worktree of that clone; every reason is listed in one
-    `WorktreeRefusalError`."""
+    install state `no-commit`, R3 `given` a linked worktree of that clone, judged the same whatever `client` (issue
+    #196 design C1), which the request records; every reason is listed in one `WorktreeRefusalError`."""
     problems: List[str] = []
     clone = _collected(problems=problems, read=lambda: _worktree_clone(working=working))
     worktree: Optional[Path] = None
@@ -2371,15 +2391,18 @@ def worktree_request(*, working: Path, given: str) -> WorktreeRequest:
         worktree = _collected(problems=problems, read=lambda: _linked_worktree(clone=clone, given=given))
     if problems or clone is None or worktree is None:
         raise _refusal(problems=problems)
-    return WorktreeRequest(clone=clone, worktree=worktree)
+    return WorktreeRequest(clone=clone, worktree=worktree, client=client)
 
 
 # --- worktree-install: the plan (issue #178, design D1 step 2, D3 to D5, § Error handling R4 to R9) ----------------
 
 
-def carried_roots(*, clone: Clone) -> Tuple[str, ...]:
+def carried_roots(*, clone: Clone, client: str = CLIENT_CLAUDE) -> Tuple[str, ...]:
     """Design D3: `_runtime_roots` (`.claude/hooks`, then each `hidden_paths` entry that is `scripts` or lies under
-    it), then `.claude/rules`."""
+    it), then `.claude/rules`. For `kiro` (issue #196 design C1): `.kiro/hooks-bin`, the same `scripts` entries
+    (`_hidden_scripts`), `.kiro/steering`, then `.kiro/FRAMEWORK_COMMIT`."""
+    if client == CLIENT_KIRO:
+        return (KIRO_HOOKS_RELATIVE, *_hidden_scripts(clone=clone), KIRO_STEERING_RELATIVE, KIRO_MARKER_RELATIVE)
     return (*_runtime_roots(clone=clone), RULES_RELATIVE)
 
 
@@ -2467,17 +2490,19 @@ def _settings_source(
 
 def _carried_sources(*, request: WorktreeRequest, problems: List[str]) -> Tuple[Tuple[str, ...], List[CarriedFile]]:
     """R4 to R6 and R9 over the main checkout (D3, D4), each reason appended: the roots whose tracked paths R7 judges
-    in the worktree, and every source kept with its bytes, in `found_set` order, the local settings file last."""
+    in the worktree, and every source kept with its bytes, in `found_set` order, the local settings file last. R4 is
+    the request's client's dispatcher (`DISPATCHER_OF`), the roots are its client's (`carried_roots`), and the local
+    settings file is read for `claude` only (issue #196 design C1)."""
     clone = request.clone
     main = clone.root
-    if not (main / DISPATCHER_RELATIVE).is_file():
+    dispatcher = DISPATCHER_OF[request.client]
+    if not (main / dispatcher).is_file():
         problems.append(
-            f"{STEP_PREFIX}{DISPATCHER_RELATIVE}: the main checkout {main} holds no such file, so it holds no install "
-            "to carry"
+            f"{STEP_PREFIX}{dispatcher}: the main checkout {main} holds no such file, so it holds no install to carry"
         )
     base = _collected(problems=problems, read=lambda: _resolved(path=main))
     hidden = _collected(problems=problems, read=lambda: hidden_paths(clone=clone))
-    roots = _collected(problems=problems, read=lambda: carried_roots(clone=clone))
+    roots = _collected(problems=problems, read=lambda: carried_roots(clone=clone, client=request.client))
     if base is None or hidden is None or roots is None:
         return (), []
     found = _collected(
@@ -2491,7 +2516,7 @@ def _carried_sources(*, request: WorktreeRequest, problems: List[str]) -> Tuple[
         )
         kept = (_source(main=main, base=base, relative=name, hidden=hidden, problems=problems) for name in found.files)
         files.extend(carried for carried in kept if carried is not None)
-    if not LOCAL_SETTINGS_PER_WORKTREE:
+    if request.client != CLIENT_CLAUDE or not LOCAL_SETTINGS_PER_WORKTREE:
         return roots, files
     settings = _settings_source(main=main, base=base, hidden=hidden, worktree=request.worktree, problems=problems)
     if settings is not None:
@@ -2736,8 +2761,9 @@ def _command_companion_bind(*, arguments: argparse.Namespace, root: Path) -> int
 
 
 def _command_worktree_install(*, arguments: argparse.Namespace, root: Path) -> int:
-    """Issue #178 design D1: the request (R1 to R3), the plan (R4 to R9), then the writes and their lines (D5)."""
-    request = worktree_request(working=root, given=arguments.path)
+    """Issue #178 design D1: the request (R1 to R3), the plan (R4 to R9), then the writes and their lines (D5), for
+    the install of `--client` (issue #196 design C1)."""
+    request = worktree_request(working=root, given=arguments.path, client=arguments.client)
     place_worktree(plan=worktree_plan(request=request))
     return EXIT_OK
 
@@ -2819,8 +2845,18 @@ def _parser() -> argparse.ArgumentParser:
     worktree = _add_command(
         commands=commands,
         name=CMD_WORKTREE_INSTALL,
-        help_text="copy this no-commit install's hidden hooks, rules and scripts into a linked worktree of its clone",
+        help_text="copy this no-commit install's hidden hooks, rules and scripts into a linked worktree of its clone; "
+        f"with {OPTION_CLIENT} {CLIENT_KIRO}, its hidden {KIRO_HOOKS_RELATIVE}/, scripts, {KIRO_STEERING_RELATIVE}/ "
+        f"and {KIRO_MARKER_RELATIVE}",
         handler=_command_worktree_install,
+    )
+    worktree.add_argument(
+        OPTION_CLIENT,
+        choices=CLIENTS,
+        default=CLIENT_CLAUDE,
+        help=f"the client whose install is carried: {CLIENT_CLAUDE} ({HOOKS_RELATIVE}/, the hidden scripts and "
+        f"{RULES_RELATIVE}/, the default) or {CLIENT_KIRO} ({KIRO_HOOKS_RELATIVE}/, the hidden scripts, "
+        f"{KIRO_STEERING_RELATIVE}/ and {KIRO_MARKER_RELATIVE}, no local settings file)",
     )
     worktree.add_argument(
         OPTION_PATH,
