@@ -98,3 +98,75 @@
 **Evidence:** design.md C5, Testing Strategy
 **Supersedes:** none
 **Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-012 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The `call` refusal exempts Rule 9's three companion-creation records by ID, besides the GitLab merge-request update.
+**Driver:** review spec-review A1: a repository creation is neither a tracker write nor a landing, and Rule 9 runs after Rule 6 records the mode.
+**Alternatives considered:** Refuse only records of tracker families (issues, labels, pull merge and review) — a wider classifier than the ask needs.
+**Evidence:** review/spec-review/iteration-01.md#A1; `prompts/setup-claude.txt` Rule 9
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-013 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The head's CI is listed after the close-out writes and again after the waits, "no run" only from a second empty listing; GitLab lists with `mr checks <iid>` and awaits the newest pipeline per ref.
+**Driver:** review best-practice B1, B2 and devops B2: a `pull_request` run and a merged results pipeline are not listed by one early `ci runs --sha`.
+**Alternatives considered:** A residual for merged results pipelines (devops C4); a grace period as the steward's `dispatch_grace_minutes`.
+**Evidence:** review/best-practice/iteration-01.md#B1, #B2; `gitlab_api/commands/mr.py` `checks_mr`; docs.gitlab.com merged_results_pipelines
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-014 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The session never runs `install_mode.py set`; the `unasked` refusal names the command as the operator's, the `required` refusal names the answer only, and AC-6.4 matches AC-6.5.
+**Driver:** review security B1, spec-review B2, test-architect B3.
+**Alternatives considered:** A gate refusing `install_mode.py set` in a session — a new mechanism, against the scope freeze; left as a residual.
+**Evidence:** review/security/iteration-01.md#B1; review/spec-review/iteration-01.md#B2
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-015 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** GitLab `ai-coding#update-a-merge-request` is exempt only when `description` is the only attribute its field options give; any other attribute or a whole-body file refuses it.
+**Driver:** review security B2 and best-practice C1: the record also closes, relabels, reassigns and retargets.
+**Alternatives considered:** Exempt the whole record and rely on the texts.
+**Evidence:** `gitlab_api/families/ai_coding.py` `ai-coding#update-a-merge-request` params; review/security/iteration-01.md#B2
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-016 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** In a no-commit install an issue whose lock exists is skipped by SELECT and by work-issue Step 2; a loop continues after the end state; the close-out keeps everything and pushes nothing, disclosure stop included.
+**Driver:** review spec-review B1, B3 and devops B1: a kept lock is neither live nor reclaimable, RESOLVE is what continues a loop, and Step 8's close-out pushes.
+**Alternatives considered:** Skip a lock whose owner recorded `Phase: DONE` (devops B1) — a loop run is not DONE after its first issue.
+**Evidence:** review/spec-review/iteration-01.md#B1, #B3; review/devops/iteration-01.md#B1; `run-identity.md` §1
+**Supersedes:** DL-009 (its driver "the lock stops re-selection")
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-017 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** `issue-tracking.md` and `issue-filing-discipline.md` each gain one clause stating the no-commit behaviour AC-1.3, AC-1.4 and AC-3.2 already require; no new behaviour.
+**Driver:** review standards B2, B3: always-loaded rules would contradict the work texts in every no-commit session.
+**Alternatives considered:** Flag the deviations in design.md only.
+**Evidence:** review/standards/iteration-01.md#B2, #B3; the AC-5.5 precedent for `keep-git-clean.md`
+**Supersedes:** none
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-018 — 2027-01-01T01:05:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** Residuals route to #196 (Kiro, with `setup-kiro.txt` §8.29), #191 (shared claims), #186 (companion tracker), and one findings-ledger row each for the rest; DL-005's fork-head issue becomes a ledger row.
+**Driver:** review standards C4; `issue-filing-discipline.md` (only an observed defect is filed; a missing capability is not one).
+**Alternatives considered:** One spawned-residual issue per line.
+**Evidence:** review/standards/iteration-01.md#C4
+**Supersedes:** none
+**Artifacts touched:** `design.md`
+
+## DL-019 — 2027-01-01T01:18:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** In a no-commit install a sibling branch's open pull request does not hold the push (work-issue Step 7's sibling reaction), since the session lands nothing.
+**Driver:** review spec-review C3: Step 7's sibling reaction branches on `delivery.merge`, which a no-commit session does not read (AC-5.4).
+**Alternatives considered:** Hold the push until the sibling's pull request is merged by the maintainers — an unbounded wait on a third party.
+**Evidence:** review/spec-review/iteration-01.md#C3; `clients/claude/commands/work-issue.md` Step 7
+**Supersedes:** none
+**Artifacts touched:** `design.md`
