@@ -160,3 +160,12 @@
 **Evidence:** review/review-latest.md; review/security/iteration-02.md; review/test-architect/iteration-02.md
 **Supersedes:** none
 **Artifacts touched:** design.md, review/review-latest.md
+
+## DL-019 — 2027-01-01T07:54:24Z — spec-author — phase:TASKS
+
+**Decision:** tasks.md runs two waves: the setup-kiro text and TXT-1 to TXT-18 first; then D1 and D2 with their unit rows, the end-to-end module, TXT-19 and the map (D8), so the end-to-end module, which loads the text module's cuts at import, is red on the marker step.
+**Driver:** design.md § Testing Strategy (end-to-end step 5 takes its steering files with the cuts of `test/test_kiro_no_commit_texts.py`); `parallel-by-default.md` (a wave's tasks own disjoint files and depend only on earlier waves); every TEST task red on an assertion.
+**Alternatives considered:** one wave — the end-to-end task would depend on a file another task of its wave writes; the mode script first and the end-to-end module last — green when written, red on nothing.
+**Evidence:** design.md § Testing Strategy "The end-to-end check" step 5; test/e2e_installer/e2e_install_mode.py `NoCommitSequence.mode_script` (a failed step is recorded and the sequence goes on); src/payload/scripts/install_mode.py `_command_marker` (no `--client` today)
+**Supersedes:** none
+**Artifacts touched:** tasks.md
