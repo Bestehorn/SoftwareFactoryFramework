@@ -182,3 +182,14 @@
 
 Correction, appended: DL-020 was recorded at 2027-01-01T01:32Z (`date -u` at its commit), not at the time its header
 gives.
+
+## DL-021 — 2027-01-01T02:20:00Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** The tasks are approved after one review iteration: its only B, raised identically by both lanes, is fixed with their proposed edit as written.
+**Driver:** review/spec-review/tasks-iteration-01.md#B1 = review/test-architect/tasks-iteration-01.md#B1; every test file the edited commands name exists in the worktree.
+**Alternatives considered:** A second tasks iteration (the cap allows two) to re-read a mechanical edit.
+**Evidence:** review/review-latest.md (tasks iteration 01); `tasks.md` T2.1, T2.3, Wave 2 command
+**Supersedes:** none
+**Artifacts touched:** `tasks.md`
+
+Correction, appended: DL-021 was recorded at 2027-01-01T02:26Z (`date -u`), not at the time its header gives.

@@ -4,8 +4,7 @@ Tier: M. Inputs: `requirements.md`, the approved `design.md` (C1 to C6). A test 
 Properties row of that name, with its oracle; "the AC-x rows" are that section's rows for AC-x.
 
 E2E: `test/forge/forge_no_commit_session.py` (job `forge`) and `test/forge_gitlab/forge_no_commit_session.py` (job
-`forge-gitlab`) of `.github/workflows/ci.yml`, collected by each suite's `pytest.ini`, on an ephemeral `sff-test-*`
-repository or project; their verdict on the pull request's head is the end-to-end evidence.
+`forge-gitlab`), on an ephemeral `sff-test-*` repository or project; their verdict on the head is the E2E evidence.
 
 ## Every wave
 
@@ -19,17 +18,18 @@ repository or project; their verdict on the pull request's head is the end-to-en
 
 The red capture expects these green (test-architect iteration-01 C3): AC-4.1 and UB-2 (T2.11: the gate is unchanged);
 UB-4 (T1.3: today's readers read `mode` alone); UB-7 (the leak-guard tests of `test/test_git_hooks.py`; no task touches
-`templates/githooks/`); the UB-1, UB-3 and UB-5 rows, `test_an_unreadable_record_leaves_a_read_alone` and
-`test_the_companion_creations_are_sent` (today's behaviour); every existing test the commands run that no TEST task
-edits, UB-6's `test_rules_6_and_7_keep_their_reviewed_text`, `test_the_template_itself_passes` and the selftest tests
-of `src/hooks/tests/test_dispatcher.py` among them.
+`templates/githooks/`); the UB-1, UB-3 and UB-5 rows, `test_an_unreadable_record_leaves_a_read_alone`,
+`test_the_companion_creations_are_sent`, `test_a_malformed_record_runs_claim_check_as_before` and
+`test_set_without_disclosure_writes_the_mode_only` (its record seeded as bytes); the steward fakes T2.1 and T2.3
+narrow; every existing test the commands run that no TEST task edits, UB-6's
+`test_rules_6_and_7_keep_their_reviewed_text`, `test_the_template_itself_passes` and the selftest tests among them.
 
 ## Wave 1 — the disclosure member (C2) and the hooks' mode reader (C1)
 
 ```
 python scripts/run_tests.py src/payload/test/test_install_mode.py src/payload/test/test_install_mode_companion.py \
   test/test_install_mode_agreement.py test/test_framework_root_agreement.py src/hooks/tests/test_hook_state_lib.py \
-  src/hooks/tests/test_dispatcher.py
+  src/hooks/tests/test_dispatcher.py test/test_git_hooks.py
 ```
 
 - [ ] **T1.1 TEST — the disclosure member of the mode record**
@@ -55,26 +55,31 @@ python scripts/run_tests.py src/payload/test/test_install_mode.py src/payload/te
 ## Wave 2 — the wrappers' refusal (C3) and the gates (C4)
 
 ```
-python scripts/run_tests.py src/payload/test/test_github_wrapper_*.py src/payload/test/test_gitlab_wrapper_*.py
+python scripts/run_tests.py src/payload/test/test_github_wrapper_*.py src/payload/test/test_gitlab_wrapper_*.py \
+  src/payload/test/test_wrapper_delivery.py test/test_github_wrapper_contract.py test/test_gitlab_wrapper_contract.py
 python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_gate_filing.py \
   src/hooks/tests/test_session_verdict.py src/hooks/tests/test_reinject.py src/hooks/tests/test_stop_gates.py \
-  src/hooks/tests/test_framework_root.py src/hooks/tests/test_dispatcher.py
+  src/hooks/tests/test_framework_root.py src/hooks/tests/test_dispatcher.py src/hooks/tests/test_hook_state_lib.py
 ```
 
 - [ ] **T2.1 TEST — the GitHub wrapper's refusal**
-  Files: `src/payload/test/test_github_wrapper_no_commit.py` (new)
+  Files: `src/payload/test/test_github_wrapper_no_commit.py` (new), `src/payload/test/test_github_wrapper_compat.py`,
+  `src/payload/test/test_wrapper_delivery.py`
   Covers: AC-1.1, AC-1.2, AC-6.4, UB-1, UB-3, UB-5. Depends on: none.
   Do: the GitHub rows of these criteria: `main(argv)` in a `git init` directory whose `.git` holds the record, with the
-  fake host and `StewardRecorder` of `test_github_wrapper_marker.py`.
+  fake host and `StewardRecorder` of `test_github_wrapper_marker.py`. The `subprocess.run` fakes of the other two files
+  answer only the steward's command (`command[1]` ends with `scripts/merge_steward.py`) and hand every other command
+  to the saved `subprocess.run`; every assertion unchanged.
 - [ ] **T2.2 IMPL — `github_wrapper.py` `_refuse_no_commit`**
   Files: `src/payload/scripts/github_wrapper.py`
   Covers: as T2.1. Depends on: T1.2, T2.1.
   Do: C3 for GitHub: `_no_commit_kind(*, args)`, `call` through `registry.lookup` or `registry.graphql_lookup`; the
   refusal in `main`'s `try` after `_refuse_unless_ephemeral`.
 - [ ] **T2.3 TEST — the GitLab wrapper's refusal**
-  Files: `src/payload/test/test_gitlab_wrapper_no_commit.py` (new)
+  Files: `src/payload/test/test_gitlab_wrapper_no_commit.py` (new), `src/payload/test/test_gitlab_wrapper_compat.py`
   Covers: as T2.1. Depends on: none.
-  Do: the GitLab rows, as T2.1 with the seams of `test_gitlab_wrapper_marker.py`.
+  Do: the GitLab rows, as T2.1 with the seams of `test_gitlab_wrapper_marker.py`; `capture_steward` narrowed as T2.1
+  narrows its fakes.
 - [ ] **T2.4 IMPL — `gitlab_wrapper.py` `_refuse_no_commit`**
   Files: `src/payload/scripts/gitlab_wrapper.py`, `src/payload/scripts/gitlab_api/errors.py`
   Covers: as T2.1. Depends on: T1.2, T2.3.
@@ -107,8 +112,8 @@ python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tes
 - [ ] **T2.10 IMPL — `session_verdict_problems` and `gate_session_verdict.run`**
   Files: `src/hooks/hooklib.py`, `src/hooks/gate_session_verdict.py`
   Covers: as T2.9. Depends on: T1.4, T2.9.
-  Do: C4: `no_commit` on to `_can_close_problems`, the two `NO_COMMIT_` constants, `SESSION_TEMPLATE` unchanged; the
-  gate passes it to both calls and to `_message`.
+  Do: C4: `no_commit` on to `_can_close_problems`, the two `NO_COMMIT_` constants, `SESSION_TEMPLATE` unchanged,
+  `selftest` still the last definition; the gate passes it to both calls and to `_message`.
 - [ ] **T2.11 TEST — the reinjection gate and the exclude file (green before)**
   Files: `src/hooks/tests/test_reinject.py`
   Covers: AC-4.1, UB-2. Depends on: none.
@@ -119,7 +124,9 @@ python scripts/run_tests.py src/hooks/tests/test_delivery_gates.py src/hooks/tes
 ```
 python scripts/run_tests.py test/test_*_texts.py test/test_wrapper_verb_instructions.py \
   test/test_selection_dependencies.py test/test_no_ai_attribution_rule.py test/test_toolchain_manifest.py \
-  test/test_layout.py
+  test/test_layout.py test/test_run_identity_parked.py test/test_session_title.py test/test_git_hooks.py \
+  test/test_setup_prompts_*.py test/test_release_install_instructions.py test/test_post_activity_prompts.py \
+  test/test_framework_entries.py
 ```
 
 Each IMPL task writes C5's or C6's text at the sites they name, and keeps every pin the command runs green.
@@ -128,7 +135,8 @@ Each IMPL task writes C5's or C6's text at the sites they name, and keeps every 
   Files: `test/test_no_commit_work_texts.py` (new)
   Covers: AC-1.4, AC-3.1 to AC-3.3, AC-4.2, AC-5.1 to AC-5.5, AC-5.8, AC-6.5. Depends on: none.
   Do: a row per criterion and site, its section cut as `test/test_remote_sync_texts.py` `Cut` cuts one, failing when
-  it is not found, asserting there the phrases and tokens § Correctness Properties lists.
+  it is not found, asserting there the phrases and tokens § Correctness Properties lists; the work-issue block is cut
+  from its lead at a line start (`\n**No-commit install**`).
 - [ ] **T3.2 TEST — Rule 8's disclosure question**
   Files: `test/test_companion_texts.py`, `test/test_install_mode_texts.py`
   Covers: AC-6.6, AC-6.7, UB-6. Depends on: none.
@@ -145,7 +153,7 @@ Each IMPL task writes C5's or C6's text at the sites they name, and keeps every 
 - [ ] **T3.5 IMPL — `auto-work.md` and `continue-work.md`**
   Files: `clients/claude/commands/auto-work.md`, `clients/claude/commands/continue-work.md`
   Covers: AC-1.4, AC-3.1, AC-5.8. Depends on: T3.1.
-  Do: C5's clauses. Step 2's names `framework_update_issue.py file` without `python scripts/`, so
+  Do: C5's clauses. Continue-work Step 2's names `framework_update_issue.py file` without `python scripts/`, so
   `test_every_caller_runs_file_after_the_check` still finds the full command there once.
 - [ ] **T3.6 IMPL — `close-session.md`**
   Files: `clients/claude/commands/close-session.md`
@@ -196,9 +204,6 @@ python scripts/run_tests.py test/test_*_texts.py test/test_*_contract.py test/te
   test/test_layout.py
 ```
 
-The map changes: its `install_mode.py` bullet states `get` and `set --mode`, its wrapper bullets what `call` refuses;
-C2 and C3 extend both.
-
 - [ ] **F.1 DOC — `docs/forLLMConsumption.md`**
   Files: `docs/forLLMConsumption.md`
   Covers: none (its reader tests are pins). Depends on: W1 to W4.
@@ -210,21 +215,8 @@ C2 and C3 extend both.
   Covers: none. Depends on: W1 to W4.
   Do: per row, `memory_compile.py search <terms>`, then, where nothing is found, `python scripts/memory_compile.py
   ledger add --subject "no-commit work session" --finding F --evidence "#172 design.md Residuals" --why "outside the
-  frozen scope"`, within the tool's row cap (it exits 2 over it). The findings F:
-  1. a pull-request head in a fork, on either forge, is not supported (DL-005)
-  2. Rule 8's Part 7, Part 7.1, items 5b and 14 rows still read skipped: #172 for the steps this change leaves out
-  3. after the end state nothing reads the PR: kept worktree and lock never removed, review feedback and hand-opened
-     PRs not resumed
-  4. not refused: calls outside the wrappers, direct merge_steward.py, rerun, cancel, branch deletes, exempt MR update
-     quick actions
-  5. the GitLab wrapper run from a companion checkout reads the companion clone's mode and sends refused verbs to the
-     target
-  6. blocked: no CI run on the head also names a PR conflicting with its base, and a run not yet created at the second
-     listing
-  7. disclosure stops are text-only: pre-push reads no disclosure; nothing refuses a session's own install_mode.py set
-     (DL-014)
-
-  The #196, #191 and #186 lines of § Residuals are those issues' scope and get no row.
+  frozen scope"`, within the tool's row cap (it exits 2 over it): one row F per `→ ledger` entry of design
+  § Residuals, in that entry's words shortened; the `→ #196`, `→ #191` and `→ #186` entries get no row.
 
 Every AC and UB id is in a TEST task's Covers but UB-7, which the leak-guard tests of `test/test_git_hooks.py` hold
 unchanged.

@@ -1,25 +1,26 @@
-# Review — design iteration 03 (consolidated delta): APPROVED
+# Review — tasks iteration 01 (consolidated): APPROVED
 
-Subject: the delta d613ee6..1a1fdd9 of `requirements.md` and `design.md`. Lanes: test-architect READY (0 A, 0 B),
-best-practice READY (0 A, 0 B). The other four lanes were READY at iteration 02 and the iteration-03 delta did not
-touch their findings. Every A/B finding of iterations 01 and 02 is FIXED in the lane that raised it.
+Subject: `tasks.md` at a928929. Lanes: spec-review NOT-READY (0 A, 1 B), test-architect NOT-READY (0 A, 1 B). Both B
+are the same defect; design review was approved at iteration 03.
 
-Design iterations used: 3 of 4 (tier M).
+## B, with its disposition
 
-## C applied after the verdict (restatements)
-
-- best-practice iteration-03 C5: a failed run is fixed only once a listing taken after the last wait adds no run
-  (design.md § C5, the CI bullet's first sub-bullet).
-- test-architect iteration-03 C1: the orchestrator's phrase tokens add `leaving out every pipeline`; C2: the AC-3.2
-  site of `issue-filing-discipline.md` names its own tokens (`issue-filing-gate`, `refuses every create`, `no companion
-  bound`, `stays uncommitted`).
-
-## Iteration history
-
-| Iteration | A | B | Verdict |
+| Id | Lane ids | Defect | Fix |
 |---|---|---|---|
-| 01 | 1 | 19 (15 distinct) | NOT-READY |
-| 02 | 0 | 4 | NOT-READY |
-| 03 | 0 | 0 | READY |
+| T1 | spec-review B1, test-architect B1 | the C3 refusal runs git for `enqueue-pr`/`dequeue-pr`, and three suites fake `subprocess.run` process-wide; no task owns them | T2.1 owns `test_github_wrapper_compat.py` and `test_wrapper_delivery.py`, T2.3 owns `test_gitlab_wrapper_compat.py`; their fakes answer only the steward's command and hand every other to the saved `subprocess.run`, every assertion unchanged; `test_wrapper_delivery.py` joins the Wave 2 command |
 
-Verdict: READY. Next: `tasks.md` (≤ 15,000 B) and its review (max 2 iterations).
+The fix is the two lanes' identical proposed edit, applied as written; every test file the edited commands name was
+confirmed present in the worktree. No second tasks iteration is run (DL-021).
+
+## C and D, applied
+
+- test-architect C1 / spec-review C1: the two green-before rows are named.
+- test-architect C2: the work-issue block is cut from its lead at a line start.
+- test-architect C3: T2.10 keeps `selftest` last; Wave 2 runs `test_hook_state_lib.py`.
+- test-architect C4 / spec-review C2: Wave 1 runs `test/test_git_hooks.py`; Wave 2 the two wrapper contract suites;
+  Wave 3 `test_run_identity_parked.py`, `test_session_title.py`, `test_git_hooks.py`, `test_setup_prompts_*.py`,
+  `test_release_install_instructions.py`, `test_post_activity_prompts.py`, `test_framework_entries.py`.
+- spec-review D1: "Continue-work Step 2".
+- Cut to stay under the cap: F.2 derives its rows from the design's `→ ledger` residuals instead of restating them.
+
+Verdict: READY.
