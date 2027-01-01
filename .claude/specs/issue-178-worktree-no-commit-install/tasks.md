@@ -140,7 +140,7 @@ The command holds `test/test_worktree_install_texts.py` and every `test/` module
 E2E: `test/e2e_installer/e2e_worktree_install.py`, run by the `installer-e2e` job of `.github/workflows/ci.yml` on
 `ubuntu-latest` and `windows-latest`; the PR's `ci` run is the end-to-end evidence.
 
-- [ ] F.1 VERIFY, in order:
+- [x] F.1 VERIFY, in order:
   1. `python scripts/run_checks.py --group lint --group types --group security`: every failure it lists fixed in one
      pass.
   2. The commands of waves 1 and 2 green on the head, captured in `evidence/green/final.txt`, first line

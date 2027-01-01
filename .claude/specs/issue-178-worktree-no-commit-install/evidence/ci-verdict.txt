@@ -1,0 +1,24 @@
+# tasks: F.1
+# CI run 53091400161 on PR 225 head 3eef1da (the head the second verification ran on), read through scripts/github_wrapper.py
+wait-run 53091400161: "status": "completed", "conclusion": "success"
+get-jobs 53091400161: 10 jobs, every one completed success
+verify (tests): 11343 passed
+installer-e2e (windows-latest), installer-e2e (ubuntu-latest): 53 passed each
+
+# CI run 53108784789 on PR 225 head e9720d7 (the trunk 397ac99 merged in, cedd96b), read through scripts/github_wrapper.py
+wait-run 53108784789: {"run_id": 53108784789, "status": "completed", "conclusion": "success"}
+get-jobs 53108784789: 10 jobs, every one completed success (forge-gitlab, verify lint/types/tests/security, installer-e2e windows-latest and ubuntu-latest, e2e, forge, report)
+verify (tests): ====================== 11602 passed in 417.52s (0:06:57) =======================
+verify (tests): 1273 passed in 20.79s
+verify (tests): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types): CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security), verify (lint): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped (each)
+e2e: ============================== 3 passed in 30.93s ==============================
+forge: ======================== 58 passed in 577.50s (0:09:37) ========================
+forge-gitlab: ======================== 51 passed in 304.10s (0:05:04) ========================
+installer-e2e (windows-latest): test\e2e_installer\e2e_worktree_install.py .....                         [100%]
+installer-e2e (windows-latest): ======================= 53 passed in 123.08s (0:02:03) ========================
+installer-e2e (ubuntu-latest): test/e2e_installer/e2e_worktree_install.py .....                         [100%]
+installer-e2e (ubuntu-latest): ============================= 53 passed in 36.97s ==============================
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+get-logs 53108784789 searched for 'passed|skipped': every CHECK SUMMARY "0 skipped", no pytest skip or xfail; the other hits are bandit's "#nosec" counters and two forge INFO lines naming a skipped release (test data)
