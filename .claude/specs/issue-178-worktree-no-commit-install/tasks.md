@@ -155,14 +155,14 @@ E2E: `test/e2e_installer/e2e_worktree_install.py`, run by the `installer-e2e` jo
      `python scripts/memory_compile.py search <terms>` finds no row, one row by
      `python scripts/memory_compile.py ledger add`, committed before the push.
   5. One push of the change; `create-pr`; the PR's `ci` run, its id from
-     `python scripts/github_wrapper.py ci runs --sha <head SHA>`, awaited with `wait-run <id> --timeout-seconds 540`,
-     re-issued while it exits 11; every job `success` by `get-jobs <id>`; both `installer-e2e` legs' logs from
+     `python scripts/github_wrapper.py ci runs --sha <head SHA>`, awaited with `wait-run <id> --timeout-seconds 540`
+     (`continuous-work.md`); every job `success` by `get-jobs <id>`; both `installer-e2e` legs' logs from
      `get-logs <id>` showing every row of `e2e_worktree_install.py` passed and none skipped.
   6. The `adversarial-verifier` on the pushed head, given that run's id as its whole-suite verdict, its report under
-     `evidence/verify/`; a fix it causes reopens its task and goes out in one more push, whose run is awaited as
-     step 5's.
+     `evidence/verify/`; a fix it causes reopens its task, repeats step 2 on the fixed head and goes out in one more
+     push, whose run is awaited as step 5's.
   7. `evidence/REPORT.md` naming each wave's red and green captures, the final capture, the verifier's report, and
-     the verified head's run id and SHA, with `evidence/ci-verdict.txt`, committed and pushed, that push's run
+     the last run's id and SHA, with `evidence/ci-verdict.txt`, committed and pushed, that push's run
      awaited as step 5's; `tmp/` emptied.
 
   — Files: evidence/REPORT.md, evidence/ci-verdict.txt, evidence/green/final.txt, evidence/verify/,
